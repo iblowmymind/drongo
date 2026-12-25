@@ -1,0 +1,359 @@
+//! Xerox floppy images opened in a pane, and files split over several
+//! floppies.
+//!
+//! An image is read here, by Drongo's own reader (`drongo::floppy`), and is
+//! never written.  A file copied from it goes on with every attribute the
+//! floppy keeps.  One that is only partly there is kept as what there is of
+//! it, in a volume (by the server) or in a folder of this computer as
+//! `<name>.incomplete`, until the other floppies' parts have joined it.
+
+use super::transfer::make_dir;
+use super::*;
+use drongo::floppy::parts::{Head, Mismatch, Parts};
+use drongo::floppy::{BootRole, File, Floppy, Unreadable, PAGE};
+use drongo::pcfa::{self, Item as Contents};
+use drongo::xns::filing::tree::XEROX_EPOCH;
+use std::io::Read;
+use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// What an incomplete file's name ends in on this computer.
+const SUFFIX: &str = ".incomplete";
+/// The most of an incomplete file read for what it says of itself.
+const MAX_HEAD: u64 = 1 << 20;
+
+/// Whether a file of this name may be a floppy image.
+pub fn is_image(name: &str) -> bool {
+    Path::new(name).extension().is_some_and(|e| ["img", "imd", "raw", "dmk"].iter().any(|k| e.eq_ignore_ascii_case(k)))
+}
+
+/// An image file: on this computer, or in a folder of a volume.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Image {
+    Host(PathBuf),
+    Server { volume: String, path: Vec<String>, key: String },
+}
+
+impl Image {
+    /// The folder it is in.
+    pub fn folder(&self) -> Place {
+        match self {
+            Image::Host(file) => Place::Host(file.parent().map(Path::to_path_buf).unwrap_or_default()),
+            Image::Server { volume, path, .. } => Place::Server { volume: volume.clone(), path: path.clone() },
+        }
+    }
+
+    /// What names it there.
+    pub fn key(&self) -> String {
+        match self {
+            Image::Host(file) => file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+            Image::Server { key, .. } => key.clone(),
+        }
+    }
+
+    pub fn name(&self) -> String {
+        split_version(&self.key()).0.to_string()
+    }
+}
+
+/// The floppy a pane has open, or is opening.
+pub struct Disk {
+    pub image: Image,
+    /// The image, while it comes from the server.
+    asked: Fetch<FileData>,
+    pub floppy: Option<Floppy>,
+}
+
+impl Disk {
+    pub fn new(image: Image) -> Disk {
+        Disk { image, asked: Fetch::default(), floppy: None }
+    }
+
+    /// Read the image, or take it once the server has sent it; an error
+    /// when it cannot be read or is no Xerox floppy.
+    pub fn read(&mut self, conn: &mut crate::fleet::Connection) -> Result<(), String> {
+        let bytes = match &self.image {
+            Image::Host(file) => kit::read_file(file)?,
+            Image::Server { volume, path, key } => {
+                self.asked.poll(conn);
+                let Some(answer) = self.asked.value.take() else {
+                    if !self.asked.loading() {
+                        self.asked.request(conn, "fs.file.get", json!({"volume": volume, "path": server_path(path, key), "format": FileFormat::Raw.api()}));
+                    }
+                    return Ok(());
+                };
+                crate::base64::decode(&answer?.data).ok_or_else(|| t!("kit-damaged-file"))?
+            }
+        };
+        self.floppy = Some(open(&self.image.name(), &bytes)?);
+        Ok(())
+    }
+}
+
+/// The floppy in the image `name`.
+pub fn open(name: &str, image: &[u8]) -> Result<Floppy, String> {
+    drongo::floppy::open(image).map_err(|e| match e {
+        Unreadable::NotXerox => t!("floppy-not-xerox", name = name),
+        Unreadable::Damaged => t!("floppy-damaged", name = name),
+    })
+}
+
+/// What a file without a name is called, by what the workstation uses it
+/// for.
+pub fn boot_name(role: BootRole) -> String {
+    match role {
+        BootRole::InitialMicrocode => t!("floppy-initial-microcode"),
+        BootRole::PilotMicrocode => t!("floppy-pilot-microcode"),
+        BootRole::DiagnosticMicrocode => t!("floppy-diagnostic-microcode"),
+        BootRole::Germ => t!("floppy-germ"),
+        BootRole::BootFile => t!("floppy-boot-file"),
+        BootRole::Other(n) => t!("floppy-unnamed", number = n),
+    }
+}
+
+/// A file of a floppy.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OnFloppy {
+    /// One with a name, there or in a folder there, or the part of it that
+    /// is there.
+    Named(Parts),
+    Boot { name: String, data: Vec<u8> },
+}
+
+/// The entries of the folder `path` of a floppy; the floppy's files when
+/// it is empty.
+pub fn list(floppy: &Floppy, path: &[String]) -> Vec<Item> {
+    let mut items: Vec<Item> = floppy.files.iter().map(file_item).collect();
+    number(&mut items);
+    for key in path {
+        let folder = items.iter().find(|i| &i.key == key).and_then(|i| if let Source::Floppy(_, file) = &i.source { Some(file.clone()) } else { None });
+        items = match folder.as_deref() {
+            Some(OnFloppy::Named(parts)) => parts.children().into_iter().map(named_item).collect(),
+            Some(OnFloppy::Boot { .. }) | None => Vec::new(),
+        };
+        number(&mut items);
+    }
+    items
+}
+
+/// Give those of one name keys of their own.
+fn number(items: &mut [Item]) {
+    let mut seen = std::collections::BTreeMap::new();
+    for i in items {
+        let n = seen.entry(i.name.clone()).or_insert(0);
+        *n += 1;
+        if *n > 1 {
+            i.key = format!("{} ({n})", i.name);
+        }
+    }
+}
+
+fn file_item(file: &File) -> Item {
+    match file {
+        File::Named(parts) => named_item(parts.clone()),
+        File::Boot { role, data } => {
+            let name = boot_name(*role);
+            let e = FileEntry { name: name.clone(), size: Some(data.len() as u64), ..FileEntry::default() };
+            item(e, OnFloppy::Boot { name, data: data.clone() }, None)
+        }
+    }
+}
+
+fn named_item(parts: Parts) -> Item {
+    let mut e = match parts.item() {
+        Some(Ok(i)) => entry(&i),
+        Some(Err(_)) | None => FileEntry { file_type: Some(parts.file.file_type.into()), created_on: since_1970(parts.file.created), size: Some(parts.held.len() as u64 * PAGE as u64), ..FileEntry::default() },
+    };
+    e.name = String::from_utf8_lossy(&parts.file.name).into_owned();
+    e.modified_on = since_1970(parts.written);
+    let missing = Pages::missing_from(&parts);
+    item(e, OnFloppy::Named(parts), missing)
+}
+
+/// What the server would say of `i`.
+fn entry(i: &Contents) -> FileEntry {
+    // Organization, domain, name: written the other way around.
+    let by = |u: &Option<[String; 3]>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[organization, domain, name]| format!("{name}:{domain}:{organization}"));
+    FileEntry {
+        name: String::from_utf8_lossy(&i.name).into_owned(),
+        is_directory: i.is_dir,
+        size: Some(i.data.len() as u64),
+        file_type: Some(i.file_type.into()),
+        created_on: since_1970(i.created),
+        created_by: by(&i.created_by),
+        modified_on: since_1970(i.modified),
+        modified_by: by(&i.modified_by),
+        number_of_children: i.is_dir.then_some(i.children.len() as u64),
+        ..FileEntry::default()
+    }
+}
+
+fn item(e: FileEntry, file: OnFloppy, pages: Option<Pages>) -> Item {
+    let mut item = server_item(&e, false);
+    if let Some(p) = &pages {
+        item.size = Size::Pages(p.count());
+    }
+    item.pages = pages;
+    item.source = Source::Floppy(Box::new(e), Arc::new(file));
+    item
+}
+
+fn since_1970(t: u32) -> Option<i64> {
+    (t != 0).then(|| i64::from(t) - XEROX_EPOCH)
+}
+
+/// `fs.file.put`'s parameters for a file of a floppy.  The parts of one go
+/// as they are: the server puts them together.
+pub fn put_params(volume: &str, folder: &str, file: &OnFloppy) -> Value {
+    let (format, data, name) = match file {
+        OnFloppy::Named(parts) => ("parts", parts.encode(), None),
+        OnFloppy::Boot { name, data } => (FileFormat::Raw.api(), data.clone(), Some(name)),
+    };
+    let mut p = json!({"volume": volume, "path": folder, "format": format, "data": crate::base64::encode(&data)});
+    if let (Some(name), Some(o)) = (name, p.as_object_mut()) {
+        o.insert("name".into(), json!(name));
+    }
+    p
+}
+
+/// The pages there are of a file that is not whole.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Pages {
+    /// The first and last page of each run.
+    pub runs: Vec<(u32, u32)>,
+    /// How many the file has, once the floppy with its end has said so:
+    /// the others may only guess.
+    pub total: Option<u32>,
+}
+
+impl Pages {
+    /// Of `parts`; None when they are the whole file.
+    fn missing_from(parts: &Parts) -> Option<Pages> {
+        parts.whole().is_none().then(|| Pages::of(parts))
+    }
+
+    fn of(parts: &Parts) -> Pages {
+        Pages { runs: parts.runs(), total: parts.size.last_part.then_some(parts.size.pages) }
+    }
+
+    /// How many there are.
+    pub fn count(&self) -> u64 {
+        self.runs.iter().map(|(first, last)| u64::from(last.saturating_sub(*first)) + 1).sum()
+    }
+
+    /// As GlobalView writes them beside a file: `[0..671]`.
+    pub fn text(&self) -> String {
+        let runs: Vec<String> = self.runs.iter().map(|(first, last)| format!("{first}..{last}")).collect();
+        format!("[{}]", runs.join(", "))
+    }
+
+    /// For the Inspector: which pages of how many.
+    pub fn of_text(&self) -> String {
+        match self.total {
+            Some(total) => t!("floppy-pages-of", pages = self.text(), total = kit::count(f64::from(total))),
+            None => self.text(),
+        }
+    }
+}
+
+/// What the incomplete file at `path` says of itself; None if it is
+/// something else.
+fn head(path: &Path) -> Option<Head> {
+    if !path.to_string_lossy().ends_with(SUFFIX) {
+        return None;
+    }
+    let mut start = Vec::new();
+    std::fs::File::open(path).ok()?.take(MAX_HEAD).read_to_end(&mut start).ok()?;
+    Some(Head::read(&start)?.0)
+}
+
+/// The pages the incomplete file at `path` has; None if it is something
+/// else.
+pub fn pages(path: &Path) -> Option<Pages> {
+    head(path).map(|h| Pages { total: h.size.last_part.then_some(h.size.pages), runs: h.runs })
+}
+
+/// Whether `bytes` are an incomplete file.
+pub fn is_incomplete(bytes: &[u8]) -> bool {
+    Head::read(bytes).is_some()
+}
+
+/// Read an incomplete file, called `name`.
+pub fn decode(name: &str, bytes: &[u8]) -> Result<Parts, String> {
+    Parts::decode(bytes).ok_or_else(|| t!("floppy-incomplete-damaged", name = name))
+}
+
+/// Put a file in the folder `into` of this computer, as PCFA or plain as
+/// `format` says; what to say of it.
+pub fn save(into: &Path, file: &OnFloppy, format: FileFormat) -> Result<String, String> {
+    match file {
+        OnFloppy::Named(parts) => join(into, parts.clone(), format),
+        OnFloppy::Boot { name, data } => kit::save_bytes(into, name, data, None).map(|p| saved(&p)),
+    }
+}
+
+fn saved(made: &Path) -> String {
+    t!("browse-saved-as", file = made.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
+}
+
+/// Put `parts` of a file in the folder `into`, together with those of it
+/// already there.  Once none is missing the file is written.
+fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, String> {
+    let name = String::from_utf8_lossy(&parts.file.name).into_owned();
+    let unreadable = |e: std::io::Error| t!("browse-cannot-read", path = into.display().to_string(), error = e.to_string());
+    let entries = std::fs::read_dir(into).map_err(unreadable)?.collect::<Result<Vec<_>, _>>().map_err(unreadable)?;
+    let there = entries.iter().map(std::fs::DirEntry::path).find(|p| head(p).is_some_and(|h| h.file == parts.file));
+    if let Some(path) = &there {
+        let before = decode(&path.display().to_string(), &kit::read_file(path)?)?;
+        parts.add(before).map_err(|e| match e {
+            Mismatch::OtherFile => t!("floppy-other-edition", name = name),
+            Mismatch::TooLarge => t!("floppy-too-large", name = name),
+        })?;
+    }
+    let Some(whole) = parts.item() else {
+        let path = match there {
+            Some(path) => path,
+            None => kit::create_new(into, &kit::safe_name(&format!("{name}{SUFFIX}")))?.0,
+        };
+        drongo::fs::write_atomic(&path, &parts.encode()).map_err(|e| t!("kit-cannot-write", error = e.to_string()))?;
+        return Ok(t!("floppy-saved-incomplete", saved = saved(&path), pages = Pages::of(&parts).of_text()));
+    };
+    let mut item = whole.map_err(|_| t!("floppy-do-not-fit", name = name))?;
+    item.modified = parts.written;
+    let made = write(into, &item, format)?;
+    if let Some(path) = there {
+        std::fs::remove_file(&path).map_err(|e| t!("browse-not-deleted", name = path.display().to_string(), error = e.to_string()))?;
+    }
+    Ok(saved(&made))
+}
+
+/// Write `item` in the folder `into`: as one PCFA file, or plain.  As from
+/// a volume, a folder is always PCFA, but an application saved plain is a
+/// folder of its files.
+fn write(into: &Path, item: &Contents, format: FileFormat) -> Result<PathBuf, String> {
+    let name = String::from_utf8_lossy(&item.name).into_owned();
+    let application = u64::from(item.file_type) == file_types::APPLICATION;
+    match (format, item.is_dir) {
+        (FileFormat::Raw, true) if application => write_folder(into, item),
+        (FileFormat::Raw, false) => kit::save_bytes(into, &name, &item.data, since_1970(item.created)),
+        (FileFormat::Pcfa, _) | (FileFormat::Raw, true) => kit::save_bytes(into, &format!("{name}.pcfa"), &pcfa::write(item, now()), since_1970(item.created)),
+    }
+}
+
+/// Seconds since 1901.
+fn now() -> u32 {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    u32::try_from(now.saturating_add_signed(XEROX_EPOCH)).unwrap_or(u32::MAX)
+}
+
+fn write_folder(into: &Path, folder: &Contents) -> Result<PathBuf, String> {
+    let made = make_dir(into, &kit::safe_name(&String::from_utf8_lossy(&folder.name)))?;
+    for item in &folder.children {
+        if item.is_dir {
+            write_folder(&made, item)?;
+        } else {
+            kit::save_bytes(&made, &String::from_utf8_lossy(&item.name), &item.data, since_1970(item.created))?;
+        }
+    }
+    Ok(made)
+}

@@ -125,6 +125,33 @@ impl Parts {
         })
     }
 
+    /// The files directly in the folder this file is, each whole and with
+    /// every attribute; none for other files and while pages are missing.
+    pub fn children(&self) -> Vec<Parts> {
+        let inside = || -> Option<Vec<Parts>> {
+            let folder = self.item()?.ok().filter(|i| i.is_dir)?;
+            let files = serial::children(&self.whole()?)?;
+            Some(folder.children.into_iter().zip(files).map(|(i, bytes)| self.child(i, &bytes)).collect())
+        };
+        inside().unwrap_or_default()
+    }
+
+    fn child(&self, i: Item, bytes: &[u8]) -> Parts {
+        let page = |c: &[u8]| {
+            let mut p = c.to_vec();
+            p.resize(PAGE, 0);
+            p
+        };
+        let held: BTreeMap<u32, Vec<u8>> = (0..).zip(bytes.chunks(PAGE).map(page)).collect();
+        Parts {
+            // A type with no room here is in the file's own attributes.
+            file: Identity { name: i.name, file_type: u16::try_from(i.file_type).unwrap_or(u16::MAX), created: i.created, client: self.file.client.clone() },
+            written: if i.modified == 0 { self.written } else { i.modified },
+            size: Size { pages: held.len() as u32, bytes: bytes.len() as u32, last_part: true },
+            held,
+        }
+    }
+
     /// The file's bytes, once every page is here.
     pub fn whole(&self) -> Option<Vec<u8>> {
         let pages = usize::try_from(self.size.pages).ok()?;

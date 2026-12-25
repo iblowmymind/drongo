@@ -271,3 +271,32 @@ browse-new-folder-title = New Folder
 browse-new-folder-name = Name
 browse-new-folder-make = Make
 browse-made-folder = Made folder { $name }
+
+## Floppies and files split over several (src/ui/pages/browse/floppy.rs)
+
+floppy-not-xerox = { $name } is not a Xerox floppy.
+floppy-damaged = { $name } is a Xerox floppy, but its file list cannot be read.
+floppy-read-only = A floppy is read-only.
+# Files the workstation starts from have no name on the floppy; these say
+# what each is.
+floppy-initial-microcode = Initial Microcode
+floppy-pilot-microcode = Pilot Microcode
+floppy-diagnostic-microcode = Diagnostic Microcode
+floppy-germ = Germ
+floppy-boot-file = Boot File
+floppy-unnamed = Unnamed File { $number }
+# The kind of a file of which only some pages are there.
+floppy-incomplete = Incomplete
+floppy-fact-pages = Pages
+# $pages are the pages there, such as [0..671]; $total is how many the
+# whole file has.
+floppy-pages-of = { $pages } of { $total }
+# $saved is "Saved as Memo.incomplete"; $pages the pages it has now.
+floppy-saved-incomplete = { $saved }, pages { $pages }
+floppy-stored-incomplete = Stored as { $name }, incomplete
+floppy-already-there = It is already in that folder.
+floppy-delete-incomplete = Delete the incomplete { $name }? This cannot be undone.
+floppy-incomplete-damaged = The incomplete file { $name } is damaged.
+floppy-other-edition = The incomplete { $name } in that folder is another edition of the file.
+floppy-too-large = { $name } is too large to put together.
+floppy-do-not-fit = The parts of { $name } do not fit together; one is of another edition of the file.

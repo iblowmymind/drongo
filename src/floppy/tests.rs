@@ -371,6 +371,14 @@ fn a_file_from_viewpoint_unpacks_into_the_folder_and_documents_it_was() {
     assert!(it.is_dir);
     assert_eq!((it.name.as_slice(), it.file_type, it.created), (b"Big".as_slice(), 4353, CREATED));
     assert_eq!((it.children.len(), it.children[0].name.as_slice(), it.children[0].data.as_slice()), (1, b"Letter".as_slice(), [5; 1501].as_slice()));
+    // What is in it is a file too, with the attributes only its own
+    // application knows.
+    let letter = whole.children().remove(0);
+    let bytes = letter.whole().unwrap();
+    assert_eq!(letter.item().unwrap().unwrap(), it.children[0]);
+    assert!(bytes.windows(12).any(|w| w == [0, 0, 0x11, 0x30, 0, 3, 0, 1, 0, 2, 0, 3]), "attribute 4400");
+    assert_eq!(Parts::decode(&letter.encode()).as_ref(), Some(&letter));
+    assert!(letter.children().is_empty());
     // Pages of two editions put together make no file.
     let short = part("Big", &SERIALIZED, 0, &cut, cut.len() as u32, bytes.len() as u32 - 2);
     assert_eq!(short.item(), Some(Err(NotWhole)));

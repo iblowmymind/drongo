@@ -1,6 +1,6 @@
 //! The keyboard, for the pane last used: the arrows, Home, End, Page Up
 //! and Page Down move the selection, and extend it with Shift; Enter opens
-//! the folder selected; Backspace, or Command (Control elsewhere) with Up,
+//! the folder or floppy selected; Backspace, or Command (Control elsewhere) with Up,
 //! goes to the folder around; and Select All, Copy, Cut and Paste.
 
 use super::*;
@@ -150,8 +150,7 @@ pub fn handle(ctx: &egui::Context, st: &mut State) {
         st.pane_mut(side).go_up();
     } else if p.open {
         if let [one] = st.selected_items(side).as_slice() {
-            if one.folder {
-                let place = st.pane(side).place.inside(&one.key);
+            if let Some(place) = st.pane(side).place.opened(one) {
                 st.pane_mut(side).go(place);
             }
         }
@@ -175,6 +174,7 @@ impl Pane {
         let left = match &self.place {
             Place::Host(dir) => dir.file_name().map(|n| n.to_string_lossy().into_owned()),
             Place::Server { path, .. } => path.last().cloned(),
+            Place::Floppy { image, path } => Some(path.last().cloned().unwrap_or_else(|| image.key())),
         };
         self.go(parent);
         self.selected.extend(left.clone());

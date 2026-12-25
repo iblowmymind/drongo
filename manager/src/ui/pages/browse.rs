@@ -13,8 +13,14 @@
 //! volume or drawer to another on the server itself, with every
 //! attribute. The server reads and writes PCFA. `transfer` does all of
 //! it.
+//!
+//! A Xerox floppy image, on either side, opens like a folder that nothing
+//! can be put in (`floppy`). A file of which only some pages are there
+//! shows them beside its name; an incomplete one is greyed, and only this
+//! page ever asks the server for those.
 
 mod drop;
+mod floppy;
 mod inspector;
 mod keys;
 mod transfer;
@@ -60,6 +66,9 @@ pub enum Place {
     Host(PathBuf),
     /// A volume of the server, and the folders below it: the drawer first.
     Server { volume: String, path: Vec<String> },
+    /// A floppy image opened as a folder, and the folders below it.
+    /// Nothing in it changes.
+    Floppy { image: floppy::Image, path: Vec<String> },
 }
 
 impl Place {
@@ -73,6 +82,8 @@ impl Place {
         match self {
             Place::Host(dir) => dir.display().to_string(),
             Place::Server { volume, path } => xerox_path::folder(xerox_path::short(volume), path),
+            Place::Floppy { image: floppy::Image::Host(file), path } => path.iter().fold(file.clone(), |p, f| p.join(f)).display().to_string(),
+            Place::Floppy { image: image @ floppy::Image::Server { .. }, path } => image.folder().folder_text() + &image.name() + &path.iter().map(|f| format!(">{f}")).collect::<String>(),
         }
     }
 
@@ -84,6 +95,10 @@ impl Place {
                 let (_, up) = path.split_last()?;
                 Some(Place::Server { volume: volume.clone(), path: up.to_vec() })
             }
+            Place::Floppy { image, path } => Some(match path.split_last() {
+                Some((_, up)) => Place::Floppy { image: image.clone(), path: up.to_vec() },
+                None => image.folder(),
+            }),
         }
     }
 
@@ -96,16 +111,60 @@ impl Place {
                 path.push(name.to_string());
                 Place::Server { volume: volume.clone(), path }
             }
+            Place::Floppy { image, path } => {
+                let mut path = path.clone();
+                path.push(name.to_string());
+                Place::Floppy { image: image.clone(), path }
+            }
+        }
+    }
+
+    /// Where opening `item`, one of this place's, leads: into a folder or
+    /// a floppy image.  None for other files.
+    fn opened(&self, item: &Item) -> Option<Place> {
+        if item.folder {
+            return Some(self.inside(&item.key));
+        }
+        if item.pages.is_some() || !floppy::is_image(&item.name) {
+            return None;
+        }
+        let image = match (&item.source, self) {
+            (Source::Host(file), _) => floppy::Image::Host(file.clone()),
+            (Source::Server(_), Place::Server { volume, path }) => floppy::Image::Server { volume: volume.clone(), path: path.clone(), key: item.key.clone() },
+            (Source::Server(_) | Source::Floppy(..), _) => return None,
+        };
+        Some(Place::Floppy { image, path: Vec::new() })
+    }
+
+    /// Why nothing can be put in this place or taken away from it, if so.
+    fn fixed(&self) -> Option<String> {
+        match self {
+            Place::Server { path, .. } if path.is_empty() => Some(t!("browse-open-a-drawer")),
+            Place::Floppy { .. } => Some(t!("floppy-read-only")),
+            Place::Host(_) | Place::Server { .. } => None,
+        }
+    }
+
+    /// Whether files can be moved, not only copied, from here to `to`.
+    fn moves_to(&self, to: &Place) -> bool {
+        matches!((self, to), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }))
+    }
+
+    /// The volume it is in, if any.
+    fn volume(&self) -> Option<&str> {
+        match self {
+            Place::Server { volume, .. } | Place::Floppy { image: floppy::Image::Server { volume, .. }, .. } => Some(volume),
+            Place::Host(_) | Place::Floppy { image: floppy::Image::Host(_), .. } => None,
         }
     }
 
     /// Where on the server files can be put: a volume and a folder in one
-    /// of its drawers. None for this computer and for a volume's top,
-    /// which holds only drawers.
+    /// of its drawers. None for this computer, for a volume's top, which
+    /// holds only drawers, and for a floppy.
     fn drop_folder(&self) -> Option<(String, String)> {
         match self {
             Place::Server { volume, path } if !path.is_empty() => Some((volume.clone(), path.join("/"))),
-            Place::Server { .. } | Place::Host(_) => None,
+            Place::Server { .. } | Place::Host(_) | Place::Floppy { .. } => None,
         }
     }
 }
@@ -113,6 +172,14 @@ impl Place {
 /// An entry's server path, in the folder `path` of its volume.
 fn server_path(path: &[String], key: &str) -> String {
     if path.is_empty() { key.to_string() } else { format!("{}/{key}", path.join("/")) }
+}
+
+/// What names `item`, in the folder `path` of `volume`, to the server.
+fn server_params(volume: &str, path: &[String], item: &Item) -> Value {
+    match &item.source {
+        Source::Server(e) if e.incomplete.is_some() => json!({"volume": volume, "path": path.join("/"), "incomplete": e.incomplete.as_ref().map(|i| i.number)}),
+        Source::Server(_) | Source::Host(_) | Source::Floppy(..) => json!({"volume": volume, "path": server_path(path, &item.key)}),
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,6 +226,8 @@ impl Size {
 pub enum Source {
     Host(PathBuf),
     Server(Box<FileEntry>),
+    /// On a floppy, with its facts as the server would give them.
+    Floppy(Box<FileEntry>, std::sync::Arc<floppy::OnFloppy>),
 }
 
 /// An entry of a pane, from either side.
@@ -173,22 +242,39 @@ pub struct Item {
     pub kind: String,
     pub version: Option<u32>,
     pub modified: Option<i64>,
+    /// The pages there are of a file that is not whole.
+    pub pages: Option<floppy::Pages>,
     pub source: Source,
 }
 
 impl Item {
+    /// The name, and beside it the pages there are of a file that is not
+    /// whole.
+    fn shown_name(&self) -> String {
+        self.pages.as_ref().map_or_else(|| self.name.clone(), |p| format!("{} {}", self.name, p.text()))
+    }
+
+    /// Whether it is an incomplete file, put together from floppies: on
+    /// this computer or in a volume.  A part on its own floppy is all that
+    /// is to be there.
+    fn incomplete(&self) -> bool {
+        self.pages.is_some() && !matches!(self.source, Source::Floppy(..))
+    }
+
     /// A GlobalView application: a server folder of the Application
     /// Folder type. It acts as a file: it doesn't open, and copies as one
     /// application, except a raw copy to this computer, which makes it a
     /// folder of its files.
     pub fn application(&self) -> bool {
-        matches!(&self.source, Source::Server(e) if e.is_directory && e.file_type == Some(file_types::APPLICATION))
+        matches!(&self.source, Source::Server(e) | Source::Floppy(e, _) if e.is_directory && e.file_type == Some(file_types::APPLICATION))
     }
 }
 
 /// An entry of a server folder; `top` when it is a volume's drawer.
 pub fn server_item(e: &FileEntry, top: bool) -> Item {
+    let pages = e.incomplete.as_ref().map(|i| floppy::Pages { runs: i.runs.clone(), total: i.last_part.then_some(i.pages) });
     let size = match (e.is_directory, e.pages, e.number_of_children, e.size) {
+        _ if pages.is_some() => pages.as_ref().map_or(Size::Unknown, |p| Size::Pages(p.count())),
         (_, Some(p), _, _) if top => Size::Pages(p),
         (true, _, Some(n), _) => Size::Items(n),
         (false, _, _, Some(b)) => Size::Bytes(b),
@@ -197,12 +283,13 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
     let application = !top && e.is_directory && e.file_type == Some(file_types::APPLICATION);
     let kind = match (top, e.is_directory, e.file_type) {
         (true, _, _) => t!("browse-kind-drawer"),
+        _ if pages.is_some() => t!("floppy-incomplete"),
         _ if application => t!("browse-kind-application"),
         (false, _, Some(t)) if t != 1 && file_types::is_container(t) => file_types::name(t),
         (false, true, _) => t!("browse-kind-folder"),
         (false, false, t) => t.map_or_else(|| t!("browse-kind-file"), file_types::name),
     };
-    Item { key: e.path_name(), name: e.name.clone(), folder: (e.is_directory && !application) || top, size, kind, version: e.version, modified: e.modified_on, source: Source::Server(Box::new(e.clone())) }
+    Item { key: e.path_name(), name: e.name.clone(), folder: (e.is_directory && !application) || top, size, kind, version: e.version, modified: e.modified_on, pages, source: Source::Server(Box::new(e.clone())) }
 }
 
 /// An entry of a folder of this computer.  A version at the end of a
@@ -218,8 +305,11 @@ fn host_item(path: &Path) -> Item {
         (base, Some(v)) if !folder => (base.to_string(), Some(u32::from(v))),
         (_, Some(_) | None) => (key.clone(), None),
     };
+    let pages = if folder { None } else { floppy::pages(path) };
     let kind = if folder {
         t!("browse-kind-folder")
+    } else if pages.is_some() {
+        t!("floppy-incomplete")
     } else {
         match (file_types::for_file_name(&name), Path::new(&name).extension().map(|e| e.to_string_lossy().to_uppercase())) {
             (Some(t), _) => file_types::name(t),
@@ -227,8 +317,12 @@ fn host_item(path: &Path) -> Item {
             (None, Some(_) | None) => t!("browse-kind-file"),
         }
     };
-    let size = meta.as_ref().filter(|_| !folder).map_or(Size::Unknown, |m| Size::Bytes(m.len()));
-    Item { key, name, folder, size, kind, version, modified: meta.as_ref().and_then(modified_on), source: Source::Host(path.to_path_buf()) }
+    let size = match (&pages, &meta) {
+        (Some(p), _) => Size::Pages(p.count()),
+        (None, Some(m)) if !folder => Size::Bytes(m.len()),
+        (None, Some(_) | None) => Size::Unknown,
+    };
+    Item { key, name, folder, size, kind, version, modified: meta.as_ref().and_then(modified_on), pages, source: Source::Host(path.to_path_buf()) }
 }
 
 /// The entries of a folder of this computer, hidden ones left out.
@@ -330,8 +424,11 @@ fn selection_name(items: &[Item]) -> String {
 
 struct Pane {
     place: Place,
-    /// A folder of this computer's entries, read when the pane goes there.
+    /// The entries of a folder of this computer or of a floppy, read when
+    /// the pane goes there.
     host: Result<Vec<Item>, String>,
+    /// The floppy open, or being opened.
+    disk: Option<floppy::Disk>,
     /// A server folder's entries.
     list: Fetch<Vec<FileEntry>>,
     /// The server place `list` was asked for.
@@ -369,7 +466,7 @@ enum Scroll {
 
 impl Pane {
     fn new(place: Place) -> Pane {
-        let mut p = Pane { place, host: Ok(Vec::new()), list: Fetch::default(), asked: None, selected: BTreeSet::new(), anchor: None, lead: None, scroll: Scroll::Top, view_at: (0., 0.), columns: 1, rows: 1, sort: (Column::Name, true), widths: [f32::NAN, 72., 92., 40., 76.], view: View::List, path_edit: None, error: None };
+        let mut p = Pane { place, host: Ok(Vec::new()), disk: None, list: Fetch::default(), asked: None, selected: BTreeSet::new(), anchor: None, lead: None, scroll: Scroll::Top, view_at: (0., 0.), columns: 1, rows: 1, sort: (Column::Name, true), widths: [f32::NAN, 72., 92., 40., 76.], view: View::List, path_edit: None, error: None };
         p.relist();
         p
     }
@@ -384,6 +481,13 @@ impl Pane {
         self.scroll = Scroll::Top;
         self.error = None;
         self.path_edit = None;
+        // Another folder of the floppy open.
+        if let (Place::Floppy { image, path }, Some(floppy::Disk { image: open, floppy: Some(f), .. })) = (&self.place, &self.disk) {
+            if image == open {
+                self.host = Ok(floppy::list(f, path));
+                return;
+            }
+        }
         self.relist();
     }
 
@@ -393,6 +497,36 @@ impl Pane {
         match &self.place {
             Place::Host(dir) => self.host = list_host(dir),
             Place::Server { .. } => self.list.expire(),
+            Place::Floppy { .. } => self.disk = None,
+        }
+    }
+
+    /// Open the floppy the pane is on.  A file that is no Xerox floppy is
+    /// left again, with the reason.
+    fn open_floppy(&mut self, conn: &mut crate::fleet::Connection) {
+        let Place::Floppy { image, path } = &self.place else {
+            self.disk = None;
+            return;
+        };
+        let disk = match &mut self.disk {
+            Some(d) if &d.image == image => d,
+            other => other.insert(floppy::Disk::new(image.clone())),
+        };
+        if disk.floppy.is_some() {
+            return;
+        }
+        match disk.read(conn) {
+            Ok(()) => {
+                if let Some(f) = &disk.floppy {
+                    self.host = Ok(floppy::list(f, path));
+                }
+            }
+            Err(why) => {
+                while matches!(self.place, Place::Floppy { .. }) {
+                    self.go_up();
+                }
+                self.error = Some(why);
+            }
         }
     }
 
@@ -436,6 +570,7 @@ impl Pane {
     fn items(&self) -> Option<Result<Vec<Item>, String>> {
         match &self.place {
             Place::Host(_) => Some(self.host.clone()),
+            Place::Floppy { .. } => self.disk.as_ref()?.floppy.as_ref().map(|_| self.host.clone()),
             Place::Server { path, .. } => match &self.list.value {
                 Some(Ok(list)) => Some(Ok(list.iter().map(|e| server_item(e, path.is_empty())).collect())),
                 Some(Err(e)) => Some(Err(e.clone())),
@@ -619,19 +754,19 @@ impl State {
         if items.is_empty() {
             return;
         }
-        if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
-            self.pane_mut(notify_side.other()).error = Some(t!("browse-open-a-drawer"));
+        if let Some(why) = to.fixed() {
+            self.pane_mut(notify_side.other()).error = Some(why);
             return;
         }
         if cut {
             for item in &items {
-                self.transfers.queue(plan_move(&source, &to, item));
+                self.transfers.queue(plan_move(&source, &to, item, self.export));
             }
             return;
         }
         let (items, archive) = match &to {
             Place::Server { .. } => self.transfers.archive_among(items, None),
-            Place::Host(_) => (items, None),
+            Place::Host(_) | Place::Floppy { .. } => (items, None),
         };
         for item in &items {
             self.transfers.queue(plan(&source, &to, item, self.export).map(|(label, task)| (label, task.of(&archive))));
@@ -664,8 +799,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     // A pane on a volume that is gone goes to the first one there is.
     for side in Side::BOTH {
         let pane = st.pane_mut(side);
-        if let Place::Server { volume, .. } = &pane.place {
-            if !volumes.iter().any(|v| &v.name == volume) {
+        if let Some(volume) = pane.place.volume() {
+            if !volumes.iter().any(|v| v.name == volume) {
                 match volumes.first() {
                     Some(v) => pane.go(Place::Server { volume: v.name.clone(), path: Vec::new() }),
                     None => pane.go(Place::Host(home())),
@@ -690,9 +825,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
                 pane.list = Fetch::default();
                 pane.asked = Some(pane.place.clone());
             }
-            let params = json!({"volume": volume, "path": path.join("/")});
+            let params = json!({"volume": volume, "path": path.join("/"), "incomplete": true});
             pane.list.keep_fresh(here.conn, "fs.browse", params, Duration::from_secs(10));
         }
+        pane.open_floppy(here.conn);
         pane.drop_gone();
     }
     if !here.confirming() {
@@ -743,12 +879,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
 
 type Dragged = (Side, Vec<String>);
 
-/// Copy or cut the files chosen in a pane.  Drawers cannot be cut.
+/// Copy or cut the files chosen in a pane.  Drawers and what is on a floppy
+/// cannot be cut.
 fn copy_selected(ctx: &egui::Context, st: &mut State, side: Side, cut: bool) {
     let items = st.selected_items(side);
     let source = st.pane(side).place.clone();
-    let drawers = matches!(source, Place::Server { ref path, .. } if path.is_empty());
-    if items.is_empty() || (cut && drawers) {
+    if items.is_empty() || (cut && source.fixed().is_some()) {
         return;
     }
     let clipboard = Clipboard { source, items, cut };
@@ -759,8 +895,8 @@ fn copy_selected(ctx: &egui::Context, st: &mut State, side: Side, cut: bool) {
 fn paste_clipboard(st: &mut State, side: Side) {
     let Some(cb) = st.clipboard.clone() else { return };
     let to = st.pane(side).place.clone();
-    if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
-        st.pane_mut(side).error = Some(t!("browse-open-a-drawer"));
+    if let Some(why) = to.fixed() {
+        st.pane_mut(side).error = Some(why);
         return;
     }
     let cut = cb.cut;
@@ -981,7 +1117,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
         if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new(t!("browse-new-folder"))).clicked() {
             st.new_folder = Some(NewFolder { side, name: String::new() });
         }
-        let can_paste = st.clipboard.is_some() && !matches!(st.pane(side).place, Place::Server { ref path, .. } if path.is_empty());
+        let can_paste = st.clipboard.is_some() && st.pane(side).place.fixed().is_none();
         if ui.add_enabled(can_paste, egui::Button::new(t!("browse-paste"))).clicked() {
             paste_clipboard(st, side);
         }
@@ -1016,7 +1152,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
                 let dest = st.pane(side).place.clone();
                 let items: Vec<Item> = st.visible(from).into_iter().filter(|i| keys.contains(&i.key)).collect();
                 let shift = ui.input(|i| i.modifiers.shift);
-                let is_move = shift && matches!((&source, &dest), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+                let is_move = shift && source.moves_to(&dest);
                 st.transfer_to(from, source, dest, items, is_move);
             }
         }
@@ -1072,10 +1208,10 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side, volumes: &[Volume]) {
         }
         let crumbs = crumbs(&place, volumes);
         // A volume's path is written as one text.
-        let (padding, arrow) = if matches!(place, Place::Server { .. }) { (0., 0.) } else { (12., 18.) };
+        let (padding, arrow) = if place.volume().is_some() { (0., 0.) } else { (12., 18.) };
         let icon = match place {
             Place::Host(_) => Icon::Folder,
-            Place::Server { .. } => Icon::Disk,
+            Place::Server { .. } | Place::Floppy { .. } => Icon::Disk,
         };
         let (icon_rect, _) = inner.allocate_exact_size(egui::vec2(22., style::CONTROL), egui::Sense::hover());
         icons::paint(inner.painter(), icon, icon_rect.center(), 14., style::secondary(inner.visuals()));
@@ -1104,7 +1240,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side, volumes: &[Volume]) {
         }
         for (name, target) in crumbs.iter().skip(first) {
             let btn = crumb_button(&mut inner, name, padding, 0., false);
-            let is_valid_dest = !matches!(target, Place::Server { path, .. } if path.is_empty());
+            let is_valid_dest = target.fixed().is_none();
             if is_valid_dest && btn.contains_pointer() && egui::DragAndDrop::payload::<Dragged>(inner.ctx()).is_some() {
                 inner.painter().rect_stroke(btn.rect, style::RADIUS, egui::Stroke::new(1.5_f32, style::accent(inner.visuals())), egui::StrokeKind::Inside);
             }
@@ -1114,7 +1250,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side, volumes: &[Volume]) {
                     let source = st.pane(from).place.clone();
                     if source != *target {
                         let items: Vec<Item> = st.visible(from).into_iter().filter(|i| keys.contains(&i.key)).collect();
-                        let is_move = !inner.input(|i| i.modifiers.alt) && matches!((&source, target), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+                        let is_move = !inner.input(|i| i.modifiers.alt) && source.moves_to(target);
                         st.transfer_to(from, source, target.clone(), items, is_move);
                         st.dropped_on_folder = true;
                     }
@@ -1145,6 +1281,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side, volumes: &[Volume]) {
             st.pane_mut(side).path_edit = Some(match &place {
                 Place::Host(p) => p.display().to_string(),
                 Place::Server { volume, path } => xerox_path::folder(volume_name(volume, volumes), path),
+                Place::Floppy { .. } => place.folder_text(),
             });
         }
     });
@@ -1174,6 +1311,16 @@ fn crumbs(place: &Place, volumes: &[Volume]) -> Vec<(String, Place)> {
             }
             list
         }
+        Place::Floppy { image, path } => {
+            let mut list = crumbs(&image.folder(), volumes);
+            // Beside the volume's, written as one text.
+            let before = if place.volume().is_some() { ">" } else { "" };
+            list.push((image.name(), Place::Floppy { image: image.clone(), path: Vec::new() }));
+            for (depth, part) in path.iter().enumerate() {
+                list.push((format!("{before}{part}"), Place::Floppy { image: image.clone(), path: path.iter().take(depth + 1).cloned().collect() }));
+            }
+            list
+        }
     }
 }
 
@@ -1188,6 +1335,12 @@ fn volume_name<'a>(volume: &'a str, volumes: &[Volume]) -> &'a str {
 /// computer, or one of a volume (`[Volume]<Drawer>Folder>`), the pane's own
 /// when it names none.
 pub fn typed_place(place: &Place, typed: &str, volumes: &[Volume]) -> Result<Place, String> {
+    if typed == place.folder_text() {
+        return Ok(place.clone());
+    }
+    if let Place::Floppy { image, .. } = place {
+        return typed_place(&image.folder(), typed, volumes);
+    }
     let (named, path) = xerox_path::read(typed);
     if let Some(named) = named {
         let here = if let Place::Server { volume, .. } = place { Some(volume.as_str()) } else { None };
@@ -1199,9 +1352,16 @@ pub fn typed_place(place: &Place, typed: &str, volumes: &[Volume]) -> Result<Pla
     match place {
         Place::Host(_) => {
             let p = PathBuf::from(typed);
-            if p.is_dir() { Ok(Place::Host(p)) } else { Err(t!("browse-no-folder-at", path = typed)) }
+            if p.is_dir() {
+                Ok(Place::Host(p))
+            } else if p.is_file() && floppy::is_image(typed) {
+                Ok(Place::Floppy { image: floppy::Image::Host(p), path: Vec::new() })
+            } else {
+                Err(t!("browse-no-folder-at", path = typed))
+            }
         }
         Place::Server { volume, .. } => Ok(Place::Server { volume: volume.clone(), path }),
+        Place::Floppy { .. } => Err(t!("browse-no-folder-at", path = typed)),
     }
 }
 
@@ -1315,7 +1475,7 @@ fn list_row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, item
     ui.painter().rect_filled(inside, 0., item_fill(&v, st.selection(side, &item.key), r.hovered()));
     ui.painter().hline(rect.x_range(), rect.bottom() - 0.5, style::hairline(&v));
     let quiet = style::secondary(&v);
-    let tint = if is_cut(st, side, &item.key) { quiet } else { v.text_color() };
+    let tint = if item.incomplete() || is_cut(st, side, &item.key) { quiet } else { v.text_color() };
     let version = item.version.map_or_else(String::new, |v| v.to_string());
     let texts = [item.name.clone(), item.size.text(), item.kind.clone(), version, item.modified.map(kit::when).unwrap_or_default()];
     let mut x = rect.left();
@@ -1325,9 +1485,18 @@ fn list_row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, item
             icons::paint(ui.painter(), item_icon(item), egui::pos2(left + 8., inside.center().y), 14., tint);
             left += 24.;
         }
-        let room = (x + width - CELL - left).max(0.);
+        let mut room = (x + width - CELL - left).max(0.);
+        // The pages there are of a file show whole beside a long name.
+        let pages = item.pages.as_ref().filter(|_| n == 0).map(|p| egui::WidgetText::from(p.text()).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, egui::TextStyle::Body));
+        if let Some(p) = &pages {
+            room = (room - p.size().x - CELL).max(0.);
+        }
         let galley = egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, egui::TextStyle::Body);
-        ui.painter().galley(egui::pos2(left, inside.center().y - galley.size().y / 2.), galley, if n == 0 { tint } else { quiet });
+        let at = egui::pos2(left, inside.center().y - galley.size().y / 2.);
+        if let Some(p) = pages {
+            ui.painter().galley(at + egui::vec2(galley.size().x + CELL, 0.), p, quiet);
+        }
+        ui.painter().galley(at, galley, if n == 0 { tint } else { quiet });
         x += width;
     }
     item_response(ui, here, st, side, item, &r, inside);
@@ -1360,7 +1529,7 @@ fn icon_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
             ui.horizontal(|ui| {
                 for item in items.iter().skip(row * columns).take(columns) {
                     let selected = st.selection(side, &item.key);
-                    let cut = is_cut(st, side, &item.key);
+                    let cut = item.incomplete() || is_cut(st, side, &item.key);
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(size, row_height), egui::Sense::hover());
                     let response = ui.interact(rect, ui.scope_id().with(("browse-cell", side, &item.key)), egui::Sense::click_and_drag());
                     let v = ui.visuals();
@@ -1368,10 +1537,10 @@ fn icon_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
                     let tint = if cut { v.weak_text_color() } else { style::secondary(v) };
                     let text_col = if cut { style::secondary(v) } else { v.text_color() };
                     icons::paint(ui.painter(), item_icon(item), rect.center_top() + egui::vec2(0., 34.), 40., tint);
-                    let galley = ui.painter().layout(item.name.clone(), egui::TextStyle::Body.resolve(ui.style()), text_col, size - 8.);
+                    let galley = ui.painter().layout(item.shown_name(), egui::TextStyle::Body.resolve(ui.style()), text_col, size - 8.);
                     let at = egui::pos2(rect.center().x - galley.size().x / 2., rect.top() + 64.);
                     ui.painter().with_clip_rect(rect).galley(at, galley, text_col);
-                    item_response(ui, here, st, side, item, &response.on_hover_text(&item.name), rect);
+                    item_response(ui, here, st, side, item, &response.on_hover_text(item.shown_name()), rect);
                 }
             });
         }
@@ -1395,7 +1564,7 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
                 let dest = st.pane(side).place.inside(&item.key);
                 let items: Vec<Item> = st.visible(from).into_iter().filter(|i| keys.contains(&i.key)).collect();
                 let alt = ui.input(|i| i.modifiers.alt);
-                let is_move = !alt && matches!((&source, &dest), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+                let is_move = !alt && source.moves_to(&dest);
                 st.transfer_to(from, source, dest, items, is_move);
                 st.dropped_on_folder = true;
             }
@@ -1426,18 +1595,18 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         response.dnd_set_drag_payload((side, keys));
     }
     response.context_menu(|ui| {
-        if ui.add_enabled(item.folder, egui::Button::new(t!("browse-open"))).clicked() {
+        if ui.add_enabled(st.pane(side).place.opened(item).is_some(), egui::Button::new(t!("browse-open"))).clicked() {
             open_item(st, side, item);
         }
         ui.separator();
-        let can_cut = !matches!(st.pane(side).place, Place::Server { ref path, .. } if path.is_empty());
+        let can_cut = st.pane(side).place.fixed().is_none();
         if ui.add_enabled(can_cut, egui::Button::new(t!("browse-cut"))).clicked() {
             copy_selected(ui.ctx(), st, side, true);
         }
         if ui.button(t!("browse-copy")).clicked() {
             copy_selected(ui.ctx(), st, side, false);
         }
-        let can_paste_into = item.folder && st.clipboard.is_some();
+        let can_paste_into = item.folder && st.clipboard.is_some() && st.pane(side).place.inside(&item.key).fixed().is_none();
         if ui.add_enabled(can_paste_into, egui::Button::new(t!("browse-paste"))).clicked() {
             if let Some(cb) = st.clipboard.clone() {
                 let dest = st.pane(side).place.inside(&item.key);
@@ -1454,7 +1623,7 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         }
         let other = st.pane(side.other()).place.clone();
         let here_place = st.pane(side).place.clone();
-        let can_move_other = matches!((&here_place, &other), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+        let can_move_other = here_place.moves_to(&other);
         if ui.add_enabled(can_move_other && can_cut, egui::Button::new(t!("browse-move-to-other-side"))).clicked() {
             let items = st.selected_items(side);
             st.transfer_to(side, here_place, other, items, true);
@@ -1476,7 +1645,7 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
                     st.deleting = Some(st.selected_items(side));
                 }
             }
-            (Place::Host(_), Source::Server(_)) | (Place::Server { .. }, Source::Host(_)) => {}
+            (Place::Host(_), Source::Server(_)) | (Place::Server { .. }, Source::Host(_)) | (Place::Floppy { .. }, _) | (_, Source::Floppy(..)) => {}
         }
     });
 }
@@ -1485,15 +1654,15 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
 fn item_path(place: &Place, item: &Item) -> String {
     match (&item.source, place) {
         (Source::Host(path), _) => path.display().to_string(),
-        (Source::Server(e), _) if e.is_directory => place.inside(&item.key).folder_text(),
+        (Source::Server(e) | Source::Floppy(e, _), _) if e.is_directory => place.inside(&item.key).folder_text(),
         (Source::Server(_), _) => place.folder_text() + &item.name,
+        (Source::Floppy(..), _) => place.inside(&item.name).folder_text(),
     }
 }
 
-/// Open a folder; copy a file to the other side.
+/// Open a folder or a floppy; copy another file to the other side.
 fn open_item(st: &mut State, side: Side, item: &Item) {
-    if item.folder {
-        let place = st.pane(side).place.inside(&item.key);
+    if let Some(place) = st.pane(side).place.opened(item) {
         st.pane_mut(side).go(place);
     } else {
         st.pane_mut(side).selected = [item.key.clone()].into();
@@ -1506,10 +1675,11 @@ fn delete(here: &mut Here, st: &mut State, side: Side, volume: &str, path: &[Str
     let items = st.selected_items(side);
     let question = match items.as_slice() {
         [one] if one.folder => t!("browse-delete-server-folder", name = one.name),
+        [one] if one.incomplete() => t!("floppy-delete-incomplete", name = one.name),
         [one] => t!("browse-delete-server-file", name = one.name, version = one.version.unwrap_or(0)),
         many => t!("browse-delete-server-many", kind = selection_kind(many), count = many.len()),
     };
-    let calls = items.iter().map(|i| ("fs.file.delete", json!({"volume": volume, "path": server_path(path, &i.key)}))).collect();
+    let calls = items.iter().map(|i| ("fs.file.delete", server_params(volume, path, i))).collect();
     let done = match items.as_slice() {
         [one] => t!("browse-deleted-one", name = one.name),
         many => t!("browse-deleted-many", kind = selection_kind(many), count = many.len()),

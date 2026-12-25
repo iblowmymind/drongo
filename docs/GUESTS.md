@@ -36,6 +36,12 @@ in the Directory. Star, XWS and GVX printed on each of them, ViewPoint and
 GVWin on the second. The break page and the error page came out with
 the documents.
 
+**Floppies.** GVWin 2.2 and the Manager's file manager copied the same three
+ViewPoint 2.0 sets to a drawer (130p26463, 130p26509, and 130p26480 with
+130p26481, one folder split over two floppies): 81 entries, their contents,
+types, creation dates and application attributes identical. GVWin sets Modified
+to the time of the copy; the file manager keeps the floppy's.
+
 **Large files.** GVX 2.3.3 (a0cb9c8) and GVWin 2.2 (6799705) each copied an
 80 MB file from a drawer to the workspace and back, unchanged. GVX mailed that
 file to itself, and the copy taken from the mail was the same too (6799705). GVWin 2.2 can't

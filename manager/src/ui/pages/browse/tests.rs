@@ -77,11 +77,11 @@ fn trailing_bang_version_suffix_is_split_on_import() {
 #[test]
 fn moving_items_plans_same_side_moves() {
     let host = Place::Host(PathBuf::from("/tmp/x"));
-    let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, source: Source::Host("/tmp/x/a.txt".into()) };
+    let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, pages: None, source: Source::Host("/tmp/x/a.txt".into()) };
     let remote = server_item(&entry(), false);
-    assert!(matches!(plan_move(&host, &Place::Host(PathBuf::from("/tmp/y")), &file), Ok((_, Task::MoveLocal { .. }))));
-    assert!(matches!(plan_move(&server(&["Plans"]), &server(&["Plans", "Sub"]), &remote), Ok((_, Task::Move { ref to_path, .. })) if to_path == "Plans/Sub"));
-    assert!(plan_move(&server(&["Plans"]), &host, &remote).is_err());
+    assert!(matches!(plan_move(&host, &Place::Host(PathBuf::from("/tmp/y")), &file, FileFormat::Raw), Ok((_, Task::MoveLocal { .. }))));
+    assert!(matches!(plan_move(&server(&["Plans"]), &server(&["Plans", "Sub"]), &remote, FileFormat::Raw), Ok((_, Task::Move { ref to_path, .. })) if to_path == "Plans/Sub"));
+    assert!(plan_move(&server(&["Plans"]), &host, &remote, FileFormat::Raw).is_err());
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn an_application_acts_as_a_file_and_copies_raw_as_a_folder_or_as_one_pcfa_appli
 #[test]
 fn copies_between_the_panes_become_the_right_transfer() {
     let host = Place::Host(PathBuf::from("/tmp/x"));
-    let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, source: Source::Host("/tmp/x/a.txt".into()) };
+    let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, pages: None, source: Source::Host("/tmp/x/a.txt".into()) };
     let remote = server_item(&entry(), false);
     let mut folder = entry();
     folder.is_directory = true;
@@ -663,5 +663,155 @@ fn either_file_applies_alone_its_bad_lines_are_reported_and_one_that_is_not_an_a
 
     let (alone, _) = tr.archive_among(vec![host_item(&root.join("dircase.tsv"))], None);
     assert_eq!(alone.len(), 1, "picked by itself, it is copied");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+// --- floppies ---
+
+/// Made by `floppy::tests` in Drongo: the germ, Memo, the folder Big with
+/// Letter in it, and the file Split in two parts, as if from two floppies.
+const OFFICE: &[u8] = include_bytes!("../../../../../src/floppy/office.imd");
+
+/// A server, and a folder of this computer with the floppy and an empty
+/// folder Out.
+fn with_floppy(tag: &str) -> (Live, PathBuf) {
+    let root = std::env::temp_dir().join(format!("browse-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("Out")).unwrap();
+    std::fs::write(root.join("office.imd"), OFFICE).unwrap();
+    (Live::new(&format!("browse-{tag}")), root)
+}
+
+impl Live {
+    fn names(&self, side: Side) -> Vec<String> {
+        self.st.visible(side).iter().map(Item::shown_name).collect()
+    }
+
+    /// Double-click the item `key` of the left pane.
+    fn open(&mut self, key: &str) {
+        let item = self.st.visible(Side::Left).into_iter().find(|i| i.key == key).unwrap();
+        open_item(&mut self.st, Side::Left, &item);
+    }
+
+    /// Copy the item `key` of the left pane to `to`, where `shown` is seen
+    /// then.
+    fn copy_one(&mut self, key: &str, to: &Place, shown: &[&str]) {
+        self.st.right.go(to.clone());
+        self.st.left.selected = [key.to_string()].into();
+        self.st.transfer(Side::Left);
+        self.run("the copy", |l| !l.st.transfers.under_way());
+        assert_eq!(self.st.transfers.failures(), Vec::<String>::new());
+        self.run(&format!("{shown:?}"), |l| l.names(Side::Right) == shown);
+    }
+
+    fn call(&self, method: &str, params: Value) -> Value {
+        crate::client::Client::new(self.conn.endpoint.clone()).call(method, params).unwrap()
+    }
+}
+
+#[test]
+fn a_xerox_floppy_opens_as_a_folder_that_takes_nothing() {
+    let (mut live, root) = with_floppy("floppy-open");
+    std::fs::write(root.join("dos.img"), vec![0; 368_640]).unwrap();
+    live.st.left.go(Place::Host(root.clone()));
+    live.open("office.imd");
+    live.run("the floppy", |l| !l.st.visible(Side::Left).is_empty());
+    assert_eq!(live.names(Side::Left), ["Big", "Germ", "Memo", "Split [0..0]", "Split [1..1]"]);
+    live.open("Big");
+    assert_eq!(live.names(Side::Left), ["Letter"]);
+    let place = live.st.left.place.clone();
+    assert_eq!(place.folder_text(), root.join("office.imd").join("Big").display().to_string());
+    assert_eq!(typed_place(&place, &place.folder_text(), &[]), Ok(place));
+    // Nothing goes in, nothing is taken away.
+    live.st.take_in(Side::Left, &[root.join("dos.img")]);
+    assert_eq!(live.st.transfers.waiting(), 0);
+    assert_eq!(live.st.left.error.take(), Some("A floppy is read-only.".into()));
+    live.st.left.selected = ["Letter".to_string()].into();
+    copy_selected(&live.ctx.clone(), &mut live.st, Side::Left, true);
+    assert!(live.st.clipboard.is_none(), "cut");
+    live.st.left.go_up();
+    live.st.left.go_up();
+    assert_eq!((live.st.left.place.clone(), selected(&live.st, Side::Left)), (Place::Host(root.clone()), vec!["office.imd"]));
+    // Another system's says so, where it is.
+    live.open("dos.img");
+    live.run("the message", |l| l.st.left.error.is_some());
+    assert_eq!((live.st.left.place.clone(), live.st.left.error.clone()), (Place::Host(root.clone()), Some("dos.img is not a Xerox floppy.".into())));
+    assert_eq!(live.st.transfers.waiting(), 0, "it is not copied instead");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_file_from_several_floppies_is_whole_in_the_volume_with_its_last_part() {
+    let (mut live, root) = with_floppy("floppy-volume");
+    let (io, backup) = (Place::on_server(VOLUME, "IO"), Place::on_server(VOLUME, "Backup"));
+    // The image can be in a volume too.
+    live.st.left.go(Place::Host(root.clone()));
+    live.copy_one("office.imd", &backup, &["office.imd"]);
+    live.st.left.go(backup.clone());
+    live.run("the drawer", |l| !l.st.visible(Side::Left).is_empty());
+    live.open("office.imd!1");
+    live.run("the floppy", |l| l.names(Side::Left).len() == 5);
+    live.copy_one("Split (2)", &io, &["Split [1..1]"]);
+    let row = live.st.visible(Side::Right).remove(0);
+    assert_eq!((row.incomplete(), row.kind.as_str(), row.version, row.size), (true, "Incomplete", None, Size::Pages(1)));
+    assert!(live.tree("IO").is_empty(), "seen by the file manager alone");
+    // Moved to another drawer and joined there.
+    let to = Place::on_server(VOLUME, "Backup");
+    live.st.transfer_to(Side::Right, io.clone(), to, vec![row], true);
+    live.run("the move", |l| !l.st.transfers.under_way() && l.st.visible(Side::Right).is_empty());
+    assert_eq!(live.st.transfers.failures(), Vec::<String>::new());
+    live.copy_one("Split", &backup, &["office.imd", "Split"]);
+    let split = live.tree("Backup").into_iter().find(|f| f.path == "Split").unwrap();
+    assert_eq!((split.version, split.size), (Some(1), Some(1000)));
+    // A folder arrives with what is in it.
+    live.copy_one("Big", &io, &["Big"]);
+    assert_eq!(live.tree("IO").into_iter().map(|f| (f.path, f.size)).collect::<Vec<_>>(), [("Big>Letter".to_string(), Some(1501))]);
+    // So does one file from inside the folder.
+    live.open("Big");
+    live.copy_one("Letter", &io, &["Big", "Letter"]);
+    let letter = live.tree("IO").into_iter().find(|f| f.path == "Letter").unwrap();
+    assert_eq!((letter.file_type, letter.size), (Some(4353), Some(1501)));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_file_from_several_floppies_is_put_together_on_either_side() {
+    let (mut live, root) = with_floppy("floppy-host");
+    let (out, io) = (root.join("Out"), Place::on_server(VOLUME, "IO"));
+    let floppy = Place::Floppy { image: floppy::Image::Host(root.join("office.imd")), path: Vec::new() };
+    live.st.left.go(floppy.clone());
+    live.run("the floppy", |l| !l.st.visible(Side::Left).is_empty());
+    live.copy_one("Split", &Place::Host(out.clone()), &["Split.incomplete [0..0]"]);
+    // From this computer to a volume, and from there back to be finished.
+    live.st.left.go(Place::Host(out.clone()));
+    live.copy_one("Split.incomplete", &io, &["Split [0..0]"]);
+    std::fs::remove_file(out.join("Split.incomplete")).unwrap();
+    live.st.left.go(floppy);
+    live.run("the floppy", |l| !l.st.visible(Side::Left).is_empty());
+    live.copy_one("Split (2)", &Place::Host(out.clone()), &["Split.incomplete [1..1]"]);
+    live.st.left.go(io.clone());
+    live.run("the drawer", |l| !l.st.visible(Side::Left).is_empty());
+    live.copy_one("Split (1)", &Place::Host(out.clone()), &["Split"]);
+    assert_eq!(std::fs::read(out.join("Split")).unwrap().len(), 1000);
+    // Deleted from the drawer by its number.
+    let row = live.st.visible(Side::Left).remove(0);
+    live.call("fs.file.delete", server_params(VOLUME, &["IO".into()], &row));
+    assert_eq!(live.call("fs.browse", json!({"volume": VOLUME, "path": "IO", "incomplete": true})), json!([]));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_file_from_a_floppy_is_saved_plain_or_as_pcfa_as_the_toolbar_says() {
+    let (mut live, root) = with_floppy("floppy-pcfa");
+    let out = Place::Host(root.join("Out"));
+    live.st.left.go(Place::Floppy { image: floppy::Image::Host(root.join("office.imd")), path: Vec::new() });
+    live.run("the floppy", |l| !l.st.visible(Side::Left).is_empty());
+    live.copy_one("Memo", &out, &["Memo"]);
+    assert_eq!(std::fs::read(root.join("Out/Memo")).unwrap().len(), 300);
+    live.st.export = FileFormat::Pcfa;
+    live.copy_one("Memo", &out, &["Memo", "Memo.pcfa"]);
+    let memo = drongo::pcfa::parse(&std::fs::read(root.join("Out/Memo.pcfa")).unwrap()).unwrap();
+    assert_eq!((memo.name.as_slice(), memo.data.len()), (b"Memo".as_slice(), 300));
+    live.copy_one("Germ", &out, &["Germ", "Memo", "Memo.pcfa"]);
     std::fs::remove_dir_all(&root).unwrap();
 }

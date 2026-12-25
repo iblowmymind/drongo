@@ -395,6 +395,24 @@ pub fn read(data: &[u8]) -> Option<Item> {
     rest.is_empty().then_some(it)
 }
 
+/// What is directly inside a serialized folder, each a serialized file of
+/// the same version with every attribute it has there.
+pub fn children(data: &[u8]) -> Option<Vec<Vec<u8>>> {
+    let (version, mut rest) = data.split_at_checked(4)?;
+    let mut i = In { r: &mut rest };
+    i.attributes().ok()?;
+    i.content(&mut |_| Ok(())).ok()?;
+    i.word().ok()?;
+    let n = i.word().ok()?;
+    (0..n)
+        .map(|_| {
+            let from = rest;
+            skip(&mut In { r: &mut rest }, 0).ok()?;
+            Some([version, &from[..from.len() - rest.len()]].concat())
+        })
+        .collect()
+}
+
 /// Read one serialized file and its children through, making nothing
 /// (a data file's children: `deserialize_data_file` logs them and makes
 /// none).

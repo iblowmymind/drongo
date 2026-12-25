@@ -15,7 +15,7 @@ pub struct Types {
 
 /// The files among entries selected; folders keep their types.
 fn files(chosen: &[Item]) -> Vec<(&Item, Option<u64>)> {
-    chosen.iter().filter_map(|i| if let Source::Server(e) = &i.source { (!e.is_directory).then_some((i, e.file_type)) } else { None }).collect()
+    chosen.iter().filter_map(|i| if let Source::Server(e) = &i.source { (!e.is_directory && e.incomplete.is_none()).then_some((i, e.file_type)) } else { None }).collect()
 }
 
 impl Types {
@@ -98,10 +98,15 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(20., 20.), egui::Sense::hover());
         icons::paint(ui.painter(), item_icon(&item), rect.center(), 16., ui.visuals().text_color());
-        ui.add(egui::Label::new(widgets::strong(ui, &item.name)).wrap());
+        ui.add(egui::Label::new(widgets::strong(ui, item.shown_name())).wrap());
     });
     ui.add_space(4.);
     match (&item.source, st.pane(st.focus).place.clone()) {
+        (Source::Server(e) | Source::Floppy(e, _), place) if item.pages.is_some() || matches!(place, Place::Floppy { .. }) => {
+            st.inspecting = None;
+            fixed_facts(ui, &item, Some(e), &place.folder_text());
+        }
+        (Source::Host(path), _) if item.pages.is_some() => fixed_facts(ui, &item, None, &path.display().to_string()),
         (Source::Host(path), _) => {
             grid(ui, |row| {
                 row(&t!("browse-fact-kind"), item.kind.clone());
@@ -192,8 +197,42 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
             widgets::quiet(ui, t!("browse-fact-where"));
             ui.add(egui::Label::new(xerox_path::folder(volume_name(&volume, volumes), &path)).wrap());
         }
-        (Source::Server(_), Place::Host(_)) => {}
+        (Source::Server(_), Place::Host(_) | Place::Floppy { .. }) | (Source::Floppy(..), _) => {}
     }
+}
+
+/// The facts of what cannot be changed: an incomplete file, or a file on
+/// a floppy.
+fn fixed_facts(ui: &mut egui::Ui, item: &Item, e: Option<&FileEntry>, place: &str) {
+    if item.incomplete() {
+        ui.label(widgets::strong(ui, t!("floppy-incomplete")));
+        ui.add_space(4.);
+    }
+    grid(ui, |row| {
+        if let Some(pages) = &item.pages {
+            row(&t!("floppy-fact-pages"), pages.of_text());
+        } else {
+            row(&t!("browse-fact-size"), item.size.text());
+        }
+        match e {
+            Some(e) => {
+                let mut known = |label: &str, text: Option<String>| {
+                    if let Some(text) = text {
+                        row(label, text);
+                    }
+                };
+                known(&t!("browse-attr-type"), e.file_type.map(file_types::name));
+                known(&t!("browse-attr-created"), e.created_on.map(|t| date_text(Some(t))));
+                known(&t!("browse-fact-created-by"), e.created_by.clone());
+                known(&t!("browse-attr-modified"), e.modified_on.map(|t| date_text(Some(t))));
+                known(&t!("browse-fact-modified-by"), e.modified_by.clone());
+            }
+            None => row(&t!("browse-fact-modified"), date_text(item.modified)),
+        }
+    });
+    ui.add_space(4.);
+    widgets::quiet(ui, t!("browse-fact-where"));
+    ui.add(egui::Label::new(place).wrap());
 }
 
 /// Label and value rows, as the Inspector shows them.

@@ -20,12 +20,16 @@
 //! - out of a volume: plain files with the time they were created (when
 //!   Xerox software made their contents), or PCFA with everything;
 //! - between volumes: the server copies, with every attribute;
-//! - between folders of this computer: the bytes, times and permissions.
+//! - between folders of this computer: the bytes, times and permissions;
+//! - from a floppy: as from a volume, and into one with every attribute;
+//! - an incomplete file, from anywhere to anywhere: its pages, which join
+//!   those of the file already there.
 
 use super::*;
 use crate::archive_facts::{Archive, Facts};
-use crate::model::{path_part, PartKind};
+use crate::model::{path_part, PartKind, Put};
 use crate::fleet::Connection;
+use floppy::OnFloppy;
 use std::sync::Arc;
 use std::time::{Instant, UNIX_EPOCH};
 
@@ -53,6 +57,15 @@ pub enum Task {
     /// computer, as a folder: it is made here, then what is in it is
     /// queued, raw.
     ExportFolder { volume: String, path: String, name: String, into: PathBuf },
+    /// A file of a floppy into a server folder.
+    Store { file: Arc<OnFloppy>, volume: String, folder: String },
+    /// A file of a floppy into a folder of this computer.
+    Save { file: Arc<OnFloppy>, format: FileFormat, into: PathBuf },
+    /// An incomplete file of this computer into another of its folders.
+    JoinLocal { file: PathBuf, how: Relocation, format: FileFormat, into: PathBuf },
+    /// A volume's incomplete file, named by `fs.file.get`'s parameters,
+    /// from the folder `from` into any other.
+    Join { params: Value, from: Place, how: Relocation, format: FileFormat, into: Place },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -104,10 +117,22 @@ enum Running {
     /// The server folder an `ExportFolder` copies, and the folder of this
     /// computer made for it.
     Listing(JobId, Fetch<Vec<FileEntry>>, ServerFolder, PathBuf),
+    /// What there is of an incomplete file, on its way to another place.
+    Joining(JobId, Fetch<FileData>, FileFormat, Place, Option<Leaving>),
+    /// A file of a floppy or an incomplete one that the server stores.
+    Storing(JobId, Fetch<Put>, Place, Option<Leaving>),
+    /// The incomplete file moved, and what to say then.
+    Removing(JobId, Fetch<Value>, String, Place),
+}
+
+/// An incomplete file to delete once it is where it was moved to.
+struct Leaving {
+    params: Value,
+    from: Place,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Relocation {
+pub enum Relocation {
     Copy,
     Move,
 }
@@ -149,7 +174,7 @@ impl Transfers {
         for item in items {
             let read = match &item.source {
                 Source::Host(file) if !item.folder => own.read(file),
-                Source::Host(_) | Source::Server(_) => None,
+                Source::Host(_) | Source::Server(_) | Source::Floppy(..) => None,
             };
             match read {
                 Some(lines) => {
@@ -255,7 +280,10 @@ impl Task {
 }
 
 /// The transfer that moves `item` from `source` into `to`.
-pub fn plan_move(source: &Place, to: &Place, item: &Item) -> Result<(String, Task), (String, String)> {
+pub fn plan_move(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
+    if item.incomplete() && source.moves_to(to) {
+        return plan_join(source, to, item, export, Relocation::Move);
+    }
     match (source, to, &item.source) {
         (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("browse-job-move", name = item.name), Task::MoveLocal { from: file.clone(), into: into.clone() })),
         (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
@@ -268,10 +296,36 @@ pub fn plan_move(source: &Place, to: &Place, item: &Item) -> Result<(String, Tas
     }
 }
 
+/// The transfer that puts the incomplete file `item` with what `to` has of
+/// it.
+fn plan_join(source: &Place, to: &Place, item: &Item, format: FileFormat, how: Relocation) -> Result<(String, Task), (String, String)> {
+    let label = match how {
+        Relocation::Copy => t!("browse-job-copy-to", name = item.shown_name(), folder = to.folder_text()),
+        Relocation::Move => t!("browse-job-move-to", name = item.shown_name(), folder = to.folder_text()),
+    };
+    if source == to {
+        return Err((label, t!("floppy-already-there")));
+    }
+    match (source, to, &item.source) {
+        (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((label, Task::JoinLocal { file: file.clone(), how, format, into: into.clone() })),
+        (Place::Server { volume, path }, Place::Host(_) | Place::Server { .. }, Source::Server(_)) => {
+            Ok((label, Task::Join { params: server_params(volume, path, item), from: source.clone(), how, format, into: to.clone() }))
+        }
+        _ => Err((label, t!("browse-not-in-its-pane"))),
+    }
+}
+
 /// The transfer that copies `item` from `source` into `to`, with its label
 /// for Activity; or the label and why it cannot be done.
 pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
     match (source, to, &item.source) {
+        (_, Place::Floppy { .. }, _) => Err((t!("browse-job-copy", name = item.name), t!("floppy-read-only"))),
+        (Place::Floppy { .. }, Place::Host(into), Source::Floppy(_, file)) => Ok((t!("browse-job-copy", name = item.shown_name()), Task::Save { file: file.clone(), format: export, into: into.clone() })),
+        (Place::Floppy { .. }, Place::Server { volume, path }, Source::Floppy(_, file)) => {
+            Ok((t!("browse-job-copy-to", name = item.shown_name(), folder = to.folder_text()), Task::Store { file: file.clone(), volume: volume.clone(), folder: path.join("/") }))
+        }
+        // One of this computer is stored in a volume as any file is.
+        (Place::Host(_), Place::Host(_), _) | (Place::Server { .. }, _, _) if item.incomplete() => plan_join(source, to, item, export, Relocation::Copy),
         (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("browse-job-copy", name = item.name), Task::Local { file: file.clone(), into: into.clone() })),
         (Place::Host(_), Place::Server { volume, path }, Source::Host(file)) => {
             let label = t!("browse-job-copy-to", name = item.name, folder = to.folder_text());
@@ -292,15 +346,18 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
         (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
             Ok((t!("browse-job-copy-to", name = item.name, folder = to.folder_text()), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
         }
-        (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) => Err((t!("browse-job-copy", name = item.name), t!("browse-not-in-its-pane"))),
+        (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) | (Place::Floppy { .. }, _, Source::Host(_) | Source::Server(_)) | (_, _, Source::Floppy(..)) => Err((t!("browse-job-copy", name = item.name), t!("browse-not-in-its-pane"))),
     }
 }
 
 /// `fs.file.put`'s parameters for a file of this computer, last changed at
 /// `modified`: PCFA when it carries the NSInterop seal, else plain under
 /// its own name, as `version` or the one in its name, with the type
-/// GlobalView gives its suffix.
+/// GlobalView gives its suffix.  An incomplete file joins its other parts.
 pub fn import_params(volume: &str, folder: &str, name: &str, version: Option<u16>, modified: Option<i64>, bytes: &[u8]) -> Value {
+    if floppy::is_incomplete(bytes) {
+        return json!({"volume": volume, "path": folder, "format": "parts", "data": crate::base64::encode(bytes)});
+    }
     let format = FileFormat::sniff(bytes);
     let mut p = json!({"volume": volume, "path": folder, "format": format.api(), "data": crate::base64::encode(bytes)});
     if let (FileFormat::Raw, Some(o)) = (format, p.as_object_mut()) {
@@ -337,6 +394,13 @@ fn give(params: &mut Value, facts: &Facts) {
 }
 
 /// What a finished store says in Activity.
+fn put_text(p: &Put) -> String {
+    match p {
+        Put::Incomplete { name, .. } => t!("floppy-stored-incomplete", name = name),
+        Put::Stored(s) => stored_text(s),
+    }
+}
+
 fn stored_text(s: &Stored) -> String {
     let text = if s.items > 1 { t!("browse-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("browse-stored", name = s.name, version = s.version) };
     match &s.not_kept {
@@ -374,12 +438,12 @@ struct ImportFile {
 
 struct ImportDone {
     id: JobId,
-    outcome: Result<Stored, String>,
+    outcome: Result<Put, String>,
     dest: Place,
 }
 
 /// A file read, with the bytes the server must hold after it is stored
-/// (None for PCFA, which it unpacks).
+/// (None for PCFA and parts, which it unpacks).
 struct ImportReady {
     id: JobId,
     params: Value,
@@ -437,7 +501,7 @@ fn take_batch(queue: &std::sync::Mutex<std::sync::mpsc::Receiver<ImportFile>>) -
 fn read_import(f: &ImportFile) -> Result<(Value, Option<u64>), String> {
     let bytes = kit::read_file(&f.file)?;
     let modified = std::fs::metadata(&f.file).ok().and_then(|m| modified_on(&m));
-    let size = (FileFormat::sniff(&bytes) == FileFormat::Raw).then_some(bytes.len() as u64);
+    let size = (FileFormat::sniff(&bytes) == FileFormat::Raw && !floppy::is_incomplete(&bytes)).then_some(bytes.len() as u64);
     let mut params = import_params(&f.volume, &f.folder, &file_name(&f.file), f.version, modified, &bytes);
     if let (Some(_), Some(facts)) = (size, f.archive.as_ref().and_then(|a| a.file(&f.file))) {
         give(&mut params, facts);
@@ -447,11 +511,11 @@ fn read_import(f: &ImportFile) -> Result<(Value, Option<u64>), String> {
 
 /// The answer to a store, which is a failure when the server holds another
 /// size than was sent.
-fn import_outcome(answer: Result<Value, String>, sent: Option<u64>) -> Result<Stored, String> {
-    let stored: Stored = answer.and_then(|v| crate::model::parse("fs.file.put", v))?;
-    match (sent, stored.size) {
-        (Some(sent), Some(held)) if sent != held => Err(t!("browse-stored-short", held = held, sent = sent)),
-        (Some(_) | None, _) => Ok(stored),
+fn import_outcome(answer: Result<Value, String>, sent: Option<u64>) -> Result<Put, String> {
+    let put: Put = answer.and_then(|v| crate::model::parse("fs.file.put", v))?;
+    match (sent, &put) {
+        (Some(sent), Put::Stored(Stored { size: Some(held), .. })) if sent != *held => Err(t!("browse-stored-short", held = *held, sent = sent)),
+        (Some(_) | None, _) => Ok(put),
     }
 }
 
@@ -491,7 +555,7 @@ fn pump_imports(here: &mut Here, st: &mut State) {
         pool.in_flight = pool.in_flight.saturating_sub(done.len());
     }
     for d in done {
-        tr.answered(here.conn, d.id, d.outcome.map(|s| stored_text(&s)));
+        tr.answered(here.conn, d.id, d.outcome.map(|p| put_text(&p)));
         tr.touched(d.dest);
     }
     for j in &mut tr.jobs {
@@ -605,6 +669,52 @@ fn pump_running(here: &mut Here, st: &mut State) {
             st.transfers.answered(here.conn, id, done);
             st.transfers.touched(dest);
         }
+        Running::Joining(id, mut f, format, into, leaving) => {
+            if !f.poll(here.conn) {
+                st.transfers.running = Running::Joining(id, f, format, into, leaving);
+                return;
+            }
+            let parts = answered(f.value.take()).and_then(|data| {
+                let bytes = crate::base64::decode(&data.data).ok_or_else(|| t!("kit-damaged-file"))?;
+                floppy::decode(&data.name, &bytes).map(OnFloppy::Named)
+            });
+            match (parts, &into) {
+                (Ok(file), Place::Server { volume, path }) => {
+                    let mut put = Fetch::default();
+                    put.request(here.conn, "fs.file.put", floppy::put_params(volume, &path.join("/"), &file));
+                    st.transfers.running = Running::Storing(id, put, into, leaving);
+                }
+                (Ok(file), Place::Host(dir)) => {
+                    st.transfers.finish(id, floppy::save(dir, &file, format));
+                    st.transfers.touched(into);
+                }
+                (Ok(_), Place::Floppy { .. }) => st.transfers.finish(id, Err(t!("floppy-read-only"))),
+                (Err(why), _) => st.transfers.finish(id, Err(why)),
+            }
+        }
+        Running::Storing(id, mut f, into, leaving) => {
+            if !f.poll(here.conn) {
+                st.transfers.running = Running::Storing(id, f, into, leaving);
+                return;
+            }
+            st.transfers.touched(into);
+            match (answered(f.value.take()).map(|p| put_text(&p)), leaving) {
+                (Ok(text), Some(l)) => {
+                    let mut delete = Fetch::default();
+                    delete.request(here.conn, "fs.file.delete", l.params);
+                    st.transfers.running = Running::Removing(id, delete, text, l.from);
+                }
+                (done, _) => st.transfers.answered(here.conn, id, done),
+            }
+        }
+        Running::Removing(id, mut f, text, from) => {
+            if !f.poll(here.conn) {
+                st.transfers.running = Running::Removing(id, f, text, from);
+                return;
+            }
+            st.transfers.answered(here.conn, id, answered(f.value.take()).map(|_| text));
+            st.transfers.touched(from);
+        }
     }
 }
 
@@ -678,6 +788,28 @@ fn start_next(here: &mut Here, st: &mut State) {
             }
             Err(e) => st.transfers.finish(id, Err(e)),
         },
+        Task::Store { file, volume, folder } => {
+            let mut put = Fetch::default();
+            put.request(here.conn, "fs.file.put", floppy::put_params(&volume, &folder, &file));
+            st.transfers.running = Running::Storing(id, put, Place::on_server(&volume, &folder), None);
+        }
+        Task::Save { file, format, into } => {
+            st.transfers.finish(id, floppy::save(&into, &file, format));
+            st.transfers.touched(Place::Host(into));
+        }
+        Task::JoinLocal { file, how, format, into } => {
+            st.transfers.finish(id, join_local(&file, how, format, &into));
+            if let (Relocation::Move, Some(from)) = (how, file.parent()) {
+                st.transfers.touched(Place::Host(from.to_path_buf()));
+            }
+            st.transfers.touched(Place::Host(into));
+        }
+        Task::Join { params, from, how, format, into } => {
+            let mut get = Fetch::default();
+            get.request(here.conn, "fs.file.get", params.clone());
+            let leaving = (how == Relocation::Move).then_some(Leaving { params, from });
+            st.transfers.running = Running::Joining(id, get, format, into, leaving);
+        }
     }
 }
 
@@ -700,6 +832,18 @@ fn queue_folder(transfers: &mut Transfers, items: &[Item], archive: &Option<Arc<
 }
 
 // --- this computer's own files ---
+
+/// Put the incomplete file `file` with what the folder `into` has of it.
+fn join_local(file: &Path, how: Relocation, format: FileFormat, into: &Path) -> Result<String, String> {
+    let name = file_name(file);
+    let parts = floppy::decode(&name, &kit::read_file(file)?)?;
+    let done = floppy::save(into, &OnFloppy::Named(parts), format)?;
+    match how {
+        Relocation::Copy => {}
+        Relocation::Move => std::fs::remove_file(file).map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?,
+    }
+    Ok(done)
+}
 
 /// Move a file or folder of this computer into the folder `into`, never
 /// over what is there.
@@ -779,7 +923,7 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<LocalCopy, String> {
 
 /// Make the folder `name` in `into`, or "name (1)" and on when it is
 /// taken; where it was made.
-fn make_dir(into: &Path, name: &str) -> Result<PathBuf, String> {
+pub fn make_dir(into: &Path, name: &str) -> Result<PathBuf, String> {
     (0..1000)
         .map(|n| into.join(if n == 0 { name.to_string() } else { format!("{name} ({n})") }))
         .find_map(|p| match std::fs::create_dir(&p) {
@@ -800,7 +944,7 @@ pub fn remove_local(items: &[Item]) -> Vec<String> {
                 let r = if p.is_dir() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
                 r.err().map(|e| t!("browse-not-deleted", name = i.name, error = e.to_string()))
             }
-            Source::Server(_) => None,
+            Source::Server(_) | Source::Floppy(..) => None,
         })
         .collect()
 }
@@ -883,7 +1027,7 @@ mod tests {
 
     fn host(name: &str, folder: bool) -> Item {
         let (base, version) = split_version(name);
-        Item { key: name.into(), name: base.into(), folder, size: Size::Unknown, kind: String::new(), version: version.map(u32::from), modified: None, source: Source::Host(Path::new("/x").join(name)) }
+        Item { key: name.into(), name: base.into(), folder, size: Size::Unknown, kind: String::new(), version: version.map(u32::from), modified: None, pages: None, source: Source::Host(Path::new("/x").join(name)) }
     }
 
     #[test]

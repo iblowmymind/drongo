@@ -1219,11 +1219,31 @@ pub struct FileEntry {
     pub number_of_children: Option<u64>,
     #[serde(default)]
     pub temporary: Option<bool>,
+    /// Of a file only partly copied from floppies: no path names it.
+    #[serde(default)]
+    pub incomplete: Option<Incomplete>,
+}
+
+/// The parts there are of an incomplete file.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Incomplete {
+    /// Which one it is in its folder.
+    pub number: u32,
+    /// The first and last page of each run of pages there.
+    pub runs: Vec<(u32, u32)>,
+    /// How many pages the file has: a guess until its last part is there.
+    pub pages: u32,
+    pub last_part: bool,
 }
 
 impl FileEntry {
-    /// The entry's name as a path part.
+    /// The entry's name as a path part; an incomplete file's tells it from
+    /// the others of its folder.
     pub fn path_name(&self) -> String {
+        if let Some(i) = &self.incomplete {
+            return format!("{} ({})", self.name, i.number);
+        }
         let kind = if self.is_directory { PartKind::Folder } else { PartKind::File };
         self.version.map_or_else(|| self.name.clone(), |v| path_part(kind, &self.name, v))
     }
@@ -1285,6 +1305,15 @@ impl FileFormat {
             _ => FileFormat::Raw,
         }
     }
+}
+
+/// What `fs.file.put` answers.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(untagged)]
+pub enum Put {
+    /// Parts of a file, of which others are missing.
+    Incomplete { name: String, incomplete: u32 },
+    Stored(Stored),
 }
 
 /// What `fs.file.put` stored.

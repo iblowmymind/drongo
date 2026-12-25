@@ -312,7 +312,8 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
         return Ok(Value::Array(drawers.iter().map(|d| json!({"name": d.name, "isDirectory": true, "pages": c.server.fs.pages(&volume, &d.name)})).collect()));
     };
     let (t, node) = fs_folder(c, &volume, drawer, parts)?;
-    let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().map(|[o, d, n]| format!("{n}:{d}:{o}"));
+    // A file may come with an empty name (from a floppy): nobody.
+    let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[o, d, n]| format!("{n}:{d}:{o}"));
     let incomplete = if c.flag("incomplete")?.unwrap_or(false) { t.path(&node) } else { None };
     Ok(Value::Array(
         t.children(&node)

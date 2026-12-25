@@ -1348,10 +1348,14 @@ pub fn save_pdf(name: &str, data: &str) -> Result<Option<std::path::PathBuf>, St
 /// (seconds since 1970) when given; returns where it went.  A file that
 /// can't be written whole is not left behind.
 pub fn save_in(dir: &std::path::Path, name: &str, data: &str, modified: Option<i64>) -> Result<std::path::PathBuf, String> {
-    let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
+    save_bytes(dir, name, &crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?, modified)
+}
+
+/// `save_in` for bytes.
+pub fn save_bytes(dir: &std::path::Path, name: &str, bytes: &[u8], modified: Option<i64>) -> Result<std::path::PathBuf, String> {
     let time = modified.and_then(|t| u64::try_from(t).ok()).map(|t| std::time::UNIX_EPOCH + Duration::from_secs(t));
     write_new(dir, &safe_name(name), |f| {
-        std::io::Write::write_all(f, &bytes)?;
+        std::io::Write::write_all(f, bytes)?;
         time.map_or(Ok(()), |t| f.set_modified(t))
     })
     .map_err(|e| match e {
