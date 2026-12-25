@@ -1515,6 +1515,22 @@ fn a_stored_file_keeps_the_dates_it_came_with_under_a_clock_offset() {
     assert_eq!((got["result"]["createdOn"].as_i64(), got["result"]["modifiedOn"].as_i64()), (Some(created), Some(modified)));
 }
 
+/// A file from an archive was written by someone this network never had.
+#[test]
+fn a_stored_file_keeps_who_wrote_it_and_a_name_too_long_is_refused() {
+    let s = server("author");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    let put = |by: &str| call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "DLion.germ", "data": methods::base64(b"germ"), "createdBy": by}));
+    assert!(put("Atkinson.pa")["error"].is_null());
+    let f = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"}))["result"][0].clone();
+    assert_eq!((&f["createdBy"], &f["modifiedBy"]), (&json!("Atkinson.pa::"), &json!("Atkinson.pa::")), "{f}");
+    for by in ["", &"x".repeat(200)] {
+        assert_eq!(put(by)["error"]["code"], methods::INVALID_PARAMS, "{by}");
+    }
+}
+
 /// What cannot be stored leaves nothing: no empty file, no attributes.
 /// And an attributes file that cannot be read is not written over.
 #[cfg(unix)]

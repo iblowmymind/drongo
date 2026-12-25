@@ -9,6 +9,7 @@
 
 use super::more::{base64, payload, MAX_PAYLOAD};
 use super::{bad, refused, Call, Fault};
+use crate::chs::Name;
 use crate::pcfa::{self, Item};
 use crate::store::Share;
 use crate::xns::courier::Writer;
@@ -201,7 +202,7 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>
     if !d.tree.is_dir(&dir) {
         return Err(refused("Files can only be put in a drawer or a folder."));
     }
-    let server = crate::chs::Name::parse(&c.server.name(), &crate::chs::Name::default());
+    let server = Name::parse(&c.server.name(), &Name::default());
     let fallback: User = [server.organization.clone(), server.domain.clone(), server.object.clone()];
     let mut w = Writer::default();
     w.long(serial::Version::Three.number());
@@ -234,9 +235,9 @@ fn store_failure(e: &Fail) -> String {
 }
 
 /// fs.file.put {volume, path, data, format?, name?, type?, version?,
-/// createdOn?, modifiedOn?}: store a file in the folder at path (raw needs
+/// createdOn?, modifiedOn?, createdBy?}: store a file in the folder at path (raw needs
 /// name; a PC File Access file brings its own, which name replaces, as the
-/// times do).  A name already there gets a new version unless version
+/// times and the user do).  A name already there gets a new version unless version
 /// (1..=65534) is given.  `size` is what the volume then holds, to compare
 /// with what was sent.
 pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
@@ -259,6 +260,10 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     }
     it.created = xerox(c, "createdOn")?.unwrap_or(it.created);
     it.modified = xerox(c, "modifiedOn")?.unwrap_or(it.modified);
+    if let Some(by) = c.params.get("createdBy").filter(|v| !v.is_null()) {
+        let by = by.as_str().map(|n| Name::parse(n, &Name::default())).filter(|n| !n.object.is_empty() && !n.too_long()).ok_or_else(|| bad("\"createdBy\" must be a user's name"))?;
+        it.created_by = Some([by.organization, by.domain, by.object]);
+    }
     let version = version(c)?;
     let (items, documents) = count(&it);
     let (name, version, size) = store(c, &d, &parts, &it, version)?;

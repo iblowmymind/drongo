@@ -24,6 +24,9 @@ use std::path::Path;
 /// some hundred thousand files would take.
 const MAX_BYTES: u64 = 128 << 20;
 
+/// The most characters of a user's name in a Clearinghouse.
+const MAX_AUTHOR: usize = 40;
+
 /// The times a Xerox date holds, in seconds since 1970: 1901 to 2037.
 const TIMES: std::ops::RangeInclusive<i64> = -2_177_452_800..=2_117_514_495;
 
@@ -127,7 +130,7 @@ fn manifest_line(line: &str) -> Option<(String, Facts)> {
     let facts = Facts {
         file_type: file_type(label),
         created: Some(created),
-        author: (!author.is_empty() && !author.eq_ignore_ascii_case("unknown")).then(|| author.to_string()),
+        author: (!author.is_empty() && author.chars().count() <= MAX_AUTHOR && !author.eq_ignore_ascii_case("unknown")).then(|| author.to_string()),
     };
     Some((path.to_lowercase(), facts))
 }
