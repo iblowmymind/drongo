@@ -196,6 +196,15 @@ struct Edge {
     end: i32,
 }
 
+/// Where a shape begins if its top lies just between two rows.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Top {
+    Lower,
+    Upper,
+    /// In the upper row, and at the left of two pixels its left side is between.
+    UpperLeft,
+}
+
 impl Edge {
     fn carry(&mut self) {
         if (self.error > 0) == self.right {
@@ -206,7 +215,7 @@ impl Edge {
     }
 
     /// The side from one corner to another, as it is at a row.
-    fn new(from: Point, to: Point, row: i32) -> Edge {
+    fn new(from: Point, to: Point, row: i32, left: bool) -> Edge {
         let rows = (to.y - from.y).max(1);
         let across = (to.x - from.x).abs();
         let right = to.x > from.x;
@@ -222,7 +231,7 @@ impl Edge {
             edge.error += signed(narrow(rest % wide(rows)));
             edge.carry();
         }
-        let x = pixel(edge.x);
+        let x = pixel(edge.x - i32::from(left && !right));
         let off = i64::from(edge.x - x * 8 + if right { -4 } else { 4 });
         edge.error = i32::try_from((i64::from(rows) * off) >> 3).unwrap_or(0);
         edge.x = x;
@@ -543,13 +552,13 @@ impl Tracer<'_> {
         self.stamp(point(at.x - middle, at.y - middle), brush(Mark::Round, false, width), paint);
     }
 
-    /// Fills between the two sides of a shape that has no dents. Its first row
-    /// is the one its top is nearest to when `lift` eighths higher.
-    fn polygon(&mut self, corners: &[Point], lift: i32, paint: Paint) {
+    /// Fills between the two sides of a shape that has no dents.
+    fn polygon(&mut self, corners: &[Point], begin: Top, paint: Paint) {
         let Some((top, &highest)) = corners.iter().enumerate().min_by_key(|(_, p)| p.y) else { return };
         let bottom = pixel(corners.iter().map(|p| p.y).max().unwrap_or(highest.y));
         let count = corners.len();
         // Down each side, past the corners a row has already passed.
+        let first = pixel(highest.y - i32::from(begin != Top::Lower));
         let mut corner = [top; 2];
         let mut next = |side: usize, row: i32| {
             for _ in 0..count {
@@ -557,12 +566,11 @@ impl Tracer<'_> {
                 corner[side] = (corner[side] + if side == 0 { count - 1 } else { 1 }) % count;
                 let to = corners[corner[side]];
                 if row < pixel(to.y) {
-                    return Edge::new(from, to, row);
+                    return Edge::new(from, to, row, begin == Top::UpperLeft && row == first);
                 }
             }
-            Edge::new(highest, highest, row)
+            Edge::new(highest, highest, row, false)
         };
-        let first = pixel(highest.y - lift);
         let mut edges = [next(0, first), next(1, first)];
         for row in first..bottom.min(self.picture.bottom()) {
             if row > first {
@@ -590,7 +598,12 @@ impl Tracer<'_> {
             self.fill(area, paint);
         } else {
             let [a, b] = [plus(to, half(side)), plus(from, half(side))];
-            self.polygon(&[a, b, minus(b, side), minus(a, side)], extra - DASH, paint);
+            let begin = match (extra, width) {
+                (WHOLE, 2) if (from.x < to.x) == (from.y < to.y) => Top::UpperLeft,
+                (WHOLE, _) => Top::Upper,
+                _ => Top::Lower,
+            };
+            self.polygon(&[a, b, minus(b, side), minus(a, side)], begin, paint);
         }
     }
 
@@ -650,7 +663,7 @@ impl Tracer<'_> {
         };
         for triangle in paint.iter().flat_map(|_| &triangles) {
             if let Some(paint) = paint {
-                self.polygon(triangle, 0, paint);
+                self.polygon(triangle, Top::Lower, paint);
             }
         }
         start
@@ -703,7 +716,7 @@ impl Tracer<'_> {
     /// `corners` are in eighths, `dots` the pixels they are at.
     fn triangle(&mut self, corners: [Point; 3], dots: [Point; 3], line: Option<Line>, fill: Option<Fill>) {
         if let Some(fill) = fill {
-            self.polygon(&corners, 0, self.paint(fill));
+            self.polygon(&corners, Top::Lower, self.paint(fill));
         }
         let Some(line) = line else { return };
         for at in dots {
@@ -835,7 +848,7 @@ impl Tracer<'_> {
     /// The area between two places a line is as wide as `a` and `b` at.
     fn quad(&mut self, from: Point, a: Point, to: Point, b: Point, paint: Paint) {
         let [near, far] = [plus(from, half(a)), plus(to, half(b))];
-        self.polygon(&[far, near, minus(near, a), minus(far, b)], WHOLE - DASH, paint);
+        self.polygon(&[far, near, minus(near, a), minus(far, b)], Top::Upper, paint);
     }
 
     pub fn draw(&mut self, shape: &Shape) {
@@ -1168,7 +1181,7 @@ impl Tracer<'_> {
             }
             corners.truncate(MOST);
             // Here the workstation does keep the color of a gray.
-            self.polygon(&corners, 0, self.pattern(fill));
+            self.polygon(&corners, Top::Lower, self.pattern(fill));
         }
         if let Some(line) = line {
             self.curve([start, meeting, end], sharpness, line, [End::Round; 2]);
