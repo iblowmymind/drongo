@@ -1,33 +1,33 @@
 //! The External Mail Gateway's commands in the Mail Service context: Add,
 //! Change, Delete, List and Show Foreign Gateway(s), Add, Delete and List
 //! Foreign Domain(s), Change RS232C Port, Show RS232C Port Statistics and
-//! Expunge Mail Gateway, as the Mail Service 10.0 booklet (610E02820)
-//! describes them, with the Services 11.2 MailGateway message texts
-//! (prompts, interval messages, transfer states).  A phone number is a
-//! `host:port` in Drongo.
+//! Expunge Mail Gateway.  Their dialogues are those of Services 11.0's
+//! `MGWExtInterfaceImpl`, which are the Mail Service 10.0 booklet's
+//! (610E02820), with its MailGateway message texts; that the domain is this
+//! server's own and the dialer are Services 11.2's.  A phone number is a
+//! `host:port` in Drongo, or `!name` for a gateway reached over the
+//! internetwork.
 
 use super::super::{Access, Command, Context, Outcome, Session, Stop};
+use super::{started, stopped};
 use crate::catalog::Service;
 use crate::chs::{MAX_DOMAIN, MAX_ORGANIZATION};
-use crate::mail::gateway::{intervals, registration, parse_time, time_text, Foreign, Interval, Refused};
+use crate::mail::gateway::{intervals, registration, time_text, Foreign, Interval, Refused, NETWORK_MARK};
 use crate::server::Run;
+use crate::xns::mail::gateway as network;
 use std::sync::atomic::Ordering;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Context::Service(Service::Mail)), access, when, run }
 }
 
-fn stopped(s: &Session) -> bool {
-    s.server.state(Service::Mail) == Some(Run::Stopped)
-}
-
 pub static COMMANDS: &[Command] = &[
-    cmd("Add Foreign Domain", Access::Enabled, super::super::always, add_foreign_domain),
-    cmd("Add Foreign Gateway", Access::Enabled, super::super::always, add_foreign_gateway),
-    cmd("Change Foreign Gateway", Access::Enabled, super::super::always, change_foreign_gateway),
-    cmd("Change RS232C Port", Access::Enabled, super::super::always, change_port),
-    cmd("Delete Foreign Domain", Access::Enabled, super::super::always, delete_foreign_domain),
-    cmd("Delete Foreign Gateway", Access::Enabled, super::super::always, delete_foreign_gateway),
+    cmd("Add Foreign Domain", Access::Enabled, started, add_foreign_domain),
+    cmd("Add Foreign Gateway", Access::Enabled, started, add_foreign_gateway),
+    cmd("Change Foreign Gateway", Access::Enabled, started, change_foreign_gateway),
+    cmd("Change RS232C Port", Access::Enabled, started, change_port),
+    cmd("Delete Foreign Domain", Access::Enabled, started, delete_foreign_domain),
+    cmd("Delete Foreign Gateway", Access::Enabled, started, delete_foreign_gateway),
     cmd("Expunge Mail Gateway", Access::Enabled, stopped, expunge),
     cmd("List Foreign Domains", Access::LoggedOn, super::super::always, list_foreign_domains),
     cmd("List Foreign Gateways", Access::LoggedOn, super::super::always, list_foreign_gateways),
@@ -35,166 +35,153 @@ pub static COMMANDS: &[Command] = &[
     cmd("Show RS232C Port Statistics", Access::LoggedOn, super::super::always, show_port_statistics),
 ];
 
+const NOT_KNOWN: &str = "No such Foreign Gateway is known to this Mail Service.";
+const NONE_FOUND: &str = "None found.";
+
 fn say(s: &mut Session, text: &str) -> Outcome {
     s.say(text).map_err(Stop::from)
 }
 
-fn failed(s: &mut Session, e: &crate::prefix::Error) -> Outcome {
-    say(s, &format!("Unexpected problem. ({e})"))
+fn error(s: &mut Session, text: &str) -> Outcome {
+    say(s, &format!("ERROR: {text}"))
 }
 
-/// A phone number: Drongo dials and answers `host:port`.
-fn ask_phone(s: &mut Session, prompt: &str) -> Result<Option<String>, Stop> {
-    loop {
-        let t = s.ask(prompt)?.trim().to_string();
-        if t.is_empty() {
-            return Ok(None);
-        }
-        if crate::rbs::run::dial_address(&t).is_some() {
-            return Ok(Some(t));
-        }
-        s.say("Invalid address")?;
+/// How a change went, as the last line of its command.
+fn told(s: &mut Session, r: crate::mail::Result<Result<(), Refused>>) -> Outcome {
+    match r {
+        Ok(Ok(())) => say(s, "Done."),
+        Ok(Err(r)) => error(s, r.text()),
+        Err(e) => error(s, &format!("Unexpected problem. ({e})")),
     }
 }
 
-/// A known foreign gateway's number, or why not.
+/// A question whose No gives the command up.
+fn confirm(s: &mut Session, question: &str) -> Outcome {
+    if s.confirm(question)? { Ok(()) } else { Err(Stop::Cancel) }
+}
+
+/// A phone number as it is kept: Drongo dials and answers `host:port`;
+/// `!` before a name or a network address goes over the internetwork.
+fn ask_phone(s: &mut Session, prompt: &str, default: &str) -> Result<String, Stop> {
+    let typed = s.ask_until(prompt, default, |t| match t {
+        t if t.starts_with(NETWORK_MARK) || crate::rbs::run::dial_address(t).is_some() => Ok(t.to_string()),
+        _ => Err("Invalid address"),
+    })?;
+    let Some(name) = typed.strip_prefix(NETWORK_MARK) else { return Ok(typed) };
+    if let Err(why) = network::address(&s.server, name) {
+        s.say(why)?;
+        return Err(Stop::Cancel);
+    }
+    Ok(network::number(&s.server, name))
+}
+
+/// The number of a gateway that should be known, and it if it is.
+fn ask_known(s: &mut Session, prompt: &str) -> Result<Option<Foreign>, Stop> {
+    let typed = s.ask_needed(prompt, "")?;
+    let phone = typed.strip_prefix(NETWORK_MARK).map(|n| network::number(&s.server, n)).unwrap_or(typed);
+    Ok(s.server.mail.foreign_gateway(&phone).ok().flatten())
+}
+
 fn known(s: &mut Session, prompt: &str) -> Result<Option<Foreign>, Stop> {
-    let typed = s.ask(prompt)?.trim().to_string();
-    if typed.is_empty() {
-        return Ok(None);
+    let f = ask_known(s, prompt)?;
+    if f.is_none() {
+        error(s, NOT_KNOWN)?;
     }
-    match s.server.mail.foreign_gateway(&typed) {
-        Ok(Some(f)) => Ok(Some(f)),
-        Ok(None) => {
-            s.say("No such foreign gateway is known to this Mail Service.")?;
-            Ok(None)
-        }
-        Err(e) => {
-            failed(s, &e)?;
-            Ok(None)
-        }
-    }
+    Ok(f)
 }
 
-fn ask_time(s: &mut Session, prompt: &str) -> Result<Option<u32>, Stop> {
-    loop {
-        let t = s.ask(prompt)?;
-        if t.trim().is_empty() {
-            return Ok(None);
-        }
-        if let Some(m) = parse_time(&t) {
-            return Ok(Some(m));
-        }
-        s.say("Illegal Interval")?;
-    }
+/// A time of day, or a length of time, in minutes.
+fn ask_minutes(s: &mut Session, prompt: &str) -> Result<u32, Stop> {
+    s.ask_until(prompt, "", |a| crate::xtime::parse_clock(a).map(|t| t / 60).ok_or("Invalid time"))
 }
 
-/// A new interval's start and stop; split at midnight when it runs past.
-fn ask_interval(s: &mut Session, start_prompt: &str, stop_prompt: &str) -> Result<Option<Vec<Interval>>, Stop> {
-    let Some(start) = ask_time(s, start_prompt)? else { return Ok(None) };
-    let Some(stop) = ask_time(s, stop_prompt)? else { return Ok(None) };
-    let Some(v) = intervals(start, stop) else {
-        s.say("Illegal Interval")?;
-        return Ok(None);
-    };
-    if v.len() == 2 {
-        s.say("Interval had to be split in two at midnight.")?;
+/// A calling interval's start and length.
+fn ask_interval(s: &mut Session) -> Result<(u32, u32), Stop> {
+    Ok((ask_minutes(s, "Start time of calling interval")?, ask_minutes(s, "Length of calling interval")?))
+}
+
+/// The calling intervals that a start and a length make, saying so when
+/// they are two.
+fn made(s: &mut Session, (start, length): (u32, u32)) -> Result<Option<Vec<Interval>>, Stop> {
+    let v = intervals(start, length);
+    match v.as_deref() {
+        None => error(s, "Illegal Interval")?,
+        Some([_, _]) => say(s, "Interval had to be split in two at midnight.")?,
+        Some(_) => {}
     }
-    Ok(Some(v))
+    Ok(v)
 }
 
 fn add_foreign_gateway(s: &mut Session) -> Outcome {
-    let Some(phone) = ask_phone(s, "Phone number")? else { return Ok(()) };
-    let Some(v) = ask_interval(s, "Start time of calling interval", "Stop time of calling interval")? else { return say(s, "No Change Was Made") };
-    if !s.confirm("Confirm")? {
-        return say(s, "No Change Was Made");
+    let phone = ask_phone(s, "Phone number", "")?;
+    if s.server.mail.foreign_gateway(&phone).is_ok_and(|f| f.is_some()) {
+        return error(s, Refused::Known.text());
     }
-    match s.server.mail.add_foreign_gateway(&phone, &v) {
-        Ok(Ok(())) => say(s, "Done."),
-        Ok(Err(r)) => say(s, r.text()),
-        Err(e) => failed(s, &e),
-    }
+    let typed = ask_interval(s)?;
+    let Some(v) = made(s, typed)? else { return Ok(()) };
+    let r = s.server.mail.add_foreign_gateway(&phone, &v);
+    told(s, r)
 }
 
-const CHANGES: &[&str] = &["Add calling interval", "Change calling interval", "Delete calling interval", "Change foreign gateway phone number"];
+const CHANGES: &[&str] = &["Add, change or delete calling interval", "Change foreign gateway phone number"];
 
 fn change_foreign_gateway(s: &mut Session) -> Outcome {
     let Some(f) = known(s, "Phone number")? else { return Ok(()) };
-    let items: Vec<String> = CHANGES.iter().map(|c| (*c).to_string()).collect();
-    let Some(choice) = s.choose("Select one of the following", &items)? else { return say(s, "No Change Was Made") };
-    let m = s.server.mail.clone();
-    let r = match choice {
-        0 => {
-            let Some(v) = ask_interval(s, "Start time of new calling interval", "Stop time of new calling interval")? else { return say(s, "No Change Was Made") };
-            if !s.confirm("Confirm")? {
-                return say(s, "No Change Was Made");
-            }
-            m.add_intervals(&f.phone, &v)
-        }
-        1 => {
-            let Some(start) = ask_time(s, "Start time of existing calling interval")? else { return say(s, "No Change Was Made") };
-            if !f.intervals.iter().any(|i| i.start == start) {
-                return say(s, "No such calling interval exists.");
-            }
-            let Some(v) = ask_interval(s, "Start time of new calling interval", "Stop time of new calling interval")? else { return say(s, "No Change Was Made") };
-            if !s.confirm("Confirm")? {
-                return say(s, "No Change Was Made");
-            }
-            // The old interval goes first so the new one may overlap it.
-            match m.delete_interval(&f.phone, start) {
-                Ok(Ok(())) => match m.add_intervals(&f.phone, &v) {
-                    Ok(Err(r)) => {
-                        let old = f.intervals.iter().filter(|i| i.start == start).copied().collect::<Vec<_>>();
-                        let _ = m.add_intervals(&f.phone, &old);
-                        Ok(Err(r))
-                    }
-                    other => other,
-                },
-                other => other,
-            }
-        }
-        2 => {
-            let Some(start) = ask_time(s, "Start time of existing calling interval")? else { return say(s, "No Change Was Made") };
-            if !f.intervals.iter().any(|i| i.start == start) {
-                return say(s, "No such calling interval exists.");
-            }
-            let last = f.intervals.len() == 1;
-            if !s.confirm(if last { "Delete final calling interval.  Confirm" } else { "Confirm" })? {
-                return say(s, "No Change Was Made");
-            }
-            m.delete_interval(&f.phone, start)
-        }
-        _ => {
-            let Some(new) = ask_phone(s, "New number")? else { return say(s, "No Change Was Made") };
-            if !s.confirm("Confirm")? {
-                return say(s, "No Change Was Made");
-            }
-            m.renumber_foreign_gateway(&f.phone, &new)
-        }
-    };
-    match r {
-        Ok(Ok(())) => say(s, "Done."),
-        Ok(Err(r)) => say(s, r.text()),
-        Err(e) => failed(s, &e),
+    s.term.put(&intervals_text(&f))?;
+    if s.choose_default("Select one of the following", CHANGES, None)? == 0 {
+        return change_interval(s, &f);
     }
+    let new = ask_phone(s, "New number", &f.phone)?;
+    if new.eq_ignore_ascii_case(&f.phone) {
+        s.say("No Change Was Made")?;
+        return Err(Stop::Cancel);
+    }
+    confirm(s, "Change phone number.  Confirm")?;
+    let r = s.server.mail.renumber_foreign_gateway(&f.phone, &new);
+    told(s, r)
+}
+
+/// What a start and a length ask for: an interval that starts then goes
+/// with a length of 0, and changes with another.
+fn change_interval(s: &mut Session, f: &Foreign) -> Outcome {
+    let (start, length) = ask_interval(s)?;
+    let m = s.server.mail.clone();
+    let old = f.intervals.iter().find(|i| i.start == start);
+    match (old, length) {
+        (None, 0) => return error(s, Refused::NoSuchInterval.text()),
+        (None, _) => confirm(s, "Add calling interval.  Confirm")?,
+        (Some(_), 0) => {
+            confirm(s, "Delete calling interval.  Confirm")?;
+            return told(s, m.delete_interval(&f.phone, start));
+        }
+        (Some(_), _) => confirm(s, "Change calling interval.  Confirm")?,
+    }
+    let Some(new) = made(s, (start, length))? else { return Ok(()) };
+    // The old interval goes first so that the new one may overlap it, and
+    // comes back if the new one can't be had.
+    if old.is_some() {
+        if let Err(e) = m.delete_interval(&f.phone, start) {
+            return told(s, Err(e));
+        }
+    }
+    let r = m.add_intervals(&f.phone, &new);
+    if let (Some(old), Ok(Err(_)) | Err(_)) = (old, &r) {
+        let _ = m.add_intervals(&f.phone, &[*old]);
+    }
+    told(s, r)
 }
 
 fn delete_foreign_gateway(s: &mut Session) -> Outcome {
-    let Some(f) = known(s, "Foreign Gateway (phone number)")? else { return Ok(()) };
-    if !s.confirm("Confirm")? {
-        return say(s, "No Change Was Made");
-    }
+    let f = ask_known(s, "Phone number")?;
+    confirm(s, "Confirm")?;
+    let Some(f) = f else { return error(s, NOT_KNOWN) };
     if !f.domains.is_empty() {
-        s.say(&format!("Warning: {} foreign domain(s) are reached through this gateway and will be deleted.", f.domains.len()))?;
-        if !s.confirm("Confirm")? {
-            return say(s, "No Change Was Made");
-        }
+        s.say("Warning: Foreign Gateway still has Foreign Domain Attached.")?;
+        confirm(s, "Confirm")?;
     }
     unregister(s, &f.domains);
-    match s.server.mail.delete_foreign_gateway(&f.phone) {
-        Ok(()) => say(s, "Done."),
-        Err(e) => failed(s, &e),
-    }
+    let r = s.server.mail.delete_foreign_gateway(&f.phone);
+    told(s, r.map(Ok))
 }
 
 fn is_name_part(part: &str, longest: usize) -> bool {
@@ -202,15 +189,15 @@ fn is_name_part(part: &str, longest: usize) -> bool {
 }
 
 /// `Domain:Organization`, each a name the Clearinghouse can hold.
-fn ask_domain(s: &mut Session) -> Result<Option<String>, Stop> {
+fn ask_domain(s: &mut Session) -> Result<(String, String), Stop> {
     loop {
-        let t = s.ask("Foreign Domain name")?.trim().to_string();
-        if t.is_empty() {
-            return Ok(None);
-        }
+        let t = s.ask_needed("Foreign Domain name", "")?;
         match t.split_once(':').map(|(d, o)| (d.trim(), o.trim())) {
-            Some((d, o)) if is_name_part(d, MAX_DOMAIN) && is_name_part(o, MAX_ORGANIZATION) => return Ok(Some(format!("{d}:{o}"))),
-            _ => s.say("Must be of the form Domain:Organization")?,
+            Some((d, o)) if is_name_part(d, MAX_DOMAIN) && is_name_part(o, MAX_ORGANIZATION) => return Ok((d.into(), o.into())),
+            _ => {
+                s.say("NSName error")?;
+                s.say("Must be of the form Domain:Organization")?;
+            }
         }
     }
 }
@@ -224,104 +211,106 @@ fn unregister(s: &Session, domains: &[String]) {
 }
 
 fn add_foreign_domain(s: &mut Session) -> Outcome {
-    let Some(domain) = ask_domain(s)? else { return Ok(()) };
-    let (d, o) = domain.split_once(':').unwrap_or_default();
-    if s.server.chs.domain_exists(o, d) {
-        return say(s, "Message domain is served locally.");
-    }
-    if registration::gateways(&s.server.chs, d, o).is_some() {
-        return say(s, Refused::DomainServed.text());
-    }
+    let (d, o) = ask_domain(s)?;
+    let domain = format!("{d}:{o}");
     let Some(f) = known(s, "Foreign Gateway (phone number)")? else { return Ok(()) };
-    if !s.confirm("Confirm")? {
-        return say(s, "No Change Was Made");
+    if s.server.chs.domain_exists(&o, &d) {
+        return error(s, "Message domain is served locally.");
     }
-    match s.server.mail.add_foreign_domain(&domain, &f.phone) {
-        Ok(Ok(())) => match registration::add(&s.server.chs, d, o, &super::here(&s.server)) {
-            Ok(()) => say(s, "Done."),
-            Err(_) => {
-                let _ = s.server.mail.delete_foreign_domain(&domain);
-                say(s, "Could not add gateway info to the Clearinghouse.")
-            }
-        },
-        Ok(Err(r)) => say(s, r.text()),
-        Err(e) => failed(s, &e),
+    if s.server.mail.foreign_domain(&domain).is_some() {
+        return error(s, Refused::DomainServed.text());
     }
+    if registration::gateways(&s.server.chs, &d, &o).is_some() {
+        s.say("Warning: Foreign domain already served by some mail service")?;
+        confirm(s, "Add foreign domain.  Confirm")?;
+    }
+    let mut r = s.server.mail.add_foreign_domain(&domain, &f.phone);
+    if matches!(r, Ok(Ok(()))) && registration::add(&s.server.chs, &d, &o, &super::here(&s.server)).is_err() {
+        r = s.server.mail.delete_foreign_domain(&domain).map(|_| Err(Refused::Clearinghouse));
+    }
+    told(s, r)
 }
 
 fn delete_foreign_domain(s: &mut Session) -> Outcome {
-    let Some(domain) = ask_domain(s)? else { return Ok(()) };
+    let (d, o) = ask_domain(s)?;
+    let domain = format!("{d}:{o}");
+    confirm(s, "Confirm")?;
     if s.server.mail.foreign_domain(&domain).is_none() {
-        return say(s, "No such message domain is known to this mail service.");
-    }
-    if !s.confirm("Confirm")? {
-        return say(s, "No Change Was Made");
+        return error(s, "No such foreign domain is served by this mail service.");
     }
     unregister(s, std::slice::from_ref(&domain));
-    match s.server.mail.delete_foreign_domain(&domain) {
-        Ok(_) => say(s, "Done."),
-        Err(e) => failed(s, &e),
+    let r = s.server.mail.delete_foreign_domain(&domain);
+    told(s, r.map(|_| Ok(())))
+}
+
+/// A listing, or that there is nothing to list.
+fn listed(s: &mut Session, lines: impl Iterator<Item = String>) -> Outcome {
+    let t: String = lines.map(|l| l + "\n").collect();
+    if t.is_empty() {
+        return say(s, NONE_FOUND);
     }
+    s.term.put(&t).map_err(Stop::from)
 }
 
 fn list_foreign_domains(s: &mut Session) -> Outcome {
     let v = s.server.mail.foreign_domains().unwrap_or_default();
-    if v.is_empty() {
-        return say(s, "None found.");
-    }
-    let mut t = String::from("Foreign Domains:\n");
-    for (d, phone) in v {
-        t.push_str(&format!("        {d}  Phone number: {phone}\n"));
-    }
-    s.term.put(&t).map_err(Stop::from)
+    listed(s, v.into_iter().map(|(d, phone)| format!("{d};  Foreign Gateway: {phone}")))
 }
 
 fn list_foreign_gateways(s: &mut Session) -> Outcome {
     let v = s.server.mail.foreign_gateways().unwrap_or_default();
-    if v.is_empty() {
-        return say(s, "None found.");
-    }
-    let t: String = v.iter().map(|p| format!("Phone number: {p}\n")).collect();
-    s.term.put(&t).map_err(Stop::from)
+    listed(s, v.into_iter())
 }
 
-/// A gateway's transfer lines: in progress, last attempt, last success.
-pub fn transfer_text(m: &crate::mail::Store, f: &Foreign) -> String {
-    let when = |t: Option<i64>| t.map_or_else(|| "None".to_string(), super::super::commands::local_date);
-    let mut t = String::new();
-    if m.calling(&f.phone) {
-        t.push_str("Transfer in progress.\n");
+fn when(t: Option<i64>) -> String {
+    t.map_or_else(|| "None".into(), super::super::commands::local_date)
+}
+
+/// Lines indented by eight under a title, "None found." when there are
+/// none.
+fn section(title: &str, lines: impl Iterator<Item = String>) -> String {
+    let mut t: String = lines.map(|l| format!("        {l}\n")).collect();
+    if t.is_empty() {
+        t = format!("        {NONE_FOUND}\n");
     }
-    match &f.failure {
-        Some(why) => t.push_str(&format!(" Last attempted transfer failed: {}\nFailure reason: {why}\n", when(f.last_attempt))),
-        None => t.push_str(&format!("Last attempted transfer: {}\n", when(f.last_attempt))),
+    format!("{title}\n{t}")
+}
+
+fn intervals_text(f: &Foreign) -> String {
+    section("Calling intervals:", f.intervals.iter().map(|i| format!("Start time: {};  Length: {}", time_text(i.start), time_text(i.stop - i.start))))
+}
+
+/// Show Status's lines on the gateway's transfers (`MailGatewayImpl`
+/// entry 31): the last of all foreign gateways'.
+pub fn status_text(m: &crate::mail::Store) -> String {
+    let all: Vec<Foreign> = m.foreign_gateways().unwrap_or_default().iter().filter_map(|p| m.foreign_gateway(p).ok().flatten()).collect();
+    let mut lines = Vec::new();
+    if all.iter().any(|f| m.calling(&f.phone)) {
+        lines.push("Transfer in progress.".to_string());
     }
-    t.push_str(&format!("Last successful transfer: {}\n", when(f.last_success)));
-    t
+    let last = all.iter().filter(|f| f.last_attempt.is_some()).max_by_key(|f| f.last_attempt);
+    lines.push(format!("Last attempted transfer: {}", last.map_or("None", |f| if f.failure.is_some() { "Failed" } else { "Succeeded" })));
+    lines.extend(last.and_then(|f| f.failure.as_ref()).map(|why| format!("Failure reason: {why}")));
+    lines.push(format!("Last Successful Transfer: {}", when(all.iter().filter_map(|f| f.last_success).max())));
+    section("Gateway Status:", lines.into_iter())
 }
 
 /// Show Foreign Gateway's screen.
-pub fn foreign_text(m: &crate::mail::Store, f: &Foreign) -> String {
-    let mut t = format!("Phone number: {}\nCalling intervals:\n", f.phone);
-    if f.intervals.is_empty() {
-        t.push_str("None\n");
+fn foreign_text(m: &crate::mail::Store, f: &Foreign) -> String {
+    let mut t = intervals_text(f) + &section("Foreign Domains:", f.domains.iter().cloned());
+    if m.waits_for(&f.phone) {
+        t.push_str("Outgoing mail queued for transfer.\n");
     }
-    for i in &f.intervals {
-        t.push_str(&format!("Start time: {};  Stop time: {}\n", time_text(i.start), time_text(i.stop)));
+    t.push_str(&format!("Last attempted transfer: {}\n", when(f.last_attempt)));
+    if let Some(why) = &f.failure {
+        t.push_str(&format!("Last attempted transfer failed: {why}\n"));
     }
-    t.push_str("Foreign Domains:\n");
-    if f.domains.is_empty() {
-        t.push_str("None\n");
-    }
-    for d in &f.domains {
-        t.push_str(&format!("        {d}\n"));
-    }
-    t.push_str(&transfer_text(m, f));
+    t.push_str(&format!("Last Successful Transfer: {}\n", when(f.last_success)));
     t
 }
 
 fn show_foreign_gateway(s: &mut Session) -> Outcome {
-    let Some(f) = known(s, "Foreign Gateway (phone number)")? else { return Ok(()) };
+    let Some(f) = known(s, "Phone number")? else { return Ok(()) };
     let t = foreign_text(&s.server.mail, &f);
     s.term.put(&t).map_err(Stop::from)
 }
@@ -330,60 +319,55 @@ const DIALERS: &[&str] = &["RS366", "Hayes command set"];
 
 fn change_port(s: &mut Session) -> Outcome {
     let cur = s.server.mail.local_gateway();
-    let phone = loop {
-        let t = s.ask_default("Local gateway phone number", cur.as_ref().map_or("", |c| c.0.as_str()))?.trim().to_string();
-        if t.is_empty() {
-            return say(s, "No Change Was Made");
-        }
-        if crate::rbs::run::dial_address(&t).is_some() {
-            break t;
-        }
-        s.say("Invalid address")?;
-    };
-    let items: Vec<String> = DIALERS.iter().map(|d| (*d).to_string()).collect();
+    let phone = s.ask_until("Local gateway phone number", cur.as_ref().map_or("", |c| c.0.as_str()), |t| {
+        if crate::rbs::run::dial_address(t).is_some() { Ok(t.to_string()) } else { Err("Invalid address") }
+    })?;
     let at = cur.as_ref().and_then(|c| DIALERS.iter().position(|d| *d == c.1)).unwrap_or(0);
-    let dialer = s.choose("Select dialer type", &items)?.unwrap_or(at);
-    if !s.confirm("Confirm the above changes")? {
-        return say(s, "No Change Was Made");
-    }
-    if let Err(e) = s.server.mail.set_local_gateway(&phone, DIALERS[dialer]) {
-        return failed(s, &e);
-    }
-    if s.server.state(Service::Mail) == Some(Run::Started) {
+    let dialer = s.choose_default("Select dialer type", DIALERS, Some(at))?;
+    confirm(s, "Confirm the above changes")?;
+    let r = s.server.mail.set_local_gateway(&phone, DIALERS[dialer]);
+    if r.is_ok() && s.server.state(Service::Mail) == Some(Run::Started) {
         crate::mail::gateway::listen(&s.server);
     }
-    say(s, "Done.")
+    told(s, r.map(Ok))
 }
 
+/// The counts in the order of `MGWStreamImpl` entry 45.  Drongo's line is
+/// TCP, where a message goes as one packet and none of a serial line's
+/// errors can happen.
 fn show_port_statistics(s: &mut Session) -> Outcome {
-    let items = vec!["Mail Gateway Statistics".to_string(), "HDLC Statistics".to_string()];
-    let Some(choice) = s.choose("Select type of statistics", &items)? else { return Ok(()) };
     let g = &s.server.mail.gateway;
     let n = |a: &std::sync::atomic::AtomicU64| a.load(Ordering::Relaxed);
-    let t = if choice == 0 {
-        let port = s.server.mail.local_gateway().map_or_else(|| "None".to_string(), |(p, d)| format!("{p} ({d})"));
-        format!(
-            "Mail Gateway forwarding port\nLocal gateway phone number: {port}\n{} messages sent\n{} messages received\n",
-            n(&g.messages_sent),
-            n(&g.messages_received)
-        )
-    } else {
-        // Drongo's line is TCP: no HDLC frames, so only the counts a TCP
-        // line has.
-        format!("{} link timeouts\n{} bytes sent\n{} bytes received\n", n(&g.link_failures), n(&g.bytes_sent), n(&g.bytes_received))
-    };
-    s.term.put(&t).map_err(Stop::from)
+    let counts = [
+        (n(&g.messages_sent), "packets sent"),
+        (n(&g.bytes_sent), "bytes sent"),
+        (n(&g.messages_received), "packets received"),
+        (n(&g.bytes_received), "bytes received"),
+        (0, "send error, bad status"),
+        (0, "congestion count"),
+        (0, "receive error, data lost"),
+        (0, "transmission timeouts"),
+        (n(&g.link_failures), "link timeouts"),
+        (0, "receive frame timeouts"),
+        (0, "receive checksum errors"),
+        (0, "receive device errors"),
+        (0, "other receive errors"),
+        (0, "times out of transmit buffers"),
+        (0, "times out of receive buffers"),
+    ];
+    let t: String = counts.iter().map(|(n, what)| format!("{n} {what}\n")).collect();
+    s.term.put(&format!("Mail Gateway RS232C Port Statistics:\n{t}")).map_err(Stop::from)
 }
 
 fn expunge(s: &mut Session) -> Outcome {
     if !s.confirm("Expunge Mail Gateway.  Confirm")? {
-        return say(s, "No Change Was Made");
+        return Ok(());
     }
     let domains: Vec<String> = s.server.mail.foreign_domains().unwrap_or_default().into_iter().map(|(d, _)| d).collect();
     unregister(s, &domains);
     match s.server.mail.expunge_gateway() {
-        Ok(()) => say(s, "The local gateway has been expunged."),
-        Err(e) => failed(s, &e),
+        Ok(()) => Ok(()),
+        Err(e) => told(s, Err(e)),
     }
 }
 

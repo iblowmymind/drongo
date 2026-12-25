@@ -340,15 +340,7 @@ fn show_status(s: &mut Session) -> Outcome {
         row(&mut out, &[(IN, name.into()), (25, n.to_string())]);
     }
     if m.is_gateway() {
-        out.push_str("Gateway Status:\n");
-        for phone in m.foreign_gateways().unwrap_or_default() {
-            if let Ok(Some(f)) = m.foreign_gateway(&phone) {
-                out.push_str(&format!("  Mail Gateway to {phone}:\n"));
-                for l in gateway::transfer_text(m, &f).lines() {
-                    out.push_str(&format!("    {}\n", l.trim_start()));
-                }
-            }
-        }
+        out.push_str(&gateway::status_text(m));
     }
     out.push_str("Backup Status:\n");
     out.push_str(&backup_status(m));

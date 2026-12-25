@@ -15,7 +15,7 @@ pub(super) fn id(value: &[u8]) -> String {
     value.as_chunks().0.iter().map(|&w| format!("{:o}", u16::from_be_bytes(w))).collect::<Vec<_>>().join("-")
 }
 
-fn message(here: &Name, m: &Message) -> String {
+pub(super) fn message(here: &Name, m: &Message) -> String {
     let items = super::envelope_items(here, m);
     items.iter().find(|(kind, _)| *kind == super::MESSAGE_ID).map(|(_, v)| id(v)).unwrap_or_default()
 }
@@ -154,4 +154,36 @@ pub(super) fn forwarding(here: &Name, m: &Message, to: &str, how: Forwarding) ->
         Forwarding::TryingAgain => "Forwarding failed, trying again: ",
     };
     format!("{how}{} to {to}{why}", message(here, m))
+}
+
+/// What a call between gateways came to (`MGWQueueReaderImpl.LogActivity`),
+/// after the other gateway's number or address.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Gateway<'a> {
+    Opened,
+    Forwarded(&'a str),
+    /// One that the other gateway did not take.
+    Refused(&'a str),
+    Received(&'a str),
+    Closed,
+    Input,
+    InputEnded,
+}
+
+pub(super) fn gateway(did: Gateway, other: &str) -> String {
+    let (did, failed) = match did {
+        Gateway::Opened => ("opened connection to".into(), ""),
+        Gateway::Forwarded(id) => (format!("forwarded {id} to"), ""),
+        Gateway::Refused(id) => (format!("forwarded {id} to"), ": failed - unknown reason"),
+        Gateway::Received(id) => (format!("received {id} from"), ""),
+        Gateway::Closed => ("closed connection to".into(), ""),
+        Gateway::Input => ("input from".into(), ""),
+        Gateway::InputEnded => ("input ended from".into(), ""),
+    };
+    format!("Gateway {did} {other}{failed}")
+}
+
+/// A message all of whose recipients a gateway has sent it to already.
+pub(super) fn all_served(id: &str) -> String {
+    format!("Gateway found zero recipients for {id}")
 }

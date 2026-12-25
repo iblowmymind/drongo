@@ -786,6 +786,8 @@ pub struct Xns {
     programs: Arc<Programs>,
     /// The Courier socket's connections.
     courier: Listener<Courier>,
+    /// Calls from other Mail Gateways.
+    gateways: Listener<mail::gateway::Incoming>,
     /// Machines the Clearinghouse is hidden from, once the log says so.
     hidden: Mutex<HashSet<[u8; 6]>>,
 }
@@ -891,7 +893,7 @@ impl Xns {
             })))
         });
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), courier: Listener::new("Courier"), hidden: Mutex::default() })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), courier: Listener::new("Courier"), gateways: Listener::new("Mail Gateway"), hidden: Mutex::default() })
     }
 
     /// Where the services were reached by a packet: at `here`, or at a
@@ -941,6 +943,17 @@ impl Xns {
             }
             (idp::ERROR, COURIER_SOCKET) => {
                 self.courier.refused(net, &p);
+                true
+            }
+            (idp::SPP, mail::gateway::SOCKET) => {
+                let Some(service) = self.programs.mail.as_ref().filter(|m| m.store.is_gateway()) else { return false };
+                for pkt in self.gateways.receive(net, here, &p, &f[14..], |from| mail::gateway::Incoming::new(service.clone(), from)) {
+                    net.frame(mac, ET_XNS, &pkt);
+                }
+                true
+            }
+            (idp::ERROR, mail::gateway::SOCKET) => {
+                self.gateways.refused(net, &p);
                 true
             }
             // Another type of packet to a Packet Exchange socket or to the
@@ -997,6 +1010,7 @@ impl Xns {
     /// Resend what went unacknowledged, and forget quiet connections.
     pub fn tick(&self, net: &PupNet) {
         self.courier.tick(net);
+        self.gateways.tick(net);
     }
 }
 

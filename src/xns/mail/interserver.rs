@@ -11,8 +11,9 @@
 
 use super::super::courier::{Bulk, Incomplete, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use std::sync::Arc;
-use super::log;
+use super::{gateway, log};
 use super::report::{self, Delivered, NonDelivered, Reason};
+use super::routing::{Router, Routes};
 use super::{Mail, Service};
 use crate::chs::{property, Name};
 use crate::mail::{old, Body};
@@ -65,11 +66,12 @@ const MESSAGE_ID_WORDS: usize = 5;
 const OLD_ENVELOPE_ITEMS: usize = 500;
 /// The old envelope's items used here (`DecodeVariantEnvelope` variant 0).
 const OLD_CONTENTS_TYPE: u32 = 2;
+pub(super) const OLD_CONTENTS_SIZE: u32 = 3;
 const OLD_ORIGINATOR: u32 = 4;
 
 /// An old encoded list (`DescribeOldEncodedList`): items of a LONG type and
 /// a value.
-fn read_old_envelope(r: &mut Reader) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
+pub(super) fn read_old_envelope(r: &mut Reader) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
     let n = usize::from(r.word()?);
     if n > OLD_ENVELOPE_ITEMS {
         return Err(Malformed);
@@ -210,7 +212,6 @@ fn read_forwarded_old(data: &Body) -> Result<Forwarded, Malformed> {
         serialized.extend_from_slice(segment);
         rest = after;
     }
-    let r = &mut Reader::new(rest);
     let mut names = Vec::new();
     let nr = &mut Reader::new(&serialized);
     while !nr.rest().is_empty() {
@@ -219,16 +220,26 @@ fn read_forwarded_old(data: &Body) -> Result<Forwarded, Malformed> {
         }
         names.push(Recipient { name: Name::read(nr)?, id: names.len() as u16, report: Report::NonDelivery });
     }
+    let r = &mut Reader::new(rest);
+    let envelope = read_old_envelope(r)?;
+    from_old(names, &envelope, r.rest())
+}
+
+/// A message from its old envelope and contents
+/// (`OldEnvelopeAndContentsToNew`).
+fn from_old(to: Vec<Recipient>, envelope: &[(u32, Vec<u8>)], content: &[u8]) -> Result<Forwarded, Malformed> {
     let (mut originator, mut return_to, mut contents_type) = (Name::default(), None, old::OLD_STANDARD_MESSAGE);
     let mut optional = Vec::new();
-    for (kind, v) in read_old_envelope(r)? {
-        let mut vr = Reader::new(&v);
+    for (kind, v) in envelope {
+        let mut vr = Reader::new(v);
+        let kind = *kind;
         match kind {
             OLD_CONTENTS_TYPE => contents_type = vr.long()?,
             OLD_ORIGINATOR => originator = Name::read(&mut vr)?,
             super::routing::RETURN_TO => return_to = Some(Name::read(&mut vr)?),
-            super::POSTMARK => optional.push((kind, super::as_rname(&v))),
-            super::MESSAGE_ID => optional.push((kind, v)),
+            super::POSTMARK => optional.push((kind, super::as_rname(v))),
+            super::MESSAGE_ID => optional.push((kind, v.clone())),
+            gateway::SERVED => optional.push((kind, gateway::served_from_old(v)?)),
             report::ITEM => optional.push((kind, report::from_problem(&mut vr)?)),
             _ => {}
         }
@@ -239,14 +250,18 @@ fn read_forwarded_old(data: &Body) -> Result<Forwarded, Malformed> {
     if !is_report {
         optional.push((report::TRANSPORT_OPTIONS, Writer::default().bool(true).bool(true).done()));
     }
-    let content = r.rest();
     let contents_type = old::new_contents_type(contents_type);
     let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
         old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()), if is_report { "Undeliverable Mail" } else { "" })?.into_iter().map(|(t, b)| (t, b.into())).collect()
     } else {
         vec![(old::WHOLE_CONTENTS, content.to_vec().into())]
     };
-    Ok(Forwarded { to: names, originator: Some(originator), return_to, contents_type: if is_report { crate::mail::heading::REPORT } else { contents_type }, optional: super::sequence(&optional), parts })
+    Ok(Forwarded { to, originator: Some(originator), return_to, contents_type: if is_report { crate::mail::heading::REPORT } else { contents_type }, optional: super::sequence(&optional), parts })
+}
+
+fn send(router: &Router, f: &Forwarded, routes: Routes) -> Result<(), u16> {
+    let mail = Mail { originator: f.originator.as_ref(), return_to: f.return_to.as_ref(), contents_type: f.contents_type, optional: &f.optional, parts: &f.parts };
+    router.send_routed(mail, routes).map(|_| ()).map_err(|e| if e.is_full() { NO_ROOM } else { TROUBLE })
 }
 
 impl Service {
@@ -416,8 +431,17 @@ impl Service {
                 routes.bad.push(NonDelivered { recipient: to.clone(), reason: Reason::NoMailbox });
             }
         }
-        let mail = Mail { originator: f.originator.as_ref(), return_to: f.return_to.as_ref(), contents_type: f.contents_type, optional: &f.optional, parts: &f.parts };
-        router.send_routed(mail, routes).map(|_| ()).map_err(|e| if e.is_full() { NO_ROOM } else { TROUBLE })
+        send(&router, f, routes)
+    }
+
+    /// Take a message another gateway sent this one, in its old form.  Its
+    /// recipients are routed as those of mail posted here: one whose
+    /// mailbox is on another Mail Service is sent on there.
+    pub(super) fn take_from_gateway(&self, to: Vec<Recipient>, envelope: &[(u32, Vec<u8>)], content: &[u8]) -> Result<(), u16> {
+        let f = from_old(to, envelope, content).map_err(|Malformed| DAMAGED)?;
+        let router = self.router();
+        let routes = router.routes(f.return_to.as_ref().or(f.originator.as_ref()), &f.to);
+        send(&router, &f, routes)
     }
 
     /// ForwardMessage, version 2 (`MSInterserverBC.DescribeArguments`

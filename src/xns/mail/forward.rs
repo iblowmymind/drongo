@@ -378,7 +378,7 @@ pub(super) fn old_stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], 
     for segment in names.done().chunks(SEGMENT) {
         w.word(segment.len() as u16).bytes(segment);
     }
-    w.word(0).bytes(&super::old::envelope(me, m, content.len())).bytes(content);
+    w.word(0).bytes(&super::gateway::envelope(me, m, content.len(), &[])).bytes(content);
     w.done()
 }
 

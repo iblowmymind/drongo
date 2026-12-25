@@ -99,7 +99,7 @@ const PRIORITY: u32 = 14;
 const HOUR: i64 = 60 * 60;
 const DAY: i64 = 24 * HOUR;
 /// How often the pending queue is read (`MSPolicyImpl`'s `readPendingWait`).
-pub(super) const PENDING_WAIT: i64 = 150 * 60;
+pub(crate) const PENDING_WAIT: i64 = 150 * 60;
 /// No message but an urgent one is given up before the server has been up
 /// this long.
 const SETTLING: i64 = 6 * HOUR;

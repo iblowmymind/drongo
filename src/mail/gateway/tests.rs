@@ -1,15 +1,11 @@
 use super::*;
 
 #[test]
-fn times_are_read_in_hours_and_minutes_and_midnight_splits_an_interval() {
-    assert_eq!(parse_time("1:30"), Some(90));
-    assert_eq!(parse_time("24:00"), Some(1440));
-    assert_eq!(parse_time("24:01"), None);
-    assert_eq!(parse_time("12:60"), None);
-    assert_eq!(parse_time("noon"), None);
-    assert_eq!(intervals(22 * 60, 2 * 60), Some(vec![Interval { start: 1320, stop: 1440 }, Interval { start: 0, stop: 120 }]));
-    assert_eq!(intervals(60, 0), Some(vec![Interval { start: 60, stop: 1440 }]), "a stop of 00:00 is midnight");
-    assert_eq!(intervals(60, 60), None);
+fn an_interval_is_a_start_and_a_length_and_midnight_splits_it() {
+    assert_eq!(intervals(22 * 60, 4 * 60), Some(vec![Interval { start: 1320, stop: 1440 }, Interval { start: 0, stop: 120 }]));
+    assert_eq!(intervals(60, 23 * 60), Some(vec![Interval { start: 60, stop: 1440 }]));
+    assert_eq!((intervals(60, 0), intervals(1440, 60), intervals(0, 1441)), (None, None, None));
+    assert_eq!(intervals(0, 0), Some(vec![Interval { start: 0, stop: 1440 }]), "the whole day");
     assert_eq!(time_text(1440), "24:00");
 }
 
@@ -56,7 +52,7 @@ pub(super) fn store(tag: &str) -> Store {
 /// sides of midnight.
 #[test]
 fn a_calling_interval_past_midnight_ends_in_the_morning() {
-    let night = intervals(22 * 60, 2 * 60).unwrap();
+    let night = intervals(22 * 60, 4 * 60).unwrap();
     let last = |h: u32, m: u32| last_call(&night, h * 60 + m);
     assert_eq!([last(22, 0), last(23, 50), last(1, 44), last(1, 45), last(12, 0)], [false, false, false, true, true]);
     let day = [Interval { start: 0, stop: 1440 }];

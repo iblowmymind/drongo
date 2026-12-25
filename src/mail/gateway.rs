@@ -8,13 +8,14 @@
 //!
 //! Services 11.2 (`MailGatewayImpl`, `MGWXNSPolicyImpl`,
 //! `MGWXNSQueueReaderImpl`) and SDS 14 keep gateways, domains and intervals
-//! this way; the commands follow the Mail Service 10.0 booklet
-//! (610E02820).  A message the foreign gateway refuses, or that waits when
-//! a calling interval ends without a call that got through, goes to the
-//! pending queue, from where it comes back until its delivery time is over.
-//! Drongo's lines are TCP: a phone number is a `host:port`, and two Drongo
-//! gateways exchange messages in Drongo's own framing (below), not the
-//! Services one.  The X.400 half of the Services 11.2 gateway isn't here.
+//! this way; the commands are Services 11.0's.  A message the foreign
+//! gateway refuses, or that waits when a calling interval ends without a
+//! call that got through, goes to the pending queue, from where it comes
+//! back until its delivery time is over.  A phone number that starts with `!` names a gateway reached over the
+//! internetwork, in Services' own protocol (`xns::mail::gateway`).
+//! Drongo's lines are TCP: any other phone number is a `host:port`, where
+//! two Drongo gateways exchange messages in Drongo's own framing (below).
+//! The X.400 half of the Services 11.2 gateway isn't here.
 
 pub mod registration;
 
@@ -52,6 +53,10 @@ CREATE TABLE IF NOT EXISTS gateway_queue (
     PRIMARY KEY (message, recipient)
 );
 ";
+
+/// What a "phone number" starts with that names a gateway reached over the
+/// internetwork instead.
+pub const NETWORK_MARK: char = '!';
 
 /// The greeting a call opens with.
 const GREETING: &[u8] = b"XNS-MGW2";
@@ -93,24 +98,18 @@ pub fn time_text(minute: u32) -> String {
     format!("{:02}:{:02}", minute / 60, minute % 60)
 }
 
-/// A time typed as `h:mm` or `hh:mm` (24 hours; `24:00` is midnight at
-/// the end of the day).
-pub fn parse_time(t: &str) -> Option<u32> {
-    match t.trim() {
-        "24:00" => Some(MINUTES_A_DAY),
-        t => crate::xtime::parse_clock(t).map(|t| t / 60),
+/// The intervals a typed start and length make, in minutes: one, or two
+/// when it runs past midnight; none for no length, or more than a day.
+/// No length from midnight is the whole day, since an end of 0 is midnight
+/// (`MailGatewayImpl` entry 53).
+pub fn intervals(start: u32, length: u32) -> Option<Vec<Interval>> {
+    let length = if (start, length) == (0, 0) { MINUTES_A_DAY } else { length };
+    if start >= MINUTES_A_DAY || !(1..=MINUTES_A_DAY).contains(&length) {
+        return None;
     }
-}
-
-/// The intervals a typed start and stop make: one, or two when it runs
-/// past midnight.
-pub fn intervals(start: u32, stop: u32) -> Option<Vec<Interval>> {
-    let start = start % MINUTES_A_DAY;
-    match stop {
-        s if s == start => None,
-        s if s > start => Some(vec![Interval { start, stop: s }]),
-        0 => Some(vec![Interval { start, stop: MINUTES_A_DAY }]),
-        s => Some(vec![Interval { start, stop: MINUTES_A_DAY }, Interval { start: 0, stop: s }]),
+    match start + length {
+        stop @ ..=MINUTES_A_DAY => Some(vec![Interval { start, stop }]),
+        stop => Some(vec![Interval { start, stop: MINUTES_A_DAY }, Interval { start: 0, stop: stop - MINUTES_A_DAY }]),
     }
 }
 
@@ -133,6 +132,7 @@ pub enum Refused {
     UnknownGateway,
     Known,
     DomainServed,
+    Clearinghouse,
 }
 
 impl Refused {
@@ -140,9 +140,10 @@ impl Refused {
         match self {
             Refused::Overlaps => "Calling interval overlaps another interval.",
             Refused::NoSuchInterval => "No such calling interval exists.",
-            Refused::UnknownGateway => "No such foreign gateway is known to this Mail Service.",
-            Refused::Known => "That foreign gateway is already known to this Mail Service.",
-            Refused::DomainServed => "Message domain already served by some mail service.",
+            Refused::UnknownGateway => "No such Foreign Gateway is known to this Mail Service.",
+            Refused::Known => "Foreign Gateway already known to this Mail Service.",
+            Refused::DomainServed => "Foreign domain already served by this mail service",
+            Refused::Clearinghouse => "Unexpected problem with Clearinghouse.",
         }
     }
 }
@@ -159,6 +160,18 @@ pub struct Runtime {
     pub bytes_sent: AtomicU64,
     pub bytes_received: AtomicU64,
     pub link_failures: AtomicU64,
+}
+
+impl Runtime {
+    pub fn count_sent(&self, bytes: u64) {
+        self.bytes_sent.fetch_add(bytes, Ordering::Relaxed);
+        self.messages_sent.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn count_received(&self, bytes: u64) {
+        self.bytes_received.fetch_add(bytes, Ordering::Relaxed);
+        self.messages_received.fetch_add(1, Ordering::Relaxed);
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -326,7 +339,7 @@ impl Store {
     }
 
     /// The messages waiting for `phone`, with their recipients.
-    fn waiting(&self, phone: &str) -> Result<Vec<Waiting>> {
+    pub(crate) fn waiting(&self, phone: &str) -> Result<Vec<Waiting>> {
         let rows: Vec<(i64, Recipient, i64)> = {
             let c = self.db.lock();
             let mut q = c.prepare("SELECT message, recipient, id, report, since FROM gateway_queue WHERE phone = ?1 ORDER BY message, recipient")?;
@@ -351,7 +364,12 @@ impl Store {
         Ok(out)
     }
 
-    fn sent(&self, phone: &str, id: i64) -> Result<()> {
+    /// Whether mail waits for `phone`.
+    pub fn waits_for(&self, phone: &str) -> bool {
+        self.db.lock().query_row("SELECT EXISTS (SELECT 1 FROM gateway_queue WHERE phone = ?1)", [phone], |r| r.get(0)).unwrap_or(false)
+    }
+
+    pub(crate) fn sent(&self, phone: &str, id: i64) -> Result<()> {
         self.db.lock().execute("DELETE FROM gateway_queue WHERE phone = ?1 AND message = ?2", params![phone, id])?;
         self.count_queues();
         self.collect(id)
@@ -360,7 +378,7 @@ impl Store {
     /// The foreign gateway did not take a message: its recipients go on the
     /// pending queue, to be routed again at `due` or given up when the
     /// message's time is over (`MGWXNSPolicyImpl` entry 13).
-    fn refused(&self, phone: &str, w: &Waiting, due: i64) -> Result<()> {
+    pub(crate) fn refused(&self, phone: &str, w: &Waiting, due: i64) -> Result<()> {
         for r in &w.to {
             self.queue_pending(w.message.id, w.since, due, r)?;
         }
@@ -396,9 +414,9 @@ impl Store {
 /// A message on the gateway queue, with its recipients behind one gateway
 /// and from when its time to be delivered runs.
 #[derive(Debug)]
-struct Waiting {
-    message: Message,
-    to: Vec<Recipient>,
+pub(crate) struct Waiting {
+    pub message: Message,
+    pub to: Vec<Recipient>,
     since: i64,
 }
 
@@ -415,8 +433,7 @@ pub fn call_due(server: &Arc<Server>, now: i64) {
     for phone in m.foreign_gateways().unwrap_or_default() {
         let Ok(Some(f)) = m.foreign_gateway(&phone) else { continue };
         let recent = f.last_attempt.is_some_and(|t| now - t < RETRY && now >= t);
-        let waiting = m.db.lock().query_row("SELECT COUNT(*) FROM gateway_queue WHERE phone = ?1", [&phone], |r| r.get::<_, i64>(0)).unwrap_or(0) > 0;
-        if waiting && !recent && f.intervals.iter().any(|i| i.contains(minute)) && !m.calling(&phone) {
+        if m.waits_for(&phone) && !recent && f.intervals.iter().any(|i| i.contains(minute)) && !m.calling(&phone) {
             let s = server.clone();
             std::thread::spawn(move || {
                 let _ = call(&s, &phone);
@@ -457,6 +474,9 @@ pub fn call(server: &Server, phone: &str) -> std::result::Result<usize, String> 
 
 fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> {
     let m = &server.mail;
+    if let Some(name) = phone.strip_prefix(NETWORK_MARK) {
+        return crate::xns::mail::gateway::transfer(server, phone, name);
+    }
     let dial = crate::rbs::run::dial_address(phone).ok_or("Invalid address")?;
     let addr = std::net::ToSocketAddrs::to_socket_addrs(dial.as_str()).ok().and_then(|mut a| a.next()).ok_or("Invalid address")?;
     let mut line = TcpStream::connect_timeout(&addr, Duration::from_secs(30)).map_err(|_| "Connection rejected")?;
@@ -477,8 +497,7 @@ fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> 
             }
             _ => return Err("Protocol error".into()),
         }
-        m.gateway.bytes_sent.fetch_add(size, Ordering::Relaxed);
-        m.gateway.messages_sent.fetch_add(1, Ordering::Relaxed);
+        m.gateway.count_sent(size);
         m.sent(phone, msg.id).map_err(|_| "Mail Service database full")?;
         server.log("Mail Service", &format!("XNS message sent to {phone}"));
         sent += 1;
@@ -643,8 +662,7 @@ fn answer(server: &Server, mut c: TcpStream) {
         let taken = msg.as_ref().is_some_and(|msg| deliver(server, msg).is_ok());
         if let Some(msg) = msg.filter(|_| taken) {
             server.log("Mail Service", &format!("XNS message received from {}", msg.originator));
-            server.mail.gateway.bytes_received.fetch_add(n, Ordering::Relaxed);
-            server.mail.gateway.messages_received.fetch_add(1, Ordering::Relaxed);
+            server.mail.gateway.count_received(n);
         }
         if c.write_all(&[if taken { TAKEN } else { REFUSED }]).is_err() {
             return;
