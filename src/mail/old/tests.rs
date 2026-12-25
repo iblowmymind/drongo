@@ -97,7 +97,7 @@ fn too_complex() -> String {
 /// caller (the old Inbasket's readers give none), is "Undeliverable Mail".
 #[test]
 fn a_message_with_no_subject_reads_as_undeliverable_mail_to_an_old_client() {
-    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, string("Hi"))];
+    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, crate::mail::format::note("Hi"))];
     let (file, _) = converted(&parts);
     assert_eq!(decode(&read_file(&file).unwrap().attributes).subject, UNDELIVERABLE);
     assert_eq!(UNDELIVERABLE, "Undeliverable Mail");
@@ -105,7 +105,7 @@ fn a_message_with_no_subject_reads_as_undeliverable_mail_to_an_old_client() {
 
 #[test]
 fn body_parts_an_old_client_cannot_hold_are_named_in_the_note() {
-    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, string("Hi")), (12, vec![1, 2])];
+    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, crate::mail::format::note("Hi")), (12, vec![1, 2])];
     assert_eq!(old_note(&parts), "Hi".to_string() + &too_complex());
 }
 
@@ -113,7 +113,7 @@ fn body_parts_an_old_client_cannot_hold_are_named_in_the_note() {
 /// line between two, not only the first.
 #[test]
 fn every_note_goes_into_the_old_note_a_blank_line_apart() {
-    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, string("One")), (IA5_NOTE, string("Two"))];
+    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, crate::mail::format::note("One")), (IA5_NOTE, crate::mail::format::note("Two"))];
     assert_eq!(old_note(&parts), "One\r\rTwo");
 }
 
@@ -123,10 +123,10 @@ fn every_note_goes_into_the_old_note_a_blank_line_apart() {
 #[test]
 fn notes_an_old_client_cannot_show_add_the_too_complex_line_once_per_cause() {
     let long = "x".repeat(7995);
-    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, string(&long)), (IA5_NOTE, string("over"))];
+    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, crate::mail::format::note(&long)), (IA5_NOTE, crate::mail::format::note("over"))];
     assert_eq!(old_note(&parts), long + "\r\r" + &too_complex());
     let body = write_file(&Tree::default());
-    let parts = vec![(HEADING_PART, vec![0, 0]), (ISO6937_NOTE, string("a")), (JP1_NOTE, string("b")), (2, body.clone()), (2, body), (MULTINATIONAL_NOTE, string("Hi"))];
+    let parts = vec![(HEADING_PART, vec![0, 0]), (ISO6937_NOTE, string("a")), (JP1_NOTE, string("b")), (2, body.clone()), (2, body), (MULTINATIONAL_NOTE, crate::mail::format::note("Hi"))];
     assert_eq!(old_note(&parts), "Hi".to_string() + &too_complex().repeat(3));
 }
 
@@ -136,7 +136,7 @@ fn notes_an_old_client_cannot_show_add_the_too_complex_line_once_per_cause() {
 fn a_heading_attribute_with_no_old_place_adds_the_too_complex_line() {
     let mut w = Writer::default();
     write_attributes(&mut w, &[(4910, vec![0, 1]), (116, long(3))]);
-    let parts = vec![(HEADING_PART, w.done()), (MULTINATIONAL_NOTE, string("Hi"))];
+    let parts = vec![(HEADING_PART, w.done()), (MULTINATIONAL_NOTE, crate::mail::format::note("Hi"))];
     assert_eq!(old_note(&parts), "Hi".to_string() + &too_complex());
 }
 
@@ -192,9 +192,9 @@ fn forwarded_headings_and_their_notes_follow_the_note_between_dashes() {
     let outer_heading = [(new::SUBJECT, string("Plan"))];
     let parts = vec![
         (HEADING_PART, heading_with_forwards(&[forwarded("Al:Dunnock:Xerox", t, &outer_heading, &[2], None), forwarded("Al:Dunnock:Xerox", t, &inner, &[3], Some(0))])),
-        (MULTINATIONAL_NOTE, string("See below.")),
-        (MULTINATIONAL_NOTE, string("Outer note")),
-        (MULTINATIONAL_NOTE, string("Inner note")),
+        (MULTINATIONAL_NOTE, crate::mail::format::note("See below.")),
+        (MULTINATIONAL_NOTE, crate::mail::format::note("Outer note")),
+        (MULTINATIONAL_NOTE, crate::mail::format::note("Inner note")),
     ];
     let d60 = "-".repeat(60);
     let d55 = "-".repeat(55);
@@ -235,7 +235,7 @@ fn heading_attributes_old_clients_lack_are_lines_before_the_note() {
         (15, vec![0, 1]),
         (18, rname_list(&["Bo:Dunnock:Xerox".into(), "Cy:Dunnock:Xerox".into()])),
     ]);
-    let (file, _) = converted(&[(HEADING_PART, heading), (MULTINATIONAL_NOTE, string("Hi"))]);
+    let (file, _) = converted(&[(HEADING_PART, heading), (MULTINATIONAL_NOTE, crate::mail::format::note("Hi"))]);
     let h = decode(&read_file(&file).unwrap().attributes);
     let date = crate::exec::format::local_date(i64::from(t) - crate::xns::filing::tree::XEROX_EPOCH);
     let want = [

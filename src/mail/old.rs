@@ -331,7 +331,7 @@ pub fn to_new(content: &[u8], poster: &str, id: &str, untitled: &str) -> Result<
     write_attributes(&mut w, &heading);
     let mut parts = vec![(HEADING_PART, w.done())];
     if !h.note.is_empty() {
-        parts.push((MULTINATIONAL_NOTE, string(&h.note)));
+        parts.push((MULTINATIONAL_NOTE, crate::mail::format::note(&h.note)));
     }
     if let Some(t) = body_part_type(h.body_type) {
         parts.push((t, write_file(&Tree { version: SERIALIZED_VERSION, ..tree })));

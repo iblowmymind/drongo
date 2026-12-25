@@ -90,15 +90,18 @@ impl Heading {
     }
 }
 
-/// A note body part's text (a STRING).
+/// A note body part's text: the part is the text and nothing else, as XWS
+/// 3.2 and GlobalView post it and show it.  One that begins with its own
+/// length, as a STRING does, is read without it.
 pub fn note_text(b: &[u8]) -> String {
-    Reader::new(b).string().unwrap_or_default()
+    let counted = b.first_chunk().map(|n| usize::from(u16::from_be_bytes(*n))).filter(|n| *n > 0 && b.len() == 2 + n.next_multiple_of(2));
+    let text = counted.and_then(|n| b.get(2..2 + n)).unwrap_or(b);
+    text.iter().map(|c| char::from(*c)).collect()
 }
 
 /// A note as a body part.
 pub fn note(text: &str) -> Vec<u8> {
-    let t: String = text.chars().take(u16::MAX as usize).collect();
-    Writer::default().string(&t).done()
+    text.chars().map(|c| u8::try_from(c).unwrap_or(b'?')).collect()
 }
 
 #[cfg(test)]
@@ -151,5 +154,14 @@ mod tests {
         w.word(1).long(PRIMARY_RECIPIENTS).word((names.len() / 2) as u16).bytes(&names);
         let to = Heading::decode(&w.done()).to;
         assert_eq!(to, ["US:ATT::Acme:R':D:Lee;Ann;;;TTY;7", "Tom:D:O"]);
+    }
+
+    #[test]
+    fn a_note_is_its_text_alone_and_one_with_a_length_before_it_is_read_too() {
+        assert_eq!(note("It\u{B9}s a test."), b"It\xB9s a test.");
+        assert_eq!(note_text(b"From XWS"), "From XWS");
+        assert_eq!(note_text(b"\0\x03One\0"), "One");
+        assert_eq!(note_text(b"\0\x04Four"), "Four");
+        assert_eq!(note_text(b""), "");
     }
 }
