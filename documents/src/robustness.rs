@@ -72,3 +72,47 @@ fn a_file_of_nothing_but_beginnings_is_searched_in_a_moment() {
     assert!(extract(&icons[..1024].repeat(2000)).is_empty());
     assert!(begun.elapsed().as_secs() < 20);
 }
+
+#[test]
+fn damaged_documents_of_the_860_are_refused_or_drawn_never_a_panic() {
+    use super::x860::{tests::made, Document};
+    let mut random = Random(0x510e_527f_ade6_82d1);
+    let made = made::Made { tabs: &[(20, false), (30, true), (40, true)], justified: true, pitch: made::PROPORTIONAL, header: b"H \x88\x97", trailer: b"\x91#\x91T", ..made::PLAIN };
+    let whole = made::page(made, b"a b\xA1\x96\x84c\x991\xAC2\x89\x85\x97\x91\"\x91d\x99e\x95\x91%\x91f\x9D2\x9C\x9F\x9E\x97");
+    for _ in 0..400 {
+        let mut file = [whole.as_slice(), &whole].concat();
+        for _ in 0..random.next() % 12 {
+            let at = random.next() as usize % file.len();
+            file[at] = random.next() as u8;
+        }
+        if let Ok(document) = Document::open(&file) {
+            for n in 0..document.pages() {
+                let _ = document.text(n);
+            }
+            let _ = document.draw(random.next() as usize % document.pages());
+        }
+    }
+}
+
+#[test]
+fn an_860_file_of_nothing_but_beginnings_is_opened_in_a_moment() {
+    use super::x860::{tests::made, Document};
+    let begun = std::time::Instant::now();
+    let head = made::format(made::Made { header: &b"\x97".repeat(300_000), ..made::PLAIN });
+    let files = [
+        [head.as_slice(), &b"\x94".repeat(300_000)].concat(),
+        [head.as_slice(), &b"\x900`@\xFD\x90a\x97".repeat(60_000)].concat(),
+        made::page(made::PLAIN, &b"\x900`@\xFD".repeat(120_000)),
+        made::page(made::PLAIN, &b"\x9C".repeat(600_000)),
+        made::page(made::PLAIN, &b"\x97".repeat(600_000)),
+        made::page(made::PLAIN, &b"\x99\x89\xA1".repeat(200_000)),
+        made::page(made::Made { tabs: &[(20, true)], ..made::PLAIN }, &b"\x89".repeat(600_000)),
+    ];
+    for file in files {
+        let document = Document::open(&file).unwrap();
+        for n in [0, document.pages() - 1] {
+            assert!(document.draw(n).is_ok() && document.text(n).is_ok());
+        }
+    }
+    assert!(begun.elapsed().as_secs() < 20);
+}

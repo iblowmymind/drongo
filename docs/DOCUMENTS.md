@@ -114,3 +114,27 @@ Later versions convert an older document when they open it, and Downgraders turn
 - Drawn: the same document, page and window size in the real software; the ledger gives the number of pixels that differ.
 - Printed: the real software sends the document to Drongo, and its master is compared with ours by structure and by the pages it makes.
 - Only documents we wrote are kept in this repository. Xerox's samples are for local checks. Fonts are never kept here.
+
+## Xerox 860
+
+The 860 word processor files a document on a File Service (Ethernet Network Services) as type 5120: the bytes of its text as they are on its disc, 18 of 18 compared. The reader is `documents/src/x860`; the web client and the Manager open these files like the others.
+
+A document begins with a format block, `90 30 60 40` up to `FD 90` (margins, tabs, line spacing, justifying, pitch, paper, page number, header, trailer), and a new block stands where the format changes. The text is ASCII. Codes begin at 80: 80 to 85 overstrike, bold and underline on and off, 88 page number, 89 column rule, 94 and 95 page ends, 96 and 97 line ends, 99 and 9A tabs, 9C and 9D index, 9E and 9F backspaces, A0 and A1 coded space and soft hyphen, `91 22 91` centered columns, `91 23 91` centered line, `91 25 91` flush right. None of it was in a manual; it was found by writing documents on the 860 (word processing 6.3 in Dunnock) and reading them back.
+
+A page is drawn as it prints, 120 pixels to the inch: each character where the 860's own printer strikes it, in the shape the 860's screen shows, because the print wheels' shapes are not known. The places were compared strike by strike on 33 of Xerox's training documents and 11 from its generic programs disc, 82,000 characters, and on 11 pages made to try one rule each.
+
+| Compared | Result |
+|---|---|
+| Fixed and proportional pitch, tabs, columns of numbers, centered and flush text, headings, headers and trailers, page numbers, index, backspaces | the same |
+| Justified lines | the same, but the printer gives the odd 1/120 inch to the last spaces of a line it prints from right to left; here it always goes to the first |
+| A format block within a justified line | up to 3/120 inch off |
+| Codes that stop the printer for something to be typed in | nothing is left out, but the 860 goes on on a new sheet |
+| Paper width | not in a document: the narrowest of 8½, 11 and 14 inches that holds the right margin |
+
+Kinds of 860 files, by the names in its software:
+
+| Kind | File type | Shown |
+|---|---|---|
+| WP, documents | 5120, seen | yes |
+| PM, programs | 5121, seen | no |
+| RF, record files, and RR, BA, BE, SL | not known: none is on the discs we have | no |

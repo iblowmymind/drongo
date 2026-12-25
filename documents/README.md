@@ -16,4 +16,6 @@ A document is the stored content of its file, without its attributes. The screen
 
 `cargo run --example draw-document DOCUMENT FONTS OUT` writes each page as a picture.
 
+Documents of the Xerox 860 word processor open with `x860::Document`, which needs no fonts.
+
 What is covered, and how it was compared with the real software: [docs/DOCUMENTS.md](../docs/DOCUMENTS.md).

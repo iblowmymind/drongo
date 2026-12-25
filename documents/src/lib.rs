@@ -21,6 +21,7 @@ mod stroke;
 mod text;
 mod trace;
 pub mod unicode;
+pub mod x860;
 pub mod xchar;
 mod zone;
 
