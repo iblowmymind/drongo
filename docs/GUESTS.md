@@ -128,8 +128,39 @@ there. Seen with a Services 11.2 server alone on its network:
 - A Drongo with a domain of its own joins, and its users log on at the real
   server.
 
+With the Services 11.0 File, Print and Mail Services on that server, a Drongo
+with its own, and a ViewPoint 2.0 workstation:
+
+- Files stored, listed, shown and retrieved with the Executive's remote
+  commands, from the Drongo at the real File Service and from the real server
+  at the Drongo's, come out the same, by a user who has the drawer through a
+  group. The real File Service takes about 16 KB/s and gives about 50 KB/s.
+- ViewPoint lists both servers' volumes and printers. A user added at the
+  Drongo logs on with a home File Service on the real server, and opens a
+  drawer there.
+- A mail note posted at the Drongo reaches mailboxes on both servers, and so
+  does one posted at the real Mail Service. New mail is read from the real one.
+  Mail it could not deliver while the Drongo's Mail Service was stopped waits
+  there as pending: a Xerox server asks a server that was down again after
+  45 minutes.
+- ViewPoint prints on both, and a Drongo printer whose target is the real
+  print service passes its documents on. The real one's pages came out of
+  Dunnock's 8010 laser printer, banner included.
+- With a second real server in the domain, the Drongo learns of it from the
+  first. A user added at the Drongo was at the second one within 15 seconds.
+  Xerox servers mail each other their changes: one that runs without a Mail
+  Service had not passed a new user on after two and a half minutes, and did
+  when told to `Compare Databases`.
+
+Not tried: a desktop stored at the real File Service, a mailbox moved from one
+to the other, SDS servers.
+
 Run it with `--realtime` and Drongo's Clock Offset at -29y. `Install Service`
 is offered only after a start that is not the normal one (interrupt point 3).
+The Mail Service's first run needs a start that is not normal, too, and
+`Initialize new database`: with a normal one it stops the server. The Print
+Service prints nothing until its fonts are installed (the Required Fonts
+floppy) and `Start Printing` is given.
 
 ## A ViewPoint 2.0 workstation over a serial line
 
