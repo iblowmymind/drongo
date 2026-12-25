@@ -108,6 +108,22 @@ fn ask_new_volume_name(s: &mut Session, prompt: &str) -> Result<String, Stop> {
     }
 }
 
+/// What the File Service says once started (Services 11.0
+/// FSTTYExecAImpl entry 21).
+pub fn on_start(s: &mut Session) -> Outcome {
+    indented(s, "File Service is started.")
+}
+
+/// What it says as it stops (entry 22): who uses it, and each backup that
+/// runs.  Its connections end at once, whatever was answered.
+pub fn before_stop(s: &mut Session) -> Outcome {
+    show_activity(s)?;
+    for _ in s.server.file_backups() {
+        s.say("Warning: Backup is running.")?;
+    }
+    Ok(())
+}
+
 fn create_volume(s: &mut Session) -> Outcome {
     let name = ask_new_volume_name(s, "Volume name")?;
     if name.is_empty() {

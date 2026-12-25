@@ -333,6 +333,20 @@ fn a_logged_on_user_changes_only_the_access_list_of_a_drawer_that_lets_them() {
 }
 
 #[test]
+fn the_file_service_says_who_uses_it_as_it_stops_and_that_it_is_started_again() {
+    let srv = server("stops");
+    srv.filing_activity.opened(7, "Tom Sawyer:Drongo:Xerox".into(), VOLUME.into());
+    let list = session(&srv, "stop service\r\x7f");
+    let i = list.lines().find(|l| l.ends_with("File Service")).and_then(|l| l.split_whitespace().next()).unwrap().to_string();
+    let out = session(&srv, &format!("stop service\r{i}\r\r"));
+    assert!(out.contains("Stopping File Service.\nUser Name ") && out.contains("\nTom Sawyer:Drongo:Xerox ") && out.contains("\nFile Service is stopped.\n\n"), "{out}");
+    let out = session(&srv, "start service\r1\r");
+    assert!(out.contains("Starting File Service.\n        File Service is started.\n\n"), "{out}");
+    let out = session(&srv, &format!("stop service\r{i}\r\r"));
+    assert!(out.contains("Stopping File Service.\n        No active users.\nFile Service is stopped.\n"), "{out}");
+}
+
+#[test]
 fn a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own() {
     let srv = server("patterns");
     let dir = srv.fs.drawer_dir(VOLUME, crate::volumes::DESKTOPS);

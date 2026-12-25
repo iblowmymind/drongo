@@ -509,6 +509,7 @@ fn was_run(s: &mut Session, svc: Service, startup: ServiceStartup) -> Outcome {
     match (svc, startup) {
         (Service::Mail, _) => s.say("Opening Mail Service database.")?,
         (Service::Clearinghouse, _) => s.say("Done.  Clearinghouse database open.")?,
+        (Service::File, _) => s.say("Initializing File Service...")?,
         _ => {}
     }
     match (svc, startup) {
@@ -527,6 +528,7 @@ fn was_run(s: &mut Session, svc: Service, startup: ServiceStartup) -> Outcome {
 /// Start Service.
 fn begin(s: &mut Session, svc: Service) -> Outcome {
     match svc {
+        Service::File => super::fs::on_start(s),
         Service::RemoteBatch => super::rbs::on_start(s),
         Service::Gateway => super::gws::on_start(s),
         Service::CommunicationsMonitoring => super::cms::on_start(s),
@@ -572,8 +574,12 @@ fn stop_service(s: &mut Session) -> Outcome {
             s.say("")?;
             continue;
         }
+        if svc == Service::File {
+            super::fs::before_stop(s)?;
+        }
         match s.server.stop_service(svc) {
             Ok(()) if svc == Service::Clearinghouse => s.say(super::chs::UNAVAILABLE)?,
+            Ok(()) if svc == Service::File => s.say("File Service is stopped.")?,
             Ok(()) => {}
             Err(e) => s.say(refusal(e))?,
         }
