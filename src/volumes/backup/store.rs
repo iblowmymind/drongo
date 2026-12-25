@@ -4,6 +4,8 @@
 //!
 //! - `Backup.json`, the manifest: the volume, when, and its file drawers
 //!   with their owners, page limits and access lists;
+//! - `Files.txt`, the index: every file and directory there was, held or
+//!   backed up before, each path a JSON string on a line of its own;
 //! - a folder a file drawer, holding its files under their host names,
 //!   each directory's attributes file (`.xns-attributes`) before them, so
 //!   names, types and every other Filing attribute come back on restore.
@@ -22,10 +24,13 @@ use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub const MANIFEST: &str = "Backup.json";
+const INDEX: &str = "Files.txt";
 /// The folder of a rigid disk increment its files are in.
 const DATA: &str = "Data";
 /// The most bytes of a manifest or an attributes file read.
 const MAX_SMALL: u64 = 16 << 20;
+/// The most bytes of an index read.
+const MAX_INDEX: u64 = 256 << 20;
 /// The most files and directories one backup holds, and the deepest
 /// directory followed.
 const MAX_ENTRIES: usize = 1_000_000;
@@ -169,6 +174,16 @@ fn header(kind: tar::EntryType, size: u64, modified: i64) -> tar::Header {
     h
 }
 
+/// What became of a file to be backed up.
+pub enum Put {
+    /// Written, so many bytes.
+    Held(u64),
+    /// Gone since it was listed.
+    Gone,
+    /// There, but it cannot be read.
+    Unread,
+}
+
 impl Sink {
     pub fn create(place: &Place) -> io::Result<Sink> {
         match place {
@@ -188,7 +203,7 @@ impl Sink {
         match self {
             Sink::Archive { tar: Some(t), .. } => t.append_data(&mut header(tar::EntryType::Regular, data.len() as u64, modified), path, data),
             Sink::Archive { tar: None, .. } => Err(io::Error::other("the archive is finished")),
-            Sink::Folder(dir) => std::fs::write(if path == MANIFEST { dir.join(path) } else { dir.join(DATA).join(path) }, data),
+            Sink::Folder(dir) => std::fs::write(if [MANIFEST, INDEX].contains(&path) { dir.join(path) } else { dir.join(DATA).join(path) }, data),
         }
     }
 
@@ -196,6 +211,16 @@ impl Sink {
         let mut text = serde_json::to_vec_pretty(&m.json())?;
         text.push(b'\n');
         self.bytes(MANIFEST, &text, m.started)
+    }
+
+    /// The index, straight after the manifest.
+    pub fn index(&mut self, paths: &[String], started: i64) -> io::Result<()> {
+        let mut text = String::new();
+        for p in paths {
+            text.push_str(&Value::from(p.as_str()).to_string());
+            text.push('\n');
+        }
+        self.bytes(INDEX, text.as_bytes(), started)
     }
 
     /// A directory and its attributes file.
@@ -212,12 +237,11 @@ impl Sink {
         }
     }
 
-    /// A file; its bytes, or none if it has gone since it was listed.
-    pub fn file(&mut self, i: &Item) -> io::Result<Option<u64>> {
+    pub fn file(&mut self, i: &Item) -> io::Result<Put> {
         let f = match File::open(&i.src) {
             Ok(f) => f,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(io::Error::new(e.kind(), format!("{}: {e}", i.path))),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Put::Gone),
+            Err(_) => return Ok(Put::Unread),
         };
         let size = f.metadata()?.len();
         match self {
@@ -230,7 +254,7 @@ impl Sink {
             Sink::Archive { tar: None, .. } => {}
             Sink::Folder(dir) => put_file(&dir.join(DATA).join(&i.path), &mut { f }, i.modified)?,
         }
-        Ok(Some(size))
+        Ok(Put::Held(size))
     }
 
     pub fn finish(mut self) -> io::Result<()> {
@@ -292,24 +316,30 @@ pub struct Entry<'a> {
 impl Entry<'_> {
     /// Its path as the Services show one: `Drawer!1/Folder!1/File!3`.
     pub fn shown(&self) -> String {
-        let mut out = String::new();
-        for (n, host) in self.path.iter().enumerate() {
-            let meta = (n > 0).then(|| self.attributes.get(&self.path[..n].join("/")).and_then(|s| s.get(host))).flatten();
-            // A drawer has no versions.
-            let (base, version) = if n > 0 { split_version(host) } else { (host.as_str(), None) };
-            let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| name_of_host(base));
-            if n > 0 {
-                out.push('/');
-            }
-            out.push_str(&format!("{}!{}", String::from_utf8_lossy(&name), version.unwrap_or(1)));
-        }
-        out
+        shown(&self.path, self.attributes)
     }
 
     /// A drawer's own attributes, from its folder's attributes file.
     pub fn own_attributes(&self) -> Option<&Sidecar> {
         self.attributes.get(&self.path.join("/"))
     }
+}
+
+/// A path of a backup as the Services show one, names as the attributes
+/// of its directories give them.
+fn shown(path: &[String], attributes: &HashMap<String, Sidecar>) -> String {
+    let mut out = String::new();
+    for (n, host) in path.iter().enumerate() {
+        let meta = (n > 0).then(|| attributes.get(&path[..n].join("/")).and_then(|s| s.get(host))).flatten();
+        // A drawer has no versions.
+        let (base, version) = if n > 0 { split_version(host) } else { (host.as_str(), None) };
+        let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| name_of_host(base));
+        if n > 0 {
+            out.push('/');
+        }
+        out.push_str(&format!("{}!{}", String::from_utf8_lossy(&name), version.unwrap_or(1)));
+    }
+    out
 }
 
 fn not_a_backup() -> io::Error {
@@ -346,6 +376,64 @@ pub fn manifest(place: &Place) -> io::Result<Option<Manifest>> {
     }
 }
 
+/// A backup's index: the paths of every file and directory there was, in
+/// order; none for a copied container and other archives without one.
+pub fn index(place: &Place) -> io::Result<Option<Vec<String>>> {
+    let read = |r: &mut dyn Read| -> io::Result<Vec<String>> {
+        let mut text = String::new();
+        r.take(MAX_INDEX).read_to_string(&mut text)?;
+        text.lines().map(|l| serde_json::from_str(l).map_err(|_| not_a_backup())).collect()
+    };
+    match place {
+        Place::Archive(path) => {
+            let mut a = archive(path)?;
+            let Some(second) = a.entries()?.nth(1) else { return Ok(None) };
+            let mut second = second?;
+            if second.path()?.as_ref() == Path::new(INDEX) { read(&mut second).map(Some) } else { Ok(None) }
+        }
+        Place::Folder(dir) => match File::open(dir.join(INDEX)) {
+            Ok(mut f) => read(&mut f).map(Some),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(e),
+        },
+    }
+}
+
+/// A file or directory a backup lists.
+pub struct Listed {
+    /// Its path as the Services show one: `Drawer!1/Folder!1/File!3`.
+    pub shown: String,
+    pub is_dir: bool,
+    /// When a file the backup holds was last changed; none for one that an
+    /// earlier backup holds.
+    pub modified: Option<i64>,
+}
+
+/// Everything a backup lists, each directory before what is in it.
+pub fn contents(place: &Place) -> io::Result<Vec<Listed>> {
+    let mut held = Vec::new();
+    let mut attributes = HashMap::new();
+    each(place, &mut |e: Entry| {
+        let path = e.path.join("/");
+        if let Some(own) = e.own_attributes().filter(|_| e.is_dir) {
+            attributes.insert(path.clone(), own.clone());
+        }
+        held.push((path, Listed { shown: e.shown(), is_dir: e.is_dir, modified: (!e.is_dir).then_some(e.modified) }));
+        Ok::<_, io::Error>(Next::Go)
+    })?;
+    let Some(index) = index(place)? else { return Ok(held.into_iter().map(|(_, l)| l).collect()) };
+    let mut held: HashMap<String, Listed> = held.into_iter().collect();
+    Ok(index
+        .into_iter()
+        .map(|path| {
+            held.remove(&path).unwrap_or_else(|| {
+                let parts: Vec<String> = path.split('/').map(str::to_string).collect();
+                Listed { shown: shown(&parts, &attributes), is_dir: false, modified: None }
+            })
+        })
+        .collect())
+}
+
 /// The parts of a path inside a backup; none if it is not a plain path
 /// down from a drawer's folder.
 fn parts(p: &Path) -> Option<Vec<String>> {
@@ -378,7 +466,7 @@ pub fn each<E: From<io::Error>>(place: &Place, f: &mut dyn FnMut(Entry) -> Resul
                 let mut e = e?;
                 let kind = e.header().entry_type();
                 let Some(p) = parts(&e.path()?) else { continue };
-                if n == 0 || n > 2 * MAX_ENTRIES || !(kind.is_file() || kind.is_dir()) {
+                if n == 0 || n == 1 && p == [INDEX] || n > 2 * MAX_ENTRIES || !(kind.is_file() || kind.is_dir()) {
                     continue;
                 }
                 let (size, modified) = (e.size(), e.header().mtime()? as i64);

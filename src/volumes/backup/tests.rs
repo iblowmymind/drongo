@@ -56,9 +56,12 @@ impl Disk {
         let mut asked = Vec::new();
         let mut r = Restore::new(&self.v, V, container, existing);
         for a in archives {
-            r.from(&Place::Archive(self.dir.join(a)), &Progress::default(), &mut |f| {
-                asked.push(f.to_string());
-                Verdict::Restore
+            r.from(&Place::Archive(self.dir.join(a)), &Progress::default(), &mut |f| match f {
+                Found::File(f) => {
+                    asked.push(f.to_string());
+                    Verdict::Restore
+                }
+                Found::Duplicate(_) => Verdict::Skip,
             })
             .unwrap();
         }
@@ -102,6 +105,64 @@ fn an_increment_holds_only_what_changed_and_every_file_again_once_one_before_it_
     let three = d.back_up("3.tar.gz", 7);
     assert!(three.full && three.files == 2, "{three:?}");
     assert!(d.back_up("4.tar.gz", 0).full, "a cycle of 0 backs up every file");
+}
+
+/// The IDs of files, as their attributes have them.
+fn with_ids(d: &Disk, side: &str) {
+    std::fs::write(d.tom().join(SIDECAR), side).unwrap();
+}
+
+#[test]
+fn a_file_deleted_or_moved_before_the_latest_increment_does_not_come_back_from_an_earlier_one() {
+    let d = Disk::new("index");
+    d.put("Gone", b"old", 1_000);
+    d.back_up("1.tar.gz", 7);
+    std::fs::remove_file(d.tom().join("Gone")).unwrap();
+    std::fs::rename(d.tom().join("Notes/Fence"), d.tom().join("Fence")).unwrap();
+    let two = d.back_up("2.tar.gz", 7);
+    assert_eq!(two.files, 1, "only the moved file is due");
+    let listed = contents(&Place::Archive(d.dir.join("2.tar.gz"))).unwrap();
+    let shown: Vec<_> = listed.iter().map(|l| (l.shown.as_str(), l.is_dir, l.modified)).collect();
+    assert!(shown.contains(&("Tom!1/Fence!1", false, Some(1_000))) && shown.contains(&("Tom!1/Memo!3", false, None)) && shown.contains(&("Tom!1/Notes!1", true, None)), "{shown:?}");
+    d.v.delete_drawer(V, "Tom").unwrap();
+    assert_eq!(d.restore(&["2.tar.gz", "1.tar.gz"], "", Existing::AsOf(i64::MAX)), ["Tom!1/Fence!1", "Tom!1/Memo!3"]);
+}
+
+#[test]
+fn a_restore_through_a_date_undoes_later_changes_and_leaves_moved_files_where_they_are() {
+    let d = Disk::new("asof");
+    d.put("Plan", b"plan", 1_000);
+    d.put("Late", b"late", 3_000);
+    d.put("Moved", b"moved", 1_000);
+    with_ids(&d, "Moved\tid=00010002000300040005\n");
+    d.back_up("1.tar.gz", 0);
+    d.put("Plan", b"changed", 5_000);
+    std::fs::remove_file(d.tom().join("Notes/Fence")).unwrap();
+    std::fs::rename(d.tom().join("Moved"), d.tom().join("Notes/Moved")).unwrap();
+    let id = parse_sidecar(&d.get(SIDECAR).unwrap())["Moved"].id;
+    assert!(id.is_some());
+    std::fs::write(d.tom().join("Notes").join(SIDECAR), "Moved\tid=00010002000300040005\n").unwrap();
+    with_ids(&d, "");
+    d.put("Late", b"later", 2_500);
+    assert_eq!(d.restore(&["1.tar.gz"], "", Existing::AsOf(2_000)), ["Tom!1/Plan!1", "Tom!1/Notes!1/Fence!1"]);
+    assert_eq!((d.get("Plan").as_deref(), d.get("Late").as_deref(), d.get("Moved")), (Some("plan"), Some("later"), None));
+}
+
+#[test]
+#[cfg(unix)]
+fn a_file_that_cannot_be_read_is_passed_over_and_stays_due() {
+    let d = Disk::new("unread");
+    // Following a socket, unlike opening a file without permission, fails
+    // for root too.
+    let sock = std::os::unix::net::UnixListener::bind(d.tom().join("Busy")).unwrap();
+    let p = Progress::default();
+    let (i, r) = d.v.back_up(&Target::volume(V), &Destination::Archive(d.dir.join("1.tar.gz")), None, 7, &p);
+    r.unwrap();
+    assert_eq!((i.complete, i.files, p.unread()), (true, 2, vec!["Tom/Busy".to_string()]));
+    drop(sock);
+    std::fs::remove_file(d.tom().join("Busy")).unwrap();
+    d.put("Busy", b"free", 1_000);
+    assert_eq!(d.back_up("2.tar.gz", 7).files, 1);
 }
 
 #[test]
@@ -173,13 +234,24 @@ fn increments_a_cycle_older_than_the_latest_complete_one_are_obsolete() {
     for _ in 0..3 {
         d.v.back_up(&Target::volume(V), &to, None, 7, &Progress::default()).1.unwrap();
     }
-    // Increment 1 is 10 days old, 2 is 7: both a cycle before 3.
-    for (n, days) in [(1, 10), (2, 7)] {
-        d.v.db.lock().execute("UPDATE backup_log SET started = ?2 WHERE number = ?1", params![n, now - days * 86_400]).unwrap();
-    }
-    let old = d.v.obsolete_increments(V);
-    assert_eq!(old.iter().map(|i| i.number).collect::<Vec<_>>(), [1, 2]);
-    for i in &old {
+    let set = |n: u32, days: i64, cycle: u32| {
+        d.v.db.lock().execute("UPDATE backup_log SET started = ?2, cycle = ?3 WHERE number = ?1", params![n, now - days * 86_400, cycle]).unwrap();
+    };
+    let obsolete = || d.v.obsolete_increments(V).iter().map(|i| i.number).collect::<Vec<_>>();
+    set(3, 0, 7);
+    // One that began just a cycle before may hold a file 3 left out.
+    set(1, 10, 7);
+    set(2, 7, 7);
+    assert_eq!(obsolete(), [1]);
+    // It is the cycle 3 was made with that counts, not today's.
+    set(3, 0, 30);
+    assert_eq!(obsolete(), [0; 0]);
+    // 2 held every file, so 3 needs none before it.
+    set(2, 7, 0);
+    assert_eq!(obsolete(), [1]);
+    set(3, 0, 6);
+    assert_eq!(obsolete(), [1, 2]);
+    for i in &d.v.obsolete_increments(V) {
         d.v.delete_increment(i).unwrap();
     }
     assert_eq!(d.v.increments(V).len(), 1);

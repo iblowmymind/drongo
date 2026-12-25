@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 mod backup;
 mod listing;
 mod scavenge;
-pub use backup::{archive_file, each as each_in_backup, manifest as backup_manifest, Destination, Existing, Increment, Manifest, Medium, Next, Params as BackupParams, Place, Progress, Restore, Stopped, Target, Verdict, MAX_CYCLE};
+pub use backup::{archive_file, contents as backup_contents, manifest as backup_manifest, Destination, Existing, Found, Increment, Listed, Manifest, Medium, Params as BackupParams, Place, Progress, Restore, Stopped, Target, Verdict, MAX_CYCLE};
 mod usage;
 pub use listing::{Entries, Grant, Summary, EVERYONE};
 pub use scavenge::{read_log, Fault, Log, Problem, Report};
@@ -205,18 +205,17 @@ impl Volumes {
         std::fs::create_dir_all(root)?;
         let db = Db::open(&root.join("config.db"), SCHEMA)?;
         {
-            // Prefixes made before host drawers have no host column.
             let c = db.lock();
-            let has: bool = c.prepare("SELECT 1 FROM pragma_table_info('drawers') WHERE name = 'host'")?.exists([])?;
-            if !has {
-                c.execute("ALTER TABLE drawers ADD COLUMN host TEXT", [])?;
-            }
-            // The name a renamed drawer was made with.
-            let has: bool = c.prepare("SELECT 1 FROM pragma_table_info('drawers') WHERE name = 'first_name'")?.exists([])?;
-            if !has {
-                c.execute("ALTER TABLE drawers ADD COLUMN first_name TEXT", [])?;
-            }
             c.execute_batch(backup::SCHEMA)?;
+            // Columns a prefix made before them lacks: a drawer's host
+            // folder, the name a renamed drawer was made with, and an
+            // increment's days in cycle.
+            for (table, column, kind) in [("drawers", "host", "TEXT"), ("drawers", "first_name", "TEXT"), ("backup_log", "cycle", "INTEGER NOT NULL DEFAULT 7")] {
+                let has: bool = c.prepare("SELECT 1 FROM pragma_table_info(?1) WHERE name = ?2")?.exists([table, column])?;
+                if !has {
+                    c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
+                }
+            }
         }
         let v = Volumes { db, root: root.to_path_buf(), counted: Default::default(), changes: AtomicU64::new(0) };
         // Volumes made before the desktop directory have none.

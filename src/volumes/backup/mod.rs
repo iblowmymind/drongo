@@ -3,10 +3,11 @@
 //! parameters (medium, epoch, days in cycle, automatic start and stop
 //! times and frequency); each run makes a backup increment holding every
 //! file new or changed since it was last backed up, or not backed up for a
-//! cycle (a cycle of 0: every file), and none older than the epoch; the
-//! increments log says what each increment holds and where it is; obsolete
-//! increments (a cycle older than the latest complete one) can be deleted;
-//! files are restored from the increments, newest first.
+//! cycle (a cycle of 0: every file), and none older than the epoch, with
+//! a list of all the files there were; the increments log says what each
+//! increment holds and where it is; obsolete increments (a cycle older
+//! than the latest complete one) can be deleted; files are restored from
+//! the increments, newest first.
 //!
 //! The media are an archive file (.tar.gz) anywhere on the server's
 //! computer, where the Services had floppy disks and tapes, and rigid
@@ -22,8 +23,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 mod restore;
 mod store;
-pub use restore::{Existing, Restore, Verdict};
-pub use store::{each, manifest, Manifest, Next, Place};
+pub use restore::{Existing, Found, Restore, Verdict};
+pub use store::{contents, manifest, Listed, Manifest, Place};
 
 pub const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS backup_jobs (
@@ -52,6 +53,7 @@ CREATE TABLE IF NOT EXISTS backup_log (
     finished INTEGER,
     complete INTEGER NOT NULL,
     is_full INTEGER NOT NULL,
+    cycle INTEGER NOT NULL DEFAULT 7,
     archive TEXT,
     backup_volume TEXT NOT NULL,
     backup_drawer TEXT NOT NULL,
@@ -101,7 +103,7 @@ impl Medium {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Params {
     pub medium: Medium,
-    /// Files not changed since then are not backed up (Unix seconds).
+    /// Files last changed before then are not backed up (Unix seconds).
     pub epoch: Option<i64>,
     /// Days within which every file is backed up again; 0 backs up every
     /// file every time.
@@ -175,6 +177,8 @@ pub struct Increment {
     pub complete: bool,
     /// Every file, not only those changed.
     pub full: bool,
+    /// The days in its cycle: what it leaves out was backed up within them.
+    pub cycle: u32,
     pub to: Destination,
     pub files: u64,
     pub bytes: u64,
@@ -223,11 +227,19 @@ pub struct Progress {
     pub stop: AtomicBool,
     pub files: AtomicU64,
     pub bytes: AtomicU64,
+    /// The files that could not be read, by their paths in the backup;
+    /// they are passed over.
+    unread: std::sync::Mutex<Vec<String>>,
 }
 
 impl Progress {
     pub fn check(&self) -> std::result::Result<(), Stopped> {
         if self.stop.load(Ordering::Relaxed) { Err(Stopped::Interrupted) } else { Ok(()) }
+    }
+
+    /// The files passed over so far because they could not be read.
+    pub fn unread(&self) -> Vec<String> {
+        self.unread.lock().unwrap_or_else(|p| p.into_inner()).clone()
     }
 
     pub fn add(&self, bytes: u64) {
@@ -282,6 +294,7 @@ fn increment(r: &Row) -> rusqlite::Result<Increment> {
         files: r.get::<_, i64>(11)? as u64,
         bytes: r.get::<_, i64>(12)? as u64,
         problem: r.get(13)?,
+        cycle: r.get(14)?,
     })
 }
 
@@ -335,7 +348,7 @@ impl Volumes {
         let read = || -> Result<Vec<Increment>> {
             let c = self.db.lock();
             let mut q = c.prepare(
-                "SELECT id, volume, drawer, number, started, finished, complete, is_full, archive, backup_volume, backup_drawer, files, bytes, problem FROM backup_log WHERE ?1 = '' OR volume = ?1 ORDER BY started, id",
+                "SELECT id, volume, drawer, number, started, finished, complete, is_full, archive, backup_volume, backup_drawer, files, bytes, problem, cycle FROM backup_log WHERE ?1 = '' OR volume = ?1 ORDER BY started, id",
             )?;
             let v = q.query_map([volume], increment)?.collect::<rusqlite::Result<_>>()?;
             Ok(v)
@@ -374,7 +387,7 @@ impl Volumes {
 
     /// Run one backup increment of `target`: every file changed since its
     /// last backup or not backed up for `cycle` days (every file, for a
-    /// cycle of 0), and none unchanged since `epoch`.  If an increment the
+    /// cycle of 0), and none last changed before `epoch`.  If an increment the
     /// others build on is gone, this one holds every file.  The
     /// increment's log entry, and why it stopped short if it did; a rigid
     /// disk increment keeps the files it got to, an archive cut short is
@@ -385,8 +398,8 @@ impl Volumes {
         let number = log.iter().map(|i| i.number).max().unwrap_or(0) + 1;
         let gone: Vec<&Increment> = log.iter().filter(|i| i.complete && i.target == *target && !self.increment_place(i).path().exists()).collect();
         let full = cycle == 0 || !gone.is_empty() || !log.iter().any(|i| i.complete && i.target == *target);
-        let mut inc = Increment { id: 0, target: target.clone(), number, started, finished: None, complete: false, full, to: to.clone(), files: 0, bytes: 0, problem: String::new() };
-        let r = self.write_increment(&mut inc, epoch, cycle, progress);
+        let mut inc = Increment { id: 0, target: target.clone(), number, started, finished: None, complete: false, full, cycle, to: to.clone(), files: 0, bytes: 0, problem: String::new() };
+        let r = self.write_increment(&mut inc, epoch, progress);
         if r.is_ok() {
             for i in gone {
                 let _ = self.db.lock().execute("DELETE FROM backup_log WHERE id = ?1", [i.id]);
@@ -403,7 +416,7 @@ impl Volumes {
         (inc, r)
     }
 
-    fn write_increment(&self, inc: &mut Increment, epoch: Option<i64>, cycle: u32, progress: &Progress) -> std::result::Result<(), Stopped> {
+    fn write_increment(&self, inc: &mut Increment, epoch: Option<i64>, progress: &Progress) -> std::result::Result<(), Stopped> {
         let (archive, volume, drawer) = match &inc.to {
             Destination::Archive(p) => (Some(p.to_string_lossy().into_owned()), "", ""),
             Destination::Drawer { volume, drawer } => (None, volume.as_str(), drawer.as_str()),
@@ -411,18 +424,21 @@ impl Volumes {
         {
             let c = self.db.lock();
             c.execute(
-                "INSERT INTO backup_log (volume, drawer, number, started, complete, is_full, archive, backup_volume, backup_drawer, files, bytes, problem) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, 0, 0, '')",
-                params![inc.target.volume, inc.target.drawer, inc.number, inc.started, inc.full, archive, volume, drawer],
+                "INSERT INTO backup_log (volume, drawer, number, started, complete, is_full, archive, backup_volume, backup_drawer, files, bytes, problem, cycle) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, 0, 0, '', ?9)",
+                params![inc.target.volume, inc.target.drawer, inc.number, inc.started, inc.full, archive, volume, drawer, inc.cycle],
             )?;
             inc.id = c.last_insert_rowid();
         }
         let dates = self.backed_up_on(&inc.target)?;
-        let (full, started) = (inc.full, inc.started);
+        let (full, started, cycle) = (inc.full, inc.started, inc.cycle);
+        // Services 11.0 BackupEnumerate2Impl, entry 15; a file backed up in
+        // the very second of its change goes again, and one dated later
+        // than now is not left out.
         let due = |path: &str, modified: i64| -> bool {
-            if epoch.is_some_and(|e| modified <= e) {
+            if epoch.is_some_and(|e| modified < e) {
                 return false;
             }
-            full || dates.get(path).is_none_or(|&b| modified >= b || started - b >= i64::from(cycle) * 86_400)
+            full || dates.get(path).is_none_or(|&b| modified >= b || started - b > i64::from(cycle) * 86_400)
         };
         let drawers: Vec<_> = self.drawers(&inc.target.volume)?.into_iter().filter(|d| inc.target.holds(&d.name)).collect();
         let mut items = Vec::new();
@@ -431,11 +447,13 @@ impl Volumes {
             // A drawer whose folder has gone would look like an empty one.
             store::collect(&dir, &crate::xns::filing::tree::host_name(d.name.as_bytes()), &mut items).map_err(|e| Stopped::Failed(format!("file drawer {}: {e}", d.name)))?;
         }
+        let all: Vec<String> = items.iter().map(|i| i.path.clone()).collect();
         items.retain(|i| i.is_dir || due(&i.path, i.modified));
         let files = items.iter().filter(|i| !i.is_dir).count() as u64;
         let m = Manifest { volume: inc.target.volume.clone(), container: inc.target.drawer.clone(), started, full, files, drawers };
         let mut sink = store::Sink::create(&self.increment_place(inc))?;
         sink.manifest(&m)?;
+        sink.index(&all, started)?;
         let mut held = Vec::new();
         let r = write_items(&mut sink, &items, progress, &mut held);
         let keep = match (&r, &inc.to) {
@@ -524,18 +542,30 @@ impl Volumes {
         Ok(Some(held.len() as u64))
     }
 
-    /// The obsolete increments of a volume and its drawers: those started
-    /// a cycle or more before the latest complete one of the same target.
-    /// With a cycle of 0 each complete increment makes those before it
-    /// obsolete.
+    /// The obsolete increments of a volume and its drawers, oldest first:
+    /// a complete increment needs those before it that began within its own
+    /// cycle, so from the latest complete one back, those before the latest
+    /// time any needs are obsolete (Services 11.0 BkTTYExecC2Impl, entry 8).
     pub fn obsolete_increments(&self, volume: &str) -> Vec<Increment> {
         let all = self.increments(volume);
-        let obsolete = |i: &Increment| {
-            let cycle = self.backup_params(&i.target).map_or(7, |p| p.cycle);
-            let latest = all.iter().filter(|x| x.complete && x.target == i.target && (cycle > 0 || x.full)).max_by_key(|x| (x.started, x.id));
-            latest.is_some_and(|l| l.id != i.id && i.started <= l.started - i64::from(cycle) * 86_400)
-        };
-        all.iter().filter(|i| i.finished.is_some() && obsolete(i)).cloned().collect()
+        let mut targets: Vec<&Target> = all.iter().map(|i| &i.target).collect();
+        targets.sort_by_key(|t| t.drawer.to_lowercase());
+        targets.dedup();
+        let mut old: Vec<Increment> = Vec::new();
+        for t in targets {
+            let own: Vec<&Increment> = all.iter().rev().filter(|i| i.target == *t).collect();
+            let mut needed: Option<i64> = None;
+            let first = own.iter().position(|i| {
+                let later = needed.is_some();
+                if i.complete {
+                    needed = needed.max(Some(i.started - i64::from(i.cycle) * 86_400));
+                }
+                later && needed.is_some_and(|n| i.started < n)
+            });
+            old.extend(own.into_iter().skip(first.unwrap_or(all.len())).filter(|i| i.finished.is_some()).cloned());
+        }
+        old.sort_by_key(|i| (i.started, i.id));
+        old
     }
 
     /// Delete an increment: its files and its entry in the log.
@@ -568,9 +598,15 @@ fn write_items(sink: &mut store::Sink, items: &[store::Item], progress: &Progres
         progress.check()?;
         if i.is_dir {
             sink.directory(i)?;
-        } else if let Some(n) = sink.file(i)? {
-            progress.add(n);
-            held.push((i.path.clone(), n));
+        } else {
+            match sink.file(i)? {
+                store::Put::Held(n) => {
+                    progress.add(n);
+                    held.push((i.path.clone(), n));
+                }
+                store::Put::Gone => {}
+                store::Put::Unread => progress.unread.lock().unwrap_or_else(|p| p.into_inner()).push(i.path.clone()),
+            }
         }
     }
     Ok(())

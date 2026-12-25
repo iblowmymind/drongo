@@ -110,7 +110,7 @@ impl Server {
         let mut b = self.file_backups.lock();
         if let Some(r) = b.running.iter().find(|r| r.target.volume.eq_ignore_ascii_case(&target.volume)) {
             return Err(match r.kind {
-                Kind::Backup | Kind::Automatic => "Backup is already running for this volume.",
+                Kind::Backup | Kind::Automatic => "Backup is already running.",
                 Kind::Copy => "A container of this volume is being copied.",
                 Kind::Restore => "This volume is being restored.",
             }
@@ -161,7 +161,7 @@ impl Server {
                 return Ok(v.name.clone());
             }
         }
-        Err("No backup volume is available.".into())
+        Err("Backup cancelled.  The backup volume(s) are unavailable.".into())
     }
 
     /// The archive a path as typed means now, refused inside the File
@@ -191,7 +191,7 @@ impl Server {
                     let pw = self.prefix.sealer.open(password).unwrap_or_default();
                     let user = Name::parse(user, &Name::parse(&self.name(), &Name::default()));
                     if !self.chs.check_password(&user, &String::from_utf8_lossy(&pw)) {
-                        return Err("Invalid backup user name or password.".into());
+                        return Err("Backup cancelled.  There was an authentication problem.".into());
                     }
                 }
                 Ok(Destination::Drawer { volume, drawer: drawer.clone() })
@@ -213,6 +213,9 @@ impl Server {
             let s = held.server.clone();
             let (i, r) = s.fs.back_up(&held.run.target, &to, epoch, cycle, &held.run.progress);
             let what = format!("Backup of {}: increment {}", i.target, i.number);
+            for path in held.run.progress.unread() {
+                s.log_failure("File Service", &format!("{what}: {path} cannot be read and was passed over."));
+            }
             match &r {
                 Ok(()) => s.log("File Service", &format!("{what} complete, {} files to {to}.", i.files)),
                 Err(Stopped::Interrupted) => s.log("File Service", &format!("{what} stopped, {} files to {to}.", i.files)),

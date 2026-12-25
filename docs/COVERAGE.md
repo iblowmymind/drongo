@@ -182,7 +182,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Assign Univac 50 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 11) |
 | Backup | yes |  |  | checked (SDS 14 ChSvcBackup.ServiceBackup, ChSvcBackup.DoStore; Services 11.2 ChSvcBackup 3; CHS: to any File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | checked (Services 11.2 LibServControl 26) |
-| Backup File System | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; Services 11.0 guide 610E09060's prompts; increments to a .tar.gz archive or a rigid backup volume) |
+| Backup File System | yes |  |  | checked (Services 11.0 BkTTYExecA2Impl, BackupInternal2Impl, BackupEnumerate2Impl; the SDS File Service has no such command; increments to a .tar.gz archive or a rigid backup volume, never split over several media) |
 | Backup Server Monitor | yes | yes |  | checked (Services 11.2 SMOperatorImpl 36) |
 | Backup Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 9 and 18; the files are in Drongo's own form) |
 | Cancel All Jobs |  |  | yes | checked (SDS 14 PSExecCImpl.CancelAllJobs; GVDS PS Executive, see Print Service) |
@@ -225,7 +225,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | CIU | yes | yes |  | checked (Services 11.2 CIUTestImpl 2; Test: waits for an 873 boot request; Drongo emulates no CIU) |
 | Close Volume | yes | yes |  | checked (Services 11.2 ServerCmdsImpl 16, ServerCmdsImpl 25) |
 | Compare Databases | yes |  |  | checked (Services 11.2 ChSvcDatabase 7; SDS 14 ChSvcDatabase.ServiceCompare; both ways over the Clearinghouse protocol; see Clearinghouse below) |
-| Copy Container | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; to a .tar.gz archive; outside the incremental backup, as the guide says) |
+| Copy Container | yes |  |  | checked (Services 11.0 BkTTYExecA2Impl 6; the SDS File Service has no such command; to a .tar.gz archive; outside the incremental backup) |
 | Copy Volume | yes | yes |  | checked (ServerCmdsImpl entry 28: the same destination refused with "Destination must differ from source." and asked again, "Confirm" with Y offered then "Are you sure?", a no to either "Command Cancelled", "Copying..." and "done"; Services asks for drives, Drongo for volumes, as its volumes are folders; test `copy_volume_makes_the_destination_a_copy_of_the_source`) |
 | Create Database |  | yes |  | checked (Services 11.2 LibServControl 41) |
 | Create Volume | yes | yes |  | checked (SDS 14 FSCreateVolume; Services 11.2 ServerCmdsImpl 21) |
@@ -254,8 +254,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Member | yes |  |  | checked (SDS 14 ChSvcGroups.DeleteMember) |
 | Delete Moderator |  |  |  | checked (SDS 14 ChSvcGroups.DeleteModerator; SDS 14 `ChSvcGroups`) |
 | Delete NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 12) |
-| Delete Obsolete Backup Increments | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; Confirm each delete, as the guide shows) |
-| Delete Old Versions | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command) |
+| Delete Obsolete Backup Increments | yes |  |  | checked (Services 11.0 BkTTYExecC2Impl 8; the SDS File Service has no such command; each increment keeps the cycle it was made with) |
+| Delete Old Versions | yes |  |  | checked (Services 11.0 FSTTYExecCImpl 4, 6 and 11, DelVerCommandImpl; the SDS File Service has no such command) |
 | Delete Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Delete Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Delete Remote Files | yes | yes |  | checked (SCSFileMgmtImpl entries 32, 55, 12, 76 and 75: of a name without a version the oldest goes) |
@@ -386,8 +386,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Reset Statistics |  |  |  | checked (SDS 14 PSExecDImpl.ResetStatistics) |
 | Restore | yes |  |  | checked (SDS 14 ChSvcBackup.ServiceRestore; Services 11.2 ChSvcBackup 3; CHS: from the Clearinghouse drawer) |
 | Restore AR System |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 25; it needs the description) |
-| Restore Container | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; from the increments log, archives or a rigid backup volume, newest first) |
-| Restore File System | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; from the increments log, archives or a rigid backup volume, newest first) |
+| Restore Container | yes |  |  | checked (Services 11.0 BkTTYExecB2Impl, BkTTYExecB2InternalImpl, RestoreInternal2Impl, RestoreEnumerate2Impl, BkStateImpl 15; the SDS File Service has no such command; a missing drawer or folder is made again, where Services refuses) |
+| Restore File System | yes |  |  | checked (Services 11.0 BkTTYExecB2Impl, BkTTYExecB2InternalImpl, RestoreInternal2Impl, RestoreEnumerate2Impl, BkStateImpl 15; the SDS File Service has no such command; as Restore Container) |
 | Restore Mail Service |  |  |  | done (Drongo's own, as the Clearinghouse's Restore) |
 | Retrieve Files | yes | yes |  | checked (SCSFileMgmtImpl entries 33, 71, 21 and 73: the newest version) |
 | Retrieve Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
@@ -400,7 +400,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Addresses |  |  |  | done (Drongo's own: Web Service) |
 | Set Authentication Level |  | yes |  | checked (Services 11.2 LibServControl 33) |
-| Set Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 16; SDS 14 MSBackupImpl.SetParameters; Mail and File Service) |
+| Set Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 16; SDS 14 MSBackupImpl.SetParameters; File Service: Services 11.0 BkTTYExecD2Impl 4 and BkTTYExecUtilityImpl 9) |
 | Set Backup Path |  | yes |  | checked (Services 11.2 LibServControl 39) |
 | Set Banner | yes |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
 | Set Default Substitution Font |  |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
@@ -429,8 +429,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Active Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Show Activity | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 24; SDS 14 FSShowActivity) |
 | Show Backstop Log |  | yes |  | checked (Services 11.2 ServerCmdsImpl 24) |
-| Show Backup Index | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command; of a volume's log, or one archive's contents) |
-| Show Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 15; Mail and File Service) |
+| Show Backup Index | yes |  |  | checked (Services 11.0 BkTTYExecC2Impl, BkCommand2Impl; the SDS File Service has no such command; of a volume's increments, or one archive's contents) |
+| Show Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 15; File Service: Services 11.0 BkTTYExecD2Impl 2) |
 | Show Boot Service |  |  |  | checked (Services 11.2 ChSvcTop 68; and every other kind of service the Clearinghouse lists; SDS 14 `ChSvcShow`) |
 | Show Client Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 24) |
 | Show Connection Statistics | yes |  |  | done (from the manual, no code for it survives) |
@@ -493,7 +493,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Start Trace |  |  | yes | checked, done (SDS 14 scsx StartTrace, GetChoiceSH layout; Drongo traces COURIER and EXEC) |
 | Start Univac 50 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 8; says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
 | Stop | yes |  |  | checked (Services 11.2 ECSOperator 45; SDS 14 PSCommandAImpl.StopServiceInternal) |
-| Stop Backup | yes |  |  | done (from the manual, no code for it survives: File Service 11.0; the SDS File Service has no such command) |
+| Stop Backup | yes |  |  | checked (Services 11.0 BkTTYExecD2Impl 3; the SDS File Service has no such command) |
 | Stop Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
 | Stop Communication | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service; Stop Communications Monitoring Service) |
 | Stop Fujitsu 6650 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 10; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
@@ -741,6 +741,13 @@ SDS 14 `fsadm5` (the File Service administration program, read with its symbols)
 - Not followed (UNIX side or SDS-only form): the volume location lock and fid tables (`LockXNSVolumeLocation`, `CreateFidTable`, `RebuildFidTable`, `IsFidTableConsistent`), the operation log (`CreateEmptyOplog`, `EmptyOperationLog`), attribute files (`CreateVolumeAttributes`, `DeleteAttrFiles`, `ScavCheckAttribute`), process control (`StopFileServerProcess`, `KillAllChildrenProcesses`, `RenameDaemons`), the TextInput prompts (`GetText`, `GetChoice`, `GetYesNo`, `Mes*`) and the profile file (`ReadProfile`, `WriteProfile`). Delete File Drawer refuses `Desktops` ("Desktops cannot be deleted.") and asks again before deleting a drawer that is not empty, as Drongo does.
 
 Services 11.2's own File Service access code (ServicesBaseConfig/ClientOpsConfig `AccessListImpl`, `AccessCacheImpl`, `FileOpsAImpl`, `FileOpsBImpl`, `FileOpsCImpl`; no symbols; read for structure, not traced procedure by procedure): an access entry's name matches a user part by part, each part equal or exactly `*` (`AccessListImpl` entry 27; a part such as `A*` is no pattern there), then by group membership through `AccessCacheImpl`, a per-session cache of up to 16 names and their membership answers, flushed with the session; a pattern is valid only when each part is all `*` or none (entry 13), as SDS fsadm5's `CheckWildcardValidity` and Drongo's Executive check. Drongo matches with its general pattern match, which gives the same answer for every entry the Executive and the Manager let in, and asks its Clearinghouse store for membership each time (no cache to go stale). `FileOpsAImpl` and `FileOpsBImpl` are the Filing operations done as jobs (`JobImpl`), `FileOpsCImpl` the session and credentials side (logon through `AuthInitiatorImpl`, `FilingSessionAImpl`); Drongo's File Service follows SDS 14 `p10.v5`, read with its symbols, and where the two Xerox implementations differ in order or errors is not known: this is the open part of the File Service.
+
+- Backup and restore (`src/volumes/backup`, `src/exec/fs/backup.rs`) work as Services 11.0's `FSCommonConfig` does:
+  - A backup holds the files changed since their last backup, and those last backed up more than a cycle before; nothing last changed before the epoch. A file that cannot be read is passed over with a warning and stays due (`BackupEnumerate2Impl` 15).
+  - Every increment has an index of all the files the volume had. A restore takes the index of the newest increment it uses, so a file deleted or moved since does not come back from an earlier one. An archive without an index restores everything it and the earlier ones hold.
+  - Restore files through a date starts with the first increment made after it (`BkStateImpl` 15), and passes over what was created or changed later. A file that is elsewhere on the volume is a duplicate and is skipped.
+  - An increment is obsolete once a complete one, made more than its own cycle later, needs nothing from it (`BkTTYExecC2Impl` 8).
+  - Drongo's own: archives take the place of floppy disks, tapes and Write-Once disks, so no increment is split; a restored file keeps its version number (Services gives it the next one); a missing drawer or folder is made again (Services says "Container parent not found on destination volume.").
 
 ### Mail Service
 

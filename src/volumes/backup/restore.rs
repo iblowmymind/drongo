@@ -5,7 +5,7 @@ use super::super::{Added, Volumes};
 use super::store::{self, each, Entry, Manifest, Next, Place};
 use super::{Progress, Stopped};
 use crate::store::Share;
-use crate::xns::filing::tree::{change_sidecar, host_name, name_of_host, parse_sidecar, split_version, twin, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
+use crate::xns::filing::tree::{change_sidecar, host_name, name_of_host, parse_sidecar, split_version, twin, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR, XEROX_EPOCH};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -14,11 +14,26 @@ use std::path::{Path, PathBuf};
 pub enum Existing {
     /// The later of the two stays.
     KeepNewer,
+    /// The volume becomes as it was at that time (Unix seconds), as the
+    /// Services' own restore has it: files changed since then give way to
+    /// the backup's, files made or changed since then stay out of it, and
+    /// a file whose file ID is elsewhere on the volume was moved.
+    AsOf(i64),
     /// The backup's takes its place.
     Overwrite,
     /// Both stay, the backup's as the newest version, unless they are the
     /// same.
     NewVersion,
+}
+
+/// A file of a backup that is about to be restored or passed over, by its
+/// name as the Services show it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Found<'a> {
+    File(&'a str),
+    /// It is elsewhere on the volume; the answer matters only if it is to
+    /// stop.
+    Duplicate(&'a str),
 }
 
 /// The answer to whether to restore a file.
@@ -67,8 +82,13 @@ pub struct Restore<'a> {
     container: Vec<String>,
     existing: Existing,
     pub files: u64,
-    /// Files seen already, in a later backup.
+    /// The files of the container the backups had, restored or not.
+    pub found: u64,
+    /// Files a later backup settled.
     seen: HashSet<String>,
+    /// The files there were, as the latest backup lists them; the others
+    /// in earlier ones had been deleted or moved.
+    listed: Option<HashSet<String>>,
     /// Whether a backup has been gone through: directories nothing is in
     /// come from the latest only.
     later: bool,
@@ -95,7 +115,9 @@ impl<'a> Restore<'a> {
             container: wanted(container),
             existing,
             files: 0,
+            found: 0,
             seen: HashSet::new(),
+            listed: None,
             later: false,
             dirs: HashMap::new(),
             places: HashMap::new(),
@@ -104,11 +126,13 @@ impl<'a> Restore<'a> {
         }
     }
 
-    /// Restore from one backup.  `ask` is told of each file about to be
-    /// restored, by its name as the Services show it, and decides.  True
-    /// unless it said to stop.
-    pub fn from(&mut self, place: &Place, progress: &Progress, ask: &mut dyn FnMut(&str) -> Verdict) -> Result<bool, Stopped> {
+    /// Restore from one backup.  `ask` is told of each file found and
+    /// decides.  True unless it said to stop.
+    pub fn from(&mut self, place: &Place, progress: &Progress, ask: &mut dyn FnMut(Found) -> Verdict) -> Result<bool, Stopped> {
         let manifest = store::manifest(place)?;
+        if !self.later {
+            self.listed = store::index(place)?.map(|paths| paths.iter().map(|p| any_twin(p)).collect());
+        }
         let mut go = true;
         let r: Result<(), Stopped> = each(place, &mut |e| {
             progress.check()?;
@@ -124,7 +148,7 @@ impl<'a> Restore<'a> {
         Ok(go)
     }
 
-    fn entry(&mut self, m: Option<&Manifest>, e: Entry, progress: &Progress, ask: &mut dyn FnMut(&str) -> Verdict) -> Result<Next, Stopped> {
+    fn entry(&mut self, m: Option<&Manifest>, e: Entry, progress: &Progress, ask: &mut dyn FnMut(Found) -> Verdict) -> Result<Next, Stopped> {
         let key = e.path.join("/");
         let wanted = inside(&e.path, &self.container);
         if e.is_dir {
@@ -137,8 +161,15 @@ impl<'a> Restore<'a> {
             }
             return Ok(Next::Go);
         }
-        if !wanted || !self.seen.insert(key.clone()) {
+        self.found += u64::from(wanted);
+        let same = any_twin(&key);
+        if !wanted || self.seen.contains(&same) || self.listed.as_ref().is_some_and(|l| !l.contains(&same)) {
             return Ok(Next::Go);
+        }
+        // One changed after the time wanted may be there from before it in
+        // an earlier backup.
+        if !matches!(self.existing, Existing::AsOf(t) if e.modified > t) {
+            self.seen.insert(same);
         }
         let failed = |x: std::io::Error| Stopped::Failed(format!("{key}: {x}"));
         let Some((host, dir)) = e.path.split_last().filter(|(_, d)| !d.is_empty()) else { return Ok(Next::Go) };
@@ -156,13 +187,22 @@ impl<'a> Restore<'a> {
         });
         let skip = now.is_some_and(|(size, modified)| match self.existing {
             Existing::KeepNewer => modified >= e.modified,
+            Existing::AsOf(t) => e.modified > t || modified <= t && modified >= e.modified,
             Existing::Overwrite => false,
             Existing::NewVersion => (size, modified) == (e.size, e.modified),
         });
         if skip {
             return Ok(Next::Go);
         }
-        match ask(&e.shown()) {
+        if let (Existing::AsOf(t), None, Some(meta)) = (self.existing, &target, &e.meta) {
+            if meta.created_on.is_some_and(|c| i64::from(c) - XEROX_EPOCH > t) {
+                return Ok(Next::Go);
+            }
+            if meta.id.is_some_and(|id| self.ids.contains(&id)) {
+                return Ok(if ask(Found::Duplicate(&e.shown())) == Verdict::Stop { Next::Enough } else { Next::Go });
+            }
+        }
+        match ask(Found::File(&e.shown())) {
             Verdict::Restore => {}
             Verdict::Skip => return Ok(Next::Go),
             Verdict::Stop => return Ok(Next::Enough),
@@ -268,6 +308,14 @@ impl<'a> Restore<'a> {
         let Some((dir, metas)) = self.pending.take() else { return Ok(()) };
         Ok(change_sidecar(&dir, |side| side.extend(metas))?)
     }
+}
+
+/// The path of a file, the same whether version 1 has its version in the
+/// host name or not.
+fn any_twin(path: &str) -> String {
+    let (dir, host) = path.rsplit_once('/').unwrap_or(("", path));
+    let (name, version) = split_version(host);
+    format!("{dir}/{name}!{}", version.unwrap_or(1))
 }
 
 /// The file IDs the attributes files under `dir` give.
