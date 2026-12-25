@@ -1,0 +1,1382 @@
+# function	copies	status	note
+M0204.0	RigidDiskDiagnostics	scope	Start: takes a page for the crash text and hangs the two reports below on Pilot's hooks for uncaught signals and page errors; what it shows is only seen when the program itself fails
+M0204.1	RigidDiskDiagnostics	scope	An unrecoverable page error: writes "Unrecoverable disk error on RDn, page n" and shows the volume and page on the maintenance panel in groups of three digits, for ever
+M0204.2	RigidDiskDiagnostics	scope	An uncaught signal or trap: shows 7520 to 7539 for its kind, then its details, on the maintenance panel in turn; the 8010 shows any code it is given
+OthelloOpsImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+OthelloOpsImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+OthelloOpsImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+OthelloOpsImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as OthelloOpsImpl.10 of 11.2
+OthelloOpsImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as OthelloOpsImpl.11 of 11.2
+OthelloOpsImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as OthelloOpsImpl.7 of 11.2
+OthelloOpsImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthProxyImpl.1 of 11.2
+OthelloOpsImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+M020C.1	RigidDiskDiagnostics	glue	The number that stands for "no drive", for a caller to compare with
+M020C.0	RigidDiskDiagnostics	glue	No page is being looked at to begin with
+M020C.2	RigidDiskDiagnostics	scope	Reads one page with its label by the drive channel and says whether it is readable, readable after retries, or lost, for Test Bad Pages; the answers it tells apart are Pilot's completion codes, and the 8010 gives all pages of an image as readable
+M020C.3	RigidDiskDiagnostics	glue	Gives the buffer back and the drive to its former state
+HeapImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+HeapImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+HeapImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.38 of 11.2
+HeapImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.36 of 11.2
+HeapImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.21 of 11.2
+HeapImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.36 of 11.2
+HeapImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.16 of 11.2
+HeapImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.28 of 11.2
+HeapImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.33 of 11.2
+HeapImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.22 of 11.2
+HeapImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.19 of 11.2
+HeapImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.20 of 11.2
+HeapImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.17 of 11.2
+HeapImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.34 of 11.2
+HeapImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.23 of 11.2
+HeapImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.24 of 11.2
+HeapImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.25 of 11.2
+HeapImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.10 of 11.2
+HeapImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.7 of 11.2
+HeapImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.14 of 11.2
+HeapImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.9 of 11.2
+HeapImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as HeapImpl.12 of 11.2
+HeapImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FormatImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.14 of 11.2
+FormatImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.22 of 11.2
+FormatImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.19 of 11.2
+FormatImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.21 of 11.2
+FormatImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.3 of 11.2
+FormatImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.13 of 11.2
+FormatImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.10 of 11.2
+FormatImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FormatImpl.4 of 11.2
+StringsImplA.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StringsImplA.2 of 11.2
+StringsImplB.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StringsImplB.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StringsImplB.13 of 11.2
+StringsImplB.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StringsImplB.10 of 11.2
+StringsImplB.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StringsImplB.12 of 11.2
+StringsImplB.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StringsImplB.14 of 11.2
+StringsImplB.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StringsImplB.16 of 11.2
+TimeImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+TimeImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TimeImpl.2 of 11.2
+TimeImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TimeImpl.5 of 11.2
+TimeImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TimeImpl.4 of 11.2
+TimeImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TimeImpl.8 of 11.2
+TimeImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TimeImpl.6 of 11.2
+TimeImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TimeImpl.7 of 11.2
+M0220.1	RigidDiskDiagnostics	glue	Name of the signal for STOP; no code
+M0220.2	RigidDiskDiagnostics	glue	Name of the signal for an answer too long; no code
+M0220.3	RigidDiskDiagnostics	glue	Name of the signal for no answer; no code
+M0220.4	RigidDiskDiagnostics	glue	Name of the signal for "?"; no code
+M0220.5	RigidDiskDiagnostics	glue	Name of the signals of the word cutter; no code
+M0220.0	RigidDiskDiagnostics	glue	Start: an empty line position and the console
+M0220.6	RigidDiskDiagnostics	scope	A numbered menu: the choices with their numbers and "Enter choice number: ", again after a number out of range
+M0220.7	RigidDiskDiagnostics	scope	Asks for a number between two limits, with the last answer proposed
+M0220.8	RigidDiskDiagnostics	scope	The same for a long number
+M0220.9	RigidDiskDiagnostics	scope	Asks for a text of a least and a greatest length, shown or as asterisks
+M0220.10	RigidDiskDiagnostics	scope	Which characters such a text may have: the printing ones
+M0220.11	RigidDiskDiagnostics	scope	An asterisk for each character of a password
+M0220.12	RigidDiskDiagnostics	scope	A question with Yes or No, "Confirm (Y/N)" in its form
+M0220.13	RigidDiskDiagnostics	glue	The next key
+M0220.14	RigidDiskDiagnostics	glue	So many blanks
+M0220.15	RigidDiskDiagnostics	glue	One character, a tab as blanks to the next eighth place
+M0220.16	RigidDiskDiagnostics	glue	A new line
+M0220.17	RigidDiskDiagnostics	glue	A number
+M0220.18	RigidDiskDiagnostics	glue	A line of text
+M0220.19	RigidDiskDiagnostics	glue	A long number
+M0220.20	RigidDiskDiagnostics	glue	An octal number
+M0220.21	RigidDiskDiagnostics	glue	A text without a new line
+M0220.22	RigidDiskDiagnostics	scope	One line of a menu, indented
+M0220.23	RigidDiskDiagnostics	scope	A wrong key: flashes "?" five times and rubs it out, 133 and 67 milliseconds; the Services' Executive has the same habit
+M0220.24	RigidDiskDiagnostics	glue	Rubs out a text
+M0220.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TextInputImpl.47 of 11.2
+M0220.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ESRRegisterServer.13 of 11.2
+M0220.27	RigidDiskDiagnostics	glue	Begins a new line if one is begun, and forgets the lines counted
+M0220.28	RigidDiskDiagnostics	glue	Goes to a column
+M0220.29	RigidDiskDiagnostics	glue	A beep: a kilocycle for a tenth of a second, or BEL to a terminal
+M0220.30	RigidDiskDiagnostics	glue	Clears a terminal's screen
+M0220.31	RigidDiskDiagnostics	glue	Changes the console for another, for the bad page list on a printer
+M0220.32	RigidDiskDiagnostics	glue	Forgets a STOP that was pressed
+M0220.33	RigidDiskDiagnostics	glue	Whether STOP was pressed
+M0220.34	RigidDiskDiagnostics	scope	Prints a question with its choices in parentheses and a colon
+M0220.35	RigidDiskDiagnostics	scope	Reads a number, STOP and "?" as signals
+M0220.36	RigidDiskDiagnostics	scope	A number's characters: digits, and a minus sign first
+M0220.37	RigidDiskDiagnostics	scope	Reads a long number
+M0220.38	RigidDiskDiagnostics	scope	The same characters for it
+M0220.39	RigidDiskDiagnostics	scope	The line editor: rubs out a character, a word or all, lets STOP through and "?" be answered
+M0220.40	RigidDiskDiagnostics	glue	Makes the console the first time
+M0220.41	RigidDiskDiagnostics	scope	The Yes or No question itself, with an answer taken by itself after a time
+M0220.42	RigidDiskDiagnostics	scope	Which characters it takes: Y and N, one only
+M0220.43	RigidDiskDiagnostics	scope	Shows them as capitals
+M0220.44	RigidDiskDiagnostics	glue	A character, a rubbed out one as it should
+M0220.45	RigidDiskDiagnostics	scope	Counts lines and stops with "(more)" at 23
+M0220.46	RigidDiskDiagnostics	glue	Waits up to so many milliseconds for a key
+M0224.0	RigidDiskDiagnostics	scope	Start: an empty tree of commands
+M0224.1	RigidDiskDiagnostics	scope	Reads one command: completes words at a blank, runs at RETURN, lists what is possible at "?", as the Services' Executive does
+M0224.2	RigidDiskDiagnostics	scope	Adds a group of commands with their condition and procedure, by which the Logon's rights hide some
+M0224.3	RigidDiskDiagnostics	glue	Joins two texts
+M0224.4	RigidDiskDiagnostics	glue	Compares two texts, capitals or not
+M0224.5	RigidDiskDiagnostics	scope	Whether a command may be seen now, by its own condition
+M0224.6	RigidDiskDiagnostics	scope	Works that out again for the whole tree
+M0224.7	RigidDiskDiagnostics	glue	Copies a text
+M0224.8	RigidDiskDiagnostics	scope	Lists the commands of one kind under a word
+M0224.9	RigidDiskDiagnostics	scope	Shows a line and the command so far
+M0224.10	RigidDiskDiagnostics	scope	The answer to "?": commands that begin so, by kind, or "No such command is available"
+M0224.11	RigidDiskDiagnostics	scope	One kind of them
+M0224.12	RigidDiskDiagnostics	scope	A further one on the same line, after a comma, as "Destructive Exerciser, Scan" shows
+M0224.13	RigidDiskDiagnostics	scope	The words of a command from the first
+M0224.14	RigidDiskDiagnostics	scope	The rest of a word that was completed
+M0224.15	RigidDiskDiagnostics	scope	What a word leads to when it ends a command
+M0224.16	RigidDiskDiagnostics	scope	Whether it does something, is a group or can't be used
+M0224.17	RigidDiskDiagnostics	scope	Shortens a text to what two have in common
+M0224.18	RigidDiskDiagnostics	scope	The word a command begins with
+M0224.19	RigidDiskDiagnostics	scope	RETURN: completes and runs, or flashes "?"
+M0224.20	RigidDiskDiagnostics	scope	A blank: completes the word, as far as it is the only one
+M0224.21	RigidDiskDiagnostics	scope	Makes the root of the tree
+M0224.22	RigidDiskDiagnostics	scope	Puts a word at its place in the alphabet
+M0224.23	RigidDiskDiagnostics	scope	Whether a word has anything of a kind under it
+M0224.24	RigidDiskDiagnostics	scope	Whether a word begins with what was typed, capitals or not
+M0224.25	RigidDiskDiagnostics	scope	All words that begin so, and how far they are alike
+M0224.26	RigidDiskDiagnostics	scope	Adds one command from its text, up to five words
+M0224.27	RigidDiskDiagnostics	scope	Writes the whole word over what was typed
+SimpleTTY.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.0 of 11.2
+SimpleTTY.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.17 of 11.2
+SimpleTTY.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.15 of 11.2
+SimpleTTY.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.4 of 11.2
+SimpleTTY.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.5 of 11.2
+SimpleTTY.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.6 of 11.2
+SimpleTTY.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleTTY.11 of 11.2
+M0238.0	RigidDiskDiagnostics	scope	Start: the 8010's screen if it has one, a terminal on the TTY port if not; Dunnock's 8010 always has its screen
+M0238.1	RigidDiskDiagnostics	scope	Opens the TTY port at 300 or 1200 bits a second for List Bad Pages on a printing terminal
+M0238.2	RigidDiskDiagnostics	scope	Opens the console on whichever of the two there is
+M0238.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ESRTransmitServer.10 of 11.2
+M0238.4	RigidDiskDiagnostics	glue	Asks the display head for the screen's properties and keeps whether it has any
+TTYLearSiegler.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYLearSiegler.0 of 11.2
+TTYLearSiegler.1	RigidDiskDiagnostics	glue	Opens a terminal on the TTY port, with the line speed asked for
+TTYLearSiegler.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYLearSiegler.3 of 11.2
+TTYLearSiegler.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYLearSiegler.4 of 11.2
+TTYLearSiegler.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYLearSiegler.1 of 11.2
+TTYLearSiegler.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYLearSiegler.6 of 11.2
+TTYLearSiegler.8	RigidDiskDiagnostics	glue	Sends a character to it
+TTYPortChannel.1	RigidDiskDiagnostics	glue	Name of a signal; no code
+TTYPortChannel.2	RigidDiskDiagnostics	glue	Name of a signal; no code
+TTYPortChannel.3	RigidDiskDiagnostics	glue	Makes the channel, or says that the port is in use
+TTYPortChannel.0	RigidDiskDiagnostics	glue	Start of the TTY port's channel
+TTYPortChannel.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.10 of 11.2
+TTYPortChannel.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.9 of 11.2
+TTYPortChannel.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.16 of 11.2
+TTYPortChannel.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.4 of 11.2
+TTYPortChannel.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.11 of 11.2
+TTYPortChannel.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.13 of 11.2
+TTYPortChannel.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.8 of 11.2
+TTYPortChannel.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortChannel.1 of 11.2
+NSTTYAImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.11 of 11.2
+NSTTYAImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.61 of 11.2
+NSTTYAImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.36 of 11.2
+NSTTYAImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.37 of 11.2
+NSTTYAImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.10 of 11.2
+NSTTYAImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.42 of 11.2
+NSTTYAImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+NSTTYAImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.8 of 11.2
+NSTTYAImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as NSTTYAImpl.16 of 11.2
+NSTTYAImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+M0234.0	RigidDiskDiagnostics	glue	Start: unmaps and gives back the space the boot file's own start took
+M0240.1	RigidDiskDiagnostics	glue	The module's variables for a new run, the same values as its start
+M0240.0	RigidDiskDiagnostics	match	Start: the sync and header patterns and the retry codes for each kind of error, 2, 517, 2570, 2565; disk.rs and the drive's image give what these commands find on 10, 29, 42 and 80 MB disks
+M0240.2	RigidDiskDiagnostics	scope	Stops the run where the STOP key was pressed, unless a disk command is half done
+M0240.3	RigidDiskDiagnostics	scope	From here on STOP waits for the command's end, for writing headers
+M0240.4	RigidDiskDiagnostics	scope	STOP is obeyed again, at once if it was pressed
+M0240.5	RigidDiskDiagnostics	match	The loop of one test: does its command, again as often as asked, and tells the waiting command that it ended
+M0240.6	RigidDiskDiagnostics	scope	Whether the test is to be done again, by its number of passes
+M0240.7	RigidDiskDiagnostics	match	Whether the next command must begin with a recalibration, by the disk head
+M0240.8	RigidDiskDiagnostics	match	The next sector, then head, then cylinder: 16, 28 or 16 sectors a track as disk.rs has them for each drive
+M0240.9	RigidDiskDiagnostics	glue	Where the current data buffer is
+M0240.10	RigidDiskDiagnostics	match	Reads KStatus by input port 3, inverted, and stops with a write fault or firmware error on its bits 12 and 7; disk.rs gives neither on a good drive
+M0240.11	RigidDiskDiagnostics	match	The first four bits of the last command's result: the disk head's completion as a small number
+M0240.12	RigidDiskDiagnostics	match	Resets the controller by KCtl: 2000 octal, everything off
+M0240.13	RigidDiskDiagnostics	match	Steps the arm: direction in KCtl's bit 9, a pulse in bit 8 for each track, then waits for SeekComplete and a millisecond; disk.rs counts the same pulses
+M0240.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as INRImpl.27 of 11.2
+M0240.15	RigidDiskDiagnostics	glue	Which pass and how many, kept for the loop
+M0240.16	RigidDiskDiagnostics	match	Finds the drive, resets it and reads its shape
+M0240.17	RigidDiskDiagnostics	match	Seeks by single steps to track 0, watching KStatus's Track00, as disk.rs gives it
+M0240.18	RigidDiskDiagnostics	match	Waits up to 10 seconds for the drive, 100 for the 29 MB one, until DriveNotReady goes and SeekComplete comes: "Waiting for disk ready..."; Dunnock's drives are ready at once
+M0240.19	RigidDiskDiagnostics	match	Reads KStatus for the wait above and warns once each of a write fault and of busy firmware
+M0240.20	RigidDiskDiagnostics	match	A command for header, label and data to the controller's own form: none, read, write or verify for each of the three fields
+M0240.21	RigidDiskDiagnostics	match	Builds an operation block: address, header and label patterns, a data pattern (zeros, ones, alternating bits, worst case or random) and how many sectors
+M0240.22	RigidDiskDiagnostics	match	Does the command for every cylinder, head and sector where the address says "all"
+M0240.23	RigidDiskDiagnostics	match	Gives the disk head the command piece by piece, no longer than 65,535 sectors, counts seeks by how far the cylinders lie apart, and tries a failed sector again
+M0240.24	RigidDiskDiagnostics	glue	Takes the disk head's operation block and two buffers in the first 64 K words of memory
+M0240.25	RigidDiskDiagnostics	match	Waits for one command, up to 8 seconds more after a recalibration and one for each 25 tracks' worth of sectors, and calls it a timeout if it takes longer
+M0240.26	RigidDiskDiagnostics	match	Hands the operation block to the disk head and waits for its interrupt; Pilot's status 2 is an answer, anything else is not
+M0240.27	RigidDiskDiagnostics	match	Fills a buffer with the data pattern asked for
+M0240.28	RigidDiskDiagnostics	match	The disk head's completion to a kind of error: 13 is good, header CRC, header verify, label CRC, label verify, data CRC, data verify, seek timeout, recalibration error, overrun and not found each have theirs
+M0240.29	RigidDiskDiagnostics	match	After an error: how often to try again, and whether the error counts as soft (gone on a retry) or hard
+M0240.30	RigidDiskDiagnostics	match	A random cylinder, head or sector for the Exerciser's scattered reads
+M0240.31	RigidDiskDiagnostics	match	After a header that does not verify: reads any one header on the track and says whether cylinder, head or sector is wrong
+M0240.32	RigidDiskDiagnostics	match	Tries the failed sector alone, as often as its error is allowed, and tells soft from hard
+M0240.33	RigidDiskDiagnostics	match	The drive's type and shape from Pilot's channel: 276 and 277 are the 42 MB drive, 281 the 80 MB, 65 the 10 MB, 129 the 29 MB; all four of Dunnock's drives were taken for what they are
+M0240.34	RigidDiskDiagnostics	match	KStatus from input port 3, the other way up
+M0244.0	RigidDiskDiagnostics	glue	Start: hangs its tests in the table that the disk commands use
+M0244.1	RigidDiskDiagnostics	match	Fault Analysis: the twelve tests below, ending at the drive's own 99; Dunnock's four drives end at 1199, 1499, 1799 and 2099
+M0244.2	RigidDiskDiagnostics	scope	Runs a table of tests, looping on error or until error when a code was given by hand
+M0244.3	RigidDiskDiagnostics	scope	Which test a code given by hand stands for
+M0244.4	RigidDiskDiagnostics	scope	Runs one test over and over, until STOP or until it changes its result
+M0244.5	RigidDiskDiagnostics	scope	Runs all tests, once or in a loop
+M0244.6	RigidDiskDiagnostics	scope	Shows "MP code:" and the number
+M0244.7	RigidDiskDiagnostics	match	One test after another until one fails
+M0244.8	RigidDiskDiagnostics	match	One test: shows its number, resets the controller, runs it, shows its result for half a second
+M0244.9	RigidDiskDiagnostics	match	Test 10: the status after a reset, against 125200 octal; then which of ready, write fault and seek error is wrong, 11 to 19. disk.rs passes with a drive that is ready and has no fault
+M0244.10	RigidDiskDiagnostics	match	Test 30: SeekComplete within the time, 31 if not
+M0244.11	RigidDiskDiagnostics	match	Test 40: off track 0 and back by steps, across the whole disk and back; 41 if Track00 never comes or never goes, 42 if it stays. disk.rs's arm passes
+M0244.12	RigidDiskDiagnostics	match	Test 70: reads sector headers on every head; 71 if all heads fail, 72 if some do
+M0244.13	RigidDiskDiagnostics	match	Test 80: reads a label with a wrong pattern, which must fail as a label that does not verify, 81 if it passes; disk.rs compares every word
+M0244.14	RigidDiskDiagnostics	match	Test 90: a header that must not be found on cylinder 0
+M0244.15	RigidDiskDiagnostics	match	Test 100: a header past the last sector must not be found, 102 if it is
+M0244.16	RigidDiskDiagnostics	match	Test 110: seek timeouts and overruns in a hundred reads
+M0244.17	RigidDiskDiagnostics	match	A test that always passes; its place in the table is kept
+M0244.18	RigidDiskDiagnostics	match	Test 140: writes and reads all six patterns on the last cylinder of every head; 141 all heads fail, 142 some, 143 the cylinder can't be written
+M0244.19	RigidDiskDiagnostics	match	Test 150: the same with one head and the random pattern up to 50 times, 151 if none is read back
+M0244.20	RigidDiskDiagnostics	match	Compares twelve status bits with a wanted value under a mask
+M0244.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+M0244.22	RigidDiskDiagnostics	match	A single step off track 0 before each test
+M0248.0	RigidDiskDiagnostics	match	The first number of the drive's own block of codes: 1000 for 10 MB, 1300 for 42, 1600 for 29, 1900 for 80; Dunnock's four showed them
+M0248.1	RigidDiskDiagnostics	match	Shows a code on the maintenance panel and waits; mp.rs shows any number the CP sends
+M0248.2	RigidDiskDiagnostics	scope	Asks for a code within the block, for a single test
+M0248.3	RigidDiskDiagnostics	scope	Prints a code within the block
+M024C.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M024C.1	RigidDiskDiagnostics	match	The nine further tests of New Disk Checkout, on a disk that may be overwritten: 210 to 299
+M024C.2	RigidDiskDiagnostics	match	Test 210: as Fault Analysis's 10
+M024C.3	RigidDiskDiagnostics	match	Test 230: as 30
+M024C.4	RigidDiskDiagnostics	match	Test 240: as 40
+M024C.5	RigidDiskDiagnostics	match	Test 260: formats the first cylinder of each head and verifies it; 261 if all heads fail, 262 if some do
+M024C.6	RigidDiskDiagnostics	match	Test 265: a label that does not verify must be found out, 266 if not
+M024C.7	RigidDiskDiagnostics	match	Test 270: a header that is not there must not be found
+M024C.8	RigidDiskDiagnostics	match	Test 280: the last cylinder and back to the first, with Track00 at the end, 281 if not
+M024C.9	RigidDiskDiagnostics	match	Test 290: a sector past the end of a track must not be found, 292 if it is
+M024C.10	RigidDiskDiagnostics	match	Test 295: the six patterns written and read on the whole of cylinder 0
+M0250.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M0250.1	RigidDiskDiagnostics	scope	HSIO Checkout's menu: five tests or all in turn, each ending in "*Done*"; read from the code to be tests for a person with an oscilloscope on the disk board, and run on Dunnock's 42 MB drive
+M0250.2	RigidDiskDiagnostics	match	Steps the arm in, or out, for tests 2 and 3
+M0250.3	RigidDiskDiagnostics	scope	Isolation Tools' menu: head select, arm direction, drive select and step
+M0250.4	RigidDiskDiagnostics	match	Head select: toggles KCtl's head bits, or holds them
+M0250.5	RigidDiskDiagnostics	match	Toggles or holds the direction bit
+M0250.6	RigidDiskDiagnostics	scope	Asks how long each half lasts, 1 to 10,000 ms
+M0250.7	RigidDiskDiagnostics	scope	Asks whether to toggle the line, with that time, or to hold it
+M0250.8	RigidDiskDiagnostics	scope	Asks whether to hold it at 0 or 1
+M0250.9	RigidDiskDiagnostics	match	Drive select: KCtl's four drive lines, one of them at a time
+M0250.10	RigidDiskDiagnostics	match	Toggles a KCtl line until STOP, or reads chosen cylinders again and again; the 29 MB drive has no pre-compensation and says so
+M0250.11	RigidDiskDiagnostics	match	Pre-compensation test: reads the first, middle and last cylinders at each write pre-compensation asked for; disk.rs has no analogue signal, so all settings read alike
+M0250.12	RigidDiskDiagnostics	scope	Asks for one of six pre-compensation settings, 0 to 45 in ninths
+M0250.13	RigidDiskDiagnostics	scope	Asks for up to four cylinders by number, with "try again" for one that is not 1 to 4
+M0250.14	RigidDiskDiagnostics	match	Head select test: all 32 values of KCtl's head bits one after another; disk.rs ignores heads that the drive lacks
+M0250.15	RigidDiskDiagnostics	match	One toggle: a value to KCtl, half the time, the other value, half the time, with a "!" for each slow one
+M0250.16	RigidDiskDiagnostics	match	Holds a value on KCtl, or toggles it by the function above
+M0250.17	RigidDiskDiagnostics	match	Steps the arm for ever in one direction and prints "At cylinder 000" when Track00 comes back; disk.rs gives Track00 there
+M0254.0	RigidDiskDiagnostics	glue	Start: two conditions and "nothing running"
+M0254.1	RigidDiskDiagnostics	glue	Stops a test that waits for its next command and lets it end
+M0254.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PSExecAImpl.4 of 11.2
+M0254.3	RigidDiskDiagnostics	glue	Starts a disk command in its own process, or lets the waiting one go on, then waits for it; passes its fatal error on
+M0254.4	RigidDiskDiagnostics	glue	STOP during a command: asks the process to stop and waits for it
+M0254.5	RigidDiskDiagnostics	glue	The process waits here after an error until the command loop has shown it
+M0254.6	RigidDiskDiagnostics	glue	Lets both conditions be broken off by an abort
+M0254.7	RigidDiskDiagnostics	glue	Forks the command's process
+M0254.8	RigidDiskDiagnostics	glue	Wakes the waiting process
+M0258.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M0258.1	RigidDiskDiagnostics	scope	Prints a disk address as [cylinder, head, sector]
+M0258.2	RigidDiskDiagnostics	scope	Prints a list of numbers in brackets
+M0258.3	RigidDiskDiagnostics	scope	Prints a command as its three parts: header, label and data operation
+M0258.4	RigidDiskDiagnostics	scope	Prints a number right-aligned with a fill character
+M0258.5	RigidDiskDiagnostics	scope	Prints a word as four hexadecimal digits
+M025C.1	RigidDiskDiagnostics	glue	The compiled signal for a full table, garbled in the listing
+M025C.2	RigidDiskDiagnostics	glue	The compiled signal for STOP, garbled in the listing
+M025C.0	RigidDiskDiagnostics	glue	Start: an empty table of 128 bad pages for the one drive
+M025C.3	RigidDiskDiagnostics	glue	Takes the physical volume offline
+M025C.4	RigidDiskDiagnostics	glue	Sets how the volume stands: whole, damaged, or not known
+M025C.5	RigidDiskDiagnostics	scope	How many bad and how many marginal pages of the wanted count are not yet in the volume's own table
+M025C.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MultiRS366HeadDLion.1 of 11.2
+M025C.7	RigidDiskDiagnostics	scope	Before a scan: offers to throw the new bad pages away or go on with them, then takes the volume's own table over
+M025C.8	RigidDiskDiagnostics	scope	Takes the volume online and says "Physical volume has irreparable damage" or what else it finds, offering the physical volume's scavenger
+M025C.9	RigidDiskDiagnostics	scope	Format: keeps the old bad page table if wanted, formats the disk by the exerciser, writes a new volume, and enters the bad pages; its disk part is compared under that function
+M025C.10	RigidDiskDiagnostics	glue	Empties the table once a run
+M025C.11	RigidDiskDiagnostics	scope	List Bad Pages, on the screen or on a printing terminal with a heading and the operator's text
+M025C.12	RigidDiskDiagnostics	scope	Prints the time in that heading
+M025C.13	RigidDiskDiagnostics	scope	Lists only the new bad pages, or the marginal ones
+M025C.14	RigidDiskDiagnostics	scope	Goes through the table for it and leaves out what is not wanted
+M025C.15	RigidDiskDiagnostics	scope	Manual Entry: bad pages by page number, by cylinder, head and sector, or by bytes from the index
+M025C.16	RigidDiskDiagnostics	scope	Asks for cylinder, head and sector, until the cylinder is left empty
+M025C.17	RigidDiskDiagnostics	scope	Asks for the byte from the index and the length in bits, as a drive maker's list has them
+M025C.18	RigidDiskDiagnostics	scope	Which sectors such a place touches
+M025C.19	RigidDiskDiagnostics	scope	Asks for page numbers
+M025C.20	RigidDiskDiagnostics	scope	Yes or No before an entry; No asks again
+M025C.21	RigidDiskDiagnostics	match	Media Scan: hands the scan of the disk its procedure for bad pages; ran on all four drives without one
+M025C.22	RigidDiskDiagnostics	scope	Puts a page found by the scan into the table, with the kind of error
+M025C.23	RigidDiskDiagnostics	scope	Destructive Scan: the same by writing patterns
+M025C.24	RigidDiskDiagnostics	scope	For each pattern of it
+M025C.25	RigidDiskDiagnostics	scope	Reconstruct BPT: a new physical volume root if the old one is lost, then the scan and the entries
+M025C.26	RigidDiskDiagnostics	scope	Closes the volume; another error ends the command
+M025C.27	RigidDiskDiagnostics	scope	Test Bad Pages: for each page in the table, read it again and again, fix its header, or put it into the volume's table
+M025C.28	RigidDiskDiagnostics	scope	One line of the bad page list in seven columns
+M025C.29	RigidDiskDiagnostics	scope	What stands in each: a mark, the counts of label, header and data errors, page, cylinder, head and sector, kind, volume, and whether it is in the volume's table
+M025C.30	RigidDiskDiagnostics	scope	A number in a column
+M025C.31	RigidDiskDiagnostics	scope	Adds a piece of text to the line
+M025C.32	RigidDiskDiagnostics	scope	Reads the volume's own bad page table to the end
+M025C.33	RigidDiskDiagnostics	scope	Format's last step: a new physical volume "Empty Volume"
+M025C.34	RigidDiskDiagnostics	scope	Leaves pages without errors out of the table
+M025C.35	RigidDiskDiagnostics	scope	Finds the drive; without one it writes so and stops
+M025C.36	RigidDiskDiagnostics	scope	Puts a page into the table in order, 128 at most, with its counts, and into the volume's own if asked
+M025C.37	RigidDiskDiagnostics	scope	The common steps of Format and Reconstruct BPT after the volume is made: scan, test, enter by hand, list
+M025C.38	RigidDiskDiagnostics	scope	Marks the page bad in the volume, by Pilot
+M025C.39	RigidDiskDiagnostics	scope	Page Scavenger: reads one page with its label, prints what the label holds, writes a good label back
+M025C.40	RigidDiskDiagnostics	scope	One line of the list to the printer
+M025C.41	RigidDiskDiagnostics	scope	Good, soft and hard reads as percentages
+M025C.42	RigidDiskDiagnostics	scope	Runs the physical volume scavenger, first looking and then repairing, and says what it found
+M025C.43	RigidDiskDiagnostics	scope	One such run, with its questions
+M025C.44	RigidDiskDiagnostics	scope	Empties the table
+M025C.45	RigidDiskDiagnostics	scope	Puts the pages marked by hand into a new volume's table
+M025C.46	RigidDiskDiagnostics	scope	How many errors a page has had
+M025C.47	RigidDiskDiagnostics	glue	Stops if the drive is not the one drive
+M025C.48	RigidDiskDiagnostics	scope	"No physical volume", for a command that needs one
+M025C.49	RigidDiskDiagnostics	glue	Puts the drive under the program's or Pilot's control
+M0260.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as BscSendDriverImpl.0 of 11.2
+M0260.1	RigidDiskDiagnostics	scope	Finds the logical volume a page belongs to and gives "logical volume: physical volume" for List Bad Pages
+M0260.2	RigidDiskDiagnostics	glue	Reads the volume's subvolumes and their names once, by Pilot's Othello procedures
+M0260.3	RigidDiskDiagnostics	glue	Frees that table
+M0264.0	RigidDiskDiagnostics	glue	Start: no page has been counted yet
+M0264.1	RigidDiskDiagnostics	match	Cylinder, head and sector to a page number, by the drive's shape; the same sum as in disk.rs
+M0264.2	RigidDiskDiagnostics	match	A page number to cylinder, head and sector, its reverse
+M0264.3	RigidDiskDiagnostics	match	Destructive Exerciser: asks for passes, formats, then writes and reads in random places for each pass; run on the 10 MB drive
+M0264.4	RigidDiskDiagnostics	scope	Scan with counted passes of all six patterns on the whole disk, for Destructive Scan
+M0264.5	RigidDiskDiagnostics	match	Disk Exerciser: passes of a hundred reads at random, with writes only on the last cylinder; run on 10 and 80 MB
+M0264.6	RigidDiskDiagnostics	match	Whether any sector of a track can be read; every formatted track of an image can
+M0264.7	RigidDiskDiagnostics	match	Whether the last cylinder is formatted, and formats it if not and if asked to
+M0264.8	RigidDiskDiagnostics	match	Format's own check: writes all headers, verifies them, then writes and reads each of the six patterns and counts bad pages; run on 10 and 29 MB
+M0264.9	RigidDiskDiagnostics	match	New Disk Checkout: Fault Analysis, the nine further tests, format, patterns, then the Destructive Exerciser
+M0264.10	RigidDiskDiagnostics	match	Media Scan: reads the whole disk up to 1,000 times and gives each bad page to its caller; run on all four drives
+M0264.11	RigidDiskDiagnostics	match	One read of the disk, or of its last cylinder, for the scan
+M0264.12	RigidDiskDiagnostics	match	What the scan does with an error: a data error is put in the bad page table with its kind, anything else only counted
+M0264.13	RigidDiskDiagnostics	match	One cylinder for the pre-compensation test: writes it, reads it with that setting, writes it back
+M0264.14	RigidDiskDiagnostics	match	Reads one page 1 to 10,000 times and counts good, soft and hard reads for Test Bad Pages
+M0264.15	RigidDiskDiagnostics	scope	The table's heading: page accesses, seeks, page, cylinder, head, sector, status, soft or hard
+M0264.16	RigidDiskDiagnostics	match	Whether an error was gone at the next try, at the second, or never
+M0264.17	RigidDiskDiagnostics	scope	Begins a line of the table with both counts at 0
+M0264.18	RigidDiskDiagnostics	scope	One line of the table: what failed, where, and after how many tries it read
+M0264.19	RigidDiskDiagnostics	scope	"n soft errors, m hard errors"
+M0264.20	RigidDiskDiagnostics	scope	A page number with its commas
+M0264.21	RigidDiskDiagnostics	scope	Prints one piece of that number
+M0264.22	RigidDiskDiagnostics	scope	Writes both counts over the old ones
+M0264.23	RigidDiskDiagnostics	scope	Backspaces
+M0264.24	RigidDiskDiagnostics	scope	How many digits a number has
+M0264.25	RigidDiskDiagnostics	match	Does a command to its end and counts its soft and hard errors
+M0264.26	RigidDiskDiagnostics	scope	A line for an error, only the counts for a good command
+M0264.27	RigidDiskDiagnostics	match	A hundred random reads, one in five a write and read of the last cylinder if the disk may be written there
+M0264.28	RigidDiskDiagnostics	match	A hundred random places written and read
+M0264.29	RigidDiskDiagnostics	match	Verifies all headers and labels of the disk
+M0264.30	RigidDiskDiagnostics	match	Writes the headers track by track, trying a track again with the next sector order if it fails; format.rs lays out the same tracks
+M0264.31	RigidDiskDiagnostics	match	Writes one pattern on the whole disk or the last cylinder and verifies it
+M0268.0	RigidDiskDiagnostics	glue	Start: which of the two ways the drive's kind asks for
+M0268.1	RigidDiskDiagnostics	match	Fix Header's first look: whether the page's header can be read, so that its data can be kept; the image's headers all can
+M0268.2	RigidDiskDiagnostics	match	Writes a new header on the page's track, or for the 10, 42 and 80 MB drives the whole track's, and reads it back
+M0268.3	RigidDiskDiagnostics	match	Puts the saved data back on the track
+M0268.4	RigidDiskDiagnostics	match	Reads the 10, 42 and 80 MB drives' track headers and notes which sectors they name
+M0268.5	RigidDiskDiagnostics	match	The 29 MB drive's way: reads the page up to ten times, or writes it back
+M0268.6	RigidDiskDiagnostics	match	The other drives' way: each sector of the track up to ten times, kept in memory, or written back
+M026C.0	RigidDiskDiagnostics	glue	Start: a condition and a process
+M026C.1	RigidDiskDiagnostics	glue	Stops the clock and waits for its process
+M026C.2	RigidDiskDiagnostics	glue	Starts a clock that sets a flag after so many milliseconds
+M026C.3	RigidDiskDiagnostics	glue	The clock's process
+M026C.4	RigidDiskDiagnostics	glue	Wakes it early
+M0278.0	RigidDiskDiagnostics	glue	Start: a random number table from the clock
+M0278.1	RigidDiskDiagnostics	glue	A random number below a limit
+M0278.2	RigidDiskDiagnostics	glue	Fills the table from a seed
+M0278.3	RigidDiskDiagnostics	glue	Makes a seed that a linear generator can use
+M0278.4	RigidDiskDiagnostics	glue	Takes room for the table and seeds it
+M0278.5	RigidDiskDiagnostics	glue	The clock's time where no seed is given
+M0278.6	RigidDiskDiagnostics	glue	One step of a linear generator
+M0274.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as CredsCacheStubImpl.2 of 11.2
+M0274.1	RigidDiskDiagnostics	scope	Prints a line or a word for the function above
+M0274.2	RigidDiskDiagnostics	scope	Prints a question and asks Yes or No
+M0274.3	RigidDiskDiagnostics	scope	Asks for the date as MM/DD/YY HH:MM:SS
+M0274.4	RigidDiskDiagnostics	scope	Takes the date's six numbers apart; a year below 68 is 20xx
+M0274.5	RigidDiskDiagnostics	scope	The next number in the text, within its limits
+M0274.6	RigidDiskDiagnostics	scope	Asks for the time zone, the minutes and both days of summer time
+M0274.7	RigidDiskDiagnostics	scope	First and last day of summer time, 121 and 305 as proposed answers
+M0274.8	RigidDiskDiagnostics	scope	The page of help for these days
+M0274.9	RigidDiskDiagnostics	scope	Zone from -12 to 12 and minutes from 0 to 59
+M0274.10	RigidDiskDiagnostics	scope	Help for the zone, with American cities
+M0274.11	RigidDiskDiagnostics	scope	"Almost always zero"
+M0270.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M0270.1	RigidDiskDiagnostics	scope	Start of the program: "Locating Time Server...", by OthelloOps on the network, twice; without an answer the zone questions and the clock's own time, and "Do you wish to change the time"; Drongo's time service answers it, not tried with this floppy
+M0270.2	RigidDiskDiagnostics	scope	Asks for the date and time and shows them
+M0270.3	RigidDiskDiagnostics	scope	Prints a piece of the date
+M0270.4	RigidDiskDiagnostics	scope	Prints a piece of the date
+M027C.0	RigidDiskDiagnostics	glue	Start: a buffer of 30 pages for a track
+M027C.1	RigidDiskDiagnostics	scope	Duplicate Floppy Disk: reads the source into a file on the rigid disk, writes it to as many destinations as wanted, one or two sides
+M027C.2	RigidDiskDiagnostics	glue	Closes the floppy drive
+M027C.3	RigidDiskDiagnostics	scope	Finds the floppy drive, asks which logical volume may hold the copy, and takes its shape
+M027C.4	RigidDiskDiagnostics	glue	Makes the file for the copy
+M027C.5	RigidDiskDiagnostics	match	Reads the source: track 0 in single density with 26 sectors, the other side of it and the rest in theirs; fdc.rs reads every format by the image's own marks
+M027C.6	RigidDiskDiagnostics	match	Formats the destination from the last track down, writes each, then reads the whole to check it; fdc.rs has the format command
+M027C.7	RigidDiskDiagnostics	scope	"Checksum=" and four digits, of all that was read
+M027C.8	RigidDiskDiagnostics	scope	The digits with a zero in front
+M027C.9	RigidDiskDiagnostics	scope	Adds them to the line
+M027C.10	RigidDiskDiagnostics	match	Sets density and sector length for the next track
+M027C.11	RigidDiskDiagnostics	glue	Sets the checksum to nothing
+M027C.12	RigidDiskDiagnostics	match	Reads or writes a piece of the disk with ten tries, a track again formatted before a further write
+M027C.13	RigidDiskDiagnostics	match	Whether the floppy has two sides, by the drive's status
+M027C.14	RigidDiskDiagnostics	scope	Prints a line
+M027C.15	RigidDiskDiagnostics	scope	"Do you want to copy write another DESTINATION Floppy"
+M027C.16	RigidDiskDiagnostics	scope	Asks for a floppy and waits until it is said to be ready
+M027C.17	RigidDiskDiagnostics	scope	A menu of the disk's logical volumes
+M027C.18	RigidDiskDiagnostics	glue	Frees the names in it
+M0280.1	RigidDiskDiagnostics	glue	Name of the signal for STOP; no code
+M0280.0	RigidDiskDiagnostics	scope	Start: no Logon yet and no STOP seen
+M0280.2	RigidDiskDiagnostics	scope	Sees whether STOP was pressed, writes "<STOP> key acknowledged" and goes back to where the line was
+M0280.3	RigidDiskDiagnostics	scope	If STOP was pressed, ends the command with a signal
+M0280.4	RigidDiskDiagnostics	scope	The heading: the copyright, "10, 29, 42 or 80 Megabyte Storage Diagnostic Program 8.0" by the drive found, and the program's date; all four were seen on Dunnock
+M0280.5	RigidDiskDiagnostics	scope	Prints a piece of the date
+M0280.6	RigidDiskDiagnostics	scope	"Warning: This command will/may destroy some of/the entire contents of this disk" and two confirmations
+M0280.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+M0280.8	RigidDiskDiagnostics	scope	The program's process: the start below, unless the boot switch for the console debugger is set
+M0280.9	RigidDiskDiagnostics	match	What the program does by itself after the start: Fault Analysis, the volume, one Media Scan, the list of new bad pages, and "Successful completion" or "Warnings"; seen to complete on all four of Dunnock's drives
+M0280.10	RigidDiskDiagnostics	scope	Runs the clock and zone questions; "Real time clock failure" when it can't set the clock
+M0280.11	RigidDiskDiagnostics	scope	The command loop: ">" and "Command stopped" after STOP
+M0280.12	RigidDiskDiagnostics	match	A fatal error: 191 write fault, 192 firmware, 193 memory on the panel, then the command, the address and the hardware's bits; none seen on Dunnock
+M0280.13	RigidDiskDiagnostics	scope	Hands over the table of twenty commands with their conditions
+M0280.14	RigidDiskDiagnostics	scope	The order of the start: clock, reset of the disk, its shape, heading, the tests, the commands
+M0280.15	RigidDiskDiagnostics	scope	Whether the Logon's rights are Manufacturing or more
+M0280.16	RigidDiskDiagnostics	scope	Whether they are Analyst or more
+M0280.17	RigidDiskDiagnostics	scope	A condition that everyone meets
+M0280.18	RigidDiskDiagnostics	scope	Whether they are Technician or more
+M0280.19	RigidDiskDiagnostics	scope	The same, unless the program was started for Milt
+M0280.20	RigidDiskDiagnostics	scope	Whether the Logon is Milt's
+M0280.21	RigidDiskDiagnostics	glue	Boot: starts the machine again from a boot request with no file named
+M0280.22	RigidDiskDiagnostics	scope	Fault Analysis by command, with a code to choose one test
+M0280.23	RigidDiskDiagnostics	scope	Logon: name and password against words kept in the program, five steps of rights; Services never see it
+M0280.24	RigidDiskDiagnostics	match	Quit: moves the arm to the landing zone at track 0 and ends, "Please turn off power"
+M0280.25	RigidDiskDiagnostics	scope	Disk Exerciser by command
+M0280.26	RigidDiskDiagnostics	scope	Duplicate Floppy Disk by command
+M0280.27	RigidDiskDiagnostics	scope	Isolation Tools by command
+M0280.28	RigidDiskDiagnostics	scope	List Bad Pages by command
+M0280.29	RigidDiskDiagnostics	scope	Media Scan by command, up to the pages asked for
+M0280.30	RigidDiskDiagnostics	scope	Verify PV: takes the volume online and off again
+M0280.31	RigidDiskDiagnostics	scope	Destructive Exerciser with its warning
+M0280.32	RigidDiskDiagnostics	scope	Destructive Scan with its warning
+M0280.33	RigidDiskDiagnostics	match	Fix Header: asks for the page and whether its contents are to be kept, writes a new header; "Header repaired" on Dunnock's 42 MB drive
+M0280.34	RigidDiskDiagnostics	scope	Format with its warning
+M0280.35	RigidDiskDiagnostics	scope	Manual Entry by command
+M0280.36	RigidDiskDiagnostics	match	New Disk Checkout with its warning: tests 1210 to 1295 passed on Dunnock's 10 MB drive
+M0280.37	RigidDiskDiagnostics	scope	Reconstruct BPT by command
+M0280.38	RigidDiskDiagnostics	scope	Test Bad Pages by command
+M0280.39	RigidDiskDiagnostics	scope	HSIO Checkout by command
+M0280.40	RigidDiskDiagnostics	scope	Page Scavenger: a page and whether its data are to be written over, "repaired" or "failed"
+EthernetHeadDLion.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EthernetHeadDLion.10 of 11.2
+EthernetHeadDLion.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EthernetHeadDLion.0 of 11.2
+EthernetHeadDLion.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EthernetHeadDLion.12 of 11.2
+SA4000HeadDLion.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SA4000HeadDLion.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SA4000HeadDLion.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SA4000HeadDLion.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.15 of 11.2
+SA4000HeadDLion.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.1 of 11.2
+SA4000HeadDLion.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.12 of 11.2
+SA4000HeadDLion.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.17 of 11.2
+SA4000HeadDLion.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.5 of 11.2
+SA4000HeadDLion.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.7 of 11.2
+SA4000HeadDLion.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.8 of 11.2
+SA4000HeadDLion.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.4 of 11.2
+SA4000HeadDLion.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.6 of 11.2
+SA4000HeadDLion.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.3 of 11.2
+SA4000HeadDLion.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.11 of 11.2
+SA4000HeadDLion.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.13 of 11.2
+SA4000HeadDLion.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.2 of 11.2
+SA4000HeadDLion.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.14 of 11.2
+SA4000HeadDLion.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.0 of 11.2
+SA4000HeadDLion.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.16 of 11.2
+SA4000HeadDLion.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SA4000HeadDLion.9 of 11.2
+FloppyHeadDLion.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.20 of 11.2
+FloppyHeadDLion.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.16 of 11.2
+FloppyHeadDLion.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.2 of 11.2
+FloppyHeadDLion.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.17 of 11.2
+FloppyHeadDLion.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.5 of 11.2
+FloppyHeadDLion.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.14 of 11.2
+FloppyHeadDLion.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.4 of 11.2
+FloppyHeadDLion.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.3 of 11.2
+FloppyHeadDLion.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.9 of 11.2
+FloppyHeadDLion.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.11 of 11.2
+FloppyHeadDLion.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.15 of 11.2
+FloppyHeadDLion.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.25 of 11.2
+FloppyHeadDLion.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.10 of 11.2
+FloppyHeadDLion.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.7 of 11.2
+FloppyHeadDLion.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.8 of 11.2
+FloppyHeadDLion.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.6 of 11.2
+FloppyHeadDLion.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.0 of 11.2
+FloppyHeadDLion.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+FloppyHeadDLion.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyHeadDLion.19 of 11.2
+TTYPortHeadDLion.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortHeadDLion.1 of 11.2
+TTYPortHeadDLion.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortHeadDLion.5 of 11.2
+TTYPortHeadDLion.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortHeadDLion.6 of 11.2
+TTYPortHeadDLion.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as TTYPortHeadDLion.0 of 11.2
+TTYPortHeadDLion.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+UserTerminalHeadDLion.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as UserTerminalHeadDLion.0 of 11.2
+EthernetOneHeadDLion.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+ProcessorHeadDLion.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ProcessorHeadDLion.15 of 11.2
+ProcessorHeadDLion.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ProcessorHeadDLion.13 of 11.2
+ProcessorHeadDLion.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SetGMTUsingEthernet.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SetGMTUsingEthernet.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SetGMTUsingEthernet.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SetGMTUsingEthernet.0 of 11.2
+SetGMTUsingEthernet.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SetGMTUsingEthernet.4 of 11.2
+SetGMTUsingEthernet.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SetGMTUsingEthernet.1 of 11.2
+SetGMTUsingEthernet.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SetGMTUsingEthernet.2 of 11.2
+M0134.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M0134.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+SystemImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SystemImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SystemImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SystemImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.6 of 11.2
+SystemImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.5 of 11.2
+SystemImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.16 of 11.2
+SystemImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.8 of 11.2
+SystemImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.11 of 11.2
+SystemImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.9 of 11.2
+SystemImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.1 of 11.2
+SystemImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.18 of 11.2
+SystemImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.3 of 11.2
+SystemImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.15 of 11.2
+SystemImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SystemImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.0 of 11.2
+SystemImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SystemImpl.10 of 11.2
+SnapshotImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SnapshotImpl.6 of 11.2
+SnapshotImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SnapshotImpl.10 of 11.2
+SnapshotImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SnapshotImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SnapshotImpl.16 of 11.2
+SnapshotImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SnapshotImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+MStoreImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.14 of 11.2
+MStoreImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.2 of 11.2
+MStoreImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.10 of 11.2
+MStoreImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.11 of 11.2
+MStoreImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+MStoreImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+MStoreImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+MStoreImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+MStoreImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.17 of 11.2
+MStoreImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.18 of 11.2
+MStoreImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+MStoreImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.6 of 11.2
+MStoreImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.20 of 11.2
+MStoreImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.22 of 11.2
+MStoreImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.23 of 11.2
+MStoreImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.26 of 11.2
+MStoreImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MStoreImpl.24 of 11.2
+PilotNub.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.17 of 11.2
+PilotNub.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.12 of 11.2
+PilotNub.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.7 of 11.2
+PilotNub.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.11 of 11.2
+PilotNub.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.1 of 11.2
+PilotNub.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.5 of 11.2
+PilotNub.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PilotNub.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PilotNub.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+PilotNub.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.4 of 11.2
+PilotNub.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.9 of 11.2
+PilotNub.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.26 of 11.2
+PilotNub.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotNub.23 of 11.2
+LoadStateImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.8 of 11.2
+LoadStateImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.40 of 11.2
+LoadStateImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.10 of 11.2
+LoadStateImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.24 of 11.2
+LoadStateImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.3 of 11.2
+LoadStateImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.25 of 11.2
+LoadStateImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.38 of 11.2
+LoadStateImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.15 of 11.2
+LoadStateImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.20 of 11.2
+LoadStateImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.12 of 11.2
+LoadStateImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.2 of 11.2
+LoadStateImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.13 of 11.2
+LoadStateImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LoadStateImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.0 of 11.2
+LoadStateImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.19 of 11.2
+LoadStateImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LoadStateImpl.18 of 11.2
+Processes.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Processes.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Processes.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.28 of 11.2
+Processes.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.23 of 11.2
+Processes.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.27 of 11.2
+Processes.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Processes.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.31 of 11.2
+Processes.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.24 of 11.2
+Processes.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.14 of 11.2
+Processes.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Processes.13 of 11.2
+Traps.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.6	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.16 of 11.2
+Traps.13	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.14	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.15	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.4 of 11.2
+Traps.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.3 of 11.2
+Traps.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.10 of 11.2
+Traps.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.11 of 11.2
+Traps.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.8 of 11.2
+Traps.25	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.26	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.15 of 11.2
+Traps.28	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.18 of 11.2
+Traps.30	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Traps.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Traps.17 of 11.2
+Traps.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+UserTerminalImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+UserTerminalImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as UserTerminalImpl.5 of 11.2
+UserTerminalImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DecomposeImpl.16 of 11.2
+UserTerminalImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DecomposeImpl.16 of 11.2
+UserTerminalImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as UserTerminalImpl.8 of 11.2
+UserTerminalImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as UserTerminalImpl.14 of 11.2
+UserTerminalImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as UserTerminalImpl.12 of 11.2
+UserTerminalImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as UserTerminalImpl.9 of 11.2
+UserTerminalImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+UserTerminalImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+UserTerminalImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+UserTerminalImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FrameImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FrameImpl.1 of 11.2
+FrameImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FrameImpl.4 of 11.2
+FrameImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FrameImpl.3 of 11.2
+FrameImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FrameImpl.2 of 11.2
+ResidentHeapImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ResidentHeapImpl.2 of 11.2
+ResidentHeapImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ResidentHeapImpl.1 of 11.2
+ResidentMemoryImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ResidentMemoryImpl.1 of 11.2
+ResidentMemoryImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ResidentMemoryImpl.3 of 11.2
+ResidentMemoryImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ResidentMemoryImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ResidentMemoryImpl.4 of 11.2
+VMDataImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.6 of 11.2
+VMDataImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.9 of 11.2
+VMDataImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.5 of 11.2
+VMDataImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.18 of 11.2
+VMDataImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.19 of 11.2
+VMDataImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.10 of 11.2
+VMDataImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.11 of 11.2
+VMDataImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.14 of 11.2
+VMDataImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataImpl.17 of 11.2
+VMDataImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+VMDataImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+VMDataMapImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.2 of 11.2
+VMDataMapImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.7 of 11.2
+VMDataMapImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.19 of 11.2
+VMDataMapImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.3 of 11.2
+VMDataMapImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.8 of 11.2
+VMDataMapImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.5 of 11.2
+VMDataMapImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.11 of 11.2
+VMDataMapImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.1 of 11.2
+VMDataMapImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.12 of 11.2
+VMDataMapImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.15 of 11.2
+VMDataMapImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.13 of 11.2
+VMDataMapImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.17 of 11.2
+VMDataMapImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.6 of 11.2
+VMDataMapImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.18 of 11.2
+VMDataMapImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.4 of 11.2
+VMDataMapImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.16 of 11.2
+VMDataMapImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.0 of 11.2
+VMDataMapImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.9 of 11.2
+VMDataMapImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataMapImpl.10 of 11.2
+VMDataUtilities.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.5 of 11.2
+VMDataUtilities.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.6 of 11.2
+VMDataUtilities.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.2 of 11.2
+VMDataUtilities.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.3 of 11.2
+VMDataUtilities.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.9 of 11.2
+VMDataUtilities.6	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataUtilities.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataUtilities.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataUtilities.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMDataUtilities.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.0 of 11.2
+VMDataUtilities.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMDataUtilities.10 of 11.2
+VMDataUtilities.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PageFaultImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.4 of 11.2
+PageFaultImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.8 of 11.2
+PageFaultImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PageFaultImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.3 of 11.2
+PageFaultImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.13 of 11.2
+PageFaultImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.2 of 11.2
+PageFaultImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.1 of 11.2
+PageFaultImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PageFaultImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PageFaultImpl.5 of 11.2
+PinningImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+PinningImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PinningImpl.5 of 11.2
+PinningImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PinningImpl.6 of 11.2
+PinningImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PinningImpl.2 of 11.2
+PinningImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PinningImpl.7 of 11.2
+PinningImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PinningImpl.3 of 11.2
+SwapBufferImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SwapBufferImpl.2 of 11.2
+SwapBufferImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SwapBufferImpl.3 of 11.2
+SwapBufferImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SwapBufferImpl.4 of 11.2
+SwapBufferImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+VMImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.33 of 11.2
+VMImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.22 of 11.2
+VMImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.45 of 11.2
+VMImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.22 of 11.2
+VMImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.51 of 11.2
+VMImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.13 of 11.2
+VMImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.17 of 11.2
+VMImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.14 of 11.2
+VMImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.21 of 11.2
+VMImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.25 of 11.2
+VMImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.24 of 11.2
+VMImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.3 of 11.2
+VMImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.9 of 11.2
+VMImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.6 of 11.2
+VMImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.5 of 11.2
+VMImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.31 of 11.2
+VMImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.32 of 11.2
+VMImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.15 of 11.2
+VMImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.23 of 11.2
+VMImpl.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.36 of 11.2
+VMImpl.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.8 of 11.2
+VMImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.36 of 11.2
+VMImpl.35	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.38 of 11.2
+VMImpl.36	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.36 of 11.2
+VMImpl.37	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.38	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.30 of 11.2
+VMImpl.39	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.35 of 11.2
+VMImpl.40	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.41	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMImpl.42	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.12 of 11.2
+VMImpl.43	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.47 of 11.2
+VMImpl.44	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.10 of 11.2
+VMImpl.46	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.11 of 11.2
+VMImpl.47	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.53 of 11.2
+VMImpl.48	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.19 of 11.2
+VMImpl.49	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.49 of 11.2
+VMImpl.50	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.18 of 11.2
+VMImpl.51	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.44 of 11.2
+VMImpl.52	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.20 of 11.2
+VMImpl.53	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.48 of 11.2
+VMImpl.54	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMImpl.29 of 11.2
+VMUtilities.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+VMUtilities.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.9 of 11.2
+VMUtilities.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMUtilities.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.2 of 11.2
+VMUtilities.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.11 of 11.2
+VMUtilities.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.13 of 11.2
+VMUtilities.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.7 of 11.2
+VMUtilities.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VMUtilities.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.10 of 11.2
+VMUtilities.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VMUtilities.5 of 11.2
+DiskChannelResident.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+DiskChannelResident.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.20 of 11.2
+DiskChannelResident.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.21 of 11.2
+DiskChannelResident.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.8 of 11.2
+DiskChannelResident.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.22 of 11.2
+DiskChannelResident.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.6 of 11.2
+DiskChannelResident.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.7 of 11.2
+DiskChannelResident.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.0 of 11.2
+DiskChannelResident.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+DiskChannelResident.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.9 of 11.2
+DiskChannelResident.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.10 of 11.2
+PilotControl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotControl.7 of 11.2
+PilotControl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotControl.0 of 11.2
+PilotControl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+PilotControl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PilotControl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotControl.5 of 11.2
+PilotControl.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PilotControl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PilotControl.12 of 11.2
+PilotControl.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PilotControl.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+DiskChannelSwappable.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+DiskChannelSwappable.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.15 of 11.2
+DiskChannelSwappable.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.11 of 11.2
+DiskChannelSwappable.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.9 of 11.2
+DiskChannelSwappable.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.10 of 11.2
+DiskChannelSwappable.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.12 of 11.2
+DiskChannelSwappable.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.13 of 11.2
+DiskChannelSwappable.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.0 of 11.2
+DiskChannelSwappable.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelSwappable.3 of 11.2
+FloppyChannelImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FloppyChannelImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.45 of 11.2
+FloppyChannelImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.46 of 11.2
+FloppyChannelImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.6 of 11.2
+FloppyChannelImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.11 of 11.2
+FloppyChannelImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.40 of 11.2
+FloppyChannelImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.4 of 11.2
+FloppyChannelImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.41 of 11.2
+FloppyChannelImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.3 of 11.2
+FloppyChannelImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.37 of 11.2
+FloppyChannelImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.38 of 11.2
+FloppyChannelImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.5 of 11.2
+FloppyChannelImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.33 of 11.2
+FloppyChannelImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.12 of 11.2
+FloppyChannelImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.0 of 11.2
+FloppyChannelImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AuthServerOpsImpl.31 of 11.2
+FloppyChannelImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.13 of 11.2
+FloppyChannelImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FloppyChannelImpl.47 of 11.2
+Signals.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+Signals.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as Signals.8 of 11.2
+StreamImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.3 of 11.2
+StreamImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.1 of 11.2
+StreamImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.6 of 11.2
+StreamImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.7 of 11.2
+StreamImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.4 of 11.2
+StreamImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.2 of 11.2
+StreamImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+StreamImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as StreamImpl.0 of 11.2
+ObjAllocImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ObjAllocImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ObjAllocImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ObjAllocImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ObjAllocImpl.4 of 11.2
+ObjAllocImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ObjAllocImpl.8 of 11.2
+ObjAllocImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ObjAllocImpl.11 of 11.2
+ObjAllocImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ObjAllocImpl.9 of 11.2
+ObjAllocImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ObjAllocImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ObjAllocImpl.6 of 11.2
+ZoneImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.9 of 11.2
+ZoneImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.5 of 11.2
+ZoneImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.23 of 11.2
+ZoneImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.8 of 11.2
+ZoneImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.11 of 11.2
+ZoneImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.4 of 11.2
+ZoneImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.17 of 11.2
+ZoneImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.1 of 11.2
+ZoneImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.14 of 11.2
+ZoneImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ZoneImpl.18 of 11.2
+EarlyVMAllocImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EarlyVMAllocImpl.0 of 11.2
+EarlyVMAllocImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+EarlyVMAllocImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EarlyVMAllocImpl.5 of 11.2
+EarlyVMAllocImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EarlyVMAllocImpl.3 of 11.2
+EarlyVMAllocImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as EarlyVMAllocImpl.7 of 11.2
+M01F8.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M01F8.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M0200.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+M0200.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as AccessCHUserImpl.0 of 11.2
+DiskBackingStoreImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+DiskBackingStoreImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.12 of 11.2
+DiskBackingStoreImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.1 of 11.2
+DiskBackingStoreImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.14 of 11.2
+DiskBackingStoreImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.5 of 11.2
+DiskBackingStoreImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.11 of 11.2
+DiskBackingStoreImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.8 of 11.2
+DiskBackingStoreImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+DiskBackingStoreImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.4 of 11.2
+DiskBackingStoreImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+DiskBackingStoreImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskBackingStoreImpl.6 of 11.2
+VolBackingStoreImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolBackingStoreImpl.1 of 11.2
+VolTableImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+VolTableImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.21 of 11.2
+VolTableImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.13 of 11.2
+VolTableImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.34 of 11.2
+VolTableImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.61 of 11.2
+VolTableImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.4 of 11.2
+VolTableImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.69 of 11.2
+VolTableImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.70 of 11.2
+VolTableImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.71 of 11.2
+VolTableImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.10 of 11.2
+VolTableImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.15 of 11.2
+VolTableImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.5 of 11.2
+VolTableImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.6 of 11.2
+VolTableImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.9 of 11.2
+VolTableImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.16 of 11.2
+VolTableImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.17 of 11.2
+VolTableImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.21 of 11.2
+VolTableImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.29 of 11.2
+VolTableImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.38 of 11.2
+VolTableImpl.36	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.37	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.28 of 11.2
+VolTableImpl.39	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.54 of 11.2
+VolTableImpl.40	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.41	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.74 of 11.2
+VolTableImpl.42	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.42 of 11.2
+VolTableImpl.43	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.66 of 11.2
+VolTableImpl.44	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.72 of 11.2
+VolTableImpl.45	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.64 of 11.2
+VolTableImpl.46	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.11 of 11.2
+VolTableImpl.47	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.20 of 11.2
+VolTableImpl.49	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.53 of 11.2
+VolTableImpl.50	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.65 of 11.2
+VolTableImpl.51	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.52	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.56 of 11.2
+VolTableImpl.53	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.76 of 11.2
+VolTableImpl.54	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.77 of 11.2
+VolTableImpl.55	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.23 of 11.2
+VolTableImpl.56	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.19 of 11.2
+VolTableImpl.57	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.50 of 11.2
+VolTableImpl.59	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.63 of 11.2
+VolTableImpl.60	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.52 of 11.2
+VolTableImpl.61	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.43 of 11.2
+VolTableImpl.62	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.32 of 11.2
+VolTableImpl.68	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.69	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.45 of 11.2
+VolTableImpl.70	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.71	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolTableImpl.72	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolTableImpl.30 of 11.2
+SpaceImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.21 of 11.2
+SpaceImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.57 of 11.2
+SpaceImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.17 of 11.2
+SpaceImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.3 of 11.2
+SpaceImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.4 of 11.2
+SpaceImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.26 of 11.2
+SpaceImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.9 of 11.2
+SpaceImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.52 of 11.2
+SpaceImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.7 of 11.2
+SpaceImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.56 of 11.2
+SpaceImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.23 of 11.2
+SpaceImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.37 of 11.2
+SpaceImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.13 of 11.2
+SpaceImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.19 of 11.2
+SpaceImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.16 of 11.2
+SpaceImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.35 of 11.2
+SpaceImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.2 of 11.2
+SpaceImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.44 of 11.2
+SpaceImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.28 of 11.2
+SpaceImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.33 of 11.2
+SpaceImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.28 of 11.2
+SpaceImpl.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.15 of 11.2
+SpaceImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.12 of 11.2
+SpaceImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.24 of 11.2
+SpaceImpl.36	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceImpl.53 of 11.2
+SpaceImpl.38	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+SpaceImpl.39	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceImpl.40	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SimpleFileImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.11 of 11.2
+SimpleFileImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.4 of 11.2
+SimpleFileImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.13 of 11.2
+SimpleFileImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.19 of 11.2
+SimpleFileImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.8 of 11.2
+SimpleFileImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SimpleFileImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.2 of 11.2
+SimpleFileImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SimpleFileImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.9 of 11.2
+SimpleFileImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.15 of 11.2
+SimpleFileImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.20 of 11.2
+SimpleFileImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.5 of 11.2
+SimpleFileImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.15 of 11.2
+SimpleFileImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.20 of 11.2
+SimpleFileImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.7 of 11.2
+SimpleFileImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.14 of 11.2
+SimpleFileImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.18 of 11.2
+SimpleFileImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.16 of 11.2
+SimpleFileImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.22 of 11.2
+SimpleFileImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+SimpleFileImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.10 of 11.2
+SimpleFileImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SimpleFileImpl.0 of 11.2
+FileImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.47 of 11.2
+FileImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.21 of 11.2
+FileImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.10 of 11.2
+FileImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.11 of 11.2
+FileImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.2 of 11.2
+FileImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.22 of 11.2
+FileImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.40 of 11.2
+FileImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.30 of 11.2
+FileImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.12 of 11.2
+FileImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.24 of 11.2
+FileImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.51 of 11.2
+FileImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.25 of 11.2
+FileImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.38 of 11.2
+FileImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.32 of 11.2
+FileImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.6 of 11.2
+FileImpl.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.29 of 11.2
+FileImpl.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.8 of 11.2
+FileImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.18 of 11.2
+FileImpl.35	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.7 of 11.2
+FileImpl.36	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.44 of 11.2
+FileImpl.37	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.23 of 11.2
+FileImpl.39	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.36 of 11.2
+FileImpl.41	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.42	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.19 of 11.2
+FileImpl.43	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.14 of 11.2
+FileImpl.44	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.45	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.46	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+FileImpl.47	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as FileImpl.16 of 11.2
+SpaceAllocImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.7 of 11.2
+SpaceAllocImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.3 of 11.2
+SpaceAllocImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.1 of 11.2
+SpaceAllocImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.2 of 11.2
+SpaceAllocImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.10 of 11.2
+SpaceAllocImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.8 of 11.2
+SpaceAllocImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.5 of 11.2
+SpaceAllocImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceAllocImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.13 of 11.2
+SpaceAllocImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceAllocImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceAllocImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+SpaceAllocImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.14 of 11.2
+SpaceAllocImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as SpaceAllocImpl.11 of 11.2
+VolAllocMapImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.11 of 11.2
+VolAllocMapImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolAllocMapImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.2 of 11.2
+VolAllocMapImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolAllocMapImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.10 of 11.2
+VolAllocMapImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.8 of 11.2
+VolAllocMapImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.6 of 11.2
+VolAllocMapImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.5 of 11.2
+VolAllocMapImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.3 of 11.2
+VolAllocMapImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.7 of 11.2
+VolAllocMapImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolAllocMapImpl.14 of 11.2
+VolAllocMapImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolAllocMapImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolFileMapImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.18 of 11.2
+VolFileMapImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.6 of 11.2
+VolFileMapImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.3 of 11.2
+VolFileMapImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.29 of 11.2
+VolFileMapImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.4 of 11.2
+VolFileMapImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.8 of 11.2
+VolFileMapImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.9 of 11.2
+VolFileMapImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.10 of 11.2
+VolFileMapImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.16 of 11.2
+VolFileMapImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.21 of 11.2
+VolFileMapImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.5 of 11.2
+VolFileMapImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.35 of 11.2
+VolFileMapImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.31 of 11.2
+VolFileMapImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.2 of 11.2
+VolFileMapImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.34 of 11.2
+VolFileMapImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.25 of 11.2
+VolFileMapImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolFileMapImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.14 of 11.2
+VolFileMapImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.15 of 11.2
+VolFileMapImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolFileMapImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.19 of 11.2
+VolFileMapImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.30 of 11.2
+VolFileMapImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.27 of 11.2
+VolFileMapImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolFileMapImpl.32	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolFileMapImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolFileMapImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+VolFileMapImpl.35	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolFileMapImpl.13 of 11.2
+VolFileMapImpl.36	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LabelTransferImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.2 of 11.2
+LabelTransferImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.3 of 11.2
+LabelTransferImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.13 of 11.2
+LabelTransferImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.14 of 11.2
+LabelTransferImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.8 of 11.2
+LabelTransferImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.10 of 11.2
+LabelTransferImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.7 of 11.2
+LabelTransferImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.11 of 11.2
+LabelTransferImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.12 of 11.2
+LabelTransferImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+LabelTransferImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+LabelTransferImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.4 of 11.2
+LabelTransferImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as LabelTransferImpl.6 of 11.2
+VolumeImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.62 of 11.2
+VolumeImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.29 of 11.2
+VolumeImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.64 of 11.2
+VolumeImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.15 of 11.2
+VolumeImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.36 of 11.2
+VolumeImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.34 of 11.2
+VolumeImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.47 of 11.2
+VolumeImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.48 of 11.2
+VolumeImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.29 of 11.2
+VolumeImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.6 of 11.2
+VolumeImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.30 of 11.2
+VolumeImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.7 of 11.2
+VolumeImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.10 of 11.2
+VolumeImpl.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.39 of 11.2
+VolumeImpl.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.28 of 11.2
+VolumeImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.8 of 11.2
+VolumeImpl.35	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.37	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.21 of 11.2
+VolumeImpl.38	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.56 of 11.2
+VolumeImpl.39	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+VolumeImpl.40	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.41	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.18 of 11.2
+VolumeImpl.42	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.11 of 11.2
+VolumeImpl.43	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.57 of 11.2
+VolumeImpl.44	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+VolumeImpl.45	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as VolumeImpl.25 of 11.2
+VolumeImpl.46	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.35 of 11.2
+PhysicalVolumeImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.34 of 11.2
+PhysicalVolumeImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.40 of 11.2
+PhysicalVolumeImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.3 of 11.2
+PhysicalVolumeImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.54 of 11.2
+PhysicalVolumeImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.4 of 11.2
+PhysicalVolumeImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.69 of 11.2
+PhysicalVolumeImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.70 of 11.2
+PhysicalVolumeImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.71 of 11.2
+PhysicalVolumeImpl.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.13 of 11.2
+PhysicalVolumeImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.49 of 11.2
+PhysicalVolumeImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.23 of 11.2
+PhysicalVolumeImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.52 of 11.2
+PhysicalVolumeImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.41 of 11.2
+PhysicalVolumeImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.5 of 11.2
+PhysicalVolumeImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.6 of 11.2
+PhysicalVolumeImpl.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.60 of 11.2
+PhysicalVolumeImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.7 of 11.2
+PhysicalVolumeImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.65 of 11.2
+PhysicalVolumeImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.66 of 11.2
+PhysicalVolumeImpl.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.67 of 11.2
+PhysicalVolumeImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.31 of 11.2
+PhysicalVolumeImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.37 of 11.2
+PhysicalVolumeImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.73 of 11.2
+PhysicalVolumeImpl.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.74 of 11.2
+PhysicalVolumeImpl.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.32 of 11.2
+PhysicalVolumeImpl.33	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.38 of 11.2
+PhysicalVolumeImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.51 of 11.2
+PhysicalVolumeImpl.35	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.20 of 11.2
+PhysicalVolumeImpl.36	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.38 of 11.2
+PhysicalVolumeImpl.37	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.72 of 11.2
+PhysicalVolumeImpl.40	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.21 of 11.2
+PhysicalVolumeImpl.41	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.39 of 11.2
+PhysicalVolumeImpl.42	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.24 of 11.2
+PhysicalVolumeImpl.43	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.44	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.9 of 11.2
+PhysicalVolumeImpl.45	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.8 of 11.2
+PhysicalVolumeImpl.46	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.18 of 11.2
+PhysicalVolumeImpl.47	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.52 of 11.2
+PhysicalVolumeImpl.48	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.43 of 11.2
+PhysicalVolumeImpl.49	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.33 of 11.2
+PhysicalVolumeImpl.50	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.38 of 11.2
+PhysicalVolumeImpl.51	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.42 of 11.2
+PhysicalVolumeImpl.52	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.22 of 11.2
+PhysicalVolumeImpl.53	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.52 of 11.2
+PhysicalVolumeImpl.54	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.55	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.19 of 11.2
+PhysicalVolumeImpl.56	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.38 of 11.2
+PhysicalVolumeImpl.57	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.63 of 11.2
+PhysicalVolumeImpl.58	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.33 of 11.2
+PhysicalVolumeImpl.59	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.38 of 11.2
+PhysicalVolumeImpl.60	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.48 of 11.2
+PhysicalVolumeImpl.61	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.62	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+PhysicalVolumeImpl.63	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeImpl.11 of 11.2
+PhysicalVolumeImpl.64	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerUtilitiesImpl.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.13 of 11.2
+ScavengerUtilitiesImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.6 of 11.2
+ScavengerUtilitiesImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.15 of 11.2
+ScavengerUtilitiesImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.12 of 11.2
+ScavengerUtilitiesImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerUtilitiesImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.17 of 11.2
+ScavengerUtilitiesImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.18 of 11.2
+ScavengerUtilitiesImpl.13	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerUtilitiesImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.16 of 11.2
+ScavengerUtilitiesImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.20 of 11.2
+ScavengerUtilitiesImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.5 of 11.2
+ScavengerUtilitiesImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.4 of 11.2
+ScavengerUtilitiesImpl.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerUtilitiesImpl.3 of 11.2
+ScavengerUtilitiesImpl.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+MapLogImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MapLogImpl.3 of 11.2
+MapLogImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MapLogImpl.1 of 11.2
+MapLogImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MapLogImpl.4 of 11.2
+MapLogImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MapLogImpl.0 of 11.2
+MapLogImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MapLogImpl.7 of 11.2
+MapLogImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as MapLogImpl.5 of 11.2
+PhysicalVolumeScavengerImpl.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as DiskChannelResident.1 of 11.2
+PhysicalVolumeScavengerImpl.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.5 of 11.2
+PhysicalVolumeScavengerImpl.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.34 of 11.2
+PhysicalVolumeScavengerImpl.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.23 of 11.2
+PhysicalVolumeScavengerImpl.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.16 of 11.2
+PhysicalVolumeScavengerImpl.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.21 of 11.2
+PhysicalVolumeScavengerImpl.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.6 of 11.2
+PhysicalVolumeScavengerImpl.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.2 of 11.2
+PhysicalVolumeScavengerImpl.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.20 of 11.2
+PhysicalVolumeScavengerImpl.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.22 of 11.2
+PhysicalVolumeScavengerImpl.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.9 of 11.2
+PhysicalVolumeScavengerImpl.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.13 of 11.2
+PhysicalVolumeScavengerImpl.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.25 of 11.2
+PhysicalVolumeScavengerImpl.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.24 of 11.2
+PhysicalVolumeScavengerImpl.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.26 of 11.2
+PhysicalVolumeScavengerImpl.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.29 of 11.2
+PhysicalVolumeScavengerImpl.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.8 of 11.2
+PhysicalVolumeScavengerImpl.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.4 of 11.2
+PhysicalVolumeScavengerImpl.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.30 of 11.2
+PhysicalVolumeScavengerImpl.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.15 of 11.2
+PhysicalVolumeScavengerImpl.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.12 of 11.2
+PhysicalVolumeScavengerImpl.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.31 of 11.2
+PhysicalVolumeScavengerImpl.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.32 of 11.2
+PhysicalVolumeScavengerImpl.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.14 of 11.2
+PhysicalVolumeScavengerImpl.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as PhysicalVolumeScavengerImpl.33 of 11.2
+PhysicalVolumeScavengerImpl.0	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.29 of 11.2
+ScavengerConversionImplA.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.27 of 11.2
+ScavengerConversionImplA.5	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.2 of 11.2
+ScavengerConversionImplA.7	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.8	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.9	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.10	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.11 of 11.2
+ScavengerConversionImplA.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.9 of 11.2
+ScavengerConversionImplA.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.18 of 11.2
+ScavengerConversionImplA.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.20 of 11.2
+ScavengerConversionImplA.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.3 of 11.2
+ScavengerConversionImplA.18	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.19	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.12 of 11.2
+ScavengerConversionImplA.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.7 of 11.2
+ScavengerConversionImplA.24	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.25	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.5 of 11.2
+ScavengerConversionImplA.27	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerConversionImplA.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.17 of 11.2
+ScavengerConversionImplA.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplA.8 of 11.2
+ScavengerConversionImplA.30	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerImplA.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplA.11 of 11.2
+ScavengerImplA.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplA.21 of 11.2
+ScavengerImplA.3	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerImplA.0	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplA.0 of 11.2
+ScavengerImplA.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplA.9 of 11.2
+ScavengerImplB.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.7 of 11.2
+ScavengerImplB.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.13 of 11.2
+ScavengerImplB.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.2 of 11.2
+ScavengerImplB.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.17 of 11.2
+ScavengerImplB.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.5 of 11.2
+ScavengerImplB.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.19 of 11.2
+ScavengerImplB.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.12 of 11.2
+ScavengerImplB.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.10 of 11.2
+ScavengerImplB.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.33 of 11.2
+ScavengerImplB.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.16 of 11.2
+ScavengerImplB.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.8 of 11.2
+ScavengerImplB.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.31 of 11.2
+ScavengerImplB.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.4 of 11.2
+ScavengerImplB.20	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.3 of 11.2
+ScavengerImplB.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.22 of 11.2
+ScavengerImplB.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.32 of 11.2
+ScavengerImplB.24	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.25 of 11.2
+ScavengerImplB.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.11 of 11.2
+ScavengerImplB.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.35 of 11.2
+ScavengerImplB.29	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.18 of 11.2
+ScavengerImplB.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.24 of 11.2
+ScavengerImplB.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.30 of 11.2
+ScavengerImplB.33	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.27 of 11.2
+ScavengerImplB.34	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.26 of 11.2
+ScavengerImplB.35	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplB.15 of 11.2
+ScavengerImplB.36	RigidDiskDiagnostics	glue	Pilot or a common library, of a version other than 11.2's; the program brings its own copy, and Dunnock runs it
+ScavengerImplC.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.10 of 11.2
+ScavengerImplC.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.2 of 11.2
+ScavengerImplC.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.4 of 11.2
+ScavengerImplC.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.3 of 11.2
+ScavengerImplC.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.11 of 11.2
+ScavengerImplC.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.16 of 11.2
+ScavengerImplC.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.23 of 11.2
+ScavengerImplC.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.18 of 11.2
+ScavengerImplC.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.20 of 11.2
+ScavengerImplC.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.9 of 11.2
+ScavengerImplC.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.13 of 11.2
+ScavengerImplC.14	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.21 of 11.2
+ScavengerImplC.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.17 of 11.2
+ScavengerImplC.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.29 of 11.2
+ScavengerImplC.17	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.5 of 11.2
+ScavengerImplC.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.7 of 11.2
+ScavengerImplC.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.32 of 11.2
+ScavengerImplC.25	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.15 of 11.2
+ScavengerImplC.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.22 of 11.2
+ScavengerImplC.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.28 of 11.2
+ScavengerImplC.31	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.12 of 11.2
+ScavengerImplC.32	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerImplC.1 of 11.2
+ScavengerConversionImplB.1	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.19 of 11.2
+ScavengerConversionImplB.2	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.18 of 11.2
+ScavengerConversionImplB.3	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.26 of 11.2
+ScavengerConversionImplB.4	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.17 of 11.2
+ScavengerConversionImplB.5	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.13 of 11.2
+ScavengerConversionImplB.6	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.9 of 11.2
+ScavengerConversionImplB.7	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.5 of 11.2
+ScavengerConversionImplB.8	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.30 of 11.2
+ScavengerConversionImplB.9	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.27 of 11.2
+ScavengerConversionImplB.10	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.10 of 11.2
+ScavengerConversionImplB.11	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.24 of 11.2
+ScavengerConversionImplB.12	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.14 of 11.2
+ScavengerConversionImplB.13	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.7 of 11.2
+ScavengerConversionImplB.15	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.8 of 11.2
+ScavengerConversionImplB.16	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.1 of 11.2
+ScavengerConversionImplB.18	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.23 of 11.2
+ScavengerConversionImplB.19	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.20 of 11.2
+ScavengerConversionImplB.21	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.3 of 11.2
+ScavengerConversionImplB.22	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.15 of 11.2
+ScavengerConversionImplB.23	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.4 of 11.2
+ScavengerConversionImplB.26	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.11 of 11.2
+ScavengerConversionImplB.27	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.12 of 11.2
+ScavengerConversionImplB.28	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.25 of 11.2
+ScavengerConversionImplB.30	RigidDiskDiagnostics	glue	Pilot or a common library; the same instructions as ScavengerConversionImplB.28 of 11.2

@@ -222,6 +222,9 @@ SERVICES110 = {
     'Communication': ['RS232CCommon', 'CommSvcComSoft', 'CIUMultiRS232CHeads', 'CIURS232CHeadsDLion'],
     'ESR': ['ESRConfig'],
     'System': ['BackstopBody', 'BasicHeadsDLion'],
+    # Not Services but the 8010's own tests, on floppies beside them: compared with Dunnock's 8010.
+    'Disk Diagnostics': ['RigidDiskDiagnostics'],
+    'Earlier Disk Diagnostics': ['EarlierDiskDiagnostics'],
 }
 
 
