@@ -1,687 +1,687 @@
 # function	copies	status	note
-NSPrintCourierServerImpl.2	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.5	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.4	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.3	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.6	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.1	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.7	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.8	PrintServiceConfig	todo	
-NSPrintCourierServerImpl.0	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.10	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.5	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.12	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.9	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.4	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.2	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.6	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.7	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.8	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.1	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.13	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.15	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.14	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.11	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.3	PrintServiceConfig	todo	
-NSPrintCourierUtilityImpl.0	PrintServiceConfig	todo	
-NSPrintImpl.8	PrintServiceConfig	todo	
-NSPrintImpl.4	PrintServiceConfig	todo	
-NSPrintImpl.5	PrintServiceConfig	todo	
-NSPrintImpl.6	PrintServiceConfig	todo	
-NSPrintImpl.1	PrintServiceConfig	todo	
-NSPrintImpl.7	PrintServiceConfig	todo	
-NSPrintImpl.10	PrintServiceConfig	todo	
-NSPrintImpl.9	PrintServiceConfig	todo	
-NSPrintImpl.3	PrintServiceConfig	todo	
-NSPrintImpl.2	PrintServiceConfig	todo	
-NSPrintImpl.0	PrintServiceConfig	todo	
-NSFloppyAccessImpl.0	PrintServiceConfig	todo	
-NSFloppyAccessImpl.20	PrintServiceConfig	todo	
-NSFloppyAccessImpl.31	PrintServiceConfig	todo	
-NSFloppyAccessImpl.22	PrintServiceConfig	todo	
-NSFloppyAccessImpl.12	PrintServiceConfig	todo	
-NSFloppyAccessImpl.26	PrintServiceConfig	todo	
-NSFloppyAccessImpl.7	PrintServiceConfig	todo	
-NSFloppyAccessImpl.9	PrintServiceConfig	todo	
-NSFloppyAccessImpl.6	PrintServiceConfig	todo	
-NSFloppyAccessImpl.3	PrintServiceConfig	todo	
-NSFloppyAccessImpl.4	PrintServiceConfig	todo	
-NSFloppyAccessImpl.10	PrintServiceConfig	todo	
-NSFloppyAccessImpl.8	PrintServiceConfig	todo	
-NSFloppyAccessImpl.15	PrintServiceConfig	todo	
-NSFloppyAccessImpl.2	PrintServiceConfig	todo	
-NSFloppyAccessImpl.19	PrintServiceConfig	todo	
-NSFloppyAccessImpl.5	PrintServiceConfig	todo	
-NSFloppyAccessImpl.1	PrintServiceConfig	todo	
-NSFloppyAccessImpl.16	PrintServiceConfig	todo	
-NSFloppyAccessImpl.24	PrintServiceConfig	todo	
-NSFloppyAccessImpl.25	PrintServiceConfig	todo	
-NSFloppyAccessImpl.11	PrintServiceConfig	todo	
-NSFloppyAccessImpl.18	PrintServiceConfig	todo	
-NSFloppyAccessImpl.28	PrintServiceConfig	todo	
-NSFloppyAccessImpl.27	PrintServiceConfig	todo	
-NSFloppyAccessImpl.21	PrintServiceConfig	todo	
-NSFloppyAccessImpl.32	PrintServiceConfig	todo	
-NSFloppyAccessImpl.29	PrintServiceConfig	todo	
-NSFloppyAccessImpl.30	PrintServiceConfig	todo	
-NSFloppyAccessImpl.13	PrintServiceConfig	todo	
-NSFloppyAccessImpl.14	PrintServiceConfig	todo	
-NSFloppyAccessImpl.17	PrintServiceConfig	todo	
-NSFloppyAccessImpl.23	PrintServiceConfig	todo	
-PSExecControlImpl.0	PrintServiceConfig	todo	
-PSExecControlImpl.2	PrintServiceConfig	todo	
-PSExecControlImpl.1	PrintServiceConfig	todo	
-PSExecInitAImpl.1	PrintServiceConfig	todo	
-PSExecInitAImpl.18	PrintServiceConfig	todo	
-PSExecInitAImpl.13	PrintServiceConfig	todo	
-PSExecInitAImpl.3	PrintServiceConfig	todo	
-PSExecInitAImpl.37	PrintServiceConfig	todo	
-PSExecInitAImpl.39	PrintServiceConfig	todo	
-PSExecInitAImpl.26	PrintServiceConfig	todo	
-PSExecInitAImpl.16	PrintServiceConfig	todo	
-PSExecInitAImpl.30	PrintServiceConfig	todo	
-PSExecInitAImpl.38	PrintServiceConfig	todo	
-PSExecInitAImpl.32	PrintServiceConfig	todo	
-PSExecInitAImpl.33	PrintServiceConfig	todo	
-PSExecInitAImpl.20	PrintServiceConfig	todo	
-PSExecInitAImpl.14	PrintServiceConfig	todo	
-PSExecInitAImpl.29	PrintServiceConfig	todo	
-PSExecInitAImpl.43	PrintServiceConfig	todo	
-PSExecInitAImpl.36	PrintServiceConfig	todo	
-PSExecInitAImpl.10	PrintServiceConfig	todo	
-PSExecInitAImpl.41	PrintServiceConfig	todo	
-PSExecInitAImpl.5	PrintServiceConfig	todo	
-PSExecInitAImpl.28	PrintServiceConfig	todo	
-PSExecInitAImpl.2	PrintServiceConfig	todo	
-PSExecInitAImpl.4	PrintServiceConfig	todo	
-PSExecInitAImpl.27	PrintServiceConfig	todo	
-PSExecInitAImpl.54	PrintServiceConfig	todo	
-PSExecInitAImpl.0	PrintServiceConfig	todo	
-PSExecInitAImpl.44	PrintServiceConfig	todo	
-PSExecInitAImpl.45	PrintServiceConfig	todo	
-PSExecInitAImpl.35	PrintServiceConfig	todo	
-PSExecInitAImpl.9	PrintServiceConfig	todo	
-PSExecInitAImpl.50	PrintServiceConfig	todo	
-PSExecInitAImpl.51	PrintServiceConfig	todo	
-PSExecInitAImpl.46	PrintServiceConfig	todo	
-PSExecInitAImpl.47	PrintServiceConfig	todo	
-PSExecInitAImpl.25	PrintServiceConfig	todo	
-PSExecInitAImpl.52	PrintServiceConfig	todo	
-PSExecInitAImpl.53	PrintServiceConfig	todo	
-PSExecInitAImpl.22	PrintServiceConfig	todo	
-PSExecInitAImpl.12	PrintServiceConfig	todo	
-PSExecInitAImpl.15	PrintServiceConfig	todo	
-PSExecInitAImpl.48	PrintServiceConfig	todo	
-PSExecInitAImpl.31	PrintServiceConfig	todo	
-PSExecInitAImpl.19	PrintServiceConfig	todo	
-PSExecInitAImpl.49	PrintServiceConfig	todo	
-PSExecInitAImpl.8	PrintServiceConfig	todo	
-PSExecInitAImpl.6	PrintServiceConfig	todo	
-PSExecInitAImpl.7	PrintServiceConfig	todo	
-PSExecInitAImpl.11	PrintServiceConfig	todo	
-PSExecInitAImpl.40	PrintServiceConfig	todo	
-PSExecInitAImpl.34	PrintServiceConfig	todo	
-PSExecInitAImpl.42	PrintServiceConfig	todo	
-PSExecInitAImpl.24	PrintServiceConfig	todo	
-PSExecInitAImpl.21	PrintServiceConfig	todo	
-PSExecInitAImpl.17	PrintServiceConfig	todo	
-PSExecInitAImpl.23	PrintServiceConfig	todo	
-PSExecInitBImpl.1	PrintServiceConfig	todo	
-PSExecInitBImpl.4	PrintServiceConfig	todo	
-PSExecInitBImpl.5	PrintServiceConfig	todo	
-PSExecInitBImpl.6	PrintServiceConfig	todo	
-PSExecInitBImpl.3	PrintServiceConfig	todo	
-PSExecInitBImpl.2	PrintServiceConfig	todo	
-PSExecInitBImpl.7	PrintServiceConfig	todo	
-PSExecInitBImpl.0	PrintServiceConfig	todo	
-PSExecAImpl.3	PrintServiceConfig	todo	
-PSExecAImpl.15	PrintServiceConfig	todo	
-PSExecAImpl.16	PrintServiceConfig	todo	
-PSExecAImpl.1	PrintServiceConfig	todo	
-PSExecAImpl.5	PrintServiceConfig	todo	
-PSExecAImpl.6	PrintServiceConfig	todo	
-PSExecAImpl.2	PrintServiceConfig	todo	
-PSExecAImpl.7	PrintServiceConfig	todo	
-PSExecAImpl.13	PrintServiceConfig	todo	
-PSExecAImpl.22	PrintServiceConfig	todo	
-PSExecAImpl.36	PrintServiceConfig	todo	
-PSExecAImpl.24	PrintServiceConfig	todo	
-PSExecAImpl.34	PrintServiceConfig	todo	
-PSExecAImpl.10	PrintServiceConfig	todo	
-PSExecAImpl.4	PrintServiceConfig	todo	
-PSExecAImpl.19	PrintServiceConfig	todo	
-PSExecAImpl.35	PrintServiceConfig	todo	
-PSExecAImpl.33	PrintServiceConfig	todo	
-PSExecAImpl.28	PrintServiceConfig	todo	
-PSExecAImpl.21	PrintServiceConfig	todo	
-PSExecAImpl.26	PrintServiceConfig	todo	
-PSExecAImpl.12	PrintServiceConfig	todo	
-PSExecAImpl.11	PrintServiceConfig	todo	
-PSExecAImpl.20	PrintServiceConfig	todo	
-PSExecAImpl.18	PrintServiceConfig	todo	
-PSExecAImpl.27	PrintServiceConfig	todo	
-PSExecAImpl.9	PrintServiceConfig	todo	
-PSExecAImpl.8	PrintServiceConfig	todo	
-PSExecAImpl.31	PrintServiceConfig	todo	
-PSExecAImpl.32	PrintServiceConfig	todo	
-PSExecAImpl.23	PrintServiceConfig	todo	
-PSExecAImpl.29	PrintServiceConfig	todo	
-PSExecAImpl.25	PrintServiceConfig	todo	
-PSExecAImpl.30	PrintServiceConfig	todo	
-PSExecAImpl.14	PrintServiceConfig	todo	
-PSExecAImpl.0	PrintServiceConfig	todo	
-PSExecAImpl.17	PrintServiceConfig	todo	
-PSExecBImpl.1	PrintServiceConfig	todo	
-PSExecBImpl.2	PrintServiceConfig	todo	
-PSExecBImpl.9	PrintServiceConfig	todo	
-PSExecBImpl.6	PrintServiceConfig	todo	
-PSExecBImpl.7	PrintServiceConfig	todo	
-PSExecBImpl.5	PrintServiceConfig	todo	
-PSExecBImpl.13	PrintServiceConfig	todo	
-PSExecBImpl.4	PrintServiceConfig	todo	
-PSExecBImpl.8	PrintServiceConfig	todo	
-PSExecBImpl.3	PrintServiceConfig	todo	
-PSExecBImpl.10	PrintServiceConfig	todo	
-PSExecBImpl.11	PrintServiceConfig	todo	
-PSExecBImpl.12	PrintServiceConfig	todo	
-PSExecBImpl.0	PrintServiceConfig	todo	
-PSExecCImpl.15	PrintServiceConfig	todo	
-PSExecCImpl.20	PrintServiceConfig	todo	
-PSExecCImpl.16	PrintServiceConfig	todo	
-PSExecCImpl.22	PrintServiceConfig	todo	
-PSExecCImpl.21	PrintServiceConfig	todo	
-PSExecCImpl.1	PrintServiceConfig	todo	
-PSExecCImpl.17	PrintServiceConfig	todo	
-PSExecCImpl.14	PrintServiceConfig	todo	
-PSExecCImpl.11	PrintServiceConfig	todo	
-PSExecCImpl.2	PrintServiceConfig	todo	
-PSExecCImpl.6	PrintServiceConfig	todo	
-PSExecCImpl.4	PrintServiceConfig	todo	
-PSExecCImpl.3	PrintServiceConfig	todo	
-PSExecCImpl.5	PrintServiceConfig	todo	
-PSExecCImpl.13	PrintServiceConfig	todo	
-PSExecCImpl.0	PrintServiceConfig	todo	
-PSExecCImpl.18	PrintServiceConfig	todo	
-PSExecCImpl.19	PrintServiceConfig	todo	
-PSExecCImpl.7	PrintServiceConfig	todo	
-PSExecCImpl.8	PrintServiceConfig	todo	
-PSExecCImpl.10	PrintServiceConfig	todo	
-PSExecCImpl.12	PrintServiceConfig	todo	
-PSExecCImpl.9	PrintServiceConfig	todo	
-PSExecDImpl.7	PrintServiceConfig	todo	
-PSExecDImpl.5	PrintServiceConfig	todo	
-PSExecDImpl.4	PrintServiceConfig	todo	
-PSExecDImpl.6	PrintServiceConfig	todo	
-PSExecDImpl.1	PrintServiceConfig	todo	
-PSExecDImpl.3	PrintServiceConfig	todo	
-PSExecDImpl.2	PrintServiceConfig	todo	
-PSExecDImpl.0	PrintServiceConfig	todo	
-PSExecDImpl.10	PrintServiceConfig	todo	
-PSExecDImpl.9	PrintServiceConfig	todo	
-PSExecDImpl.8	PrintServiceConfig	todo	
-PSExecEImpl.18	PrintServiceConfig	todo	
-PSExecEImpl.1	PrintServiceConfig	todo	
-PSExecEImpl.10	PrintServiceConfig	todo	
-PSExecEImpl.23	PrintServiceConfig	todo	
-PSExecEImpl.24	PrintServiceConfig	todo	
-PSExecEImpl.4	PrintServiceConfig	todo	
-PSExecEImpl.7	PrintServiceConfig	todo	
-PSExecEImpl.21	PrintServiceConfig	todo	
-PSExecEImpl.26	PrintServiceConfig	todo	
-PSExecEImpl.11	PrintServiceConfig	todo	
-PSExecEImpl.19	PrintServiceConfig	todo	
-PSExecEImpl.22	PrintServiceConfig	todo	
-PSExecEImpl.3	PrintServiceConfig	todo	
-PSExecEImpl.8	PrintServiceConfig	todo	
-PSExecEImpl.25	PrintServiceConfig	todo	
-PSExecEImpl.16	PrintServiceConfig	todo	
-PSExecEImpl.27	PrintServiceConfig	todo	
-PSExecEImpl.20	PrintServiceConfig	todo	
-PSExecEImpl.5	PrintServiceConfig	todo	
-PSExecEImpl.14	PrintServiceConfig	todo	
-PSExecEImpl.2	PrintServiceConfig	todo	
-PSExecEImpl.15	PrintServiceConfig	todo	
-PSExecEImpl.6	PrintServiceConfig	todo	
-PSExecEImpl.12	PrintServiceConfig	todo	
-PSExecEImpl.13	PrintServiceConfig	todo	
-PSExecEImpl.9	PrintServiceConfig	todo	
-PSExecEImpl.17	PrintServiceConfig	todo	
-PSExecEImpl.0	PrintServiceConfig	todo	
-PSCommandInitImpl.7	PrintServiceConfig	todo	
-PSCommandInitImpl.0	PrintServiceConfig	todo	
-PSCommandInitImpl.2	PrintServiceConfig	todo	
-PSCommandInitImpl.10	PrintServiceConfig	todo	
-PSCommandInitImpl.13	PrintServiceConfig	todo	
-PSCommandInitImpl.14	PrintServiceConfig	todo	
-PSCommandInitImpl.15	PrintServiceConfig	todo	
-PSCommandInitImpl.17	PrintServiceConfig	todo	
-PSCommandInitImpl.8	PrintServiceConfig	todo	
-PSCommandInitImpl.5	PrintServiceConfig	todo	
-PSCommandInitImpl.21	PrintServiceConfig	todo	
-PSCommandInitImpl.11	PrintServiceConfig	todo	
-PSCommandInitImpl.12	PrintServiceConfig	todo	
-PSCommandInitImpl.18	PrintServiceConfig	todo	
-PSCommandInitImpl.19	PrintServiceConfig	todo	
-PSCommandInitImpl.20	PrintServiceConfig	todo	
-PSCommandInitImpl.16	PrintServiceConfig	todo	
-PSCommandInitImpl.6	PrintServiceConfig	todo	
-PSCommandInitImpl.3	PrintServiceConfig	todo	
-PSCommandInitImpl.4	PrintServiceConfig	todo	
-PSCommandInitImpl.1	PrintServiceConfig	todo	
-PSCommandInitImpl.9	PrintServiceConfig	todo	
-PSCommandAImpl.22	PrintServiceConfig	todo	
-PSCommandAImpl.33	PrintServiceConfig	todo	
-PSCommandAImpl.10	PrintServiceConfig	todo	
-PSCommandAImpl.9	PrintServiceConfig	todo	
-PSCommandAImpl.8	PrintServiceConfig	todo	
-PSCommandAImpl.6	PrintServiceConfig	todo	
-PSCommandAImpl.12	PrintServiceConfig	todo	
-PSCommandAImpl.3	PrintServiceConfig	todo	
-PSCommandAImpl.16	PrintServiceConfig	todo	
-PSCommandAImpl.15	PrintServiceConfig	todo	
-PSCommandAImpl.27	PrintServiceConfig	todo	
-PSCommandAImpl.36	PrintServiceConfig	todo	
-PSCommandAImpl.25	PrintServiceConfig	todo	
-PSCommandAImpl.34	PrintServiceConfig	todo	
-PSCommandAImpl.26	PrintServiceConfig	todo	
-PSCommandAImpl.18	PrintServiceConfig	todo	
-PSCommandAImpl.1	PrintServiceConfig	todo	
-PSCommandAImpl.35	PrintServiceConfig	todo	
-PSCommandAImpl.2	PrintServiceConfig	todo	
-PSCommandAImpl.14	PrintServiceConfig	todo	
-PSCommandAImpl.5	PrintServiceConfig	todo	
-PSCommandAImpl.32	PrintServiceConfig	todo	
-PSCommandAImpl.19	PrintServiceConfig	todo	
-PSCommandAImpl.17	PrintServiceConfig	todo	
-PSCommandAImpl.29	PrintServiceConfig	todo	
-PSCommandAImpl.31	PrintServiceConfig	todo	
-PSCommandAImpl.11	PrintServiceConfig	todo	
-PSCommandAImpl.20	PrintServiceConfig	todo	
-PSCommandAImpl.23	PrintServiceConfig	todo	
-PSCommandAImpl.7	PrintServiceConfig	todo	
-PSCommandAImpl.30	PrintServiceConfig	todo	
-PSCommandAImpl.4	PrintServiceConfig	todo	
-PSCommandAImpl.13	PrintServiceConfig	todo	
-PSCommandAImpl.28	PrintServiceConfig	todo	
-PSCommandAImpl.24	PrintServiceConfig	todo	
-PSCommandAImpl.21	PrintServiceConfig	todo	
-PSCommandAImpl.0	PrintServiceConfig	todo	
-PSCommandBImpl.3	PrintServiceConfig	todo	
-PSCommandBImpl.1	PrintServiceConfig	todo	
-PSCommandBImpl.19	PrintServiceConfig	todo	
-PSCommandBImpl.14	PrintServiceConfig	todo	
-PSCommandBImpl.6	PrintServiceConfig	todo	
-PSCommandBImpl.16	PrintServiceConfig	todo	
-PSCommandBImpl.17	PrintServiceConfig	todo	
-PSCommandBImpl.20	PrintServiceConfig	todo	
-PSCommandBImpl.8	PrintServiceConfig	todo	
-PSCommandBImpl.5	PrintServiceConfig	todo	
-PSCommandBImpl.23	PrintServiceConfig	todo	
-PSCommandBImpl.9	PrintServiceConfig	todo	
-PSCommandBImpl.10	PrintServiceConfig	todo	
-PSCommandBImpl.11	PrintServiceConfig	todo	
-PSCommandBImpl.25	PrintServiceConfig	todo	
-PSCommandBImpl.2	PrintServiceConfig	todo	
-PSCommandBImpl.4	PrintServiceConfig	todo	
-PSCommandBImpl.13	PrintServiceConfig	todo	
-PSCommandBImpl.15	PrintServiceConfig	todo	
-PSCommandBImpl.12	PrintServiceConfig	todo	
-PSCommandBImpl.7	PrintServiceConfig	todo	
-PSCommandBImpl.24	PrintServiceConfig	todo	
-PSCommandBImpl.21	PrintServiceConfig	todo	
-PSCommandBImpl.22	PrintServiceConfig	todo	
-PSCommandBImpl.18	PrintServiceConfig	todo	
-PSCommandBImpl.0	PrintServiceConfig	todo	
-PSCommandCImpl.11	PrintServiceConfig	todo	
-PSCommandCImpl.23	PrintServiceConfig	todo	
-PSCommandCImpl.13	PrintServiceConfig	todo	
-PSCommandCImpl.14	PrintServiceConfig	todo	
-PSCommandCImpl.18	PrintServiceConfig	todo	
-PSCommandCImpl.25	PrintServiceConfig	todo	
-PSCommandCImpl.20	PrintServiceConfig	todo	
-PSCommandCImpl.29	PrintServiceConfig	todo	
-PSCommandCImpl.12	PrintServiceConfig	todo	
-PSCommandCImpl.1	PrintServiceConfig	todo	
-PSCommandCImpl.2	PrintServiceConfig	todo	
-PSCommandCImpl.22	PrintServiceConfig	todo	
-PSCommandCImpl.19	PrintServiceConfig	todo	
-PSCommandCImpl.21	PrintServiceConfig	todo	
-PSCommandCImpl.3	PrintServiceConfig	todo	
-PSCommandCImpl.24	PrintServiceConfig	todo	
-PSCommandCImpl.31	PrintServiceConfig	todo	
-PSCommandCImpl.28	PrintServiceConfig	todo	
-PSCommandCImpl.26	PrintServiceConfig	todo	
-PSCommandCImpl.4	PrintServiceConfig	todo	
-PSCommandCImpl.5	PrintServiceConfig	todo	
-PSCommandCImpl.6	PrintServiceConfig	todo	
-PSCommandCImpl.7	PrintServiceConfig	todo	
-PSCommandCImpl.15	PrintServiceConfig	todo	
-PSCommandCImpl.0	PrintServiceConfig	todo	
-PSCommandCImpl.8	PrintServiceConfig	todo	
-PSCommandCImpl.9	PrintServiceConfig	todo	
-PSCommandCImpl.30	PrintServiceConfig	todo	
-PSCommandCImpl.10	PrintServiceConfig	todo	
-PSCommandCImpl.27	PrintServiceConfig	todo	
-PSCommandCImpl.16	PrintServiceConfig	todo	
-PSCommandCImpl.17	PrintServiceConfig	todo	
-PrintQueueImpl.26	PrintServiceConfig	todo	
-PrintQueueImpl.20	PrintServiceConfig	todo	
-PrintQueueImpl.1	PrintServiceConfig	todo	
-PrintQueueImpl.2	PrintServiceConfig	todo	
-PrintQueueImpl.10	PrintServiceConfig	todo	
-PrintQueueImpl.3	PrintServiceConfig	todo	
-PrintQueueImpl.6	PrintServiceConfig	todo	
-PrintQueueImpl.5	PrintServiceConfig	todo	
-PrintQueueImpl.7	PrintServiceConfig	todo	
-PrintQueueImpl.9	PrintServiceConfig	todo	
-PrintQueueImpl.14	PrintServiceConfig	todo	
-PrintQueueImpl.24	PrintServiceConfig	todo	
-PrintQueueImpl.19	PrintServiceConfig	todo	
-PrintQueueImpl.22	PrintServiceConfig	todo	
-PrintQueueImpl.30	PrintServiceConfig	todo	
-PrintQueueImpl.12	PrintServiceConfig	todo	
-PrintQueueImpl.8	PrintServiceConfig	todo	
-PrintQueueImpl.15	PrintServiceConfig	todo	
-PrintQueueImpl.16	PrintServiceConfig	todo	
-PrintQueueImpl.17	PrintServiceConfig	todo	
-PrintQueueImpl.36	PrintServiceConfig	todo	
-PrintQueueImpl.23	PrintServiceConfig	todo	
-PrintQueueImpl.4	PrintServiceConfig	todo	
-PrintQueueImpl.11	PrintServiceConfig	todo	
-PrintQueueImpl.32	PrintServiceConfig	todo	
-PrintQueueImpl.13	PrintServiceConfig	todo	
-PrintQueueImpl.25	PrintServiceConfig	todo	
-PrintQueueImpl.28	PrintServiceConfig	todo	
-PrintQueueImpl.31	PrintServiceConfig	todo	
-PrintQueueImpl.0	PrintServiceConfig	todo	
-PrintQueueImpl.27	PrintServiceConfig	todo	
-PrintQueueImpl.21	PrintServiceConfig	todo	
-PrintQueueImpl.33	PrintServiceConfig	todo	
-PrintQueueImpl.35	PrintServiceConfig	todo	
-PrintQueueImpl.34	PrintServiceConfig	todo	
-PrintQueueImpl.37	PrintServiceConfig	todo	
-PrintQueueImpl.38	PrintServiceConfig	todo	
-PrintQueueImpl.39	PrintServiceConfig	todo	
-PrintQueueImpl.40	PrintServiceConfig	todo	
-PrintQueueImpl.41	PrintServiceConfig	todo	
-PrintQueueImpl.29	PrintServiceConfig	todo	
-PrintQueueImpl.18	PrintServiceConfig	todo	
-QueueControlImpl.1	PrintServiceConfig	todo	
-QueueControlImpl.5	PrintServiceConfig	todo	
-QueueControlImpl.2	PrintServiceConfig	todo	
-QueueControlImpl.0	PrintServiceConfig	todo	
-QueueControlImpl.4	PrintServiceConfig	todo	
-QueueControlImpl.3	PrintServiceConfig	todo	
-SpoolControlImpl.9	PrintServiceConfig	todo	
-SpoolControlImpl.10	PrintServiceConfig	todo	
-SpoolControlImpl.8	PrintServiceConfig	todo	
-SpoolControlImpl.2	PrintServiceConfig	todo	
-SpoolControlImpl.4	PrintServiceConfig	todo	
-SpoolControlImpl.5	PrintServiceConfig	todo	
-SpoolControlImpl.0	PrintServiceConfig	todo	
-SpoolControlImpl.6	PrintServiceConfig	todo	
-SpoolControlImpl.1	PrintServiceConfig	todo	
-SpoolControlImpl.3	PrintServiceConfig	todo	
-SpoolControlImpl.7	PrintServiceConfig	todo	
-DecomposerControlImpl.15	PrintServiceConfig	todo	
-DecomposerControlImpl.17	PrintServiceConfig	todo	
-DecomposerControlImpl.16	PrintServiceConfig	todo	
-DecomposerControlImpl.10	PrintServiceConfig	todo	
-DecomposerControlImpl.21	PrintServiceConfig	todo	
-DecomposerControlImpl.26	PrintServiceConfig	todo	
-DecomposerControlImpl.18	PrintServiceConfig	todo	
-DecomposerControlImpl.6	PrintServiceConfig	todo	
-DecomposerControlImpl.14	PrintServiceConfig	todo	
-DecomposerControlImpl.7	PrintServiceConfig	todo	
-DecomposerControlImpl.8	PrintServiceConfig	todo	
-DecomposerControlImpl.3	PrintServiceConfig	todo	
-DecomposerControlImpl.1	PrintServiceConfig	todo	
-DecomposerControlImpl.12	PrintServiceConfig	todo	
-DecomposerControlImpl.11	PrintServiceConfig	todo	
-DecomposerControlImpl.28	PrintServiceConfig	todo	
-DecomposerControlImpl.31	PrintServiceConfig	todo	
-DecomposerControlImpl.2	PrintServiceConfig	todo	
-DecomposerControlImpl.22	PrintServiceConfig	todo	
-DecomposerControlImpl.4	PrintServiceConfig	todo	
-DecomposerControlImpl.27	PrintServiceConfig	todo	
-DecomposerControlImpl.9	PrintServiceConfig	todo	
-DecomposerControlImpl.19	PrintServiceConfig	todo	
-DecomposerControlImpl.5	PrintServiceConfig	todo	
-DecomposerControlImpl.13	PrintServiceConfig	todo	
-DecomposerControlImpl.24	PrintServiceConfig	todo	
-DecomposerControlImpl.25	PrintServiceConfig	todo	
-DecomposerControlImpl.0	PrintServiceConfig	todo	
-DecomposerControlImpl.23	PrintServiceConfig	todo	
-DecomposerControlImpl.29	PrintServiceConfig	todo	
-DecomposerControlImpl.30	PrintServiceConfig	todo	
-DecomposerControlImpl.20	PrintServiceConfig	todo	
-DecomposerControlImpl.32	PrintServiceConfig	todo	
-MarkerControlImpl.2	PrintServiceConfig	todo	
-MarkerControlImpl.1	PrintServiceConfig	todo	
-MarkerControlImpl.4	PrintServiceConfig	todo	
-MarkerControlImpl.5	PrintServiceConfig	todo	
-MarkerControlImpl.6	PrintServiceConfig	todo	
-MarkerControlImpl.11	PrintServiceConfig	todo	
-MarkerControlImpl.0	PrintServiceConfig	todo	
-MarkerControlImpl.9	PrintServiceConfig	todo	
-MarkerControlImpl.3	PrintServiceConfig	todo	
-MarkerControlImpl.8	PrintServiceConfig	todo	
-MarkerControlImpl.12	PrintServiceConfig	todo	
-MarkerControlImpl.7	PrintServiceConfig	todo	
-MarkerControlImpl.10	PrintServiceConfig	todo	
-RavenMarkerControlImpl.3	PrintServiceConfig	todo	
-RavenMarkerControlImpl.21	PrintServiceConfig	todo	
-RavenMarkerControlImpl.10	PrintServiceConfig	todo	
-RavenMarkerControlImpl.19	PrintServiceConfig	todo	
-RavenMarkerControlImpl.16	PrintServiceConfig	todo	
-RavenMarkerControlImpl.17	PrintServiceConfig	todo	
-RavenMarkerControlImpl.20	PrintServiceConfig	todo	
-RavenMarkerControlImpl.6	PrintServiceConfig	todo	
-RavenMarkerControlImpl.27	PrintServiceConfig	todo	
-RavenMarkerControlImpl.24	PrintServiceConfig	todo	
-RavenMarkerControlImpl.2	PrintServiceConfig	todo	
-RavenMarkerControlImpl.25	PrintServiceConfig	todo	
-RavenMarkerControlImpl.22	PrintServiceConfig	todo	
-RavenMarkerControlImpl.1	PrintServiceConfig	todo	
-RavenMarkerControlImpl.9	PrintServiceConfig	todo	
-RavenMarkerControlImpl.28	PrintServiceConfig	todo	
-RavenMarkerControlImpl.12	PrintServiceConfig	todo	
-RavenMarkerControlImpl.7	PrintServiceConfig	todo	
-RavenMarkerControlImpl.29	PrintServiceConfig	todo	
-RavenMarkerControlImpl.11	PrintServiceConfig	todo	
-RavenMarkerControlImpl.18	PrintServiceConfig	todo	
-RavenMarkerControlImpl.13	PrintServiceConfig	todo	
-RavenMarkerControlImpl.14	PrintServiceConfig	todo	
-RavenMarkerControlImpl.5	PrintServiceConfig	todo	
-RavenMarkerControlImpl.23	PrintServiceConfig	todo	
-RavenMarkerControlImpl.4	PrintServiceConfig	todo	
-RavenMarkerControlImpl.8	PrintServiceConfig	todo	
-RavenMarkerControlImpl.0	PrintServiceConfig	todo	
-RavenMarkerControlImpl.26	PrintServiceConfig	todo	
-RavenMarkerControlImpl.15	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.3	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.5	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.7	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.15	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.9	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.14	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.10	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.13	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.16	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.6	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.2	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.11	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.8	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.1	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.4	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.0	PrintServiceConfig	todo	
-BansheeMarkerControlImpl.12	PrintServiceConfig	todo	
-PSKBannerMessagesImpl.0	PrintServiceConfig	todo	
-PSKBannerMessagesImpl.2	PrintServiceConfig	todo	
-PSKBannerMessagesImpl.1	PrintServiceConfig	todo	
-PSKBannerMessagesImpl.3	PrintServiceConfig	todo	
-FontDirectoryImpl.0	PrintServiceConfig	todo	
-FontDirectoryImpl.3	PrintServiceConfig	todo	
-FontDirectoryImpl.1	PrintServiceConfig	todo	
-FontDirectoryImpl.5	PrintServiceConfig	todo	
-FontDirectoryImpl.6	PrintServiceConfig	todo	
-FontDirectoryImpl.2	PrintServiceConfig	todo	
-FontDirectoryImpl.4	PrintServiceConfig	todo	
-MiscUtilitiesImpl.1	PrintServiceConfig	todo	
-MiscUtilitiesImpl.8	PrintServiceConfig	todo	
-MiscUtilitiesImpl.9	PrintServiceConfig	todo	
-MiscUtilitiesImpl.4	PrintServiceConfig	todo	
-MiscUtilitiesImpl.7	PrintServiceConfig	todo	
-MiscUtilitiesImpl.0	PrintServiceConfig	todo	
-MiscUtilitiesImpl.2	PrintServiceConfig	todo	
-MiscUtilitiesImpl.3	PrintServiceConfig	todo	
-MiscUtilitiesImpl.5	PrintServiceConfig	todo	
-MiscUtilitiesImpl.10	PrintServiceConfig	todo	
-MiscUtilitiesImpl.6	PrintServiceConfig	todo	
-PSAsyncMsgImpl.1	PrintServiceConfig	todo	
-PSAsyncMsgImpl.2	PrintServiceConfig	todo	
-PSAsyncMsgImpl.3	PrintServiceConfig	todo	
-PSAsyncMsgImpl.4	PrintServiceConfig	todo	
-PSAsyncMsgImpl.0	PrintServiceConfig	todo	
-PSVolumeImpl.5	PrintServiceConfig	todo	
-PSVolumeImpl.8	PrintServiceConfig	todo	
-PSVolumeImpl.7	PrintServiceConfig	todo	
-PSVolumeImpl.3	PrintServiceConfig	todo	
-PSVolumeImpl.1	PrintServiceConfig	todo	
-PSVolumeImpl.2	PrintServiceConfig	todo	
-PSVolumeImpl.11	PrintServiceConfig	todo	
-PSVolumeImpl.13	PrintServiceConfig	todo	
-PSVolumeImpl.9	PrintServiceConfig	todo	
-PSVolumeImpl.0	PrintServiceConfig	todo	
-PSVolumeImpl.6	PrintServiceConfig	todo	
-PSVolumeImpl.4	PrintServiceConfig	todo	
-PSVolumeImpl.15	PrintServiceConfig	todo	
-PSVolumeImpl.14	PrintServiceConfig	todo	
-PSVolumeImpl.10	PrintServiceConfig	todo	
-PSVolumeImpl.12	PrintServiceConfig	todo	
-RenderingCodeImpl.1	PrintServiceConfig	todo	
-RenderingCodeImpl.4	PrintServiceConfig	todo	
-RenderingCodeImpl.3	PrintServiceConfig	todo	
-RenderingCodeImpl.9	PrintServiceConfig	todo	
-RenderingCodeImpl.5	PrintServiceConfig	todo	
-RenderingCodeImpl.6	PrintServiceConfig	todo	
-RenderingCodeImpl.7	PrintServiceConfig	todo	
-RenderingCodeImpl.8	PrintServiceConfig	todo	
-RenderingCodeImpl.2	PrintServiceConfig	todo	
-RenderingCodeImpl.0	PrintServiceConfig	todo	
-TestPatternImpl.4	PrintServiceConfig	todo	
-TestPatternImpl.2	PrintServiceConfig	todo	
-TestPatternImpl.8	PrintServiceConfig	todo	
-TestPatternImpl.6	PrintServiceConfig	todo	
-TestPatternImpl.5	PrintServiceConfig	todo	
-TestPatternImpl.0	PrintServiceConfig	todo	
-TestPatternImpl.3	PrintServiceConfig	todo	
-TestPatternImpl.7	PrintServiceConfig	todo	
-TestPatternImpl.1	PrintServiceConfig	todo	
-PSKMessagesImpl.2	PrintServiceConfig	todo	
-PSKMessagesImpl.3	PrintServiceConfig	todo	
-PSKMessagesImpl.4	PrintServiceConfig	todo	
-PSKMessagesImpl.0	PrintServiceConfig	todo	
-PSKMessagesImpl.1	PrintServiceConfig	todo	
-ControlMessagesImpl.0	PrintServiceConfig	todo	
-ControlMessagesImpl.1	PrintServiceConfig	todo	
-PrinterStatusMessagesImpl.0	PrintServiceConfig	todo	
-PrinterStatusMessagesImpl.1	PrintServiceConfig	todo	
-PSExecMessagesAImpl.0	PrintServiceConfig	todo	
-PSExecMessagesAImpl.1	PrintServiceConfig	todo	
-PSExecMessagesAImpl.2	PrintServiceConfig	todo	
-PSExecMessagesAImpl.3	PrintServiceConfig	todo	
-PSExecMessagesBImpl.0	PrintServiceConfig	todo	
-PSExecMessagesBImpl.1	PrintServiceConfig	todo	
-PSExecMessagesBImpl.2	PrintServiceConfig	todo	
-PSExecMessagesCImpl.0	PrintServiceConfig	todo	
-PSExecMessagesCImpl.1	PrintServiceConfig	todo	
-PSExecMessagesCImpl.2	PrintServiceConfig	todo	
-BandStuffImpl.5	PSRasterConfig	todo	
-BandStuffImpl.10	PSRasterConfig	todo	
-BandStuffImpl.3	PSRasterConfig	todo	
-BandStuffImpl.8	PSRasterConfig	todo	
-BandStuffImpl.15	PSRasterConfig	todo	
-BandStuffImpl.14	PSRasterConfig	todo	
-BandStuffImpl.4	PSRasterConfig	todo	
-BandStuffImpl.7	PSRasterConfig	todo	
-BandStuffImpl.12	PSRasterConfig	todo	
-BandStuffImpl.1	PSRasterConfig	todo	
-BandStuffImpl.2	PSRasterConfig	todo	
-BandStuffImpl.9	PSRasterConfig	todo	
-BandStuffImpl.6	PSRasterConfig	todo	
-BandStuffImpl.11	PSRasterConfig	todo	
-BandStuffImpl.0	PSRasterConfig	todo	
-BandStuffImpl.13	PSRasterConfig	todo	
-BannerImpl.15	PSRasterConfig	todo	
-BannerImpl.2	PSRasterConfig	todo	
-BannerImpl.12	PSRasterConfig	todo	
-BannerImpl.13	PSRasterConfig	todo	
-BannerImpl.9	PSRasterConfig	todo	
-BannerImpl.8	PSRasterConfig	todo	
-BannerImpl.16	PSRasterConfig	todo	
-BannerImpl.18	PSRasterConfig	todo	
-BannerImpl.17	PSRasterConfig	todo	
-BannerImpl.6	PSRasterConfig	todo	
-BannerImpl.4	PSRasterConfig	todo	
-BannerImpl.11	PSRasterConfig	todo	
-BannerImpl.7	PSRasterConfig	todo	
-BannerImpl.3	PSRasterConfig	todo	
-BannerImpl.20	PSRasterConfig	todo	
-BannerImpl.19	PSRasterConfig	todo	
-BannerImpl.1	PSRasterConfig	todo	
-BannerImpl.5	PSRasterConfig	todo	
-BannerImpl.10	PSRasterConfig	todo	
-BannerImpl.14	PSRasterConfig	todo	
-BannerImpl.0	PSRasterConfig	todo	
-FontloadImpl.1	PSRasterConfig	todo	
-FontloadImpl.9	PSRasterConfig	todo	
-FontloadImpl.7	PSRasterConfig	todo	
-FontloadImpl.8	PSRasterConfig	todo	
-FontloadImpl.5	PSRasterConfig	todo	
-FontloadImpl.3	PSRasterConfig	todo	
-FontloadImpl.10	PSRasterConfig	todo	
-FontloadImpl.13	PSRasterConfig	todo	
-FontloadImpl.4	PSRasterConfig	todo	
-FontloadImpl.2	PSRasterConfig	todo	
-FontloadImpl.6	PSRasterConfig	todo	
-FontloadImpl.11	PSRasterConfig	todo	
-FontloadImpl.0	PSRasterConfig	todo	
-FontloadImpl.12	PSRasterConfig	todo	
-InksAndLevelsImpl.8	PSRasterConfig	todo	
-InksAndLevelsImpl.2	PSRasterConfig	todo	
-InksAndLevelsImpl.1	PSRasterConfig	todo	
-InksAndLevelsImpl.9	PSRasterConfig	todo	
-InksAndLevelsImpl.6	PSRasterConfig	todo	
-InksAndLevelsImpl.7	PSRasterConfig	todo	
-InksAndLevelsImpl.4	PSRasterConfig	todo	
-InksAndLevelsImpl.3	PSRasterConfig	todo	
-InksAndLevelsImpl.10	PSRasterConfig	todo	
-InksAndLevelsImpl.5	PSRasterConfig	todo	
-InksAndLevelsImpl.0	PSRasterConfig	todo	
-InksAndLevelsImpl.11	PSRasterConfig	todo	
-PageImageImpl.6	PSRasterConfig	todo	
-PageImageImpl.5	PSRasterConfig	todo	
-PageImageImpl.1	PSRasterConfig	todo	
-PageImageImpl.2	PSRasterConfig	todo	
-PageImageImpl.3	PSRasterConfig	todo	
-PageImageImpl.4	PSRasterConfig	todo	
-PageImageImpl.0	PSRasterConfig	todo	
-RasterAuxImpl.1	PSRasterConfig	todo	
-RasterAuxImpl.2	PSRasterConfig	todo	
-RasterAuxImpl.3	PSRasterConfig	todo	
-RasterAuxImpl.4	PSRasterConfig	todo	
-RasterAuxImpl.5	PSRasterConfig	todo	
-RasterAuxImpl.0	PSRasterConfig	todo	
-RasterAuxImpl.6	PSRasterConfig	todo	
-RasterAuxImpl.7	PSRasterConfig	todo	
-XeroxDecompressImpl.1	DecompressorsConfig	todo	
-XeroxDecompressImpl.2	DecompressorsConfig	todo	
-XeroxDecompressImpl.3	DecompressorsConfig	todo	
-XeroxDecompressImpl.4	DecompressorsConfig	todo	
-XeroxDecompressImpl.7	DecompressorsConfig	todo	
-XeroxDecompressImpl.0	DecompressorsConfig	todo	
-XeroxDecompressImpl.5	DecompressorsConfig	todo	
-XeroxDecompressImpl.6	DecompressorsConfig	todo	
-PrintSDFImpl.0	PrintSDF	todo	
-PrintSDFImpl.1	PrintSDF	todo	
+NSPrintCourierServerImpl.2	PrintServiceConfig	match	procedures 0 to 3 and a refusal of others: `call` and `serve` of xns/printing.rs
+NSPrintCourierServerImpl.5	PrintServiceConfig	match	Print over Courier, the master by bulk data after its arguments are read: arm 0 of `serve`
+NSPrintCourierServerImpl.4	PrintServiceConfig	match	GetPrinterProperties over Courier: arm 1 of `serve`
+NSPrintCourierServerImpl.3	PrintServiceConfig	match	GetPrinterStatus over Courier: arm 3 of `serve`
+NSPrintCourierServerImpl.6	PrintServiceConfig	match	GetPrintRequestStatus over Courier with its request ID: arm 2 of `serve`
+NSPrintCourierServerImpl.1	PrintServiceConfig	match	each Printing error with its number, the problem beside transfer and connection errors: `abort` in xns/printing.rs and Outcome::Abort in `serve`
+NSPrintCourierServerImpl.7	PrintServiceConfig	match	exports program 4 version 3, the only one `call` answers
+NSPrintCourierServerImpl.8	PrintServiceConfig	match	takes the program back when the service stops: the server's Printing entry exists only while Service::Print runs
+NSPrintCourierServerImpl.0	PrintServiceConfig	glue	module start of the Courier server
+NSPrintCourierUtilityImpl.10	PrintServiceConfig	glue	gives back the storage of a list of properties
+NSPrintCourierUtilityImpl.5	PrintServiceConfig	match	describes a medium of a request: `Medium` as `read_request` reads it
+NSPrintCourierUtilityImpl.12	PrintServiceConfig	glue	gives back the storage of a list of options
+NSPrintCourierUtilityImpl.9	PrintServiceConfig	match	describes a document's status and message: `serve` arm 2 as written
+NSPrintCourierUtilityImpl.4	PrintServiceConfig	match	describes the print options: the second half of `read_request`
+NSPrintCourierUtilityImpl.2	PrintServiceConfig	match	describes the media with their known and other sizes: `media` with `write_medium`
+NSPrintCourierUtilityImpl.6	PrintServiceConfig	match	describes the request ID of five words: `request_id`
+NSPrintCourierUtilityImpl.7	PrintServiceConfig	match	describes the printer's status record: `serve` arm 3 as written
+NSPrintCourierUtilityImpl.8	PrintServiceConfig	match	describes the printer's properties record: `serve` arm 1 as written
+NSPrintCourierUtilityImpl.1	PrintServiceConfig	glue	describes the arguments of GetPrinterProperties
+NSPrintCourierUtilityImpl.13	PrintServiceConfig	glue	gives back the storage of a list of media
+NSPrintCourierUtilityImpl.15	PrintServiceConfig	glue	gives back the storage of a string of a list
+NSPrintCourierUtilityImpl.14	PrintServiceConfig	glue	gives back the storage of a status list
+NSPrintCourierUtilityImpl.11	PrintServiceConfig	glue	gives back the storage of a list of attributes
+NSPrintCourierUtilityImpl.3	PrintServiceConfig	match	describes the print attributes: the first half of `read_request`
+NSPrintCourierUtilityImpl.0	PrintServiceConfig	glue	module start of the Courier descriptions
+NSPrintImpl.8	PrintServiceConfig	match	Print with its errors: busy, disabled, queue full, medium, disk full, transfer: arm 0 of `serve`
+NSPrintImpl.4	PrintServiceConfig	match	a request's attributes: name, date, sender: `read_request`
+NSPrintImpl.5	PrintServiceConfig	differs	a request's options: copies, page range, medium, message, recipient as `read_request`; a last page of 0 is kept as given, as SDS 14 has it
+NSPrintImpl.6	PrintServiceConfig	differs	properties: media, no stapling, one side; `finishing` says two sides where the printer has them, as SDS 14
+NSPrintImpl.1	PrintServiceConfig	match	the papers in the printer, two for the 8040 and Model 35, else one: `media` lists the paper and the other papers
+NSPrintImpl.7	PrintServiceConfig	differs	a request's status with an empty message; `status_message` tells more, in the words of SDS 14
+NSPrintImpl.10	PrintServiceConfig	match	the place of a document as pending, in progress, completed, aborted, canceled or unknown: `Status` numbers sent by `serve` arm 2
+NSPrintImpl.9	PrintServiceConfig	differs	the engine's state as needs attention, needs operator and so on; a printer of Drongo's is ready or, printing stopped, disabled (`serve` arm 3)
+NSPrintImpl.3	PrintServiceConfig	differs	spooler: disabled, full, available as `serve` arm 3; "busy" for a moment's lack of a connection is left to the tooManyClients answer
+NSPrintImpl.2	PrintServiceConfig	match	formatter: disabled when printing is stopped, busy with a document, else available: `serve` arm 3
+NSPrintImpl.0	PrintServiceConfig	glue	module start of the Printing protocol's work
+NSFloppyAccessImpl.0	PrintServiceConfig	scope	floppy: module start
+NSFloppyAccessImpl.20	PrintServiceConfig	scope	floppy: asks for a disk by name until it is in the drive
+NSFloppyAccessImpl.31	PrintServiceConfig	scope	floppy: starts a file list
+NSFloppyAccessImpl.22	PrintServiceConfig	scope	floppy: closes the disk
+NSFloppyAccessImpl.12	PrintServiceConfig	scope	floppy: looks for a drive at the start
+NSFloppyAccessImpl.26	PrintServiceConfig	scope	floppy: adds a drive to the list
+NSFloppyAccessImpl.7	PrintServiceConfig	scope	floppy: gives memory back
+NSFloppyAccessImpl.9	PrintServiceConfig	scope	floppy: finds a drive in the list
+NSFloppyAccessImpl.6	PrintServiceConfig	scope	floppy: checks that a file list is still good
+NSFloppyAccessImpl.3	PrintServiceConfig	scope	floppy: takes or gives the drive's lock
+NSFloppyAccessImpl.4	PrintServiceConfig	scope	floppy: takes or gives the lock of its files
+NSFloppyAccessImpl.10	PrintServiceConfig	scope	floppy: whether the disk can be written
+NSFloppyAccessImpl.8	PrintServiceConfig	scope	floppy: whether a disk is in the drive
+NSFloppyAccessImpl.15	PrintServiceConfig	scope	floppy: name of the disk in the drive and whether it can be written
+NSFloppyAccessImpl.2	PrintServiceConfig	scope	floppy: turns a trouble of the drive into one of the service
+NSFloppyAccessImpl.19	PrintServiceConfig	scope	floppy: forgets a disk's facts
+NSFloppyAccessImpl.5	PrintServiceConfig	scope	floppy: waits until the door is open or shut
+NSFloppyAccessImpl.1	PrintServiceConfig	scope	floppy: fetches a message
+NSFloppyAccessImpl.16	PrintServiceConfig	scope	floppy: forgets one file's facts
+NSFloppyAccessImpl.24	PrintServiceConfig	scope	floppy: lists the files of a disk
+NSFloppyAccessImpl.25	PrintServiceConfig	scope	floppy: gives one file to who listed them
+NSFloppyAccessImpl.11	PrintServiceConfig	scope	floppy: what is known of one file on it
+NSFloppyAccessImpl.18	PrintServiceConfig	scope	floppy: goes through files by kind and name
+NSFloppyAccessImpl.28	PrintServiceConfig	scope	floppy: the same over two texts made plain
+NSFloppyAccessImpl.27	PrintServiceConfig	scope	floppy: compares a name with one that has `*` and `#` in it
+NSFloppyAccessImpl.21	PrintServiceConfig	scope	floppy: copies a font or test pattern to the server, over several disks
+NSFloppyAccessImpl.32	PrintServiceConfig	scope	floppy: puts a drive and its files together
+NSFloppyAccessImpl.29	PrintServiceConfig	scope	floppy: asks for the next disk
+NSFloppyAccessImpl.30	PrintServiceConfig	scope	floppy: reads the parts of a file from disk after disk
+NSFloppyAccessImpl.13	PrintServiceConfig	scope	floppy: texts for troubles of its use
+NSFloppyAccessImpl.14	PrintServiceConfig	scope	floppy: texts for troubles of its files
+NSFloppyAccessImpl.17	PrintServiceConfig	scope	floppy: texts for a file list that is not good
+NSFloppyAccessImpl.23	PrintServiceConfig	scope	floppy: tells the user of a trouble
+PSExecControlImpl.0	PrintServiceConfig	match	registers the Print Service with the management tables and the Clearinghouse property 10001: src/netmgt.rs `registered`
+PSExecControlImpl.2	PrintServiceConfig	glue	gives the service's handle to the other modules
+PSExecControlImpl.1	PrintServiceConfig	glue	sets the service's handle for the other modules
+PSExecInitAImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the start part
+PSExecInitAImpl.18	PrintServiceConfig	match	List Documents and Show Status for anyone but while stopping: Access::Anyone in COMMANDS
+PSExecInitAImpl.13	PrintServiceConfig	match	List and Delete of fonts and test patterns for an enabled user in any state but stopping: `delete_font` without a condition in COMMANDS
+PSExecInitAImpl.3	PrintServiceConfig	differs	Set Banner and Set Parameters for an enabled user while the service is started and the engine not under repair; Access::Enabled in COMMANDS of exec/ps.rs has them while it is stopped too
+PSExecInitAImpl.37	PrintServiceConfig	match	Print Test Pattern while the service is started: `started` beside it in COMMANDS
+PSExecInitAImpl.39	PrintServiceConfig	scope	Set Parameters hidden for the engines that have only a banner; every Drongo printer has papers to set
+PSExecInitAImpl.26	PrintServiceConfig	scope	a command only for the laser CP
+PSExecInitAImpl.16	PrintServiceConfig	match	Start for a logged on user while both queuing and printing are stopped: `all_stopped` in exec/ps.rs
+PSExecInitAImpl.30	PrintServiceConfig	match	Stop for an enabled user when something of both goes: `all_going` in exec/ps.rs
+PSExecInitAImpl.38	PrintServiceConfig	match	Start Printing for a logged on user while printing is stopped, whatever queuing does: `printing_stopped` in exec/ps.rs
+PSExecInitAImpl.32	PrintServiceConfig	match	Stop Printing for an enabled user while printing goes: `printing` in exec/ps.rs
+PSExecInitAImpl.33	PrintServiceConfig	match	Start Queuing for a logged on user while queuing is stopped: `queuing_stopped` in exec/ps.rs
+PSExecInitAImpl.20	PrintServiceConfig	match	Stop Queuing for an enabled user while queuing goes: `queuing` in exec/ps.rs
+PSExecInitAImpl.14	PrintServiceConfig	scope	Start Diagnostic only from the server's own Executive with an engine there; `start_diagnostic` has no engine to disturb
+PSExecInitAImpl.29	PrintServiceConfig	match	Wakeup Printer only when the 8040 is in low power: `low_power` in exec/ps.rs
+PSExecInitAImpl.43	PrintServiceConfig	match	Shutdown Printer only when the 8040 is ready and not in low power: `full_power` in exec/ps.rs
+PSExecInitAImpl.36	PrintServiceConfig	match	Reset Statistics and the Cancel All for an enabled user: their Access::Enabled in COMMANDS
+PSExecInitAImpl.10	PrintServiceConfig	match	Rename Print Service only while the service is stopped, for an enabled user: `not_started` in exec/ps.rs
+PSExecInitAImpl.41	PrintServiceConfig	scope	Set Trace under repair or with boot switch 5
+PSExecInitAImpl.5	PrintServiceConfig	scope	Put and Get Printer Display only for a Model 35 under repair
+PSExecInitAImpl.28	PrintServiceConfig	glue	whether the service is stopped altogether
+PSExecInitAImpl.2	PrintServiceConfig	match	whether the service is started: `started` in exec/ps.rs
+PSExecInitAImpl.4	PrintServiceConfig	scope	whether the engine is under repair
+PSExecInitAImpl.27	PrintServiceConfig	glue	turns a message with its arguments into a line for the Executives
+PSExecInitAImpl.54	PrintServiceConfig	glue	fetches a message by number of any message file
+PSExecInitAImpl.0	PrintServiceConfig	glue	module start: heap, boot switch, message handle
+PSExecInitAImpl.44	PrintServiceConfig	differs	Run of the service: space, options, engine, then registered and started: Service::Print run in src/server.rs; the memory and product option refusals have no cause in Drongo
+PSExecInitAImpl.45	PrintServiceConfig	glue	settings of memory kept from the last run or asked again
+PSExecInitAImpl.35	PrintServiceConfig	differs	"Specify non-normal startup options" with its choices: `ask_startup_options` offers the one that means something; deleting the backing files is Delete Print Service's
+PSExecInitAImpl.9	PrintServiceConfig	scope	refuses to run without a printing option bought, else asks which; `choose_model` in exec/ps/parameters.rs is Drongo's
+PSExecInitAImpl.50	PrintServiceConfig	glue	which option programs are on the disk
+PSExecInitAImpl.51	PrintServiceConfig	glue	compares one file with the four option programs
+PSExecInitAImpl.46	PrintServiceConfig	scope	which printing options are bought
+PSExecInitAImpl.47	PrintServiceConfig	glue	list of the printing options that can be chosen
+PSExecInitAImpl.25	PrintServiceConfig	glue	loads the program of the chosen printing option
+PSExecInitAImpl.52	PrintServiceConfig	glue	asks whether to go on when an option program cannot be loaded
+PSExecInitAImpl.53	PrintServiceConfig	glue	loads an option program, from the network or a floppy when it is not there
+PSExecInitAImpl.22	PrintServiceConfig	scope	puts together version, complex and slow page answers
+PSExecInitAImpl.12	PrintServiceConfig	match	the table of 27 commands with who may use each and when: COMMANDS in exec/ps.rs (names read from the disassembly's texts; Set Trace and the display ones are left out)
+PSExecInitAImpl.15	PrintServiceConfig	glue	which fonts go with a new printing option and the reason given for stopping
+PSExecInitAImpl.48	PrintServiceConfig	glue	printing stopped by System Control after a change of option
+PSExecInitAImpl.31	PrintServiceConfig	match	after the non-normal startup: queuing and printing stopped with that reason: `ask_startup_options` in exec/ps.rs
+PSExecInitAImpl.19	PrintServiceConfig	scope	asks the printing option among those bought
+PSExecInitAImpl.49	PrintServiceConfig	scope	says that the fonts of the old option go and asks again
+PSExecInitAImpl.8	PrintServiceConfig	scope	asks which version of the 8040 it is
+PSExecInitAImpl.6	PrintServiceConfig	scope	asks for the disk pages of complex printing and says what memory is short
+PSExecInitAImpl.7	PrintServiceConfig	scope	asks for the disk pages of slow page printing and says what memory is short
+PSExecInitAImpl.11	PrintServiceConfig	scope	the maker's questions about memory in one place
+PSExecInitAImpl.40	PrintServiceConfig	scope	asks the virtual memory of the decomposer
+PSExecInitAImpl.34	PrintServiceConfig	scope	asks whether fonts of another engine are to go
+PSExecInitAImpl.42	PrintServiceConfig	scope	asks whether to receive while marking
+PSExecInitAImpl.24	PrintServiceConfig	scope	asks whether to decompose while marking
+PSExecInitAImpl.21	PrintServiceConfig	scope	asks the number of network connections, by default four; ten in `Client`
+PSExecInitAImpl.17	PrintServiceConfig	scope	asks the number of band buffers
+PSExecInitAImpl.23	PrintServiceConfig	scope	asks the page limit of the decomposer
+PSExecInitBImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the service's own procedures
+PSExecInitBImpl.4	PrintServiceConfig	match	the service's name for the Executive and List Services: the printer's own name, or that it has none yet
+PSExecInitBImpl.5	PrintServiceConfig	match	the service's state for List Services: `state` in src/server.rs
+PSExecInitBImpl.6	PrintServiceConfig	glue	an empty procedure for a service that has nothing to say
+PSExecInitBImpl.3	PrintServiceConfig	match	the service is started: Service::Print started in src/server.rs
+PSExecInitBImpl.2	PrintServiceConfig	match	the service is stopped, printing with it: Service::Print stopped in src/server.rs; the question about repair has no cause
+PSExecInitBImpl.7	PrintServiceConfig	match	Delete Print Service: "Ready to delete all Print Service data, INCLUDING font files?" with no answer offered, entry and data gone: exec/commands.rs
+PSExecInitBImpl.0	PrintServiceConfig	glue	module start: message handle of the service's own procedures
+PSExecAImpl.3	PrintServiceConfig	match	"Please confirm", Return is Yes: `confirm_default` in exec/ps.rs `reset_statistics`
+PSExecAImpl.15	PrintServiceConfig	glue	turns a list of message numbers into a list of choices
+PSExecAImpl.16	PrintServiceConfig	glue	place within a queue as a bit number for the list filter
+PSExecAImpl.1	PrintServiceConfig	glue	fetches a message by number as a reader body
+PSExecAImpl.5	PrintServiceConfig	differs	status texts: exec/ps/jobs.rs `status` says the same words for each place a Drongo document can be; "Requeued", "Formatted" and the "Purged from" ones have no state of their own there (a document is formatted and printed in one step)
+PSExecAImpl.6	PrintServiceConfig	match	"N document(s) listed." and "canceled." endings: `list_documents` and `cancel_each` in exec/ps/jobs.rs
+PSExecAImpl.2	PrintServiceConfig	glue	puts message N with up to its arguments on a line
+PSExecAImpl.7	PrintServiceConfig	match	"Please confirm <command>", Return is Yes: exec/ps.rs `start`
+PSExecAImpl.13	PrintServiceConfig	glue	puts an already built message with its arguments on a line
+PSExecAImpl.22	PrintServiceConfig	match	Cancel All Documents command, confirmation, each status, the count: exec/ps/jobs.rs `cancel_all_documents`
+PSExecAImpl.36	PrintServiceConfig	match	says what each document has become and counts the canceled: exec/ps/jobs.rs `cancel_each`
+PSExecAImpl.24	PrintServiceConfig	match	Cancel Document command: logon needed, everyone's documents or one's own, "All of the above", the list, confirm, each new status: exec/ps/jobs.rs `cancel_document`
+PSExecAImpl.34	PrintServiceConfig	match	collects the documents offered for canceling with name, sender, state: the docs of exec/ps/jobs.rs `cancel_document`
+PSExecAImpl.10	PrintServiceConfig	differs	lets one Executive at a time cancel; Drongo's queue takes cancels from several at once (`Spooler::cancel` works on one document in one transaction), so nothing is refused
+PSExecAImpl.4	PrintServiceConfig	glue	gives back the one-Executive reservation of the cancel commands
+PSExecAImpl.19	PrintServiceConfig	match	List Documents: four choices with uncompleted ones offered, heading, blank line, count: exec/ps/jobs.rs `list_documents`
+PSExecAImpl.35	PrintServiceConfig	match	keeps only documents in the chosen states: the retain of exec/ps/jobs.rs `list_documents`
+PSExecAImpl.33	PrintServiceConfig	match	a line of the document list: columns at 23, 47 and 75, "<Anonymous>", names cut: exec/ps/jobs.rs `list_documents`
+PSExecAImpl.28	PrintServiceConfig	match	Start Printing command: who stopped it and why, confirm, start: exec/ps.rs `start_printing`
+PSExecAImpl.21	PrintServiceConfig	match	Start Queuing command: who stopped it and why, confirm, start: exec/ps.rs `start_queuing`
+PSExecAImpl.26	PrintServiceConfig	match	Start command: both lines of who stopped, one confirmation, queuing then printing: exec/ps.rs `start_both`
+PSExecAImpl.12	PrintServiceConfig	differs	"Queuing Started." as exec/ps.rs `start`; "(currently preempted)" cannot happen, nothing in Drongo preempts queuing
+PSExecAImpl.11	PrintServiceConfig	differs	"Starting Printing...", start, "Done." as exec/ps.rs `start`; the refusal while a test pattern prints is not needed, for starting does not catalog fonts again
+PSExecAImpl.20	PrintServiceConfig	differs	Stop Printing command asks a reason as exec/ps.rs `stop_printing`; with a document in hand Drongo then asks SDS 14's "Stop printing?"
+PSExecAImpl.18	PrintServiceConfig	match	Stop Queuing command: "Please enter reason" then the queuing stop: exec/ps.rs `stop_queuing`
+PSExecAImpl.27	PrintServiceConfig	match	Stop command: one reason for both, queuing first: exec/ps.rs `stop_both`
+PSExecAImpl.9	PrintServiceConfig	match	"Stopping Queuing...", the switch with user and reason, "Done.": exec/ps.rs `stop`, queuing half
+PSExecAImpl.8	PrintServiceConfig	match	"Stopping Printing...", the switch with user and reason, "Done.": exec/ps.rs `stop`, printing half
+PSExecAImpl.31	PrintServiceConfig	glue	writes a line of the service's to every Executive
+PSExecAImpl.32	PrintServiceConfig	match	Reset Statistics command, confirmed: exec/ps.rs `reset_statistics`
+PSExecAImpl.23	PrintServiceConfig	differs	Start Diagnostic command runs the engine's own diagnostic after confirming; Drongo tests its 4045 page path at once: exec/ps.rs `start_diagnostic`
+PSExecAImpl.29	PrintServiceConfig	match	Wakeup Printer command: exec/ps.rs `wakeup_printer`
+PSExecAImpl.25	PrintServiceConfig	match	Shutdown of the printer through the service: exec/ps.rs `shutdown_printer`
+PSExecAImpl.30	PrintServiceConfig	differs	Rename Print Service: old entry out, new one in; exec/ps.rs `rename_print_service` does both in that order with SDS 14's own question and refusal of the same name
+PSExecAImpl.14	PrintServiceConfig	match	takes the old name out of the Clearinghouse: exec/ps.rs `rename` through selfreg::delete, property 10001
+PSExecAImpl.0	PrintServiceConfig	glue	module start: message handle, reservation flag and service handle cleared
+PSExecAImpl.17	PrintServiceConfig	match	enters the new name in the Clearinghouse: exec/ps.rs `rename` through selfreg::enter, property 10001
+PSExecBImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the font commands
+PSExecBImpl.2	PrintServiceConfig	match	List Fonts command: each file, then files and disk pages: exec/ps/files.rs `list_fonts`
+PSExecBImpl.9	PrintServiceConfig	match	a font's line with disk pages and creation date: `list_all`
+PSExecBImpl.6	PrintServiceConfig	differs	Delete Font command and its total: exec/ps/files.rs `delete_font`; Services refuses it whenever printing is started, Drongo only while a document prints, since it opens fonts for each document
+PSExecBImpl.7	PrintServiceConfig	match	"Delete <font>?" with No offered, "Deleting ... Done.", the document in progress refusal: `delete_each` for fonts
+PSExecBImpl.5	PrintServiceConfig	match	List Test Patterns command and its total: exec/ps/files.rs `list_test_patterns`
+PSExecBImpl.13	PrintServiceConfig	match	a test pattern's line with disk pages and creation date: `list_all`
+PSExecBImpl.4	PrintServiceConfig	match	Delete Test Pattern command and its total: exec/ps/files.rs `delete_test_pattern`
+PSExecBImpl.8	PrintServiceConfig	match	"Delete <pattern>?" with No offered and its line: `delete_each` for test patterns
+PSExecBImpl.3	PrintServiceConfig	differs	Print Test Pattern command: choice, copy count, queued message as exec/ps/files.rs `print_test_pattern`, up to SDS 14's 100 copies and not 999; the paper is the printer's
+PSExecBImpl.10	PrintServiceConfig	match	collects the test pattern names to choose from: the names of exec/ps/files.rs `print_test_pattern`
+PSExecBImpl.11	PrintServiceConfig	glue	lengthens the list of names by five places
+PSExecBImpl.12	PrintServiceConfig	scope	asks which tray's paper a test pattern takes; trays are left out by the owner's choice
+PSExecBImpl.0	PrintServiceConfig	glue	module start: date formatter and message handle
+PSExecCImpl.15	PrintServiceConfig	differs	Set Default Substitution Font: refused while printing, choice, line as exec/ps/parameters.rs `set_substitution`, which offers the faces installed and so needs no "not installed" warning
+PSExecCImpl.20	PrintServiceConfig	glue	notes that the chosen substitution font has a file
+PSExecCImpl.16	PrintServiceConfig	scope	Set Trace of the spooler, decomposer and marker, a tool for the makers
+PSExecCImpl.22	PrintServiceConfig	scope	asks a trace level: off, terse or verbose
+PSExecCImpl.21	PrintServiceConfig	scope	present trace levels of the three parts
+PSExecCImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the parameter commands
+PSExecCImpl.17	PrintServiceConfig	differs	Set Parameters: a menu until Exit as exec/ps/parameters.rs `set_parameters`, with what Drongo's printers have in place of trays, feed, order and registration
+PSExecCImpl.14	PrintServiceConfig	match	sets the laser CP's banner option, the only one it has: `choose_banner`
+PSExecCImpl.11	PrintServiceConfig	match	sets the XP-9's banner option: the same exec/ps/parameters.rs `choose_banner` for every model
+PSExecCImpl.2	PrintServiceConfig	differs	the three banner options with the present one offered: exec/ps/parameters.rs `choose_banner` offers SDS 14's per copy too
+PSExecCImpl.6	PrintServiceConfig	scope	8040 paper sizes of the top and bottom tray; exec/ps/parameters.rs has one paper size and a list of others instead of trays
+PSExecCImpl.4	PrintServiceConfig	scope	8040 feed tray; trays are left out by the owner's choice
+PSExecCImpl.3	PrintServiceConfig	match	sets the 8040's banner option and says "Banner = ": exec/ps/parameters.rs `choose_banner`
+PSExecCImpl.5	PrintServiceConfig	scope	8040 registration of the image on the sheet, a hardware adjustment
+PSExecCImpl.13	PrintServiceConfig	scope	output stacking of a sorter; no stacker in Drongo
+PSExecCImpl.0	PrintServiceConfig	glue	module start: message handle of the parameter commands
+PSExecCImpl.18	PrintServiceConfig	scope	Printer Display: the two characters on the engine's panel
+PSExecCImpl.19	PrintServiceConfig	scope	sets the two characters on the engine's panel
+PSExecCImpl.7	PrintServiceConfig	scope	first or last page first at the engine; a PDF's pages have one order
+PSExecCImpl.8	PrintServiceConfig	scope	XP-9 registration of the image on the sheet, a hardware adjustment
+PSExecCImpl.10	PrintServiceConfig	scope	Model 35 feed among its five ways; trays are left out by the owner's choice
+PSExecCImpl.12	PrintServiceConfig	match	sets the Model 35's banner option: `choose_banner` does not ask which engine
+PSExecCImpl.9	PrintServiceConfig	scope	Model 35 registration of the image on the sheet, a hardware adjustment
+PSExecDImpl.7	PrintServiceConfig	match	Show Status command: service, printer and counts in that order: exec/ps.rs `show_status`
+PSExecDImpl.5	PrintServiceConfig	differs	Show Status, service part: state, who started or stopped what and why, dates for a manager, disk pages, substitution font as exec/ps.rs `show_status`; "Installed" and "Times rebooted" are not kept, nothing is preempted
+PSExecDImpl.4	PrintServiceConfig	differs	Show Status, printer part: option, busy or idle, status, paper, order, banner as exec/ps.rs `show_status`; tray, feed, stacking, complex and slow page lines have nothing behind them in Drongo
+PSExecDImpl.6	PrintServiceConfig	differs	Show Status, counts: printed always, the others for a manager once there are any: exec/ps.rs `count_line`; the block shown only with boot switch 5 is left out
+PSExecDImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of Show Status
+PSExecDImpl.3	PrintServiceConfig	glue	fetches an engine status message from its own message file
+PSExecDImpl.2	PrintServiceConfig	match	a paper number's name for "Paper size =": print/paper.rs `text`
+PSExecDImpl.0	PrintServiceConfig	glue	module start: message handle of Show Status
+PSExecDImpl.10	PrintServiceConfig	glue	names the spooler's state for the trace of a manager
+PSExecDImpl.9	PrintServiceConfig	glue	names the decomposer's state for the trace of a manager
+PSExecDImpl.8	PrintServiceConfig	glue	names the marker's state for the trace of a manager
+PSExecEImpl.18	PrintServiceConfig	differs	Install Fonts And Test Patterns command, source and directory line as exec/ps/files.rs `install_both`, which works while printing runs too
+PSExecEImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the installer
+PSExecEImpl.10	PrintServiceConfig	match	local device or directory, files, confirmation, the walk, the total: exec/ps/files.rs `install_both`
+PSExecEImpl.23	PrintServiceConfig	match	one file of the directory listing taken in turn: the loop over `Source` in exec/ps/files.rs `install_both`
+PSExecEImpl.24	PrintServiceConfig	match	font, master or neither, then confirm, copy, add and count: the body of the loop in `install_both`
+PSExecEImpl.4	PrintServiceConfig	match	"Confirm each file?" with Yes offered: exec/ps/files.rs `install_both`
+PSExecEImpl.7	PrintServiceConfig	scope	copies one file from a floppy, room for it counted with the old one gone; no floppies in Drongo's server
+PSExecEImpl.21	PrintServiceConfig	glue	size of the old font about to be replaced, floppy walk
+PSExecEImpl.26	PrintServiceConfig	glue	size of the old test pattern about to be replaced, floppy walk
+PSExecEImpl.11	PrintServiceConfig	differs	copies one file from a File Service, freeing the old one when the volume is short; Drongo reads it whole within `MAX_DATA_FILE` and replaces the old file at once (`from_file_service`, `add_data_file`)
+PSExecEImpl.19	PrintServiceConfig	glue	size of the old font about to be replaced
+PSExecEImpl.22	PrintServiceConfig	glue	size of the old test pattern about to be replaced
+PSExecEImpl.3	PrintServiceConfig	match	"No files found.", "No files found with compatible font file type.", the total: the end of exec/ps/files.rs `install_both`
+PSExecEImpl.8	PrintServiceConfig	scope	walks a floppy's files and says what is wrong with the drive; `from_host` stands in for the local device
+PSExecEImpl.25	PrintServiceConfig	scope	one file of a floppy listing taken in turn
+PSExecEImpl.16	PrintServiceConfig	match	the installed file of the same name with its date: the find over `data_files` in `install_both`
+PSExecEImpl.27	PrintServiceConfig	glue	date and size of the font of that name
+PSExecEImpl.20	PrintServiceConfig	glue	date and size of the test pattern of that name
+PSExecEImpl.5	PrintServiceConfig	match	"File List" with "*" offered: `from_file_service` as `install_both` calls it
+PSExecEImpl.14	PrintServiceConfig	differs	new, newer, same or older file and which are taken unasked: `Age` in exec/ps/files.rs; the "larger file" of a thin Modern or Classic against the full one is not told apart
+PSExecEImpl.2	PrintServiceConfig	match	whether a name has a part between dots, for endings: exec/ps/files.rs `stem` and the header look of `folder_for`
+PSExecEImpl.15	PrintServiceConfig	differs	takes only the font file type of the engine; Drongo's interpreter reads each kind `FontKind::of` knows
+PSExecEImpl.6	PrintServiceConfig	differs	takes only the test patterns meant for the engine by their names; every Interpress master prints on a Drongo printer: `folder_for`
+PSExecEImpl.12	PrintServiceConfig	scope	whether the font's product option is bought; software options are out of scope
+PSExecEImpl.13	PrintServiceConfig	match	found or not on the server disk, "Install <1> of <2>?", or "installed" and "skipped" with the reason: exec/ps/files.rs `install_both`
+PSExecEImpl.9	PrintServiceConfig	differs	adds a font and says why not while a document prints; Drongo's documents have read their fonts already, so `add_data_file` does not refuse
+PSExecEImpl.17	PrintServiceConfig	differs	adds a test pattern and refuses while one is in use; `add_data_file` replaces it, a running document has its own copy
+PSExecEImpl.0	PrintServiceConfig	glue	module start: date formatter and message handle of the installer
+PSCommandInitImpl.7	PrintServiceConfig	match	deletes all of the service's data before it is run: `delete_printer`, asked by Delete Print Service
+PSCommandInitImpl.0	PrintServiceConfig	glue	module start: nothing opened
+PSCommandInitImpl.2	PrintServiceConfig	match	opens the kept settings or makes them, taking an older version's over: the columns of ADDED in `open`
+PSCommandInitImpl.10	PrintServiceConfig	glue	makes the file of the settings
+PSCommandInitImpl.13	PrintServiceConfig	match	first settings with nothing counted: the defaults of SCHEMA and of `add_printer`
+PSCommandInitImpl.14	PrintServiceConfig	differs	settings of the version before taken over; Drongo keeps only its own columns (`ADDED`), by the owner's rule on older formats
+PSCommandInitImpl.15	PrintServiceConfig	glue	old paper numbers to new ones
+PSCommandInitImpl.17	PrintServiceConfig	match	at each start the counts since the last start join the totals and begin again: `since_boot` beside the stats table in `count_all`
+PSCommandInitImpl.8	PrintServiceConfig	match	starts the parts in order: settings, folders, fonts, test patterns, queue, recovery, engine: `open` then `run` in print/spooler.rs
+PSCommandInitImpl.5	PrintServiceConfig	match	settings asked for at a start against the kept ones, statistics reset with another engine: `set_model` keeps what the model can do
+PSCommandInitImpl.21	PrintServiceConfig	scope	a laser CP's paper and memory at first
+PSCommandInitImpl.11	PrintServiceConfig	scope	an 8040's trays, order and memory at first
+PSCommandInitImpl.12	PrintServiceConfig	scope	an XP-9's paper and memory at first
+PSCommandInitImpl.18	PrintServiceConfig	scope	a Model 35's trays and memory at first
+PSCommandInitImpl.19	PrintServiceConfig	scope	memory of a laser CP
+PSCommandInitImpl.20	PrintServiceConfig	scope	version and memory of an 8040
+PSCommandInitImpl.16	PrintServiceConfig	scope	memory shares of the decomposer
+PSCommandInitImpl.6	PrintServiceConfig	match	which places count as in hand at a start and what they become: only Status::InProgress has to be put right in `open`
+PSCommandInitImpl.3	PrintServiceConfig	glue	sees that one place is kept for test patterns
+PSCommandInitImpl.4	PrintServiceConfig	glue	clears preemptions left from before
+PSCommandInitImpl.1	PrintServiceConfig	match	documents found in hand at a start: once more at the head and counted, a second time purged and counted: `open` in print/spooler.rs with retried
+PSCommandInitImpl.9	PrintServiceConfig	glue	gives a number back as it is, start part
+PSCommandAImpl.22	PrintServiceConfig	match	receives a master: a connection, an entry, the data, then the queue, each given back on its error: arm 0 of `serve` with `receive` and `submit_with`
+PSCommandAImpl.33	PrintServiceConfig	match	a transfer that failed: file and entry gone: `Spool` dropped, error answered by `serve` arm 0
+PSCommandAImpl.10	PrintServiceConfig	match	a new entry with its file and request ID, its place given back on an error: `receive` and the transaction of `submit_with`
+PSCommandAImpl.9	PrintServiceConfig	match	a received master joins the queue with its size and time, or ends if canceled meanwhile, and a printer in low power wakes: `submit_with`, then `render`
+PSCommandAImpl.8	PrintServiceConfig	match	fills an entry from a request: names, sizes, copies, pages with 0 as all of them, paper the printer must have: `submit_with` and `serve` arm 0
+PSCommandAImpl.6	PrintServiceConfig	scope	trace lines of a request's sender and file
+PSCommandAImpl.12	PrintServiceConfig	scope	trace lines of a transfer's time and size
+PSCommandAImpl.3	PrintServiceConfig	glue	fetches a message by number, the copy of the queue commands
+PSCommandAImpl.16	PrintServiceConfig	glue	turns the spooler's refusals into the service's codes
+PSCommandAImpl.15	PrintServiceConfig	glue	ends a bulk data stream given up
+PSCommandAImpl.27	PrintServiceConfig	match	cancels every document and waits till each is told: `cancel_all_documents` in exec/ps/jobs.rs
+PSCommandAImpl.36	PrintServiceConfig	glue	notes one more document canceled of all
+PSCommandAImpl.25	PrintServiceConfig	match	cancels one document and gives what it became: `cancel` with `told` in exec/ps/jobs.rs
+PSCommandAImpl.34	PrintServiceConfig	glue	notes the end of the one document canceled
+PSCommandAImpl.26	PrintServiceConfig	match	goes through the documents of the kinds asked for in one order: `documents` in print/spooler.rs
+PSCommandAImpl.18	PrintServiceConfig	match	makes states out of the kinds of documents asked for: the match on `which` in `list_documents`
+PSCommandAImpl.1	PrintServiceConfig	match	takes the documents of a state that fit what is asked, newest first: `documents` with the retain of the caller
+PSCommandAImpl.35	PrintServiceConfig	glue	copies an entry to what List Documents is given
+PSCommandAImpl.2	PrintServiceConfig	differs	where a document is, as a number for others: `status` in exec/ps/jobs.rs has Drongo's fewer places
+PSCommandAImpl.14	PrintServiceConfig	match	compares request IDs, none meaning any: `document` takes one
+PSCommandAImpl.5	PrintServiceConfig	match	compares a name or sender asked for without regard to case: `may` in exec/ps/jobs.rs
+PSCommandAImpl.32	PrintServiceConfig	match	the service starts: queuing and printing as they were left, then the Courier program: `run` with Service::Print started in src/server.rs
+PSCommandAImpl.19	PrintServiceConfig	glue	queuing after a preemption
+PSCommandAImpl.17	PrintServiceConfig	match	starts the engine, the decomposer and the waiting documents: `set_printing` to started, then `kick` (read from the disassembly)
+PSCommandAImpl.29	PrintServiceConfig	match	printing started by someone, the reason gone: `set_printing` with Switch::Started (read from the disassembly)
+PSCommandAImpl.31	PrintServiceConfig	match	queuing started by someone: `set_queuing` with Switch::Started
+PSCommandAImpl.11	PrintServiceConfig	glue	queuing preempted for repair, diagnostics or a low disk
+PSCommandAImpl.20	PrintServiceConfig	glue	printing preempted for repair or diagnostics
+PSCommandAImpl.23	PrintServiceConfig	match	printing stopped with who and why kept: `set_printing` with Switch::Stopped
+PSCommandAImpl.7	PrintServiceConfig	match	stops the printer: the document in hand finishes, the next is not begun: `next` looks at printing each time
+PSCommandAImpl.30	PrintServiceConfig	match	queuing stopped with who and why kept: `set_queuing` with Switch::Stopped
+PSCommandAImpl.4	PrintServiceConfig	match	asks for the document in hand to be given up: the status `render` looks at again before it prints
+PSCommandAImpl.13	PrintServiceConfig	glue	waits for the engine to stop, then says the service has
+PSCommandAImpl.28	PrintServiceConfig	match	the service stops: Courier program taken back, printing stopped: Service::Print stopped in src/server.rs
+PSCommandAImpl.24	PrintServiceConfig	scope	asks an 8040 to warm up; the state itself is `set_power`
+PSCommandAImpl.21	PrintServiceConfig	scope	asks an 8040 to go to low power; the state itself is `set_power`
+PSCommandAImpl.0	PrintServiceConfig	glue	module start: session and message handle
+PSCommandBImpl.3	PrintServiceConfig	differs	lets one of repair, diagnostics, adding and deleting run at a time; `add_data_file` and `delete_data_file` change one file each and need no turn
+PSCommandBImpl.1	PrintServiceConfig	glue	state of the printer back to what it was before
+PSCommandBImpl.19	PrintServiceConfig	match	keeps the banner option for the next document: `change` with the banner of `choose_banner`
+PSCommandBImpl.14	PrintServiceConfig	scope	sets the feed tray at the engine
+PSCommandBImpl.6	PrintServiceConfig	scope	sets the output stacking of an 8040
+PSCommandBImpl.16	PrintServiceConfig	scope	sets the paper of the 8040's trays; `change` keeps the printer's papers
+PSCommandBImpl.17	PrintServiceConfig	scope	sets the registration at the engine
+PSCommandBImpl.20	PrintServiceConfig	scope	engine diagnostics by its test program
+PSCommandBImpl.8	PrintServiceConfig	scope	repair of the engine by its test program
+PSCommandBImpl.5	PrintServiceConfig	match	goes through the fonts, by a pattern or all: `data_files` of Folder::Fonts
+PSCommandBImpl.23	PrintServiceConfig	glue	passes one font on with name, date and size
+PSCommandBImpl.9	PrintServiceConfig	match	adds a font in place of the one of its name: `install_font`
+PSCommandBImpl.10	PrintServiceConfig	match	deletes a font by name and says when there is none: `delete_data_file`
+PSCommandBImpl.11	PrintServiceConfig	differs	turns old fonts into the laser CP's kind once; `FontLibrary::load_dir` reads the old and new kinds as they are
+PSCommandBImpl.25	PrintServiceConfig	differs	turns one old font into the new kind and tells the Executives; fonts are read in either kind (`FontKind::of`)
+PSCommandBImpl.2	PrintServiceConfig	glue	gives a message number back as it is
+PSCommandBImpl.4	PrintServiceConfig	glue	fetches a message by number, the copy of the printer commands
+PSCommandBImpl.13	PrintServiceConfig	scope	sets the print order at the engine
+PSCommandBImpl.15	PrintServiceConfig	scope	writes the engine's two-character display
+PSCommandBImpl.12	PrintServiceConfig	scope	reads the engine's two-character display
+PSCommandBImpl.7	PrintServiceConfig	match	goes through the test patterns, by a pattern or all: `data_files` of Folder::TestPatterns
+PSCommandBImpl.24	PrintServiceConfig	glue	passes one test pattern on with name, date and size
+PSCommandBImpl.21	PrintServiceConfig	match	adds a test pattern in place of the one of its name: `add_data_file` with Folder::TestPatterns
+PSCommandBImpl.22	PrintServiceConfig	match	deletes a test pattern by name: `delete_data_file` with Folder::TestPatterns
+PSCommandBImpl.18	PrintServiceConfig	match	a test pattern at the head of what is printed, counted, printed though queuing is stopped: `print_test_pattern` in print/spooler.rs
+PSCommandBImpl.0	PrintServiceConfig	glue	module start of the printer commands
+PSCommandCImpl.11	PrintServiceConfig	differs	queuing preempted while the disk is low; each request is answered insufficientSpoolSpace when it does not fit (`serve` arm 0)
+PSCommandCImpl.23	PrintServiceConfig	glue	queuing after the disk has room again
+PSCommandCImpl.13	PrintServiceConfig	glue	gives the kept settings with the engine's papers
+PSCommandCImpl.14	PrintServiceConfig	match	what Show Status shows of spooler, formatter, printer and disk pages: `show_status` gathers the same
+PSCommandCImpl.18	PrintServiceConfig	match	counts copies printed or a cancellation, with the time of last activity: `set_status` and `last_activity`
+PSCommandCImpl.25	PrintServiceConfig	glue	passes a printed document on to the one who asked
+PSCommandCImpl.20	PrintServiceConfig	match	counts queue failures and aborted ones as they leave the queue: Stat::QueueFailures and Stat::Aborted in print/spooler.rs
+PSCommandCImpl.29	PrintServiceConfig	glue	passes a failed document on to the one who asked
+PSCommandCImpl.12	PrintServiceConfig	glue	gives the state of the service
+PSCommandCImpl.1	PrintServiceConfig	glue	tells every listener a message
+PSCommandCImpl.2	PrintServiceConfig	glue	gives a message number back as it is, status part
+PSCommandCImpl.22	PrintServiceConfig	scope	tells the Executives of a laser CP's troubles
+PSCommandCImpl.19	PrintServiceConfig	scope	tells the Executives of an 8040's troubles
+PSCommandCImpl.21	PrintServiceConfig	glue	stops printing when the engine is lost
+PSCommandCImpl.3	PrintServiceConfig	glue	fetches a message by number, the copy of the status part
+PSCommandCImpl.24	PrintServiceConfig	differs	decomposer trouble: a purged document told, a missing default font stops printing; Drongo's `substituted` has a built-in face to fall back on
+PSCommandCImpl.31	PrintServiceConfig	glue	starts telling of a purged or failed document
+PSCommandCImpl.28	PrintServiceConfig	glue	starts the stop for want of the default font
+PSCommandCImpl.26	PrintServiceConfig	differs	stops printing for want of the default font; the built-in face of print/interpress/font.rs is always there
+PSCommandCImpl.4	PrintServiceConfig	differs	tells the Executives a document was purged and why; `abort` puts SDS 14's words in the server log, which they show
+PSCommandCImpl.5	PrintServiceConfig	differs	tells the Executives a document failed to be imaged; `abort` with the reason from `render`
+PSCommandCImpl.6	PrintServiceConfig	match	sets each count and the counts since the reset to nothing and keeps the time: `reset_statistics` in print/spooler.rs
+PSCommandCImpl.7	PrintServiceConfig	match	keeps the substitution font for the next document: `with_substitution` read from the settings by `Imaging::of`
+PSCommandCImpl.15	PrintServiceConfig	glue	sets who is told of finished documents
+PSCommandCImpl.0	PrintServiceConfig	glue	module start: list of listeners
+PSCommandCImpl.8	PrintServiceConfig	scope	trace levels passed on to the parts
+PSCommandCImpl.9	PrintServiceConfig	glue	adds a listener
+PSCommandCImpl.30	PrintServiceConfig	glue	lengthens the list of listeners
+PSCommandCImpl.10	PrintServiceConfig	scope	waits for the repair key of the engine
+PSCommandCImpl.27	PrintServiceConfig	scope	repair with its two messages
+PSCommandCImpl.16	PrintServiceConfig	scope	tells the Executives of an XP-9's troubles
+PSCommandCImpl.17	PrintServiceConfig	scope	tells the Executives of a Model 35's troubles
+PrintQueueImpl.26	PrintServiceConfig	differs	puts a text in an entry cut to its hundred characters; the database keeps the whole and List Documents cuts it (`cut` in exec/ps/jobs.rs)
+PrintQueueImpl.20	PrintServiceConfig	match	whether no place is free: the count against `MAX_QUEUE` in `submit_with`, 500 there and 40 here
+PrintQueueImpl.1	PrintServiceConfig	match	the last of a state's places, first to print: the order by place in `next` of print/spooler.rs
+PrintQueueImpl.2	PrintServiceConfig	glue	number of an entry among the forty
+PrintQueueImpl.10	PrintServiceConfig	glue	the first of a state's places
+PrintQueueImpl.3	PrintServiceConfig	match	wakes whoever waits on a state: `kick`
+PrintQueueImpl.6	PrintServiceConfig	match	an entry with nothing in it, all pages, no copies said: the columns `submit_with` sets for a new document
+PrintQueueImpl.5	PrintServiceConfig	glue	takes an entry out of its chain
+PrintQueueImpl.7	PrintServiceConfig	match	puts an entry behind the others of a state: LAST_PLACE in `submit_with`
+PrintQueueImpl.9	PrintServiceConfig	glue	moves an entry to another state, under the monitor
+PrintQueueImpl.14	PrintServiceConfig	match	the move itself with the caller who waits told and others woken: the UPDATE of `set_status`, then `kick`
+PrintQueueImpl.24	PrintServiceConfig	match	puts the received file in the spool folder: the keep of `submit_with`
+PrintQueueImpl.19	PrintServiceConfig	match	closes and deletes a file whose transfer failed: a `Spool` dropped without `keep`
+PrintQueueImpl.22	PrintServiceConfig	glue	writes the mapped queue to disk
+PrintQueueImpl.30	PrintServiceConfig	match	goes through a state in printing order: `documents` without the finished in print/spooler.rs
+PrintQueueImpl.12	PrintServiceConfig	match	an entry's file goes when the entry does: `delete` in print/spooler.rs with its history file
+PrintQueueImpl.8	PrintServiceConfig	match	deletes the file of an entry and goes on when it cannot: the remove_file calls of `cancel` and `render`
+PrintQueueImpl.15	PrintServiceConfig	match	puts an entry before the others of a state: the priority `open` and `stop_printing_now` give one to be printed first
+PrintQueueImpl.16	PrintServiceConfig	glue	clears an entry kept for a finished document or test pattern
+PrintQueueImpl.17	PrintServiceConfig	match	makes the file a master is written to, telling a full disk from other troubles: `receive` and its is_full in xns/printing.rs
+PrintQueueImpl.36	PrintServiceConfig	match	makes an unnamed file for a master: `Spool::create`
+PrintQueueImpl.23	PrintServiceConfig	match	cancels everything in eleven states, those nearest done last: `cancel_each` over all documents in exec/ps/jobs.rs
+PrintQueueImpl.4	PrintServiceConfig	glue	the place before another in a state
+PrintQueueImpl.11	PrintServiceConfig	match	cancels one entry: a finished one stays, a waiting one ends at once, one in hand is marked: `cancel` in print/spooler.rs
+PrintQueueImpl.32	PrintServiceConfig	match	cancels a document by its request ID and says when there is none: the false of `cancel` in print/spooler.rs
+PrintQueueImpl.13	PrintServiceConfig	match	finds an entry by its request ID: `document` in print/spooler.rs
+PrintQueueImpl.25	PrintServiceConfig	glue	copies an entry with its strings
+PrintQueueImpl.28	PrintServiceConfig	glue	a new entry of a caller's own to copy into
+PrintQueueImpl.31	PrintServiceConfig	match	goes through a state from the newest: the ORDER BY id DESC half of `documents`
+PrintQueueImpl.0	PrintServiceConfig	glue	module start: no queue mapped yet
+PrintQueueImpl.27	PrintServiceConfig	glue	sets the process to wake for a state
+PrintQueueImpl.21	PrintServiceConfig	scope	trace level of the queue's files
+PrintQueueImpl.33	PrintServiceConfig	glue	frees a finished document's place for a new one
+PrintQueueImpl.35	PrintServiceConfig	glue	keeps a place aside for test patterns; `print_test_pattern` does not count against the limit
+PrintQueueImpl.34	PrintServiceConfig	match	opens the queue kept on disk or makes a new one: `open` in print/spooler.rs with its SCHEMA
+PrintQueueImpl.37	PrintServiceConfig	glue	makes the file of a new queue
+PrintQueueImpl.38	PrintServiceConfig	match	empties the spool folder of files that belong to no entry: spool::sweep in `open`
+PrintQueueImpl.39	PrintServiceConfig	glue	deletes one file of that folder
+PrintQueueImpl.40	PrintServiceConfig	glue	forty empty entries for a new queue
+PrintQueueImpl.41	PrintServiceConfig	differs	goes through an old queue: an entry whose file is gone is dropped at once; Drongo finds it out when the document's turn comes and `render` aborts it with the reason
+PrintQueueImpl.29	PrintServiceConfig	glue	the entry of a request ID without its state
+PrintQueueImpl.18	PrintServiceConfig	glue	state of an entry known by its address
+QueueControlImpl.1	PrintServiceConfig	differs	what is done with a finished document: counted and its place freed as `set_status`; a failed one is told in the server log (`abort`) in SDS 14's way instead of a sheet with only its banner
+QueueControlImpl.5	PrintServiceConfig	glue	wakes the clean-up process
+QueueControlImpl.2	PrintServiceConfig	scope	trace level of the queue
+QueueControlImpl.0	PrintServiceConfig	glue	module start: the queue's conditions
+QueueControlImpl.4	PrintServiceConfig	glue	starts the clean-up process
+QueueControlImpl.3	PrintServiceConfig	glue	waits till no finished document is left to clean up
+SpoolControlImpl.9	PrintServiceConfig	match	takes one connection: disabled, tooManyClients, queue full: `Client::take` with the limit `MAX_CLIENTS`, then queuing and `MAX_QUEUE`; no engine has to pause for it
+SpoolControlImpl.10	PrintServiceConfig	match	gives the connection back when a request ends in any way: the drop of `Client`
+SpoolControlImpl.8	PrintServiceConfig	glue	gives the spooler's state for Show Status and the protocol
+SpoolControlImpl.2	PrintServiceConfig	match	spooling enabled: `set_queuing` to started
+SpoolControlImpl.4	PrintServiceConfig	match	spooling disabled: `set_queuing` to stopped
+SpoolControlImpl.5	PrintServiceConfig	differs	waits till every transfer under way is done before the stop returns; `serve` lets those finish by themselves, a stop answers at once
+SpoolControlImpl.0	PrintServiceConfig	glue	module start: the spooling monitor
+SpoolControlImpl.6	PrintServiceConfig	scope	trace level of the spooler
+SpoolControlImpl.1	PrintServiceConfig	glue	sets the connection limit from Courier's own
+SpoolControlImpl.3	PrintServiceConfig	glue	spooling suspended while the disk is low, see the command module
+SpoolControlImpl.7	PrintServiceConfig	glue	an empty procedure
+DecomposerControlImpl.15	PrintServiceConfig	glue	wakes the loop for a document
+DecomposerControlImpl.17	PrintServiceConfig	glue	wakes the loop for a test pattern
+DecomposerControlImpl.16	PrintServiceConfig	glue	wakes the loop for a banner by itself
+DecomposerControlImpl.10	PrintServiceConfig	match	the loop: test patterns before documents, waiting when there is nothing: `run` and `next` in print/spooler.rs, with `print_test_pattern` on a thread of its own
+DecomposerControlImpl.21	PrintServiceConfig	glue	lets the loop go on after a stop
+DecomposerControlImpl.26	PrintServiceConfig	match	loads the default fonts at the start: the built-in face of print/interpress/font.rs
+DecomposerControlImpl.18	PrintServiceConfig	glue	gives a message number back as it is, decomposer part
+DecomposerControlImpl.6	PrintServiceConfig	match	gives the interpreter the document: an empty file fails it, first and last page, paper: `render` with `request`; `read` of an empty master is an error too
+DecomposerControlImpl.14	PrintServiceConfig	differs	the interpreter is done: a bad master still gets a sheet that says why; `abort` puts SDS 14's line in the server log instead
+DecomposerControlImpl.7	PrintServiceConfig	differs	before each page: canceled or stopped documents end there; `render` finds out after the last page, before anything is printed
+DecomposerControlImpl.8	PrintServiceConfig	differs	after each page the same, with the number of pages so far; `set_status` is given the pages once at the end
+DecomposerControlImpl.3	PrintServiceConfig	match	takes the next document up: ended if canceled meanwhile, else in progress and to the interpreter: `print_or_forward` in print/spooler.rs
+DecomposerControlImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the decomposer
+DecomposerControlImpl.12	PrintServiceConfig	match	banner facts: name, recipient unless it is the sender, sender, created, printed, copies: the Sheet made in `render`
+DecomposerControlImpl.11	PrintServiceConfig	match	a document formatted, failed, canceled or stopped goes where it belongs: the match on the status in `render`, then `abort` or `set_status`
+DecomposerControlImpl.28	PrintServiceConfig	glue	gives the interpreter's state and its documents in memory
+DecomposerControlImpl.31	PrintServiceConfig	glue	gives the memory of one document back
+DecomposerControlImpl.2	PrintServiceConfig	glue	gives a formatted document's memory back
+DecomposerControlImpl.22	PrintServiceConfig	glue	stops the loop
+DecomposerControlImpl.4	PrintServiceConfig	match	has the interpreter stop with the document in hand: looked for when it ends, as `render` reads the document's status again
+DecomposerControlImpl.27	PrintServiceConfig	glue	waits till the interpreter has stopped
+DecomposerControlImpl.9	PrintServiceConfig	glue	makes room in the printer's memory when the interpreter runs out of it
+DecomposerControlImpl.19	PrintServiceConfig	glue	names the interpreter's trouble for the trace
+DecomposerControlImpl.5	PrintServiceConfig	match	a banner line made of a text and what goes in it: the text calls of `break_page` in print/pages.rs
+DecomposerControlImpl.13	PrintServiceConfig	glue	cuts a banner line to its length
+DecomposerControlImpl.24	PrintServiceConfig	glue	stops the interpreter for good
+DecomposerControlImpl.25	PrintServiceConfig	match	forgets the fonts in memory, refused with a document in hand: `load_dir` reads them for each document
+DecomposerControlImpl.0	PrintServiceConfig	glue	module start: the decomposer's state
+DecomposerControlImpl.23	PrintServiceConfig	match	Classic or Modern for a font that is not there: `with_substitution`
+DecomposerControlImpl.29	PrintServiceConfig	scope	orientation of the page for the engine
+DecomposerControlImpl.30	PrintServiceConfig	scope	trace level of the decomposer
+DecomposerControlImpl.20	PrintServiceConfig	glue	starts the loop with up to five documents in memory; Drongo formats one at a time
+DecomposerControlImpl.32	PrintServiceConfig	match	the last banner line, service name with software version from the herald: the printer's name in `break_page`; Drongo names no version there
+MarkerControlImpl.2	PrintServiceConfig	glue	a document is ready for the engine
+MarkerControlImpl.1	PrintServiceConfig	glue	a test pattern is ready for the engine
+MarkerControlImpl.4	PrintServiceConfig	match	printing starts: what waits is taken up: `set_printing`, which kicks the queue
+MarkerControlImpl.5	PrintServiceConfig	match	stop after the document in hand, or at once: `StopPrinting` given to `set_printing`
+MarkerControlImpl.6	PrintServiceConfig	glue	whether the engine prints, waiting for a change if asked
+MarkerControlImpl.11	PrintServiceConfig	match	waits until printing has stopped: `stop_printing_now` ends with it stopped
+MarkerControlImpl.0	PrintServiceConfig	glue	module start: no engine yet
+MarkerControlImpl.9	PrintServiceConfig	scope	trace level of the marker
+MarkerControlImpl.3	PrintServiceConfig	glue	makes the marker for the 8000's or the 8040's engine
+MarkerControlImpl.8	PrintServiceConfig	glue	pauses and gives the engine's state
+MarkerControlImpl.12	PrintServiceConfig	scope	the engine pauses, counting who asked
+MarkerControlImpl.7	PrintServiceConfig	scope	the engine goes on after a pause of one user
+MarkerControlImpl.10	PrintServiceConfig	scope	trace level of the engine
+RavenMarkerControlImpl.3	PrintServiceConfig	scope	state of the 8000's engine with its paper trays
+RavenMarkerControlImpl.21	PrintServiceConfig	scope	the engine jams, runs out of paper or is ready again: pause, console lamps, go on
+RavenMarkerControlImpl.10	PrintServiceConfig	scope	watches the 8000's engine for a change of state
+RavenMarkerControlImpl.19	PrintServiceConfig	scope	puts the 8000's page counters on the disk every hour
+RavenMarkerControlImpl.16	PrintServiceConfig	scope	keeps the engine warm while it has work
+RavenMarkerControlImpl.17	PrintServiceConfig	glue	the marker's loop: stop, pause, go on, next test pattern or document
+RavenMarkerControlImpl.20	PrintServiceConfig	scope	tells who waits of the engine's new state
+RavenMarkerControlImpl.6	PrintServiceConfig	scope	gives the 8000's engine an order and waits for its answer
+RavenMarkerControlImpl.27	PrintServiceConfig	glue	says that the engine has answered
+RavenMarkerControlImpl.24	PrintServiceConfig	scope	waits for a change of the engine and gives its state
+RavenMarkerControlImpl.2	PrintServiceConfig	match	takes the next formatted document or test pattern to the paper: `render` prints what it has formatted
+RavenMarkerControlImpl.25	PrintServiceConfig	differs	prints one document: copies, a banner alone with "there is no image", "zero pages" or "zero copies" on it; `break_page` comes alone too then, without the reason
+RavenMarkerControlImpl.22	PrintServiceConfig	match	after printing: stopped goes back to the head of its queue, canceled is let go, else completed with its time and counted: the match on the status in `render`
+RavenMarkerControlImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the 8000's marker
+RavenMarkerControlImpl.9	PrintServiceConfig	scope	sets the engine now or when printing has stopped
+RavenMarkerControlImpl.28	PrintServiceConfig	glue	the engine set at once, as a process
+RavenMarkerControlImpl.12	PrintServiceConfig	scope	notes the paper tray that is in
+RavenMarkerControlImpl.7	PrintServiceConfig	scope	changes the paper tray now or when printing has stopped
+RavenMarkerControlImpl.29	PrintServiceConfig	glue	the tray changed at once, as a process
+RavenMarkerControlImpl.11	PrintServiceConfig	scope	notes that the engine's display says something
+RavenMarkerControlImpl.18	PrintServiceConfig	scope	notes a lamp of the console
+RavenMarkerControlImpl.13	PrintServiceConfig	scope	starts an engine that warms up
+RavenMarkerControlImpl.14	PrintServiceConfig	scope	wakes the 8000's engine
+RavenMarkerControlImpl.5	PrintServiceConfig	scope	which paper tray the engine takes
+RavenMarkerControlImpl.23	PrintServiceConfig	scope	waits for printing to stop, then changes the tray
+RavenMarkerControlImpl.4	PrintServiceConfig	scope	sets the 8000's engine: once printing has stopped
+RavenMarkerControlImpl.8	PrintServiceConfig	scope	waits for printing to stop, then sets the engine
+RavenMarkerControlImpl.0	PrintServiceConfig	glue	module start of the 8000's marker
+RavenMarkerControlImpl.26	PrintServiceConfig	scope	starts the 8000's engine and its watchers
+RavenMarkerControlImpl.15	PrintServiceConfig	scope	notes the engine's paper size
+BansheeMarkerControlImpl.3	PrintServiceConfig	scope	state of the 8040 with paper and output bin
+BansheeMarkerControlImpl.5	PrintServiceConfig	scope	waits for a change of the 8040 and gives its state
+BansheeMarkerControlImpl.7	PrintServiceConfig	scope	the 8040 is offline, jams or is ready again: pause and go on
+BansheeMarkerControlImpl.15	PrintServiceConfig	scope	asks the 8040 for its paper half a second after it is ready
+BansheeMarkerControlImpl.9	PrintServiceConfig	scope	watches the 8040 for a change of state
+BansheeMarkerControlImpl.14	PrintServiceConfig	scope	tells who waits of the 8040's new state
+BansheeMarkerControlImpl.10	PrintServiceConfig	glue	the 8040 marker's loop: stop, pause, go on, next document; an offline engine ends the one in hand
+BansheeMarkerControlImpl.13	PrintServiceConfig	scope	gives the 8040 an order and waits for its answer
+BansheeMarkerControlImpl.16	PrintServiceConfig	glue	says that the 8040 has answered
+BansheeMarkerControlImpl.6	PrintServiceConfig	scope	puts the 8040's page counters on the disk every hour
+BansheeMarkerControlImpl.2	PrintServiceConfig	match	takes the next formatted document to the 8040: `print_or_forward`
+BansheeMarkerControlImpl.11	PrintServiceConfig	differs	prints one document on the 8040, a banner alone when nothing of it can be printed; `render` leaves the reason out
+BansheeMarkerControlImpl.8	PrintServiceConfig	match	after printing on the 8040: stopped back in the queue, canceled let go, completed counted: `set_status` with `count_all`
+BansheeMarkerControlImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the 8040's marker
+BansheeMarkerControlImpl.4	PrintServiceConfig	scope	notes that the 8040's display says something
+BansheeMarkerControlImpl.0	PrintServiceConfig	glue	module start of the 8040's marker
+BansheeMarkerControlImpl.12	PrintServiceConfig	scope	starts the 8040 and its watchers
+PSKBannerMessagesImpl.0	PrintServiceConfig	glue	module start: reads the banner's messages
+PSKBannerMessagesImpl.2	PrintServiceConfig	glue	the banner's messages from their file, else the program's
+PSKBannerMessagesImpl.1	PrintServiceConfig	glue	the banner's messages of the program itself
+PSKBannerMessagesImpl.3	PrintServiceConfig	glue	fetches a message of the banner
+FontDirectoryImpl.0	PrintServiceConfig	glue	module start of the font folder
+FontDirectoryImpl.3	PrintServiceConfig	match	opens the font folder at the start: `folder_dir` of Folder::Fonts
+FontDirectoryImpl.1	PrintServiceConfig	differs	deletes the fonts of the kinds another engine used; `load_dir` reads all kinds
+FontDirectoryImpl.5	PrintServiceConfig	glue	deletes a font that is not of kind 4298
+FontDirectoryImpl.6	PrintServiceConfig	glue	deletes a font that is not of kind 4290
+FontDirectoryImpl.2	PrintServiceConfig	glue	goes through fonts to give them the XP-9's file kind
+FontDirectoryImpl.4	PrintServiceConfig	glue	gives one font the kind 4298
+MiscUtilitiesImpl.1	PrintServiceConfig	glue	gives a number back as it is
+MiscUtilitiesImpl.8	PrintServiceConfig	differs	a requested medium as a paper, other sizes looked up in millimeters: `from_number` and Medium `among`; known paper 0 is answered mediumUnavailable and an other size of 0 by 0 prints on the printer's paper, not invalidPrintParameters
+MiscUtilitiesImpl.9	PrintServiceConfig	match	a paper as a Printing medium, one without a number by its size in millimeters: `write_medium`
+MiscUtilitiesImpl.4	PrintServiceConfig	scope	message number of a laser CP engine state
+MiscUtilitiesImpl.7	PrintServiceConfig	scope	message number of an 8040 engine state
+MiscUtilitiesImpl.0	PrintServiceConfig	glue	module start of the paper tables
+MiscUtilitiesImpl.2	PrintServiceConfig	scope	page limit from the band buffers, memory of the band printers
+MiscUtilitiesImpl.3	PrintServiceConfig	scope	band buffers for each engine, memory of the band printers
+MiscUtilitiesImpl.5	PrintServiceConfig	scope	message number of an XP-9 engine state
+MiscUtilitiesImpl.10	PrintServiceConfig	scope	text of the copy of printing options for the engine's test programs
+MiscUtilitiesImpl.6	PrintServiceConfig	scope	message number of a Model 35 engine state
+PSAsyncMsgImpl.1	PrintServiceConfig	glue	puts a line on the Executives
+PSAsyncMsgImpl.2	PrintServiceConfig	glue	puts a constant line on the Executives
+PSAsyncMsgImpl.3	PrintServiceConfig	glue	puts a line with one argument on the Executives
+PSAsyncMsgImpl.4	PrintServiceConfig	glue	puts a line with several arguments on the Executives
+PSAsyncMsgImpl.0	PrintServiceConfig	glue	module start of the trace lines
+PSVolumeImpl.5	PrintServiceConfig	glue	gives the service's own file session
+PSVolumeImpl.8	PrintServiceConfig	glue	gives the volume
+PSVolumeImpl.7	PrintServiceConfig	glue	gives a folder that is open
+PSVolumeImpl.3	PrintServiceConfig	match	which folder holds which kind of file: `Folder` with its `code`
+PSVolumeImpl.1	PrintServiceConfig	glue	whether a folder is not open yet
+PSVolumeImpl.2	PrintServiceConfig	match	opens a folder by its name or makes it: `make_folders`
+PSVolumeImpl.11	PrintServiceConfig	match	deletes the folders, with or without fonts and test patterns: `delete_printer` takes them all
+PSVolumeImpl.13	PrintServiceConfig	glue	deletes a folder found by name
+PSVolumeImpl.9	PrintServiceConfig	match	disk pages of the spooled files and of the fonts: the two sums in `show_status`
+PSVolumeImpl.0	PrintServiceConfig	glue	module start: names of the folders
+PSVolumeImpl.6	PrintServiceConfig	match	a folder opened, its parent first: `folder_dir`
+PSVolumeImpl.4	PrintServiceConfig	differs	old names of the raster font folders made new and one deleted; Drongo keeps no older layout of its own
+PSVolumeImpl.15	PrintServiceConfig	glue	gives the 300 dpi font folder its new name and kind
+PSVolumeImpl.14	PrintServiceConfig	glue	gives the 200 dpi font folder its new name and kind
+PSVolumeImpl.10	PrintServiceConfig	glue	deletes one folder
+PSVolumeImpl.12	PrintServiceConfig	glue	closes a folder
+RenderingCodeImpl.1	PrintServiceConfig	match	a text for the banner with each accent and its letter made one character: `rendered` in print/interpress/accents.rs
+RenderingCodeImpl.4	PrintServiceConfig	match	the part of a text in two-byte codes, accents of set 0 only: `rendered` over the codes a reader has already made whole
+RenderingCodeImpl.3	PrintServiceConfig	match	an accent written in two bytes with the letter after it: the pair `rendered` looks at
+RenderingCodeImpl.9	PrintServiceConfig	glue	goes over a run in another character set and into two-byte codes
+RenderingCodeImpl.5	PrintServiceConfig	match	changes to set 361B for the character made: the 0xF1 codes of `rendered`
+RenderingCodeImpl.6	PrintServiceConfig	glue	changes back to set 0 after it
+RenderingCodeImpl.7	PrintServiceConfig	match	looks accent and letter up, leaving both as they are when there is no such character: the search in print/interpress/accents.rs
+RenderingCodeImpl.8	PrintServiceConfig	glue	makes the new text longer
+RenderingCodeImpl.2	PrintServiceConfig	glue	raises that a text cannot be made longer
+RenderingCodeImpl.0	PrintServiceConfig	glue	module start: tables of accents and letters
+TestPatternImpl.4	PrintServiceConfig	glue	a test pattern by its number
+TestPatternImpl.2	PrintServiceConfig	match	reads what is in the test pattern folder: `data_files` each time it is asked
+TestPatternImpl.8	PrintServiceConfig	glue	adds one file to the list
+TestPatternImpl.6	PrintServiceConfig	glue	whether a file is one of the known patterns
+TestPatternImpl.5	PrintServiceConfig	match	a test pattern by its name without regard to case: `data_file` in print/spooler/folders.rs
+TestPatternImpl.0	PrintServiceConfig	glue	module start: twelve empty places
+TestPatternImpl.3	PrintServiceConfig	differs	names the known patterns and deletes those of another engine; Drongo keeps every one, all print on its models
+TestPatternImpl.7	PrintServiceConfig	glue	deletes one test pattern of another engine
+TestPatternImpl.1	PrintServiceConfig	glue	fetches a message by number, the copy of the test patterns
+PSKMessagesImpl.2	PrintServiceConfig	glue	gives the name of a list
+PSKMessagesImpl.3	PrintServiceConfig	glue	gives a list
+PSKMessagesImpl.4	PrintServiceConfig	glue	gives the lists back
+PSKMessagesImpl.0	PrintServiceConfig	glue	module start: names of the three message lists
+PSKMessagesImpl.1	PrintServiceConfig	glue	reads the three lists from their file, else the program's
+ControlMessagesImpl.0	PrintServiceConfig	glue	module start: sixty control texts
+ControlMessagesImpl.1	PrintServiceConfig	glue	registers the sixty control texts
+PrinterStatusMessagesImpl.0	PrintServiceConfig	glue	module start: eighty-one engine texts
+PrinterStatusMessagesImpl.1	PrintServiceConfig	glue	registers the eighty-one engine texts
+PSExecMessagesAImpl.0	PrintServiceConfig	glue	module start: Executive texts 0 to 147
+PSExecMessagesAImpl.1	PrintServiceConfig	glue	registers Executive texts 0 to 47
+PSExecMessagesAImpl.2	PrintServiceConfig	glue	registers Executive texts 48 to 88
+PSExecMessagesAImpl.3	PrintServiceConfig	glue	registers Executive texts 89 to 147
+PSExecMessagesBImpl.0	PrintServiceConfig	glue	module start: Executive texts 148 to 303
+PSExecMessagesBImpl.1	PrintServiceConfig	glue	registers Executive texts 148 to 227
+PSExecMessagesBImpl.2	PrintServiceConfig	glue	registers Executive texts 228 to 303
+PSExecMessagesCImpl.0	PrintServiceConfig	glue	module start: Executive texts from 304 on
+PSExecMessagesCImpl.1	PrintServiceConfig	glue	registers Executive texts 304 to 362
+PSExecMessagesCImpl.2	PrintServiceConfig	glue	registers Executive texts 363 to 414
+BandStuffImpl.5	PSRasterConfig	differs	a character's picture put in its band by font and code, left out when it does not fit the page; `stamp` paints the part of it that fits
+BandStuffImpl.10	PSRasterConfig	differs	a rectangle cut at the page's end, in two when longer than 4095 dots; `is_upright_rectangle` finds one and `fill` paints it whole
+BandStuffImpl.3	PSRasterConfig	differs	a line one dot wide along the paper, cut at the page's end; `fill` paints any shape and `page` bounds it
+BandStuffImpl.8	PSRasterConfig	differs	a trapezoid as an order to the printer or as single lines, slopes in whole numbers; `fill` takes the dots whose middle is inside
+BandStuffImpl.15	PSRasterConfig	glue	slope of a trapezoid's side as whole and rest
+BandStuffImpl.14	PSRasterConfig	glue	one step of a trapezoid's side
+BandStuffImpl.4	PSRasterConfig	glue	puts the ink number into a band's list
+BandStuffImpl.7	PSRasterConfig	glue	puts an ink's address and whether it covers into a band's list
+BandStuffImpl.12	PSRasterConfig	glue	starts a page's lists
+BandStuffImpl.1	PSRasterConfig	glue	empties the lists of all bands
+BandStuffImpl.2	PSRasterConfig	glue	memory that the lists take
+BandStuffImpl.9	PSRasterConfig	glue	puts the lists of all bands together for the printer, and gives up when memory is short
+BandStuffImpl.6	PSRasterConfig	glue	marks the end of a band's list
+BandStuffImpl.11	PSRasterConfig	glue	marks the end of the page in a band's list
+BandStuffImpl.0	PSRasterConfig	glue	module start: no bands
+BandStuffImpl.13	PSRasterConfig	glue	takes the memory for the lists
+BannerImpl.15	PSRasterConfig	glue	gives an ink to the page
+BannerImpl.2	PSRasterConfig	match	a filled rectangle of the banner's frame: `rect` in print/pages.rs
+BannerImpl.12	PSRasterConfig	glue	moves a corner of the frame
+BannerImpl.13	PSRasterConfig	glue	one bar of the frame from its corners
+BannerImpl.9	PSRasterConfig	differs	a frame of four thin gray bars, by engine; the rules of `break_page` are two lines
+BannerImpl.8	PSRasterConfig	glue	turns the way of writing by quarters
+BannerImpl.16	PSRasterConfig	differs	the banner: frames for sheet and separator, name, people, dates, copies, reason and the sender's message, in Classic or Modern; the design of `break_page` is Drongo's own
+BannerImpl.18	PSRasterConfig	glue	one frame of the banner, black inside gray
+BannerImpl.17	PSRasterConfig	match	the banner's font, the other default when it is not there: "Modern" of `break_page`, which every printer has
+BannerImpl.6	PSRasterConfig	differs	a banner line in the middle of the sheet; `break_page` starts its lines at the left
+BannerImpl.4	PSRasterConfig	glue	a reason with its name in it, in the middle of the banner
+BannerImpl.11	PSRasterConfig	match	number of copies and pages in a banner line: "Copies:" and "Pages per copy:" of `break_page`
+BannerImpl.7	PSRasterConfig	differs	a banner line from the document's own break page order, shown in the middle; `value` gives such answers to a design of the owner's
+BannerImpl.3	PSRasterConfig	match	shows a banner text through its character sets, or measures it; what the font has not is left out, not boxed: `text` in print/pages.rs
+BannerImpl.20	PSRasterConfig	glue	measures one character of a banner text
+BannerImpl.19	PSRasterConfig	glue	shows one character of a banner text
+BannerImpl.1	PSRasterConfig	glue	a text of the banner at a place in dots
+BannerImpl.5	PSRasterConfig	glue	sets the banner's gray over a width
+BannerImpl.10	PSRasterConfig	scope	a ruler along the paper on a banner under repair
+BannerImpl.14	PSRasterConfig	scope	a ruler across the paper on a banner under repair
+BannerImpl.0	PSRasterConfig	glue	module start: gray patterns of the banner's frame
+FontloadImpl.1	PSRasterConfig	glue	number of a font on the page, at most 128
+FontloadImpl.9	PSRasterConfig	glue	shows one character where the pen is and leaves it there
+FontloadImpl.7	PSRasterConfig	glue	shows one character at a given place
+FontloadImpl.8	PSRasterConfig	glue	puts the fonts together when there are characters
+FontloadImpl.5	PSRasterConfig	glue	forgets which characters a page uses
+FontloadImpl.3	PSRasterConfig	glue	notes the characters that are loaded now
+FontloadImpl.10	PSRasterConfig	glue	memory in pages for the page's fonts
+FontloadImpl.13	PSRasterConfig	glue	ends a page: fonts, then lists, unless memory is short
+FontloadImpl.4	PSRasterConfig	glue	memory that the page's fonts will take
+FontloadImpl.2	PSRasterConfig	glue	puts the pictures of the page's characters and its inks together for the printer
+FontloadImpl.6	PSRasterConfig	match	shows one character, moves on by its width along the way of writing, a blank by the space factor: the character loop in print/interpress/font.rs with its `amplify` of blanks
+FontloadImpl.11	PSRasterConfig	glue	an empty procedure for other engines
+FontloadImpl.0	PSRasterConfig	glue	module start: no fonts for the page
+FontloadImpl.12	PSRasterConfig	glue	takes the unit of memory of the engine
+InksAndLevelsImpl.8	PSRasterConfig	glue	an ink from one place to another in dots
+InksAndLevelsImpl.2	PSRasterConfig	differs	picks a level so that later paint covers earlier; `paint_dot` goes in the order of the master and needs no levels
+InksAndLevelsImpl.1	PSRasterConfig	glue	number of an ink of 256 dots, at most 254 on a page
+InksAndLevelsImpl.9	PSRasterConfig	glue	an ink over a width in dots
+InksAndLevelsImpl.6	PSRasterConfig	glue	highest level of a run with its ink and whether all are alike
+InksAndLevelsImpl.7	PSRasterConfig	glue	gives a run of bands a new level with its ink; read in the disassembly
+InksAndLevelsImpl.4	PSRasterConfig	glue	highest level in a run of bands
+InksAndLevelsImpl.3	PSRasterConfig	glue	gives a run of bands its ink and level
+InksAndLevelsImpl.10	PSRasterConfig	glue	forgets the inks of a page
+InksAndLevelsImpl.5	PSRasterConfig	glue	clears the levels for a page; read in the disassembly
+InksAndLevelsImpl.0	PSRasterConfig	glue	module start: no inks
+InksAndLevelsImpl.11	PSRasterConfig	glue	takes the memory for inks and levels
+PageImageImpl.6	PSRasterConfig	match	a character of a printer font at its place: `stamp` of its picture
+PageImageImpl.5	PSRasterConfig	match	a black rectangle: `fill` with black paint
+PageImageImpl.1	PSRasterConfig	glue	number of bands of a page
+PageImageImpl.2	PSRasterConfig	glue	a page's fonts given to the printer in the middle of the page
+PageImageImpl.3	PSRasterConfig	match	starts a page all white: `Raster` when made
+PageImageImpl.4	PSRasterConfig	match	ends a page and counts it: `into_page` with the pages counted in `render`
+PageImageImpl.0	PSRasterConfig	glue	module start: an ink of all black
+RasterAuxImpl.1	PSRasterConfig	glue	gives the memory of a document's pages back
+RasterAuxImpl.2	PSRasterConfig	glue	an empty record of five pages
+RasterAuxImpl.3	PSRasterConfig	glue	adds a page's lists to the document
+RasterAuxImpl.4	PSRasterConfig	glue	adds a page's fonts to the document
+RasterAuxImpl.5	PSRasterConfig	glue	puts the last page before the one that came before it
+RasterAuxImpl.0	PSRasterConfig	glue	module start: a heap for page records
+RasterAuxImpl.6	PSRasterConfig	glue	notes the number of lines a second of the engine
+RasterAuxImpl.7	PSRasterConfig	glue	unit of memory for fewer or more than 300 dots an inch
+XeroxDecompressImpl.1	DecompressorsConfig	match	takes some bits over word ends: the reader inside `compressed`
+XeroxDecompressImpl.2	DecompressorsConfig	glue	puts some bits over word ends
+XeroxDecompressImpl.3	DecompressorsConfig	match	a run of white nibbles, then one nibble: the short codes of `compressed`
+XeroxDecompressImpl.4	DecompressorsConfig	match	a long run of white, by whole words: the zeros `compressed` starts a line with
+XeroxDecompressImpl.7	DecompressorsConfig	match	one line: as it is, its runs, then nothing, the line before or the key's repeat taken into it: the line loop of `compressed`
+XeroxDecompressImpl.0	DecompressorsConfig	glue	module start of the decompressor
+XeroxDecompressImpl.5	DecompressorsConfig	glue	gives the two line buffers back
+XeroxDecompressImpl.6	DecompressorsConfig	match	the head: two words, key of five or more, line length a multiple of eight, 160B: the checks at the start of `compressed`
+PrintSDFImpl.0	PrintSDF	glue	module start of the service's description for the system
+PrintSDFImpl.1	PrintSDF	glue	describes the Print Service to the system: name, program and files

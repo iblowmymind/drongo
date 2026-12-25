@@ -53,7 +53,7 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**17697 of 21274 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 3577 are left; 15108 are glue and 1836 out of scope.**
+**17960 of 20851 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 2891 are left; 15382 are glue and 1985 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -92,7 +92,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services110-interpress](services110-interpress.tsv) | 585 | 585 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services110-mail-service](services110-mail-service.tsv) | 144 | 144 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 378 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [services110-print-service](services110-print-service.tsv) | 686 | 686 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-print-service](services110-print-service.tsv) | 686 | 0 | 0 | 201 | 0 | 62 | 274 | 149 |
 | [services110-printer-engines](services110-printer-engines.tsv) | 202 | 202 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [services110-system](services110-system.tsv) | 178 | 178 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
@@ -105,4 +105,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 38218 | 3577 | 0 | 10478 | 1022 | 6197 | 15108 | 1836 |
+| Total | 38218 | 2891 | 0 | 10679 | 1022 | 6259 | 15382 | 1985 |
