@@ -7,34 +7,41 @@ use std::cmp::Ordering;
 /// character now takes two bytes.
 const SELECT: u8 = 0xFF;
 
+/// How the next bytes of a string are read.
+#[derive(Debug, Clone, Copy)]
+pub enum Run {
+    OneSet(u8),
+    TwoBytes,
+}
+
 /// The character codes of a string, the character set in the high byte.
 /// A string cut off within a selection just ends; what is no byte (text
 /// that never was on the network) stands for itself.
 pub fn codes(s: &str) -> impl Iterator<Item = u16> + '_ {
-    enum Run {
-        OneSet(u8),
-        TwoBytes,
-    }
-    let mut chars = s.chars();
-    let mut run = Run::OneSet(0);
-    std::iter::from_fn(move || loop {
+    let (mut chars, mut run) = (s.chars(), Run::OneSet(0));
+    std::iter::from_fn(move || next(&mut chars, &mut run))
+}
+
+/// The next character code; `run` lasts from one piece of text to the next.
+pub(crate) fn next(chars: &mut impl Iterator<Item = char>, run: &mut Run) -> Option<u16> {
+    loop {
         let c = chars.next()?;
         let Ok(b) = u8::try_from(c) else { return Some(c as u32 as u16) };
         let mut byte = || chars.next().map(|c| c as u32 as u8);
         if b != SELECT {
-            return Some(match run {
+            return Some(match *run {
                 Run::OneSet(set) => u16::from_be_bytes([set, b]),
                 Run::TwoBytes => u16::from_be_bytes([b, byte()?]),
             });
         }
-        run = match byte()? {
+        *run = match byte()? {
             SELECT => {
                 byte()?;
                 Run::TwoBytes
             }
             set => Run::OneSet(set),
         };
-    })
+    }
 }
 
 /// The string of these character codes: `codes`, turned back.

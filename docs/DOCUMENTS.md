@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: text pages, tables and basic graphics of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
+**Today: text pages, tables, footnotes and basic graphics of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
 
 ## How to read a cell
 
@@ -37,18 +37,18 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | **What a document can hold** | | | | | | | | | | |
 | Tables, frames, fields and fill-in rules | S | M | S M | S M | S M | S M | S M R | S | S M | S M |
 | Basic graphics (Draw) | S | M | S M | S | S M | S M | (S M) R | S | S M | S M |
-| Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
+| Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) R | S | S M | S M |
 | Advanced Business Graph and its extension | - | - | - | - | - | - | - | S | - | - |
 | Equations | S | M | S M | S | S | S | (S) | S | S | S |
 | Pro Illustrator | - | - | S M | S M | S | S | (S) | S | n | S |
 | Chemical Illustrator | - | - | - | S | S | S | (S) | - | - | S |
 | Data Capture tables | S | M | S M | S | S | S | (S) | - | S | S |
 | CUSP Buttons | S | - | S M | S | S | S | (S) | S | S | S |
-| Footnotes, table of contents, index (Long Document Options) | - | - | S M | S | S | S | (S) | S | S | S |
+| Footnotes, table of contents, index (Long Document Options) | - | - | S M | S | S | S | (S) R | S | S | S |
 | Integrated Financial Management exhibits | - | - | S M | - | - | - | - | - | - | - |
 | Raster and CGM pictures brought in | - | - | - | S | S | S | (S) | S | S | S |
 | Database Access tables | - | - | - | - | - | S | S | - | - | S |
-| Highlight and full color | - | - | - | S | S | S | S | S | S | S |
+| Highlight and full color | - | - | - | S | S | S | S R | S | S | S |
 | **Languages** | | | | | | | | | | |
 | Japanese | n | - | S | - | S | S | (S) | S | - | S |
 | Chinese | n | - | S | - | S | S | (S) | - | - | S |
@@ -70,6 +70,16 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 |---|---|---|
 | A report's outlook, page 1 | headings, justified text, a table with a heading row, aligned columns and rows, a caption | 0 of 484,704 |
 | The same, page 2 | hyphenated and justified text, headings in color, a page number | 0 of 484,704 |
+| A report's summary, pages 1 to 3 | a table with money, a line chart, a footnote and its number, a paragraph going on in a second block | 0 of 484,704 on each |
+| Text 1 | 35 mixes of raised, lowered, underlined, struck and slanted text | 0 of 484,704 |
+| Small 1, Small 2 | raised and lowered text in every size | 0 of 484,704 |
+| Align 1, Lines 9, Hyphens 1 | alignment, justifying, margins, spaces and line heights of paragraphs, hyphenation | 0 of 484,704 on each |
+| Tabs 1 to 4 | left, centered, right and decimal tabs, and the default ones | 0 of 484,704 on each |
+| Faces 2, Width 1 | typefaces, letter widths and weights | 0 of 484,704 on each |
+| Colors 1, Colors 2, Palette 1 to 6 | 1,944 colors of text and highlights, shown as the nearest of the screen's 192 | 0 of 484,704 on each |
+| Characters in codes | field marks, control codes | 812 of 484,704 |
+| Accents 1 | every accent over every letter | 2,115 of 484,704 |
+| Faces 1 | typefaces; Titan is missing from the fonts we compare with | 4,103 of 484,704 |
 | Lines 1 | level and upright lines: every width, style and end | 0 of 484,704 |
 | Rectangles | every width, style, gray, texture and color | 0 of 484,704 |
 | Points | every size and style | 0 of 484,704 |
@@ -82,9 +92,9 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 | Lines 2 | 144 slanted solid lines | 24 of 484,704 |
 | Lines 3 | slanted dashed, dotted, broken and double lines | 25 of 484,704 |
 
-The pages from Lines 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
+The pages from Text 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
 
-Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: charts, bitmaps, buttons, decimal tabs, highlighting, revision marks, footnotes, fields, hyphenation of languages other than US English, and every other row of the table.
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: charts other than line charts, bitmaps, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
 
 ## Where the versions come from
 

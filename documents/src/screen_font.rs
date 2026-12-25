@@ -167,8 +167,8 @@ fn segment(words: &[u16], at: usize) -> Result<(Vec<Option<usize>>, usize)> {
 }
 
 impl ScreenFonts {
-    /// Adds the fonts of a file, and says how many. The first one added of a
-    /// face and character set stays, but pictures come before widths alone.
+    /// Adds the fonts of a file, and says how many. The last one added of a
+    /// face and character set is shown, but pictures come before widths alone.
     pub fn add(&mut self, bytes: &[u8]) -> Result<usize> {
         let words = words(bytes);
         let file = self.files.len();
@@ -199,7 +199,7 @@ impl ScreenFonts {
         let count = found.len();
         for (face, set, here) in found {
             let kept = self.sets.entry((face, set)).or_insert(here);
-            if (kept.kind, here.kind) == (Kind::Widths, Kind::Pictures) {
+            if (kept.kind, here.kind) != (Kind::Pictures, Kind::Widths) {
                 *kept = here;
             }
             let sizes = self.sizes.entry(face.of_size(0)).or_default();
@@ -268,10 +268,19 @@ impl ScreenFonts {
         }
     }
 
-    /// The next smaller size of the face there is, or its own.
-    pub(super) fn smaller(&self, face: Face) -> Face {
+    /// The face of raised and lowered characters, one or two steps smaller.
+    /// GVWin takes 14 points two steps down to 11, unlike every other size.
+    pub(super) fn smaller(&self, face: Face, steps: i32) -> Face {
+        match (face.size, steps) {
+            (14, 2) => self.at_most(face, 11),
+            _ => (0..steps).fold(face, |face, _| self.at_most(face, face.size.saturating_sub(2))),
+        }
+    }
+
+    /// The largest size of the face up to `most`, or else the smallest.
+    fn at_most(&self, face: Face, most: u8) -> Face {
         let sizes = self.sizes.get(&face.of_size(0)).map_or(&[][..], Vec::as_slice);
-        sizes.iter().rev().find(|&&s| s < face.size).map_or(face, |&s| face.of_size(s))
+        sizes.iter().rev().find(|&&s| s <= most).or(sizes.first()).map_or(face, |&s| face.of_size(s))
     }
 
     /// The font the workstation has for its own words: Modern, 12 points.

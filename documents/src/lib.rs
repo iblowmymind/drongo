@@ -12,6 +12,7 @@ mod family;
 pub mod icon;
 mod layout;
 mod lexicon;
+mod palette;
 mod place;
 pub mod reading;
 mod screen_font;
@@ -180,7 +181,7 @@ impl Document {
         let segments = segments(bytes)?;
         let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
         let zone = Zone::open(segment(0)?)?;
-        let text = Text::open(segment(1)?)?;
+        let text = Text::open(segment(1)?, &zone)?;
         let root = zone.node(zone.root())?;
         // The page table: size, a count, then a reference and a number for each page.
         const TABLE: usize = 8;

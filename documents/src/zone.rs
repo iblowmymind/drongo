@@ -110,6 +110,14 @@ impl Node<'_> {
         Ok(Some(Ref(self.word(at)?)).filter(|r| r.0 != 0))
     }
 
+    /// The bytes of a stored string.
+    pub fn string(&self) -> Result<Vec<u8>> {
+        const BYTES: usize = 7;
+        let [end, begin] = [usize::from(self.word(2)?), usize::from(self.word(3)?)];
+        let bytes: Vec<u8> = self.data.get(BYTES..).unwrap_or(&[]).iter().flat_map(|w| w.to_be_bytes()).collect();
+        bytes.get(begin..end).map(<[u8]>::to_vec).ok_or(DocumentError::Damaged("a string"))
+    }
+
     /// The first node under this one.
     pub fn child(&self) -> Result<Option<Ref>> {
         match self.kind {

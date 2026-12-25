@@ -1,5 +1,5 @@
 //! Pictures of pages.
-use super::layout::{Line, Placed};
+use super::layout::{Line, Placed, Role};
 use super::stroke::Area;
 use super::text::{Color, Underline, BLACK};
 use super::Size;
@@ -70,15 +70,31 @@ impl Picture {
     }
 
     pub(super) fn line(&mut self, line: &Line<'_>, View::Printed: View) {
+        self.highlight(line);
         for c in &line.characters {
             self.character(c, line.baseline - c.raised, &line.rows);
-            self.rules(c, line.baseline);
+            self.rules(c, line.baseline, &line.rows);
+        }
+    }
+
+    /// What is behind highlighted text, a pixel wider at both its ends.
+    fn highlight(&mut self, line: &Line<'_>) {
+        let mut follows = false;
+        for c in &line.characters {
+            if let Some(color) = c.style.highlight {
+                for y in line.rows.clone() {
+                    for x in c.x - i32::from(!follows)..=c.x + c.width {
+                        self.set(x, y, color);
+                    }
+                }
+            }
+            follows = c.style.highlight.is_some();
         }
     }
 
     fn character(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
         let Some(glyph) = &c.glyph else {
-            return self.missing(c, baseline);
+            return if c.role != Role::Tab { self.missing(c, baseline) };
         };
         for row in (0..glyph.height).filter(|row| rows.contains(&(baseline - glyph.ascent + row))) {
             for column in glyph.columns() {
@@ -99,18 +115,19 @@ impl Picture {
         }
     }
 
-    fn rules(&mut self, c: &Placed<'_>, baseline: i32) {
-        let ascent = c.glyph.map_or(0, |g| g.ascent);
+    fn rules(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
+        let ascent = c.glyph.map_or(0, |g| g.ascent) + c.raised;
         let under: &[i32] = match c.style.underline {
             Underline::None => &[],
             Underline::Single => &[0],
             Underline::Double => &[0, 2],
         };
-        let under = under.iter().map(|&row| (row, c.style.underline_color));
-        let struck = c.style.strikeout.then_some((-(ascent * 4 / 10), c.style.strikeout_color));
-        for (row, color) in under.chain(struck) {
+        let below = if c.style.face.size == 18 { 3 } else { ascent / 3 - 1 };
+        let under = under.iter().map(|&row| below + row);
+        let struck = c.style.strikeout.then_some(-(ascent * 4 / 10));
+        for row in under.chain(struck).filter(|row| rows.contains(&(baseline + row))) {
             for x in c.x..c.x + c.width {
-                self.set(x, baseline + row, color);
+                self.set(x, baseline + row, c.style.color);
             }
         }
     }

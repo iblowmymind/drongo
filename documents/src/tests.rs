@@ -5,12 +5,13 @@ use super::*;
 /// Files made for these tests; none of it comes from Xerox's software.
 pub(crate) mod made {
     /// The characters of a test, with `|` for a new paragraph, `/` for a
-    /// tab and `#` for the page number.
+    /// tab, `#` for the page number and `^` for a tilde accent.
     fn text(s: &str) -> Vec<u8> {
         s.bytes().map(|b| match b {
             b'|' => 0x1D,
             b'/' => 0x09,
             b'#' => 0x87,
+            b'^' => 0xC4,
             other => other,
         }).collect()
     }
@@ -140,13 +141,63 @@ pub(crate) mod made {
 
     /// Joins the page tree with the text of one of its blocks.
     fn with_text(zone: Vec<u16>, block: u16, content: &str, look: u8, family: u16) -> Vec<u8> {
+        with_runs(zone, &[(BLOCK, block, Vec::new()), (CHARACTERS, 1, text(content))], family, (look, RIGHT_TAB), [0; 4])
+    }
+
+    /// The kinds of runs a page of text is divided into.
+    const CHARACTERS: u16 = 0;
+    const END: u16 = 2;
+    const MARK: u16 = 3;
+    const BLOCK: u16 = 7;
+
+    pub const RIGHT_TAB: u8 = 2;
+    pub const DECIMAL_TAB: u8 = 3;
+
+    /// A document of runs of text in style 1, which is plain, or 2, which
+    /// has these other bits in its size and look, double underline, color
+    /// and highlight.
+    pub fn styled(runs: &[(u16, &str)], tab: u8, other: [u16; 4]) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        let mut all = vec![(BLOCK, block, Vec::new())];
+        all.extend(runs.iter().map(|&(style, content)| (CHARACTERS, style, text(content))));
+        with_runs(tree.page(block), &all, 1, (LEFT, tab), other)
+    }
+
+    /// A paragraph with the number of a footnote, "xy", after its "ab", that
+    /// goes on in a second block after "c d ".
+    pub fn footnote() -> Vec<u8> {
+        let mut tree = Tree::new();
+        let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let block = tree.node(53, &[0, below, 0, 0, 5, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let number = tree.node(63, &[0, 0, 2, 0, 0, 0, 0, 0x7879]);
+        let mut record = vec![6, 0x18, 0, 0];
+        record.extend(number.to_be_bytes());
+        let runs = [
+            (BLOCK, block, Vec::new()),
+            (CHARACTERS, 1, text("|ab")),
+            (MARK, 1, vec![0x11]),
+            (CHARACTERS, 0, record),
+            (CHARACTERS, 1, text("c d ")),
+            (BLOCK, below, Vec::new()),
+            (CHARACTERS, 1, text("ef")),
+        ];
+        with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
+    }
+
+    fn with_runs(zone: Vec<u16>, runs: &[(u16, u16, Vec<u8>)], family: u16, (look, tab): (u8, u8), other: [u16; 4]) -> Vec<u8> {
         // The header and tables take the first page, the text the second.
         let mut words = vec![0; 512];
-        let content = text(content);
-        let shape: [u8; 20] = [19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, look, 0, 0, 160, 1, 0x92, 0];
-        let mut style = [0; 16];
-        style[..4].copy_from_slice(&face(family));
-        style[4..8].copy_from_slice(&[1, 0x8000, 1, 1]);
+        let shape: [u8; 20] = [19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, look, 0, 0, 160, 1, 0x90 | tab, 0];
+        let mut plain = [0; 16];
+        plain[..4].copy_from_slice(&face(family));
+        plain[4..8].copy_from_slice(&[1, 0x8000, 1, 1]);
+        let mut changed = plain;
+        let [size, double, color, highlight] = other;
+        changed[0] |= size;
+        changed[3] |= double;
+        changed[4] += color;
+        changed[5] ^= highlight;
         let mut at = 32;
         let mut table = |header: usize, content: &[u16]| {
             words[header..header + 2].copy_from_slice(&long(at));
@@ -158,18 +209,20 @@ pub(crate) mod made {
         table(10, &shape.chunks(2).map(|b| u16::from(b[0]) << 8 | u16::from(b[1])).collect::<Vec<_>>());
         // White and black.
         table(12, &[10_000, 0, 0, 0, 0, 0, 0, 0]);
-        table(14, &style);
+        table(14, &[plain, changed].concat());
         table(20, &[1, 0, 0, 0]);
         words[0] = 0x4475;
         words[2] = 1;
+        let (mut content, mut entry) = (Vec::new(), 256 + 250);
+        for (kind, what, bytes) in runs.iter().chain([&(END, 0, Vec::new())]) {
+            content.extend(bytes);
+            words[entry..entry + 4].copy_from_slice(&[content.len() as u16, *kind, *what, 1]);
+            entry -= 4;
+        }
+        words[256 + 254] = entry as u16 + 4 - 256;
         for (i, b) in content.chunks(2).enumerate() {
             words[256 + i] = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
         }
-        let end = content.len() as u16;
-        words[256 + 250..256 + 254].copy_from_slice(&[0, 7, block, 0]);
-        words[256 + 246..256 + 250].copy_from_slice(&[end, 0, 1, 1]);
-        words[256 + 242..256 + 246].copy_from_slice(&[end, 2, 0, 0]);
-        words[256 + 254] = 242;
         stored(&[(0, &zone), (1, &words)])
     }
 
@@ -306,7 +359,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -387,7 +440,63 @@ fn at_least_two_letters_stay_on_each_side_of_a_hyphen() {
 #[test]
 fn text_after_a_right_tab_ends_at_its_stop() {
     let lines = drawn(&document("|a/bc", LEFT, 1), &[pictures(1, 10, TEN)]);
-    assert_eq!(lines, [vec![10, 40, 50]]);
+    assert_eq!(lines, [vec![10, 39, 49]]);
+}
+
+#[test]
+fn text_after_a_decimal_tab_has_its_point_at_the_stop() {
+    let lines = drawn(&styled(&[(1, "|/12.5")], DECIMAL_TAB, [0; 4]), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines, [vec![39, 49, 59, 69]]);
+}
+
+/// The rows with black, and their first and last black pixel.
+fn inked(document: &[u8]) -> Vec<(i32, i32, i32)> {
+    let mut resources = Resources::default();
+    resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
+    let picture = Document::open(document).unwrap().draw(0, &resources, View::Printed).unwrap();
+    let rows = picture.pixels.chunks(picture.size.width as usize).zip(0..);
+    rows.filter_map(|(row, y)| {
+        let black = |p: &[u8; 3]| *p == [0; 3];
+        Some((y, row.iter().position(black)? as i32, row.iter().rposition(black)? as i32))
+    }).collect()
+}
+
+#[test]
+fn raised_and_lowered_text_keeps_its_letters_and_changes_its_row() {
+    const SUPER: u16 = 4;
+    let [plain, raised] = [1, 2].map(|style| inked(&styled(&[(style, "|ab")], RIGHT_TAB, [SUPER, 0, 0, 0])));
+    assert_eq!(raised, plain.iter().map(|&(y, a, b)| (y - 2, a, b)).collect::<Vec<_>>());
+}
+
+#[test]
+fn an_accent_stands_over_its_letter_and_takes_no_room() {
+    let lines = drawn(&styled(&[(1, "|a^b")], RIGHT_TAB, [0; 4]), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines, [vec![10, 20]]);
+}
+
+#[test]
+fn an_accent_and_its_letter_are_one_character_where_there_is_one() {
+    assert_eq!([(0xC2, b'e'), (0xC1, b'A'), (0xCF, b'Z'), (0xC7, b'I')].map(|(a, l)| xchar::accented(a, l.into())), [Some(0xF1B1), Some(0xF121), Some(0xF170), Some(0xF143)]);
+    assert_eq!([(0xC4, b'e'), (0xC7, b'i'), (0x41, b'e')].map(|(a, l)| xchar::accented(a, l.into())), [None; 3]);
+}
+
+#[test]
+fn the_number_of_a_footnote_is_shown_and_its_paragraph_goes_on_in_the_next_block() {
+    // The first block's line is spread to the right limit: it is not the
+    // paragraph's last.
+    let lines = drawn(&footnote(), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines, [vec![10, 20, 30, 40, 50, 100], vec![10, 20]]);
+}
+
+#[test]
+fn a_highlight_reaches_a_pixel_past_both_ends_of_its_text() {
+    let lines = drawn(&styled(&[(1, "|a"), (2, "b")], RIGHT_TAB, [0, 0, 0, 0x8001]), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines.iter().map(|l| l.last().copied()).collect::<Vec<_>>(), vec![Some(19); 12]);
+}
+
+#[test]
+fn a_color_is_shown_as_the_nearest_the_screen_has() {
+    assert_eq!([[10_000, 0, 0], [0, 0, 0], [5_000, 0, 0], [1_200, 0, 0]].map(palette::shown), [[255; 3], [0; 3], [186; 3], [90; 3]]);
 }
 
 #[test]

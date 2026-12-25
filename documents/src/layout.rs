@@ -2,6 +2,7 @@
 //! as the workstation does: whether a character still fits is decided by
 //! its width on paper, where it stands by its width on the screen.
 use super::screen_font::Glyph;
+use super::xchar;
 use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, TAB};
 use super::place::Block;
 use super::{DocumentError, Face, Lexicon, Resources, Result};
@@ -12,6 +13,10 @@ const HYPHEN: u16 = 0x2D;
 /// Shows, as a hyphen, only at the end of a line.
 const SOFT_HYPHEN: u16 = 0xEF23;
 /// What the keyboard's hyphen is shown and measured by.
+/// What stands around the contents of a field.
+const FIELD_BEGIN: u16 = 0x8E;
+const FIELD_END: u16 = 0x8F;
+const POINT: u16 = 0x2E;
 const SHOWN_HYPHEN: u16 = 0x213E;
 
 /// A character at its place.
@@ -24,12 +29,12 @@ pub(super) struct Placed<'a> {
     pub style: Style,
     /// Pixels the character is raised above the line.
     pub raised: i32,
-    role: Role,
+    pub role: Role,
 }
 
 /// What a character is to its line.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Role {
+pub(super) enum Role {
     Text,
     /// A space, which justifying widens.
     Pad,
@@ -42,6 +47,8 @@ struct Character {
     code: u16,
     style: u16,
     paragraph: u16,
+    /// An accent that stands over the next character.
+    over: bool,
 }
 
 pub(super) struct Line<'a> {
@@ -99,6 +106,8 @@ struct Stop {
     at: Along,
     /// Where the tab was reached.
     from: Along,
+    /// Where the text after it begins.
+    text: Along,
     /// The first character after it.
     first: usize,
 }
@@ -125,10 +134,13 @@ impl<'a> Layout<'a> {
         while at < text.len() && lines.len() < block.lines {
             let paragraph = self.text.paragraphs.get(usize::from(text[at].paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
             let first = text[at].code == NEW_PARAGRAPH;
-            let left = paragraph.left + block.left;
             let right = block.size.width - paragraph.right - block.right;
-            let (mut line, next, end) = self.line(&text, at, paragraph, left, right)?;
-            let last = text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
+            let (mut line, next, mut end) = self.line(&text, at, paragraph, block.left, right)?;
+            let runs_on = next == text.len() && self.text.runs_on(block.at);
+            if runs_on {
+                (line, end) = (Self::trimmed(line), End::Full);
+            }
+            let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
             Self::align(&mut line, paragraph, right, if last { End::Ended } else { end });
             if first {
                 y += paragraph.before;
@@ -147,11 +159,28 @@ impl<'a> Layout<'a> {
 
     /// The characters of a block that take part in its lines.
     fn characters(&self, items: &[Item]) -> Vec<Character> {
-        items.iter().flat_map(|&item| match item {
-            Item::Character { code: PAGE_NUMBER, style, paragraph } => self.number.bytes().map(|b| Character { code: b.into(), style, paragraph }).collect(),
-            Item::Character { code, style, paragraph } => vec![Character { code, style, paragraph }],
-            Item::Block | Item::End | Item::Mark => Vec::new(),
-        }).collect()
+        let mut characters: Vec<Character> = Vec::with_capacity(items.len());
+        let mut add = |code, style, paragraph| {
+            let over = xchar::stands_over(code);
+            let Some(accent) = characters.last_mut().filter(|c| c.over) else {
+                return characters.push(Character { code, style, paragraph, over });
+            };
+            if code == SPACE {
+                accent.over = false;
+            } else if let Some(one) = xchar::accented(accent.code, code) {
+                (accent.code, accent.over) = (one, false);
+            } else {
+                characters.push(Character { code, style, paragraph, over });
+            }
+        };
+        for &item in items {
+            match item {
+                Item::Character { code: PAGE_NUMBER, style, paragraph } => self.number.bytes().for_each(|b| add(b.into(), style, paragraph)),
+                Item::Character { code, style, paragraph } => add(code, style, paragraph),
+                Item::Block | Item::End | Item::Mark => {}
+            }
+        }
+        characters
     }
 
     fn glyph(&self, style: &Style, code: u16) -> (Option<Glyph<'a>>, i32) {
@@ -184,14 +213,15 @@ impl<'a> Layout<'a> {
             Placement::SuperSub => (2, 1, (s + 2) / 4),
             Placement::SuperSuper => (2, 4, (9 * s + 5) / 10 - 2 * d),
         };
-        let face = (0..steps).fold(style.face, |face, _| self.resources.fonts.smaller(face));
+        let face = self.resources.fonts.smaller(style.face, steps);
         (face, if s <= 12 { small } else { large })
     }
 
     /// One line from `begin`: its characters, where the next line begins
     /// and how this one ended.
-    fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, left: i32, right: i32) -> Result<(Vec<Placed<'a>>, usize, End)> {
+    fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, column: i32, right: i32) -> Result<(Vec<Placed<'a>>, usize, End)> {
         let limit = micas(right);
+        let left = column + paragraph.left;
         let mut line: Vec<Placed<'a>> = Vec::new();
         let mut now = Along { mica: micas(left), pixel: left };
         let mut stop: Option<Stop> = None;
@@ -199,8 +229,9 @@ impl<'a> Layout<'a> {
         // For each character of the line, its place in the text and the
         // width on paper up to its end.
         let mut ends: Vec<(usize, i32)> = Vec::new();
+        let mut accents = 0;
         let mut at = begin;
-        while let Some(&Character { code, style, .. }) = text.get(at) {
+        while let Some(&Character { code, style, over, .. }) = text.get(at) {
             let style = *self.text.styles.get(usize::from(style)).ok_or(DocumentError::Damaged("a character style"))?;
             match code {
                 NEW_PARAGRAPH if at == begin => {
@@ -210,10 +241,12 @@ impl<'a> Layout<'a> {
                 NEW_PARAGRAPH => return Ok((line, at, End::Ended)),
                 NEW_LINE => return Ok((line, at + 1, End::Ended)),
                 TAB => {
-                    let next = Self::tab(paragraph, left, now);
-                    line.push(Placed { x: now.pixel, width: 0, glyph: None, style, raised: 0, role: Role::Tab });
+                    let next = Self::tab(paragraph, column, now);
+                    let width = if next.0 == TabKind::Left { next.1.pixel - now.pixel } else { 0 };
+                    let (glyph, raised) = self.glyph(&style, SPACE);
+                    line.push(Placed { x: now.pixel, width, glyph, style, raised, role: Role::Tab });
                     ends.push((at, now.mica));
-                    stop = Some(Stop { kind: next.0, at: next.1, from: now, first: line.len() });
+                    stop = Some(Stop { kind: next.0, at: next.1, from: now, text: now, first: line.len() });
                     if next.0 == TabKind::Left {
                         now = next.1;
                     }
@@ -221,6 +254,11 @@ impl<'a> Layout<'a> {
                     fold = Some(Fold { count: line.len(), next: at, hyphen: None });
                     continue;
                 }
+                FIELD_BEGIN | FIELD_END => {
+                    at += 1;
+                    continue;
+                }
+                POINT if stop.as_ref().is_some_and(|s| s.kind == TabKind::Decimal) => stop = None,
                 _ => {}
             }
             if code == SOFT_HYPHEN {
@@ -230,13 +268,9 @@ impl<'a> Layout<'a> {
                 }
                 continue;
             }
-            if code < SPACE || (0x80..0xA0).contains(&code) {
-                at += 1;
-                continue;
-            }
             let (glyph, raised) = self.glyph(&style, code);
             let missing = i32::from(style.face.size) / 2 + 2;
-            let (width, mica) = glyph.map_or((missing, micas(missing)), |g| (g.width, g.mica));
+            let (width, mica) = glyph.map_or((missing, micas(missing)), |g| if over { (0, 0) } else { (g.width, g.mica) });
             if now.mica + mica > limit && !line.is_empty() {
                 // Spaces at the end of a full line are passed over.
                 if code == SPACE {
@@ -255,10 +289,15 @@ impl<'a> Layout<'a> {
                 return Ok((line, at, End::Full));
             }
             let role = if code == SPACE { Role::Pad } else { Role::Text };
+            // Accents stand over the middle of their letter.
+            for accent in line.iter_mut().rev().take(if over { 0 } else { accents }) {
+                accent.x += (width - accent.glyph.map_or(0, |g| g.width)) / 2;
+            }
+            accents = if over { accents + 1 } else { 0 };
             line.push(Placed { x: now.pixel, width, glyph, style, raised, role });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
-            if let Some(stop) = &stop {
+            if let Some(stop) = &mut stop {
                 now = Self::follow(stop, &mut line, now);
             }
             at += 1;
@@ -303,31 +342,42 @@ impl<'a> Layout<'a> {
         Some(Fold { count, next, hyphen: self.text.styles.get(usize::from(text[next - 1].style)).copied() })
     }
 
-    /// The stop after `now`: one of the paragraph's, or the next multiple
-    /// of its default.
-    fn tab(paragraph: &Paragraph, left: i32, now: Along) -> (TabKind, Along) {
-        let along = |points: i32| Along { mica: micas(left + points), pixel: left + points };
-        if let Some(tab) = paragraph.tabs.iter().find(|t| along(t.at).mica > now.mica) {
-            return (tab.kind, along(tab.at));
+    /// The stop after `now`: one of the paragraph's, or the next multiple of
+    /// its default. Both count from the column's own edge.
+    fn tab(paragraph: &Paragraph, column: i32, now: Along) -> (TabKind, Along) {
+        // A stop's micas are cut to whole ones, so its pixel is one less.
+        let along = |points: i32| Along { mica: micas(points), pixel: points - 1 };
+        if let Some(tab) = paragraph.tabs.iter().find(|t| micas(column + t.at) > now.mica) {
+            return (tab.kind, along(column + tab.at));
         }
         let each = paragraph.default_tab.max(1);
-        (TabKind::Left, along(((now.pixel - left) / each + 1) * each))
+        let mut at = column + each;
+        while micas(at) <= now.mica {
+            at += each;
+        }
+        (TabKind::Left, along(at))
     }
 
     /// Moves the text after a tab to its stop, and says where it ends.
-    fn follow(stop: &Stop, line: &mut [Placed<'a>], now: Along) -> Along {
-        let after = &mut line[stop.first..];
-        let Some(first) = after.first().map(|c| c.x) else { return now };
-        let wide = now.pixel - first;
-        let begin = match stop.kind {
+    fn follow(stop: &mut Stop, line: &mut [Placed<'a>], now: Along) -> Along {
+        let wide = Along { mica: now.mica - stop.text.mica, pixel: now.pixel - stop.text.pixel };
+        let before = match stop.kind {
             TabKind::Left => return now,
-            TabKind::Center => stop.at.pixel - wide / 2,
-            TabKind::Right | TabKind::Decimal => stop.at.pixel - wide,
-        }.max(stop.from.pixel);
-        for c in after {
-            c.x += begin - first;
+            TabKind::Center => Along { mica: wide.mica / 2, pixel: wide.pixel / 2 },
+            TabKind::Right | TabKind::Decimal => wide,
+        };
+        let begin = Along {
+            mica: (stop.at.mica - before.mica).max(stop.from.mica),
+            pixel: (stop.at.pixel - before.pixel).max(stop.from.mica * 1000 / MICAS),
+        };
+        for c in &mut line[stop.first..] {
+            c.x += begin.pixel - stop.text.pixel;
         }
-        Along { mica: now.mica + micas(begin - first), pixel: now.pixel + begin - first }
+        if let Some(tab) = stop.first.checked_sub(1).and_then(|at| line.get_mut(at)) {
+            tab.width = begin.pixel - stop.from.pixel;
+        }
+        stop.text = begin;
+        Along { mica: begin.mica + wide.mica, pixel: begin.pixel + wide.pixel }
     }
 
     fn trimmed(mut line: Vec<Placed<'a>>) -> Vec<Placed<'a>> {

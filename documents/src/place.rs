@@ -158,16 +158,19 @@ impl<'a> Placing<'a> {
     /// A frame or drawn shape; its place counts from `x` and `y`.
     fn shape(&mut self, node: Node<'a>, x: i32, y: i32, inside: Inside, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
-        // The space between a text frame's edge and its text.
-        const MARGIN: i32 = 4;
         let at = |i: usize| Ok(i32::from(node.word(i)?.cast_signed()));
         let (x, y) = (x + at(4)?, y + at(5)?);
         match node.kind {
             Kind::TextFrame => {
                 let (area, border) = self.frame(node, x, y, inside)?;
-                let mut y = area.y + MARGIN;
+                // The space between the frame's edge and its text.
+                const USUAL: i32 = 4;
+                const OWN: u16 = 0x2000;
+                let looks = node.word(15)?;
+                let margin = if looks & OWN == 0 { USUAL } else { i32::from(looks >> 10 & 7) };
+                let mut y = area.y + margin;
                 for block in self.children(node)? {
-                    self.text(block, area.x + MARGIN, y)?;
+                    self.text(block, area.x + margin, y)?;
                     y += block.size()?.height;
                 }
                 self.fill(border);

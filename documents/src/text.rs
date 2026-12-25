@@ -1,7 +1,8 @@
 //! A document's text: one stream of characters and marks in which every
 //! block has its beginning, with the styles the characters refer to.
-use super::zone::Ref;
-use super::{long, rgb_from_yes, xchar, word, DocumentError, Face, Result};
+use super::xchar::Run;
+use super::zone::{Ref, Zone};
+use super::{long, palette, xchar, word, DocumentError, Face, Result};
 use std::collections::HashMap;
 
 const SEAL: u16 = 0x4475;
@@ -129,11 +130,8 @@ pub(super) type Color = [u8; 3];
 pub(super) const BLACK: Color = [0; 3];
 
 /// A color as stored: Y, E and S in ten thousandths, as the screen shows it.
-fn color(stored: &[u16; 4]) -> Color {
-    const WHOLE: f64 = 10_000.0;
-    const GAMMA: f64 = 2.2;
-    let [y, e, s, _] = stored.map(|v| f64::from(v.cast_signed()) / WHOLE);
-    rgb_from_yes([y, e, s]).map(|v| (v.clamp(0.0, 1.0).powf(1.0 / GAMMA) * 255.0).round() as u8)
+fn color(&[y, e, s, _]: &[u16; 4]) -> Color {
+    palette::shown([y, e, s].map(u16::cast_signed))
 }
 
 /// How characters look.
@@ -143,8 +141,6 @@ pub(super) struct Style {
     pub color: Color,
     /// What shows behind the character, unless the paper does.
     pub highlight: Option<Color>,
-    pub underline_color: Color,
-    pub strikeout_color: Color,
     pub placement: Placement,
     pub underline: Underline,
     pub strikeout: bool,
@@ -172,8 +168,6 @@ impl Style {
             face: Face::read(words)?,
             color: color(4)?,
             highlight: if word(words, 5)? & TRANSPARENT != 0 { None } else { Some(color(5)?) },
-            underline_color: color(6)?,
-            strikeout_color: color(7)?,
             placement: match look & 7 {
                 1 => Placement::Sub,
                 2 => Placement::SubSub,
@@ -223,7 +217,9 @@ pub(super) struct Text {
 }
 
 impl Text {
-    pub fn open(words: Vec<u16>) -> Result<Text> {
+    /// The text and the looks of a document; `zone` holds the strings some
+    /// marks show.
+    pub fn open(words: Vec<u16>, zone: &Zone) -> Result<Text> {
         if word(&words, 0)? != SEAL {
             return Err(DocumentError::NotADocument);
         }
@@ -236,16 +232,19 @@ impl Text {
         // The pages of text in their order; there are no more than fit.
         let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| usize::from(page[0]));
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
+        let mut run = Run::OneSet(0);
         for page in order.take(last) {
-            text.page(words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?)?;
+            text.page(&mut run, words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?, zone)?;
         }
         Ok(text)
     }
 
-    fn page(&mut self, page: &[u16]) -> Result<()> {
+    fn page(&mut self, set: &mut Run, page: &[u16], zone: &Zone) -> Result<()> {
         let bytes: Vec<u8> = page.iter().flat_map(|w| w.to_be_bytes()).collect();
         let last = usize::from(page[LAST_RUN]);
         let mut begin = 0;
+        // The look of a mark whose record comes next.
+        let mut mark = None;
         for at in (last..=FIRST_RUN).rev().step_by(RUN) {
             let [end, kind, style, paragraph] = [page[at], page[at + 1], page[at + 2], page[at + 3]];
             let end = usize::from(end);
@@ -255,18 +254,32 @@ impl Text {
             const END: u16 = 2;
             const BLOCK: u16 = 7;
             match kind & 0x7FFF {
-                // A run without a style holds what the mark before it needs.
-                CHARACTERS if style == 0 => {}
-                CHARACTERS => self.items.extend(codes(run).map(|code| Item::Character { code, style: style - 1, paragraph: paragraph.saturating_sub(1) })),
+                // A run without a style is the record of the mark before it.
+                CHARACTERS if style == 0 => {
+                    if let (Some((style, paragraph)), Some(string)) = (mark.take(), shown_by(run)) {
+                        self.characters(&mut Run::OneSet(0), &zone.node(string)?.string()?, style, paragraph);
+                    }
+                }
+                CHARACTERS => self.characters(set, run, style, paragraph),
                 END => self.items.push(Item::End),
                 BLOCK => {
                     self.items.push(Item::Block);
                     self.blocks.insert(Ref(style), self.items.len());
                 }
-                _ => self.items.push(Item::Mark),
+                _ => {
+                    mark = (style != 0).then_some((style, paragraph));
+                    self.items.push(Item::Mark);
+                }
             }
         }
         Ok(())
+    }
+
+    /// Styles and paragraphs are stored counted from 1. The character set
+    /// chosen last holds on in the next run.
+    fn characters(&mut self, set: &mut Run, run: &[u8], style: u16, paragraph: u16) {
+        let mut bytes = run.iter().map(|&b| char::from(b));
+        self.items.extend(std::iter::from_fn(|| xchar::next(&mut bytes, set)).map(|code| Item::Character { code, style: style - 1, paragraph: paragraph.saturating_sub(1) }));
     }
 
     /// A color by its number in the document's table.
@@ -276,13 +289,30 @@ impl Text {
 
     /// The text of a block, up to where the next one begins.
     pub fn block(&self, block: Ref) -> &[Item] {
+        self.divided(block).0
+    }
+
+    /// If the last paragraph of a block goes on in the next one.
+    pub fn runs_on(&self, block: Ref) -> bool {
+        let next = self.divided(block).1.iter().find(|i| !matches!(i, Item::Block | Item::Mark));
+        matches!(next, Some(&Item::Character { code, .. }) if code != NEW_PARAGRAPH)
+    }
+
+    /// A block's text, and all that comes after it.
+    fn divided(&self, block: Ref) -> (&[Item], &[Item]) {
         let rest = self.blocks.get(&block).map_or(&[][..], |&at| &self.items[at..]);
-        let end = rest.iter().position(|i| matches!(i, Item::Block | Item::End)).unwrap_or(rest.len());
-        &rest[..end]
+        rest.split_at(rest.iter().position(|i| matches!(i, Item::Block | Item::End)).unwrap_or(rest.len()))
     }
 }
 
-/// The character codes of a run, with their character sets.
-fn codes(run: &[u8]) -> impl Iterator<Item = u16> {
-    xchar::codes(&run.iter().map(|&b| char::from(b)).collect::<String>()).collect::<Vec<_>>().into_iter()
+/// The string a mark shows: the number of a footnote, in the text and in
+/// the note. Its record holds its own length and kind, then the string's
+/// place last.
+fn shown_by(record: &[u8]) -> Option<Ref> {
+    const FOOTNOTE: u8 = 0x18;
+    const NOTE_NUMBER: u8 = 0x19;
+    let &[len, FOOTNOTE | NOTE_NUMBER, ..] = record else { return None };
+    let record = record.get(..len.into())?;
+    let string = u16::from_be_bytes(*record.last_chunk()?);
+    (string != 0).then_some(Ref(string))
 }
