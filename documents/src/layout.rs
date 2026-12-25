@@ -3,7 +3,7 @@
 //! its width on paper, where it stands by its width on the screen.
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::Block;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
 use std::collections::HashSet;
@@ -40,7 +40,8 @@ pub(super) enum Role {
     Text,
     /// A space, which justifying widens.
     Pad,
-    Tab,
+    /// With dots that lead to its stop, or empty.
+    Tab { dots: bool },
 }
 
 /// A character of a block, still to be placed.
@@ -201,6 +202,8 @@ impl<'a> Layout<'a> {
             }
             let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
             Self::align(&mut line, paragraph, limits.right, if last { End::Ended } else { end });
+            let dots = self.dots(&line);
+            line.extend(dots);
             if first {
                 y += paragraph.before;
             }
@@ -219,6 +222,22 @@ impl<'a> Layout<'a> {
             at = next;
         }
         Ok(lines)
+    }
+
+    /// The dots in a line's tabs. They stand in cells counted from the
+    /// block's edge, and leave one empty next to the text on both sides.
+    fn dots(&self, line: &[Placed<'a>]) -> Vec<Placed<'a>> {
+        const CELL: i32 = 6;
+        let mut dots = Vec::new();
+        for tab in line.iter().filter(|c| c.role == Role::Tab { dots: true }) {
+            let (glyph, raised) = self.glyph(&tab.style, POINT);
+            let style = Style { highlight: None, underline: Underline::None, strikeout: false, ..tab.style };
+            let end = tab.x + tab.width;
+            let first = (tab.x.div_euclid(CELL) + 2) * CELL;
+            let last = (end.div_euclid(CELL) - 1) * CELL;
+            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { x, width: CELL, paper: micas(x + CELL), glyph, style, raised, role: Role::Text }));
+        }
+        dots
     }
 
     /// ViewPoint 2 can leave a block a point wider than the text it was made
@@ -346,7 +365,7 @@ impl<'a> Layout<'a> {
                     if let Some(passed) = stop.filter(|s| s.first == line.len()) {
                         now = passed.at;
                     }
-                    let mut next = Self::tab(paragraph, column, now);
+                    let (mut next, dots) = Self::tab(paragraph, column, now);
                     if code == PARAGRAPH_TAB && hung.is_none_or(|h| h.mica < next.1.mica) {
                         *hung = Some(next.1);
                     }
@@ -357,7 +376,7 @@ impl<'a> Layout<'a> {
                     }
                     let width = next.1.pixel - now.pixel;
                     let (glyph, raised) = self.glyph(&style, SPACE);
-                    line.push(Placed { x: now.pixel, width, paper: next.1.mica, glyph, style, raised, role: Role::Tab });
+                    line.push(Placed { x: now.pixel, width, paper: next.1.mica, glyph, style, raised, role: Role::Tab { dots } });
                     ends.push((at, now.mica));
                     stop = Some(Stop { kind: next.0, at: next.1, from: now, text: now, first: line.len() });
                     if next.0 == TabKind::Left {
@@ -475,7 +494,7 @@ impl<'a> Layout<'a> {
     /// The stop after `now`: one of the paragraph's, or the next multiple of
     /// its default. Both count from the column's own edge, in whole micas for
     /// each distance.
-    fn tab(paragraph: &Paragraph, column: i32, now: Along) -> (TabKind, Along) {
+    fn tab(paragraph: &Paragraph, column: i32, now: Along) -> ((TabKind, Along), bool) {
         let along = |mica: i32| Along { mica, pixel: points(mica) };
         let edge = micas(column);
         let mut at = edge;
@@ -484,11 +503,11 @@ impl<'a> Layout<'a> {
             at += micas(tab.at - before);
             before = tab.at;
             if at > now.mica {
-                return (tab.kind, along(at));
+                return ((tab.kind, along(at)), tab.dots);
             }
         }
         let each = micas(paragraph.default_tab).max(1);
-        (TabKind::Left, along(edge + ((now.mica - edge) / each + 1) * each))
+        ((TabKind::Left, along(edge + ((now.mica - edge) / each + 1) * each)), paragraph.default_dots)
     }
 
     /// Moves the text after a tab to its stop, and says where it ends.
@@ -526,7 +545,7 @@ impl<'a> Layout<'a> {
     fn align(line: &mut [Placed<'a>], paragraph: &Paragraph, right: i32, end: End) {
         let Some(last) = line.last() else { return };
         let extra = right - (last.x + last.width);
-        let begin = line.iter().rposition(|c| c.role == Role::Tab).map_or(0, |i| i + 1);
+        let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         let pads = line[begin..].iter().filter(|c| c.role == Role::Pad).count() as i32;
         if pads > 0 && (extra < 0 || paragraph.justified && end == End::Full) {
             let (each, more) = (extra.div_euclid(pads), extra.rem_euclid(pads));

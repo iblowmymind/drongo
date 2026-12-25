@@ -116,7 +116,7 @@ impl Picture {
 
     fn character(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
         let Some(glyph) = &c.glyph else {
-            return if c.role != Role::Tab { self.missing(c, baseline) };
+            return if !matches!(c.role, Role::Tab { .. }) { self.missing(c, baseline) };
         };
         for row in (0..glyph.height).filter(|row| rows.contains(&(baseline - glyph.ascent + row))) {
             for column in glyph.columns() {

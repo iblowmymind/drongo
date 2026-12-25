@@ -32,6 +32,8 @@ pub(super) struct Tab {
     /// Points from the paragraph's left limit.
     pub at: i32,
     pub kind: TabKind,
+    /// Dots lead to it.
+    pub dots: bool,
 }
 
 /// Whose rules a paragraph's words are divided by.
@@ -56,6 +58,7 @@ pub(super) struct Paragraph {
     /// Words may be divided at the end of a line.
     pub hyphenated: bool,
     pub default_tab: i32,
+    pub default_dots: bool,
     pub tabs: Vec<Tab>,
 }
 
@@ -72,6 +75,7 @@ impl Paragraph {
         let points = |tab: u16| i32::from(tab >> 3 & 0x7FF);
         const DEFAULT_TAB: usize = 15;
         const TABS: usize = 17;
+        const DOTS: u16 = 4;
         let behavior = byte(13);
         let mut at = 0;
         let tabs = (TABS..len.saturating_sub(1)).step_by(2).map(|i| {
@@ -83,7 +87,7 @@ impl Paragraph {
                 2 => TabKind::Right,
                 _ => TabKind::Decimal,
             };
-            Tab { at, kind }
+            Tab { at, kind, dots: tab & DOTS != 0 }
         }).collect();
         Ok(Paragraph {
             before: byte(4).into(),
@@ -106,6 +110,7 @@ impl Paragraph {
                 other => Language::Other(other),
             },
             default_tab: points(tab(DEFAULT_TAB)),
+            default_dots: tab(DEFAULT_TAB) & DOTS != 0,
             tabs,
         })
     }

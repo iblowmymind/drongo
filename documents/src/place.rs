@@ -245,7 +245,7 @@ impl<'a> Placing<'a> {
                         // and what it shows of a border is its own.
                         const WITH_FRAME: u16 = 2;
                         let size = table.size()?;
-                        let (x, y) = (area.x + (area.width - size.width) / 2, area.y + (area.height - size.height) / 2);
+                        let (x, y) = (area.x + (area.width - size.width).max(0) / 2, area.y + (area.height - size.height).max(0) / 2);
                         placing.table(table, x, y, color, deeper)?;
                         if table.word(8)? & WITH_FRAME == 0 && border.is_empty() {
                             let own = Stroke { width: node.points(20)?, pattern: Pattern::Solid, color };
