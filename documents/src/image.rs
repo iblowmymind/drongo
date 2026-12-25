@@ -7,8 +7,11 @@ use super::text::Color;
 use super::{long, word, words, DocumentError, Result, PAGE};
 
 const SEAL: u16 = 0x5BA0;
-/// The words before a picture's dots.
+/// The words before a picture's dots, and before those of XWS.
 const HEADER: usize = 16;
+const OLDER_HEADER: usize = 14;
+/// What a picture says of its colors: it has none.
+const BLACK_AND_WHITE: usize = 1;
 /// Where a frame's words about its picture begin.
 const TRAIT: usize = 14;
 /// And the color of its dots.
@@ -105,22 +108,25 @@ impl<'a> Dots<'a> {
         let damaged = || DocumentError::Damaged("a picture");
         let index = words(segment.get(..PAGE).ok_or_else(damaged)?);
         // A segment begins with the first page and the pages of each picture.
-        let page = long(&index, number.checked_mul(4).ok_or_else(damaged)?)?;
+        let entry = number.checked_mul(4).ok_or_else(damaged)?;
+        let (page, pages) = (long(&index, entry)?, long(&index, entry + 2)?);
         let bytes = page.checked_mul(PAGE).and_then(|at| segment.get(at..)).ok_or_else(damaged)?;
         let head = words(bytes.get(..2 * HEADER).ok_or_else(damaged)?);
         let w = |at| word(&head, at).map(usize::from);
         if word(&head, 0)? != SEAL {
             return Err(damaged());
         }
+        // XWS kept the number of pages where the colors are now, and nothing
+        // after it.
+        let older = w(12)? == pages && w(14)? != pages;
         let dots = Dots {
             width: w(9)?,
             height: w(10)?,
             pitch: [[long(&head, 1)?, long(&head, 3)?], [long(&head, 5)?, long(&head, 7)?]],
             row: w(11)?,
-            dots: &bytes[2 * HEADER..],
+            dots: &bytes[2 * if older { OLDER_HEADER } else { HEADER }..],
         };
-        const BLACK_AND_WHITE: usize = 1;
-        if w(12)? != BLACK_AND_WHITE || dots.width > dots.row || dots.pitch.as_flattened().contains(&0) || dots.row * dots.height > dots.dots.len() * 8 {
+        if !older && w(12)? != BLACK_AND_WHITE || dots.width > dots.row || dots.pitch.as_flattened().contains(&0) || dots.row * dots.height > dots.dots.len() * 8 {
             return Err(damaged());
         }
         Ok(dots)

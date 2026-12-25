@@ -96,6 +96,16 @@ pub(crate) mod made {
     /// dots by 2, one to the point: black at its corners above, between
     /// them below. `looks` says how large and where.
     pub fn picture(looks: u16) -> Vec<u8> {
+        // One page of black and white dots.
+        picture_with(looks, &[1, 0, 1, 0])
+    }
+
+    /// The same as XWS writes it.
+    pub fn older_picture(looks: u16) -> Vec<u8> {
+        picture_with(looks, &[1, 0])
+    }
+
+    fn picture_with(looks: u16, header: &[u16]) -> Vec<u8> {
         const SEGMENT: u16 = 10;
         let mut tree = Tree::new();
         let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, SEGMENT, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
@@ -104,7 +114,7 @@ pub(crate) mod made {
         let mut image = vec![0; 256];
         (image[0], image[2]) = (1, 1);
         let point = [254, 0, 64_640, 10];
-        image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16, 1, 0, 1, 0, 0x9000, 0x6000]].concat());
+        image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16], header, &[0x9000, 0x6000]].concat());
         let page = tree.page(anchor);
         let text = text_of(&[(BLOCK, block, Vec::new())], 1, (LEFT, RIGHT_TAB), [0; 4]);
         stored(&[(0, &page), (1, &text), (SEGMENT, &image)])
@@ -999,6 +1009,11 @@ fn a_picture_stands_in_its_frame_as_large_as_the_frame_says() {
     assert_eq!(right, [(18, vec![22, 24, 28, 30]), (20, vec![24, 28]), (22, vec![])]);
     assert_eq!(whole, [(11, vec![10, 15, 25, 30]), (16, vec![15, 25]), (21, vec![])]);
     assert_eq!(stretched, [(10, vec![10, 15, 25, 30]), (16, vec![15, 25]), (22, vec![])]);
+}
+
+#[test]
+fn a_picture_of_xws_reads_as_a_later_one() {
+    assert_eq!(shape(&made::older_picture(1 << 12)), shape(&made::picture(1 << 12)));
 }
 
 #[test]
