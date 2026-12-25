@@ -1,10 +1,13 @@
 //! The other servers of the Clearinghouse system: each is asked for its
 //! changes, on a thread of its own, as long as it is in the system.
 
+use super::replicas::system_of_xerox;
 use super::Server;
+use crate::chs::stored::Clock;
 use crate::chs::system::Member;
-use crate::chs::{Name, Scope};
-use crate::xns::client::Courier;
+use crate::chs::{Database, Name, Scope};
+use crate::xns::client::{Courier, Endpoint};
+use crate::xns::idp::Addr;
 use crate::xns::peers::{self, Admin, Refused};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
@@ -165,26 +168,50 @@ pub(super) fn down(me: &Weak<Server>, known: &str, why: &dyn std::fmt::Display) 
 }
 
 /// Join this server to the system of the other servers on its network:
-/// what both know is then known to both.
-pub fn join(s: &Server, admin: Admin) -> Result<Member, Refused> {
-    let own = |e: crate::chs::Error| Refused::Because(crate::exec::chs::problem(&e));
-    if s.chs.servers().len() > 1 {
+/// what both know is then known to both.  The server that let it in.
+pub fn join(s: &Server, admin: Admin) -> Result<Name, Refused> {
+    if s.chs.servers().len() > 1 || !s.chs.xerox_servers().is_empty() {
         return Err(Refused::Because("This server is already on a network with others.".into()));
     }
     let me = s.member().ok_or_else(|| Refused::Because("This server is not registered.".into()))?;
     let domains = s.chs.domains_served(&me.name).map_err(own)?;
     let places = crate::xns::client::clearinghouse::find_clearinghouses(&s.client);
-    let (other, secret) = peers::join(&s.client, &places, &me, &domains, admin)?;
-    s.chs.enter_system(secret).map_err(own)?;
-    take_all(&s.client, &s.chs, &me, &other)?;
+    let other = enter(&s.client, &s.chs, &places, &me, &domains, admin, Clock(s.clock_offset()))?;
     s.refresh_services();
-    s.log("Clearinghouse Service", &format!("Joined the network of {}.", other.name));
+    s.log("Clearinghouse Service", &format!("Joined the network of {other}."));
+    Ok(other)
+}
+
+fn own(e: crate::chs::Error) -> Refused {
+    Refused::Because(crate::exec::chs::problem(&e))
+}
+
+/// Make `chs`, the database of `me`, part of the system the servers at
+/// `places` are in, once `admin` proves to administer it: a Drongo of that
+/// system lets `me` in, and where only Xerox's servers are, `me` enters
+/// itself as those do.  The server that was asked.
+pub fn enter(client: &Arc<Endpoint>, chs: &Database, places: &[Addr], me: &Member, domains: &[(String, String)], admin: Admin, clock: Clock) -> Result<Name, Refused> {
+    match peers::join(client, places, me, domains, admin) {
+        Ok((other, secret)) => {
+            chs.enter_system(secret).map_err(own)?;
+            take_all(client, chs, me, &other)?;
+            Ok(other.name)
+        }
+        Err(Refused::NotDrongo) => enter_xeroxs(client, chs, places, me, domains, admin, clock),
+        Err(e) => Err(e),
+    }
+}
+
+fn enter_xeroxs(client: &Arc<Endpoint>, chs: &Database, places: &[Addr], me: &Member, domains: &[(String, String)], admin: Admin, clock: Clock) -> Result<Name, Refused> {
+    let (copy, other) = system_of_xerox(client, places, me, domains, admin, clock)?;
+    chs.enter_system(copy.secret().map_err(own)?).map_err(own)?;
+    chs.take_over(&copy).map_err(own)?;
+    chs.set_server(me).map_err(own)?;
     Ok(other)
 }
 
 /// The first reading of another server's changes: all there is.
-pub fn take_all(client: &Arc<crate::xns::client::Endpoint>, chs: &crate::chs::Database, me: &Member, other: &Member) -> Result<(), Refused> {
-    let own = |e: crate::chs::Error| Refused::Because(crate::exec::chs::problem(&e));
+fn take_all(client: &Arc<Endpoint>, chs: &Database, me: &Member, other: &Member) -> Result<(), Refused> {
     let sealer = chs.sealer_of_system().map_err(own)?;
     let mut c = Courier::open(client, other.address()).map_err(Refused::Unreached)?;
     let got = peers::changes(&mut c, &sealer, me, (0, 0));

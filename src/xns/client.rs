@@ -843,6 +843,7 @@ pub mod clearinghouse;
 pub mod filing;
 pub mod gap;
 pub mod printing;
+pub mod time;
 
 #[cfg(test)]
 mod tests;

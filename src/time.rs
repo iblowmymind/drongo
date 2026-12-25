@@ -32,6 +32,17 @@ impl ClockOffset {
         moved + self.days * 86_400 + self.hours * 3600 + self.minutes * 60 + self.seconds
     }
 
+    /// The offset that brings a clock from one moment in Unix time to
+    /// another, to the minute: two clocks nobody could tell apart need none.
+    pub fn between(from: i64, to: i64) -> ClockOffset {
+        let years = ClockOffset { years: i64::from(DateTime::from_unix(to).year) - i64::from(DateTime::from_unix(from).year), ..ClockOffset::default() };
+        let rest = to - years.apply(from);
+        if rest.abs() < 60 {
+            return years;
+        }
+        ClockOffset { days: rest / 86_400, hours: rest % 86_400 / 3600, minutes: rest % 3600 / 60, seconds: rest % 60, ..years }
+    }
+
     /// "-28y", "+1d -3h", "2mo"...: signed numbers with units y, mo, d, h, m, s.
     pub fn parse(s: &str) -> Option<ClockOffset> {
         let mut o = ClockOffset::default();
@@ -349,6 +360,17 @@ impl Zone {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_offset_between_two_clocks_brings_one_to_the_other_to_the_minute() {
+        let utc = |s: &str| DateTime::parse(s).unwrap().unix_seconds();
+        let now = utc("2026-12-25 13:41:36");
+        for (there, says) in [("2026-12-25 13:42:10", "0s"), ("1997-12-25 13:41:20", "-29y"), ("1997-12-01 13:41:36", "-29y -24d"), ("2027-01-02 00:00:00", "+1y -357d -13h -41m -36s")] {
+            let o = ClockOffset::between(now, utc(there));
+            assert_eq!(o.to_string(), says);
+            assert!((o.apply(now) - utc(there)).abs() < 60 && ClockOffset::parse(says) == Some(o));
+        }
+    }
 
     #[test]
     fn a_zones_local_time_counts_daylight_time_from_sunday_to_sunday() {

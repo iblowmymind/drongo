@@ -457,8 +457,10 @@ impl Database {
         let mut taken = Vec::new();
         let mut take = |key: Key, state: State, stamp: Stamp, value: Json| taken.push((key, clock.taken(stamp.time), super::system::number(stamp.host), state == State::Alive, value));
         let nobody = Name::default();
-        // A domain is there as long as an entry names its servers.
-        if is_glue(&name.organization) && !is_glue(&name.object) {
+        // A domain or an organization is there as long as an entry names its
+        // servers, which those of the servers themselves do not.
+        let names_servers = state == State::Deleted || properties.iter().any(|p| p.number == property::MEMBERS && p.state == State::Alive);
+        if is_glue(&name.organization) && !is_glue(&name.object) && names_servers {
             let (organization, domain) = if is_glue(&name.domain) { (GLUE, name.object.as_str()) } else { (name.domain.as_str(), name.object.as_str()) };
             if !(state == State::Alive && self.domain_exists(organization, domain)) {
                 take(Key::of("d", &Name::new("", domain, organization), 0, &nobody), state, stamp, Json::Null);
@@ -589,12 +591,13 @@ impl Database {
     /// their names in `CHServers:CHServers`.
     pub fn xerox_servers(&self) -> Vec<Name> {
         let own: Vec<Name> = self.servers().iter().map(|m| super::system::clearinghouse_name(&m.name)).collect();
+        let kept = self.all_domains().unwrap_or_default().into_iter().flat_map(|(o, d)| self.keepers(&o, &d).unwrap_or_default());
+        // One that has just made itself known keeps nothing yet.
+        let known = self.list_objects(&Name::new("*", GLUE, GLUE), property::ADDRESS_LIST).unwrap_or_default().into_iter().map(|o| Name::new(&o, GLUE, GLUE)).filter(|n| !crate::xns::authentication::is_well_known(n));
         let mut v: Vec<Name> = Vec::new();
-        for (o, d) in self.all_domains().unwrap_or_default() {
-            for n in self.keepers(&o, &d).unwrap_or_default() {
-                if !own.iter().chain(&v).any(|k| k.same(&n)) {
-                    v.push(n);
-                }
+        for n in kept.chain(known) {
+            if !own.iter().chain(&v).any(|k| k.same(&n)) {
+                v.push(n);
             }
         }
         v
@@ -718,5 +721,18 @@ mod tests {
         db.admit_xerox(false).unwrap();
         assert!(!db.admits_xerox() && !db.xerox_servers().iter().any(|n| n.same(&real)));
         assert_ne!(db.strong_key(&crate::xns::authentication::well_known()), Some(AUTHENTICATION_KEY));
+    }
+
+    #[test]
+    fn a_servers_own_entry_is_no_organization_and_names_no_domain() {
+        let (a, b) = (parc(), server(2));
+        a.enter(&super::super::system::clearinghouse_name(&name("Real")), &[]).unwrap();
+        a.add_keeper("Xerox", "PARC", &name("Real")).unwrap();
+        for _ in 0..2 {
+            copy(&b, &a);
+        }
+        let of_servers: Vec<String> = b.all_domains().unwrap().into_iter().filter(|(o, _)| o == GLUE).map(|(_, d)| d).collect();
+        assert_eq!(of_servers, ["Xerox"]);
+        assert!(!b.organization_exists("Real") && b.organization_exists("Xerox"));
     }
 }

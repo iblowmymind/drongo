@@ -646,9 +646,11 @@ Drongo servers on one network form a Clearinghouse system, as Services' do. Chec
 - Program 16 (`src/xns/clearinghouse/replicas.rs`, `src/chs/stored.rs`): an entry goes over in Xerox's stored form, each property and member with its stamp and deletions with theirs, passwords sealed with the built-in key. Whole entries go to the Clearinghouse and to the domain's administrators (`CHReader.10`), names and checksums to any known user.
 - Properties 6 and 7, the keys, are read and set by program 2 for a server's own credentials alone (Services 11.2 `KeyStoreImpl`): its Authentication Service asks Drongo's Clearinghouse for the key of anyone logging on.
 - A Drongo compares its entries with each of Xerox's servers every minute, and within seconds of a change of its own (`src/server/replicas.rs`), takes what is newer and offers what is newer here. Services does so at night and mails each change (`CHMailer`); Drongo mails none and reads no such mail.
+- A Drongo joins a system that has only Xerox's servers as they join one another (`CHAdminBImpl.CreateSiblingDomain`, `AddToGlue`), by genesis, Join Network or `chs.join`. A Drongo that answers is asked first. Else the new server reads who keeps what and every domain from the servers that do, checks the administrator's password and access against what it read, and keeps nothing if they are wrong (`system_of_xerox` in `src/server/replicas.rs`). From then on `Allow Xerox Servers` is on. Before each comparison it makes sure the other server has its name and address in `CHServers:CHServers`, since that server looks them up to fetch what it is told of (`CHAntiEntropyImpl.ServerNameToAddr`).
+- A new server takes the network's time as its Clock Offset if its own is a minute or more off. One already set up is refused if its clock is more than five minutes off, as strong credentials would not be taken.
 - Installing a server asks for credentials as `*:Domain:Org` to learn whether the domain is served; without a yes it refuses the name (`a_server_being_installed_learns_that_its_domain_is_served`).
 
-What a real Services 11.2 server did with it is in [GUESTS.md](GUESTS.md). Not tried: SDS servers, more than one of Xerox's servers, and a server whose first copy of a domain is its own rather than Drongo's.
+What a real Services 11.2 server did with it is in [GUESTS.md](GUESTS.md). Not tried: SDS servers, and more than one of Xerox's servers.
 
 ### Authentication
 

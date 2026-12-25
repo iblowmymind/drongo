@@ -476,7 +476,7 @@ fn join_network(s: &mut Session) -> Outcome {
         return Ok(());
     }
     match crate::server::peers::join(&s.server, crate::xns::peers::Admin { name: &admin, password: &password }) {
-        Ok(other) => s.say(&format!("Done.  This server is on the network of {}.", other.name)).map_err(Stop::from),
+        Ok(other) => s.say(&format!("Done.  This server is on the network of {other}.")).map_err(Stop::from),
         Err(e) => s.say(&format!("Problem:  {e}")).map_err(Stop::from),
     }
 }

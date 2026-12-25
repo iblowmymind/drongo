@@ -7,7 +7,7 @@
 
 use super::{name_bytes, stream};
 use crate::chs::stored::{Clock, Described, KeyProperty, Stamp, Stored};
-use crate::chs::{ArgumentProblem, Error, Name, PropertyProblem, UpdateProblem, Which};
+use crate::chs::{property, ArgumentProblem, Error, Name, PropertyProblem, UpdateProblem, Which};
 use crate::xns::authentication::{self, clearinghouse_well_known, Conversation, Credentials};
 use crate::xns::client::{self, Courier, Endpoint, Reply};
 use crate::xns::courier::{Bulk, Malformed, Outcome, Reader, Reject, Writer};
@@ -264,13 +264,61 @@ impl Replica {
     }
 
     fn ask(&mut self, procedure: u16, args: &mut Writer) -> Result<Vec<u8>, Failure> {
+        self.ask_of((PROGRAM, VERSION), procedure, args)
+    }
+
+    fn ask_of(&mut self, (program, version): (u32, u16), procedure: u16, args: &mut Writer) -> Result<Vec<u8>, Failure> {
         let verifier = self.conversation.verifier();
         args.bytes(self.conversation.credentials()).bytes(&verifier);
-        match self.courier.call(PROGRAM, VERSION, procedure, &args.done(), None).map_err(Failure::Unreached)? {
+        match self.courier.call(program, version, procedure, &args.done(), None).map_err(Failure::Unreached)? {
             Reply::Return { results, bulk } => Ok(bulk.unwrap_or(results)),
             Reply::Abort { error, .. } => Err(Failure::Refused(error)),
             Reply::Reject { .. } => Err(Failure::NotOffered),
         }
+    }
+
+    /// Its name.
+    pub fn name(&mut self) -> Result<Name, Failure> {
+        let got = self.ask(WHO, &mut Writer::default())?;
+        Ok(Name::read(&mut Reader::new(&got))?)
+    }
+
+    /// Have it know the server `me` at `at`, which it looks up to fetch
+    /// what `me` tells it of (`CHAntiEntropyImpl.ServerNameToAddr`).
+    pub fn introduce(&mut self, me: &Name, at: Addr) -> Result<(), Failure> {
+        const CREATE: u16 = 2;
+        const ADD_ITEM: u16 = 13;
+        const RETRIEVE_ITEM: u16 = 16;
+        const CHANGE_ITEM: u16 = 17;
+        let clearinghouse = (super::PROGRAM, super::VERSIONS.1);
+        let about = |item: Option<&[u16]>| {
+            let mut w = Writer::default();
+            me.write(&mut w);
+            w.long(property::ADDRESS_LIST);
+            if let Some(item) = item {
+                w.words(item);
+            }
+            w
+        };
+        let item = address_item(at);
+        let procedure = match Failure::unless_refused(self.ask_of(clearinghouse, RETRIEVE_ITEM, &mut about(None)))? {
+            Some(got) => {
+                let r = &mut Reader::new(&got);
+                Name::read(r)?;
+                if r.words()? == item {
+                    return Ok(());
+                }
+                CHANGE_ITEM
+            }
+            None => {
+                let mut w = Writer::default();
+                me.write(&mut w);
+                // Refused when only its address is missing.
+                Failure::unless_refused(self.ask_of(clearinghouse, CREATE, &mut w))?;
+                ADD_ITEM
+            }
+        };
+        self.ask_of(clearinghouse, procedure, &mut about(Some(&item))).map(drop)
     }
 
     /// What it has in a domain.

@@ -321,21 +321,17 @@ impl Database {
     /// Take up another server's changes: each row whose stamp is later
     /// than what is here.  All or nothing; how many rows changed.
     pub fn take_up(&self, server: &Name, changes: &Changes) -> Result<usize> {
-        let mut rows = Vec::with_capacity(changes.rows.len());
-        for j in &changes.rows {
-            let bad = || Error::Other("another server's change could not be read".into());
-            let key = Key::from_json(j).ok_or_else(bad)?;
-            let time = j.get(8).and_then(Json::as_i64).ok_or_else(bad)?;
-            let host = j.get(9).and_then(Json::as_i64).ok_or_else(bad)?;
-            let alive = j.get(10).and_then(Json::as_bool).ok_or_else(bad)?;
-            rows.push((key, time, host, alive, j.get(11).cloned().unwrap_or(Json::Null)));
-        }
-        self.take_rows(rows, Some((server, changes.copy, changes.serial)))
+        self.take_rows(read_rows(changes)?, Some((server, changes.copy, changes.serial)))
+    }
+
+    /// Take up all that another database here says, as it is stamped there.
+    pub fn take_over(&self, other: &Database) -> Result<usize> {
+        self.take_rows(read_rows(&other.changes(0, 0)?)?, None)
     }
 
     /// Take up another server's rows (key, time, host, whether it is there,
     /// value), and note how far that server has now been `heard`.
-    pub(super) fn take_rows(&self, mut rows: Vec<(Key, i64, i64, bool, Json)>, heard: Option<(&Name, i64, i64)>) -> Result<usize> {
+    pub(super) fn take_rows(&self, mut rows: Vec<Row>, heard: Option<(&Name, i64, i64)>) -> Result<usize> {
         // What is there first, each after what it needs (an alias after
         // the objects); then what is gone, the other way around.
         rows.sort_by_key(|(k, _, _, alive, value)| match alive {
@@ -588,6 +584,22 @@ impl Database {
         }
         Ok(())
     }
+}
+
+type Row = (Key, i64, i64, bool, Json);
+
+/// The rows of changes: key, time, host, whether it is there, value.
+fn read_rows(changes: &Changes) -> Result<Vec<Row>> {
+    let mut rows = Vec::with_capacity(changes.rows.len());
+    for j in &changes.rows {
+        let bad = || Error::Other("another server's change could not be read".into());
+        let key = Key::from_json(j).ok_or_else(bad)?;
+        let time = j.get(8).and_then(Json::as_i64).ok_or_else(bad)?;
+        let host = j.get(9).and_then(Json::as_i64).ok_or_else(bad)?;
+        let alive = j.get(10).and_then(Json::as_bool).ok_or_else(bad)?;
+        rows.push((key, time, host, alive, j.get(11).cloned().unwrap_or(Json::Null)));
+    }
+    Ok(rows)
 }
 
 /// Take away a row another server says is gone.

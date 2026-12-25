@@ -202,9 +202,9 @@ CHAdminBImpl.AddDomainToServiceLocked	sds14	differs	Looks whether the domain exi
 CHAdminBImpl.ConfirmCreation	sds14,sds12~	match	A new domain is confirmed by the caller, one in an organization served nowhere twice: src/exec/chs.rs add_domain asks for the organization and for the domain
 CHAdminBImpl.ConfirmCopy	sds14	differs	Asks the other server for the domain's size and lets the caller confirm the copy with it; Drongo copies no domains, GetDomainSize itself is served (clearinghouse.rs)
 CHAdminBImpl.RefuseCHSDomainCopy	sds14,sds12~	differs	Tells that the found server cannot be copied from; no copying in Drongo
-CHAdminBImpl.CreateSiblingDomain	sds14	differs	Copies a whole domain from another Clearinghouse through program 16; a Drongo already holds what the other servers of its system have and only says that it now serves the domain: `add_keeper`
+CHAdminBImpl.CreateSiblingDomain	sds14	differs	Copies a whole domain from another Clearinghouse through program 16; a Drongo copies every domain when it joins, from Xerox's servers so too (`system_of_xerox` in server/replicas.rs), and `add_keeper` only says that it now serves one
 CHAdminBImpl.CopyEachObject	sds14,sds12~	differs	One name of that copy, a vanished object is skipped
-CHAdminBImpl.CopyObject	sds14,sds12~	differs	Fetches one object's stored form, checks it and keeps the newer of two; Drongo stores properties in tables and fetches none
+CHAdminBImpl.CopyObject	sds14,sds12~	differs	Fetches one object's stored form, checks it and keeps the newer of two; `take` in server/replicas.rs with `take_up_stored`, part by part
 CHAdminBImpl.MaybePause	sds14,sds12~	differs	Waits for the compactor every ten objects of a copy; nothing to compact in SQLite
 CHAdminBImpl.SetTrouble	sds14,sds12~	differs	Notes a full heap during a copy; SQLite answers an error, create_domain returns it
 CHAdminBImpl.EachBlock	sds14,sds12~	glue	Writes one block of a fetched object into the heap

@@ -16,11 +16,13 @@
 //! joins it ([`join`]): an administrator's name and password there let it
 //! in, and the domains, users and services known there are known to it.
 
+use crate::chs::stored::Clock;
 use crate::chs::system::Member;
 use crate::chs::{self, Name, Scope};
 use crate::exec::{self, term::Term, Echo, Stop};
-use crate::prefix::profile::{self, NETWORK, SERVER};
+use crate::prefix::profile::{self, NETWORK, SERVER, TIME};
 use crate::prefix::Prefix;
+use crate::time::{ClockOffset, DateTime};
 use crate::xns::client::Endpoint;
 use crate::xns::idp::{Addr, Here};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -249,6 +251,19 @@ pub fn find(hub: &str) -> Result<Found, Problem> {
     }
 }
 
+/// The profile entry that sets the server's clock against this machine's.
+const OFFSET: &str = "Clock Offset";
+
+/// The offset to go by on a network: a new server takes the time its Time
+/// Service tells, if that is not what `set` makes it.
+fn network_clock(client: &Arc<Endpoint>, set: ClockOffset) -> ClockOffset {
+    let here = DateTime::now().unix_seconds();
+    match crate::xns::client::time::on_network(client) {
+        Some(there) if (there - set.apply(here)).abs() >= 60 => ClockOffset::between(here, there),
+        _ => set,
+    }
+}
+
 /// Set up the prefix as one more server of the network on a NetHub, found
 /// with [`find`].  Its domain is made if it is new, and this server then
 /// keeps it.
@@ -268,10 +283,11 @@ pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
     set(SERVER, "Processor Number", &profile::format_processor(host))?;
     let me = Member { name: server.clone(), network: network.network, processor: host, clearinghouse: false };
     let v = Visitor::enter(&g.hub, Here { net: network.network.to_be_bytes(), host }).map_err(|e| problem("hub", format!("No NetHub at {}: {e}.", g.hub)))?;
-    let (other, secret) = crate::xns::peers::join(&v.client, &network.servers, &me, &[], crate::xns::peers::Admin { name: &admin, password: &g.password }).map_err(|e| problem("admin.name", e.to_string()))?;
+    let offset = network_clock(&v.client, p.get(TIME, OFFSET).and_then(|o| ClockOffset::parse(&o)).unwrap_or_default());
     let db = chs::Database::open(&p.path("chs/config.db"), p.sealer.clone(), Name::new("", &server.domain, &server.organization)).map_err(|e| failed(&e))?;
-    db.stamp_with(host).and_then(|()| db.enter_system(secret)).map_err(ch)?;
-    crate::server::peers::take_all(&v.client, &db, &me, &other).map_err(|e| failed(&e))?;
+    db.stamp_with(host).map_err(ch)?;
+    let letting = crate::xns::peers::Admin { name: &admin, password: &g.password };
+    let other = crate::server::peers::enter(&v.client, &db, &network.servers, &me, &[], letting, Clock(crate::server_clock_offset(offset))).map_err(|e| problem("admin.name", e.to_string()))?;
     let admin = db.distinguished(&admin).unwrap_or(admin);
     let new_organization = !db.organization_exists(&server.organization);
     if !db.domain_exists(&server.organization, &server.domain) {
@@ -285,10 +301,13 @@ pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
     }
     set(NETWORK, "Attachment", "Join NetHub")?;
     set(NETWORK, "NetHub Address", &g.hub)?;
+    if !offset.is_zero() {
+        set(TIME, OFFSET, &offset.to_string())?;
+    }
     set(SERVER, "Network Number", &network.network.to_string())?;
     set(SERVER, "Server Description", g.description.trim())?;
     set(SERVER, "Server Name", &server.to_string())?;
-    p.log("Genesis", &format!("{server} joined the network of {}, let in by {admin}", other.name));
+    p.log("Genesis", &format!("{server} joined the network of {other}, let in by {admin}"));
     Ok(())
 }
 

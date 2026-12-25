@@ -383,3 +383,54 @@ fn two_servers_on_two_networks_joined_by_a_circuit_share_logon_files_and_mail() 
     soon("the line is up again", reached);
     soon("what changed meanwhile is taken up", || b.chs.check_password(&ann, "changed"));
 }
+
+#[test]
+fn a_server_joins_a_system_only_xeroxs_servers_are_in_with_the_password_of_who_administers_it() {
+    let hub = hub();
+    // What it answers one of its kind is all that is asked of it here.
+    let real = first("only-xerox", &hub, "Real:PARC:Xerox", &[Service::Clearinghouse]);
+    real.chs.admit_xerox(true).unwrap();
+    let ada = name("Ada:PARC:Xerox");
+    crate::xns::add_user(&real.chs, &ada, "engine", None, "").unwrap();
+    let new = first("joins-xerox", &hub, "Solo:West:Acme", &[Service::Clearinghouse]);
+    crate::xns::add_user(&new.chs, &name("Wes:West:Acme"), "saddle", None, "").unwrap();
+    let places = find_clearinghouses(&new.client);
+    let enter = |me: &Member, brings: &[(String, String)], admin: &str, password: &str| enter_xeroxs(&new.client, &new.chs, &places, me, brings, Admin { name: &name(admin), password }, Clock(0));
+    let me = new.member().unwrap();
+    let brings = [("Acme".to_string(), "West".to_string())];
+    let why = |r: Result<Name, Refused>| r.unwrap_err().to_string();
+    assert_eq!(why(enter(&me, &brings, "Blue:PARC:Xerox", "wrong")), "Invalid name and password.");
+    assert_eq!(why(enter(&me, &brings, "Ada:PARC:Xerox", "engine")), "Ada:PARC:Xerox is not an administrator of PARC:Xerox.");
+    assert_eq!(why(enter(&me, &[("Xerox".into(), "PARC".into())], "Blue:PARC:Xerox", PASSWORD)), "Domain PARC:Xerox is already on that network.");
+    let taken = Member { name: name("Real:West:Acme"), ..me.clone() };
+    assert_eq!(why(enter(&taken, &brings, "Blue:PARC:Xerox", PASSWORD)), "Real:CHServers:CHServers is already registered in the Clearinghouse.");
+    assert!(new.logon("Ada:PARC:Xerox", "engine").is_err() && new.logon("Wes", "saddle").is_ok(), "one not let in is as it was");
+
+    assert_eq!(enter(&me, &brings, "Blue:PARC:Xerox", PASSWORD).unwrap(), name("Real:CHServers:CHServers"));
+    new.refresh_services();
+    assert!(new.logon("Ada:PARC:Xerox", "engine").is_ok(), "all that system knows is known at once");
+    soon("its own users are known to the others", || real.logon("Wes:West:Acme", "saddle").is_ok());
+    assert_eq!(real.chs.keepers("Acme", "West"), Some(vec![name("Solo:CHServers:CHServers")]));
+    let at = real.chs.retrieve_item(&name("Solo:CHServers:CHServers"), property::ADDRESS_LIST).unwrap().1;
+    assert_eq!(crate::xns::client::clearinghouse::read_addresses(&at)[0].host, new.processor());
+    new.chs.add_keeper("Xerox", "PARC", &new.full_name()).unwrap();
+    // The other is asked again as soon as something changed at the one that asks.
+    new.chs.set_password(&ada, "difference").unwrap();
+    crate::xns::add_user(&real.chs, &name("Late:PARC:Xerox"), "later1", None, "").unwrap();
+    soon("a change there comes here", || new.logon("Late:PARC:Xerox", "later1").is_ok());
+    soon("a change here goes there", || real.logon("Ada", "difference").is_ok());
+}
+
+#[test]
+fn a_new_server_goes_by_the_clock_of_the_network_it_joins() {
+    let hub = hub();
+    let p = prefix("clock-old");
+    let admin = genesis::Admin { name: "Blue".into(), password: PASSWORD.into(), description: String::new() };
+    genesis::run(&p, &Genesis { network: 1050, server: "Then:PARC:Xerox".into(), description: String::new(), admin, file_service: "Files".into() }).unwrap();
+    p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
+    p.set(NETWORK, "NetHub Address", &hub.addr.to_string()).unwrap();
+    p.set("Time Service", "Clock Offset", "-29y").unwrap();
+    let _then = start(p, &[Service::Clearinghouse, Service::Time]);
+    let new = another("clock-new", &hub, "Now:PARC:Xerox", "Blue", &[]);
+    assert_eq!(new.profile("Time Service", "Clock Offset"), "-29y");
+}

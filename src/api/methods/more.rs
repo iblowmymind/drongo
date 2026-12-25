@@ -211,7 +211,7 @@ pub fn chs_domain_delete(c: &Call) -> Result<Value, Fault> {
 pub fn chs_join(c: &Call) -> Result<Value, Fault> {
     let admin = crate::chs::Name::parse(c.text("name")?, &c.server.full_name());
     let other = crate::server::peers::join(c.server, crate::xns::peers::Admin { name: &admin, password: c.text("password")? }).map_err(|e| refused(e.to_string()))?;
-    Ok(json!({"server": other.name.to_string()}))
+    Ok(json!({"server": other.to_string()}))
 }
 
 // --- File Service ---

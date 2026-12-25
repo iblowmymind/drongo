@@ -9,12 +9,13 @@
 //! key, from then on with the system's secret, so only a server of the
 //! system reads or answers it.
 
+use super::client::clearinghouse::read_addresses;
 use super::client::{Courier, Endpoint, Error, Reply};
 use super::courier::{Later, Malformed, Outcome, Reader, Reject, Writer};
 use super::idp::Addr;
 use super::Directory;
-use crate::chs::system::{Changes, Member};
-use crate::chs::{crypto, Name};
+use crate::chs::system::{clearinghouse_name, Changes, Member};
+use crate::chs::{crypto, property, Database, Name};
 use crate::prefix::secret::{random, Sealer};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -40,6 +41,8 @@ const NONCE: usize = 16;
 pub enum Refused {
     /// The answering server said so.
     Because(String),
+    /// It is one of Xerox's.
+    NotDrongo,
     Unreached(Error),
 }
 
@@ -47,6 +50,7 @@ impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Refused::Because(why) => f.write_str(why),
+            Refused::NotDrongo => f.write_str("That server is not a Drongo that can be joined."),
             Refused::Unreached(e) => write!(f, "The Clearinghouse could not be asked: {e}."),
         }
     }
@@ -113,6 +117,42 @@ fn refuse(why: &str) -> Outcome {
     Outcome::Abort { error: REFUSED, args: Writer::default().string(why).done() }
 }
 
+/// Whether `admin`, whose password was right, may let `joiner` and the
+/// domains it brings into the system `db` knows; `asked` is in the domain
+/// whose administrators open the system to a new one.
+pub fn admitted(db: &Database, joiner: &Member, domains: &[Name], admin: &Name, asked: &Name) -> Result<(), String> {
+    // Its own domain's administrator, if the domain is there already, or
+    // one of the asked server's: a new domain is nobody's yet.
+    let of = if db.domain_exists(&joiner.name.organization, &joiner.name.domain) { &joiner.name } else { asked };
+    if !db.administers(admin, &of.organization, &of.domain) && !db.administers_organization(admin, &joiner.name.organization) {
+        return Err(format!("{admin} is not an administrator of {}:{}.", of.domain, of.organization));
+    }
+    if let Some(d) = domains.iter().find(|d| db.domain_exists(&d.organization, &d.domain)) {
+        return Err(format!("Domain {}:{} is already on that network.", d.domain, d.organization));
+    }
+    // One that was let in and did not get to the end asks again.
+    let servers = db.servers();
+    let again = servers.iter().any(|m| m.name.same(&joiner.name) && m.processor == joiner.processor) || {
+        let entry = db.retrieve_item(&joiner.name, property::ADDRESS_LIST);
+        entry.is_ok_and(|(_, at)| read_addresses(&at).iter().any(|a| a.host == joiner.processor))
+    };
+    if again {
+        return Ok(());
+    }
+    if let Some(m) = servers.iter().find(|m| crate::xns::xchar::equivalent(&m.name.object, &joiner.name.object)) {
+        return Err(format!("The server name {} is already used by {}.", joiner.name.object, m.name));
+    }
+    if let Some(m) = servers.iter().find(|m| m.processor == joiner.processor) {
+        return Err(format!("The processor number {} is already that of {}.", crate::exec::format::processor(m.processor), m.name));
+    }
+    // Its name as a Clearinghouse server is free too: Xerox's servers and
+    // the organizations are named there.
+    match [joiner.name.clone(), clearinghouse_name(&joiner.name)].iter().find_map(|n| db.distinguished(n)) {
+        Some(n) => Err(format!("{n} is already registered in the Clearinghouse.")),
+        None => Ok(()),
+    }
+}
+
 /// Join [administrator, nonce, sealed {server, domains}] -> [sealed
 /// {server, secret}]: the administrator's password opens the system to a
 /// new server.
@@ -130,25 +170,8 @@ fn join_asked(dir: &Arc<Directory>, r: &mut Reader) -> Result<Outcome, Malformed
     };
     let joiner = asked.get("server").and_then(read_member).ok_or(Malformed)?;
     let domains: Vec<Name> = asked.get("domains").and_then(Value::as_array).ok_or(Malformed)?.iter().filter_map(|d| d.as_str().map(|d| Name::parse(&format!("x:{d}"), &Name::default()))).collect();
-    // Its own domain's administrator, if the domain is here already, or
-    // one of this server's: a new domain is nobody's yet.
-    let of = if db.domain_exists(&joiner.name.organization, &joiner.name.domain) { &joiner.name } else { &dir.server };
-    if !db.administers(&admin, &of.organization, &of.domain) && !db.administers_organization(&admin, &joiner.name.organization) {
-        return Ok(refuse(&format!("{admin} is not an administrator of {}:{}.", of.domain, of.organization)));
-    }
-    if let Some(d) = domains.iter().find(|d| db.domain_exists(&d.organization, &d.domain)) {
-        return Ok(refuse(&format!("Domain {}:{} is already on that network.", d.domain, d.organization)));
-    }
-    // One that was let in and did not get to the end asks again.
-    let again = db.servers().iter().any(|m| m.name.same(&joiner.name) && m.processor == joiner.processor);
-    if let Some(m) = db.servers().iter().find(|m| !again && crate::xns::xchar::equivalent(&m.name.object, &joiner.name.object)) {
-        return Ok(refuse(&format!("The server name {} is already used by {}.", joiner.name.object, m.name)));
-    }
-    if let Some(m) = db.servers().iter().find(|m| !again && m.processor == joiner.processor) {
-        return Ok(refuse(&format!("The processor number {} is already that of {}.", crate::exec::format::processor(m.processor), m.name)));
-    }
-    if !again && db.distinguished(&joiner.name).is_some() {
-        return Ok(refuse(&format!("{} is already registered in the Clearinghouse.", joiner.name)));
+    if let Err(why) = admitted(db, &joiner, &domains, &admin, &dir.server) {
+        return Ok(refuse(&why));
     }
     let (Ok(secret), Some(me)) = (db.secret(), db.servers().into_iter().find(|m| m.name.same(&dir.server))) else { return Ok(refuse("The Clearinghouse database could not be read.")) };
     if db.set_server(&joiner).is_err() {
@@ -194,7 +217,7 @@ fn answered(reply: Reply) -> Result<Vec<u8>, Refused> {
     match reply {
         Reply::Return { results, bulk } => Ok(bulk.unwrap_or(results)),
         Reply::Abort { error: REFUSED, args } => Err(Refused::Because(Reader::new(&args).string().unwrap_or_default())),
-        Reply::Abort { .. } | Reply::Reject { .. } => Err(Refused::Because("That server is not a Drongo that can be joined.".into())),
+        Reply::Abort { .. } | Reply::Reject { .. } => Err(Refused::NotDrongo),
     }
 }
 
@@ -209,16 +232,17 @@ pub struct Admin<'a> {
 /// `domains` are those `me` brings.  The server that did, and the system's
 /// secret.
 pub fn join(ep: &Arc<Endpoint>, places: &[Addr], me: &Member, domains: &[(String, String)], admin: Admin) -> Result<(Member, [u8; 32]), Refused> {
-    let mut why = Refused::Because("No Clearinghouse answered.".into());
+    let mut why = None;
     for &at in places {
         match ask_in(ep, at, me, domains, admin) {
             Ok(j) => return Ok(j),
             // What a server says of it tells more than one that is silent.
-            Err(e @ Refused::Because(_)) => why = e,
-            Err(_) => {}
+            Err(e @ Refused::Because(_)) => why = Some(e),
+            Err(Refused::NotDrongo) => drop(why.get_or_insert(Refused::NotDrongo)),
+            Err(Refused::Unreached(_)) => {}
         }
     }
-    Err(why)
+    Err(why.unwrap_or_else(|| Refused::Because("No Clearinghouse answered.".into())))
 }
 
 fn ask_in(ep: &Arc<Endpoint>, at: Addr, me: &Member, domains: &[(String, String)], admin: Admin) -> Result<(Member, [u8; 32]), Refused> {

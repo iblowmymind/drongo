@@ -113,6 +113,21 @@ NetHub, with `Allow Xerox Servers` on:
 - From it to Drongo: a new user, a deletion, a group's new member.
 - Stopped and started again, it is logged as down and up, and catches up.
 
+A Drongo can also join a network whose only Clearinghouses are Xerox's, in
+genesis or with Join Network, with the name and password of an administrator
+there. Seen with a Services 11.2 server alone on its network:
+
+- A new Drongo takes the network's number and time from it, reads all it knows,
+  and enters itself there. The real server lists it, UP, as a server of
+  `PARC:Xerox` after `Add Domain` on the Drongo.
+- A user added at either logs on at the other, also with the first one stopped.
+- A group made on Drongo and given access on the real server lets its member
+  Enable on Drongo.
+- A user added at Drongo and a domain added at the real server while its
+  Clearinghouse was stopped are at both after it started.
+- A Drongo with a domain of its own joins, and its users log on at the real
+  server.
+
 Run it with `--realtime` and Drongo's Clock Offset at -29y. `Install Service`
 is offered only after a start that is not the normal one (interrupt point 3).
 

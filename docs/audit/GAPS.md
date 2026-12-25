@@ -38,13 +38,6 @@ counts and 400 dots to the inch.
 the Executive or in the Manager is not turned into Xerox character codes, so such a name or password does
 not match the one a workstation sends.
 
-**Registering in a Clearinghouse Xerox made.** A Services server enters itself and its services in the
-Clearinghouse that serves its domain, wherever that runs, with the administrator's credentials
-(`SelfRegImpl`). Drongo servers of one system know each other's entries, keys and groups. One of
-Xerox's servers can join a Drongo's system (`Allow Xerox Servers`); a Drongo cannot join a system only
-Xerox's servers are in. There it must be entered by hand, strong credentials issued there for it do not
-work, as it does not know the key, and groups kept there are not looked into.
-
 **X.400.** The Services 11.2 Mail Gateway also carries mail to X.400 partners (P1 and P2 over a reliable
 transfer, OSI transport and X.25) and has the operator commands for it: Add, Change, Delete, List and Show
 Partner, Add, Delete and Show Message Domain, Add, Change, Delete and Show Mail Gateway Info, Change Code
