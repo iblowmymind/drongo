@@ -101,7 +101,7 @@ class ParcMirror(unittest.TestCase):
         self.assertEqual(files["Cedar6.1/Top/Old.dm!1_/Bravo.State!1"], b"state")
         line = files["Cedar6.1/Top/.xns-attributes"].decode().splitlines()[0]
         stamp = pm.timestamp("14-Jun-1986 09:15:50 PDT") + pm.XEROX_EPOCH
-        self.assertEqual(line, f"DLion.germ!9\tname=DLion.germ\tversion=9\ttype=4101\tcreatedOn={stamp}\tmodifiedOn={stamp}\tcreatedBy=::Atkinson.pa")
+        self.assertEqual(line, f"DLion.germ!9\tname=DLion.germ\ttype=4101\tcreatedOn={stamp}\tmodifiedOn={stamp}\tcreatedBy=::Atkinson.pa")
         self.assertFalse((self.out / ".parc-mirror").exists())
 
     def test_a_volume_a_drawer_a_folder_a_file_or_a_pattern_can_be_chosen(self):

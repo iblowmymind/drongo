@@ -483,10 +483,10 @@ def split_version(name):
     return (match[1], int(match[2])) if match and int(match[2]) < 0xFFFF else (name, 1)
 
 
-def attributes(host, name, version, record):
+def attributes(host, name, record):
     """A file's line in its folder's attributes file."""
     on = min(max(record.made + XEROX_EPOCH, 0), 0xFFFF_FFFF)
-    line = [field(host), f"name={field(name)}", f"version={version}"]
+    line = [field(host), f"name={field(name)}"]
     if record.kind in FILE_TYPES:
         line.append(f"type={FILE_TYPES[record.kind]}")
     line += [f"createdOn={on}", f"modifiedOn={on}"]
@@ -686,7 +686,7 @@ class Archives:
                     ready = [(host, name, version, *self.fetch(source)) for host, name, version, source in files]
                     add(here, now)
                     if files:
-                        text(f"{here}/{SIDECAR}", "".join(attributes(h, n, v, r) for h, n, v, _, r in ready).encode())
+                        text(f"{here}/{SIDECAR}", "".join(attributes(h, n, r) for h, n, _, _, r in ready).encode())
                     for host, _, _, waiting, record in ready:
                         with waiting.open("rb") as data:
                             add(f"{here}/{host}", record.made, record.size, data)
