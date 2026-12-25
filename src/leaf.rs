@@ -348,11 +348,7 @@ impl Leaf {
             } else {
                 return Err(ERR_FILE_NOT_FOUND);
             };
-            let writable = write && self.store.writable(&entry);
-            if write && !writable {
-                return Err(ERR_ACCESS_DENIED);
-            }
-            OpenFile::open(entry, writable).map_err(|_| ERR_FILE_NOT_FOUND)
+            OpenFile::open(entry, write).map_err(|_| ERR_FILE_NOT_FOUND)
         })();
         match opened {
             Ok(file) => {
@@ -703,7 +699,7 @@ mod tests {
             .handle_op(&mut conn, OP_READ, &leader_req, leader_op)
             .remove(0);
         assert_eq!(be16(&leader, 0), op_word(OP_READ, true, 11));
-        assert_eq!(leader[10], 0); // Plain folders have no recorded author.
+        assert_eq!(leader[10], 0); // No author is recorded.
 
         let mut close_req = Vec::new();
         put16(&mut close_req, op_word(OP_CLOSE, false, 4));

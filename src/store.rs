@@ -1,21 +1,15 @@
 //! The files a Pup file server publishes: shared host folders, each a
 //! volume (top-level directory) on a named server.
 //!
-//! A folder is read one of two ways:
+//! A folder is served as it is on disk: names keep their case, `name!3` is
+//! version 3 of `name` (a name without `!n` is version 1), and the creation
+//! date is the file's modification time.  Files can be stored (as the next
+//! version, `name!n`) and deleted.
 //!
-//! - **An archive export** has a `MANIFEST.tsv`: one line per file, with
-//!   its path under the folder (`top/DLion.germ!9`), type, size, creation
-//!   date, author and status, as the Cedar 6.1 mirror of the PARC archive
-//!   has.  Directory names on disk are lower case there; their real case
-//!   comes from a title-case table, `dircase.tsv` in the folder or
-//!   `../dircase/<folder>.tsv` beside it, mapping each directory
-//!   (`top`) to its full name (`[Cyan]<Cedar6.1>Top>`).  Such a folder is
-//!   served as the archive was: every version, with the recorded dates, and
-//!   read-only.
-//! - **Any other folder** is served as it is on disk: names keep their
-//!   case, `name!3` is version 3 of `name` (a name without `!n` is version
-//!   1), and the creation date is the file's modification time.  Files can
-//!   be stored (as the next version, `name!n`) and deleted.
+//! No file in a folder changes how the rest of it is read.  A download of
+//! the PARC archive (`scripts/parc-mirror.py`) records its files' facts in
+//! `MANIFEST.tsv` and `dircase.tsv`; the Manager applies them when the files
+//! are imported, and here they are files like any other.
 
 use crate::xns::spool::Spool;
 use std::collections::BTreeMap;
@@ -84,7 +78,7 @@ pub struct Entry {
     pub author: String,
     /// "Text" or "Binary" when recorded; otherwise worked out from the bytes.
     pub ftype: Option<&'static str>,
-    /// Index of the share; writes are allowed only in plain folders.
+    /// Index of the share.
     pub share: usize,
 }
 
@@ -107,7 +101,6 @@ impl Entry {
 
 struct Loaded {
     share: Share,
-    archive: bool,
     entries: Vec<Entry>,
     scanned: Option<std::time::Instant>,
 }
@@ -192,7 +185,7 @@ pub fn pup_date(local: i64) -> String {
     format!("{:02}-{}-{:02} {:02}:{:02}:{:02}", d, MONTHS[m as usize - 1], y.rem_euclid(100), r / 3600, r / 60 % 60, r % 60)
 }
 
-/// Seconds since 1970 of an FTP or archive date (`02-Jul-86 13:16:20 PDT`,
+/// Seconds since 1970 of an FTP date (`02-Jul-86 13:16:20 PDT`,
 /// `02-Jul-1986 ...`); zone names as an IFS knows them, Pacific if none.
 pub fn parse_date(s: &str) -> Option<i64> {
     let mut it = s.split_whitespace();
@@ -226,65 +219,6 @@ pub fn parse_date(s: &str) -> Option<i64> {
     Some(days_from_civil(y, m, d) * 86_400 + hh * 3600 + mm * 60 + ss - off * 3600)
 }
 
-/// A date from an archive manifest.  The CHM listings (four-digit years)
-/// give PST times an hour early outside the 1987-2006 daylight-time
-/// window; dates taken from DF files (two-digit years) are true.
-fn manifest_date(s: &str) -> String {
-    let four = s.split('-').nth(2).is_some_and(|y| y.split(' ').next().is_some_and(|y| y.len() == 4));
-    let Some(mut t) = parse_date(s) else { return s.to_string() };
-    if four && s.trim_end().ends_with("PST") {
-        // Local clock time as written.
-        let local = t - 8 * 3600;
-        let (y, _, _) = civil_from_days(local.div_euclid(86_400));
-        let start = sunday(y, 4, 1) * 86_400 + 2 * 3600;
-        let end = sunday(y, 10, 0) * 86_400 + 3600;
-        if !(start <= local && local < end) {
-            t += 3600;
-            let local = t - 8 * 3600;
-            let (y, m, d) = civil_from_days(local.div_euclid(86_400));
-            let r = local.rem_euclid(86_400);
-            return format!("{:02}-{}-{:02} {:02}:{:02}:{:02} PST", d, MONTHS[m as usize - 1], y.rem_euclid(100), r / 3600, r / 60 % 60, r % 60);
-        }
-    }
-    // Same instant, IFS form (two-digit year), zone as written.
-    let mut p = s.splitn(3, '-');
-    let (d, mon, rest) = (p.next().unwrap_or(""), p.next().unwrap_or(""), p.next().unwrap_or(""));
-    let (y, tail) = rest.split_once(' ').unwrap_or((rest, ""));
-    let y = if y.len() == 4 { &y[2..] } else { y };
-    let _ = &mut t;
-    format!("{:02}-{}-{} {}", d.parse::<u32>().unwrap_or(0), mon, y, tail)
-}
-
-/// `[Cyan]<Cedar6.1>Top>` -> ("Cyan", ["Cedar6.1", "Top"])
-fn parse_title(t: &str) -> (String, Vec<String>) {
-    let t = t.trim();
-    let (server, rest) = match t.strip_prefix('[') {
-        Some(r) => r.split_once(']').map_or(("", r), |(s, r)| (s, r)),
-        None => ("", t),
-    };
-    let rest = rest.trim_start_matches('<').trim_end_matches('>');
-    (server.to_string(), rest.split('>').filter(|c| !c.is_empty()).map(str::to_string).collect())
-}
-
-/// The title-case table for an archive folder.
-fn dircase_for(dir: &Path) -> BTreeMap<String, (String, Vec<String>)> {
-    let mut cands = vec![dir.join("dircase.tsv"), dir.join("DIRCASE.tsv")];
-    if let (Some(parent), Some(name)) = (dir.parent(), dir.file_name()) {
-        cands.push(parent.join("dircase").join(format!("{}.tsv", name.to_string_lossy())));
-    }
-    let mut out = BTreeMap::new();
-    for c in cands {
-        let Ok(text) = std::fs::read_to_string(&c) else { continue };
-        for line in text.lines() {
-            if let Some((rel, title)) = line.split_once('\t') {
-                out.insert(rel.trim().to_string(), parse_title(title));
-            }
-        }
-        break;
-    }
-    out
-}
-
 fn split_version(leaf: &str) -> (String, u32) {
     if let Some((n, v)) = leaf.rsplit_once('!') {
         if !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()) {
@@ -306,66 +240,6 @@ fn pup_server(name: &str) -> &str {
 }
 
 impl Loaded {
-    fn load(share: Share, k: usize) -> Loaded {
-        let manifest = share.dir.join("MANIFEST.tsv");
-        let mut l = Loaded { share, archive: manifest.is_file(), entries: Vec::new(), scanned: None };
-        if l.archive {
-            l.load_archive(k, &manifest);
-        } else {
-            l.scan(k);
-        }
-        l
-    }
-
-    fn load_archive(&mut self, k: usize, manifest: &Path) {
-        let case = dircase_for(&self.share.dir);
-        // The volume the table gives the folder itself, which the share's
-        // own volume name replaces.
-        let root = case.get("").and_then(|(_, d)| d.first().cloned());
-        let server = pup_server(&self.share.server).to_ascii_lowercase();
-        let Ok(text) = std::fs::read_to_string(manifest) else { return };
-        for line in text.lines() {
-            let f: Vec<&str> = line.split('\t').collect();
-            if f.len() < 7 || f[6] != "ok" {
-                continue;
-            }
-            let (d, leaf) = f[0].rsplit_once('/').unwrap_or(("", f[0]));
-            let (name, version) = split_version(leaf);
-            let (srv, mut dirs) = match case.get(d) {
-                Some((s, dirs)) => (s.to_ascii_lowercase(), dirs.clone()),
-                None => {
-                    let mut v = vec![root.clone().unwrap_or_else(|| self.share.volume.clone())];
-                    v.extend(d.split('/').filter(|c| !c.is_empty()).map(str::to_string));
-                    (String::new(), v)
-                }
-            };
-            if !self.share.volume.is_empty() {
-                match (&root, dirs.first()) {
-                    (Some(r), Some(first)) if first.eq_ignore_ascii_case(r) => dirs[0] = self.share.volume.clone(),
-                    (None, _) if case.is_empty() => dirs[0] = self.share.volume.clone(),
-                    _ => {}
-                }
-            }
-            let ftype = match f[1] {
-                "Text" => Some("Text"),
-                "Binary" | "Tioga" => Some("Binary"),
-                _ => None,
-            };
-            self.entries.push(Entry {
-                server: if server.is_empty() { srv } else { server.clone() },
-                dirs,
-                name,
-                version,
-                path: self.share.dir.join(f[0]),
-                size: f[2].parse().unwrap_or(0),
-                date: manifest_date(f[3]),
-                author: f[4].to_string(),
-                ftype,
-                share: k,
-            });
-        }
-    }
-
     fn scan(&mut self, k: usize) {
         self.entries.clear();
         let server = pup_server(&self.share.server).to_ascii_lowercase();
@@ -458,15 +332,18 @@ pub fn pattern(pat: &str, name: &str) -> bool {
 impl FileStore {
     pub fn new(shares: Vec<Share>) -> FileStore {
         let mut log = Vec::new();
-        let loaded: Vec<Loaded> = shares.into_iter().enumerate().map(|(k, s)| Loaded::load(s, k)).collect();
+        let loaded: Vec<Loaded> = shares.into_iter().enumerate().map(|(k, share)| {
+            let mut l = Loaded { share, entries: Vec::new(), scanned: None };
+            l.scan(k);
+            l
+        }).collect();
         for l in &loaded {
             log.push(format!(
-                "ftp: [{}]<{}> = {} ({} files{})",
+                "ftp: [{}]<{}> = {} ({} files)",
                 l.share.server,
                 l.share.volume,
                 l.share.dir.display(),
                 l.entries.len(),
-                if l.archive { ", archive export" } else { "" }
             ));
         }
         FileStore { shares: Mutex::new(loaded), log }
@@ -476,14 +353,9 @@ impl FileStore {
     pub fn servers(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for l in self.shares.lock().unwrap().iter() {
-            let mut names = vec![pup_server(&l.share.server).to_string()];
-            if l.archive && l.share.server.is_empty() {
-                names = l.entries.iter().map(|e| e.server.clone()).collect();
-            }
-            for n in names {
-                if !n.is_empty() && !out.iter().any(|o| o.eq_ignore_ascii_case(&n)) {
-                    out.push(n);
-                }
+            let n = pup_server(&l.share.server);
+            if !n.is_empty() && !out.iter().any(|o| o.eq_ignore_ascii_case(n)) {
+                out.push(n.to_string());
             }
         }
         out
@@ -492,7 +364,7 @@ impl FileStore {
     fn refresh(&self) {
         let mut sh = self.shares.lock().unwrap();
         for (k, l) in sh.iter_mut().enumerate() {
-            if !l.archive && l.scanned.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
+            if l.scanned.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
                 l.scan(k);
             }
         }
@@ -541,11 +413,11 @@ impl FileStore {
         let server = server.map(|s| pup_server(s).to_ascii_lowercase());
         self.shares.lock().unwrap().iter().any(|l| {
             l.entries.iter().any(|e| e.dirs[0].eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| e.server.is_empty() || e.server == *s))
-                || (!l.archive && l.share.volume.eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s)))
+                || (l.share.volume.eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s)))
         })
     }
 
-    /// Where a stored file goes and the version it becomes: in a plain
+    /// Where a stored file goes and the version it becomes: in the
     /// folder whose volume the name starts with, through existing
     /// subfolders (matched without regard to case), as the next version.
     pub fn store_target(&self, server: Option<&str>, req: &Request) -> Option<(PathBuf, Entry)> {
@@ -556,7 +428,7 @@ impl FileStore {
         let sh = self.shares.lock().unwrap();
         let server = server.map(pup_server);
         let (k, l) = sh.iter().enumerate().find(|(_, l)| {
-            !l.archive && l.share.volume.eq_ignore_ascii_case(&req.comps[0]) && server.is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s))
+            l.share.volume.eq_ignore_ascii_case(&req.comps[0]) && server.is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s))
         })?;
         let mut p = l.share.dir.clone();
         let mut dirs = vec![l.share.volume.clone()];
@@ -617,15 +489,7 @@ impl FileStore {
         Ok(e)
     }
 
-    /// Whether a file may be deleted (only in plain folders).
-    pub fn writable(&self, e: &Entry) -> bool {
-        self.shares.lock().unwrap().get(e.share).is_some_and(|l| !l.archive)
-    }
-
     pub fn delete(&self, e: &Entry) -> std::io::Result<()> {
-        if !self.writable(e) {
-            return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "Access denied"));
-        }
         std::fs::remove_file(&e.path)?;
         let mut sh = self.shares.lock().unwrap();
         if let Some(l) = sh.get_mut(e.share) {
@@ -653,13 +517,6 @@ mod tests {
         assert_eq!(parse_date("02-Jul-86 13:16:20 PDT"), Some(520_719_380));
         assert_eq!(ftp_date(520_719_380), "02-Jul-86 13:16:20 PDT");
         assert_eq!(ftp_date(533_000_000), "21-Nov-86 15:33:20 PST");
-        // CHM listings: an hour early outside the 1987-2006 window.
-        assert_eq!(manifest_date("28-Feb-1985 01:29:27 PST"), "28-Feb-85 02:29:27 PST");
-        assert_eq!(manifest_date("26-Aug-1986 15:07:17 PDT"), "26-Aug-86 15:07:17 PDT");
-        // Inside the window (in April 1986 the old rule still had PST).
-        assert_eq!(manifest_date("10-Apr-1986 12:00:00 PST"), "10-Apr-86 12:00:00 PST");
-        // DF dates are true.
-        assert_eq!(manifest_date("18-Jun-85 15:47:08 PDT"), "18-Jun-85 15:47:08 PDT");
         assert_eq!(pup_time("01-Jan-01 00:00:00 GMT"), 0);
         // What a guest sends as a date need not be one (this one panicked).
         for not_a_date in ["5-4@\u{e9}\u{df}y 1:2", "1-Jan-99999999999 0:0", "1-Jan-86 999:0:0", "99-Jan-86 0:0", ""] {
@@ -681,40 +538,15 @@ mod tests {
     }
 
     #[test]
-    fn archive_and_plain_folders() {
-        let base = std::env::temp_dir().join(format!("dunnock-store-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        let arch = base.join("cedar6.1");
-        std::fs::create_dir_all(arch.join("top")).unwrap();
-        std::fs::create_dir_all(base.join("dircase")).unwrap();
-        std::fs::write(arch.join("top").join("DLion.germ!8"), b"old").unwrap();
-        std::fs::write(arch.join("top").join("DLion.germ!9"), b"new!").unwrap();
-        std::fs::write(
-            arch.join("MANIFEST.tsv"),
-            "top/DLion.germ!8\tBinary\t3\t01-Jun-1986 10:00:00 PDT\tA.pa\t3\tok\ntop/DLion.germ!9\tBinary\t4\t13-Jun-1986 17:55:50 PDT\tAtkinson.pa\t4\tok\n",
-        )
-        .unwrap();
-        std::fs::write(base.join("dircase").join("cedar6.1.tsv"), "\t[Cyan]<Cedar6.1>\ntop\t[Cyan]<Cedar6.1>Top>\n").unwrap();
-        let plain = base.join("user");
+    fn a_shared_folder_is_found_whatever_the_case_and_a_store_adds_a_version() {
+        let plain = std::env::temp_dir().join(format!("drongo-store-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&plain);
         std::fs::create_dir_all(plain.join("Sub")).unwrap();
         std::fs::write(plain.join("Sub").join("Notes.txt"), b"hi").unwrap();
-        let s = FileStore::new(vec![
-            Share { server: "Cyan".into(), volume: "Cedar6.1".into(), dir: arch.clone() },
-            Share { server: "Ivy".into(), volume: "CedarUser".into(), dir: plain.clone() },
-        ]);
-        assert_eq!(s.servers(), ["Cyan", "Ivy"]);
+        let s = FileStore::new(vec![Share { server: "Ivy".into(), volume: "CedarUser".into(), dir: plain.clone() }]);
+        assert_eq!(s.servers(), ["Ivy"]);
         let r = |n: &str| Request::parse(None, n, None, None).unwrap();
-        let hits = s.lookup(Some("cyan"), &r("<cedar6.1>top>dlion.germ"));
-        assert_eq!(hits.len(), 1);
-        assert_eq!(hits[0].full(), "<Cedar6.1>Top>DLion.germ!9");
-        assert_eq!(hits[0].author, "Atkinson.pa");
-        assert_eq!(s.lookup(Some("cyan"), &r("<Cedar6.1>Top>DLion.germ!*")).len(), 2);
-        assert_eq!(s.lookup(Some("cyan"), &r("<Cedar6.1>Top>DLion.germ!L"))[0].version, 8);
-        assert!(s.lookup(Some("ivy"), &r("<Cedar6.1>Top>DLion.germ")).is_empty());
-        // A renamed volume replaces the table's.
-        let s2 = FileStore::new(vec![Share { server: "Cyan".into(), volume: "Release".into(), dir: arch.clone() }]);
-        assert_eq!(s2.lookup(None, &r("<Release>Top>*"))[0].dirs, ["Release", "Top"]);
-        // Plain folders keep the file system's case; stores add versions.
+        assert!(s.lookup(Some("cyan"), &r("<cedaruser>sub>notes.txt")).is_empty());
         let hits = s.lookup(Some("ivy"), &r("<cedaruser>sub>notes.txt"));
         assert_eq!(hits[0].full(), "<CedarUser>Sub>Notes.txt!1");
         let (p, e) = s.store_target(Some("ivy"), &r("<CedarUser>sub>Notes.txt")).unwrap();
@@ -722,8 +554,28 @@ mod tests {
         s.store(e, b"two", "02-Jul-86 13:16:20 PDT").unwrap();
         let hits = s.lookup(Some("ivy"), &r("<CedarUser>Sub>Notes.txt"));
         assert_eq!((hits[0].version, hits[0].date.as_str()), (2, "02-Jul-86 13:16:20 PDT"));
-        assert!(s.store_target(Some("cyan"), &r("<Cedar6.1>Top>x")).is_none());
-        let _ = std::fs::remove_dir_all(base);
+        assert_eq!(s.lookup(Some("ivy"), &r("<CedarUser>Sub>Notes.txt!*")).len(), 2);
+        assert_eq!(s.lookup(Some("ivy"), &r("<CedarUser>Sub>Notes.txt!L"))[0].version, 1);
+        let _ = std::fs::remove_dir_all(plain);
+    }
+
+    /// A MANIFEST.tsv once turned its folder into a read-only view of what
+    /// it listed, and hid everything else in it.
+    #[test]
+    fn a_manifest_in_a_shared_folder_hides_nothing_and_stops_no_store() {
+        let dir = std::env::temp_dir().join(format!("drongo-store-manifest-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("Notes.txt"), b"hi").unwrap();
+        std::fs::write(dir.join("DLion.germ!9"), b"germ").unwrap();
+        std::fs::write(dir.join("MANIFEST.tsv"), "DLion.germ!9\tBinary\t4\t13-Jun-1986 17:55:50 PDT\tAtkinson.pa\t4\tok\n").unwrap();
+        let s = FileStore::new(vec![Share { server: "Cyan".into(), volume: "Top".into(), dir: dir.clone() }]);
+        let r = |n: &str| Request::parse(None, n, None, None).unwrap();
+        assert_eq!(s.lookup(None, &r("<Top>*")).len(), 3);
+        assert_eq!(s.lookup(None, &r("<Top>DLion.germ"))[0].version, 9);
+        let (_, e) = s.store_target(None, &r("<Top>Notes.txt")).unwrap();
+        assert_eq!(s.store(e, b"two", "").unwrap().version, 2);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     /// Two connections storing one name are both told the same next

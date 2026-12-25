@@ -380,10 +380,7 @@ pub struct Tree {
 }
 
 impl Tree {
-    /// Plain folders only: an archive export (with a MANIFEST.tsv) is the
-    /// Pup servers' alone.
     pub fn new(shares: Vec<Share>) -> Tree {
-        let shares: Vec<Share> = shares.into_iter().filter(|s| !s.dir.join("MANIFEST.tsv").is_file()).collect();
         let mut volumes: Vec<String> = Vec::new();
         for s in &shares {
             if !volumes.iter().any(|v| v.eq_ignore_ascii_case(&s.server)) {
@@ -427,7 +424,7 @@ impl Tree {
                 (k.id, *policy) = (None, None);
             }
         }
-        for s in served.into_iter().filter(|s| !s.share.dir.join("MANIFEST.tsv").is_file()) {
+        for s in served {
             let drawer = Known { id: Some(s.id), first_name: s.first_name };
             match known.iter().position(|k| k.id == drawer.id) {
                 Some(i) => (t.shares[i], t.policy[i], known[i]) = (s.share, Some(s.policy), drawer),

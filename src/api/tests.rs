@@ -679,6 +679,27 @@ fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_c
     assert_eq!(names, ["[Cyan]<Murray>NetExec.boot", "[Cyan]<Murray>MesaNetExec.boot"]);
 }
 
+/// A MANIFEST.tsv in a drawer once took the drawer away from the File
+/// Service: nothing in it was listed and nothing more could be stored.
+#[test]
+fn a_manifest_stored_in_a_drawer_leaves_its_files_listed_and_takes_more() {
+    let s = server("drawer-manifest");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |r: Value| {
+        assert!(r["error"].is_null(), "{r}");
+        r["result"].clone()
+    };
+    ok(call(&s, &admin, "fs.volume.create", json!({"name": "Vol"})));
+    ok(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"})));
+    for name in ["Before", "MANIFEST.tsv", "After"] {
+        ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": name, "data": methods::base64(b"x")})));
+    }
+    let listed = ok(call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"})));
+    for name in ["Before", "MANIFEST.tsv", "After"] {
+        assert!(listed.to_string().contains(&format!("\"{name}\"")), "{name}: {listed}");
+    }
+}
+
 /// Rule: a place names a folder at any depth. Files are taken from it by
 /// name, from a folder below it when only that has them, and the Boot
 /// Service sends them from there.
