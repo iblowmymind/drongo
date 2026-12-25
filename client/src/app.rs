@@ -178,6 +178,7 @@ impl App {
     /// frame.
     pub fn show(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
+        kit::part_fields(&ctx);
         self.link.collect(ctx.input(|i| i.time));
         self.gallery.collect(&ctx, &mut self.link);
         self.brand.poll(&mut self.link);

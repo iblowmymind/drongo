@@ -453,6 +453,19 @@ pub fn day_and_time(time: i64) -> String {
     jiff::Timestamp::from_second(time).map(|t| t.to_zoned(jiff::tz::TimeZone::system()).strftime("%-d %b %Y %H:%M").to_string()).unwrap_or_default()
 }
 
+/// Call at the start of every frame.  In a browser, what is typed passes
+/// through one hidden field, which is not emptied when a tap moves the focus:
+/// a password field was given the name typed before it (eframe 0.37).
+pub fn part_fields(ctx: &egui::Context) {
+    let id = egui::Id::unique("field typed in");
+    let now = ctx.memory(|m| m.focused());
+    let before = ctx.data_mut(|d| d.get_temp::<Option<egui::Id>>(id)).flatten();
+    if now != before {
+        ctx.data_mut(|d| d.insert_temp(id, now));
+        ctx.memory_mut(|m| m.interrupt_ime());
+    }
+}
+
 /// A Unix time as "21:04:11" in this computer's time zone.
 pub fn clock(time: i64) -> String {
     jiff::Timestamp::from_second(time).map(|t| t.to_zoned(jiff::tz::TimeZone::system()).strftime("%H:%M:%S").to_string()).unwrap_or_default()

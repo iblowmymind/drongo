@@ -950,6 +950,7 @@ impl App {
     fn draw(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         menu::edit_events(&ctx);
+        kit::part_fields(&ctx);
         if ctx.input(|i| !i.events.is_empty()) {
             self.servers.iter().for_each(|m| m.conn.endpoint.touch());
         }
