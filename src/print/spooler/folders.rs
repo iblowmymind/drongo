@@ -363,7 +363,7 @@ impl FontKind {
     pub fn of(data: &[u8]) -> Option<FontKind> {
         if data.starts_with(b"Interpress/") {
             Some(FontKind::Interpress)
-        } else if matches!(data.get(..4), Some([0x00 | 0x10, 0x0c, 0x00, 0x01])) {
+        } else if interpress::printer_font::is_printer_font(data) {
             Some(FontKind::Printer)
         } else if interpress::kanji::is_table(data) {
             Some(FontKind::Kanji)

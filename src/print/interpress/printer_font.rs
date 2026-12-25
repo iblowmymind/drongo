@@ -6,47 +6,78 @@
 //! faces and the Arabic, Hebrew, Chinese and Japanese sets.  Each holds
 //! character bitmaps at 300 dots per inch, in one or more sizes.
 //!
-//! The layout, read from the files themselves (every such file on the GVX
-//! 2.1 CD reads this way), all big-endian:
+//! The layout is as Services 11.0's Print Service reads it
+//! (`FontDictionaryBImpl` in IPKernelConfig, entries 1, 2 and 4; its own
+//! fonts and every one on the GVX 2.1 CD agree), all big-endian:
 //!
-//! - word 0: 000CH or 100CH; word 1: 1; byte 4: the name's length, then the
-//!   name (`OPTIMA`), the header being 24 bytes;
-//! - from byte 24, a 22-byte entry per segment while the entry starts
-//!   30H 0BH: a byte 1, the style (0 roman, 1 italic, 2 bold, 3 bold
-//!   italic), the first and last character code, the size in micas (212 is
-//!   6 point), the resolution in dots per 18 inches (5400; 0 for 300), the
-//!   segment's offset and length in words from the start, a word not used
-//!   here, and the character set times ten (2380 is set 356B);
-//! - a segment: for each code first..last a 16-byte record (two words not
-//!   used here, the escapement x and y in dots, the top of the bitmap from
-//!   the baseline, down positive, its left from the origin, its height and
-//!   its width, all in dots), then a 32-bit offset per code, in words from
-//!   the start of the offsets, to its bitmap, -1 for none;
-//! - a bitmap: a word holding four times the words per row in its high
-//!   byte and the rows in its low byte, then the rows top first, the most
-//!   significant bit leftmost.
+//! - an index of entries, each beginning with a word of its type (the high
+//!   4 bits) and its length in words (the low 12). The first is passed over
+//!   whatever its type: the family's code, 0 or 1, and its name (`OPTIMA`)
+//!   with a length byte before it. Type 0 ends the index, type 3 is a
+//!   segment, others are passed over;
+//! - a segment's entry, 11 words: the family's code and the style, a byte
+//!   each (0 roman, 1 italic, 2 bold, 3 bold italic; 250 once a printer has
+//!   installed it), the first and last character code, the size in micas
+//!   (212 is 6 point), the rotation in minutes of arc, the segment's offset
+//!   and length in words from the start (two words each), a word not read,
+//!   and the character set times ten. Over 2560 that last word is no set
+//!   but a resolution (3000), and the font has only set 0;
+//! - a segment: for each code first..last a record of 8 words (the
+//!   escapement along x and along y, each a whole number of dots and 65536ths, the
+//!   box's x and y from the origin, its width and height), then a 32-bit
+//!   offset per code, in words from the start of the offsets, to its
+//!   bitmap. A character with a side below 0 is not in the font;
+//! - a bitmap: a word holding the words per scan line in its high 6 bits
+//!   and the scan lines in its low 10, then the scan lines, the most
+//!   significant bit first.
 //!
-//! A segment whose resolution is 0 (every one of the Arabic, Chinese and
-//! Japanese files, no other) holds its characters turned a quarter
-//! clockwise, for a line of text running down the raster: x in the record
-//! and the bitmap is height above the baseline, y the way along it.  Its
-//! escapement is the y one, or, in the Japanese files, the x one or the
-//! first of the words not used elsewhere.
+//! x and y are the page's, y up, of a page standing as its rotation says;
+//! a scan line runs up the page and they follow each other to the right.
+//! At rotation 5400 (90 degrees, on GlobalView's CD) a line of text runs up
+//! the page, so the scan lines are the characters' rows; at 0 (the fonts of
+//! Services 11.0, and the CD's Arabic, Chinese and Japanese ones) they are
+//! its columns.
+//!
+//! Installing a font writes each bitmap's size over the 65536ths of the
+//! escapement that is across the line, so those are never read.
 
 use super::{PixelArray, Tf};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-/// The dots per inch a resolution field of 0 stands for.
-const DEFAULT_DPI: f64 = 300.0;
+const DPI: f64 = 300.0;
 const MICAS_PER_INCH: f64 = 2540.0;
-const ENTRY: usize = 22;
+/// The type of a segment's entry in the index.
+const SEGMENT: u16 = 3;
+/// The highest set times ten; a resolution is higher.
+const LAST_SET: u16 = 2560;
 const RECORD: usize = 16;
 
-/// Whether `data` is such a printer font (its first four bytes).
+/// Whether `data` is such a printer font (its first four bytes: the
+/// name's entry, 12 words long, and the family's code).
 pub fn is_printer_font(data: &[u8]) -> bool {
-    matches!(data.get(..4), Some([0x00 | 0x10, 0x0c, 0x00, 0x01]))
+    matches!(data.get(..4), Some([0x00 | 0x10, 0x0c, 0x00, 0x00 | 0x01]))
+}
+
+/// How the characters lie on the page a font's file describes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rotation {
+    /// Upright: a scan line is a column, from its foot up.
+    Upright,
+    /// A quarter turn to the left: a scan line is a row.
+    Quarter,
+}
+
+impl Rotation {
+    /// The rotation of a segment's entry; None for one no font has.
+    fn of(minutes: u16) -> Option<Rotation> {
+        match minutes {
+            0 => Some(Rotation::Upright),
+            5400 => Some(Rotation::Quarter),
+            _ => None,
+        }
+    }
 }
 
 /// One size of one character set: codes first..=last.
@@ -55,10 +86,9 @@ struct Segment {
     set: u16,
     first: u8,
     last: u8,
-    /// Dots per em: the size at the resolution.
+    /// Dots per em.
     em: f64,
-    /// Its characters lie on their sides.
-    turned: bool,
+    rotation: Rotation,
     /// Byte offset and length in the file.
     at: usize,
     len: usize,
@@ -102,20 +132,28 @@ impl PrinterFont {
         let n = usize::from(*data.get(4)?).min(19);
         let name = String::from_utf8_lossy(data.get(5..5 + n)?).into_owned();
         let mut segments = Vec::new();
-        let mut i = 24;
-        while data.get(i..i + 2) == Some(&[0x30, 0x0b]) {
-            let e = data.get(i..i + ENTRY)?;
-            let (first, last) = (e[4], e[5]);
-            let micas = f64::from(word(e, 6)?);
-            let res = word(e, 8)?;
-            let dpi = if res == 0 { DEFAULT_DPI } else { f64::from(res) / 18.0 };
-            let at = usize::try_from(long(e, 10)?).ok()?.checked_mul(2)?;
-            let len = usize::try_from(long(e, 14)?).ok()?.checked_mul(2)?;
-            let set = word(e, 20)? / 10;
-            if first <= last && micas > 0.0 && at.checked_add(len).is_some_and(|end| end <= data.len()) {
-                segments.push(Segment { set, first, last, em: micas * dpi / MICAS_PER_INCH, turned: res == 0, at, len });
+        let mut i = 0;
+        loop {
+            i += usize::from(word(&data, i)? & 0xfff) * 2;
+            let kind = word(&data, i)?;
+            if kind >> 12 == 0 {
+                break;
             }
-            i += ENTRY;
+            if kind & 0xfff == 0 {
+                return None;
+            }
+            if kind >> 12 != SEGMENT {
+                continue;
+            }
+            let (Some(&[first, last]), Some(rotation)) = (data.get(i + 4..i + 6), Rotation::of(word(&data, i + 8)?)) else { continue };
+            let em = f64::from(word(&data, i + 6)?) * DPI / MICAS_PER_INCH;
+            let at = usize::try_from(long(&data, i + 10)?).ok()?.checked_mul(2)?;
+            let len = usize::try_from(long(&data, i + 14)?).ok()?.checked_mul(2)?;
+            let set = word(&data, i + 20)?;
+            let set = if set <= LAST_SET { set / 10 } else { 0 };
+            if first <= last && em > 0.0 && at.checked_add(len).is_some_and(|end| end <= data.len()) {
+                segments.push(Segment { set, first, last, em, rotation, at, len });
+            }
         }
         (!segments.is_empty()).then(|| PrinterFont { name, data, segments, glyphs: RefCell::new(HashMap::new()) })
     }
@@ -147,7 +185,7 @@ impl PrinterFont {
     }
 
     /// The character `code` (character set in the high byte) in the size
-    /// nearest `em` dots per em that has it.
+    /// nearest `em` dots per em; None if that size has not got it.
     pub fn glyph(&self, code: u16, em: f64) -> Option<(Rc<Glyph>, f64)> {
         let [set, c] = code.to_be_bytes();
         let best = self
@@ -171,32 +209,30 @@ impl PrinterFont {
         let n = usize::from(s.last - s.first) + 1;
         let i = usize::from(c - s.first);
         let r = d.get(i * RECORD..(i + 1) * RECORD)?;
-        let sw = |k: usize| word(r, k).map(|w| i32::from(w as i16));
-        let (ex, ey, top, left) = (sw(4)?, sw(6)?, sw(8)?, sw(10)?);
-        let height = usize::try_from(sw(12)?).unwrap_or(0);
-        let width = usize::try_from(sw(14)?).unwrap_or(0);
-        let mut g = Glyph { escapement: (f64::from(ex), f64::from(ey)), top, left, height, width, dots: Vec::new() };
-        if s.turned {
-            let along = [ey, ex].into_iter().find(|e| *e != 0).or_else(|| sw(0).filter(|_| sw(2) == Some(0))).unwrap_or(0);
-            g = Glyph { escapement: (f64::from(along), 0.0), top: -(left + sw(14)?), left: top, height: width, width: height, dots: Vec::new() };
-        }
+        let sw = |k: usize| word(r, k).map(|w| w as i16);
+        let (x, y) = (i32::from(sw(8)?), i32::from(sw(10)?));
+        // The box as scan lines: how many, and the dots of each.
+        let (lines, dots) = (usize::try_from(sw(12)?).ok()?, usize::try_from(sw(14)?).ok()?);
+        let along = |k: usize| Some(f64::from(sw(k)?) + f64::from(word(r, k + 2)?) / 65536.0);
+        let mut g = match s.rotation {
+            Rotation::Upright => Glyph { escapement: (along(0)?, -f64::from(sw(4)?)), top: -(y + i32::try_from(dots).ok()?), left: x, height: dots, width: lines, dots: Vec::new() },
+            Rotation::Quarter => Glyph { escapement: (along(4)?, f64::from(sw(0)?)), top: x, left: y, height: lines, width: dots, dots: Vec::new() },
+        };
         let table = n * RECORD;
         let off = long(d, table + i * 4)?;
-        if off == u32::MAX || height == 0 || width == 0 {
+        if off == u32::MAX || lines == 0 || dots == 0 {
             return Some(g);
         }
-        let p = table + usize::try_from(off).ok()? * 2;
-        let head = word(d, p)?;
-        let stride = usize::from(head >> 8) / 2;
-        if stride * 8 < width {
+        let p = table + usize::try_from(off).ok()?.checked_mul(2)?;
+        let stride = usize::from(word(d, p)? >> 10) * 2;
+        if stride * 8 < dots {
             return Some(g);
         }
-        let rows = d.get(p + 2..p + 2 + stride * height)?;
-        let dot = |x: usize, y: usize| rows[y * stride + x / 8] & (0x80 >> (x % 8)) != 0;
-        g.dots = if s.turned {
-            (0..width).rev().flat_map(|x| (0..height).map(move |y| dot(x, y))).collect()
-        } else {
-            (0..height).flat_map(|y| (0..width).map(move |x| dot(x, y))).collect()
+        let raster = d.get(p + 2..p + 2 + stride * lines)?;
+        let dot = |line: usize, dot: usize| raster[line * stride + dot / 8] & (0x80 >> (dot % 8)) != 0;
+        g.dots = match s.rotation {
+            Rotation::Upright => (0..dots).rev().flat_map(|y| (0..lines).map(move |x| dot(x, y))).collect(),
+            Rotation::Quarter => (0..lines).flat_map(|y| (0..dots).map(move |x| dot(y, x))).collect(),
         };
         Some(g)
     }
@@ -225,37 +261,68 @@ impl Glyph {
 mod tests {
     use super::*;
 
-    /// A font of one "A": `record` its words, `rows` its bitmap, a word each.
-    fn font(resolution: u16, record: [i16; 8], rows: &[u16]) -> PrinterFont {
-        let mut d = vec![0x10, 0x0c, 0x00, 0x01, 1, b'T'];
+    /// A font of one "A": the family's code, the rotation, the last word
+    /// of its entry, the words of its record, and its scan lines, a word
+    /// each.
+    fn font(family: u8, rotation: u16, set: u16, record: [i16; 8], lines: &[u16]) -> PrinterFont {
+        let mut d = vec![0x10, 0x0c, 0x00, family, 1, b'T'];
         d.resize(24, 0);
-        d.extend([0x30, 0x0b, 0x01, 0x00, b'A', b'A']);
-        let words = 8 + 2 + 1 + rows.len() as u16;
-        for w in [423, resolution, 0, 24, 0, words, 0, 0, 0] {
+        // An entry of a type that is not a segment's is passed over.
+        d.extend([0x20, 0x02, 0xff, 0xff]);
+        d.extend([0x30, 0x0b, family, 0x00, b'A', b'A']);
+        let words = 8 + 2 + 1 + lines.len() as u16;
+        for w in [423, rotation, 0, 26, 0, words, 11340, set, 0] {
             d.extend(w.to_be_bytes());
         }
         for w in record {
             d.extend(w.to_be_bytes());
         }
-        d.extend([0, 0, 0, 2, 4, rows.len() as u8]);
-        rows.iter().for_each(|r| d.extend(r.to_be_bytes()));
+        d.extend([0, 0, 0, 2]);
+        d.extend((1 << 10 | lines.len() as u16).to_be_bytes());
+        lines.iter().for_each(|r| d.extend(r.to_be_bytes()));
         PrinterFont::parse(d.into()).unwrap()
     }
 
+    const A: u16 = b'A' as u16;
+
     #[test]
-    fn characters_that_lie_on_their_sides_are_stood_up() {
-        // An L, 2 wide and 4 high, a dot from the origin.
-        let turned = |record| {
-            let (g, _) = font(0, record, &[0xf000, 0x8000]).glyph(u16::from(b'A'), 50.0).unwrap();
+    fn a_font_drawn_upright_or_turned_gives_the_same_character() {
+        // An L, 2 wide and 4 high, a dot from the origin, and 3 and a half
+        // dots on to the next character.
+        let upright = font(0, 0, 0, [3, i16::MIN, 0, 0, 1, 0, 2, 4], &[0xf000, 0x8000]);
+        let turned = font(1, 5400, 0, [0, 0, 3, i16::MIN, -4, 1, 4, 2], &[0x8000, 0x8000, 0x8000, 0xc000]);
+        for f in [upright, turned] {
+            assert_eq!(f.codes(), [A]);
+            let (g, _) = f.glyph(A, 50.0).unwrap();
             assert_eq!((g.width, g.height, g.left, g.top), (2, 4, 1, -4));
             assert_eq!(g.dots, [true, false, true, false, true, false, true, true]);
-            g.escapement
-        };
-        assert_eq!(turned([20, -23643, 0, 3, 1, 0, 2, 4]), (3.0, 0.0), "Arabic");
-        assert_eq!(turned([53, 0, 0, 0, 1, 0, 2, 4]), (53.0, 0.0), "Japanese");
-        assert_eq!(turned([53, 0, 50, 0, 1, 0, 2, 4]), (50.0, 0.0), "Japanese rules");
-        let upright = font(5400, [0, 0, 3, 0, 1, 0, 2, 4], &[0xf000, 0x8000]);
-        assert_eq!(upright.codes(), [u16::from(b'A')]);
-        assert_eq!(upright.glyph(u16::from(b'A'), 50.0).map(|(g, _)| (g.width, g.top, g.escapement)), Some((4, 1, (3.0, 0.0))));
+            assert_eq!(g.escapement, (3.5, 0.0));
+        }
+    }
+
+    #[test]
+    fn the_bitmap_size_an_installed_font_keeps_in_its_record_is_no_escapement() {
+        let escapement = |rotation, record| font(0, rotation, 0, record, &[0xf000, 0x8000]).glyph(A, 50.0).unwrap().0.escapement;
+        assert_eq!(escapement(0, [20, 0, 0, 2, 0, 0, 2, 4]), (20.0, 0.0));
+        assert_eq!(escapement(5400, [0, 2, 20, 0, 0, 0, 2, 4]), (20.0, 0.0));
+        assert_eq!(escapement(0, [2, 0, 16, 0, 0, 0, 2, 4]), (2.0, -16.0), "up the page, as line drawing characters go");
+    }
+
+    #[test]
+    fn a_character_with_no_width_is_not_in_the_font() {
+        for record in [[0, 0, 0, 0, 0, 0, 0, -1], [-1; 8]] {
+            let f = font(0, 0, 0, record, &[]);
+            assert!(f.glyph(A, 50.0).is_none());
+            assert!(f.codes().is_empty());
+        }
+        let space = font(0, 0, 0, [11, 0, 0, 0, 0, 0, 0, 0], &[]).glyph(A, 50.0).unwrap().0;
+        assert_eq!((space.escapement, space.dots.is_empty()), ((11.0, 0.0), true));
+    }
+
+    #[test]
+    fn a_resolution_in_place_of_a_character_set_is_set_0() {
+        let l = [3, 0, 0, 0, 1, 0, 2, 4];
+        assert_eq!(font(1, 0, 3000, l, &[0xf000, 0x8000]).codes(), [A]);
+        assert_eq!(font(1, 0, 2380, l, &[0xf000, 0x8000]).codes(), [0xee00 | A]);
     }
 }
