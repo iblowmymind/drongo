@@ -10,6 +10,7 @@ mod draw;
 mod extract;
 mod family;
 pub mod icon;
+mod grid;
 mod illustration;
 mod image;
 mod layout;
@@ -247,6 +248,7 @@ impl Document {
                     // A text that is not there leaves its place empty.
                     let _ = self.label(picture, &layout, label, view);
                 }),
+                Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
                 Item::Shape { shape, x, y } => {
                     Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n) }.draw(&shape);
                 }

@@ -8,7 +8,7 @@ use std::ops::Range;
 /// What besides the printed page is shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum View {
-    /// Only what prints.
+    /// What prints, and the grids of graphics frames, which do not.
     Printed,
 }
 
@@ -54,6 +54,13 @@ impl Picture {
     pub(super) fn set(&mut self, x: i32, y: i32, color: Color) {
         if (self.clip.x..self.clip.x + self.clip.width).contains(&x) && (self.clip.y..self.clip.y + self.clip.height).contains(&y) {
             self.pixels[(y * self.size.width + x) as usize] = color;
+        }
+    }
+
+    /// Turns a pixel into its opposite.
+    pub(super) fn turn(&mut self, x: i32, y: i32) {
+        if let (true, Some(pixel)) = (x < self.size.width, self.pixels.get((y * self.size.width + x) as usize)) {
+            self.set(x, y, pixel.map(|part| !part));
         }
     }
 

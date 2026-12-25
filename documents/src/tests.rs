@@ -124,7 +124,7 @@ pub(crate) mod made {
     /// margins of 10 points and 20.
     pub fn wide_frame() -> Vec<u8> {
         let mut tree = Tree::new();
-        let frame = tree.node(35, &[0, 0, 0, 0, 0, 0, 100, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1 << 12, 1, 0]);
+        let frame = tree.node(35, &[0, 0, 0, 0, 0, 0, 100, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1 << 12, 1, 0, 0x8000, 0, 0, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 20, 0, 10, 20, 0, 0, 0, 0, 0, 0, frame]);
         let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
         with_text(tree.page(anchor), block, "", LEFT, 1)
@@ -190,15 +190,23 @@ pub(crate) mod made {
     /// column's top, with drawn shapes in it: the class of each and its
     /// record, from its place on.
     pub fn drawing(shapes: &[(u16, Vec<u16>)]) -> Vec<u8> {
-        framed(shapes, None)
+        framed(shapes, None, HIDDEN)
+    }
+
+    /// The looks, step and first point of a frame's grid that is not shown.
+    const HIDDEN: [u16; 4] = [0x8000, 8, 0, 0];
+
+    /// The same with a grid.
+    pub fn grid(shapes: &[(u16, Vec<u16>)], grid: [u16; 4]) -> Vec<u8> {
+        framed(shapes, None, grid)
     }
 
     /// The same, with the shapes in a chart of this class.
     pub fn chart(class: u16, shapes: &[(u16, Vec<u16>)]) -> Vec<u8> {
-        framed(shapes, Some(class))
+        framed(shapes, Some(class), HIDDEN)
     }
 
-    fn framed(shapes: &[(u16, Vec<u16>)], chart: Option<u16>) -> Vec<u8> {
+    fn framed(shapes: &[(u16, Vec<u16>)], chart: Option<u16>, grid: [u16; 4]) -> Vec<u8> {
         let mut tree = Tree::new();
         let mut next = 0;
         for (class, record) in shapes.iter().rev() {
@@ -208,7 +216,7 @@ pub(crate) mod made {
         if let Some(class) = chart {
             next = tree.node(class, &[0, 0, 0, 0, 0, 0, 100, 59, 0, 0, 0, 0, 0, 0, next]);
         }
-        let frame = tree.node(35, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, next, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let frame = tree.node(35, &[&[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, next, 0, 0, 0, 0, 0, 0, 0, 0, 0], &grid[..]].concat());
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
         with_text(tree.page(anchor), block, "", LEFT, 1)
@@ -1227,6 +1235,29 @@ fn only_the_gray_of_an_ellipse_covers_what_is_below_it() {
     assert_eq!(over(34, gray), shape(&made::drawing(&[filled(34, gray)])));
     assert_eq!(over(34, lines), below);
     assert_ne!(over(40, gray), shape(&made::drawing(&[filled(40, gray)])));
+}
+
+#[test]
+fn a_grid_shows_in_its_frame_but_not_on_what_hides_it() {
+    let rows = |shapes: &[(u16, Vec<u16>)], looks| shape(&made::grid(shapes, [looks, 8, 0, 0]));
+    let [dots, pluses, rulers] = [0, 0x1000, 0x2000].map(|looks| rows(&[], looks));
+    // Each eighth pixel, a pixel wide, but none on the frame's edge.
+    let first = |rows: &[(i32, Vec<i32>)]| rows.iter().find(|row| !row.1.is_empty()).unwrap().clone();
+    let (top, across) = first(&dots);
+    assert_eq!(across.len(), 2 * (100 - 1) / 8);
+    assert_eq!([across[1] - across[0], across[2] - across[0]], [1, 8]);
+    // Of the pluses on the edge the lower arms show.
+    assert_eq!(first(&pluses).0, top - 7);
+    // Rulers begin on the edge: long marks are 8 pixels, the others 4.
+    let marks = |rows: &[(i32, Vec<i32>)], y| rows.iter().rfind(|row| row.0 <= y).unwrap().1.len() / 2;
+    assert_eq!([0, 4].map(|y| marks(&rulers, first(&rulers).0 + y)), [12, 2]);
+    assert!(rows(&[], 0x8000).is_empty());
+    // On black the grid is white.
+    let black = [(40, vec![8, 8, 40, 40, 1, 0, 0x4000, 1, 1, 1, 0, 0])];
+    assert_ne!(rows(&black, 0), rows(&black, 0x8000));
+    let frame = |looks| (35, vec![0, 0, 100, 59, 0, 0, 0, 0, 0, 0, 0, looks, 0, 0, 0x8000, 8, 0, 0]);
+    assert!(rows(&[frame(0)], 0).is_empty());
+    assert_eq!(rows(&[frame(0x100)], 0), dots);
 }
 
 fn square(dark: u16) -> made::Form {

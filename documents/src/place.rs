@@ -1,7 +1,9 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
+
+use super::grid::Grid;
 use super::image::Framed;
-use super::shape::Shape;
+use super::shape::{Point, Shape};
 use super::stroke::{Area, Direction, Pattern, Stroke};
 use super::zone::{Content, Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
@@ -9,6 +11,9 @@ use std::collections::HashSet;
 
 /// Deeper than this no editor nests a page.
 const DEEPEST: usize = 64;
+
+/// Among the looks of a frame.
+const TRANSPARENT: u16 = 0x100;
 
 /// A block of text on a page: where its window is and what it shows.
 #[derive(Debug, Clone, Copy)]
@@ -35,7 +40,7 @@ impl Block {
 }
 
 /// Something on a page, in the order it is drawn.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(super) enum Item {
     Text(Block),
     /// An area filled with a color of the document's table.
@@ -45,6 +50,8 @@ pub(super) enum Item {
     Image(Framed),
     /// A drawing of Pro Illustrator, by its number.
     Illustration { area: Area, number: u16 },
+    /// The grid of a frame with this corner, and the area it is shown in.
+    Grid(Point, Area, Grid),
 }
 
 /// How the nodes under a node follow each other.
@@ -192,8 +199,7 @@ impl<'a> Placing<'a> {
     /// A frame or drawn shape; its place counts from `x` and `y`.
     fn shape(&mut self, node: Node<'a>, x: i32, y: i32, inside: Inside, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
-        let at = |i: usize| Ok(i32::from(node.word(i)?.cast_signed()));
-        let (x, y) = (x + at(4)?, y + at(5)?);
+        let (x, y) = Self::corner(node, x, y)?;
         match node.kind {
             Kind::TextFrame => {
                 let (area, border) = self.frame(node, x, y, inside)?;
@@ -215,13 +221,18 @@ impl<'a> Placing<'a> {
             Kind::GraphicsFrame | Kind::Button => {
                 let (area, border) = self.frame(node, x, y, inside)?;
                 // What is drawn in a frame counts from its corner with the captions.
+                let children = self.children(node)?;
                 self.within(area, |placing| {
-                    for shape in placing.children(node)? {
+                    for &shape in &children {
                         placing.shape(shape, x, y, Inside::Frame, deeper)?;
                     }
                     Ok(())
                 })?;
                 self.fill(border);
+                if let Some(mut grid) = Grid::read(node)? {
+                    grid.hidden = children.into_iter().filter_map(|child| Self::covered(child, x, y).transpose()).collect::<Result<_>>()?;
+                    self.add(Item::Grid(Point { x, y }, area, grid));
+                }
             }
             Kind::TableFrame => {
                 let (area, border) = self.frame(node, x, y, inside)?;
@@ -293,6 +304,22 @@ impl<'a> Placing<'a> {
         Ok(())
     }
 
+    /// The area a frame in another frame hides, unless it is transparent.
+    fn covered(node: Node<'_>, x: i32, y: i32) -> Result<Option<Area>> {
+        let Some((_, looks)) = node.frame() else { return Ok(None) };
+        if node.word(looks + 1)? & TRANSPARENT != 0 {
+            return Ok(None);
+        }
+        let (Size { width, height }, (x, y)) = (node.size()?, Self::corner(node, x, y)?);
+        Ok(Some(Area { x, y, width, height }))
+    }
+
+    /// Where something in a frame has its corner; it may lie outside.
+    fn corner(node: Node<'_>, x: i32, y: i32) -> Result<(i32, i32)> {
+        let at = |i: usize| Ok(i32::from(node.word(i)?.cast_signed()));
+        Ok((x + at(4)?, y + at(5)?))
+    }
+
     /// Fills a frame's background and puts out its captions. What is left
     /// is the area between the captions, and the border to draw last.
     fn frame(&mut self, node: Node<'_>, x: i32, y: i32, inside: Inside) -> Result<(Area, Vec<Item>)> {
@@ -300,7 +327,6 @@ impl<'a> Placing<'a> {
         let (captions, looks) = node.frame().ok_or_else(damaged)?;
         let captions = self.captions(node.link(captions)?)?;
         let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
-        const TRANSPARENT: u16 = 0x100;
         const NO_COLOR: u16 = 0x7FFF;
         let thickness = node.points(looks)?;
         let [color, background] = [node.word(looks + 2)?, node.word(looks + 3)?];
