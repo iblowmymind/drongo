@@ -291,6 +291,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Install From Floppy | yes |  |  | n/a (Drongo has no floppy drive; fonts are installed from files) |
 | Install Service | yes | yes | yes | checked (no floppy: lists expunged services). NSExecEImpl entries 15, 19: once any service has been run it says "Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services."; "Installing <1>..." then "done"; "<1>: Activate?" with Y offered, or "<1>: Already activated."; tests `install_service_at_the_interrupt_puts_an_expunged_service_back`, `at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back`. The floppy prompts (insert, label, hardware errors) are n/a |
 | Install Test Pattern |  |  |  | checked (SDS 14 PSExecEImpl.AddPrinterFiles) |
+| Link Internet Account |  |  |  | done (Drongo's own: Internet mail) |
 | List Aliases |  |  |  | checked (Services 11.2 ChSvcList 3; SDS 14 ChSvcList.ListAliases) |
 | List All RS232C Ports | yes | yes |  | checked (Services 11.2 DeletePorts 5; Communication Services messages; CIU ports are TCP lines like the server's own) |
 | List Boot Files |  |  |  | done (Drongo's own) |
@@ -324,6 +325,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Hitachi 560 Host |  | yes |  | checked (Services 11.2 ChSvcTop 50; each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List IBM 3270 Hosts | yes | yes |  | checked (Services 11.2 IBMHostSvcUserInterfaceImpl 17) |
 | List Interactive Terminal Services |  |  |  | checked (Services 11.2 ChSvcTop 26) |
+| List Internet Accounts |  |  |  | done (Drongo's own: Internet mail) |
 | List Internetwork Routing Services |  |  |  | checked (Services 11.2 ChSvcTop 31) |
 | List Jobs |  |  | yes | checked (SDS 14 PSExecCImpl.ListJobs; GVDS PS Executive, see Print Service) |
 | List Local Domains |  |  |  | done (Drongo's own) |
@@ -404,6 +406,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Default Substitution Font |  |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
 | Set Flow Control | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
 | Set Formatting Options | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| Set Internet Mail |  |  |  | done (Drongo's own: Internet mail) |
 | Set Interpretation | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Set Log Attributes | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Log Name | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
@@ -507,6 +510,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Terminal | yes | yes |  | done (Test: Drongo's addition: Services 11.2 registers no Terminal command; Drongo's screen pattern and key echo) |
 | Test |  | yes |  | checked (Services 11.2 DiagnosticsImpl 13) |
 | Toggle Tracing |  | yes |  | checked (Services 11.2 LibServControl 43) |
+| Unlink Internet Account |  |  |  | done (Drongo's own: Internet mail) |
 | Unload Service |  |  |  | done (Drongo's own) |
 | Unregister Database |  | yes |  | checked (Services 11.2 LibServControl 20) |
 | Unregister Server |  |  | yes | checked, done (SDS 14 scsx UnregServer, scsxmessages set 10; Drongo keeps the profile name, SDS empties it) |
@@ -780,6 +784,17 @@ Read from SDS 14 GVDS Common Software (named; `MailServerDispatcherImpl`, `MailT
 - Other Services 11.2 Mail Service modules: `MSMessageKeysImpl` holds the Mail Service Executive's texts (the MailService.messages defaults, with their translators' comments). Shutdown Mail Service printed "Mail Service has stopped.\\nMS Shutdown finished.  Reboot and Expunge." with a literal backslash and n; they are two texts, and Drongo prints two lines (test `shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines`). Add, Delete and List Mailbox(es) follow `MSExtInterfaceImpl` in order and words (see their rows). The returned-mail texts ("Returned Mail", "Could not deliver to the following recipients because ...", with the reasons) are the reports' (`mail::old::from_new`). The client library (`InbasketExtrasImpl`, `MailTransportExtrasImpl`, `MailStubSvs8vs10Impl` (Services 8 and 10 errors mapped to each other, a user's Mail Services found from mailboxes 31), `RNameExtrasImpl`, `XStreamImpl`, `MailErrorsForBackwardCompatibilityImpl`) and the database converters (`MSDatabaseConversionImpl`: queue files MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2; `MailboxConversionImpl`: MS.Mailboxes) need nothing in Drongo.
 - SDS 12's Mail Service, compared with SDS 14's function by function (the `@sds12` rows of `docs/audit/functions/gvds-common-software.tsv`). SDS 12 has no mailboxes for groups, no moderated groups and no urgent queue, lets only a mailbox's own user in, checks a new message against the last one alone (SDS 14: the last 20), has one sorter for its input and pending queues, and keeps its limits in the program or in two entries of `MS.profile`. Its object heap is compacted in place by a process of its own (`Compactor`); SQLite reuses free pages here.
 - Durability (SDS 14 `StableStorage`, `VMFile.WaitFile`, `StableStorageRestart`): a message counts as taken only once it is on the disk, and restart frees what was never committed. `fs::write_atomic` syncs before the rename, and `mail::Store::open` drops unplaced messages (test `a_message_the_server_ended_before_placing_is_gone_at_the_next_start`; the sync itself has no test). `MSHeapScavenger` (rebuilds a damaged heap) has no counterpart: a mail database SQLite cannot read is an error, and Restore is the way back.
+
+### Internet mail
+
+Drongo's own; no Xerox software has it but SDS 12's `gvxsend` and `gvxdecode`, whose `.pcfa` attachments and headers it keeps. A user links their account at a provider (`src/mail/internet`); its Inbox comes in their mailbox beside Xerox mail, and mail to a name with an @ goes out through it. Off by default.
+
+- Nothing at the provider is removed. Everything that can be said to it is the enum `imap::Command`; the only one that changes anything adds `\Seen` or `\Answered` to one message, after its number and header were checked. There is no command that deletes, moves, adds or relabels, and the Inbox is left by LOGOUT, never by CLOSE (test `nothing_that_can_be_said_to_a_provider_deletes_moves_or_adds_mail`).
+- No message comes twice: what was brought in is known by its Message-ID, date, sender and subject, also after the provider numbers its mail anew (UIDVALIDITY), after unlinking and after a deletion here. What is found is listed first and leaves the list with the delivery, so a crash in between loses nothing.
+- A message is marked as read there once a workstation made it known or deleted it. One that lost letters, was too large (64 MB) or could not be fetched is not: its owner gets the original, or word of where it is.
+- What a user with an account posts to an internet address goes out over SMTP; mail that came from another server, a gateway or the internet never does, so Drongo is no relay. If the connection ends after a message's last line was begun it may have gone: it is not sent again, and its sender is told. A reply to a message that came in carries its references and marks it as answered.
+- Checked against Dovecot 2.3.21 and a local SMTP server with TLS, comparing every folder, number, flag and body before and after: linking with a wrong password, fetching, New Mail, unlinking and linking again, new numbers, a message another program had marked deleted, 135 kills of Drongo while it fetched 552 messages and 353 while it sent. Not checked: Gmail itself, and other providers' servers.
+- Limits: at most 100 messages an hour from one account; a user has to post to the server that holds the account; signing in is by password (at Google an app password), not OAuth, which Outlook.com wants; letters XSIS 058605's alphabets here lack (Japanese, emoji) are not converted.
 
 ### Mail Gateway
 

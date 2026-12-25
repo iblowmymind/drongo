@@ -143,7 +143,7 @@ Restore an archive on the Drongo Manager's Backup page, or with Restore File Sys
 | Authentication | Serves simple and strong authentication. |
 | File Service | Serves volumes, file drawers and folders over Filing 4, 5 and 6, with access control, versions and backup. |
 | Print Service | Serves a true color printer or a Xerox 4045 over Printing 3. Prints to PDF or a real printer. Needs Interpress printer fonts. |
-| Mail Service | Serves mail over Mail Transport 4, 5 and Inbasket 1, 2. |
+| Mail Service | Serves mail over Mail Transport 4, 5 and Inbasket 1, 2. Users can link an internet mail account (IMAP and SMTP). |
 | External Communication Service | Serves RS-232-C ports (over Telnet) for terminal emulators and Chat, and a TCP/IP port for VP TCP, over GAP. Emulates IBM 3270 (SNA and BSC), Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts. |
 | Remote System Administration | Serves the Services Executive over GAP. |
 | Boot Service | Serves network boot files and addresses. |

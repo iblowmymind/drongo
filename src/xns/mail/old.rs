@@ -266,7 +266,7 @@ impl Service {
                 let mut count = 0u16;
                 for (id, name) in (0..).zip(recipients) {
                     let r = Recipient { name, id, report: Report::NonDelivery };
-                    if let Some(why) = self.router().refusal(&r, lists) {
+                    if let Some(why) = self.router().refusal(&who, &r, lists) {
                         invalid.word(old_reason(why));
                         r.name.write(&mut invalid);
                         count += 1;

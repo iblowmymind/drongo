@@ -18,6 +18,7 @@ pub mod body;
 pub mod format;
 pub mod forward;
 pub mod gateway;
+pub mod internet;
 pub mod log;
 pub mod old;
 pub mod policy;
@@ -156,6 +157,8 @@ pub struct Store {
     pub backup: backup::Runtime,
     /// The External Mail Gateway's line and counts.
     pub gateway: gateway::Runtime,
+    /// The linked internet accounts that are at work.
+    pub internet: internet::Runtime,
     pub log: log::Log,
     /// Seconds the server's clock is ahead of the host's (Clock Offset).
     clock_offset: AtomicI64,
@@ -185,12 +188,25 @@ fn parse_parts(s: &str) -> Vec<(u32, u32)> {
     s.split(',').filter_map(|p| p.split_once(':')).filter_map(|(t, n)| Some((t.parse().ok()?, n.parse().ok()?))).take(MAX_PARTS).collect()
 }
 
+/// Put message `id` in a mailbox: its index there, or None if it is full or
+/// not here.
+fn deliver(c: &rusqlite::Connection, mailbox: &str, id: i64) -> Result<Option<i64>> {
+    let held: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [mailbox], |r| r.get(0))?;
+    if held as usize >= MAX_MESSAGES {
+        return Ok(None);
+    }
+    let Some(idx): Option<i64> = c.query_row("SELECT next_index FROM mailboxes WHERE name = ?1", [mailbox], |r| r.get(0)).optional()? else { return Ok(None) };
+    c.execute("UPDATE mailboxes SET next_index = next_index + 1 WHERE name = ?1", [mailbox])?;
+    c.execute("INSERT INTO deliveries (mailbox, idx, message) VALUES (?1, ?2, ?3)", params![mailbox, idx, id])?;
+    Ok(Some(idx))
+}
+
 impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
-        let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), clock_offset: AtomicI64::new(0), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
+        let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA, internet::SCHEMA))?;
+        let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), clock_offset: AtomicI64::new(0), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), internet: internet::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
         store.collect_unplaced()?;
         spool::sweep(&root.join("msg"));
         Ok(store)
@@ -216,7 +232,7 @@ impl Store {
     fn collect_unplaced(&self) -> Result<()> {
         let ids: Vec<i64> = {
             let c = self.db.lock();
-            let mut q = c.prepare("SELECT id FROM messages WHERE id NOT IN (SELECT message FROM deliveries UNION SELECT message FROM gateway_queue UNION SELECT message FROM forward_queue UNION SELECT message FROM pending_queue)")?;
+            let mut q = c.prepare("SELECT id FROM messages WHERE id NOT IN (SELECT message FROM deliveries UNION SELECT message FROM gateway_queue UNION SELECT message FROM forward_queue UNION SELECT message FROM pending_queue UNION SELECT message FROM internet_queue)")?;
             let ids = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
             ids
         };
@@ -316,6 +332,7 @@ impl Store {
         for d in to {
             match d {
                 Destination::Gateway(to) => self.queue_for_gateway(m.id, since, to)?,
+                Destination::Internet(to) => self.queue_for_internet(m.id, since, to)?,
                 Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, since, server, to)?,
                 Destination::Pending(to) => self.queue_pending(m.id, since, 0, to)?,
                 Destination::Mailbox(mailbox) => {
@@ -358,15 +375,7 @@ impl Store {
 
     /// Put message `id` in a mailbox; false if it is full or not here.
     fn add_delivery(&self, mailbox: &str, id: i64) -> Result<bool> {
-        let c = self.db.lock();
-        let held: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [mailbox], |r| r.get(0))?;
-        if held as usize >= MAX_MESSAGES {
-            return Ok(false);
-        }
-        let Some(idx): Option<i64> = c.query_row("SELECT next_index FROM mailboxes WHERE name = ?1", [mailbox], |r| r.get(0)).optional()? else { return Ok(false) };
-        c.execute("UPDATE mailboxes SET next_index = next_index + 1 WHERE name = ?1", [mailbox])?;
-        c.execute("INSERT INTO deliveries (mailbox, idx, message) VALUES (?1, ?2, ?3)", params![mailbox, idx, id])?;
-        Ok(true)
+        Ok(deliver(&self.db.lock(), mailbox, id)?.is_some())
     }
 
     /// Say the queues' lengths to the counts Show Status and Show History
@@ -445,6 +454,7 @@ impl Store {
                 c.execute("UPDATE deliveries SET user_status = ?3 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index, s])?;
             }
             if known {
+                internet::note_read(&c, mailbox, index, index)?;
                 c.query_row("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2 AND known = 0 RETURNING message", params![mailbox, index], |r| r.get(0)).optional()?
             } else {
                 None
@@ -465,6 +475,7 @@ impl Store {
             t.execute("INSERT OR IGNORE INTO deleted_parts (mailbox, idx, part) VALUES (?1, ?2, ?3)", params![mailbox, index, p])?;
         }
         t.execute("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index])?;
+        internet::note_read(&t, mailbox, index, index)?;
         t.commit()?;
         Ok(())
     }
@@ -473,7 +484,13 @@ impl Store {
     /// counts as read too (`InbasketServerImpl.Delete`).
     pub fn delete(&self, mailbox: &str, low: u32, high: u32) -> Result<()> {
         let gone: Vec<Delivery> = self.deliveries(mailbox)?.into_iter().filter(|d| (low..=high).contains(&d.index)).collect();
-        self.db.lock().execute("DELETE FROM deliveries WHERE mailbox = ?1 AND idx BETWEEN ?2 AND ?3", params![mailbox, low, high])?;
+        {
+            let mut c = self.db.lock();
+            let t = c.transaction()?;
+            internet::note_read(&t, mailbox, low, high)?;
+            t.execute("DELETE FROM deliveries WHERE mailbox = ?1 AND idx BETWEEN ?2 AND ?3", params![mailbox, low, high])?;
+            t.commit()?;
+        }
         let now = crate::store::now_unix();
         for d in &gone {
             if !d.known {
@@ -539,7 +556,7 @@ impl Store {
             {
                 let mut c = self.db.lock();
                 let t = c.transaction()?;
-                for table in ["deliveries", "gateway_queue", "forward_queue", "pending_queue"] {
+                for table in ["deliveries", "gateway_queue", "forward_queue", "pending_queue", "internet_queue"] {
                     t.execute(&format!("DELETE FROM {table} WHERE message = ?1"), [id])?;
                 }
                 t.commit()?;
@@ -547,6 +564,7 @@ impl Store {
             self.collect(id)?;
             lost += 1;
         }
+        self.internet_restored()?;
         self.db.settled()?;
         Ok(lost)
     }
@@ -554,7 +572,7 @@ impl Store {
     /// Remove a message no mailbox or queue holds.
     pub fn collect(&self, id: i64) -> Result<()> {
         let c = self.db.lock();
-        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1) + (SELECT COUNT(*) FROM forward_queue WHERE message = ?1) + (SELECT COUNT(*) FROM pending_queue WHERE message = ?1)", [id], |r| r.get(0))?;
+        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1) + (SELECT COUNT(*) FROM forward_queue WHERE message = ?1) + (SELECT COUNT(*) FROM pending_queue WHERE message = ?1) + (SELECT COUNT(*) FROM internet_queue WHERE message = ?1)", [id], |r| r.get(0))?;
         if held == 0 {
             c.execute("DELETE FROM messages WHERE id = ?1", [id])?;
             let _ = std::fs::remove_dir_all(self.root.join("msg").join(id.to_string()));

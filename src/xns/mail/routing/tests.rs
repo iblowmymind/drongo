@@ -298,7 +298,7 @@ fn a_report_that_cannot_be_delivered_ends_in_the_dead_letter_box() {
 fn a_recipient_nobody_can_be_asked_about_waits_and_is_reported_when_its_time_is_out() {
     let s = service("route-pending");
     let far = Recipient { name: Name::new("Jim", "Far", "Away"), id: 9, report: Report::NonDelivery };
-    assert_eq!(s.router().refusal(&far, false), None);
+    assert_eq!(s.router().refusal(&name("Tom Sawyer"), &far, false), None);
     let id = send(&s, &[], std::slice::from_ref(&far));
     let now = crate::store::now_unix();
     let due = s.store.due_pending(now).unwrap();
@@ -335,7 +335,7 @@ fn a_pending_recipient_gets_the_mail_once_known() {
 fn a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list() {
     let s = service("route-refuse");
     group(&s, "Crew", property::MEMBERS, &["John Smith"]);
-    let r = |object: &str, report, lists| s.router().refusal(&to(object, report), lists);
+    let r = |object: &str, report, lists| s.router().refusal(&name("Tom Sawyer"), &to(object, report), lists);
     assert_eq!(r("Jo*", Report::Never, true), Some(Invalid::IllegalName));
     assert_eq!(r("Crew", Report::NonDelivery, false), Some(Invalid::NoDLsAllowed));
     assert_eq!(r("Crew", Report::All, true), Some(Invalid::ReportNotAllowed));
@@ -348,6 +348,13 @@ fn a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list() {
     w.word(1).word(0).long(4).long(5).word(0).bool(true).bool(true).word(0);
     crate::xns::clearinghouse::tests::agent(&mut w, "Tom Sawyer", "fence");
     assert!(matches!(s.call_transport(5, 1, &w.done()), Outcome::Abort { error: 6, args } if args == [0, 1]));
+}
+
+/// The workstation says so before the message is gone.
+#[test]
+fn a_post_refuses_an_internet_address_from_a_user_without_a_linked_account() {
+    let s = service("route-internet");
+    assert_eq!(s.router().refusal(&name("Tom Sawyer"), &to("ann@example.org", Report::NonDelivery), true), Some(Invalid::NoSuchRecipient));
 }
 
 /// `MSSiteCacheInternalImpl.LookUpName`: the call was rejected as
@@ -368,7 +375,7 @@ fn a_post_to_a_name_too_long_for_a_clearinghouse_says_there_is_no_such_recipient
     let refused = Writer::default().word(1).word(2).word(Invalid::NoSuchRecipient as u16).done();
     assert_eq!(s.call_transport(5, 1, &w.done()), Outcome::Abort { error: 3, args: refused });
     let abroad = Recipient { name: Name::new("Tom Sawyer", &long, "Xerox"), ..to("Tom Sawyer", Report::Never) };
-    assert_eq!(s.router().refusal(&abroad, true), Some(Invalid::NoSuchRecipient));
+    assert_eq!(s.router().refusal(&name("Tom Sawyer"), &abroad, true), Some(Invalid::NoSuchRecipient));
 }
 
 /// Mail another server forwards for someone who is not here is taken, and

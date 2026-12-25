@@ -67,6 +67,7 @@ pub(super) struct Tally {
     local: usize,
     remote: usize,
     gateway: usize,
+    internet: usize,
     pending: usize,
     bad: usize,
 }
@@ -78,15 +79,17 @@ impl Tally {
                 Destination::Mailbox(_) => &mut self.local,
                 Destination::Elsewhere { .. } => &mut self.remote,
                 Destination::Gateway(_) => &mut self.gateway,
+                Destination::Internet(_) => &mut self.internet,
                 Destination::Pending(_) => &mut self.pending,
             } += 1;
         }
         self.bad += routes.bad.len();
     }
 
-    /// Recipients on another Mail Service or behind a gateway.
+    /// Recipients on another Mail Service or behind a gateway, or
+    /// on the internet.
     pub fn sent_on(self) -> u64 {
-        (self.remote + self.gateway) as u64
+        (self.remote + self.gateway + self.internet) as u64
     }
 
     pub fn bad(self) -> u64 {
@@ -104,7 +107,7 @@ impl<'a> FromIterator<&'a Routes> for Tally {
 
 /// A message taken off the input or pending queue.
 pub(super) fn delivered(here: &Name, m: &Message, t: Tally) -> String {
-    let ways = [(t.local, "local"), (t.remote, "remote"), (t.gateway, "gateway"), (t.pending, "pending"), (t.bad, "bad")];
+    let ways = [(t.local, "local"), (t.remote, "remote"), (t.gateway, "gateway"), (t.internet, "internet"), (t.pending, "pending"), (t.bad, "bad")];
     let ways: Vec<String> = ways.iter().filter(|(n, _)| *n > 0).map(|(n, way)| format!("{n} {way}")).collect();
     let ways = if ways.is_empty() { " no recipients".into() } else { ways.join(", ") };
     format!("Delivered {} - {ways}", message(here, m))

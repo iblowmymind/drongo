@@ -664,7 +664,7 @@ fn deliver(server: &Server, msg: &Incoming) -> Result<()> {
     if routes.to.is_empty() {
         server.log_failure("Mail Service", &format!("There are no new recipients in this XNS message ({})", msg.originator));
     }
-    router.send_routed(Mail { originator: Some(&from), return_to: Some(&from), contents_type: msg.contents_type, optional: &msg.optional, parts: &msg.parts }, &routes).map(|_| ())
+    router.send_routed(Mail { originator: Some(&from), return_to: Some(&from), contents_type: msg.contents_type, optional: &msg.optional, parts: &msg.parts }, routes).map(|_| ())
 }
 
 #[cfg(test)]

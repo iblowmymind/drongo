@@ -437,6 +437,7 @@ impl Server {
             }
             if s.state(Service::Mail) == Some(Run::Started) {
                 crate::mail::gateway::call_due(&s, now_unix());
+                crate::mail::internet::sync::run_due(&s, now_unix());
                 crate::xns::mail::forward::send_due(&s, now_unix());
                 crate::xns::mail::forward::flush_stale(&s);
                 crate::xns::mail::forward::ask_due(&s, now_unix());

@@ -481,7 +481,7 @@ impl Service {
                         invalid.push((id, Invalid::NoSuchRecipient as u16));
                         continue;
                     };
-                    match self.router().refusal(&r, lists) {
+                    match self.router().refusal(&who.name, &r, lists) {
                         Some(why) => invalid.push((id, why as u16)),
                         None => to.push(r),
                     }

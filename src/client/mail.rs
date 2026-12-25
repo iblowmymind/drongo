@@ -146,6 +146,7 @@ impl Client {
         for (n, _) in d.message.parts.iter().enumerate().filter(|(n, (kind, _))| is_note(*kind) && !gone(&d, *n)) {
             note.push_str(&letters::read(&format::note_text(&self.server.mail.part(&d.message, n).map_err(|_| Problem::Failed)?)));
         }
+        self.server.mail.note_opened(&self.user.to_string(), index).map_err(|_| Problem::Failed)?;
         Ok(Letter { summary: self.summary(&d, &h), to: h.to, copies: h.copies, reply_to: h.reply_to, note, size: d.message.parts.iter().map(|(_, n)| u64::from(*n)).sum(), attachments: files(&d).collect() })
     }
 
@@ -174,7 +175,7 @@ impl Client {
             let mut all: Vec<Name> = Vec::new();
             for t in typed.iter().map(|t| t.trim()).filter(|t| !t.is_empty()) {
                 let name = letters::typed(t).ok().map(|t| Name::parse(&t, &self.user)).map(|n| server.chs.distinguished(&n).unwrap_or(n));
-                let r = name.map(|name| Recipient { name, id: 0, report: Report::NonDelivery }).filter(|r| router.refusal(r, true).is_none());
+                let r = name.map(|name| Recipient { name, id: 0, report: Report::NonDelivery }).filter(|r| router.refusal(&self.user, r, true).is_none());
                 let Some(r) = r else {
                     unknown.push(t.to_string());
                     continue;

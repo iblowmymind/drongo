@@ -61,6 +61,8 @@ pub enum Destination {
     Mailbox(String),
     /// A recipient in a foreign domain: the gateway queue.
     Gateway(Recipient),
+    /// An internet address: the queue of the sender's own account.
+    Internet(Recipient),
     /// A mailbox on another Mail Service: the forward queue.
     Elsewhere { server: String, to: Recipient },
     /// Not known yet, for want of a Clearinghouse: the pending queue.

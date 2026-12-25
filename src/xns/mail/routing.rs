@@ -225,12 +225,26 @@ impl Router<'_> {
         }
     }
 
-    /// Why a post refuses a recipient (`ValidateRecipients`); one that
-    /// can't be checked now is taken.
-    pub(crate) fn refusal(&self, r: &Recipient, lists: bool) -> Option<Invalid> {
+    /// Whether a name is an internet address: one with an @, whatever domain
+    /// the workstation added, unless someone here has that very name.
+    fn is_on_the_internet(&self, full: &Name) -> bool {
+        self.store.internet_address(full).is_some() && self.db.lookup(full).is_err()
+    }
+
+    /// The name a user is known by here.
+    fn known_as(&self, user: &Name) -> String {
+        self.db.lookup(&self.db.complete(user)).unwrap_or_else(|_| user.clone()).to_string()
+    }
+
+    /// Why a post by `user` refuses a recipient (`ValidateRecipients`); one
+    /// that can't be checked now is taken.
+    pub(crate) fn refusal(&self, user: &Name, r: &Recipient, lists: bool) -> Option<Invalid> {
         let full = self.db.complete(&r.name);
         if [&full.object, &full.domain, &full.organization].iter().any(|p| wild(p)) {
             return Some(Invalid::IllegalName);
+        }
+        if self.is_on_the_internet(&full) {
+            return (!self.store.may_send_out(&self.known_as(user))).then_some(Invalid::NoSuchRecipient);
         }
         if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
             return None;
@@ -345,6 +359,9 @@ impl Router<'_> {
         if wild(&full.domain) || wild(&full.organization) {
             return bad.note(routes, r, Reason::IllegalName);
         }
+        if self.is_on_the_internet(&full) {
+            return routes.add(Destination::Internet(r));
+        }
         // A recipient in a foreign domain waits on the gateway queue.
         if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
             return routes.add(Destination::Gateway(r));
@@ -410,17 +427,21 @@ impl Router<'_> {
     /// Post a message to its recipients, and send the reports that calls
     /// for: its ID.
     pub fn send(&self, mail: Mail, to: &[Recipient]) -> Result<i64, Error> {
-        self.send_routed(mail, &self.routes(mail.return_to, to))
+        self.send_routed(mail, self.routes(mail.return_to, to))
     }
 
-    /// Send a message a client posted here.
+    /// Send a message a client posted here as `mail.originator`, who was
+    /// checked: only such a message goes out to the internet.
     pub fn post(&self, mail: Mail, to: &[Recipient]) -> Result<i64, Error> {
         let m = self.create(mail)?;
         self.store.log.write(|| log::posted(self.here, &m, to.len()));
-        self.deliver(&m, &self.routes(mail.return_to, to))
+        if let Some(user) = mail.originator {
+            self.store.note_posted(m.id, &self.known_as(user))?;
+        }
+        self.deliver(&m, self.routes(mail.return_to, to))
     }
 
-    pub fn send_routed(&self, mail: Mail, routes: &Routes) -> Result<i64, Error> {
+    pub fn send_routed(&self, mail: Mail, routes: Routes) -> Result<i64, Error> {
         self.deliver(&self.create(mail)?, routes)
     }
 
@@ -430,12 +451,27 @@ impl Router<'_> {
         self.store.create(&originator, mail.contents_type, &optional, mail.parts)
     }
 
-    fn deliver(&self, m: &crate::mail::Message, routes: &Routes) -> Result<i64, Error> {
+    fn deliver(&self, m: &crate::mail::Message, mut routes: Routes) -> Result<i64, Error> {
+        self.keep_in(m, &mut routes);
         self.store.place_from(m, sent(m), &routes.to)?;
-        self.settled(m, [routes].into_iter().collect());
-        self.report(m, routes)?;
+        self.settled(m, [&routes].into_iter().collect());
+        self.report(m, &routes)?;
         self.store.collect(m.id)?;
         Ok(m.id)
+    }
+
+    /// Only what a user with a linked account posted here goes out to the
+    /// internet: nothing that came from another server, through a gateway or
+    /// from the internet, so that nobody can relay mail through Drongo.
+    fn keep_in(&self, m: &crate::mail::Message, routes: &mut Routes) {
+        if routes.to.iter().any(|d| matches!(d, Destination::Internet(_))) && self.store.sent_by(m.id).is_none() {
+            for d in std::mem::take(&mut routes.to) {
+                match d {
+                    Destination::Internet(r) => Bad::Own.note(routes, r, Reason::NoSuchRecipient),
+                    d => routes.to.push(d),
+                }
+            }
+        }
     }
 
     /// Log and count where a message went (`LogInputProcessed`,
@@ -568,10 +604,11 @@ pub fn send_note(server: &Server, h: &Heading, return_to: Option<&Name>, kind: u
     let router = Router { store: &server.mail, db: &server.chs, here: &here, network: None };
     let to: Vec<Recipient> = to.iter().map(|n| Recipient { name: name(n), id: 0, report: Report::NonDelivery }).collect();
     let routes = router.routes(return_to, &to);
+    let bad = routes.bad.clone();
     let originator = h.originator.as_deref().map(name);
     let parts = [(heading::HEADING_PART, h.encode().into()), (kind, note(text).into())];
-    router.send_routed(Mail { originator: originator.as_ref(), return_to, contents_type: heading::STANDARD_MESSAGE, optional: &[0, 0], parts: &parts }, &routes)?;
-    Ok(routes.bad)
+    router.send_routed(Mail { originator: originator.as_ref(), return_to, contents_type: heading::STANDARD_MESSAGE, optional: &[0, 0], parts: &parts }, routes)?;
+    Ok(bad)
 }
 
 /// Try the pending recipients whose time has come, one run at a time.
@@ -611,6 +648,7 @@ impl Router<'_> {
                 Some(d) if m.contents_type == MAILBOX_UPDATE => Routes { to: vec![d], ..Routes::default() },
                 Some(_) | None => self.routes(sender.as_ref(), std::slice::from_ref(r)),
             };
+            self.keep_in(m, &mut routes);
             let still = |d: &Destination| matches!(d, Destination::Pending(p) if p.name.same(&r.name) || self.db.distinguished(&r.name).is_some_and(|n| n.same(&p.name)));
             tally.add(&routes);
             if routes.to.iter().any(still) {

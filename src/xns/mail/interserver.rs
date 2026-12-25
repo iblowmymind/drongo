@@ -417,7 +417,7 @@ impl Service {
             }
         }
         let mail = Mail { originator: f.originator.as_ref(), return_to: f.return_to.as_ref(), contents_type: f.contents_type, optional: &f.optional, parts: &f.parts };
-        router.send_routed(mail, &routes).map(|_| ()).map_err(|e| if e.is_full() { NO_ROOM } else { TROUBLE })
+        router.send_routed(mail, routes).map(|_| ()).map_err(|e| if e.is_full() { NO_ROOM } else { TROUBLE })
     }
 
     /// ForwardMessage, version 2 (`MSInterserverBC.DescribeArguments`
