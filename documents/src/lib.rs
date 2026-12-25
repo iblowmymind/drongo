@@ -23,6 +23,7 @@ mod older;
 mod older_illustration;
 mod palette;
 mod pen;
+mod page_text;
 mod place;
 pub mod reading;
 mod screen_font;
@@ -234,23 +235,29 @@ impl Document {
         missing
     }
 
+    /// The block of a text in an illustration, and the part of it that shows.
+    fn held_text(&self, layout: &Layout<'_>, node: zone::Ref, (x, y): (i32, i32), clip: Area) -> Result<Option<(Block, Area)>> {
+        let Some(node) = self.zone.node(node)?.child()? else { return Ok(None) };
+        let block = layout.fitted(Block { flows: false, ..Block::read(self.zone.node(node)?, x, y)? })?;
+        let clip = Area { x: block.x, y: block.y, width: block.size.width, height: block.size.height }.within(clip);
+        Ok(Some((block, clip)))
+    }
+
     /// Shows a text or a picture in an illustration.
     fn held(&self, picture: &mut Picture, layout: &Layout<'_>, held: Held, view: View) -> Result<()> {
-        let (Held::Text { node, .. } | Held::Image { node, .. }) = held;
-        let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
-        let node = self.zone.node(node)?;
         match held {
-            Held::Text { x, y, .. } => {
-                let block = layout.fitted(Block { flows: false, ..Block::read(node, x, y)? })?;
+            Held::Text { node, x, y } => {
                 let outer = picture.shown();
-                picture.cut(Area { x: block.x, y: block.y, width: block.size.width, height: block.size.height }.within(outer));
+                let Some((block, clip)) = self.held_text(layout, node, (x, y), outer)? else { return Ok(()) };
+                picture.cut(clip);
                 for line in layout.block(&block)? {
                     picture.line(&line, view);
                 }
                 picture.cut(outer);
             }
-            Held::Image { area, .. } => {
-                if let Some(framed) = Framed::read(node, area)? {
+            Held::Image { node, area } => {
+                let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
+                if let Some(framed) = Framed::read(self.zone.node(node)?, area)? {
                     self.images.draw(picture, framed, self.text.color(framed.color));
                 }
             }

@@ -1,0 +1,121 @@
+//! What a page of a document says, to find, select and copy.
+use super::layout::{shown, Layout, Placed, Role};
+use super::place::{Block, Item, Placing};
+use super::reading::{Line, MOST};
+use super::stroke::Area;
+use super::{unicode, Document, Held, Picture, Resources, Result};
+use unicode_normalization::UnicodeNormalization;
+
+/// The Unicode character of one that is no accent. One that Unicode has not
+/// is a replacement character, so that a copy shows something is missing.
+fn spelled(code: u16) -> char {
+    match shown(code) {
+        0x213E | 0xEE2D => '-',
+        code => unicode::character(code).unwrap_or(char::REPLACEMENT_CHARACTER),
+    }
+}
+
+/// Characters that follow one another without a tab, as far as they are
+/// inside `clip`.
+fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Option<Line> {
+    let inside = |c: &&Placed<'_>| c.x < clip.x + clip.width && c.x + c.width > clip.x;
+    let kept: Vec<_> = characters.iter().filter(|c| c.role != Role::Dot).filter(inside).collect();
+    let first = kept.iter().position(|c| c.role != Role::Pad)?;
+    let kept = &kept[first..=kept.iter().rposition(|c| c.role != Role::Pad)?];
+    let begin = kept[0].x;
+    let (mut text, mut ends, mut accents) = (String::new(), Vec::new(), Vec::new());
+    for c in kept {
+        if let Some(accent) = unicode::accent(c.code) {
+            accents.push(accent);
+            continue;
+        }
+        for one in std::iter::once(spelled(c.code)).chain(accents.drain(..).rev()).nfc() {
+            text.push(one);
+            ends.push((c.x + c.width - begin) as f32);
+        }
+    }
+    let size = kept.iter().map(|c| c.style.face.size).max()?;
+    (!text.is_empty()).then(|| Line { at: (begin as f32, baseline as f32), toward: (1.0, 0.0), size: size.into(), text, ends })
+}
+
+/// The lines of a block, in parts between its tabs.
+fn block(layout: &Layout<'_>, block: &Block, clip: Area, lines: &mut Vec<Line>) -> Result<()> {
+    for line in layout.block(block)? {
+        let height = line.characters.iter().map(|c| i32::from(c.style.face.size)).max().unwrap_or(0);
+        // What shows less than its lower third is taken for hidden.
+        let middle = line.baseline - height / 3;
+        if (clip.y..clip.y + clip.height).contains(&middle) && line.rows.contains(&middle) {
+            lines.extend(line.characters.split(|c| matches!(c.role, Role::Tab { .. })).filter_map(|c| part(c, line.baseline, clip)));
+        }
+    }
+    Ok(())
+}
+
+impl Document {
+    /// The text of page `n`, from 0, where `draw` shows it: block by block,
+    /// each block from its top down.
+    pub fn text(&self, n: usize, resources: &Resources) -> Result<Vec<Line>> {
+        let size = self.page_size(n)?;
+        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
+        let mut lines = Vec::new();
+        for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
+            match item {
+                Item::Text(text) => block(&layout, &text, clip, &mut lines)?,
+                Item::Illustration { area, drawn } => {
+                    // Only drawing it tells where its texts are.
+                    let mut picture = Picture::new(size);
+                    picture.cut(clip);
+                    self.illustrations.draw(&mut picture, area, drawn, &resources.points, &mut |picture, held| {
+                        let Held::Text { node, x, y } = held else { return };
+                        // As in `draw`, what is not there is left out.
+                        if let Ok(Some((text, clip))) = self.held_text(&layout, node, (x, y), picture.shown()) {
+                            let _ = block(&layout, &text, clip, &mut lines);
+                        }
+                    });
+                }
+                Item::Begins | Item::Ends | Item::Caption(_) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Corner(..) | Item::Image(_) | Item::Grid(..) | Item::Shape { .. } => {}
+            }
+        }
+        let mut most = MOST;
+        lines.retain(|line| {
+            most = most.saturating_sub(line.ends.len());
+            most > 0
+        });
+        Ok(lines)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::made;
+    use super::*;
+
+    fn said(document: &[u8]) -> Vec<(f32, f32, String)> {
+        let lines = Document::open(document).unwrap().text(0, &Resources::default()).unwrap();
+        lines.into_iter().map(|line| (line.at.0, line.at.1, line.text)).collect()
+    }
+
+    fn texts(document: &[u8]) -> Vec<String> {
+        said(document).into_iter().map(|line| line.2).collect()
+    }
+
+    #[test]
+    fn a_line_is_told_with_its_spaces_and_is_divided_at_a_tab() {
+        assert_eq!(said(&made::document("|ab c;/d", made::LEFT, 1)), [(10.0, 19.0, "ab c".into()), (52.0, 31.0, "d".into())]);
+    }
+
+    #[test]
+    fn an_accent_is_joined_to_its_letter() {
+        assert_eq!(texts(&made::document("|a^nb", made::LEFT, 1)), ["a\u{f1}b"]);
+    }
+
+    #[test]
+    fn text_below_the_end_of_its_block_is_not_told() {
+        assert_eq!(texts(&made::high(10, "|ab;cd", made::LEFT, 1)), ["ab"]);
+    }
+
+    #[test]
+    fn the_text_of_a_table_is_told_where_its_cell_is() {
+        assert_eq!(said(&made::table("|ab", false, made::NONE)), [(15.0, 49.0, "ab".into())]);
+    }
+}

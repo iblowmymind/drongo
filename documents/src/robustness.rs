@@ -34,6 +34,7 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
         for document in documents {
             if let Ok(document) = Document::open(&document) {
                 let _ = document.draw(0, &resources, View::Printed);
+                let _ = document.text(0, &resources);
                 let _ = document.interpress(&resources, Printing { name: "", sender: "" });
             }
         }
