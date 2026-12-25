@@ -103,7 +103,7 @@ impl Boot {
         }
         let bf = self.files.iter().find(|b| b.xns == xns && b.number == number);
         let data = bf.and_then(|b| std::fs::read(b.path(&self.store)?).ok());
-        self.stats.count(xns, number, data.is_some());
+        self.stats.count(xns, number, data.as_ref().is_some_and(|d| !d.is_empty()));
         let Some(bf) = bf else {
             self.refuse(net, from, xns, number, None, Outcome::NoMapping);
             return None;
@@ -112,6 +112,10 @@ impl Boot {
             self.refuse(net, from, xns, number, Some(&bf.file), Outcome::FileMissing);
             return None;
         };
+        if data.is_empty() {
+            self.refuse(net, from, xns, number, Some(&bf.file), Outcome::FileEmpty);
+            return None;
+        }
         let germ = bf.file.to_ascii_lowercase().split('!').next().is_some_and(|n| n.ends_with(".germ"));
         Some((bf.file.clone(), if germ && xns { smash_checksum(&data) } else { data }))
     }

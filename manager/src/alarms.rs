@@ -3,7 +3,7 @@
 //! the same while the condition lasts, so it can be acknowledged.
 
 use crate::fleet::{Link, Snapshot};
-use crate::model::{CircuitState, RunState, VolumeState};
+use crate::model::{BootResult, CircuitState, RunState, VolumeState};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -165,10 +165,15 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
             continue;
         }
         seen.push((r.xns, r.number));
-        if r.result == crate::model::BootResult::FileMissing {
+        let what = match r.result {
+            BootResult::FileMissing => Some(t!("alarm-boot-file-missing", count = r.count)),
+            BootResult::FileEmpty => Some(t!("alarm-boot-file-empty", count = r.count)),
+            BootResult::Sent | BootResult::NoMapping | BootResult::ServiceOff | BootResult::Failed => None,
+        };
+        if let Some(what) = what {
             let file = r.file.clone().unwrap_or_default();
             let number = crate::ui::kit::boot_number_short(r.xns, r.number);
-            add(format!("boot.request:{}:{}", r.xns, r.number), Severity::Warning, &t!("alarm-source-boot-file", file = file, number = number), t!("alarm-boot-file-missing", count = r.count));
+            add(format!("boot.request:{}:{}", r.xns, r.number), Severity::Warning, &t!("alarm-source-boot-file", file = file, number = number), what);
         }
     }
     if rules.mail_unread > 0 {

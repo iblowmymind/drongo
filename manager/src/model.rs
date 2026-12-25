@@ -889,6 +889,7 @@ pub enum BootResult {
     Sent,
     NoMapping,
     FileMissing,
+    FileEmpty,
     ServiceOff,
     Failed,
 }
@@ -899,6 +900,7 @@ impl BootResult {
             BootResult::Sent => t!("model-boot-sent"),
             BootResult::NoMapping => t!("model-boot-no-mapping"),
             BootResult::FileMissing => t!("model-boot-file-missing"),
+            BootResult::FileEmpty => t!("model-boot-file-empty"),
             BootResult::ServiceOff => t!("model-boot-service-off"),
             BootResult::Failed => t!("model-boot-failed"),
         }

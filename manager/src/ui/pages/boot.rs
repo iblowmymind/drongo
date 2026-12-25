@@ -321,7 +321,7 @@ fn state_cell(ui: &mut egui::Ui, ready: bool) {
 fn result_cell(ui: &mut egui::Ui, r: &BootRequest) {
     match r.result {
         BootResult::Sent => drop(ui.label(r.result.text())),
-        BootResult::NoMapping | BootResult::FileMissing | BootResult::ServiceOff | BootResult::Failed => drop(ui.label(widgets::strong(ui, r.result.text()).color(style::error(ui.visuals())))),
+        BootResult::NoMapping | BootResult::FileMissing | BootResult::FileEmpty | BootResult::ServiceOff | BootResult::Failed => drop(ui.label(widgets::strong(ui, r.result.text()).color(style::error(ui.visuals())))),
     }
 }
 

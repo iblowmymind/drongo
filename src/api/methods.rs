@@ -241,7 +241,7 @@ pub static METHODS: &[Method] = &[
     m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot mappings from the profile, resolved against the File Service.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
-    m("boot.requests", Scope::Read, "The boot requests heard, newest first {number?, xns?, limit? (500)}: who asked, for which number and file, and the result (sent, noMapping, fileMissing, serviceOff, failed).", boot_requests),
+    m("boot.requests", Scope::Read, "The boot requests heard, newest first {number?, xns?, limit? (500)}: who asked, for which number and file, and the result (sent, noMapping, fileMissing, fileEmpty, serviceOff, failed).", boot_requests),
     m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
     m("boot.preset.files", Scope::Read, "A preset's mappings {id, place?} (its files in that [Volume]<Drawer>Folder>, in their own drawers on a [Volume] alone, or where its own paths say): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
     m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, place?}, as boot.preset.files gives them, replacing those with the same numbers.", boot_preset_add),

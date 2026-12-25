@@ -69,6 +69,7 @@ model-health-not-responding = Not responding
 model-boot-sent = Sent
 model-boot-no-mapping = No mapping
 model-boot-file-missing = File not found
+model-boot-file-empty = File is empty
 model-boot-service-off = Service not started
 model-boot-failed = Not finished
 # A machine that is not registered in the Clearinghouse.

@@ -38,6 +38,8 @@ pub enum Outcome {
     NoMapping,
     /// The mapping's file is not on the File Service.
     FileMissing,
+    /// The mapping's file holds nothing: a copy of it went wrong.
+    FileEmpty,
     /// The Boot Service (or, for a Pup request, the Pup Service) is not started.
     ServiceOff,
     /// The machine stopped answering before it had the whole file.
@@ -50,6 +52,7 @@ impl Outcome {
             Outcome::Sent => "sent",
             Outcome::NoMapping => "noMapping",
             Outcome::FileMissing => "fileMissing",
+            Outcome::FileEmpty => "fileEmpty",
             Outcome::ServiceOff => "serviceOff",
             Outcome::Failed => "failed",
         }
@@ -88,6 +91,7 @@ impl Requests {
         let why = match outcome {
             Outcome::NoMapping => "no mapping has that number".into(),
             Outcome::FileMissing => format!("{shown} is not on the File Service"),
+            Outcome::FileEmpty => format!("{shown} is empty"),
             Outcome::ServiceOff if xns => "the Boot Service is not started".into(),
             Outcome::ServiceOff => "the Boot and Pup Services are not both started".into(),
             Outcome::Failed | Outcome::Sent => format!("the machine stopped answering while {shown} was sent"),

@@ -251,13 +251,14 @@ impl Boot3 {
             self.settle(who, bfn, Outcome::ServiceOff);
             return None;
         }
-        let words = self.file(bfn);
-        self.stats.count(false, u64::from(bfn), words.is_some());
-        if words.is_none() {
-            let mapped = self.files.contains_key(&bfn);
-            self.settle(who, bfn, if mapped { Outcome::FileMissing } else { Outcome::NoMapping });
-        }
-        words
+        let found = match self.file(bfn) {
+            Some(words) if words.is_empty() => Err(Outcome::FileEmpty),
+            Some(words) => Ok(words),
+            None if self.files.contains_key(&bfn) => Err(Outcome::FileMissing),
+            None => Err(Outcome::NoMapping),
+        };
+        self.stats.count(false, u64::from(bfn), found.is_ok());
+        found.map_err(|why| self.settle(who, bfn, why)).ok()
     }
 
     /// Record what became of a request.

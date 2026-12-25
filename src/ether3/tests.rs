@@ -144,6 +144,14 @@ fn a_boot_request_without_a_file_is_kept_with_the_reason() {
     srv.boot.merge_entries(crate::boot_service::PROFILE_FILE, &["Key: Alto Boot 200 [Slate]<Boot>NetExec.boot".into()], None).unwrap();
     srv.reload_boot_profile();
     ask(Outcome::FileMissing, Some("[Slate]<Boot>NetExec.boot"));
+    srv.fs.create("Slate:Drongo:Xerox").unwrap();
+    srv.fs.set_state("Slate:Drongo:Xerox", crate::volumes::State::Online).unwrap();
+    srv.fs.add_drawer("Slate:Drongo:Xerox", "Boot", "Alice Ames", 0).unwrap();
+    let dir = srv.fs.drawer_dir("Slate:Drongo:Xerox", "Boot");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("NetExec.boot!1"), b"").unwrap();
+    srv.reload_boot_profile();
+    ask(Outcome::FileEmpty, Some("[Slate]<Boot>NetExec.boot"));
     let lines: Vec<String> = {
         let c = srv.prefix.config.lock();
         let mut q = c.prepare("SELECT message FROM log WHERE source = 'Boot Service' AND message LIKE 'boot file 200 %' ORDER BY id").unwrap();
@@ -157,6 +165,7 @@ fn a_boot_request_without_a_file_is_kept_with_the_reason() {
             format!("boot file 200 asked for by {who}: the Boot and Pup Services are not both started"),
             format!("boot file 200 asked for by {who}: no mapping has that number"),
             format!("boot file 200 asked for by {who}: [Slate]<Boot>NetExec.boot is not on the File Service"),
+            format!("boot file 200 asked for by {who}: [Slate]<Boot>NetExec.boot is empty"),
         ],
         "once each, however often it was asked"
     );

@@ -41,6 +41,11 @@ alarm-boot-file-missing = { $count ->
     [2] Boot file not found, requested twice
    *[other] Boot file not found, requested { $count } times
 }
+alarm-boot-file-empty = { $count ->
+    [one] Boot file is empty
+    [2] Boot file is empty, requested twice
+   *[other] Boot file is empty, requested { $count } times
+}
 # The server's own databases. $made is a time today, or a day such as "22 Dec".
 alarm-database-damaged = Database damaged. Last good copy: { $made }
 alarm-database-waits = Restart the server to mend its damaged database
