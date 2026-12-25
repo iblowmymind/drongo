@@ -1110,6 +1110,8 @@ pub enum Kind {
     Network,
     Choice { choices: Vec<String> },
     Address,
+    /// Several, separated by commas.
+    Addresses,
     Processor,
     Offset,
     Zone,
@@ -1123,7 +1125,7 @@ impl Kind {
             Kind::Number { min, max } => t!("model-kind-number", min = min, max = max),
             Kind::Network => t!("model-kind-network"),
             Kind::Choice { choices } => t!("model-kind-choice", choices = choices.join(", ")),
-            Kind::Address => t!("model-kind-address"),
+            Kind::Address | Kind::Addresses => t!("model-kind-address"),
             Kind::Processor => t!("model-kind-processor"),
             Kind::Offset => t!("model-kind-offset"),
             Kind::Zone => t!("model-kind-zone"),

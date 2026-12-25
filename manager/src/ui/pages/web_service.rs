@@ -1,12 +1,12 @@
-//! The Web Client page: whether and where the web client is served, how it
-//! looks to everyone, and the screen fonts its documents are drawn with.
+//! The Web Service page: where the web client is reached, how it looks to
+//! everyone, and the screen fonts its documents are drawn with.
 
 mod appearance;
 mod fonts;
 mod preview;
 
 use super::super::kit::{self, Fetch, Here};
-use super::super::{frame, theme::Theme};
+use super::super::{addresses::Addresses, frame, theme::Theme};
 use crate::fleet::Allowed;
 use eframe::egui;
 use serde::Deserialize;
@@ -17,9 +17,6 @@ use std::time::Duration;
 /// `webClient.status`.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 struct Status {
-    on: bool,
-    address: String,
-    listening: Option<String>,
     name: String,
     theme: Value,
     logo: Option<String>,
@@ -35,6 +32,7 @@ impl Status {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Tab {
     #[default]
+    Addresses,
     Appearance,
     Fonts,
 }
@@ -45,6 +43,7 @@ pub struct State {
     status: Fetch<Status>,
     /// A change was sent, whose result is read when it is answered.
     changed: bool,
+    addresses: Addresses,
     appearance: appearance::Appearance,
     fonts: fonts::Fonts,
 }
@@ -53,31 +52,16 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if std::mem::replace(&mut st.changed, !here.settled()) && here.settled() {
         st.status.expire();
         st.fonts.expire();
+        st.addresses.expire();
     }
     let allowed = here.allowed("webClient.status");
     if allowed == Allowed::Yes {
         st.status.keep_fresh(here.conn, "webClient.status", json!({}), Duration::from_secs(10));
     }
     let status = st.status.ok().cloned();
-    let title = t!("pages-web-client");
-    let here = std::cell::RefCell::new(here);
-    frame::title_after(
-        ui,
-        |ui| {
-            if let Some(s) = &status {
-                switch(ui, &mut here.borrow_mut(), s);
-            }
-        },
-        &title,
-        |ui| {
-            frame::right(ui, |ui| {
-                if let Some(s) = &status {
-                    open(ui, &here.borrow(), s);
-                }
-            });
-        },
-    );
-    let here = here.into_inner();
+    st.addresses.follow(here, "WS");
+    let reached: Vec<String> = st.addresses.reached().map(str::to_string).collect();
+    super::services::title(ui, here, "WS", &t!("pages-web-service"), |ui, here| open(ui, here, &reached));
     match allowed {
         Allowed::Yes => {}
         Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::WebClient, allowed)),
@@ -88,38 +72,31 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     };
     st.appearance.follow(ui.ctx(), here, &status);
-    let tabs = [frame::Tab::new(Tab::Appearance, t!("web-client-tab-appearance")), frame::Tab::new(Tab::Fonts, t!("web-client-tab-fonts"))];
+    let tabs = [frame::Tab::new(Tab::Addresses, t!("web-service-tab-addresses")), frame::Tab::new(Tab::Appearance, t!("web-service-tab-appearance")), frame::Tab::new(Tab::Fonts, t!("web-service-tab-fonts"))];
     let mut tab = st.tab;
     frame::tabs_over(ui, &tabs, &mut tab, |ui| {
         frame::right(ui, |ui| match st.tab {
+            Tab::Addresses => {
+                if let Some(all) = st.addresses.buttons(ui, here) {
+                    here.change(t!("web-service-moved"), "services.addresses.set", json!({"service": "WS", "addresses": all}));
+                }
+            }
             Tab::Appearance => st.appearance.buttons(ui, here),
             Tab::Fonts => st.fonts.buttons(ui, here),
         });
     });
     st.tab = tab;
     match tab {
+        Tab::Addresses => st.addresses.show(ui, here),
         Tab::Appearance => st.appearance.show(ui, here, &status),
         Tab::Fonts => st.fonts.show(ui, here),
     }
 }
 
-fn switch(ui: &mut egui::Ui, here: &mut Here, s: &Status) {
-    // One that is on and not reached is turned on again, which says why.
-    let on = s.on && s.listening.is_some();
-    let r = kit::switch(ui, on, here.may("webClient.serve") && here.settled());
-    let r = match kit::why_not(here.allowed("webClient.serve")) {
-        Some(why) => r.on_hover_text(why),
-        None => r.on_hover_text(if on { t!("web-client-turn-off") } else { t!("web-client-turn-on") }),
-    };
-    if r.clicked() {
-        here.change(if on { t!("web-client-turned-off") } else { t!("web-client-turned-on") }, "webClient.serve", json!({"on": !on}));
-    }
-}
-
-fn open(ui: &mut egui::Ui, here: &Here, s: &Status) {
-    let url = s.listening.as_deref().and_then(|at| reached(at, &here.conn.endpoint.address));
-    let r = ui.add_enabled(url.is_some(), egui::Button::new(t!("web-client-open")));
-    let r = if s.listening.is_some() { r.on_disabled_hover_text(t!("web-client-only-there")) } else { r };
+fn open(ui: &mut egui::Ui, here: &Here, at: &[String]) {
+    let url = at.iter().find_map(|at| reached(at, &here.conn.endpoint.address));
+    let r = ui.add_enabled(url.is_some(), egui::Button::new(t!("web-service-open")));
+    let r = if at.is_empty() { r } else { r.on_disabled_hover_text(t!("web-service-only-there")) };
     if let Some(url) = url.filter(|_| r.clicked()) {
         ui.ctx().open_url(egui::OpenUrl::new_tab(url));
     }

@@ -1,4 +1,4 @@
-//! The Appearance tab: the address, the brand and the colors, with the
+//! The Appearance tab: the brand and the colors, with the
 //! client's own pages in them beside.
 
 use super::super::super::kit::{self, Draft, Fetch, Here};
@@ -43,7 +43,6 @@ enum Chosen {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Edit {
-    address: String,
     name: String,
     theme: Theme,
     logo: Chosen,
@@ -93,18 +92,18 @@ pub(super) struct Appearance {
 
 /// The four colors' names.
 fn color_names() -> [String; 4] {
-    [t!("web-client-bar"), t!("web-client-background"), t!("web-client-accent"), t!("web-client-icons")]
+    [t!("web-service-bar"), t!("web-service-background"), t!("web-service-accent"), t!("web-service-icons")]
 }
 
 fn theme_name(t: Theme) -> String {
     match t {
-        Theme::Default => t!("web-client-theme-default"),
-        Theme::Gray => t!("web-client-theme-gray"),
-        Theme::Teal => t!("web-client-theme-teal"),
-        Theme::Green => t!("web-client-theme-green"),
-        Theme::Plum => t!("web-client-theme-plum"),
-        Theme::Brick => t!("web-client-theme-brick"),
-        Theme::Own { .. } => t!("web-client-theme-own"),
+        Theme::Default => t!("web-service-theme-default"),
+        Theme::Gray => t!("web-service-theme-gray"),
+        Theme::Teal => t!("web-service-theme-teal"),
+        Theme::Green => t!("web-service-theme-green"),
+        Theme::Plum => t!("web-service-theme-plum"),
+        Theme::Brick => t!("web-service-theme-brick"),
+        Theme::Own { .. } => t!("web-service-theme-own"),
     }
 }
 
@@ -121,9 +120,9 @@ impl Appearance {
     /// Take in what the server says and what was picked.
     pub fn follow(&mut self, ctx: &egui::Context, here: &mut Here, s: &Status) {
         let kept = |stamp: &Option<String>| stamp.clone().map_or(Chosen::None, Chosen::Kept);
-        self.was = Edit { address: s.address.clone(), name: s.name.clone(), theme: s.theme(), logo: kept(&s.logo), background: kept(&s.background) };
+        self.was = Edit { name: s.name.clone(), theme: s.theme(), logo: kept(&s.logo), background: kept(&s.background) };
         // One draft each server: the page's state is the server's own.
-        self.draft.follow("web client", self.was.clone());
+        self.draft.follow("web service", self.was.clone());
         for (which, slot) in Which::ALL.into_iter().zip(&mut self.slots) {
             if let Some(path) = slot.picking.as_mut().and_then(Picking::take) {
                 slot.picking = None;
@@ -170,12 +169,12 @@ impl Appearance {
         }
         let (was, now) = (&self.was, &self.draft.now);
         if was.name != now.name || was.theme != now.theme {
-            here.change(t!("web-client-saved"), "webClient.appearance.set", json!({"name": now.name.trim(), "theme": now.theme.json()}));
+            here.change(t!("web-service-saved"), "webClient.appearance.set", json!({"name": now.name.trim(), "theme": now.theme.json()}));
         }
         for (which, slot) in Which::ALL.into_iter().zip(&self.slots) {
             let (before, after, done) = match which {
-                Which::Logo => (&was.logo, &now.logo, t!("web-client-saved-logo")),
-                Which::Background => (&was.background, &now.background, t!("web-client-saved-picture")),
+                Which::Logo => (&was.logo, &now.logo, t!("web-service-saved-logo")),
+                Which::Background => (&was.background, &now.background, t!("web-service-saved-picture")),
             };
             if before == after {
                 continue;
@@ -186,22 +185,18 @@ impl Appearance {
             };
             here.change(done, "webClient.picture.set", json!({"which": which.key(), "data": data}));
         }
-        // Last, as whoever is on the client is logged off by it.
-        if was.address != now.address {
-            here.change(t!("web-client-moved", address = now.address.trim()), "webClient.serve", json!({"address": now.address.trim()}));
-        }
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, here: &mut Here, _: &Status) {
         let may = here.may("webClient.appearance.set");
-        frame::pane(ui, frame::At::Left, "web-client-appearance", 464., |ui| {
+        frame::pane(ui, frame::At::Left, "web-service-appearance", 464., |ui| {
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                 ui.add_enabled_ui(may, |ui| self.fields(ui, here));
             });
         });
         let dark = &mut self.dark;
-        frame::band(ui, &t!("web-client-preview"), |ui| {
-            frame::right(ui, |ui| kit::segmented(ui, &[(true, t!("web-client-dark")), (false, t!("web-client-light"))], dark, true));
+        frame::band(ui, &t!("web-service-preview"), |ui| {
+            frame::right(ui, |ui| kit::segmented(ui, &[(true, t!("web-service-dark")), (false, t!("web-service-light"))], dark, true));
         });
         let name = if self.draft.now.name.trim().is_empty() { server_name(here) } else { self.draft.now.name.trim().to_string() };
         let [logo, background] = &self.slots;
@@ -209,28 +204,24 @@ impl Appearance {
     }
 
     fn fields(&mut self, ui: &mut egui::Ui, here: &Here) {
-        frame::padded(ui, |ui| form(ui, &t!("web-client-address"), style::CONTROL, |ui| {
-            ui.add(widgets::text_edit(&mut self.draft.now.address).desired_width(f32::INFINITY));
-        }));
-        line(ui);
-        frame::band(ui, &t!("web-client-brand"), |_| {});
+        frame::band(ui, &t!("web-service-brand"), |_| {});
         let refused = self.refused;
         frame::padded(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 10.;
-            form(ui, &t!("web-client-name"), style::CONTROL, |ui| {
+            form(ui, &t!("web-service-name"), style::CONTROL, |ui| {
                 ui.add(widgets::text_edit(&mut self.draft.now.name).hint_text(server_name(here)).char_limit(60).desired_width(f32::INFINITY));
             });
             self.picture(ui, Which::Logo);
             self.picture(ui, Which::Background);
             if refused {
-                widgets::warning(ui, &t!("web-client-not-a-picture"));
+                widgets::warning(ui, &t!("web-service-not-a-picture"));
             }
         });
         line(ui);
         let theme = &mut self.draft.now.theme;
-        frame::band(ui, &t!("web-client-theme"), |ui| {
+        frame::band(ui, &t!("web-service-theme"), |ui| {
             frame::right(ui, |ui| {
-                if ui.add_enabled(*theme != Theme::Default, egui::Button::new(t!("web-client-use-default"))).clicked() {
+                if ui.add_enabled(*theme != Theme::Default, egui::Button::new(t!("web-service-use-default"))).clicked() {
                     *theme = Theme::Default;
                 }
             });
@@ -240,8 +231,8 @@ impl Appearance {
 
     fn picture(&mut self, ui: &mut egui::Ui, which: Which) {
         let (label, title, wide) = match which {
-            Which::Logo => (t!("web-client-logo"), t!("web-client-choose-logo"), 36.),
-            Which::Background => (t!("web-client-picture"), t!("web-client-choose-picture"), 58.),
+            Which::Logo => (t!("web-service-logo"), t!("web-service-choose-logo"), 36.),
+            Which::Background => (t!("web-service-picture"), t!("web-service-choose-picture"), 58.),
         };
         let bar = theme::Look::new(self.draft.now.theme, ui.visuals()).bar;
         let now = self.draft.now.picture(which);
@@ -263,13 +254,13 @@ impl Appearance {
                     Which::Background => theme::cover(ui.painter(), &theme::Look::new(Theme::Default, &egui::Visuals::light()), t, rect),
                 }
             }
-            let mut choose = ui.button(t!("web-client-choose"));
+            let mut choose = ui.button(t!("web-service-choose"));
             choose.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &title));
             if choose.clicked() {
                 choose.mark_changed();
                 slot.picking = Some(host::pick(&title, Pick::File));
             }
-            if *now != Chosen::None && ui.button(t!("web-client-remove")).clicked() {
+            if *now != Chosen::None && ui.button(t!("web-service-remove")).clicked() {
                 *now = Chosen::None;
             }
         });
@@ -295,15 +286,15 @@ impl Appearance {
             });
             ui.add_space(if n == 0 { 12. } else { 8. });
         }
-        egui::Grid::new("web-client-colors").num_columns(3).spacing([12., 8.]).min_col_width(92.).show(ui, |ui| {
+        egui::Grid::new("web-service-colors").num_columns(3).spacing([12., 8.]).min_col_width(92.).show(ui, |ui| {
             ui.label("");
-            widgets::quiet(ui, t!("web-client-light"));
-            widgets::quiet(ui, t!("web-client-dark"));
+            widgets::quiet(ui, t!("web-service-light"));
+            widgets::quiet(ui, t!("web-service-dark"));
             ui.end_row();
             for (k, name) in color_names().iter().enumerate() {
                 widgets::quiet(ui, name);
-                self.color(ui, k, t!("web-client-color-light", color = name));
-                self.color(ui, k + 4, t!("web-client-color-dark", color = name));
+                self.color(ui, k, t!("web-service-color-light", color = name));
+                self.color(ui, k + 4, t!("web-service-color-dark", color = name));
                 ui.end_row();
             }
         });
@@ -402,7 +393,7 @@ fn server_name(here: &Here) -> String {
 }
 
 fn texture(ctx: &egui::Context, image: egui::ColorImage) -> TextureHandle {
-    ctx.load_texture("web-client-picture", image, egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
+    ctx.load_texture("web-service-picture", image, egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)))
 }
 
 /// A label with what it is of, on the same edges in every group.

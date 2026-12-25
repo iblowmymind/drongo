@@ -109,20 +109,20 @@ impl Fonts {
 
     /// Right to left.
     pub fn buttons(&mut self, ui: &mut egui::Ui, here: &mut Here) {
-        kit::filter(ui, &mut self.filter, &t!("web-client-filter"), 200.);
-        let files = here.button_when(ui, !self.adding.running(), "webClient.font.add", &t!("web-client-add-files"));
-        let folder = here.button_when(ui, !self.adding.running(), "webClient.font.add", &t!("web-client-add-folder"));
+        kit::filter(ui, &mut self.filter, &t!("web-service-filter"), 200.);
+        let files = here.button_when(ui, !self.adding.running(), "webClient.font.add", &t!("web-service-add-files"));
+        let folder = here.button_when(ui, !self.adding.running(), "webClient.font.add", &t!("web-service-add-folder"));
         let chosen = self.chosen();
-        if here.button_when(ui, chosen.is_some(), "webClient.font.delete", &t!("web-client-delete-font-ask")) {
+        if here.button_when(ui, chosen.is_some(), "webClient.font.delete", &t!("web-service-delete-font-ask")) {
             if let Some(r) = chosen {
                 let calls = r.files.iter().map(|f| ("webClient.font.delete", json!({ "name": f }))).collect();
-                here.confirm(&t!("web-client-delete-font-title"), t!("web-client-delete-font-text", name = &r.name), &t!("web-client-delete-font-button"), true, t!("web-client-deleted-font", name = &r.name), calls);
+                here.confirm(&t!("web-service-delete-font-title"), t!("web-service-delete-font-text", name = &r.name), &t!("web-service-delete-font-button"), true, t!("web-service-deleted-font", name = &r.name), calls);
             }
         }
         if files {
-            self.picking = Some((Pick::Files, host::pick(&t!("web-client-add-files-title"), Pick::Files)));
+            self.picking = Some((Pick::Files, host::pick(&t!("web-service-add-files-title"), Pick::Files)));
         } else if folder {
-            self.picking = Some((Pick::Folders, host::pick(&t!("web-client-add-folder-title"), Pick::Folders)));
+            self.picking = Some((Pick::Folders, host::pick(&t!("web-service-add-folder-title"), Pick::Folders)));
         }
         let Some((what, picked)) = self.picking.as_mut().and_then(|(what, p)| Some((*what, p.take()?))) else { return };
         self.picking = None;
@@ -132,7 +132,7 @@ impl Fonts {
         };
         if !files.is_empty() {
             let jobs = files.into_iter().map(|f| kit::Job { label: kit::file_name(&f), method: "webClient.font.add", params: json!({}), file: Some(f), parts: true }).collect();
-            self.adding = kit::Batch::new(&t!("web-client-adding"), jobs);
+            self.adding = kit::Batch::new(&t!("web-service-adding"), jobs);
         }
     }
 
@@ -143,7 +143,7 @@ impl Fonts {
         self.list.keep_fresh(here.conn, "webClient.fonts", json!({}), Duration::from_secs(10));
         if self.adding.running() || self.adding.finished() {
             let sum = self.adding.answers().iter().filter_map(|(_, v): &(kit::Job, Value)| serde_json::from_value::<Added>(v.clone()).ok()).fold(Added::default(), |a, b| Added { fonts: a.fonts + b.fonts, dictionaries: a.dictionaries + b.dictionaries, known: a.known + b.known });
-            let words = t!("web-client-added", fonts = sum.fonts, dictionaries = sum.dictionaries, known = sum.known);
+            let words = t!("web-service-added", fonts = sum.fonts, dictionaries = sum.dictionaries, known = sum.known);
             if frame::padded(ui, |ui| self.adding.show(ui, &words)) {
                 self.adding = kit::Batch::default();
             }
@@ -161,22 +161,22 @@ impl Fonts {
         shown.sort_by_key(|r| r.missing.is_empty());
         let selected = shown.iter().position(|r| self.selected.as_ref().is_some_and(|(n, d)| *n == r.name && *d == r.dictionary));
         let columns = [
-            Col::rest(t!("web-client-col-font")),
-            Col::new(t!("web-client-col-sizes"), 280.),
-            Col::new(t!("web-client-col-styles"), 230.),
-            Col::new(t!("web-client-col-size"), 90.).right(),
-            Col::new(t!("web-client-col-added"), 90.).right(),
+            Col::rest(t!("web-service-col-font")),
+            Col::new(t!("web-service-col-sizes"), 280.),
+            Col::new(t!("web-service-col-styles"), 230.),
+            Col::new(t!("web-service-col-size"), 90.).right(),
+            Col::new(t!("web-service-col-added"), 90.).right(),
         ];
         let red = |ui: &egui::Ui| if ui.visuals().dark_mode { style::error(ui.visuals()) } else { style::DESTRUCTIVE };
-        let clicked = Grid::new("web-client-fonts", &columns).sort(&mut self.sort).selected(selected).show(ui, shown.len(), |n, c, ui| {
+        let clicked = Grid::new("web-service-fonts", &columns).sort(&mut self.sort).selected(selected).show(ui, shown.len(), |n, c, ui| {
             let Some(r) = shown.get(n) else { return };
             let quiet: Color32 = style::secondary(ui.visuals());
             match c {
                 0 if r.files.is_empty() => drop(ui.colored_label(red(ui), &r.name)),
                 0 => drop(ui.label(widgets::strong(ui, &r.name)).on_hover_text(r.files.join("\n"))),
-                1 if !r.missing.is_empty() => drop(ui.colored_label(red(ui), t!("web-client-missing", sizes = listed(&r.missing))).on_hover_text(listed(&r.sizes))),
+                1 if !r.missing.is_empty() => drop(ui.colored_label(red(ui), t!("web-service-missing", sizes = listed(&r.missing))).on_hover_text(listed(&r.sizes))),
                 1 => drop(ui.colored_label(quiet, listed(&r.sizes))),
-                2 if r.dictionary => drop(ui.colored_label(quiet, t!("web-client-hyphenation"))),
+                2 if r.dictionary => drop(ui.colored_label(quiet, t!("web-service-hyphenation"))),
                 2 => drop(ui.colored_label(quiet, r.styles.join(", "))),
                 _ if r.files.is_empty() => {}
                 3 => drop(ui.label(kit::bytes(r.bytes as f64))),
@@ -184,7 +184,7 @@ impl Fonts {
             }
         });
         if all.is_empty() {
-            frame::padded(ui, |ui| kit::nothing(ui, &t!("web-client-no-fonts")));
+            frame::padded(ui, |ui| kit::nothing(ui, &t!("web-service-no-fonts")));
         }
         if let Some(r) = clicked.row.and_then(|n| shown.get(n)) {
             self.selected = Some((r.name.clone(), r.dictionary));

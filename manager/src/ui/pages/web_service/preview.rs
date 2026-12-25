@@ -133,13 +133,13 @@ impl Page<'_> {
         }
         self.text(x, bar / 2., Align2::LEFT_CENTER, self.shown.name, (13., true), self.look.on_bar);
         self.words(WINDOW.x - 106., bar / 2., 90., self.look.on_bar);
-        let apps = [(Icon::Folder, t!("web-client-app-files")), (Icon::Mail, t!("web-client-app-mail")), (Icon::Printer, t!("web-client-app-print")), (Icon::Desktop, t!("web-client-app-desktop"))];
+        let apps = [(Icon::Folder, t!("web-service-app-files")), (Icon::Mail, t!("web-service-app-mail")), (Icon::Printer, t!("web-service-app-print")), (Icon::Desktop, t!("web-service-app-desktop"))];
         for (n, (icon, name)) in apps.iter().enumerate() {
             self.app(bar + 32. + n as f32 * 120., *icon, name);
         }
-        self.app(WINDOW.y - 118., Icon::Gear, &t!("web-client-app-settings"));
+        self.app(WINDOW.y - 118., Icon::Gear, &t!("web-service-app-settings"));
         let on = self.look.on_ground;
-        self.text(168., bar + 30., Align2::LEFT_TOP, &t!("web-client-recent"), (18., true), on);
+        self.text(168., bar + 30., Align2::LEFT_TOP, &t!("web-service-recent"), (18., true), on);
         for n in 0..5u8 {
             let x = 168. + f32::from(n) * 238.;
             let page = self.rect(x, bar + 70., 184., 238.);
@@ -158,7 +158,7 @@ impl Page<'_> {
     fn mail(&self, rect: Rect) {
         self.card(rect, 10.);
         let (body, second) = (self.visuals.text_color(), style::secondary(&self.visuals));
-        self.text(188., 445., Align2::LEFT_CENTER, &t!("web-client-mail"), (18., true), self.visuals.strong_text_color());
+        self.text(188., 445., Align2::LEFT_CENTER, &t!("web-service-mail"), (18., true), self.visuals.strong_text_color());
         for n in 0..4u8 {
             let y = 470. + f32::from(n) * 85.;
             self.painter.hline(self.rect(188., y, 562., 0.).x_range(), self.rect(0., y, 0., 0.).top(), style::hairline(&self.visuals));
@@ -174,7 +174,7 @@ impl Page<'_> {
     fn printing(&self, rect: Rect) {
         self.card(rect, 10.);
         let (body, second) = (self.visuals.text_color(), style::secondary(&self.visuals));
-        self.text(800., 445., Align2::LEFT_CENTER, &t!("web-client-printing"), (18., true), self.visuals.strong_text_color());
+        self.text(800., 445., Align2::LEFT_CENTER, &t!("web-service-printing"), (18., true), self.visuals.strong_text_color());
         let page = self.rect(800., 472., 194., 251.);
         self.painter.rect(page, 0., Color32::WHITE, style::line(&self.visuals), egui::StrokeKind::Outside);
         for line in 0..14u8 {

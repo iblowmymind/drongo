@@ -21,7 +21,7 @@ pub struct State {
 pub fn check(kind: &Kind, v: &str) -> Option<String> {
     let v = v.trim();
     match kind {
-        Kind::Text | Kind::Zone | Kind::Offset | Kind::Processor => None,
+        Kind::Text | Kind::Addresses | Kind::Zone | Kind::Offset | Kind::Processor => None,
         Kind::Name => {
             let parts: Vec<&str> = v.split(':').map(str::trim).collect();
             (parts.len() != 3 || parts.iter().any(|p| p.is_empty() || p.len() > 40)).then(|| t!("config-check-name"))
@@ -47,9 +47,10 @@ fn risk<'a>(e: &'a ProfileEntry, value: &str) -> Option<&'a str> {
 }
 
 /// Whether an entry is on the page: the processor number is not, which the
-/// server makes and nobody running it needs to see or change.
+/// server makes and nobody running it needs to see or change, nor are the
+/// addresses a service has on a page of its own.
 pub fn shown(e: &ProfileEntry) -> bool {
-    e.kind != Kind::Processor
+    !matches!(e.kind, Kind::Processor | Kind::Addresses)
 }
 
 type Section<'a> = (&'a str, Vec<&'a ProfileEntry>);
@@ -170,7 +171,7 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
                 ui.label(RichText::new(p).small().color(style::error(ui.visuals())));
             }
         }
-        Kind::Number { .. } | Kind::Text | Kind::Name | Kind::Address | Kind::Processor | Kind::Offset | Kind::Zone => {
+        Kind::Number { .. } | Kind::Text | Kind::Name | Kind::Address | Kind::Addresses | Kind::Processor | Kind::Offset | Kind::Zone => {
             let width = if matches!(e.kind, Kind::Number { .. }) { 100. } else { 200. };
             ui.add(widgets::text_edit(&mut v).desired_width(width)).on_hover_text(e.kind.hint());
             if let Some(p) = Some(&v).filter(|v| **v != e.value).and_then(|v| check(&e.kind, v)) {
