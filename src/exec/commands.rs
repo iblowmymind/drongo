@@ -157,7 +157,8 @@ fn reset_context(s: &mut Session) -> Outcome {
 
 // --- Server information ---
 
-/// The server's clock: host local time moved by the Time Service's offset.
+/// The server's clock as people read it: the host's local time moved by the
+/// Time Service's offset.
 fn server_now(s: &Session) -> DateTime {
     let offset = ClockOffset::parse(&s.server.profile(profile::TIME, "Clock Offset")).unwrap_or_default();
     DateTime::from_unix(offset.apply(DateTime::now().unix_seconds()))

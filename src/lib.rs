@@ -94,7 +94,7 @@ pub mod xtime;
 use boot::Boot;
 pub use ether3::{decapsulate_ether3, encapsulate_ether3};
 use clock::RunClock;
-use time::{ClockOffset, DateTime};
+use time::ClockOffset;
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -629,11 +629,13 @@ impl LinkInput {
 /// Seconds since 1901 (the Alto and Pup time base).
 const SECONDS_1901_TO_1970: i64 = 2_177_452_800;
 
-/// The Time server's clock as a fixed offset from Unix time: host local
-/// time moved by its own configured offset.  This is independent
-/// of the emulated machine's time-of-day clock.
+/// The server's clock as a fixed offset from Unix time: Greenwich time
+/// moved by its Clock Offset.  The host's zone is never in it: Xerox's
+/// clocks, dates and credentials are GMT, and a workstation adds the zone
+/// itself, its own or the one a time answer gives beside the time.
 pub fn server_clock_offset(offset: ClockOffset) -> i64 {
-    offset.apply(DateTime::now().unix_seconds()) - store::now_unix()
+    let now = store::now_unix();
+    offset.apply(now) - now
 }
 
 fn pup_net(s: &services::Services) -> u8 {

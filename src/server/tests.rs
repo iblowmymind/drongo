@@ -128,6 +128,33 @@ fn changing_the_clock_offset_keeps_the_hosted_nethub_and_its_stations() {
     assert_eq!(srv.attachment(), before, "an unchanged address keeps it too");
 }
 
+/// GlobalView at GMT+3 was three hours ahead: the time answer held the
+/// host's local time, and the workstation added the zone to it again.
+#[cfg(unix)]
+#[test]
+fn a_workstation_that_adds_the_zone_to_the_servers_time_shows_the_hosts_local_time() {
+    // The zone is the process's, so each one is tried in a process of its own.
+    const TRIED: &str = "DRONGO_TEST_MINUTES_EAST";
+    if let Ok(east) = std::env::var(TRIED) {
+        let east: i32 = east.parse().unwrap();
+        let srv = server(&format!("zone{east}"));
+        let zone = srv.services_now().zone.unwrap();
+        assert_eq!(zone.east_minutes, east, "the zone sent is the host's");
+        assert_eq!(srv.clock_offset(), 0, "the time sent is GMT");
+        let now = crate::store::now_unix();
+        assert_eq!(zone.local(now + srv.clock_offset()), now + crate::time::host_utc_offset());
+        srv.prefix.set(TIME, "Clock Offset", "-3h").unwrap();
+        assert_eq!(srv.clock_offset(), -3 * 3600, "a Clock Offset moves it by that alone");
+        return;
+    }
+    let name = "server::tests::a_workstation_that_adds_the_zone_to_the_servers_time_shows_the_hosts_local_time";
+    for (tz, east) in [("EAST-3", "180"), ("WEST8", "-480"), ("HALF-5:30", "330"), ("WHALF3:30", "-210"), ("GMT0", "0")] {
+        let run = std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact", name]).env("TZ", tz).env(TRIED, east).output().unwrap();
+        let said = String::from_utf8_lossy(&run.stdout);
+        assert!(run.status.success() && said.contains("1 passed"), "{tz}: {said}{}", String::from_utf8_lossy(&run.stderr));
+    }
+}
+
 #[test]
 fn what_the_server_files_itself_is_dated_by_its_own_clock() {
     let srv = server("filetime");

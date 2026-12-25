@@ -18,7 +18,7 @@
 //! account.1.on = true
 //! account.1.user = CedarUser.pa
 //! account.1.password = cedar
-//! time_offset = -40y       Time server offset from host local time
+//! time_offset = -40y       the server's clock against the host's
 //! client_name = Workstation
 //! ```
 
@@ -225,7 +225,7 @@ pub struct Services {
     pub shares: Vec<super::store::Share>,
     pub pup_time: bool,
     pub xns_time: bool,
-    /// The Time server clock's signed offset from host local time.
+    /// The Time server clock's signed offset from the host's.
     pub time_offset: ClockOffset,
     /// The folder of the 3 Mb Ethernet boot server: `<octal>.eb` and
     /// `<octal>.boot` files, BootDirectory, BreathOfLife.

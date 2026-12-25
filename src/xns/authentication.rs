@@ -75,8 +75,8 @@ const MAX_ZONE: i64 = 14 * 3600;
 
 /// A verifier off by whole hours (up to 14) and otherwise inside the
 /// window is taken as in time.  Services compares GMT with GMT; a
-/// workstation that keeps its clock in local time (GlobalView for Windows
-/// takes the host's) seals its zone's offset into every verifier, and
+/// workstation that keeps its clock in local time (as Dunnock's machines
+/// start) seals its zone's offset into every verifier, and
 /// Services refuses them all.  Drongo forgives the zone, not the
 /// lateness: what is left over must still be inside the ten-minute
 /// window.  The File Service's ten hours behind already covers most

@@ -22,7 +22,7 @@ use crate::chs::{self, Name, Scope};
 use crate::exec::{self, term::Term, Echo, Stop};
 use crate::prefix::profile::{self, NETWORK, SERVER, TIME};
 use crate::prefix::Prefix;
-use crate::time::{ClockOffset, DateTime};
+use crate::time::ClockOffset;
 use crate::xns::client::Endpoint;
 use crate::xns::idp::{Addr, Here};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -257,7 +257,7 @@ const OFFSET: &str = "Clock Offset";
 /// The offset to go by on a network: a new server takes the time its Time
 /// Service tells, if that is not what `set` makes it.
 fn network_clock(client: &Arc<Endpoint>, set: ClockOffset) -> ClockOffset {
-    let here = DateTime::now().unix_seconds();
+    let here = crate::store::now_unix();
     match crate::xns::client::time::on_network(client) {
         Some(there) if (there - set.apply(here)).abs() >= 60 => ClockOffset::between(here, there),
         _ => set,

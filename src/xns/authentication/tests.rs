@@ -245,8 +245,8 @@ fn a_refused_check_is_reported_with_how_far_the_workstation_clock_is_off() {
 
 #[test]
 fn a_verifier_off_by_a_whole_time_zone_is_taken_but_a_late_one_is_not() {
-    // GlobalView for Windows seals the host's local time: three hours
-    // off GMT in a zone three hours from it.
+    // A workstation whose clock is in local time is three hours off GMT
+    // in a zone three hours from it.
     let dir = directory();
     for skew in [-3 * 3600, -3 * 3600 + 30, 5 * 3600, -14 * 3600] {
         assert!(check(&dir, &strong(&dir, "John Smith", "secret", skew)).is_ok(), "{skew}");
