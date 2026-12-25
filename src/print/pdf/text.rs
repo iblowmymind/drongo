@@ -2,7 +2,7 @@
 //! viewer can then find, select and copy it, and so can Drongo's own.
 
 use super::{after, deflate, Writer};
-use crate::print::text::Line;
+use xerox_documents::reading::Line;
 
 /// The width of every character of the font, in thousandths of its size.
 const WIDTH: f64 = 500.0;
@@ -149,7 +149,8 @@ fn true_type() -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::super::{write_sheets, Reader, Sheet};
-    use crate::print::{settings::Plex, text::Line, Page, Paper};
+    use crate::print::{settings::Plex, Page, Paper};
+    use xerox_documents::reading::Line;
 
     fn line(text: &str) -> Line {
         Line { at: (72.0, 100.5), toward: (0.0, -1.0), size: 12.0, text: text.into(), ends: (1..=text.chars().count()).map(|n| n as f32 * 7.25).collect() }

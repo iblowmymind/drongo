@@ -2,7 +2,7 @@
 //! mail with the internet and for the text of printed pages.  There a letter
 //! with an accent is the accent and then the letter.
 
-use crate::xns::xchar;
+use crate::xchar;
 use unicode_normalization::UnicodeNormalization;
 
 /// A Xerox accent and Unicode's, which follows its letter.

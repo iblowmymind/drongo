@@ -398,7 +398,7 @@ fn preview(answer: Result<Preview, NoPreview>) -> Answer {
 }
 
 /// The page asked for, counted from 1; the first when none is.
-fn page(c: &Call) -> Result<usize, Fault> {
+pub(super) fn page(c: &Call) -> Result<usize, Fault> {
     let n = c.number("page")?.unwrap_or(1);
     usize::try_from(n).ok().filter(|n| *n > 0).ok_or_else(|| bad("\"page\" counts from 1"))
 }

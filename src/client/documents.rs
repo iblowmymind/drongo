@@ -4,6 +4,7 @@
 use super::files::{self, Entry, Kind, Place};
 use super::{letters, mail, print, Client};
 use crate::preview::{self, Contents, Page, PageSize};
+use crate::print::text::Texts;
 use crate::xns::xchar;
 use xerox_documents::icon::Dot;
 
@@ -142,5 +143,10 @@ impl Client {
             }
         }
         Ok(self.contents(which)?.page(&self.server, page, small)?)
+    }
+
+    /// What the pages from `page` on say, as many as go in an answer.
+    pub fn document_text(&self, which: &Which, page: usize) -> Result<Texts> {
+        Ok(self.contents(which)?.text(&self.server, page)?)
     }
 }

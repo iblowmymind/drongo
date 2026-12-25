@@ -8,7 +8,8 @@
 use super::Client;
 use crate::chs::Name;
 use super::documents::{self, Which};
-use crate::print::spooler::{Document, Fineness, NoPreview, Options, Preview, Release, Submitted, Texts};
+use crate::print::spooler::{Document, Fineness, NoPreview, Options, Preview, Release, Submitted};
+use crate::print::text::Texts;
 use crate::print::Paper;
 use crate::preview;
 

@@ -7,19 +7,20 @@
 //! do anything where it is shown.
 //!
 //! What a file is, is decided in [`Kind::of`] and nowhere else.  A new kind
-//! is a variant there, and an arm in [`Contents::open`] and
-//! [`Contents::page`].
+//! is a variant there, and an arm in [`Contents::open`], [`Contents::page`]
+//! and [`Contents::text`].
 
 use crate::api::methods::base64;
 use crate::client::letters;
 use crate::pcfa;
 use crate::print::spooler::{picture, NoPreview};
+use crate::print::text::Texts;
 use crate::server::Server;
 use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{Document, DocumentError, View};
+use xerox_documents::{Document, DocumentError, Size, View};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -220,6 +221,15 @@ impl Page {
     }
 }
 
+fn whole(size: Size) -> PageSize {
+    (size.width.unsigned_abs() as usize, size.height.unsigned_abs() as usize)
+}
+
+/// The size of each of a document's pages.
+fn sizes(pages: usize, size: impl Fn(usize) -> std::result::Result<Size, DocumentError>) -> Result<Vec<PageSize>> {
+    Ok((0..pages).map(|n| size(n).map(whole)).collect::<std::result::Result<_, _>>()?)
+}
+
 /// What is in a file, to be shown.
 pub struct Contents {
     kind: Kind,
@@ -243,16 +253,15 @@ impl Contents {
             Kind::Document => {
                 let d = Document::open(&self.data)?;
                 server.web.note_missing(d.missing(&server.web.fonts.resources()));
-                let sizes = (0..d.pages()).map(|n| d.page_size(n).map(|s| (s.width.unsigned_abs() as usize, s.height.unsigned_abs() as usize))).collect::<std::result::Result<_, _>>()?;
-                Ok(Opened::Pages { sizes, prints: false })
+                Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
             }
             Kind::Interpress => {
-                let first = server.spool.preview_master(&self.data, 1).map_err(|e| match Problem::from(e) {
+                let pages = server.spool.master_texts(&self.data).map_err(|e| match Problem::from(e) {
                     // No printer to image it as.
                     Problem::NoSuchPage => Problem::UnknownType,
                     p @ (Problem::UnknownType | Problem::Damaged | Problem::TooLarge) => p,
                 })?;
-                Ok(Opened::Pages { sizes: vec![(612, 792); first.pages], prints: true })
+                Ok(Opened::Pages { sizes: pages.iter().map(|((w, h), _)| (w.round() as usize, h.round() as usize)).collect(), prints: true })
             }
             Kind::Picture((w, h)) if w == 0 || h == 0 => Err(Problem::Damaged),
             Kind::Picture((w, h)) if w.max(h) > MAX_SIDE => Err(Problem::TooLarge),
@@ -276,7 +285,7 @@ impl Contents {
             Kind::Document => {
                 let d = Document::open(&self.data)?;
                 let p = d.draw(page.checked_sub(1).ok_or(Problem::NoSuchPage)?, &server.web.fonts.resources(), View::Printed)?;
-                let (w, h) = (p.size.width.unsigned_abs() as usize, p.size.height.unsigned_abs() as usize);
+                let (w, h) = whole(p.size);
                 // Whole pixels are averaged, so a small page has soft gray
                 // text and no broken lines.
                 let k = if small { (w / SMALL).max(1) } else { 1 };
@@ -296,6 +305,25 @@ impl Contents {
             Kind::Picture(_) if page == 1 => Ok(Page { page, pages: 1, png: self.data.clone() }),
             Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
         }
+    }
+
+    /// What the pages from `page` on say, counted from 1, as many as go in
+    /// an answer; a page without text says nothing.
+    pub fn text(&self, server: &Server, page: usize) -> Result<Texts> {
+        let points = |(w, h): PageSize| (w as f32, h as f32);
+        let texts = match self.kind {
+            Kind::Document => {
+                let d = Document::open(&self.data)?;
+                Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |_| Vec::new())
+            }
+            Kind::Interpress => {
+                let (sizes, mut texts): (Vec<_>, Vec<_>) = server.spool.master_texts(&self.data)?.into_iter().unzip();
+                Texts::from(sizes, page, |n| texts.get_mut(n - 1).map(std::mem::take).unwrap_or_default())
+            }
+            Kind::Picture(size) => Texts::from(vec![points(size)], page, |_| Vec::new()),
+            Kind::Text => None,
+        };
+        texts.ok_or(Problem::NoSuchPage)
     }
 }
 

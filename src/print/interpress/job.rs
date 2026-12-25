@@ -6,7 +6,7 @@ use super::insert::{self, Names};
 use super::instructions::{self, Contents, Instructions, Placing, Request};
 use super::*;
 use crate::print::settings::Plex;
-use crate::print::text::{self, Line};
+use xerox_documents::reading::{self, Line};
 use crate::print::Paper;
 use std::collections::hash_map::Entry;
 
@@ -284,7 +284,7 @@ impl<'a> Job<'a, '_> {
         let r = protected(ip, body, &mut frame.to_vec());
         ip.st = start;
         if let Some(raster) = ip.page.take() {
-            let text = text::lines(&std::mem::take(&mut ip.marks), (w as f64, h as f64), medium.dpi());
+            let text = reading::lines(&std::mem::take(&mut ip.marks), (w as f64, h as f64), medium.dpi());
             (self.page)(Imaged { raster, medium, text });
         }
         r.map(|_| next)

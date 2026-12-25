@@ -49,7 +49,7 @@ use path::{End, Joint, Pen, Trajectory};
 pub use instructions::{BreakPage, Request};
 pub use job::{image, one_page, painted, print, print_page, render, texts, Imaged, Printed, Side};
 use raster::{Clip, Colors, Paint, Pixel, Pixels, Raster};
-use crate::print::text;
+use xerox_documents::reading;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -1062,7 +1062,7 @@ struct Interp<'a> {
     canvas: CanvasPixels,
     correct: Correct,
     /// The characters shown on the page so far.
-    marks: Vec<text::Mark>,
+    marks: Vec<reading::Mark>,
 }
 
 impl<'a> Interp<'a> {
@@ -2380,10 +2380,10 @@ impl<'a> Interp<'a> {
         // A character that a font makes of others is one all the same.
         self.marks.truncate(marks);
         if let (Value::Num(c), Some(_)) = (code, &self.page) {
-            if marks < text::MOST {
+            if marks < reading::MOST {
                 let here = (self.st.cpx, self.st.cpy);
                 let (from, to) = if way == Way::Backward { (here, from) } else { (from, here) };
-                self.marks.push(text::Mark { code: face.standard(*c as i64), from, to, up });
+                self.marks.push(reading::Mark { code: face.standard(*c as i64), from, to, up });
             }
         }
         Ok(())

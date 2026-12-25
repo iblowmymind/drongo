@@ -23,6 +23,7 @@ use crate::xns::filing::{AccessProblem, Fail, InsertionProblem, Relocation};
 use crate::xns::filing::tree::{Child, Meta, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// A drawer opened for the browser: its tree and the drawer's node.
 struct Drawer {
@@ -239,9 +240,20 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
     Ok(answer)
 }
 
+/// The file that was opened to look at.
+fn previewed(c: &Call) -> Result<Arc<Contents>, Fault> {
+    c.server.previews.get(c.text("id")?).ok_or_else(|| refused("Too many other files were opened since. Open it again."))
+}
+
+/// fs.preview.text {id, page?}: what the pages from this one on say.
+pub fn fs_preview_text(c: &Call) -> Result<Value, Fault> {
+    let page = super::print::page(c)?;
+    Ok(previewed(c)?.text(c.server, page).map_err(|p| refused(p.to_string()))?.json())
+}
+
 /// fs.preview.page {id, page, small?}: a page of a file opened to look at.
 pub fn fs_preview_page(c: &Call) -> Result<Value, Fault> {
-    let contents = c.server.previews.get(c.text("id")?).ok_or_else(|| refused("Too many other files were opened since. Open it again."))?;
+    let contents = previewed(c)?;
     let page = c.number("page")?.and_then(|n| usize::try_from(n).ok()).ok_or_else(|| bad("\"page\" (a whole number) is required"))?;
     let small = c.params.get("small").and_then(Value::as_bool).unwrap_or(false);
     Ok(contents.page(c.server, page, small).map_err(|p| refused(p.to_string()))?.json())

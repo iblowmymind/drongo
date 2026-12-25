@@ -429,6 +429,26 @@ fn the_small_picture_of_a_book_is_its_first_page() {
     assert_eq!(tom.page(&whole, 1, true).unwrap().png, tom.page(&cover, 1, true).unwrap().png);
 }
 
+#[test]
+fn a_file_says_what_is_on_each_of_its_pages_or_nothing() {
+    let s = server("page-text");
+    let tom = client(&s, "Tom");
+    let f = tom.files();
+    let store = |name: &str, file_type: u32, data: &[u8]| {
+        let mut up = f.upload(&fence()).unwrap();
+        up.write(data).unwrap();
+        documents::Which::File(fence().child(&f.store(up, name, file_type).unwrap().key))
+    };
+    let master = store("Master", crate::preview::INTERPRESS, &crate::print::pages::test_pattern("Alignment Grid").unwrap());
+    let said = tom.document_text(&master, 1).unwrap();
+    let documents::Opened::File(crate::preview::Opened::Pages { sizes, .. }) = tom.open(&master).unwrap() else { panic!() };
+    assert_eq!((said.pages.clone(), sizes), (vec![(612.0, 792.0)], vec![(612, 792)]));
+    assert_eq!(said.texts.concat().iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Alignment Grid"]);
+    assert_eq!(tom.document_text(&master, 2), Err(documents::Problem::Preview(crate::preview::Problem::NoSuchPage)));
+    let picture = store("Picture", 0, &crate::print::spooler::picture(3, 2, |_, _| [255; 3]));
+    assert_eq!(tom.document_text(&picture, 1).unwrap().texts, [Vec::new()], "a picture says nothing");
+}
+
 /// Tom's desktop as one file in the Desktops folder, holding these icons.
 fn store_icons(s: &Arc<Server>, icons: &[Vec<u8>]) {
     s.fs.ensure_desktops(VOLUME).unwrap();

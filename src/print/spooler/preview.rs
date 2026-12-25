@@ -15,7 +15,8 @@ use crate::print::interpress::raster::Raster;
 use crate::print::interpress::{self, instructions::About, font, writer::Master, CanvasPixels, Class, Medium, Warning};
 use crate::print::pages::{self, Sheet};
 use crate::print::pdf;
-use crate::print::text::Line;
+use crate::print::text::Texts;
+use xerox_documents::reading::Line;
 
 /// A picture of a page.
 pub struct Preview {
@@ -23,41 +24,6 @@ pub struct Preview {
     pub pages: usize,
     pub page: usize,
     pub png: Vec<u8>,
-}
-
-/// What pages say, one after the other from the one asked for.
-pub struct Texts {
-    /// Every page's width and height in points.
-    pub pages: Vec<(f32, f32)>,
-    pub texts: Vec<Vec<Line>>,
-}
-
-impl Texts {
-    /// As the Manager and the client read them.
-    pub fn json(&self) -> serde_json::Value {
-        let texts: Vec<Vec<_>> = self.texts.iter().map(|page| page.iter().map(Line::json).collect()).collect();
-        serde_json::json!({"pages": self.pages, "texts": texts})
-    }
-}
-
-/// The most characters of an answer, but for its first page.
-const MOST_TEXT: usize = 60_000;
-
-/// The pages from `page` on that go in one answer.
-fn some(pages: Vec<(f32, f32)>, page: usize, mut text: impl FnMut(usize) -> Option<Vec<Line>>) -> std::result::Result<Texts, NoPreview> {
-    if page == 0 || page > pages.len() {
-        return Err(NoPreview::Missing);
-    }
-    let (mut texts, mut long) = (Vec::new(), 0);
-    for n in page..=pages.len() {
-        let lines = text(n).unwrap_or_default();
-        long += lines.iter().map(|l| l.ends.len()).sum::<usize>();
-        if long > MOST_TEXT && !texts.is_empty() {
-            break;
-        }
-        texts.push(lines);
-    }
-    Ok(Texts { pages, texts })
 }
 
 /// How fine a picture is.
@@ -186,12 +152,13 @@ impl Spooler {
                 let files = |name: &str| imaging.file(name);
                 let env = imaging.environment(Medium::from(p.settings.paper), d.options.canvas, &files, &|_, _| None);
                 let (pages, mut texts): (Vec<_>, Vec<_>) = interpress::texts(&master, &env, &request(&p, d))?.into_iter().map(|(m, text)| (m.points(), text)).unzip();
-                some(pages, page, |n| texts.get_mut(n - 1).map(std::mem::take))
+                Texts::from(pages, page, |n| texts.get_mut(n - 1).map(std::mem::take).unwrap_or_default()).ok_or(NoPreview::Missing)
             }
             Status::Completed | Status::CompletedWithWarning | Status::Unknown | Status::Aborted | Status::Canceled => {
                 let kept = std::fs::read(self.history_file(d)).map_err(|_| NoPreview::NotKept)?;
                 let pdf = pdf::Reader::open(&kept).ok_or(NoPreview::Missing)?;
-                some((1..=pdf.pages()).map(|n| pdf.paper(n)).collect::<Option<_>>().ok_or(NoPreview::Missing)?, page, |n| pdf.text(n))
+                let papers = (1..=pdf.pages()).map(|n| pdf.paper(n)).collect::<Option<_>>().ok_or(NoPreview::Missing)?;
+                Texts::from(papers, page, |n| pdf.text(n).unwrap_or_default()).ok_or(NoPreview::Missing)
             }
         }
     }
@@ -205,6 +172,15 @@ impl Spooler {
         let env = imaging.environment(Medium::from(p.settings.paper), CanvasPixels::AsSent, &files, &|_, _| None);
         let (pages, raster, _) = interpress::one_page(master, &env, page)?;
         Ok(Preview { pages, page, png: png(&raster.ok_or(NoPreview::Missing)?) })
+    }
+
+    /// What every page of such a master says, and its paper in points.
+    pub fn master_texts(&self, master: &[u8]) -> std::result::Result<Vec<((f32, f32), Vec<Line>)>, NoPreview> {
+        let p = self.printers()?.into_iter().next().ok_or(NoPreview::Missing)?;
+        let imaging = Imaging::of(self, &p)?;
+        let files = |name: &str| imaging.file(name);
+        let env = imaging.environment(Medium::from(p.settings.paper), CanvasPixels::AsSent, &files, &|_, _| None);
+        Ok(interpress::texts(master, &env, &interpress::Request::plain(p.settings.paper))?.into_iter().map(|(m, text)| (m.points(), text)).collect())
     }
 
     /// Page `page` of a file in a printer's folder; a font's sheet is

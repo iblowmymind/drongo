@@ -27,7 +27,7 @@ mod render;
 
 pub use folders::{DataFile, Fetch, Folder, FontKind, RemoteDirectory};
 pub(crate) use preview::picture;
-pub use preview::{Fineness, NoPreview, Preview, Texts};
+pub use preview::{Fineness, NoPreview, Preview};
 
 pub type Result<T> = std::result::Result<T, Error>;
 

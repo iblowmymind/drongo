@@ -301,6 +301,7 @@ const METHODS: &[Method] = &[
     Method { name: "document.page", run: |c, p| {
         Ok(c.page(&p.which()?, p.fits("page")?, p.0.get("small").and_then(Value::as_bool).unwrap_or(false))?.json())
     } },
+    Method { name: "document.text", run: |c, p| Ok(c.document_text(&p.which()?, p.fits("page")?)?.json()) },
     Method { name: "print.printers", run: |c, _| Ok(c.printers()?.iter().map(|p| json!({"name": p.name, "papers": p.papers.iter().map(Paper::code).collect::<Vec<_>>()})).collect()) },
     Method { name: "document.print", run: print_document },
     Method { name: "print.documents", run: documents },

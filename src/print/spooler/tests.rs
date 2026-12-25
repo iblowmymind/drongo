@@ -683,7 +683,7 @@ fn a_document_says_the_same_waiting_as_printed_and_its_pdf_keeps_it() {
     let id = s.submit("P:D:O", &words(), "Words", "x", 1).unwrap();
     let document = || s.document(id).unwrap().unwrap();
     let said = |page| s.document_text(&document(), page).unwrap();
-    let plain = |t: &Texts| t.texts.iter().map(|p| p.iter().map(|l| l.text.clone()).collect::<Vec<_>>()).collect::<Vec<_>>();
+    let plain = |t: &crate::print::text::Texts| t.texts.iter().map(|p| p.iter().map(|l| l.text.clone()).collect::<Vec<_>>()).collect::<Vec<_>>();
     let waiting = said(1);
     assert_eq!((waiting.pages.len(), plain(&waiting)), (2, vec![vec!["Hello there".to_string()], vec!["Again".to_string()]]));
     let line = waiting.texts[0][0].clone();

@@ -5,7 +5,7 @@
 mod text;
 
 use super::settings::Plex;
-use super::text::Line;
+use xerox_documents::reading::Line;
 use super::{Job, Page, Paper};
 
 struct Writer {

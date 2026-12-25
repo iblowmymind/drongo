@@ -5,7 +5,7 @@ use super::*;
 use crate::print::interpress::{self, font::FontLibrary, BreakPage, Environment, Imaged, Medium, Printed, Request, Warning};
 use crate::print::laser4045::{self, Laser4045};
 use crate::print::pages::{self, Sheet};
-use crate::print::text::Line;
+use xerox_documents::reading::Line;
 use crate::print::{pdf, Page, MAX_JOB_PAGES};
 use std::cell::RefCell;
 use std::collections::HashMap;

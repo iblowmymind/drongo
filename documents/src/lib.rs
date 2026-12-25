@@ -13,12 +13,14 @@ pub mod icon;
 mod layout;
 mod lexicon;
 mod place;
+pub mod reading;
 mod screen_font;
 mod shape;
 pub mod store;
 mod stroke;
 mod text;
 mod trace;
+pub mod unicode;
 pub mod xchar;
 mod zone;
 
