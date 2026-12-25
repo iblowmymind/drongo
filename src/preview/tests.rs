@@ -1,0 +1,90 @@
+use super::*;
+
+/// A PNG's head for a picture of this size.
+fn png(w: u32, h: u32) -> Vec<u8> {
+    [&b"\x89PNG\r\n\x1a\n\0\0\0\x0DIHDR"[..], &w.to_be_bytes(), &h.to_be_bytes(), &[8, 2, 0, 0, 0]].concat()
+}
+
+/// A JPEG's up to its frame's head, after a segment `skipped` long.
+fn jpeg(w: u16, h: u16, skipped: u16) -> Vec<u8> {
+    let mut j = vec![0xFF, 0xD8, 0xFF, 0xE0];
+    j.extend(skipped.to_be_bytes());
+    j.extend(vec![0xFF; usize::from(skipped) - 2]);
+    j.extend([0xFF, 0xFF, 0xC2, 0, 17, 8]);
+    j.extend([h.to_be_bytes(), w.to_be_bytes()].concat());
+    j.extend([0; 10]);
+    j
+}
+
+#[test]
+fn a_file_without_a_type_is_known_by_what_is_in_it() {
+    let of = |data: &[u8]| Kind::of(T_UNSPECIFIED, data);
+    assert_eq!(of(b"Interpress/Xerox/2.1 \x0F\xA0"), Some(Kind::Interpress));
+    assert_eq!(of(&png(640, 480)), Some(Kind::Picture((640, 480))));
+    assert_eq!(of(&jpeg(300, 200, 16)), Some(Kind::Picture((300, 200))));
+    assert_eq!(of(b"Whitewash the fence.\rTom"), Some(Kind::Text));
+    assert_eq!(of("Çeşme, Ağustos".as_bytes()), Some(Kind::Text));
+    assert_eq!(of(b"caf\xC2e \xFF\x26\x41\xFF\x00 and more"), Some(Kind::Text), "Xerox's accents and character sets");
+    assert_eq!(of(b"BravoX text\x1Ax\x01"), Some(Kind::Text), "an editor's trailer");
+    assert_eq!(of(b""), None);
+    assert_eq!(of(b"\x1A"), None);
+    assert_eq!(of(b"MZ\x90\0\x03\0\0\0"), None);
+    assert_eq!(of(&[0xC3; 40]), None);
+}
+
+#[test]
+fn a_files_type_goes_before_what_is_in_it() {
+    assert_eq!(Kind::of(DOCUMENT, b"words"), Some(Kind::Document));
+    assert_eq!(Kind::of(T_TEXT, b"\0\x01"), Some(Kind::Text));
+    assert_eq!(Kind::of(MAIL_NOTE, b""), None);
+    // An application's, with words in it.
+    assert_eq!(Kind::of(6000, b"words"), Some(Kind::Text));
+}
+
+#[test]
+fn a_file_wrapped_for_pc_file_access_is_shown_as_what_is_in_it() {
+    let item = pcfa::Item { name: b"Memo".to_vec(), file_type: T_TEXT, data: b"Dear Becky,\r".to_vec(), ..pcfa::Item::default() };
+    assert_eq!(Contents::of(0, pcfa::write(&item, 0)).unwrap().kind, Kind::Text);
+    let folder = pcfa::Item { is_dir: true, file_type: 1, children: vec![item.clone()], data: Vec::new(), ..item };
+    assert_eq!(Contents::of(0, pcfa::write(&folder, 0)).err(), Some(Problem::UnknownType));
+}
+
+#[test]
+fn text_reads_the_same_whatever_system_wrote_it() {
+    for (bytes, read) in [
+        (&b"One\rTwo"[..], "One\nTwo"),
+        (b"One\r\nTwo", "One\nTwo"),
+        (b"One\nTwo", "One\nTwo"),
+        (b"caf\xC2e", "café"),
+        ("\u{FEFF}café\u{7}".as_bytes(), "café"),
+    ] {
+        assert_eq!(text(bytes), read);
+    }
+    let long = "é".repeat(MAX_TEXT);
+    assert_eq!(text(&long.as_bytes()[..long.len() - 1]), "é".repeat(MAX_TEXT / 2), "a character cut at the end is left out");
+}
+
+#[test]
+fn damaged_and_cut_files_are_refused_and_never_panic() {
+    for whole in [png(9, 9), jpeg(9, 9, 40), b"\xFF\xD8\xFF\xE0\0\0".to_vec(), b"\xFF\xD8\xFF\xFF\xFF".to_vec()] {
+        for n in 0..whole.len() {
+            let _ = Kind::of(0, &whole[..n]);
+        }
+    }
+    assert_eq!(jpeg_size(b"\xFF\xD8\xFF\xE0\0\0\xFF\xE0\0\0"), None, "a segment shorter than its own length");
+}
+
+#[test]
+fn the_files_opened_longest_ago_are_let_go() {
+    let kept = Kept::default();
+    let add = |n: usize| kept.add(Contents { kind: Kind::Text, data: vec![b'x'; n] }).unwrap();
+    let first = add(1);
+    let second = add(1);
+    let more: Vec<String> = (2..MOST_KEPT).map(|_| add(1)).collect();
+    assert!(kept.get(&first).is_some());
+    let last = add(1);
+    assert!(kept.get(&second).is_none(), "the first was looked at since");
+    assert!([&first, &last].into_iter().chain(&more).all(|id| kept.get(id).is_some()));
+    let large = add(MOST_BYTES + 1);
+    assert!(kept.get(&large).is_some() && kept.get(&last).is_none(), "a large one stays alone");
+}

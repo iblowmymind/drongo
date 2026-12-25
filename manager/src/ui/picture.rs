@@ -46,10 +46,79 @@ pub fn pixels(bytes: &[u8]) -> Option<egui::ColorImage> {
     (rgba.len() == size.iter().product::<usize>() * 4).then(|| egui::ColorImage::from_rgba_unmultiplied(size, &rgba))
 }
 
+/// The most memory the pictures of pages kept take, in pixels.
+const KEPT: usize = 40 << 20;
+/// The most asked for at once: pages scrolled past quickly wait their turn.
+pub const AT_ONCE: usize = 4;
+
+/// Which of the pictures kept have to go, each given by the frame it was
+/// last shown in and its pixels: those shown in this frame or before.  What
+/// is on the page now stays whatever it takes.
+pub fn spent(kept: impl Iterator<Item = (u64, usize)>, now: u64) -> Option<u64> {
+    let mut sizes: Vec<(u64, usize)> = kept.collect();
+    sizes.sort_unstable_by_key(|(used, _)| std::cmp::Reverse(*used));
+    let mut room = KEPT;
+    let first = sizes.into_iter().find(|(_, size)| {
+        let full = *size > room;
+        room = room.saturating_sub(*size);
+        full
+    });
+    first.map(|(used, _)| used.min(now.saturating_sub(2)))
+}
+
+/// A picture to be shown at any size.  One the graphics cannot hold is made
+/// smaller.
+pub fn texture(ctx: &egui::Context, name: &str, image: egui::ColorImage) -> egui::TextureHandle {
+    let most = ctx.input(|i| i.max_texture_side).max(1);
+    let options = egui::TextureOptions { mipmap_mode: Some(egui::TextureFilter::Linear), ..egui::TextureOptions::LINEAR };
+    ctx.load_texture(name, within(image, most), options)
+}
+
+/// The picture with no side longer than `most`, whole pixels left out.
+fn within(image: egui::ColorImage, most: usize) -> egui::ColorImage {
+    let [w, h] = image.size;
+    let k = w.max(h).div_ceil(most);
+    if k <= 1 {
+        return image;
+    }
+    let pixels: Vec<egui::Color32> = image.pixels.chunks_exact(w).step_by(k).flat_map(|row| row.iter().step_by(k).copied()).collect();
+    egui::ColorImage::new([w.div_ceil(k), h.div_ceil(k)], pixels)
+}
+
+/// Each pixel as four: a page is the workstation's own pixels, which stay
+/// sharp when it is shown larger, and are themselves again at its own size.
+pub fn doubled(image: egui::ColorImage) -> egui::ColorImage {
+    let [w, h] = image.size;
+    if w == 0 || w.max(h) > MAX_SIDE / 4 {
+        return image;
+    }
+    let mut out = Vec::with_capacity(4 * w * h);
+    for row in image.pixels.chunks_exact(w) {
+        for _ in 0..2 {
+            out.extend(row.iter().flat_map(|p| [*p, *p]));
+        }
+    }
+    egui::ColorImage::new([2 * w, 2 * h], out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use egui::Color32;
+
+    #[test]
+    fn a_picture_the_graphics_cannot_hold_is_made_smaller() {
+        let image = egui::ColorImage::filled([10, 3], Color32::RED);
+        assert_eq!((within(image.clone(), 10).size, within(image.clone(), 4).size, within(image, 4).pixels.len()), ([10, 3], [4, 1], 4));
+    }
+
+    #[test]
+    fn the_pictures_shown_longest_ago_go_first_and_those_on_the_page_stay() {
+        let half = KEPT / 2;
+        assert_eq!(spent([(9, half), (8, half)].into_iter(), 9), None);
+        assert_eq!(spent([(3, 1), (9, half), (8, half)].into_iter(), 9), Some(3));
+        assert_eq!(spent([(9, KEPT), (9, KEPT)].into_iter(), 9), Some(7));
+    }
 
     #[test]
     fn a_picture_that_is_none_or_far_too_large_is_refused() {

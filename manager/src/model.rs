@@ -1437,6 +1437,26 @@ pub struct Picture {
     pub png: String,
 }
 
+/// A file open to look at (`fs.file.preview`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Preview {
+    /// What `fs.preview.page` finds it by.
+    pub id: String,
+    #[serde(flatten)]
+    pub shown: Previewed,
+}
+
+/// How a file is shown.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum Previewed {
+    /// Each page's width and height in points.
+    Pages { pages: Vec<(f32, f32)> },
+    /// A picture's in pixels.
+    Picture { picture: (f32, f32) },
+    Text { text: String },
+}
+
 /// A printed document as PDF (`print.document.pdf`); `pdf` is base64.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Pdf {

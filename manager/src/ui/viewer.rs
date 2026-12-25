@@ -5,14 +5,80 @@
 //! Where the pages come from is the caller's: [`Sheets`] draws one when it
 //! is asked to.  Only the pages in view are asked for.
 
-use super::{frame, icons::Icon, paint, style, widgets};
+use super::kit::Fetch;
+use super::{frame, icons::Icon, paint, picture, style, widgets};
+use crate::fleet::Connection;
+use crate::model::Picture;
 use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
+use serde_json::Value;
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 /// Where the pages come from.
 pub trait Sheets {
     /// Draw page `n`, from 0, at `rect`, or its `small` picture; white until
     /// it is here.  Why there is none, if so.
     fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String>;
+}
+
+/// The pictures of pages a server draws, kept while there is room.
+#[derive(Default)]
+pub struct Served {
+    /// By the page and whether it is the small one: the picture or why there
+    /// is none, and the frame it was last shown in.
+    all: HashMap<(usize, bool), (Fetch<Picture>, Option<Result<egui::TextureHandle, String>>, u64)>,
+    frame: u64,
+}
+
+impl Served {
+    /// The pages for this frame; `call` is what asks for one, counted from 0.
+    pub fn by<'a>(&'a mut self, ctx: &egui::Context, conn: &'a mut Connection, call: &'a dyn Fn(usize, bool) -> (&'static str, Value)) -> impl Sheets + 'a {
+        self.frame += 1;
+        for ((_, small), (fetch, shown, _)) in &mut self.all {
+            if fetch.poll(conn) {
+                *shown = fetch.value.take().map(|answer| {
+                    let image = crate::base64::decode(&answer?.png).and_then(|b| picture::pixels(&b)).ok_or_else(|| t!("viewer-unreadable"))?;
+                    Ok(picture::texture(ctx, "page", if *small { image } else { picture::doubled(image) }))
+                });
+            }
+        }
+        let pixels = |shown: &Option<Result<egui::TextureHandle, String>>| shown.as_ref().and_then(|s| s.as_ref().ok()).map_or(0, |t| t.size().iter().product());
+        if let Some(oldest) = picture::spent(self.all.values().map(|(_, shown, used)| (*used, pixels(shown))), self.frame) {
+            self.all.retain(|_, (_, _, used)| *used > oldest);
+        }
+        ServedNow { served: self, conn, call }
+    }
+}
+
+struct ServedNow<'a> {
+    served: &'a mut Served,
+    conn: &'a mut Connection,
+    call: &'a dyn Fn(usize, bool) -> (&'static str, Value),
+}
+
+impl Sheets for ServedNow<'_> {
+    fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String> {
+        ui.painter().rect_filled(rect, 0., egui::Color32::WHITE);
+        let Served { all, frame } = &mut *self.served;
+        let Some((_, shown, used)) = all.get_mut(&(n, small)) else {
+            if all.values().filter(|(f, ..)| f.loading()).count() < picture::AT_ONCE {
+                let mut fetch = Fetch::default();
+                let (method, params) = (self.call)(n, small);
+                fetch.request(self.conn, method, params);
+                all.insert((n, small), (fetch, None, *frame));
+            }
+            return None;
+        };
+        *used = *frame;
+        match shown {
+            Some(Ok(texture)) => {
+                paint::contain(ui, texture, rect);
+                None
+            }
+            Some(Err(why)) => Some(why.clone()),
+            None => None,
+        }
+    }
 }
 
 /// What the pages are, which says how large they are at first.
@@ -365,4 +431,15 @@ pub fn window(ctx: &egui::Context, title: &str, controls: impl FnOnce(&mut egui:
         content(ui);
     });
     open && !shown.should_close()
+}
+
+/// The [`window`] with a viewer's pages in it; false once it is closed.
+pub fn reader(ctx: &egui::Context, title: &str, viewer: &mut Viewer, sheets: &mut dyn Sheets) -> bool {
+    // The bar and the pages are drawn one after the other.
+    let viewer = RefCell::new(viewer);
+    window(ctx, title, |ui| viewer.borrow_mut().controls(ui), |ui| {
+        let mut viewer = viewer.borrow_mut();
+        viewer.show(ui, sheets, !super::narrow(ui.ctx()));
+        viewer.keys(ui);
+    })
 }

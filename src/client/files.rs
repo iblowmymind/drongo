@@ -29,7 +29,7 @@ const ICON_CELL: u16 = 72;
 
 /// A mail note put on a desktop or in a drawer: a file without content,
 /// whose words are an attribute.
-pub const MAIL_NOTE: u32 = 4;
+pub use crate::preview::MAIL_NOTE;
 
 /// The longest name a file has, in bytes.
 pub const MAX_NAME: usize = 100;

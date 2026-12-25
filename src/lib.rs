@@ -78,6 +78,7 @@ pub mod adobe;
 pub mod mail;
 pub mod net;
 pub mod prefix;
+pub mod preview;
 pub mod pcfa;
 pub mod print;
 pub mod parc;

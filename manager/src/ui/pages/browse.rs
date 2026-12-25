@@ -23,6 +23,7 @@ mod drop;
 mod floppy;
 mod inspector;
 mod keys;
+mod preview;
 mod transfer;
 
 pub use inspector::{parse_type, Attributes};
@@ -634,6 +635,8 @@ pub struct State {
     dropped_on_folder: bool,
     /// Files let go of over the window, until it is known over which pane.
     dropped: Option<drop::Dropped>,
+    /// The file open to be read, or being opened.
+    reading: Option<preview::Reading>,
     /// The pane files are being picked for.
     picking: Option<(Side, host::Picking)>,
     /// The type typed for several files.
@@ -662,6 +665,7 @@ impl Default for State {
             reread: false,
             dropped_on_folder: false,
             dropped: None,
+            reading: None,
             picking: None,
             types: inspector::Types::default(),
             pane_rects: [egui::Rect::NOTHING; 2],
@@ -859,7 +863,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
         pane.open_floppy(here.conn);
         pane.drop_gone();
     }
-    if !here.confirming() {
+    if !here.confirming() && st.reading.is_none() {
         keys::handle(ui.ctx(), st);
     }
     transfer::pump(here, st);
@@ -904,6 +908,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     draw_drag_tooltip(ui.ctx());
     drop::dropped_files(ui.ctx(), st);
     st.picked();
+    preview::show(ui.ctx(), here, st);
     new_folder_dialog(ui.ctx(), here, st);
     delete_dialog(ui.ctx(), st);
 }
@@ -997,6 +1002,10 @@ fn status_line(ui: &mut egui::Ui, st: &State) {
             if waiting > 0 {
                 widgets::quiet(ui, t!("file-manager-more-waiting", count = waiting));
             }
+        }
+        None if st.reading.as_ref().is_some_and(|r| r.opening().is_some()) => {
+            ui.spinner();
+            ui.label(t!("file-manager-opening", name = st.reading.as_ref().and_then(preview::Reading::opening).unwrap_or_default()));
         }
         None => {
             let pane = st.pane(st.focus);
@@ -1634,7 +1643,7 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         response.dnd_set_drag_payload((side, keys));
     }
     response.context_menu(|ui| {
-        if ui.add_enabled(st.pane(side).place.opened(item).is_some(), egui::Button::new(t!("file-manager-open"))).clicked() {
+        if ui.add_enabled(item.folder || preview::readable(item), egui::Button::new(t!("file-manager-open"))).clicked() {
             open_item(st, side, item);
         }
         ui.separator();
@@ -1699,13 +1708,15 @@ fn item_path(place: &Place, item: &Item) -> String {
     }
 }
 
-/// Open a folder or a floppy; copy another file to the other side.
+/// Open a folder or a floppy, or another file to be read.
 fn open_item(st: &mut State, side: Side, item: &Item) {
-    if let Some(place) = st.pane(side).place.opened(item) {
+    let place = st.pane(side).place.clone();
+    if let Some(place) = place.opened(item) {
         st.pane_mut(side).go(place);
-    } else {
-        st.pane_mut(side).selected = [item.key.clone()].into();
-        st.transfer(side);
+    } else if preview::readable(item) {
+        let reading = preview::Reading::new(side, place, item);
+        st.pane_mut(side).error = reading.as_ref().err().cloned();
+        st.reading = reading.ok();
     }
 }
 

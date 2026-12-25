@@ -195,6 +195,8 @@ pub struct Server {
     pub adobe: Arc<crate::adobe::Store>,
     /// The web client's appearance and its people's preferences (`web/`).
     pub web: crate::client::store::Store,
+    /// The files Managers have open to look at.
+    pub previews: crate::preview::Kept,
     /// Where the web client is reached.
     /// Where the Web Service is reached.
     web_door: Door,
@@ -348,6 +350,7 @@ impl Server {
             its,
             rbs,
             gws,
+            previews: crate::preview::Kept::default(),
             pcfs,
             cms,
             librarian,

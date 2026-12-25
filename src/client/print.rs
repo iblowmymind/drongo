@@ -10,6 +10,7 @@ use crate::chs::Name;
 use super::documents::{self, Which};
 use crate::print::spooler::{Document, NoPreview, Options, Preview, Release, Submitted};
 use crate::print::Paper;
+use crate::preview;
 
 /// Why something was not done.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,10 +68,7 @@ impl Client {
 
     /// Queue a file, or one attached to a letter: the document's ID.
     pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<i64> {
-        let (kind, master) = self.content(which)?;
-        if kind != documents::INTERPRESS {
-            return Err(documents::Problem::UnknownType);
-        }
+        let master = self.contents(which)?.master().ok_or(preview::Problem::UnknownType)?;
         if !self.printers()?.iter().any(|p| p.name == how.printer) {
             return Err(Problem::NotFound.into());
         }

@@ -13,8 +13,9 @@ use super::more::{base64, payload, MAX_PAYLOAD};
 use super::{bad, refused, Call, Fault};
 use crate::chs::Name;
 use crate::floppy::incomplete;
-use crate::floppy::parts::{Contents, Mismatch, Parts};
+use crate::floppy::parts::{Contents as PartContents, Mismatch, Parts};
 use crate::pcfa::{self, Item};
+use crate::preview::{Contents, Problem};
 use crate::store::Share;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::serial;
@@ -214,6 +215,38 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
     Ok(json!({"name": name, "version": entry.version(), "format": "pcfa", "data": base64(&bytes)}))
 }
 
+/// fs.file.preview {volume, path} or {data, type?}: open a file to look at.
+/// It is kept as it is now, for fs.preview.page.
+pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
+    let (file_type, data) = if c.params.get("data").is_some() {
+        let file_type = c.number("type")?.map(|t| u32::try_from(t).map_err(|_| bad("\"type\" is too large"))).transpose()?;
+        (file_type, payload(c, "data")?)
+    } else {
+        let (d, parts) = open(c)?;
+        let (_, entry) = walk(&d, &parts)?;
+        let entry = entry.filter(|e| !e.is_dir).ok_or_else(|| refused(Problem::UnknownType.to_string()))?;
+        if entry.size > MAX_PAYLOAD as u64 {
+            return Err(refused(Problem::TooLarge.to_string()));
+        }
+        let data = std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&entry.name()))))?;
+        (entry.meta.file_type, data)
+    };
+    let not = |p: Problem| refused(p.to_string());
+    let contents = Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), data).map_err(not)?;
+    let mut answer = contents.open(c.server).map_err(not)?.json();
+    let id = c.server.previews.add(contents).map_err(|e| refused(e.to_string()))?;
+    answer["id"] = json!(id);
+    Ok(answer)
+}
+
+/// fs.preview.page {id, page, small?}: a page of a file opened to look at.
+pub fn fs_preview_page(c: &Call) -> Result<Value, Fault> {
+    let contents = c.server.previews.get(c.text("id")?).ok_or_else(|| refused("Too many other files were opened since. Open it again."))?;
+    let page = c.number("page")?.and_then(|n| usize::try_from(n).ok()).ok_or_else(|| bad("\"page\" (a whole number) is required"))?;
+    let small = c.params.get("small").and_then(Value::as_bool).unwrap_or(false);
+    Ok(contents.page(c.server, page, small).map_err(|p| refused(p.to_string()))?.json())
+}
+
 // --- storing ---
 
 fn count(it: &Item) -> usize {
@@ -271,12 +304,12 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Va
     };
     let item = whole.map_err(|_| refused(format!("The parts of {name} do not fit together; one is of another edition of the file.")))?;
     let (version, size) = match all.file.contents() {
-        Contents::Serialized => {
+        PartContents::Serialized => {
             let mut over = vec![Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(all.written) }];
             over.extend(version.map(|v| Attribute { kind: fa::VERSION, value: vec![v] }));
             store_serialized(c, d, &dir, &over, &all.whole().unwrap_or_default())?
         }
-        Contents::Plain => store(c, d, parts, &item, version).map(|(_, version, size)| (version, size))?,
+        PartContents::Plain => store(c, d, parts, &item, version).map(|(_, version, size)| (version, size))?,
     };
     if let Some(n) = number {
         std::fs::remove_file(incomplete::path(&host, n)).map_err(|e| refused(format!("Cannot delete the incomplete {name}: {e}")))?;

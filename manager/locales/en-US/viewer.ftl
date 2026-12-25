@@ -7,3 +7,4 @@ viewer-fit-width = Fit width
 viewer-fit-page = Fit page
 viewer-two-pages = Two pages
 viewer-close = Close
+viewer-unreadable = This page can't be shown.

@@ -335,10 +335,6 @@ pub struct Gallery {
     frame: u64,
 }
 
-/// The most memory the pictures kept take, in pixels.
-const KEPT: usize = 40 << 20;
-/// The most asked for at once: pages scrolled past quickly wait their turn.
-const AT_ONCE: usize = 4;
 
 impl Gallery {
     /// Take the pictures that came; call at the start of a frame.
@@ -357,17 +353,7 @@ impl Gallery {
             // The bytes are in the texture now.
             ask.value = None;
         }
-        let mut sizes: Vec<(u64, usize)> = self.all.values().map(|(_, shown, used)| (*used, shown.pixels())).collect();
-        sizes.sort_unstable_by_key(|(used, _)| std::cmp::Reverse(*used));
-        let mut room = KEPT;
-        let last = sizes.into_iter().find(|(_, size)| {
-            let full = *size > room;
-            room = room.saturating_sub(*size);
-            full
-        });
-        if let Some((used, _)) = last {
-            // What is on the page now stays whatever it takes.
-            let oldest = used.min(self.frame.saturating_sub(2));
+        if let Some(oldest) = picture::spent(self.all.values().map(|(_, shown, used)| (*used, shown.pixels())), self.frame) {
             self.all.retain(|_, (_, _, used)| *used > oldest);
         }
     }
@@ -378,7 +364,7 @@ impl Gallery {
             *used = self.frame;
             return shown.clone();
         }
-        if self.all.values().filter(|(a, _, _)| a.waiting()).count() < AT_ONCE {
+        if self.all.values().filter(|(a, _, _)| a.waiting()).count() < picture::AT_ONCE {
             let mut ask = Ask::default();
             ask.send(link, which.call());
             self.all.insert(which.clone(), (ask, Shown::Waiting, self.frame));
@@ -413,26 +399,9 @@ fn decoded(ctx: &egui::Context, which: &Sent, v: &Value) -> Option<Shown> {
     };
     let mut image = picture::pixels(&drongo_manager::base64::decode(&data)?)?;
     if matches!(which, Sent::Page { small: false, .. } | Sent::Attached { small: false, .. }) {
-        image = doubled(image);
+        image = picture::doubled(image);
     }
-    let options = egui::TextureOptions { mipmap_mode: Some(egui::TextureFilter::Linear), ..egui::TextureOptions::LINEAR };
-    Some(Shown::Here { texture: ctx.load_texture("picture", image, options), pages })
-}
-
-/// Each pixel as four: a page is the workstation's own pixels, which stay
-/// sharp when it is shown larger, and are themselves again at its own size.
-fn doubled(image: egui::ColorImage) -> egui::ColorImage {
-    let [w, h] = image.size;
-    if w == 0 || w.max(h) > picture::MAX_SIDE / 4 {
-        return image;
-    }
-    let mut out = Vec::with_capacity(4 * w * h);
-    for row in image.pixels.chunks_exact(w) {
-        for _ in 0..2 {
-            out.extend(row.iter().flat_map(|p| [*p, *p]));
-        }
-    }
-    egui::ColorImage::new([2 * w, 2 * h], out)
+    Some(Shown::Here { texture: picture::texture(ctx, "picture", image), pages })
 }
 
 #[cfg(test)]

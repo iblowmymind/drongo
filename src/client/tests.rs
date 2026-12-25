@@ -242,7 +242,7 @@ fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     assert!(tom.files().details(&desktop).unwrap().entry.modified > 0, "when it was stored");
     let documents::Opened::Book(chapters) = tom.open(&documents::Which::File(desktop.child("2"))).unwrap() else { panic!() };
     assert_eq!(chapters[0].entry.name, "One");
-    let documents::Opened::Text(words) = tom.open(&documents::Which::File(desktop.child("0"))).unwrap() else { panic!() };
+    let documents::Opened::File(crate::preview::Opened::Text(words)) = tom.open(&documents::Which::File(desktop.child("0"))).unwrap() else { panic!() };
     assert_eq!(words, "Paint it.");
     let kit = desktop.child("1");
     let brush = kit.child(&tom.files().list(&kit).unwrap()[0].key);
@@ -402,12 +402,12 @@ fn an_interpress_master_is_printed_as_told_and_only_by_who_may_read_it() {
         up.write(b"Interpress/Xerox/3.0 ").unwrap();
         documents::Which::File(fence().child(&f.store(up, n, t).unwrap().key))
     };
-    let (master, memo) = (store("Master", documents::INTERPRESS), store("Memo", T_TEXT));
+    let (master, memo) = (store("Master", crate::preview::INTERPRESS), store("Memo", T_TEXT));
     let how = print::How { printer: VOLUME.into(), copies: 3, pages: Some((2, 4)), paper: None, two_sided: Some(true) };
     let id = tom.print(&master, "Master", &how).unwrap();
     let queue = tom.documents().unwrap().queue;
     assert_eq!(queue.iter().map(|d| (d.id, d.name.as_str(), d.sender.as_str())).collect::<Vec<_>>(), [(id, "Master", "Tom:Drongo:Xerox")]);
-    assert_eq!(tom.print(&memo, "Memo", &how).unwrap_err(), documents::Problem::UnknownType);
+    assert_eq!(tom.print(&memo, "Memo", &how).unwrap_err(), documents::Problem::Preview(crate::preview::Problem::UnknownType));
     assert_eq!(huck.print(&master, "Master", &how).unwrap_err(), documents::Problem::File(Problem::NotAllowed));
     let nowhere = print::How { printer: "None:Drongo:Xerox".into(), ..how };
     assert_eq!(tom.print(&master, "Master", &nowhere).unwrap_err(), documents::Problem::Print(print::Problem::NotFound));
@@ -422,7 +422,7 @@ fn the_small_picture_of_a_book_is_its_first_page() {
     let book = fence().child(&key);
     let mut up = f.upload(&book).unwrap();
     up.write(&crate::print::pages::test_pattern("Alignment Grid").unwrap()).unwrap();
-    let cover = documents::Which::File(book.child(&f.store(up, "Cover", documents::INTERPRESS).unwrap().key));
+    let cover = documents::Which::File(book.child(&f.store(up, "Cover", crate::preview::INTERPRESS).unwrap().key));
     let whole = documents::Which::File(book);
     assert!(tom.page(&whole, 1, true).is_err(), "a folder has none");
     f.change(&fence().child(&key), &Change { file_type: Some(4534), ..Change::default() }).unwrap();

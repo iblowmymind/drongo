@@ -297,3 +297,10 @@ file-manager-floppy-incomplete-damaged = The incomplete file { $name } is damage
 file-manager-floppy-other-edition = The incomplete { $name } in that folder is another edition of the file.
 file-manager-floppy-too-large = { $name } is too large to put together.
 file-manager-floppy-do-not-fit = The parts of { $name } do not fit together; one is of another edition of the file.
+
+## Reading a file
+
+file-manager-opening = Opening { $name }…
+file-manager-preview-none = There is no preview of { $name }.
+file-manager-preview-too-large = { $name } is larger than { $most }.
+file-manager-preview-unavailable = This server can't show files.

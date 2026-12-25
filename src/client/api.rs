@@ -9,6 +9,7 @@ use super::files::{self, Change, Details, Entry, Files, Kind, Place};
 use super::store::{Picture, Refused, Store};
 use super::documents::{self, Opened, Which};
 use super::{letters, mail, print, Client};
+use crate::preview;
 use crate::api::methods::{base64, unbase64, Fault, INVALID_PARAMS, MAX_PAYLOAD, NO_METHOD, REFUSED};
 use crate::chs::Name;
 use crate::pcfa::Item;
@@ -85,9 +86,12 @@ impl From<documents::Problem> for Fault {
             documents::Problem::File(p) => p.into(),
             documents::Problem::Mail(p) => p.into(),
             documents::Problem::Print(p) => p.into(),
-            documents::Problem::UnknownType => refused("unknownType"),
-            documents::Problem::Damaged => refused("damaged"),
-            documents::Problem::NoSuchPage => refused("notFound"),
+            documents::Problem::Preview(p) => refused(match p {
+                preview::Problem::UnknownType => "unknownType",
+                preview::Problem::Damaged => "damaged",
+                preview::Problem::TooLarge => "tooLarge",
+                preview::Problem::NoSuchPage => "notFound",
+            }),
         }
     }
 }
@@ -294,8 +298,7 @@ const METHODS: &[Method] = &[
     Method { name: "mail.names", run: |c, p| Ok(json!(c.suggest(p.text("part")?))) },
     Method { name: "document.open", run: open_document },
     Method { name: "document.page", run: |c, p| {
-        let v = c.page(&p.which()?, p.fits("page")?, p.0.get("small").and_then(Value::as_bool).unwrap_or(false))?;
-        Ok(json!({"page": v.page, "pages": v.pages, "png": base64(&v.png)}))
+        Ok(c.page(&p.which()?, p.fits("page")?, p.0.get("small").and_then(Value::as_bool).unwrap_or(false))?.json())
     } },
     Method { name: "print.printers", run: |c, _| Ok(c.printers()?.iter().map(|p| json!({"name": p.name, "papers": p.papers.iter().map(Paper::code).collect::<Vec<_>>()})).collect()) },
     Method { name: "document.print", run: print_document },
@@ -362,9 +365,8 @@ fn upload(c: &Client, p: &Params) -> Answer {
 
 fn open_document(c: &Client, p: &Params) -> Answer {
     Ok(match c.open(&p.which()?)? {
-        Opened::Pages { sizes, prints } => json!({"pages": sizes, "prints": prints}),
+        Opened::File(o) => o.json(),
         Opened::Book(chapters) => json!({"book": chapters.iter().map(|c| json!({"entry": entry(&c.entry), "pages": c.sizes})).collect::<Vec<_>>()}),
-        Opened::Text(text) => json!({"text": text}),
     })
 }
 
