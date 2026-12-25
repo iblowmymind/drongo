@@ -85,12 +85,3 @@ indexing_slicing = "deny"
 # A `_` arm hides the next variant added.
 wildcard_enum_match_arm = "deny"
 match_wildcard_for_single_variants = "deny"
-
-# The page a server gives browsers (scripts/build-web.sh).
-[profile.web]
-inherits = "release"
-opt-level = "z"
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = "debuginfo"

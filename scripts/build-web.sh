@@ -16,12 +16,16 @@ if [ "$have" != "$want" ]; then
     echo "build-web: needs wasm-bindgen $want: cargo install wasm-bindgen-cli --version $want --locked" >&2
     exit 1
 fi
-(cd "$app" && cargo build --profile web --target wasm32-unknown-unknown --bin "drongo-$app" --locked)
+# A small program.  Not a profile in Cargo.toml: Dunnock, which has the apps
+# as dependencies, would warn of it at each build.
+(cd "$app" && CARGO_PROFILE_RELEASE_OPT_LEVEL=z CARGO_PROFILE_RELEASE_LTO=true CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_PANIC=abort CARGO_PROFILE_RELEASE_STRIP=debuginfo \
+    cargo build --release --target wasm32-unknown-unknown --bin "drongo-$app" --locked)
 out=web/dist/$app
 rm -rf "$out"
 mkdir -p "$out"
 wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section --out-name "$app" --out-dir "$out" \
-    "${CARGO_TARGET_DIR:-$app/target}/wasm32-unknown-unknown/web/drongo-$app.wasm"
+    "${CARGO_TARGET_DIR:-$app/target}/wasm32-unknown-unknown/release/drongo-$app.wasm"
 cp "$app/web/index.html" "$app/web/page.css" "$app/web/page.js" "$out/"
 cp "$app/src/ui/icon-256.png" "$out/icon.png"
 ls -l "$out"
