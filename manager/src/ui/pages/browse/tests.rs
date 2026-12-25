@@ -577,3 +577,89 @@ fn one_type_is_set_on_every_file_selected_and_folders_keep_theirs() {
     let types: Vec<(String, Option<u64>)> = live.tree("IO").into_iter().map(|f| (f.path, f.file_type)).collect();
     assert_eq!(types, [("a".into(), Some(4353)), ("b".into(), Some(4353)), ("c".into(), Some(0))]);
 }
+
+/// A download of the PARC archive in `dir`, its folder names in lower case.
+fn download(dir: &Path) {
+    std::fs::create_dir_all(dir.join("top/sub")).unwrap();
+    for (path, bytes) in [("top/DLion.germ!9", "germ"), ("top/sub/Notes.txt!2", "notes"), ("Unlisted.txt", "mine"), ("top/sub/Read.me", "read me")] {
+        std::fs::write(dir.join(path), bytes).unwrap();
+    }
+    std::fs::write(
+        dir.join("MANIFEST.tsv"),
+        "top/DLion.germ!9\tBinary\t4\t13-Jun-86 16:55:50 PST\tAtkinson.pa\t4\tok\tx\ntop/sub/Notes.txt!2\tBravo\t5\t28-Feb-1985 01:29:27 PST\tUNKNOWN\t5\tok\tx\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("dircase.tsv"), "\t[Cyan]<Cedar6.1>\ntop\t[Cyan]<Cedar6.1>Top>\ntop/sub\t[Cyan]<Cedar6.1>Top>SubDir>\n").unwrap();
+}
+
+/// What a server holds of the download, under `folder`: each file's path,
+/// version, type and the date it was created, but not that of the two
+/// files nothing is recorded of.
+fn seen(live: &Live, folder: &str) -> Vec<(String, Option<u32>, Option<u64>, Option<i64>)> {
+    live.tree(folder).into_iter().map(|s| (s.path.clone(), s.version, s.file_type, s.created.filter(|_| !["Unlisted.txt", "Read.me"].iter().any(|n| s.path.ends_with(n))))).collect()
+}
+
+#[test]
+fn files_imported_with_a_manifest_and_dircase_take_what_they_say_and_the_two_stay_behind() {
+    let root = std::env::temp_dir().join(format!("browse-manifest-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let dir = root.join("cedar6.1");
+    download(&dir);
+    let mut live = Live::new("browse-manifest");
+    let inside = |under: &str| {
+        vec![
+            (format!("{under}Top>DLion.germ"), Some(9), Some(4101), Some(519_094_550)),
+            (format!("{under}Top>sub>Notes.txt"), Some(2), Some(4226), Some(478_434_567)),
+            (format!("{under}Top>sub>Read.me"), Some(1), Some(0), None),
+            (format!("{under}Unlisted.txt"), Some(1), Some(2), None),
+        ]
+    };
+    // What is in the folder, dropped together with the two files.
+    live.st.right.go(Place::on_server(VOLUME, "IO"));
+    let files: Vec<PathBuf> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    live.st.take_in(Side::Right, &files);
+    live.run("the drop", |l| !l.st.transfers.under_way());
+    assert_eq!(live.st.transfers.failures(), Vec::<String>::new());
+    assert_eq!(seen(&live, "IO"), inside(""));
+    let mut client = crate::client::Client::new(live.conn.endpoint.clone());
+    let list: Vec<FileEntry> = crate::model::parse("fs.browse", client.call("fs.browse", json!({"volume": VOLUME, "path": "IO/Top"})).unwrap()).unwrap();
+    let germ = list.iter().find(|e| e.name == "DLion.germ").unwrap();
+    assert_eq!(germ.created_by.as_deref(), Some("Atkinson.pa::"));
+    // The folder itself, which takes its own name from dircase.tsv too.
+    live.copy(Place::Host(root.clone()), Place::on_server(VOLUME, "Backup"));
+    assert_eq!(seen(&live, "Backup"), inside("Cedar6.1>"));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn either_file_applies_alone_its_bad_lines_are_reported_and_one_that_is_not_an_archives_is_copied() {
+    let root = std::env::temp_dir().join(format!("browse-half-manifest-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    download(&root);
+    let mut tr = Transfers::default();
+    let among = |tr: &mut Transfers| {
+        let (items, archive) = tr.archive_among(list_host(&root).unwrap(), None);
+        (items.into_iter().map(|i| i.key).collect::<BTreeSet<_>>(), archive)
+    };
+    let names = |n: &[&str]| n.iter().map(|s| s.to_string()).collect::<BTreeSet<_>>();
+    let known = |a: &Option<std::sync::Arc<crate::archive_facts::Archive>>| a.as_ref().map(|a| (a.file(&root.join("top/DLion.germ!9")).is_some(), a.folder(&root.join("top")).is_some()));
+
+    std::fs::rename(root.join("dircase.tsv"), root.join("aside")).unwrap();
+    let (sent, archive) = among(&mut tr);
+    assert_eq!((sent, known(&archive)), (names(&["top", "Unlisted.txt", "aside"]), Some((true, false))));
+
+    std::fs::rename(root.join("aside"), root.join("dircase.tsv")).unwrap();
+    std::fs::write(root.join("MANIFEST.tsv"), "name\tversion\n").unwrap();
+    let (sent, archive) = among(&mut tr);
+    assert_eq!((sent, known(&archive)), (names(&["top", "Unlisted.txt", "MANIFEST.tsv"]), Some((false, true))));
+    assert_eq!(tr.failures(), Vec::<String>::new());
+
+    std::fs::write(root.join("dircase.tsv"), "nonsense\ntop\t[Cyan]<Cedar6.1>Top>\n").unwrap();
+    among(&mut tr);
+    assert_eq!(tr.failures().len(), 1);
+    assert!(tr.failures()[0].starts_with("Read dircase.tsv: One line"), "{:?}", tr.failures());
+
+    let (alone, _) = tr.archive_among(vec![host_item(&root.join("dircase.tsv"))], None);
+    assert_eq!(alone.len(), 1, "picked by itself, it is copied");
+    std::fs::remove_dir_all(&root).unwrap();
+}

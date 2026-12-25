@@ -18,7 +18,7 @@
 use jiff::civil::{Date, DateTime, Weekday};
 use jiff::tz::Offset;
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// The most bytes read of either file: ten times what the whole archive's
 /// some hundred thousand files would take.
@@ -58,33 +58,29 @@ fn kind(path: &Path) -> Option<Kind> {
     }
 }
 
-/// Whether a file has the name of one of the two, before it is read.
-pub fn is_named_so(path: &Path) -> bool {
-    kind(path).is_some()
-}
-
 /// The facts of a folder's files and folders, by their paths under it in
 /// lower case.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Archive {
+    /// Where the two files are, which their paths start from.
+    at: PathBuf,
     files: HashMap<String, Facts>,
     folders: HashMap<String, String>,
-    /// The lines that could not be read, all told.
-    pub unread: usize,
 }
 
 impl Archive {
-    /// Take in one of the two files.  False when it is not one after all,
-    /// or cannot be read: then it is a file like any other.
-    pub fn read(&mut self, path: &Path) -> bool {
-        let Some(kind) = kind(path) else { return false };
-        if !std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() <= MAX_BYTES) {
-            return false;
-        }
-        std::fs::read(path).is_ok_and(|b| self.take(kind, &String::from_utf8_lossy(&b)))
+    /// Take in one of the two files, and how many of its lines did not
+    /// read.  None when it is not one after all, or cannot be read: then it
+    /// is a file like any other.
+    pub fn read(&mut self, path: &Path) -> Option<usize> {
+        let kind = kind(path)?;
+        std::fs::metadata(path).ok().filter(|m| m.is_file() && m.len() <= MAX_BYTES)?;
+        let unread = self.take(kind, &String::from_utf8_lossy(&std::fs::read(path).ok()?))?;
+        self.at = path.parent()?.to_path_buf();
+        Some(unread)
     }
 
-    fn take(&mut self, kind: Kind, text: &str) -> bool {
+    fn take(&mut self, kind: Kind, text: &str) -> Option<usize> {
         let (mut read, mut unread) = (0_usize, 0_usize);
         for line in text.lines().filter(|l| !l.trim().is_empty()) {
             let taken = match kind {
@@ -96,23 +92,25 @@ impl Archive {
                 None => unread += 1,
             }
         }
-        if read > 0 {
-            self.unread += unread;
-        }
-        read > 0
+        (read > 0).then_some(unread)
     }
 
-    /// What the manifest says of the file at `path` (parts joined by `/`).
-    pub fn file(&self, path: &str) -> Option<&Facts> {
-        self.files.get(&path.to_lowercase())
+    /// A path of this computer as the two files write it.
+    fn key(&self, path: &Path) -> Option<String> {
+        let parts: Option<Vec<&str>> = path.strip_prefix(&self.at).ok()?.iter().map(|p| p.to_str()).collect();
+        Some(parts?.join("/").to_lowercase())
     }
 
-    /// The name of the folder at `path`, in its own case.  A name that
-    /// differs in more than case is not this folder's.
-    pub fn folder(&self, path: &str) -> Option<&str> {
-        let name = self.folders.get(&path.to_lowercase())?;
-        let here = path.rsplit('/').next().unwrap_or(path);
-        (path.is_empty() || name.to_lowercase() == here.to_lowercase()).then_some(name)
+    /// What the manifest says of the file `path` of this computer.
+    pub fn file(&self, path: &Path) -> Option<&Facts> {
+        self.files.get(&self.key(path)?)
+    }
+
+    /// The name of the folder `path` of this computer, in its own case.  A
+    /// name that differs in more than case is not this folder's.
+    pub fn folder(&self, path: &Path) -> Option<&str> {
+        let name = self.folders.get(&self.key(path)?)?;
+        (name.to_lowercase() == path.file_name()?.to_str()?.to_lowercase()).then_some(name)
     }
 }
 
@@ -197,9 +195,9 @@ mod tests {
                             Notes.tioga!1\tTioga\t9\t28-Feb-1985 01:29:27 PST\tUNKNOWN\t9\tok\n";
 
     fn both() -> Archive {
-        let mut a = Archive::default();
-        assert!(a.take(Kind::Manifest, MANIFEST));
-        assert!(a.take(Kind::Dircase, "\t[Cyan]<Cedar6.1>\ntop\t[Cyan]<Cedar6.1>Top>\nfonts/top\t[Cyan]<Fonts>Other>\n"));
+        let mut a = Archive { at: "/pub/cedar6.1".into(), ..Archive::default() };
+        assert_eq!(a.take(Kind::Manifest, MANIFEST), Some(0));
+        assert_eq!(a.take(Kind::Dircase, "\t[Cyan]<Cedar6.1>\ntop\t[Cyan]<Cedar6.1>Top>\nfonts/top\t[Cyan]<Fonts>Other>\n"), Some(0));
         a
     }
 
@@ -207,17 +205,19 @@ mod tests {
     fn a_manifest_gives_a_file_its_type_date_and_author_in_any_case() {
         let a = both();
         let germ = Facts { file_type: Some(4101), created: Some(519_094_550), author: Some("Atkinson.pa".into()) };
-        assert_eq!(a.file("Top/dlion.germ!9"), Some(&germ));
-        assert_eq!(a.file("DLion.germ!9"), None);
-        assert_eq!(a.file("notes.tioga!1").unwrap().author, None, "nobody is called UNKNOWN");
-        assert_eq!(a.unread, 0);
+        assert_eq!(a.file(Path::new("/pub/cedar6.1/Top/dlion.germ!9")), Some(&germ));
+        for elsewhere in ["/pub/cedar6.1/DLion.germ!9", "/pub/top/DLion.germ!9", "top/DLion.germ!9"] {
+            assert_eq!(a.file(Path::new(elsewhere)), None, "{elsewhere}");
+        }
+        assert_eq!(a.file(Path::new("/pub/cedar6.1/notes.tioga!1")).unwrap().author, None, "nobody is called UNKNOWN");
     }
 
     #[test]
     fn dircase_gives_a_folder_its_name_only_where_just_the_case_differs() {
         let a = both();
-        assert_eq!((a.folder("top"), a.folder("TOP"), a.folder("")), (Some("Top"), Some("Top"), Some("Cedar6.1")));
-        assert_eq!((a.folder("fonts/top"), a.folder("else")), (None, None));
+        let name = |p: &str| a.folder(&Path::new("/pub/cedar6.1").join(p)).map(str::to_string);
+        assert_eq!((name("top"), name("TOP"), name("")), (Some("Top".into()), Some("Top".into()), Some("Cedar6.1".into())));
+        assert_eq!((name("fonts/top"), name("else")), (None, None));
     }
 
     /// The offsets the archive's listings have against the DF files of the
@@ -242,15 +242,14 @@ mod tests {
     fn bad_lines_are_counted_and_the_good_ones_still_apply() {
         let mut a = Archive::default();
         let text = format!("no tabs\n{MANIFEST}x\tText\tmany\t13-Jun-1986 17:55:50 PDT\tme\t1\tok\ny\tText\t1\t99-Foo-1986 1:2:3 PDT\tme\t1\tok\nz\tText\t1\t13-Jun-1986 17:55:50 PDT\tme\t1\tfailed\n");
-        assert!(a.take(Kind::Manifest, &text));
-        assert_eq!((a.files.len(), a.unread), (2, 4));
+        assert_eq!((a.take(Kind::Manifest, &text), a.files.len()), (Some(4), 2));
     }
 
     #[test]
     fn a_file_of_the_same_name_with_other_contents_is_not_taken_for_one() {
         let mut a = Archive::default();
         for text in ["", "name\tversion\nleft-pad\t1.0\n", "\u{0}\u{1}\t\t\t\t\t\t\t\n", "\t\n\t[\n\t[]<\n\t[]<>\n\t[a]<b/c>\n"] {
-            assert!(!a.take(Kind::Manifest, text) && !a.take(Kind::Dircase, text), "{text:?}");
+            assert_eq!((a.take(Kind::Manifest, text), a.take(Kind::Dircase, text)), (None, None), "{text:?}");
         }
         assert_eq!(a, Archive::default());
     }

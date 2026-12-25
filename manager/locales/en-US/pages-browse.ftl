@@ -185,6 +185,13 @@ browse-job-delete = Delete
 browse-job-copy = Copy { $name }
 # $folder is the folder copied into, as [Aqua]<Boot>Services>.
 browse-job-copy-to = Copy { $name } to { $folder }
+# $name is MANIFEST.tsv or dircase.tsv, which say what the files copied
+# with them are; some of its lines made no sense.
+browse-job-read = Read { $name }
+browse-lines-unread = { $count ->
+    [one] One line could not be read. The file or folder it describes keeps the properties it has on this computer.
+   *[other] { $count } lines could not be read. The files and folders they describe keep the properties they have on this computer.
+}
 browse-job-move = Move { $name }
 browse-job-move-to = Move { $name } to { $folder }
 browse-move-same-side = Moving works only between folders on the same side.

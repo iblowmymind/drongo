@@ -13,23 +13,29 @@
 //! What each kind carries:
 //!
 //! - into a volume: the bytes, the version in the name, and the time the
-//!   file was last changed; a PCFA file brings all its own attributes;
+//!   file was last changed; a PCFA file brings all its own attributes.
+//!   What a PARC archive download records about its files
+//!   (`archive_facts`) is applied to those imported with it, and the files
+//!   that say it stay behind;
 //! - out of a volume: plain files with the time they were created (when
 //!   Xerox software made their contents), or PCFA with everything;
 //! - between volumes: the server copies, with every attribute;
 //! - between folders of this computer: the bytes, times and permissions.
 
 use super::*;
+use crate::archive_facts::{Archive, Facts};
 use crate::model::{path_part, PartKind};
 use crate::fleet::Connection;
+use std::sync::Arc;
 use std::time::{Instant, UNIX_EPOCH};
 
 /// A transfer: what it moves where.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Task {
     /// A file of this computer into a server folder, as `version` or, with
-    /// none, the version in its name or the next one there.
-    Import { file: PathBuf, volume: String, folder: String, version: Option<u16> },
+    /// none, the version in its name or the next one there, with what the
+    /// archive it is from says of it.
+    Import { file: PathBuf, volume: String, folder: String, version: Option<u16>, archive: Option<Arc<Archive>> },
     /// A server entry into a folder of this computer.
     Export { volume: String, path: String, format: FileFormat, into: PathBuf },
     /// A server entry copied into another server folder, by the server.
@@ -42,7 +48,7 @@ pub enum Task {
     MoveLocal { from: PathBuf, into: PathBuf },
     /// A folder of this computer into a server folder: the folder is made
     /// there, then what is in it is queued.
-    Folder { dir: PathBuf, volume: String, folder: String },
+    Folder { dir: PathBuf, volume: String, folder: String, archive: Option<Arc<Archive>> },
     /// A server folder (an application copied raw) into a folder of this
     /// computer, as a folder: it is made here, then what is in it is
     /// queued, raw.
@@ -93,8 +99,8 @@ enum Running {
     /// A copy or move the server makes, and the folders it changes.
     Relocating(JobId, Relocation, Fetch<Made>, Vec<Place>),
     /// The server folder made for a folder of this computer, what goes in
-    /// it, and where it is made.
-    Making(JobId, Fetch<Made>, Vec<Item>, Place),
+    /// it and the archive that is from, and where it is made.
+    Making(JobId, Fetch<Made>, Vec<Item>, Option<Arc<Archive>>, Place),
     /// The server folder an `ExportFolder` copies, and the folder of this
     /// computer made for it.
     Listing(JobId, Fetch<Vec<FileEntry>>, ServerFolder, PathBuf),
@@ -130,6 +136,39 @@ impl Transfers {
             Ok((label, task)) => self.add(label, Some(task), JobState::Queued),
             Err((label, why)) => self.add(label, None, JobState::Failed(why)),
         }
+    }
+
+    /// Of files of this computer going into a server folder together, those
+    /// to send, and the archive that the MANIFEST.tsv or dircase.tsv among
+    /// them tells of; without one, the archive `around` them.  The two are
+    /// not sent, unless there is nothing else.
+    pub fn archive_among(&mut self, items: Vec<Item>, around: Option<Arc<Archive>>) -> (Vec<Item>, Option<Arc<Archive>>) {
+        let mut own = Archive::default();
+        let mut told = Vec::new();
+        let (mut send, mut unread) = (Vec::new(), Vec::new());
+        for item in items {
+            let read = match &item.source {
+                Source::Host(file) if !item.folder => own.read(file),
+                Source::Host(_) | Source::Server(_) => None,
+            };
+            match read {
+                Some(lines) => {
+                    unread.push((item.name.clone(), lines));
+                    told.push(item);
+                }
+                None => send.push(item),
+            }
+        }
+        if told.is_empty() {
+            return (send, around);
+        }
+        if send.is_empty() {
+            return (told, around);
+        }
+        for (name, lines) in unread.into_iter().filter(|(_, lines)| *lines > 0) {
+            self.queue(Err((t!("browse-job-read", name = name), t!("browse-lines-unread", count = lines))));
+        }
+        (send, Some(Arc::new(own)))
     }
 
     /// Ids only grow, so the list is in their order.
@@ -205,6 +244,16 @@ impl Transfers {
     }
 }
 
+impl Task {
+    /// The same, of files that `from` tells of.
+    pub fn of(mut self, from: &Option<Arc<Archive>>) -> Task {
+        if let Task::Import { archive, .. } | Task::Folder { archive, .. } = &mut self {
+            archive.clone_from(from);
+        }
+        self
+    }
+}
+
 /// The transfer that moves `item` from `source` into `to`.
 pub fn plan_move(source: &Place, to: &Place, item: &Item) -> Result<(String, Task), (String, String)> {
     match (source, to, &item.source) {
@@ -227,7 +276,7 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
         (Place::Host(_), Place::Server { volume, path }, Source::Host(file)) => {
             let label = t!("browse-job-copy-to", name = item.name, folder = to.folder_text());
             let (volume, folder) = (volume.clone(), path.join("/"));
-            Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder } } else { Task::Import { file: file.clone(), volume, folder, version: None } }))
+            Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: None } } else { Task::Import { file: file.clone(), volume, folder, version: None, archive: None } }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) if item.application() && export == FileFormat::Raw => {
             Ok((t!("browse-job-save-as-folder", name = item.name), Task::ExportFolder { volume: volume.clone(), path: server_path(path, &item.key), name: item.name.clone(), into: into.clone() }))
@@ -271,6 +320,22 @@ pub fn import_params(volume: &str, folder: &str, name: &str, version: Option<u16
     p
 }
 
+/// Give a plain file's `fs.file.put` what the archive it is from says of
+/// it, in place of what its suffix and this computer do.
+fn give(params: &mut Value, facts: &Facts) {
+    let Some(o) = params.as_object_mut() else { return };
+    if let Some(t) = facts.file_type {
+        o.insert("type".into(), json!(t));
+    }
+    if let Some(t) = facts.created {
+        o.insert("createdOn".into(), json!(t));
+        o.insert("modifiedOn".into(), json!(t));
+    }
+    if let Some(a) = &facts.author {
+        o.insert("createdBy".into(), json!(a));
+    }
+}
+
 /// What a finished store says in Activity.
 fn stored_text(s: &Stored) -> String {
     let text = if s.items > 1 { t!("browse-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("browse-stored", name = s.name, version = s.version) };
@@ -304,6 +369,7 @@ struct ImportFile {
     volume: String,
     folder: String,
     version: Option<u16>,
+    archive: Option<Arc<Archive>>,
 }
 
 struct ImportDone {
@@ -372,7 +438,11 @@ fn read_import(f: &ImportFile) -> Result<(Value, Option<u64>), String> {
     let bytes = kit::read_file(&f.file)?;
     let modified = std::fs::metadata(&f.file).ok().and_then(|m| modified_on(&m));
     let size = (FileFormat::sniff(&bytes) == FileFormat::Raw).then_some(bytes.len() as u64);
-    Ok((import_params(&f.volume, &f.folder, &file_name(&f.file), f.version, modified, &bytes), size))
+    let mut params = import_params(&f.volume, &f.folder, &file_name(&f.file), f.version, modified, &bytes);
+    if let (Some(_), Some(facts)) = (size, f.archive.as_ref().and_then(|a| a.file(&f.file))) {
+        give(&mut params, facts);
+    }
+    Ok((params, size))
 }
 
 /// The answer to a store, which is a failure when the server holds another
@@ -425,9 +495,9 @@ fn pump_imports(here: &mut Here, st: &mut State) {
         tr.touched(d.dest);
     }
     for j in &mut tr.jobs {
-        let (JobState::Queued, Some(Task::Import { file, volume, folder, version })) = (&j.state, &j.task) else { continue };
+        let (JobState::Queued, Some(Task::Import { file, volume, folder, version, archive })) = (&j.state, &j.task) else { continue };
         let pool = tr.imports.get_or_insert_with(|| ImportPool::spawn(&here.conn.endpoint, &here.conn.wake()));
-        let sent = pool.tx.send(ImportFile { id: j.id, file: file.clone(), volume: volume.clone(), folder: folder.clone(), version: *version });
+        let sent = pool.tx.send(ImportFile { id: j.id, file: file.clone(), volume: volume.clone(), folder: folder.clone(), version: *version, archive: archive.clone() });
         j.state = match sent {
             Ok(()) => {
                 pool.in_flight += 1;
@@ -523,13 +593,13 @@ fn pump_running(here: &mut Here, st: &mut State) {
                 st.transfers.touched(Place::Host(into.to_path_buf()));
             }
         }
-        Running::Making(id, mut f, items, dest) => {
+        Running::Making(id, mut f, items, archive, dest) => {
             if !f.poll(here.conn) {
-                st.transfers.running = Running::Making(id, f, items, dest);
+                st.transfers.running = Running::Making(id, f, items, archive, dest);
                 return;
             }
             let done = answered(f.value.take()).map(|made| {
-                queue_folder(&mut st.transfers, &items, &dest.inside(&path_part(PartKind::Folder, &made.name, made.version)));
+                queue_folder(&mut st.transfers, &items, &archive, &dest.inside(&path_part(PartKind::Folder, &made.name, made.version)));
                 made_text(&made.name, items.len())
             });
             st.transfers.answered(here.conn, id, done);
@@ -597,11 +667,14 @@ fn start_next(here: &mut Here, st: &mut State) {
         },
         // Read before the folder is made: one that can't be read leaves no
         // empty folder there, and another try makes no second one.
-        Task::Folder { dir, volume, folder } => match list_host(&dir) {
+        Task::Folder { dir, volume, folder, archive: around } => match list_host(&dir) {
             Ok(items) => {
+                let (items, archive) = st.transfers.archive_among(items, around.clone());
+                let named = |a: &Option<Arc<Archive>>| a.as_ref().and_then(|a| a.folder(&dir)).map(str::to_string);
+                let name = named(&archive).or_else(|| named(&around)).unwrap_or_else(|| file_name(&dir));
                 let mut make = Fetch::default();
-                make.request(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": file_name(&dir)}));
-                st.transfers.running = Running::Making(id, make, items, Place::on_server(&volume, &folder));
+                make.request(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": name}));
+                st.transfers.running = Running::Making(id, make, items, archive, Place::on_server(&volume, &folder));
             }
             Err(e) => st.transfers.finish(id, Err(e)),
         },
@@ -612,7 +685,7 @@ fn start_next(here: &mut Here, st: &mut State) {
 /// `to`, just made for them.  A file without a version in its name takes
 /// the lowest that none beside it has, so that `Memo` and `Memo!2` keep
 /// their versions whichever arrives first.
-fn queue_folder(transfers: &mut Transfers, items: &[Item], to: &Place) {
+fn queue_folder(transfers: &mut Transfers, items: &[Item], archive: &Option<Arc<Archive>>, to: &Place) {
     let Place::Server { volume, path } = to else { return };
     let mut items: Vec<&Item> = items.iter().collect();
     items.sort_by(|a, b| a.key.cmp(&b.key));
@@ -621,7 +694,7 @@ fn queue_folder(transfers: &mut Transfers, items: &[Item], to: &Place) {
         let Source::Host(file) = &item.source else { continue };
         let version = (!item.folder && item.version.is_none()).then(|| (1..=65534).find(|v| taken.insert((item.name.to_lowercase(), *v)))).flatten();
         let (volume, folder) = (volume.clone(), path.join("/"));
-        let task = if item.folder { Task::Folder { dir: file.clone(), volume, folder } } else { Task::Import { file: file.clone(), volume, folder, version } };
+        let task = if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: archive.clone() } } else { Task::Import { file: file.clone(), volume, folder, version, archive: archive.clone() } };
         transfers.queue(Ok((t!("browse-job-copy-to", name = item.name, folder = to.folder_text()), task)));
     }
 }
@@ -788,7 +861,7 @@ mod tests {
     use super::*;
 
     fn file(id: u64) -> ImportFile {
-        ImportFile { id: JobId(id), file: "/nonexistent".into(), volume: "Vol".into(), folder: "Plans".into(), version: None }
+        ImportFile { id: JobId(id), file: "/nonexistent".into(), volume: "Vol".into(), folder: "Plans".into(), version: None, archive: None }
     }
 
     #[test]
@@ -816,7 +889,7 @@ mod tests {
     #[test]
     fn a_folder_made_on_the_server_queues_what_is_in_it() {
         let mut tr = Transfers::default();
-        queue_folder(&mut tr, &[host("a.txt", false), host("Sub", true)], &Place::on_server("Vol", "Plans/Reports!2"));
+        queue_folder(&mut tr, &[host("a.txt", false), host("Sub", true)], &None, &Place::on_server("Vol", "Plans/Reports!2"));
         let tasks: Vec<_> = tr.jobs.iter().filter_map(|j| j.task.clone()).collect();
         assert!(tasks.iter().any(|t| matches!(t, Task::Folder { folder, .. } if folder == "Plans/Reports!2")), "the subfolder is made inside the new folder");
         assert!(tasks.iter().any(|t| matches!(t, Task::Import { folder, .. } if folder == "Plans/Reports!2")));
@@ -826,7 +899,7 @@ mod tests {
     fn a_folders_files_keep_their_versions_whichever_arrives_first() {
         let mut tr = Transfers::default();
         let names = ["AltoD0.eb", "AltoD0.eb!2", "Memo", "Memo!1", "memo!3", "note", "Note"];
-        queue_folder(&mut tr, &names.map(|n| host(n, false)), &Place::on_server("Vol", "Plans"));
+        queue_folder(&mut tr, &names.map(|n| host(n, false)), &None, &Place::on_server("Vol", "Plans"));
         let got: Vec<(String, Option<u16>)> = tr.jobs.iter().filter_map(|j| if let Some(Task::Import { file, version, .. }) = &j.task { Some((file_name(file), *version)) } else { None }).collect();
         let version = |n: &str| got.iter().find(|(name, _)| name == n).unwrap().1;
         assert_eq!((version("AltoD0.eb"), version("AltoD0.eb!2")), (Some(1), None), "the second's is in its name");

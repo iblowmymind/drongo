@@ -623,22 +623,26 @@ impl State {
             self.pane_mut(notify_side.other()).error = Some(t!("browse-open-a-drawer"));
             return;
         }
-        for item in items {
-            self.transfers.queue(if cut { plan_move(&source, &to, &item) } else { plan(&source, &to, &item, self.export) });
+        if cut {
+            for item in &items {
+                self.transfers.queue(plan_move(&source, &to, item));
+            }
+            return;
+        }
+        let (items, archive) = match &to {
+            Place::Server { .. } => self.transfers.archive_among(items, None),
+            Place::Host(_) => (items, None),
+        };
+        for item in &items {
+            self.transfers.queue(plan(&source, &to, item, self.export).map(|(label, task)| (label, task.of(&archive))));
         }
     }
 
     /// Queue files dropped on the window from this computer into a pane.
-    fn take_in(&mut self, side: Side, files: Vec<PathBuf>) {
+    fn take_in(&mut self, side: Side, files: &[PathBuf]) {
+        let Some(from) = files.first().and_then(|f| f.parent()) else { return };
         let to = self.pane(side).place.clone();
-        for file in files {
-            let source = Place::Host(file.parent().map(Path::to_path_buf).unwrap_or_default());
-            if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
-                self.pane_mut(side).error = Some(t!("browse-open-a-drawer"));
-                return;
-            }
-            self.transfers.queue(plan(&source, &to, &host_item(&file), self.export));
-        }
+        self.transfer_to(side.other(), Place::Host(from.to_path_buf()), to, files.iter().map(|f| host_item(f)).collect(), false);
     }
 
     /// List again every pane showing `place`.

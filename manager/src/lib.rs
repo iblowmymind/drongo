@@ -38,6 +38,9 @@
 //!   entry is left out of a copy in silence: what can't be read, sent or
 //!   kept whole is a failed transfer there, with its reason, to retry.
 //!   Dates, versions and types go with a file, never only its bytes.
+//! - A `MANIFEST.tsv` or `dircase.tsv` imported with other files says what
+//!   those are (`archive_facts`): every way in applies it, asks nothing,
+//!   and leaves the two files behind (`Transfers::archive_among`).
 //! - A file's version is a property: the `!2` after its name is in paths
 //!   sent to a server (`model::path_part`) and never on screen.  Paths on
 //!   a volume are written and read by `xerox_path`: `[Aqua]<Boot>Alto>`.

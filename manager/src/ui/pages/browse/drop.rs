@@ -49,5 +49,5 @@ pub fn dropped_files(ctx: &egui::Context, st: &mut State) {
         None => st.focus,
     };
     st.focus = side;
-    st.take_in(side, dropped.files);
+    st.take_in(side, &dropped.files);
 }
