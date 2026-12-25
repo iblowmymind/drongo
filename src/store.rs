@@ -3,7 +3,8 @@
 //!
 //! A folder is served as it is on disk: names keep their case, `name!3` is
 //! version 3 of `name` (the File Service's rule, `tree::split_version`), and the creation
-//! date is the file's modification time.  Files can be stored (as the next
+//! date is the file's modification time.  Its author is the user the File
+//! Service recorded as its creator, if it did.  Files can be stored (as the next
 //! version, `name!n`) and deleted.
 //!
 //! No file in a folder changes how the rest of it is read.  A download of
@@ -13,6 +14,7 @@
 
 use crate::xns::filing::hold::hold;
 use crate::xns::filing::tree::{change_sidecar, split_version, SIDECAR};
+use crate::xns::filing::tree::sidecar_of;
 use crate::xns::spool::Spool;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -239,6 +241,7 @@ impl Loaded {
         let mut stack = vec![(self.share.dir.clone(), vec![self.share.volume.clone()])];
         while let Some((dir, dirs)) = stack.pop() {
             let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+            let recorded = sidecar_of(&dir);
             for e in rd.flatten() {
                 let Some(n) = e.file_name().to_str().map(str::to_string) else { continue };
                 if n.starts_with('.') {
@@ -250,10 +253,11 @@ impl Loaded {
                     d.push(n);
                     stack.push((p, d));
                 } else if p.is_file() {
+                    let author = recorded.get(&n).and_then(|m| m.created_by.as_ref()).map(|[_, _, user]| user.clone()).unwrap_or_default();
                     let (name, version) = split_version(&n);
                     let (name, version) = (name.to_string(), version.unwrap_or(1).into());
                     let size = e.metadata().map_or(0, |m| m.len());
-                    self.entries.push(Entry { server: server.clone(), dirs: dirs.clone(), name, version, date: ftp_date(mtime(&p)), path: p, size, author: String::new(), ftype: None, share: k });
+                    self.entries.push(Entry { server: server.clone(), dirs: dirs.clone(), name, version, date: ftp_date(mtime(&p)), path: p, size, author, ftype: None, share: k });
                 }
             }
         }

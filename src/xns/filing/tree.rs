@@ -149,6 +149,15 @@ fn parse_user(s: &str) -> Option<User> {
     parts.next().is_none().then_some(u)
 }
 
+/// The sidecar of the host directory `dir`, empty when it has none.
+pub fn sidecar_of(dir: &Path) -> Sidecar {
+    let f = dir.join(SIDECAR);
+    match std::fs::metadata(&f) {
+        Ok(m) if m.len() <= MAX_SIDECAR => std::fs::read_to_string(&f).map(|t| parse_sidecar(&t)).unwrap_or_default(),
+        _ => Sidecar::new(),
+    }
+}
+
 /// Parse a sidecar; a line that does not parse is skipped.
 pub fn parse_sidecar(text: &str) -> Sidecar {
     let mut out = Sidecar::new();
@@ -589,12 +598,7 @@ impl Tree {
     }
 
     pub fn sidecar(&self, dir: &Node) -> Sidecar {
-        let Some(p) = self.path(dir) else { return Sidecar::new() };
-        let f = p.join(SIDECAR);
-        match std::fs::metadata(&f) {
-            Ok(m) if m.len() <= MAX_SIDECAR => std::fs::read_to_string(&f).map(|t| parse_sidecar(&t)).unwrap_or_default(),
-            _ => Sidecar::new(),
-        }
+        self.path(dir).map_or_else(Sidecar::new, |p| sidecar_of(&p))
     }
 
     /// [`change_sidecar`] of the directory `dir`.

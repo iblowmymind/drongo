@@ -1521,11 +1521,14 @@ fn a_stored_file_keeps_who_wrote_it_and_a_name_too_long_is_refused() {
     let s = server("author");
     let admin = token(&s, "Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "Vol", "state": "Online"}));
     call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
     let put = |by: &str| call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "DLion.germ", "data": methods::base64(b"germ"), "createdBy": by}));
     assert!(put("Atkinson.pa")["error"].is_null());
     let f = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"}))["result"][0].clone();
     assert_eq!((&f["createdBy"], &f["modifiedBy"]), (&json!("Atkinson.pa::"), &json!("Atkinson.pa::")), "{f}");
+    let request = crate::store::Request::parse(None, "<Ada>DLion.germ", None, None).unwrap();
+    assert_eq!(crate::store::FileStore::new(s.fs.shares()).lookup(None, &request)[0].author, "Atkinson.pa", "and Pup file servers say so too");
     for by in ["", &"x".repeat(200)] {
         assert_eq!(put(by)["error"]["code"], methods::INVALID_PARAMS, "{by}");
     }
