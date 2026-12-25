@@ -115,18 +115,18 @@ pub struct Count {
 }
 
 impl Stat {
-    /// Those Show Status shows.
-    pub const ALL: [Stat; 6] = [Stat::Printed, Stat::Aborted, Stat::QueueFailures, Stat::TestPatterns, Stat::RecoveryRetries, Stat::PurgedAtRecovery];
+    /// Those Show Status shows, in its order.
+    pub const SHOWN: [Stat; 6] = [Stat::Printed, Stat::Aborted, Stat::QueueFailures, Stat::TestPatterns, Stat::RecoveryRetries, Stat::PurgedAtRecovery];
 
     pub fn text(self) -> &'static str {
         match self {
-            Stat::Printed => "Documents Printed",
-            Stat::Aborted => "Documents Aborted",
-            Stat::QueueFailures => "Queue Failures",
-            Stat::TestPatterns => "Test Pattern Requests",
-            Stat::RecoveryRetries => "Recovery Retry Requests",
-            Stat::PurgedAtRecovery => "Documents Purged at Recovery",
-            Stat::Pages => "Pages Printed",
+            Stat::Printed => "Documents printed",
+            Stat::Aborted => "Documents canceled",
+            Stat::QueueFailures => "Queue failures",
+            Stat::TestPatterns => "Test pattern requests",
+            Stat::RecoveryRetries => "Recovery retry requests",
+            Stat::PurgedAtRecovery => "Docs purged at recovery",
+            Stat::Pages => "Pages printed",
         }
     }
 
@@ -459,9 +459,10 @@ pub fn forwarding_text(f: &printing::Failure) -> &'static str {
 }
 
 fn switch(by: Option<String>, reason: Option<String>) -> Switch {
-    match by {
-        None => Switch::Started,
-        Some(by) => Switch::Stopped { by, reason: reason.unwrap_or_default() },
+    let by = by.unwrap_or_default();
+    match reason {
+        None => Switch::Started { by },
+        Some(reason) => Switch::Stopped { by, reason },
     }
 }
 
@@ -549,6 +550,11 @@ impl Spooler {
     /// When the statistics were last reset.
     pub fn statistics_reset(&self, printer: &str) -> Option<i64> {
         self.db.lock().query_row("SELECT total FROM stats WHERE printer = ?1 AND k = ?2", params![printer, RESET_AT], |r| r.get(0)).optional().ok().flatten()
+    }
+
+    /// When a document was last done with.
+    pub fn last_activity(&self, printer: &str) -> Option<i64> {
+        self.db.lock().query_row("SELECT max(finished) FROM documents WHERE printer = ?1 AND finished > 0", [printer], |r| r.get(0)).ok().flatten()
     }
 
     /// Change how a printer is set; what its model cannot do is dropped
@@ -697,22 +703,16 @@ impl Spooler {
     }
 
     pub fn set_queuing(&self, name: &str, to: &Switch) -> Result<()> {
-        let (by, why) = match to {
-            Switch::Started => (None, None),
-            Switch::Stopped { by, reason } => (Some(by.as_str()), Some(reason.as_str())),
-        };
+        let (by, why) = to.columns();
         self.db.lock().execute("UPDATE printers SET queuing_by = ?2, queuing_reason = ?3 WHERE name = ?1", params![name, by, why])?;
         Ok(())
     }
 
     pub fn set_printing(&self, name: &str, to: &Switch) -> Result<()> {
-        let (by, why) = match to {
-            Switch::Started => (None, None),
-            Switch::Stopped { by, reason } => (Some(by.as_str()), Some(reason.as_str())),
-        };
+        let (by, why) = to.columns();
         self.db.lock().execute("UPDATE printers SET printing_by = ?2, printing_reason = ?3 WHERE name = ?1", params![name, by, why])?;
         match to {
-            Switch::Started => self.say(name, "has started processing jobs"),
+            Switch::Started { .. } => self.say(name, "has started processing jobs"),
             Switch::Stopped { .. } => self.say(name, "has stopped"),
         }
         self.kick();
@@ -729,7 +729,7 @@ impl Spooler {
     pub fn on_run(&self) -> Result<()> {
         for p in self.printers()?.iter().filter(|p| p.settings.on_run == OnRun::Wait) {
             for (what, now) in [("queuing", &p.queuing), ("printing", &p.printing)] {
-                if *now == Switch::Started {
+                if now.is_started() {
                     self.db.lock().execute(&format!("UPDATE printers SET {what}_by = 'Print Service', {what}_reason = 'Not started after running' WHERE name = ?1"), [&p.name])?;
                 }
             }
@@ -888,7 +888,7 @@ impl Spooler {
 
     /// Cancel a queued document; false if it is not in the queue.
     pub fn cancel(&self, id: i64) -> Result<bool> {
-        let n = self.db.lock().execute("UPDATE documents SET status = 7, finished = ?2 WHERE id = ?1 AND status IN (0, 1, 8)", params![id, crate::store::now_unix()])?;
+        let n = self.db.lock().execute("UPDATE documents SET status = 7, finished = ?2, message = CASE status WHEN 1 THEN 'Canceled at printer' ELSE 'Canceled in queue' END WHERE id = ?1 AND status IN (0, 1, 8)", params![id, crate::store::now_unix()])?;
         self.kick();
         if let Some(d) = self.document(id)? {
             let _ = std::fs::remove_file(self.spool_file(&d));
@@ -1089,7 +1089,7 @@ impl Spooler {
 
     /// The next document a printing printer has queued.
     fn next(&self) -> Option<Document> {
-        let printing: Vec<String> = self.printers().ok()?.into_iter().filter(|p| p.printing == Switch::Started).map(|p| p.name).collect();
+        let printing: Vec<String> = self.printers().ok()?.into_iter().filter(|p| p.printing.is_started()).map(|p| p.name).collect();
         let c = self.db.lock();
         let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE status = 0 ORDER BY priority DESC, place, id", Self::COLUMNS)).ok()?;
         let v: Vec<Document> = q.query_map([], Self::row).ok()?.flatten().collect();

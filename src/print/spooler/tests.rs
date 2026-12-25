@@ -181,7 +181,7 @@ fn a_document_is_queued_only_once_its_master_is_in_the_spool() {
 fn a_high_priority_request_prints_before_older_normal_ones() {
     let s = spooler("priority");
     s.add_printer("P:D:O").unwrap();
-    s.set_printing("P:D:O", &Switch::Started).unwrap();
+    s.set_printing("P:D:O", &Switch::Started { by: String::new() }).unwrap();
     let low = Options { priority: Priority::Low, ..Options::default() };
     let high = Options { priority: Priority::High, ..Options::default() };
     let a = queued(&s, "Low", &low);
@@ -260,7 +260,7 @@ fn every_model_reads_back_as_it_is_kept() {
 fn a_request_with_a_release_key_is_held_until_released_with_its_password() {
     let s = spooler("release");
     s.add_printer("P:D:O").unwrap();
-    s.set_printing("P:D:O", &Switch::Started).unwrap();
+    s.set_printing("P:D:O", &Switch::Started { by: String::new() }).unwrap();
     let o = Options { release_key: Some(crate::xns::authentication::hash("open sesame")), ..Options::default() };
     let id = queued(&s, "Payroll", &o);
     assert_eq!(s.document(id).unwrap().unwrap().status, Status::Held);
@@ -297,7 +297,7 @@ fn a_printer_that_stops_starts_or_prints_a_test_pattern_is_told_in_the_log() {
     let said = heard(&s);
     s.add_printer("Dover:D:O").unwrap();
     s.set_printing("Dover:D:O", &Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
-    s.set_printing("Dover:D:O", &Switch::Started).unwrap();
+    s.set_printing("Dover:D:O", &Switch::Started { by: String::new() }).unwrap();
     std::fs::create_dir_all(s.folder_dir("Dover:D:O", Folder::TestPatterns)).unwrap();
     std::fs::write(s.folder_dir("Dover:D:O", Folder::TestPatterns).join("Square.ip"), square()).unwrap();
     s.print_test_pattern("Dover:D:O", "Square", 1).unwrap();
@@ -479,7 +479,7 @@ fn a_printer_set_to_wait_is_stopped_when_the_service_runs() {
     let s = set("wait", |x| x.on_run = OnRun::Wait);
     s.add_printer("Q:D:O").unwrap();
     s.on_run().unwrap();
-    let started = |p: &str| s.printer(p).unwrap().map(|p| (p.queuing == Switch::Started, p.printing == Switch::Started));
+    let started = |p: &str| s.printer(p).unwrap().map(|p| (p.queuing.is_started(), p.printing.is_started()));
     assert_eq!((started(P), started("Q:D:O")), (Some((false, false)), Some((true, true))));
 }
 

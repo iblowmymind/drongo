@@ -1577,7 +1577,7 @@ fn a_printer_s_settings_files_and_jobs_are_managed_through_the_api() {
     assert_eq!(ask("print.files", json!({"folder": "FRM"}), "printer")["result"][0]["name"], "Invoice");
     assert_eq!(ask("print.file.delete", json!({"folder": "FRM", "name": "invoice"}), "printer")["result"], Value::Null);
     assert!(ask("print.file.delete", json!({"folder": "FRM", "name": "Invoice"}), "printer")["error"].is_object());
-    assert_eq!(ask("print.statistics", json!({}), "printer")["result"]["counts"][6]["name"], "Pages Printed");
+    assert_eq!(ask("print.statistics", json!({}), "printer")["result"]["counts"][6]["name"], "Pages printed");
     s.spool.set_printing("Laser:Drongo:Xerox", &crate::print::spooler::Switch::Stopped { by: "Tom".into(), reason: String::new() }).unwrap();
     let id = s.spool.submit("Laser:Drongo:Xerox", b"Interpress/Xerox/3.0 ", "Memo", "Tom", 1).unwrap();
     assert_eq!(call(&s, &admin, "print.job.priority", json!({"id": id, "priority": "SAHigh"}))["result"], Value::Null);

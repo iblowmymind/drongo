@@ -6,7 +6,7 @@
 use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property::PRINT_SERVICE, Name};
-use crate::print::spooler::{DataFile, Folder, Power, Printer, Settings, Stat, Status, Switch};
+use crate::print::spooler::{Count, DataFile, Folder, Power, Printer, Settings, Stat, Status, Switch};
 use crate::server::Server;
 use crate::xns::service_description;
 
@@ -18,19 +18,63 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
     Command { words, context: Some(Context::Service(Service::Print)), access, when: super::always, run }
 }
 
-/// A command available only while the Print Service is started.
-const fn started_cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
-    Command { words, context: Some(Context::Service(Service::Print)), access, when: started, run }
+/// A command available only at times.
+const fn cmd_when(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
+    Command { words, context: Some(Context::Service(Service::Print)), access, when, run }
 }
 
 fn started(s: &Session) -> bool {
     s.server.state(Service::Print) == Some(crate::server::Run::Started)
 }
 
+fn not_started(s: &Session) -> bool {
+    !started(s)
+}
+
+/// Whether the service is started and one of its printers is as `is` says:
+/// Services offers a command that starts or stops something only when there
+/// is something to start or stop (Services 11.0 `PSExecInitAImpl`).
+fn some(s: &Session, is: fn(&Printer) -> bool) -> bool {
+    started(s) && s.server.spool.printers().is_ok_and(|v| v.iter().any(is))
+}
+
+fn all_going(s: &Session) -> bool {
+    some(s, |p| p.queuing.is_started() && p.printing.is_started())
+}
+
+fn all_stopped(s: &Session) -> bool {
+    some(s, |p| !p.queuing.is_started() && !p.printing.is_started())
+}
+
+fn printing(s: &Session) -> bool {
+    some(s, |p| p.printing.is_started())
+}
+
+fn printing_stopped(s: &Session) -> bool {
+    some(s, |p| !p.printing.is_started())
+}
+
+fn queuing(s: &Session) -> bool {
+    some(s, |p| p.queuing.is_started())
+}
+
+fn queuing_stopped(s: &Session) -> bool {
+    some(s, |p| !p.queuing.is_started())
+}
+
+fn low_power(s: &Session) -> bool {
+    some(s, |p| p.power == Power::Low)
+}
+
+fn full_power(s: &Session) -> bool {
+    some(s, |p| p.power == Power::Full)
+}
+
 pub static COMMANDS: &[Command] = &[
     cmd("Add Data Files", Access::Enabled, files::add),
     cmd("Cancel All Jobs", Access::LoggedOn, jobs::cancel_all),
-    cmd("Cancel Document", Access::LoggedOn, jobs::cancel_document),
+    cmd("Cancel All Documents", Access::Enabled, jobs::cancel_all_documents),
+    cmd("Cancel Document", Access::Anyone, jobs::cancel_document),
     cmd("Change Interpress Parameters", Access::Enabled, parameters::change_interpress),
     cmd("Change Job Priority", Access::LoggedOn, jobs::change_priority),
     cmd("Change Service Profile", Access::Enabled, parameters::change_profile),
@@ -38,36 +82,37 @@ pub static COMMANDS: &[Command] = &[
     cmd("Delete Data Files", Access::Enabled, files::delete),
     cmd("Delete Font", Access::Enabled, files::delete_font),
     cmd("Delete Job", Access::LoggedOn, jobs::delete_job),
-    started_cmd("Delete Target Print Service", Access::Enabled, delete_target),
+    cmd_when("Delete Target Print Service", Access::Enabled, started, delete_target),
     cmd("Delete Test Pattern", Access::Enabled, files::delete_test_pattern),
     cmd("Install Font", Access::Enabled, files::install_font),
+    cmd("Install Fonts And Test Patterns", Access::Enabled, files::install_both),
     cmd("Install Test Pattern", Access::Enabled, files::install_test_pattern),
     cmd("List Data Files", Access::Anyone, files::list),
     cmd("List Documents", Access::Anyone, jobs::list_documents),
     cmd("List Fonts", Access::Anyone, files::list_fonts),
     cmd("List Jobs", Access::Anyone, jobs::list_jobs),
     cmd("List Test Patterns", Access::Anyone, files::list_test_patterns),
-    cmd("Print Test Pattern", Access::Anyone, files::print_test_pattern),
-    started_cmd("Query Target Print Service", Access::Anyone, query_target),
+    cmd_when("Print Test Pattern", Access::Anyone, started, files::print_test_pattern),
+    cmd_when("Query Target Print Service", Access::Anyone, started, query_target),
     cmd("Release Job", Access::LoggedOn, jobs::release_job),
-    cmd("Rename Print Service", Access::Enabled, rename_print_service),
+    cmd_when("Rename Print Service", Access::Enabled, not_started, rename_print_service),
     cmd("Reset Statistics", Access::Enabled, reset_statistics),
     cmd("Set Banner", Access::Enabled, parameters::set_banner),
     cmd("Set Default Substitution Font", Access::Enabled, parameters::set_substitution),
     cmd("Set Parameters", Access::Enabled, parameters::set_parameters),
-    started_cmd("Set Target Print Service", Access::Enabled, set_target),
+    cmd_when("Set Target Print Service", Access::Enabled, started, set_target),
     cmd("Show Service Profile", Access::Anyone, parameters::show_profile),
     cmd("Show Statistics", Access::Anyone, show_statistics),
     cmd("Show Status", Access::Anyone, show_status),
-    cmd("Shutdown Printer", Access::Enabled, shutdown_printer),
-    cmd("Start", Access::LoggedOn, start_both),
+    cmd_when("Shutdown Printer", Access::Enabled, full_power, shutdown_printer),
+    cmd_when("Start", Access::LoggedOn, all_stopped, start_both),
     cmd("Start Diagnostic", Access::Anyone, start_diagnostic),
-    cmd("Start Printing", Access::LoggedOn, start_printing),
-    cmd("Start Queuing", Access::LoggedOn, start_queuing),
-    cmd("Stop", Access::Enabled, stop_both),
-    cmd("Stop Printing", Access::Enabled, stop_printing),
-    cmd("Stop Queuing", Access::Enabled, stop_queuing),
-    cmd("Wakeup Printer", Access::Enabled, wakeup_printer),
+    cmd_when("Start Printing", Access::LoggedOn, printing_stopped, start_printing),
+    cmd_when("Start Queuing", Access::LoggedOn, queuing_stopped, start_queuing),
+    cmd_when("Stop", Access::Enabled, all_going, stop_both),
+    cmd_when("Stop Printing", Access::Enabled, printing, stop_printing),
+    cmd_when("Stop Queuing", Access::Enabled, queuing, stop_queuing),
+    cmd_when("Wakeup Printer", Access::Enabled, low_power, wakeup_printer),
 ];
 
 /// An enabled user, or anyone while the server is being set up.
@@ -90,7 +135,13 @@ fn changed(s: &mut Session, p: &Printer, done: &str, change: impl FnOnce(&mut Se
 
 /// The printer to work on: the only one, or one chosen.
 fn select_printer(s: &mut Session) -> Result<Option<Printer>, Stop> {
-    let v = s.server.spool.printers().unwrap_or_default();
+    select_one(s, |_| true)
+}
+
+/// The same among those that are as `is` says.
+fn select_one(s: &mut Session, is: fn(&Printer) -> bool) -> Result<Option<Printer>, Stop> {
+    let mut v = s.server.spool.printers().unwrap_or_default();
+    v.retain(is);
     match v.len() {
         0 => {
             s.say("No printers.")?;
@@ -116,30 +167,45 @@ enum Part {
     Both,
 }
 
+impl Part {
+    fn queuing(self) -> bool {
+        self != Part::Printing
+    }
+
+    fn printing(self) -> bool {
+        self != Part::Queuing
+    }
+}
+
 fn stop(s: &mut Session, part: Part) -> Outcome {
-    let Some(p) = select_printer(s)? else { return Ok(()) };
-    let reason = s.ask("Please enter reason")?;
+    let going: fn(&Printer) -> bool = match part {
+        Part::Printing => |p| p.printing.is_started(),
+        Part::Queuing => |p| p.queuing.is_started(),
+        Part::Both => |p| p.queuing.is_started() && p.printing.is_started(),
+    };
+    let Some(p) = select_one(s, going)? else { return Ok(()) };
+    let reason = s.ask("  Please enter reason")?;
     let to = Switch::Stopped { by: who(s), reason };
     // With a document in hand, SDS 14 asks whether it is to finish
     // (`PSExecAImpl.StopPrinting`).
     let busy = part != Part::Queuing && s.server.spool.documents(&p.name, false).is_ok_and(|v| v.iter().any(|d| d.status == Status::InProgress));
     let now = busy && s.choose_default("Stop printing?", &["Immediately", "After Current Job Completes"], Some(1))? == 0;
-    s.say(match part {
-        Part::Printing => "Stopping printing ...",
-        Part::Queuing => "Stopping queuing ...",
-        Part::Both => "Stopping queuing and printing ...",
-    })?;
     let spool = s.server.spool.clone();
-    let r = if part == Part::Printing { Ok(()) } else { spool.set_queuing(&p.name, &to) };
-    let r = r.and_then(|()| match part {
-        Part::Queuing => Ok(()),
-        _ if now => spool.stop_printing_now(&p.name, to),
-        _ => spool.set_printing(&p.name, &to),
-    });
-    match r {
-        Ok(()) => s.say("Done.").map_err(Stop::from),
-        Err(e) => problem(s, e),
+    if part.queuing() {
+        s.say("  Stopping Queuing...")?;
+        if let Err(e) = spool.set_queuing(&p.name, &to) {
+            return problem(s, e);
+        }
+        s.say("  Done.")?;
     }
+    if part.printing() {
+        s.say("  Stopping Printing...")?;
+        if let Err(e) = if now { spool.stop_printing_now(&p.name, to) } else { spool.set_printing(&p.name, &to) } {
+            return problem(s, e);
+        }
+        s.say("  Done.")?;
+    }
+    Ok(())
 }
 
 /// The options of a non-normal startup.  Services also offered the kind of
@@ -171,28 +237,60 @@ fn stop_both(s: &mut Session) -> Outcome {
     stop(s, Part::Both)
 }
 
-fn start_both(s: &mut Session) -> Outcome {
-    let Some(p) = select_printer(s)? else { return Ok(()) };
-    if p.printing == Switch::Started && p.queuing == Switch::Started {
-        return s.say("Printing and queuing already started.").map_err(Stop::from);
+/// Start what is stopped: who stopped it and why, a confirmation, and each
+/// of the two started (Services 11.0 `PSExecAImpl` entries 21, 26 and 28).
+fn start(s: &mut Session, part: Part) -> Outcome {
+    let (command, stopped): (_, fn(&Printer) -> bool) = match part {
+        Part::Printing => ("Start Printing", |p| !p.printing.is_started()),
+        Part::Queuing => ("Start Queuing", |p| !p.queuing.is_started()),
+        Part::Both => ("Start", |p| !p.queuing.is_started() && !p.printing.is_started()),
+    };
+    let Some(p) = select_one(s, stopped)? else { return Ok(()) };
+    if part.queuing() {
+        s.say(&switch_line("Queuing", &p.queuing))?;
     }
-    if !s.confirm("Please confirm Start")? {
+    if part.printing() {
+        s.say(&switch_line("Printing", &p.printing))?;
+    }
+    if !s.confirm_default(&format!("Please confirm {command}"), true)? {
         return Ok(());
     }
-    let r = s.server.spool.set_queuing(&p.name, &Switch::Started).and_then(|()| s.server.spool.set_printing(&p.name, &Switch::Started));
-    match r {
-        Ok(()) => s.say("Printing and queuing started.").map_err(Stop::from),
-        Err(e) => problem(s, e),
+    let to = Switch::Started { by: who(s) };
+    if part.queuing() {
+        if let Err(e) = s.server.spool.set_queuing(&p.name, &to) {
+            return problem(s, e);
+        }
+        s.say("  Queuing Started.")?;
     }
+    if part.printing() {
+        s.say("  Starting Printing...")?;
+        if let Err(e) = s.server.spool.set_printing(&p.name, &to) {
+            return problem(s, e);
+        }
+        s.say("  Done.")?;
+    }
+    Ok(())
+}
+
+fn start_both(s: &mut Session) -> Outcome {
+    start(s, Part::Both)
+}
+
+fn start_printing(s: &mut Session) -> Outcome {
+    start(s, Part::Printing)
+}
+
+fn start_queuing(s: &mut Session) -> Outcome {
+    start(s, Part::Queuing)
 }
 
 fn reset_statistics(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
-    if !s.confirm("Please confirm Reset Statistics")? {
+    if !s.confirm_default("Please confirm", true)? {
         return Ok(());
     }
     match s.server.spool.reset_statistics(&p.name) {
-        Ok(()) => s.say("Statistics reset.").map_err(Stop::from),
+        Ok(()) => s.say("  Done.").map_err(Stop::from),
         Err(e) => problem(s, e),
     }
 }
@@ -217,95 +315,80 @@ fn show_statistics(s: &mut Session) -> Outcome {
     s.term.put(&text).map_err(Stop::from)
 }
 
-fn start(s: &mut Session, printing: bool) -> Outcome {
-    let Some(p) = select_printer(s)? else { return Ok(()) };
-    let (what, now) = if printing { ("Printing", &p.printing) } else { ("Queuing", &p.queuing) };
-    if let Switch::Stopped { by, reason } = now {
-        s.say(&format!("{what} stopped by: {by}     Reason: {reason}"))?;
-    } else {
-        return s.say(&format!("{what} already started.")).map_err(Stop::from);
-    }
-    if !s.confirm(&format!("Please confirm Start {what}"))? {
-        return Ok(());
-    }
-    if printing {
-        s.say("Starting printing ...")?;
-        s.say("PS:Cataloging fonts (this may take a while) ...")?;
-        s.server.spool.set_printing(&p.name, &Switch::Started).map_err(|e| Stop::from(std::io::Error::other(e.to_string())))?;
-        s.say("Done.").map_err(Stop::from)
-    } else {
-        s.server.spool.set_queuing(&p.name, &Switch::Started).map_err(|e| Stop::from(std::io::Error::other(e.to_string())))?;
-        s.say("Queuing started.").map_err(Stop::from)
-    }
-}
-
-fn start_printing(s: &mut Session) -> Outcome {
-    start(s, true)
-}
-
-fn start_queuing(s: &mut Session) -> Outcome {
-    start(s, false)
-}
-
-fn switch_text(what: &str, sw: &Switch) -> String {
+/// Who started or stopped queuing or printing, as Show Status and the
+/// Start commands say it.
+fn switch_line(what: &str, sw: &Switch) -> String {
     match sw {
-        Switch::Started => format!("{what} started"),
-        Switch::Stopped { by, reason } => format!("{what} stopped by: {by}     Reason: {reason}"),
+        // Never stopped, so nobody started it.
+        Switch::Started { by } if by.is_empty() => format!("  {what} started"),
+        Switch::Started { by } => format!("  {what} started by: {by}"),
+        Switch::Stopped { by, reason } if reason.is_empty() => format!("  {what} stopped by: {by}"),
+        Switch::Stopped { by, reason } => format!("  {what} stopped by: {by}  Reason: {reason}"),
     }
 }
 
+/// Show Status (Services 11.0 `PSExecDImpl` entries 4 to 7): the service,
+/// what is started, the printer and how it is set, and its counts.  An
+/// enabled user also sees the dates and the counts since the last reset.
 fn show_status(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
-    let queue = s.server.spool.documents(&p.name, false).unwrap_or_default();
-    let busy = queue.iter().any(|d| d.status == Status::InProgress);
-    let pages: u64 = std::fs::read_dir(s.server.spool.dir(&p.name).join("spool")).map_or(0, |r| r.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len().div_ceil(512)).sum());
-    let font_pages: u64 = s.server.spool.data_files(&p.name, Folder::Fonts).iter().map(DataFile::disk_pages).sum();
-    let state = if s.server.state(Service::Print) == Some(crate::server::Run::Started) { "started" } else { "stopped" };
-    let target = s.server.spool.target(&p.name).ok().flatten();
-    let option = match &target {
-        None => format!("Printing option: {}\nPaper size = {}\nPrinter {}; Status: Okay.\n", p.model.text(), p.settings.paper.text(), if busy { "Busy" } else { "Idle" }),
-        Some(t) => format!(
-            "Printing option: Formatting Print Service\nTarget Print Service: {}{}\n{}Forwarder {}; Forwarding status = {}\n",
-            if t.name.is_empty() { String::new() } else { format!("{} ", t.name) },
-            target_address(t),
-            paper_handling(t),
-            if busy { "Busy" } else { "Idle" },
-            t.forwarding
-        ),
-    };
-    let text = format!(
-        "Print Service \"{}\" {state}\n{}\n{}\nLast booted {}\nQueue disk pages allocated = {pages}\nFont directory disk pages allocated = {font_pages}\nDefault substitution font = {}\n{option}{} document(s) queued.\n",
-        p.name.split(':').next().unwrap_or(""),
-        switch_text("Queuing", &p.queuing),
-        switch_text("Printing", &p.printing),
-        super::format::local_date(s.server.started),
-        p.settings.substitution,
-        queue.len()
-    );
-    let mut text = text;
-    text.push_str(&format!("Banner page: {}\n", p.settings.banner.text()));
-    if p.power == Power::Low {
-        text.push_str("Printer is in low power mode.\n");
+    let manager = started_by_admin(s);
+    let date = super::format::local_date;
+    let spool = s.server.spool.clone();
+    let mut out = vec![
+        format!("  Print Service \"{}\" {}", p.name.split(':').next().unwrap_or(""), if started(s) { "started" } else { "stopped" }),
+        switch_line("Queuing", &p.queuing),
+        switch_line("Printing", &p.printing),
+    ];
+    if manager {
+        out.push(format!("  Last booted {}", date(s.server.started)));
+        out.extend(spool.statistics_reset(&p.name).map(|at| format!("  Statistics reset {}", date(at))));
+        out.extend(spool.last_activity(&p.name).map(|at| format!("  Last activity {}", date(at))));
     }
-    if matches!(s.logon, super::Logon::Enabled(_)) || s.genesis() {
-        text.push_str(&format!("{:<32}{:>12}{:>12}\n", "Statistics", "Since boot", "Total"));
-        for st in Stat::ALL {
-            let c = s.server.spool.stat(&p.name, st);
-            text.push_str(&format!("{:<32}{:>12}{:>12}\n", st.text(), c.since_boot, c.since_reset));
+    let queued: u64 = std::fs::read_dir(spool.dir(&p.name).join("spool")).map_or(0, |r| r.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len().div_ceil(512)).sum());
+    let fonts: u64 = spool.data_files(&p.name, Folder::Fonts).iter().map(DataFile::disk_pages).sum();
+    out.push(format!("  Queue disk pages allocated = {queued}"));
+    out.push(format!("  Font directory disk pages allocated = {fonts}"));
+    out.push(format!("  Default substitution font = {}", p.settings.substitution));
+    let busy = spool.documents(&p.name, false).is_ok_and(|v| v.iter().any(|d| d.status == Status::InProgress));
+    match spool.target(&p.name).ok().flatten() {
+        Some(t) => {
+            out.push("  Printing option: Formatting Print Service".into());
+            out.push(format!("  Target Print Service: {}{}", if t.name.is_empty() { String::new() } else { format!("{} ", t.name) }, target_address(&t)));
+            out.extend(paper_handling(&t).lines().map(|l| format!("      {l}")));
+            out.push(format!("  Forwarding activity: {}; Status = {}", if busy { "In progress" } else { "Idle" }, t.forwarding));
+        }
+        None => {
+            let status = if p.power == Power::Low { "Low power mode" } else { "Okay" };
+            out.push(format!("  Printing option: {}", p.model.text()));
+            out.push(format!("  Printer {}; Status: {status}", if busy { "Busy" } else { "Idle" }));
+            out.push("  Operational parameters: ".into());
+            out.push(format!("      Paper size = {}", p.settings.paper.text()));
+            out.push("      Print order = First page printed first".into());
         }
     }
-    s.term.put(&text).map_err(Stop::from)
+    out.push(format!("      Banner = {}", p.settings.banner.text()));
+    out.extend(Stat::SHOWN.iter().filter_map(|&st| count_line(st, spool.stat(&p.name, st), manager)));
+    s.term.put(&(out.join("\n") + "\n")).map_err(Stop::from)
+}
+
+/// A count of Show Status: the documents printed always, the others for an
+/// enabled user and only once there are any.
+fn count_line(st: Stat, c: Count, manager: bool) -> Option<String> {
+    let line = format!("  {}: {}", st.text(), c.since_boot);
+    match (st, manager) {
+        (Stat::Printed, false) => Some(line),
+        (_, true) if st == Stat::Printed || c.since_reset > 0 => Some(format!("{line};  Total since reset: {}", c.since_reset)),
+        _ => None,
+    }
 }
 
 fn shutdown_printer(s: &mut Session) -> Outcome {
-    let Some(p) = select_printer(s)? else { return Ok(()) };
-    if p.power == Power::Low {
-        return s.say("The printer is already in low power mode.").map_err(Stop::from);
-    }
+    let Some(p) = select_one(s, |p| p.power == Power::Full)? else { return Ok(()) };
     if s.server.spool.documents(&p.name, false).unwrap_or_default().iter().any(|d| d.status == Status::InProgress) {
         return s.say("A document is being printed; try again when it is done.").map_err(Stop::from);
     }
-    if !s.confirm("Please confirm Shutdown Printer")? {
+    if !s.confirm_default("Please confirm", true)? {
         return Ok(());
     }
     match s.server.spool.set_power(&p.name, Power::Low) {
@@ -315,10 +398,7 @@ fn shutdown_printer(s: &mut Session) -> Outcome {
 }
 
 fn wakeup_printer(s: &mut Session) -> Outcome {
-    let Some(p) = select_printer(s)? else { return Ok(()) };
-    if p.power == Power::Full {
-        return s.say("The printer is not in low power mode.").map_err(Stop::from);
-    }
+    let Some(p) = select_one(s, |p| p.power == Power::Low)? else { return Ok(()) };
     match s.server.spool.set_power(&p.name, Power::Full) {
         Ok(()) => s.say("The printer is warming up.").map_err(Stop::from),
         Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
@@ -333,9 +413,6 @@ fn start_diagnostic(s: &mut Session) -> Outcome {
 }
 
 fn rename_print_service(s: &mut Session) -> Outcome {
-    if s.server.state(Service::Print) == Some(crate::server::Run::Started) {
-        return s.say("The Print Service must be stopped first (Stop Service).").map_err(Stop::from);
-    }
     let Some(p) = select_printer(s)? else { return Ok(()) };
     let typed = s.ask("New Print Service name")?;
     if typed.is_empty() {

@@ -670,7 +670,7 @@ fn told(s: &mut Session, name: &str, what: &str) -> Outcome {
 
 const ON_A_DIRECTORY: &str = "Cannot perform that operation on a directory.";
 
-fn unix(xerox: u32) -> i64 {
+pub(super) fn unix(xerox: u32) -> i64 {
     i64::from(xerox) - tree::XEROX_EPOCH
 }
 

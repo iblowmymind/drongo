@@ -298,7 +298,7 @@ impl Service {
                 let Some(mut q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
                 q.options.canvas = canvas;
                 let Some(client) = Client::take(&self.clients) else { return Ok(abort(TOO_MANY_CLIENTS)) };
-                if printer.queuing != Switch::Started {
+                if !printer.queuing.is_started() {
                     return Ok(abort(SPOOLING_DISABLED));
                 }
                 // A known paper size the printer doesn't have: MediumUnavailable
@@ -362,7 +362,7 @@ impl Service {
             2 => {
                 let id: Vec<u16> = (0..5).map(|_| r.word()).collect::<Result<_, _>>()?;
                 let doc = if id[0] == 0x4452 { self.spooler.document(i64::from(id[3]) << 16 | i64::from(id[4])).ok().flatten() } else { None };
-                let printing = printer.printing == Switch::Started;
+                let printing = printer.printing.is_started();
                 let (status, message) = doc.map_or((Status::Unknown, String::new()), |d| (d.status, status_message(&d, printing)));
                 let mut w = Writer::default();
                 w.word(2).word(0).word(status as u16).word(1).string(&message);
@@ -381,7 +381,7 @@ impl Service {
                     (_, true) => 1,
                     _ => 0,
                 };
-                let engine = if printer.printing == Switch::Started { 0 } else { 2 };
+                let engine = if printer.printing.is_started() { 0 } else { 2 };
                 let mut w = Writer::default();
                 w.word(4).word(0).word(spooler).word(1).word(formatter).word(2).word(engine).word(3);
                 self.media(&mut w);

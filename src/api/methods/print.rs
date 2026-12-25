@@ -29,7 +29,7 @@ fn folder(c: &Call) -> Result<Folder, Fault> {
 
 fn switch(s: &Switch) -> Value {
     match s {
-        Switch::Started => json!({"state": "started"}),
+        Switch::Started { .. } => json!({"state": "started"}),
         Switch::Stopped { by, reason } => json!({"state": "stopped", "by": by, "reason": reason}),
     }
 }
@@ -247,12 +247,12 @@ pub fn printer_set(c: &Call) -> Answer {
     }
     match queuing {
         None => {}
-        Some(Turn::Start) => sp.set_queuing(&p.name, &Switch::Started).map_err(fail)?,
+        Some(Turn::Start) => sp.set_queuing(&p.name, &Switch::Started { by: c.token.name.clone() }).map_err(fail)?,
         Some(_) => sp.set_queuing(&p.name, &stopped).map_err(fail)?,
     }
     match printing {
         None => {}
-        Some(Turn::Start) => sp.set_printing(&p.name, &Switch::Started).map_err(fail)?,
+        Some(Turn::Start) => sp.set_printing(&p.name, &Switch::Started { by: c.token.name.clone() }).map_err(fail)?,
         Some(Turn::Stop) => sp.set_printing(&p.name, &stopped).map_err(fail)?,
         Some(Turn::StopNow) => sp.stop_printing_now(&p.name, stopped).map_err(fail)?,
     }
@@ -332,7 +332,7 @@ pub fn printer_delete(c: &Call) -> Answer {
 pub fn statistics(c: &Call) -> Answer {
     let p = printer(c, "printer")?;
     let sp = &c.server.spool;
-    let counts: Vec<Value> = Stat::ALL
+    let counts: Vec<Value> = Stat::SHOWN
         .into_iter()
         .chain([Stat::Pages])
         .map(|st| {

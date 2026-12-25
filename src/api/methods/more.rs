@@ -115,7 +115,7 @@ pub fn server_metrics(c: &Call) -> Result<Value, Fault> {
     let mut print = serde_json::Map::new();
     for p in s.spool.printers().unwrap_or_default() {
         let mut m = serde_json::Map::new();
-        for st in crate::print::spooler::Stat::ALL {
+        for st in crate::print::spooler::Stat::SHOWN {
             let count = s.spool.stat(&p.name, st);
             m.insert(st.text().to_string(), json!({"sinceStart": count.since_boot, "total": count.since_reset}));
         }

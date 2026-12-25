@@ -187,7 +187,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Backup Server Monitor | yes | yes |  | checked (Services 11.2 SMOperatorImpl 36) |
 | Backup Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 9 and 18; the files are in Drongo's own form) |
 | Cancel All Jobs |  |  | yes | checked (SDS 14 PSExecCImpl.CancelAllJobs; GVDS PS Executive, see Print Service) |
-| Cancel Document | yes |  |  | checked (SDS 14 PSExecCImpl.CancelJob) |
+| Cancel All Documents | yes |  |  | checked (Services 11.0 PSExecAImpl 22, 36) |
+| Cancel Document | yes |  |  | checked (SDS 14 PSExecCImpl.CancelJob; dialogue of Services 11.0 PSExecAImpl 24, 34) |
 | Change Circuit | yes |  |  | done (from the manual, no code for it survives: Internetwork Routing Service 10.0) |
 | Change Communication Interface Unit | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl1 7; Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Change Configuration | yes |  |  | done (from the manual, no code for it survives: 850/860 Gateway Service) |
@@ -244,7 +245,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Domain | yes |  |  | checked (SDS 14 ChSvcDatabase.DoDeleteDomain) |
 | Delete File Drawer | yes |  |  | checked (SDS 14 FSDeleteFileDrawer) |
 | Delete Files | yes | yes |  | checked (SCSFileMgmtImpl entries 38, 12 and 76; lists with commas, each file's end told) |
-| Delete Font | yes |  |  | checked (SDS 14 PSExecEImpl.DeletePrinterFile) |
+| Delete Font | yes |  |  | checked (SDS 14 PSExecEImpl.DeletePrinterFile; dialogue of Services 11.0 PSExecBImpl 6) |
 | Delete Foreign Domain | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 16; External Mail Gateway) |
 | Delete Foreign Gateway | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 15; External Mail Gateway) |
 | Delete Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 18) |
@@ -265,7 +266,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 16: the log chosen, the latest offered, goes without a question or a word) |
 | Delete Siemens 9750 Host |  | yes |  | checked (Services 11.2 SiemensHostSvcUserInterfaceImpl 7) |
 | Delete Target Print Service |  |  |  | done (Drongo's own; Drongo: the printer prints its own documents again) |
-| Delete Test Pattern | yes |  |  | checked (SDS 14 PSExecEImpl.DeletePrinterFile) |
+| Delete Test Pattern | yes |  |  | checked (SDS 14 PSExecEImpl.DeletePrinterFile; dialogue of Services 11.0 PSExecBImpl 4) |
 | Delete Trace |  |  | yes | checked, done (SDS 14 scsx DeleteTrace: removes NAME_* and NAME.*, keeps the control file) |
 | Delete Univac 50 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 22) |
 | Delete Volume |  |  |  | checked (SDS 14 DeleteVolume) |
@@ -289,6 +290,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Get Default User File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 24) |
 | Insert Floppy |  |  |  | n/a (Drongo has no floppy drive) |
 | Install Font |  |  |  | checked (SDS 14 PSExecEImpl.AddPrinterFiles, PSCommandEImpl.CopyFontAndRename) |
+| Install Fonts And Test Patterns | yes |  |  | checked (Services 11.0 PSExecEImpl 18; from a file folder of a File Service, no floppies) |
 | Install From Floppy | yes |  |  | n/a (Drongo has no floppy drive; fonts are installed from files) |
 | Install Service | yes | yes | yes | checked (no floppy: lists expunged services). NSExecEImpl entries 15, 19: once any service has been run it says "Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services."; "Installing <1>..." then "done"; "<1>: Activate?" with Y offered, or "<1>: Already activated."; tests `install_service_at_the_interrupt_puts_an_expunged_service_back`, `at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back`. The floppy prompts (insert, label, hardware errors) are n/a |
 | Install Test Pattern |  |  |  | checked (SDS 14 PSExecEImpl.AddPrinterFiles) |
@@ -308,7 +310,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Data Files |  |  | yes | checked (SDS 14 PSExecEImpl.ListPrinterFiles; GVDS PS Executive, see Print Service) |
 | List Databases |  | yes |  | checked (Services 11.2 LibServControl 28) |
 | List Desktops | yes |  |  | checked (SDS 14 FSListDesktops) |
-| List Documents | yes |  |  | done (from the manual, no code for it survives: Print Service 10.0) |
+| List Documents | yes |  |  | checked (Services 11.0 PSExecAImpl 19, 33) |
 | List Domains | yes |  |  | checked (Services 11.2 ChSvcList 8; SDS 14 ChSvcList.ListDomains) |
 | List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on, System Administrator once enabled and Non System Administrator before, "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
 | List External Communication Services |  |  |  | checked (Services 11.2 ChSvcTop 20) |
@@ -317,7 +319,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List File Services |  |  |  | checked (Services 11.2 ChSvcTop 21) |
 | List Files | yes | yes |  | checked (SCSFileMgmtImpl entries 25 and 60: "*" offered, dates as `25-May-86 11:24:08`) |
 | List Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
-| List Fonts | yes |  |  | checked (SDS 14 PSExecEImpl.ListPrinterFiles) |
+| List Fonts | yes |  |  | checked (SDS 14 PSExecEImpl.ListPrinterFiles; dialogue of Services 11.0 PSExecBImpl 2) |
 | List Foreign Domains | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 10; External Mail Gateway) |
 | List Foreign Gateways | yes |  |  | checked (Services 11.2 MGWExtInterfaceImplA 10; External Mail Gateway) |
 | List Fujitsu 6650 Host |  | yes |  | checked (Services 11.2 ChSvcTop 48; each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
@@ -351,7 +353,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Software Options |  | yes |  | out of scope (owner: no software options) |
 | List Stations |  |  |  | done (Drongo's own) |
 | List Systems |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 35) |
-| List Test Patterns |  |  |  | checked (SDS 14 PSExecEImpl.ListPrinterFiles) |
+| List Test Patterns |  |  |  | checked (SDS 14 PSExecEImpl.ListPrinterFiles; dialogue of Services 11.0 PSExecBImpl 5) |
 | List Traces |  |  | yes | checked, done (SDS 14 scsx ListTraces) |
 | List Univac 50 Host |  | yes |  | checked (Services 11.2 ChSvcTop 36; each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List User Notifications |  | yes |  | checked (Services 11.2 SMOperatorImpl 29) |
@@ -365,7 +367,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Offline Volume | yes |  |  | checked (SDS 14 FSOfflineVolume) |
 | Online Volume | yes |  |  | checked (SDS 14 FSOnlineVolume) |
 | Open Volume | yes | yes |  | checked (Services 11.2 ServerCmdsImpl 26, ServerCmdsImpl 34) |
-| Print Test Pattern | yes |  |  | checked (SDS 14 PSCommandDImpl.PrintTestPatternInternal) |
+| Print Test Pattern | yes |  |  | checked (SDS 14 PSCommandDImpl.PrintTestPatternInternal; dialogue of Services 11.0 PSExecBImpl 3) |
 | Proceed | yes | yes |  | checked (Services 11.2 NSExecAImpl 28) |
 | Put Default User File |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlB 26) |
 | Put Submit Number |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 25) |
@@ -412,7 +414,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Log Attributes | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Log Name | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Monitoring Profile | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
-| Set Parameters | yes |  |  | done (from the manual, no code for it survives: Print Service 10.0) |
+| Set Parameters | yes |  |  | checked (Services 11.0 PSExecCImpl 17) |
 | Set Printing Options | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
 | Set Protocol | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Readers |  | yes |  | checked (Services 11.2 LibServControl 35) |
@@ -469,7 +471,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Service Profile |  |  | yes | checked (SDS 14 PSExecSvcProfileImpl.ShowProfile; GVDS PS Executive, see Print Service) |
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |
 | Show Statistics | yes |  | yes | checked (SDS 14 PSExecDImpl.ShowStatistics) |
-| Show Status | yes |  |  | checked (Services 11.2 ChSvcMisc 8; SDS 14 PSExecDImpl.ShowStatus) |
+| Show Status | yes |  |  | checked (Services 11.2 ChSvcMisc 8; SDS 14 PSExecDImpl.ShowStatus; its Print Service part Services 11.0 PSExecDImpl 7) |
 | Show System Parameters |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 39) |
 | Show Time | yes | yes | yes | checked (Services 11.2 ServerCmdsImpl 18) |
 | Show Usage | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 27; SDS 14 MSExtInterfaceImpl.ShowProtocolUsage) |
@@ -501,7 +503,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Hitachi 560 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 12; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
 | Stop IBM 3270 Emulation | yes | yes |  | checked (Services 11.2 ECSOperator 44; "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
 | Stop NEC 6300 Emulation |  | yes |  | checked (Services 11.2 ECSOperatorPrivImpl 14; "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
-| Stop Printing |  |  |  | checked (SDS 14 PSExecStatusImpl.UserSAAndPrintingStarted) |
+| Stop Printing |  |  |  | checked (SDS 14 PSExecStatusImpl.UserSAAndPrintingStarted; dialogue of Services 11.0 PSExecAImpl 20) |
 | Stop Queuing |  |  |  | checked (SDS 14 PSExecAImpl.StopQueueing) |
 | Stop Service |  | yes | yes | checked (NSExecDImpl entry 31: "<acronym>: Stop immediately?" with Y offered; the answer only says whether to stop at once or after current work, and the service stops either way. Drongo's services stop at once; test `a_stopped_service_is_started_again_and_list_services_shows_it`) |
 | Stop Siemens 9750 Emulation |  | yes |  | checked (Services 11.2 ECSOperator 33; "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
@@ -907,6 +909,11 @@ Read from SDS 14 GVDS: Print Service (named; `NSPrintCourierServerImpl` serves P
   - GetPrintRequestStatus: an unknown request (any TransactionRequest answer but successful) is unknown (4) with an empty message, as Drongo. jobStatus pending 0, inProgress 1, canceled 7, aborted 6, completed 2 (3 when its subStatus is withWarnings), holding 8, anything else unknown; SDS never answers rejected (5), and neither does Drongo: a master that is not Interpress is aborted, and the server log says so in the broadcast's words. A full disk is InsufficientSpoolSpace (1). The message a request carries is the job's comment and is printed on the banner page; a Formatting Print Service sends a document on with every option its request gave. Messages: pending "Service Status: started.  " when the service's inService attribute is set, else "Service Status: stopped.  " (texts 1, 2); in progress text 4 "Total Pages: " and the job's totalPages; completed, aborted and canceled text 3 "Completion Date: " and jobCompletionDate; held none. Matches (tests above).
   - `NSPrintCourierServerImpl.Dispatcher` takes procedures 0-3 and rejects any other (Courier noSuchProcedure), as Drongo; `NSPrintError` raises the NSPrint error numbers (0-9 without arguments, 10 Undefined, 11 ConnectionError, 12 TransferError with theirs) as the Printing 3 errors of those numbers, anything else SystemError. `DispatcherCalled` only writes a debug line per call. `NSPrintCourierUtilityImpl` is the Courier descriptions of Printing 3's arguments and results, the same layout as Printing3.cr and Drongo's reader; an enumerated value (priority, paper size) is a plain word with no range check there, so a priority out of range reaches `NSPrintImpl.Print` (above).
 - Compared function by function, SDS 14 and SDS 12 (`docs/audit/functions/gvds-print-service.tsv`). SDS 12's functions do what SDS 14's do; its Change Service Profile offers a list where SDS 14 asks yes or no. As in both, a printer keeps the description it was given when it starts; starting, stopping and test patterns show in the service log; renaming to the same name says so; a document a user cancels is counted once in "Documents Aborted", a test pattern never (tests).
+- Services 11.0's own Print Service (its disks, `docs/audit/functions/services110-print-service.tsv`): the Executive keeps its dialogues and texts for the commands both systems have (`src/exec/ps`):
+  - Start and Stop, together and for Queuing and Printing alone, are offered only when there is something to start or stop; a stop asks for a reason of up to 40 characters, a start is confirmed after showing who stopped it and why (tests `start_and_stop_are_offered_only_when_there_is_something_to_start_or_stop`, `queuing_stopped_with_a_reason_is_shown_and_started_again_after_confirming`).
+  - List Documents and Cancel Document show the queue in columns and offer a choice; Cancel All Documents cancels every one after asking (test `documents_are_listed_in_columns_and_canceled_by_choice_and_all_together`).
+  - Install Fonts And Test Patterns takes every font and test pattern of a file folder, those already there only when newer (test `fonts_and_test_patterns_of_a_directory_are_installed_unless_older`).
+  - Not taken over: PS Parameters, Set Trace, and Put and Get Printer Display, which set and test the 8000's own printing hardware; test patterns stop at SDS 14's 100 copies, not 999; a document that fails gets SDS 14's line in the server log, not 11.0's "Banner only" sheet.
 - Commands: SDS's PS Executive (`PSExecutive*.messages`: jobs, priority, password release, data files) differs from Services 10; Drongo keeps Services 10's and adds Release Job (`PSExecCImpl.ReleaseJob`, texts 74, 94, 146-148, 153, 192 of `PSExecutive.3.3hS`): refused in a remote Executive ("Jobs may only be released at the Print Server"), a held job picked from "Jobs which require a password", confirmed, and released when the password hashes (Authentication's simple hash) to its key. The comparison inside `PSExecCImpl` (its interface calls through `TransactionRequest`) was not read; the hash is inferred from releaseKey's type.
 - The rest of GVDS: Print Service is in three layers. The PS Executive commands (`PSExec*Impl`, the GlobalView Executive's PS commands, texts `PSExecutive.3.3hS`) call `PSCommand*Impl`, which call `TransactionRequest`, the interface to GlobalView's print core. The core (queue order, holding, retention, when the spooler or marker is busy, the medium check behind code 2) is not in the carved objects; it was compared in GVX's own printing code (`docs/audit/functions/gvx-printing.tsv`). `PSCommand*Impl` and `PSExec*Impl` were read by their procedures, interface calls and texts, not statement by statement, except where a rule reaches Drongo: Release Job (above), the lock behind "Print Service is busy, please execute this command later." (`PSExecLockImpl`: ordinary commands share it, service-wide ones take it alone; Drongo's commands need none) and Print Test Pattern (`PSExecTestPatternImpl.PrintTestPattern`): no patterns gives "Test patterns are not installed.  Please install test patterns." (Drongo keeps its "No test patterns installed."), the medium is asked when the printer has more than one, the copies from 1 to 100 (test `a_test_pattern_prints_up_to_a_hundred_copies`), and a pattern that is not an Interpress file (type 4361) is refused. SDS's command set (Cancel/Delete Job, Change Job Priority with system levels 0x65-0x69, Show/Change Service Profile, Add/Delete/List Data Files, statistics since reset, boot and in total, Stop Printing Immediately or After Current Job Completes) stands beside Services 10's in Drongo's Print Service context (below). `StatusHandler*`, `StatusQueueImpl`, `ForLocalPrinting`, `CheckAlpineFileImpl` and `SEUIApplicationFolderImpl` are GlobalView's local printing and UNIX setup (n/a).
 - Printer options of SDS 14's PS Executive (`PSExecCImpl`, `PSExecDImpl`, `PSExecEImpl`, `PSCommandBImpl`, `PSCommandEImpl`) and of GVX's Printing System Administration and Printer File Directory (the GVX CD's Local Printing, Printer File Manager and SPARCprinter Option), in the Executive, over Printing 3 and in the management API:

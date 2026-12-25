@@ -128,7 +128,7 @@ fn mail(words: &str) -> &'static str {
 
 fn print(words: &str) -> &'static str {
     match words {
-        "Start" => "Starts printing and queuing, whichever is stopped.",
+        "Start" => "Starts printing and queuing after both were stopped.",
         "Start Printing" => "Prints the documents that wait in the queue, and those that come.",
         "Start Queuing" => "Takes documents from the network into the queue again.",
         "Stop" => "Stops printing and queuing, at once or after the document being printed.  Workstations are told that the service is not available.",
@@ -144,6 +144,7 @@ fn print(words: &str) -> &'static str {
         "List Jobs" => "Lists the documents in the queue with sender, status and priority, those being printed, waiting or done.",
         "List Documents" => "Lists the documents in the queue, those being printed, waiting or done.",
         "Cancel Document" => "Cancels a document that is printing or waiting.  Unless you are an enabled System Administrator, only your own.",
+        "Cancel All Documents" => "Cancels every document that is printing or waiting.",
         "Cancel All Jobs" => "Cancels every document that is printing or waiting.  Unless you are an enabled System Administrator, only your own.  Their names stay in the list until they are deleted.",
         "Delete Job" => "Takes a document off the list.  One that is printing must be cancelled first.",
         "Delete All Jobs" => "Takes every document that is not printing off the list.  Unless you are an enabled System Administrator, only your own.",
@@ -152,11 +153,12 @@ fn print(words: &str) -> &'static str {
         "Show Status" => "Shows whether a Print Service prints and queues, and what its printer has.",
         "Show Statistics" => "Shows how many documents and pages were printed since the last reset, since the server was started, and in all.",
         "Reset Statistics" => "Sets the counts since the last reset to zero.  Look at them with Show Statistics first.",
-        "Print Test Pattern" => "Prints a pattern by which to judge the printer.  It works while the service is stopped too.",
+        "Print Test Pattern" => "Prints a pattern by which to judge the printer.",
         "List Test Patterns" => "Lists the patterns Print Test Pattern can print.",
         "Install Test Pattern" => "Adds an Interpress file as a pattern for Print Test Pattern.",
         "Delete Test Pattern" => "Deletes a pattern of Print Test Pattern.",
         "List Fonts" => "Lists the fonts a printer has.",
+        "Install Fonts And Test Patterns" => "Adds the fonts and test patterns of a directory to a printer.",
         "Install Font" => "Adds a font to a printer.",
         "Delete Font" => "Takes a font off a printer.",
         "Add Data Files" => "Copies fonts, break pages, test patterns and other files from a File Service into one of the printer's folders.",

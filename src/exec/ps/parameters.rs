@@ -8,24 +8,30 @@ use crate::exec::{Echo, User};
 use crate::print::spooler::{Banner, Detail, ErrorPage, Folder, Model, OnRun, Plex, Printer, RemoteDirectory, Settings, MAX_PAPERS};
 use crate::print::Paper;
 
+/// Set Default Substitution Font (Services 11.0 `PSExecCImpl` entry 15),
+/// from the printer's own faces.  Only when printing is stopped.
 pub fn set_substitution(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
+    if p.printing.is_started() {
+        return s.say("Please Stop Printing to Set Default Substitution Font and Start Printing when done.").map_err(Stop::from);
+    }
     let faces = s.server.spool.families(&p.name);
-    let Some(i) = s.choose("Select default substitution font", &faces)? else { return Ok(()) };
-    let face = faces[i].clone();
+    let texts: Vec<&str> = faces.iter().map(String::as_str).collect();
+    let now = faces.iter().position(|f| f.eq_ignore_ascii_case(&p.settings.substitution));
+    let face = faces[s.choose_default("Select default substitution font", &texts, now)?].clone();
     changed(s, &p, &format!("Default substitution font = {face}"), |x| x.substitution = face.clone())
 }
 
 pub fn set_banner(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
-    s.say(&format!("Banner page: {}", p.settings.banner.text()))?;
     choose_banner(s, &p)
 }
 
+/// The banner sheet option (`PSExecCImpl` entries 2, 3, 11, 12 and 14).
 fn choose_banner(s: &mut Session, p: &Printer) -> Outcome {
-    let items: Vec<String> = Banner::ALL.iter().map(|b| b.text().to_string()).collect();
-    let Some(i) = s.choose("Select banner page option", &items)? else { return Ok(()) };
-    changed(s, p, &format!("Banner page: {}", Banner::ALL[i].text()), |x| x.banner = Banner::ALL[i])
+    let now = Banner::ALL.iter().position(|b| *b == p.settings.banner);
+    let banner = Banner::ALL[s.choose_default("Select banner sheet option", &Banner::ALL.map(Banner::text), now)?];
+    changed(s, p, &format!("    Banner = {}", banner.text()), |x| x.banner = banner)
 }
 
 /// The paper handling parameters, a menu shown until Exit.

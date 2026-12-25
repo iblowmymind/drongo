@@ -1,6 +1,7 @@
 //! The Print Service's documents: listing, canceling, deleting, releasing
-//! and reordering them (SDS 14 `PSExecCImpl`, its texts from
-//! `PSExecutive.messages`; List and Cancel Document are Services 10's).
+//! and reordering them (the Job commands are SDS 14's `PSExecCImpl`, its
+//! texts from `PSExecutive.messages`; the Document commands are Services
+//! 11.0's `PSExecAImpl`).
 
 use super::{select_printer, started_by_admin, Outcome, Session, Stop};
 use crate::print::spooler::{Document, Priority, Printer, Release, Status};
@@ -28,26 +29,64 @@ fn names(v: &[Document]) -> Vec<String> {
     v.iter().map(|d| format!("{}  {}  {}", d.name, d.sender, d.status.text())).collect()
 }
 
+/// A document's status as Services 11.0 says it (`PSExecAImpl` entry 5):
+/// which step failed or was canceled, and whether the printer prints or
+/// forwards.
+fn status(d: &Document, forwards: bool) -> &'static str {
+    match d.status {
+        // Pending again after a try the Target Print Service refused.
+        Status::Pending if forwards && !d.message.is_empty() => "Being forwarded",
+        Status::Pending => "Queued",
+        Status::InProgress if forwards => "Being forwarded",
+        Status::InProgress => "Being printed",
+        Status::Completed | Status::CompletedWithWarning if forwards => "Forwarded",
+        Status::Completed | Status::CompletedWithWarning => "Printed",
+        Status::Aborted if forwards => "Forwarding failure",
+        Status::Aborted => "Format failure",
+        Status::Canceled if d.message == "Canceled at printer" => "Canceled at printer",
+        Status::Canceled => "Canceled in queue",
+        Status::Held => "Held",
+        Status::Unknown => "Unknown",
+    }
+}
+
+/// "name (status)", the status asked again.
+fn told(s: &Session, d: &Document, forwards: bool) -> String {
+    let now = s.server.spool.document(d.id).ok().flatten();
+    format!("{} ({})", d.name, status(now.as_ref().unwrap_or(d), forwards))
+}
+
+fn forwards(s: &Session, p: &Printer) -> bool {
+    s.server.spool.target(&p.name).ok().flatten().is_some()
+}
+
+/// The first `n` characters.
+fn cut(text: &str, n: usize) -> String {
+    text.chars().take(n).collect()
+}
+
+/// List Documents (`PSExecAImpl` entries 19 and 33): which, a heading, and
+/// a line for each: its sender, status, name and pages in columns.
 pub fn list_documents(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
-    let docs = s.server.spool.documents(&p.name, false).unwrap_or_default();
-    if docs.is_empty() {
-        return s.say("No documents in the queue.").map_err(Stop::from);
+    let which = s.choose_default("", &["Documents being processed", "All uncompleted documents", "Completed documents", "All documents"], Some(1))?;
+    let mut docs = s.server.spool.documents(&p.name, true).unwrap_or_default();
+    docs.retain(|d| match which {
+        0 => d.status == Status::InProgress,
+        1 => !d.status.is_final(),
+        2 => d.status.is_final(),
+        _ => true,
+    });
+    let forwards = forwards(s, &p);
+    let mut out = format!("{:<23}{:<24}{:<27} Pages\n\n", "Sent By", "Document Status", "Document Name");
+    let named = |text: &str, n| if text.is_empty() { "<Anonymous>".to_string() } else { cut(text, n) };
+    for d in &docs {
+        let line = format!("{:<23}{:<24}{:<28}", named(&d.sender, 22), cut(status(d, forwards), 23), named(&d.name, 27));
+        let pages = if d.pages > 0 { d.pages.to_string() } else { String::new() };
+        out.push_str(format!("{line}{pages}").trim_end());
+        out.push('\n');
     }
-    let forwarding = s.server.spool.target(&p.name).ok().flatten().is_some();
-    let mut out = String::new();
-    for d in docs {
-        let when = crate::exec::format::local_date(d.submitted);
-        // A Formatting Print Service forwards rather than prints.
-        let status = match d.status {
-            Status::InProgress if forwarding => "Being forwarded",
-            // Pending again after a try the Target Print Service refused.
-            Status::Pending if forwarding && !d.message.is_empty() => "Being forwarded",
-            Status::Completed if forwarding => "Forwarded",
-            st => st.text(),
-        };
-        out.push_str(&format!("{} ({status})  sent by {}  {when}\n", d.name, if d.sender.is_empty() { "?" } else { &d.sender }));
-    }
+    out.push_str(&format!("\n{} document(s) listed.\n", docs.len()));
     s.term.put(&out).map_err(Stop::from)
 }
 
@@ -77,26 +116,66 @@ pub fn list_jobs(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
+/// Cancel Document (`PSExecAImpl` entry 24): any of the uncompleted
+/// documents, an enabled user everyone's, others their own.
 pub fn cancel_document(s: &mut Session) -> Outcome {
+    if s.user().is_none() && !started_by_admin(s) {
+        return s.say("You must Logon before executing Cancel Document.").map_err(Stop::from);
+    }
     let Some(p) = select_printer(s)? else { return Ok(()) };
+    // Whose documents are offered: everyone's when None.
+    let of = if started_by_admin(s) { None } else { s.user().map(|u| u.name.clone()) };
     let docs: Vec<Document> = s.server.spool.documents(&p.name, false).unwrap_or_default().into_iter().filter(|d| may(s, d)).collect();
     if docs.is_empty() {
-        return s.say("No documents to cancel.").map_err(Stop::from);
+        return s.say(&of.map_or("There are no documents to cancel.".to_string(), |u| format!("There are no documents to cancel sent by {u}."))).map_err(Stop::from);
     }
-    let names: Vec<String> = docs.iter().map(|d| format!("{} ({})", d.name, d.status.text())).collect();
-    let picked = s.choose_many(&names)?;
-    if picked.is_empty() || !s.confirm("Please confirm")? {
+    let forwards = forwards(s, &p);
+    let mut items: Vec<String> = docs
+        .iter()
+        .map(|d| {
+            let line = format!("{} ({})", d.name, status(d, forwards));
+            cut(&if of.is_none() { format!("{line} sent by {}", d.sender) } else { line }, 66)
+        })
+        .collect();
+    items.push("All of the above".into());
+    let title = of.map_or("Select documents to be canceled".to_string(), |u| format!("Select documents sent by {u}"));
+    let mut picked = s.choose_many_as(&title, &items)?;
+    if picked.contains(&docs.len()) {
+        picked = (0..docs.len()).collect();
+    }
+    if picked.is_empty() {
         return Ok(());
     }
-    let mut n = 0;
-    for i in picked {
-        let d = &docs[i];
-        if s.server.spool.cancel(d.id).unwrap_or(false) {
-            s.say(&format!("{} (Canceled)", d.name))?;
-            n += 1;
-        }
+    s.say("        Documents to be canceled:")?;
+    for &i in &picked {
+        s.say(&format!("             {}", items[i]))?;
     }
-    s.say(&format!("{n} document(s) canceled.")).map_err(Stop::from)
+    if !s.confirm_default("Please confirm", true)? {
+        return Ok(());
+    }
+    let picked: Vec<Document> = picked.into_iter().map(|i| docs[i].clone()).collect();
+    cancel_each(s, &picked, forwards)
+}
+
+/// Cancel All Documents (`PSExecAImpl` entries 22 and 36).
+pub fn cancel_all_documents(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if !s.confirm_default("Please confirm cancellation of all documents", true)? {
+        return Ok(());
+    }
+    let docs = s.server.spool.documents(&p.name, false).unwrap_or_default();
+    let forwards = forwards(s, &p);
+    cancel_each(s, &docs, forwards)
+}
+
+/// Cancel documents, say what each has become and how many were canceled.
+fn cancel_each(s: &mut Session, docs: &[Document], forwards: bool) -> Outcome {
+    let mut canceled = 0;
+    for d in docs {
+        canceled += usize::from(s.server.spool.cancel(d.id).unwrap_or(false));
+        s.say(&told(s, d, forwards))?;
+    }
+    s.say(&format!("{canceled} document(s) canceled.")).map_err(Stop::from)
 }
 
 /// A numbered list of what a command takes all of.

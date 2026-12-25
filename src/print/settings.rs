@@ -7,9 +7,25 @@ use super::Paper;
 /// Whether a printer takes documents (queuing) and prints them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Switch {
-    Started,
+    /// Started by whom; empty when it was never stopped.
+    Started { by: String },
     /// Stopped by whom, and why.
     Stopped { by: String, reason: String },
+}
+
+impl Switch {
+    pub fn is_started(&self) -> bool {
+        matches!(self, Switch::Started { .. })
+    }
+
+    /// Who turned it so, and the reason a stop was given: as a printer's
+    /// row keeps them.
+    pub(super) fn columns(&self) -> (&str, Option<&str>) {
+        match self {
+            Switch::Started { by } => (by, None),
+            Switch::Stopped { by, reason } => (by, Some(reason)),
+        }
+    }
 }
 
 /// A printer: its state, and how it is set to print.
@@ -260,8 +276,8 @@ impl Banner {
 
     pub fn text(self) -> &'static str {
         match self {
-            Banner::EveryCopy => "For every copy of a document",
-            Banner::EverySet => "For every set of copies of a document",
+            Banner::EveryCopy => "Per copy",
+            Banner::EverySet => "Per set of copies",
             Banner::Suppressed => "Suppressed",
         }
     }

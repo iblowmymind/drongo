@@ -107,15 +107,20 @@ pub struct DataFile {
     pub name: String,
     pub path: PathBuf,
     pub bytes: u64,
-    /// When it was put there (Unix time).
+    /// When it was made, or put there if that is not known (Unix time).
     pub created: i64,
 }
 
 impl DataFile {
     fn at(name: String, path: PathBuf) -> Option<DataFile> {
         let m = std::fs::metadata(&path).ok()?;
-        let created = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
+        let created = DataFile::made(&path);
         m.is_file().then_some(DataFile { name, path, bytes: m.len(), created })
+    }
+
+    /// When a file of the host was made or last changed (Unix time).
+    pub fn made(path: &std::path::Path) -> i64 {
+        std::fs::metadata(path).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64)
     }
 
     /// Its size as Services counts it.
@@ -243,6 +248,14 @@ impl Spooler {
         let old = self.data_files(printer, folder).into_iter().find(|f| f.name.eq_ignore_ascii_case(&name));
         std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&old.map_or_else(|| dir.join(format!("{name}.ip")), |f| f.path), &data)).map_err(|e| e.to_string())?;
         Ok(name)
+    }
+
+    /// Keep when a file just added was made, by which Install Fonts And Test
+    /// Patterns tells an older file from a newer one.
+    pub fn date_data_file(&self, printer: &str, folder: Folder, name: &str, created: i64) {
+        let Some(f) = self.data_files(printer, folder).into_iter().find(|f| f.name.eq_ignore_ascii_case(name)) else { return };
+        let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(u64::try_from(created).unwrap_or(0));
+        let _ = std::fs::File::options().write(true).open(f.path).and_then(|f| f.set_modified(at));
     }
 
     /// Delete a file from a folder; false if it is not there.

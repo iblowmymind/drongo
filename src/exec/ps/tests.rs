@@ -19,54 +19,118 @@ fn session(srv: &Arc<Server>, keys: &str) -> String {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
         s.run();
     }
-    t.out.replace('\x07', "")
+    // A default typed over is rubbed out first.
+    t.out.replace('\x07', "").replace("Y\x08 \x08", "").replace("N\x08 \x08", "")
 }
 
 #[test]
 fn queuing_stopped_with_a_reason_is_shown_and_started_again_after_confirming() {
     let srv = server("queuing");
     let out = session(&srv, "print\rstop queuing\rAdd toner\rshow status\r");
-    assert!(out.contains("Please enter reason:  Add toner\nStopping queuing ...\nDone."), "{out}");
-    assert!(out.contains("Print Service \"Drongo\" started\nQueuing stopped by: System Administrator     Reason: Add toner\nPrinting started"), "{out}");
-    let out = session(&srv, "print\rstart queuing\ry\r");
-    assert!(out.contains("Queuing stopped by: System Administrator     Reason: Add toner\nPlease confirm Start Queuing (Y/N):  y\nQueuing started."), "{out}");
+    assert!(out.contains("  Please enter reason:  Add toner\n  Stopping Queuing...\n  Done."), "{out}");
+    assert!(out.contains("  Print Service \"Drongo\" started\n  Queuing stopped by: System Administrator  Reason: Add toner\n  Printing started\n"), "{out}");
+    let out = session(&srv, "print\rstart queuing\r\rshow status\r");
+    assert!(out.contains("  Queuing stopped by: System Administrator  Reason: Add toner\nPlease confirm Start Queuing (Y/N):  Y\n  Queuing Started."), "{out}");
+    assert!(out.contains("  Queuing started by: System Administrator\n"), "{out}");
+}
+
+/// Services 11.0 `PSExecInitAImpl` entries 16, 20, 30, 32, 33 and 38: a
+/// command that starts or stops something is there only when it can.
+#[test]
+fn start_and_stop_are_offered_only_when_there_is_something_to_start_or_stop() {
+    let srv = server("offered");
+    let offered = |keys: &str| {
+        let keys = format!("print\r{keys}");
+        let mut t = Script::typing(&keys);
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
+        s.run();
+        s.context = Some(super::Context::Service(super::Service::Print));
+        let now: Vec<&str> = s.available().iter().map(|c| c.words).collect();
+        ["Start Printing", "Stop Printing", "Start Queuing", "Stop Queuing", "Wakeup Printer", "Shutdown Printer"].map(|c| now.contains(&c))
+    };
+    assert_eq!(offered(""), [false, true, false, true, false, true]);
+    assert_eq!(offered("stop\rTest\rshutdown printer\r\r"), [true, false, true, false, true, false]);
+    assert_eq!(offered("start queuing\r\r"), [true, false, false, true, true, false]);
 }
 
 #[test]
-fn a_queued_document_is_listed_and_canceled() {
+fn documents_are_listed_in_columns_and_canceled_by_choice_and_all_together() {
     let srv = server("cancel");
-    // Printing stopped, so the document stays in the queue.
+    // Printing stopped, so the documents stay in the queue.
     session(&srv, "print\rstop printing\rTest\r");
     let p = srv.name();
-    srv.spool.submit(&p, b"Interpress/Xerox/3.0 ", "Monthly Status Report", "Tom", 1).unwrap();
-    let out = session(&srv, "print\rlist documents\rcancel document\r1\ry\r");
-    assert!(out.contains("Monthly Status Report (Queued)  sent by Tom"), "{out}");
-    assert!(out.contains("Monthly Status Report (Canceled)\n1 document(s) canceled."), "{out}");
+    for name in ["Monthly Status Report", "A name of more than twenty-seven characters", "Memo"] {
+        srv.spool.submit(&p, b"Interpress/Xerox/3.0 ", name, "Tom", 1).unwrap();
+    }
+    let out = session(&srv, "print\rlist documents\r\r");
+    assert!(out.contains("Sent By                Document Status         Document Name               Pages\n\nTom                    Queued                  Monthly Status Report\nTom                    Queued                  A name of more than twenty-\n"), "{out}");
+    assert!(out.contains("\n3 document(s) listed.\n"), "{out}");
+    let out = session(&srv, "print\rcancel document\r1\r\rcancel all documents\r\rcancel document\rlist documents\r3\r");
+    assert!(out.contains("Select documents to be canceled\n        1    Monthly Status Report (Queued) sent by Tom\n"), "{out}");
+    assert!(out.contains("        4    All of the above\n"), "{out}");
+    assert!(out.contains("        Documents to be canceled:\n             Monthly Status Report (Queued) sent by Tom\nPlease confirm (Y/N):  Y\nMonthly Status Report (Canceled in queue)\n1 document(s) canceled."), "{out}");
+    assert!(out.contains("Please confirm cancellation of all documents (Y/N):  Y\n") && out.contains("Memo (Canceled in queue)\n2 document(s) canceled."), "{out}");
+    assert!(out.contains("There are no documents to cancel.\n") && out.contains("\n3 document(s) listed.\n"), "{out}");
 }
 
 #[test]
-fn an_installed_font_is_listed_with_dots_and_deleted() {
+fn an_installed_font_is_listed_with_dots_and_deleted_only_when_asked() {
     let srv = server("fonts");
     let dir = srv.spool.folder_dir(&srv.name(), crate::print::spooler::Folder::Fonts);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("Xerox.XC1-1-1.Classic.ip"), [0u8; 1000]).unwrap();
-    let out = session(&srv, "print\rlist fonts\rdelete font\ry\r");
-    assert!(out.contains("Xerox.XC1-1-1.Classic\n"), "{out}");
-    assert!(out.contains("Delete Xerox.XC1-1-1.Classic? (Y/N):  y\nDeleting Xerox.XC1-1-1.Classic ... done\n1 file, 2 disk pages deleted."), "{out}");
+    let out = session(&srv, "print\rlist fonts\rdelete font\r\rdelete font\ry\r");
+    assert!(out.contains("  Xerox.XC1-1-1.Classic (2 disk pages, created ") && out.contains(")\n1 files, 2 disk pages listed."), "{out}");
+    assert!(out.contains("Delete Xerox.XC1-1-1.Classic? (Y/N):  N\n0 files, 0 disk pages deleted."), "{out}");
+    assert!(out.contains("Delete Xerox.XC1-1-1.Classic? (Y/N):  y\n        Deleting Xerox.XC1-1-1.Classic ...Done.\n1 files, 2 disk pages deleted."), "{out}");
+}
+
+/// Services 11.0 `PSExecEImpl` entries 13 and 14: a file older than the one
+/// on the printer is skipped, a newer one installed.
+#[test]
+fn fonts_and_test_patterns_of_a_directory_are_installed_unless_older() {
+    let srv = server("installboth");
+    let host = std::env::temp_dir().join(format!("drongo-ps-both-{}", std::process::id()));
+    std::fs::create_dir_all(&host).unwrap();
+    let write = |day: u64| {
+        let f = std::fs::File::create(host.join("Grid.ip")).unwrap();
+        std::io::Write::write_all(&mut &f, b"Interpress/Xerox/3.0 ").unwrap();
+        f.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(day * 86_400)).unwrap();
+    };
+    std::fs::write(host.join("Notes.txt"), b"plain text").unwrap();
+    let install = |confirm: &str| session(&srv, &format!("print\rinstall fonts and test patterns\r1\r{}\r\r{confirm}", host.display()));
+    write(6000);
+    let out = install("n\r");
+    assert!(out.contains("Grid.ip ... installed (new file).\n1 files, 1 disk pages installed."), "{out}");
+    write(5000);
+    assert!(install("n\r").contains("Grid.ip ... skipped (older file).\n0 files, 0 disk pages installed."));
+    let out = install("\r\r");
+    assert!(out.contains("Grid.ip ... file of ") && out.contains("found on server disk.\nInstall Grid.ip of ") && out.contains("(Y/N):  N\n0 files"), "{out}");
+    write(7000);
+    assert!(install("n\r").contains("Grid.ip ... installed (newer file).\n1 files"));
+    let _ = std::fs::remove_dir_all(&host);
+}
+
+#[test]
+fn the_default_substitution_font_changes_only_while_printing_is_stopped() {
+    let srv = server("substitution");
+    let out = session(&srv, "print\rset default substitution font\rstop printing\rTest\rset default substitution font\r2\r");
+    assert!(out.contains("Please Stop Printing to Set Default Substitution Font and Start Printing when done.\n"), "{out}");
+    assert!(out.contains("Default substitution font = Classic\n"), "{out}");
 }
 
 #[test]
 fn the_print_service_commands_of_the_booklet_set_the_banner_power_and_statistics() {
     let srv = server("booklet");
-    let out = session(&srv, "print\rlist test patterns\rset banner\r3\rshutdown printer\ry\rshow status\rwakeup printer\rstart diagnostic\rreset statistics\ry\rstop\rfor fonts\rstart\ry\r");
+    let out = session(&srv, "print\rlist test patterns\rset banner\r3\rshutdown printer\r\rshow status\rwakeup printer\rstart diagnostic\rreset statistics\r\rstop\rfor fonts\rstart\r\r");
     assert!(out.contains("Alignment Grid") && out.contains("Font Sample"), "{out}");
-    assert!(out.contains("Banner page: Suppressed\n"), "{out}");
-    assert!(out.contains("Printer is in low power mode."), "{out}");
-    assert!(out.contains("Documents Purged at Recovery"), "{out}");
+    assert!(out.contains("    Banner = Suppressed\n"), "{out}");
+    assert!(out.contains("  Printer Idle; Status: Low power mode\n  Operational parameters: \n      Paper size = "), "{out}");
+    assert!(out.contains("      Banner = Suppressed\n  Documents printed: 0;  Total since reset: 0\n"), "{out}");
     assert!(out.contains("The printer is warming up."), "{out}");
     assert!(out.contains("Interface test passed."), "{out}");
-    assert!(out.contains("Statistics reset."), "{out}");
-    assert!(out.contains("Printing and queuing started."), "{out}");
+    assert!(out.contains("Please confirm (Y/N):  Y\n  Done."), "{out}");
+    assert!(out.contains("  Queuing Started.\n  Starting Printing...\n  Done."), "{out}");
 }
 
 /// A server on network 1 with processor `processor`, joining the NetHub
@@ -111,7 +175,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     session(&target, "print\rstop printing\rTest\rset parameters\r1\r7\r3\r");
     let out = session(&fps, "print\rset target print service\r1.0AA00002BH\rshow status\r");
     assert!(out.contains("Enter Clearinghouse name or network address:  1.0AA00002BH\nDone."), "{out}");
-    assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0\nPaper size = A4\nTwo-sided copy = available\nStapling = unavailable\n"), "{out}");
+    assert!(out.contains("  Printing option: Formatting Print Service\n  Target Print Service: 0-001.2-852-126-763.0\n      Paper size = A4\n      Two-sided copy = available\n      Stapling = unavailable\n  Forwarding activity: "), "{out}");
     let id = fps.spool.submit(&fps.name(), b"Interpress/Xerox/3.0 ", "Quarterly Plan", "Ada", 2).unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
     while fps.spool.document(id).unwrap().unwrap().status != crate::print::spooler::Status::Completed {
@@ -140,9 +204,9 @@ fn a_target_print_service_that_does_not_answer_leaves_the_document_queued_with_t
     }
     let d = fps.spool.document(id).unwrap().unwrap();
     assert_eq!((d.status, d.message.as_str()), (crate::print::spooler::Status::Pending, "Target Print Service not responding."));
-    let out = session(&fps, "print\rlist documents\rshow status\r");
-    assert!(out.contains("Memo (Being forwarded)  sent by Ada"), "{out}");
-    assert!(out.contains("Forwarding status = Target Print Service not responding."), "{out}");
+    let out = session(&fps, "print\rlist documents\r\rshow status\r");
+    assert!(out.contains("Ada                    Being forwarded         Memo\n"), "{out}");
+    assert!(out.contains("Status = Target Print Service not responding."), "{out}");
 }
 
 #[test]
@@ -171,7 +235,7 @@ fn a_test_pattern_prints_up_to_a_hundred_copies() {
     session(&srv, "print\rstop printing\rTest\r");
     let out = session(&srv, "print\rprint test pattern\r1\r101\r100\r");
     assert!(out.contains("Number out of range"), "{out}");
-    assert!(out.contains("sent to the printer."), "{out}");
+    assert!(out.contains("  Test Pattern queued for printing."), "{out}");
     let docs = srv.spool.documents(&srv.name(), true).unwrap();
     assert!(docs.iter().any(|d| d.sender == "Test Pattern" && d.copies == Some(100)), "{docs:?}");
 }
