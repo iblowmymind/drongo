@@ -307,9 +307,19 @@ impl View {
     }
 }
 
+/// The software that a drawing is made with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Artist {
+    ProIllustrator,
+    /// The workstation it runs on leaves white points out. GlobalView shows
+    /// small ones black.
+    DocuTeam,
+}
+
 /// One drawing being drawn.
 struct Drawing<'a, 'p> {
     record: Record<'a>,
+    artist: Artist,
     view: View,
     pen: Pen<'p>,
     looks: Looks,
@@ -358,19 +368,20 @@ impl Illustrations {
 
     /// Draws a drawing in its frame. One that is damaged stops where the
     /// damage is.
-    pub fn draw(&self, picture: &mut Picture, area: Area, number: u16, points: &Points, show: &mut dyn FnMut(&mut Picture, Held)) {
+    pub fn draw(&self, picture: &mut Picture, area: Area, (artist, number): (Artist, u16), points: &Points, show: &mut dyn FnMut(&mut Picture, Held)) {
         let drawing = |record: Record<'_>| Ok::<_, DocumentError>((record.place(28)?, record.place(32)?, record.real(24)?));
         let Ok(record) = self.record(number) else { return };
         let Ok((low, high, unit)) = drawing(record) else { return };
         /// Hundredths of a millimeter in a point.
         const POINT: f32 = 2540.0 / 72.0;
         /// Where a page's corner is in the window.
-        const PAGE: i32 = 8;
+        const PAGE: (i32, i32) = (8, 6);
         let scale = unit / POINT;
-        let corner = [(PAGE + area.x) as f32, (PAGE + area.y) as f32];
+        let corner = [(PAGE.0 + area.x) as f32, (PAGE.1 + area.y) as f32];
         let zero = [corner[0] - scale * low.x, corner[1] + scale * high.y];
         let mut drawing = Drawing {
             record,
+            artist,
             view: View { scale, corner, zero },
             pen: Pen { picture, origin: (area.x, area.y) },
             looks: Looks {
@@ -690,7 +701,6 @@ impl Drawing<'_, '_> {
         let (width, height) = ((a[0] - b[0]).abs(), (a[1] - b[1]).abs());
         let style = self.looks.outline.style;
         if style == Style::Dashed {
-            // The dashes begin at its upper left corner, whichever was given first.
             let (right, bottom) = (a[0].max(b[0]), a[1].max(b[1]));
             return self.shape(Path::closed(&[Spot::new(x, y), Spot::new(right, y), Spot::new(right, bottom), Spot::new(x, bottom)]), Join::Corner);
         }
@@ -727,6 +737,9 @@ impl Drawing<'_, '_> {
 
     fn marker(&mut self, at: Place) {
         let Marker { look, width, dark } = self.looks.marker;
+        if self.artist == Artist::DocuTeam && dark == 0.0 {
+            return;
+        }
         let [x, y] = self.view.at(at);
         let size = (self.view.scale * width).max(1.0);
         let half = size / 2.0;

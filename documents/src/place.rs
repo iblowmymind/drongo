@@ -3,6 +3,7 @@
 
 use super::layout::Layout;
 use super::grid::Grid;
+use super::illustration::Artist;
 use super::image::Framed;
 use super::shape::{Point, Shape};
 use super::stroke::{Area, Direction, Pattern, Stroke};
@@ -63,7 +64,8 @@ pub(super) enum Item {
     Shape { shape: Shape, x: i32, y: i32 },
     Image(Framed),
     /// A drawing of Pro Illustrator, by its number.
-    Illustration { area: Area, number: u16 },
+    /// A drawing with its number.
+    Illustration { area: Area, drawn: (Artist, u16) },
     /// The grid of a frame with this corner, and the area it is shown in.
     Grid(Point, Area, Grid),
 }
@@ -304,8 +306,8 @@ impl<'a> Placing<'a> {
                                 placing.add(Item::Image(framed));
                             }
                         }
-                        Content::Illustration => placing.add(Item::Illustration { area, number: node.word(14)? }),
-                        Content::Referred | Content::Equation => {}
+                        Content::Illustration(artist) => placing.add(Item::Illustration { area, drawn: (artist, node.word(14)?) }),
+                        Content::Equation => {}
                     }
                     Ok(())
                 })?;

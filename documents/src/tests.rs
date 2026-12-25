@@ -111,6 +111,11 @@ pub(crate) mod made {
         picture_with(looks, &[1, 0, 1, 0], [0, 1, 0, 1])
     }
 
+    /// As XWS writes it, with the high half of every long number first.
+    pub fn older_high_first_picture(looks: u16) -> Vec<u8> {
+        picture_with(looks, &[0, 1], [0, 1, 0, 1])
+    }
+
     /// The segment of a picture.
     const IMAGE: u16 = 10;
     /// The look of one as large as its place.
@@ -120,7 +125,7 @@ pub(crate) mod made {
     fn pixels(header: &[u16], index: [u16; 4], rows: [u16; 2]) -> Vec<u16> {
         let mut image = vec![0; 256];
         image[..4].copy_from_slice(&index);
-        let point = [254, 0, 64_640, 10];
+        let point = if header[0] == 0 { [0, 254, 10, 64_640] } else { [254, 0, 64_640, 10] };
         image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16], header, &rows].concat());
         image
     }
@@ -309,12 +314,22 @@ pub(crate) mod made {
 
     /// A drawing of Pro Illustrator, in a segment of any number.
     pub fn illustration(segment: u16, forms: &[Form], grid: Grid) -> Vec<u8> {
+        drawn_in(55, segment, forms, grid)
+    }
+
+    /// A diagram of DocuTeam.
+    pub fn diagram(forms: &[Form]) -> Vec<u8> {
+        drawn_in(58, 4, forms, Grid::None)
+    }
+
+    /// The drawing in a frame of the class given.
+    fn drawn_in(class: u16, segment: u16, forms: &[Form], grid: Grid) -> Vec<u8> {
         let mut tree = Tree::new();
         let block = tree.node(56, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 40, 20, 0, 0, 0, 0]);
         let label = tree.node(57, &[0, 0, 0, 0, block]);
         let image = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, STRETCHED, 0, IMAGE, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
         let held = tree.node(62, &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, image]);
-        let frame = tree.node(55, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 1, label, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let frame = tree.node(class, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 1, label, 0, 0, 0, 0, 0, 0, 0, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let holder = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
         let zone = tree.page(anchor);
@@ -1350,6 +1365,7 @@ fn a_picture_of_xws_reads_as_a_later_one() {
 #[test]
 fn a_picture_with_the_high_half_of_its_numbers_first_reads_the_same() {
     assert_eq!(shape(&made::high_first_picture(1 << 12)), shape(&made::picture(1 << 12)));
+    assert_eq!(shape(&made::older_high_first_picture(1 << 12)), shape(&made::picture(1 << 12)));
 }
 
 #[test]
@@ -1712,6 +1728,16 @@ fn a_small_point_is_black_whatever_its_color() {
 }
 
 #[test]
+fn a_diagram_of_docuteam_is_a_drawing_whose_white_points_do_not_show() {
+    let point = |dark| made::Form::Point { dark, at: [20.0, 30.0], width: 5.0 };
+    let drawn = |form| shape(&made::diagram(&[form]));
+    assert_eq!(drawn(square(made::BLACK)), shape(&made::illustration(4, &[square(made::BLACK)], made::Grid::None)));
+    assert_ne!(drawn(point(made::BLACK)), []);
+    assert_eq!(drawn(point(0)), []);
+    assert_ne!(shape(&made::illustration(4, &[point(0)], made::Grid::None)), []);
+}
+
+#[test]
 fn the_pictures_of_small_points_are_found_in_a_file_and_drawn() {
     let folder = Folder::new("points");
     let store = Store::open(&folder.0).unwrap();
@@ -1778,6 +1804,20 @@ fn a_dash_goes_on_around_a_corner() {
     assert_eq!(rows[2], "..######....####........");
     assert_eq!(rows[4], "..............##........");
     assert_eq!(rows[7], "........................");
+}
+
+#[test]
+fn the_dashes_of_a_closed_shape_go_clockwise_from_its_upper_left_corner() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[5.0, 3.0] };
+    let mut corners = [(2.0, 2.0), (21.0, 2.3), (21.0, 13.0), (2.0, 13.0)];
+    let drawn = traced(&corners, true, line);
+    assert!(drawn[2].starts_with("..#####...#####"), "{}", drawn[2]);
+    for _ in 0..4 {
+        corners.rotate_left(1);
+        assert_eq!(traced(&corners, true, line), drawn);
+    }
+    corners.reverse();
+    assert_eq!(traced(&corners, true, line), drawn);
 }
 
 #[test]

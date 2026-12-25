@@ -270,7 +270,7 @@ impl Document {
                 }
                 Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
-                Item::Illustration { area, number } => self.illustrations.draw(&mut picture, area, number, &resources.points, &mut |picture, held| {
+                Item::Illustration { area, drawn } => self.illustrations.draw(&mut picture, area, drawn, &resources.points, &mut |picture, held| {
                     // What is not there leaves its place empty.
                     let _ = self.held(picture, &layout, held, view);
                 }),

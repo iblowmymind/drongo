@@ -30,7 +30,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) | S | S M | S M |
 | Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
 | ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) | - | S | S |
-| DocuTeam project and organization charts | - | - | - | S | - | - | - | - | - | - |
+| DocuTeam project and organization charts | - | - | - | S D | - | - | - | - | - | - |
 | Office Accessories calendar, Clock | - | - | S M | S | - | - | - | S | - | - |
 | Mail note, cover sheet | S | - | S M | S | S | S | S | S | S | S |
 | Interpress master | S | M | S M | S | S | S | S | S | S | S |
@@ -104,14 +104,18 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 171 | 937 | 923 |
-| XWS 3.x | 333 | 333 | 332 | 311 | 864 | 838 |
-| GVWin 1.x | 217 | 217 | 217 | 205 | 510 | 493 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 173 | 937 | 926 |
+| XWS 3.x | 333 | 333 | 332 | 313 | 864 | 841 |
+| GVWin 1.x | 217 | 217 | 217 | 207 | 510 | 496 |
 | GVWin 2.x | 172 | 172 | 172 | 170 | 417 | 415 |
 | GVX 1.x | 197 | 197 | 195 | 175 | 380 | 350 |
-| GVX 2.x | 88 | 88 | 85 | 63 | 221 | 173 |
+| GVX 2.x | 88 | 88 | 85 | 65 | 221 | 176 |
 
-GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them. Star 5's documents are of another kind of file, which Drongo does not read yet.
+GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
+
+GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. So is a pie chart that DocuTeam made there from a data table, but for its title, whose typeface was not loaded then. DocuTeam's line, bar and Gantt charts have not been compared yet.
+
+Star 5's documents are of another kind of file, which Drongo does not read yet.
 
 ## Where the versions come from
 

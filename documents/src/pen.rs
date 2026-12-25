@@ -435,7 +435,10 @@ impl Pen<'_> {
             }
             return;
         }
-        let corners = path.corners(Grain::Fine);
+        let mut corners = path.corners(Grain::Fine);
+        if path.closed && !line.dashes.is_empty() {
+            corners = clockwise(corners);
+        }
         if line.dashes.is_empty() {
             return self.wide(&corners, path.closed, width, line, paint);
         }
@@ -664,6 +667,23 @@ fn corner([before, after]: [Spot; 2], [side, other]: [Spot; 2], turns: i64) -> S
 fn half_round(at: Spot, side: Spot, reach: Spot) -> [Step; 2] {
     let tip = at.plus(reach);
     [Step::Conic(tip.plus(side), tip, QUARTER), Step::Conic(tip.minus(side), at.minus(side), QUARTER)]
+}
+
+/// The way along which dashes go around a shape: clockwise, from the highest
+/// corner. Of corners in one row of pixels, it is the one furthest left.
+fn clockwise(mut corners: Vec<Spot>) -> Vec<Spot> {
+    let part = |v: i64| v >> 8;
+    let area: i64 = corners.windows(2).map(|ends| part(ends[0].x) * part(ends[1].y) - part(ends[1].x) * part(ends[0].y)).sum();
+    if area < 0 {
+        corners.reverse();
+    }
+    if corners.first() == corners.last() {
+        corners.pop();
+    }
+    let first = (0..corners.len()).min_by_key(|&i| (round(corners[i].y), corners[i].x));
+    corners.rotate_left(first.unwrap_or(0));
+    corners.extend(corners.first().copied());
+    corners
 }
 
 /// The pieces of a line that dashes leave.

@@ -39,7 +39,7 @@ fn parts(class: u16) -> Option<(usize, &'static [Part])> {
         42 => (32, &[(0, 0, 2), (3, 4, 6), (10, 12, 1), (11, 14, 3), (14, 20, 12)]),
         43 | 45 => (26, &[(0, 0, 2), (3, 4, 6), (10, 12, 1), (11, 14, 2), (14, 18, 1), (15, 20, 2)]),
         55 => (26, &[(0, 0, 2), (3, 4, 6), (10, 12, 1), (11, 14, 2), (14, 18, 1), (15, 20, 2)]),
-        58 => (26, &[(0, 0, 2), (3, 4, 6), (10, 12, 1), (14, 18, 1), (15, 20, 2)]),
+        58 => (26, &[(0, 0, 2), (3, 4, 6), (10, 12, 1), (11, 14, 2), (14, 18, 1), (15, 20, 2)]),
         // An equation's frame, which became another class.
         13 | 61 => (30, &[(0, 0, 2), (3, 4, 6), (10, 12, 1), (14, 24, 1), (15, 26, 2)]),
         44 => (12, &[(0, 0, 2), (3, 4, 4), (7, 8, 4)]),
@@ -101,7 +101,7 @@ impl Tree {
             return Ok(Vec::new());
         }
         let mut found = vec![node.link(1)?, node.child()?];
-        if node.kind == Kind::Framed(Content::Illustration) {
+        if matches!(node.kind, Kind::Framed(Content::Illustration(_))) {
             const LABELS: usize = 15;
             found.push(node.link(LABELS)?);
         }

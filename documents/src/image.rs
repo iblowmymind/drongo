@@ -112,8 +112,8 @@ impl<'a> Dots<'a> {
         // GlobalView for X can have the high half of a long number first. No
         // picture is on the first page.
         let high_first = word(&index, entry)? == 0;
-        let long = |words: &[u16], at| if high_first { Ok(usize::from(word(words, at + 1)?) | usize::from(word(words, at)?) << 16) } else { long(words, at) };
-        let (page, pages) = (long(&index, entry)?, long(&index, entry + 2)?);
+        let long = |words: &[u16], at, high_first| if high_first { Ok(usize::from(word(words, at + 1)?) | usize::from(word(words, at)?) << 16) } else { long(words, at) };
+        let (page, pages) = (long(&index, entry, high_first)?, long(&index, entry + 2, high_first)?);
         let bytes = page.checked_mul(PAGE).and_then(|at| segment.get(at..)).ok_or_else(damaged)?;
         let head = words(bytes.get(..2 * HEADER).ok_or_else(damaged)?);
         let w = |at| word(&head, at).map(usize::from);
@@ -122,11 +122,15 @@ impl<'a> Dots<'a> {
         }
         // XWS kept the number of pages where the colors are now, and nothing
         // after it.
-        let older = w(12)? == pages && w(14)? != pages;
+        let older = w(12)? == pages && w(14)? != pages || high_first && long(&head, 12, true)? == pages;
+        // Its own long numbers can have the high half first too: the parts of
+        // a meter a dot is wide are few.
+        let head_high_first = w(1)? == 0;
+        let part = |at| long(&head, at, head_high_first);
         let dots = Dots {
             width: w(9)?,
             height: w(10)?,
-            pitch: [[long(&head, 1)?, long(&head, 3)?], [long(&head, 5)?, long(&head, 7)?]],
+            pitch: [[part(1)?, part(3)?], [part(5)?, part(7)?]],
             row: w(11)?,
             dots: &bytes[2 * if older { OLDER_HEADER } else { HEADER }..],
         };

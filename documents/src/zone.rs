@@ -1,5 +1,6 @@
 //! The tree of a document's pages, columns and blocks: nodes in 8192-word
 //! segments, each a length, a kind and the kind's own words.
+use super::illustration::Artist;
 use super::{older, word, DocumentError, Result, Size};
 
 const SEAL: u16 = 0xA72E;
@@ -26,10 +27,9 @@ pub(super) enum Figure {
 pub(super) enum Content {
     /// A scanned or painted picture.
     Image,
-    /// A drawing of Pro Illustrator or its relatives.
-    Illustration,
-    /// A picture the document only refers to.
-    Referred,
+    /// A drawing of Pro Illustrator, or a diagram of DocuTeam. Without
+    /// DocuTeam the workstation leaves a diagram's frame empty.
+    Illustration(Artist),
     Equation,
 }
 
@@ -100,9 +100,9 @@ impl From<u16> for Kind {
             51 => Kind::Rows,
             53 | 56 => Kind::Text,
             54 => Kind::Anchored,
-            55 => Kind::Framed(Content::Illustration),
+            55 => Kind::Framed(Content::Illustration(Artist::ProIllustrator)),
             57 => Kind::Label,
-            58 => Kind::Framed(Content::Referred),
+            58 => Kind::Framed(Content::Illustration(Artist::DocuTeam)),
             61 => Kind::Framed(Content::Equation),
             62 => Kind::Picture,
             other => Kind::Other(other),
@@ -160,7 +160,7 @@ impl Node<'_> {
     /// about its border and background begin.
     pub fn frame(&self) -> Option<(usize, usize)> {
         match self.kind {
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Framed(Content::Illustration | Content::Referred) => Some((18, 20)),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Framed(Content::Illustration(_)) => Some((18, 20)),
             Kind::Framed(Content::Image | Content::Equation) => Some((24, 26)),
             _ => None,
         }
