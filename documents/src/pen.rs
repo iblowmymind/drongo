@@ -32,8 +32,36 @@ fn times(a: i64, b: i64) -> i64 {
     a * b / ONE
 }
 
+/// A quotient. The workstation divides words of 32 bits: it moves a large
+/// number up as far as it goes, and gives up digits of the other instead.
 fn ratio(a: i64, b: i64) -> i64 {
-    (a * ONE).checked_div(b).unwrap_or(0)
+    let up = (a.unsigned_abs() as u32).leading_zeros().min(16);
+    let quotient = (a.abs() << up).checked_div(b.abs() >> (16 - up)).unwrap_or(0);
+    if (a < 0) == (b < 0) { quotient } else { -quotient }
+}
+
+/// The length of a way. Only the first 14 digits of its sides count.
+fn length(way: Spot) -> i64 {
+    let zeros = |v: i64| (v.unsigned_abs() as u32).leading_zeros();
+    let down = 18u32.saturating_sub(zeros(way.x).min(zeros(way.y)));
+    let [x, y] = [way.x.abs() >> down, way.y.abs() >> down];
+    root(x * x + y * y) << down
+}
+
+/// A square root, found the way the workstation does.
+fn root(v: i64) -> i64 {
+    if v <= 3 {
+        return v.min(1);
+    }
+    let mut root = v >> ((32 - (v as u32).leading_zeros()) / 2);
+    for _ in 0..11 {
+        let next = (root + v / root) >> 1;
+        if next == root {
+            break;
+        }
+        root = next;
+    }
+    root
 }
 
 /// The nearest whole pixel.
@@ -63,13 +91,12 @@ impl Spot {
         Spot { x: self.x - way.x, y: self.y - way.y }
     }
 
-    fn len(self) -> i64 {
-        (self.x as f64).hypot(self.y as f64) as i64
-    }
-
     /// The same direction, a pixel long.
     pub fn unit(self) -> Spot {
-        let len = self.len();
+        if self.x == 0 || self.y == 0 {
+            return Spot { x: self.x.signum() * ONE, y: self.y.signum() * ONE };
+        }
+        let len = length(self);
         Spot { x: ratio(self.x, len), y: ratio(self.y, len) }
     }
 
@@ -112,11 +139,21 @@ pub(super) enum Cap {
     Round,
 }
 
+/// What lines do where they meet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Join {
+    /// Their outer sides go on until they meet.
+    Corner,
+    /// A straight line goes from the end of one to that of the other.
+    Cut,
+}
+
 /// How a line of some width is drawn.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Line<'a> {
     pub width: f32,
     pub cap: Cap,
+    pub join: Join,
     /// The lengths of its dashes, each followed by its gap.
     pub dashes: &'a [f32],
 }
@@ -228,12 +265,22 @@ impl Pen<'_> {
 
     /// A small picture by its corner, the leftmost pixel in the highest bit.
     pub fn picture(&mut self, x: f32, y: f32, rows: &[u16], paint: Paint) {
-        let (left, top) = self.pixel(x, y);
-        for (y, row) in (top..).zip(rows) {
-            for x in (0..16).filter(|x| row >> (15 - x) & 1 != 0) {
-                self.picture.paint(Area { x: left + x, y, width: 1, height: 1 }, paint);
-            }
+        for (x, y) in self.dark(x, y, rows) {
+            self.picture.paint(Area { x, y, width: 1, height: 1 }, paint);
         }
+    }
+
+    /// Turns around the pixels where a small picture is dark.
+    pub fn turned(&mut self, x: f32, y: f32, rows: &[u16]) {
+        for (x, y) in self.dark(x, y, rows) {
+            self.picture.turn(x, y);
+        }
+    }
+
+    /// Where a small picture is dark.
+    fn dark<'a>(&self, x: f32, y: f32, rows: &'a [u16]) -> impl Iterator<Item = (i32, i32)> + 'a {
+        let (left, top) = self.pixel(x, y);
+        (top..).zip(rows).flat_map(move |(y, row)| (0..16).filter(move |x| row >> (15 - x) & 1 != 0).map(move |x| (left + x, y)))
     }
 
     /// Turns around the pixels of a grid that goes through a place, each
@@ -266,6 +313,8 @@ impl Pen<'_> {
     }
 
     fn outlines(&mut self, outlines: &[Vec<Spot>], paint: Paint) {
+        let edges = self.edges();
+        let outlines: Vec<_> = outlines.iter().map(|outline| edges.around(outline)).collect();
         struct Edge {
             top: i32,
             bottom: i32,
@@ -274,14 +323,18 @@ impl Pen<'_> {
             winds: i32,
         }
         let mut edges = Vec::new();
-        for outline in outlines {
+        let falling = falls_once(&outlines);
+        for outline in &outlines {
             for (i, &from) in outline.iter().enumerate() {
                 let to = outline[(i + 1) % outline.len()];
                 let (upper, lower, winds) = if from.y <= to.y { (from, to, 1) } else { (to, from, -1) };
                 let (top, bottom) = (round(upper.y), round(lower.y));
                 if top < bottom {
-                    let slope = ratio(lower.x - upper.x, lower.y - upper.y);
-                    let x = upper.x + times(slope, i64::from(top) * ONE + ONE / 2 - upper.y);
+                    let known = if falling { upper } else { to };
+                    let way = lower.minus(upper);
+                    let slope = ratio(way.x, way.y);
+                    let down = i64::from(top) * ONE + ONE / 2 - known.y;
+                    let x = known.x + if bottom - top > 1 { times(slope, down) } else { ratio(times(down, way.x), way.y) };
                     edges.push(Edge { top, bottom, x, slope, winds });
                 }
             }
@@ -313,6 +366,12 @@ impl Pen<'_> {
         }
     }
 
+    fn edges(&self) -> Edges {
+        let shown = self.picture.shown();
+        let [left, top] = [shown.x - self.origin.0, shown.y - self.origin.1].map(|v| i64::from(v) * ONE);
+        Edges { left, right: left + i64::from(shown.width) * ONE, top, bottom: top + i64::from(shown.height) * ONE }
+    }
+
     /// Draws along a path.
     pub fn stroke(&mut self, path: &Path, line: Line<'_>, paint: Paint) {
         /// A line up to this width is one pixel wide.
@@ -326,10 +385,10 @@ impl Pen<'_> {
         }
         let corners = path.corners(Grain::Fine);
         if line.dashes.is_empty() {
-            return self.wide(&corners, path.closed, width, line.cap, paint);
+            return self.wide(&corners, path.closed, width, line, paint);
         }
         for dash in dashes(&corners, line.dashes) {
-            self.wide(&dash, false, width, Cap::Flat, paint);
+            self.wide(&dash, false, width, Line { cap: Cap::Flat, ..line }, paint);
         }
     }
 
@@ -343,6 +402,11 @@ impl Pen<'_> {
 
     /// A straight line of one pixel.
     fn thin(&mut self, from: Spot, to: Spot, paint: Paint) {
+        let edges = self.edges();
+        let (from, to) = if edges.holds(from) && edges.holds(to) { (from, to) } else { edges.cut(from, to) };
+        if edges.beside(from, to) {
+            return;
+        }
         let (p, q) = if from.y > to.y { (to, from) } else { (from, to) };
         let y = (p.y >> 16) as i32;
         let rows = ((q.y - p.y) >> 16) as i32;
@@ -366,13 +430,13 @@ impl Pen<'_> {
     }
 
     /// Lines of some width through corners, one after another.
-    fn wide(&mut self, corners: &[Spot], closed: bool, width: i64, cap: Cap, paint: Paint) {
+    fn wide(&mut self, corners: &[Spot], closed: bool, width: i64, Line { cap, join, .. }: Line<'_>, paint: Paint) {
         /// Below this a line's width is a whole number of pixels.
         const NARROW: i64 = 3 * ONE;
         /// Below this it is counted along the rows or the columns.
         const SQUARED: i64 = 4 * ONE;
         let width = if width < NARROW { (i64::from(round(width)) * ONE).max(ONE) } else { width };
-        let half = |way: Spot| Spot { x: times(way.x, width) / 2, y: times(way.y, width) / 2 };
+        let half = |way: Spot| Spot { x: times(way.x / 2, width), y: times(way.y / 2, width) };
         let beside = |direction: Spot| {
             let side = direction.across().scaled(width);
             let side = if width < SQUARED {
@@ -398,33 +462,156 @@ impl Pen<'_> {
                 to.y = from.y;
             }
             let side = beside(direction);
-            if !closed && cap == Cap::Square {
-                if i == 0 {
-                    from = from.minus(half(direction));
-                }
-                if i + 2 == count {
-                    to = to.plus(half(direction));
+            let reach = half(direction);
+            let next = corners.get(i + 2).or(closed.then_some(&corners[1]));
+            let (begins, ends) = (!closed && i == 0, next.is_none());
+            if cap == Cap::Square && begins {
+                from = from.minus(reach);
+            }
+            if cap == Cap::Square && ends {
+                to = to.plus(reach);
+            }
+            // Around the line from its left, and then what fills the notch
+            // it leaves where the next one goes on.
+            let mut around = Path { start: from.plus(side), steps: Vec::new(), closed: true };
+            if cap == Cap::Round && begins {
+                around.steps.extend(half_round(from, side, Spot { x: -reach.x, y: -reach.y }));
+            } else {
+                around.steps.push(Step::Line(from.minus(side)));
+            }
+            around.steps.push(Step::Line(to.minus(side)));
+            if cap == Cap::Round && ends {
+                around.steps.extend(half_round(to, Spot { x: -side.x, y: -side.y }, reach));
+            }
+            if let Some(next) = next {
+                let after = next.minus(to).unit();
+                let other = beside(after);
+                let turns = times(direction.x, after.y) - times(direction.y, after.x);
+                let outside = |way: Spot| if turns > 0 { to.minus(way) } else { to.plus(way) };
+                let corner = (join == Join::Corner && turns != 0).then(|| outside(corner([direction, after], [side, other], turns)));
+                let swings = if side.x < 0 { other.x > 0 } else { other.x < 0 };
+                if swings {
+                    let notch: Vec<_> = [to, outside(side)].into_iter().chain(corner).chain([outside(other)]).collect();
+                    self.outlines(&[notch], paint);
+                } else if turns != 0 {
+                    let mut notch: Vec<_> = corner.into_iter().chain([outside(other), to]).collect();
+                    if turns < 0 {
+                        notch.reverse();
+                    }
+                    around.steps.extend(notch.into_iter().map(Step::Line));
                 }
             }
-            self.outlines(&[vec![from.plus(side), to.plus(side), to.minus(side), from.minus(side)]], paint);
-            // Two lines leave a notch where they meet, on the outside.
-            let next = match corners.get(i + 2) {
-                Some(&next) => next,
-                None if closed => corners[1],
-                None => continue,
-            };
-            let after = next.minus(to).unit();
-            let other = beside(after);
-            let turns = times(direction.x, after.y) - times(direction.y, after.x);
-            let notch = if turns > 0 { [to.minus(side), to.minus(other)] } else { [to.plus(side), to.plus(other)] };
-            self.outlines(&[vec![to, notch[0], notch[1]]], paint);
+            around.steps.push(Step::Line(to.plus(side)));
+            self.fill(&[around], paint);
         }
-        if !closed && cap == Cap::Round {
-            for end in [corners[0], corners[count - 1]] {
-                self.dot(end, width as f32 / ONE as f32, paint);
+    }
+}
+
+/// The frame that is drawn in.
+#[derive(Clone, Copy)]
+struct Edges {
+    left: i64,
+    right: i64,
+    top: i64,
+    bottom: i64,
+}
+
+impl Edges {
+    fn holds(self, at: Spot) -> bool {
+        (self.left..self.right).contains(&at.x) && (self.top..self.bottom).contains(&at.y)
+    }
+
+    /// Whether a line that was cut lies along an edge, so that none of it was inside.
+    fn beside(self, from: Spot, to: Spot) -> bool {
+        from.x == to.x && (from.x == self.left || from.x == self.right) || from.y == to.y && (from.y == self.top || from.y == self.bottom)
+    }
+
+    /// The nearest place in the frame.
+    fn nearest(self, at: Spot) -> Spot {
+        Spot { x: at.x.max(self.left).min(self.right), y: at.y.max(self.top).min(self.bottom) }
+    }
+
+    /// An outline whose every part outside is moved to the frame's edge.
+    fn around(self, outline: &[Spot]) -> Vec<Spot> {
+        if outline.iter().all(|&at| self.holds(at)) {
+            return outline.to_vec();
+        }
+        let mut inside = Vec::new();
+        for (i, &to) in outline.iter().enumerate() {
+            let from = if i == 0 { outline[outline.len() - 1] } else { outline[i - 1] };
+            let (begin, end) = self.cut(from, to);
+            if !self.holds(from) {
+                inside.push(begin);
+            }
+            if !self.holds(to) {
+                inside.push(end);
+            }
+            inside.push(self.nearest(to));
+        }
+        inside
+    }
+
+    /// The part of a line that is in the frame. Whole lines are not drawn
+    /// and then cut, so what is left can lean a little differently.
+    fn cut(self, from: Spot, to: Spot) -> (Spot, Spot) {
+        let turned = |at: Spot| Spot { x: at.y, y: at.x };
+        let (from, to) = between(from, to, self.left, self.right);
+        let (from, to) = between(turned(from), turned(to), self.top, self.bottom);
+        (turned(from), turned(to))
+    }
+}
+
+/// The part of a line from one column to another. Each place is reckoned
+/// from the nearer end.
+fn between(from: Spot, to: Spot, least: i64, most: i64) -> (Spot, Spot) {
+    let turned = from.x > to.x;
+    let (mut a, mut b) = if turned { (to, from) } else { (from, to) };
+    if a.x < least || b.x > most {
+        if a.x >= most || b.x <= least {
+            let x = if a.x >= most { most } else { least };
+            (a.x, b.x) = (x, x);
+        } else {
+            let slope = ratio(b.y - a.y, b.x - a.x);
+            let at = |a: Spot, x: i64| {
+                let (before, after) = (x - a.x, b.x - x);
+                Spot { x, y: if before < after { times(slope, before) + a.y } else { b.y - times(slope, after) } }
+            };
+            if a.x < least {
+                a = at(a, least);
+            }
+            if b.x > most {
+                b = at(a, most);
             }
         }
     }
+    if turned { (b, a) } else { (a, b) }
+}
+
+/// Whether an outline goes down on one side and up on the other, and nowhere
+/// else. The workstation then draws it from its top, and otherwise reckons
+/// each edge from where it ends.
+fn falls_once(outlines: &[Vec<Spot>]) -> bool {
+    let [outline] = outlines else { return false };
+    let rows: Vec<_> = outline.iter().map(|at| round(at.y)).collect();
+    let (Some(top), Some(bottom)) = (rows.iter().min(), rows.iter().max()) else { return true };
+    let along: i32 = rows.iter().zip(rows.iter().cycle().skip(1)).map(|(a, b)| (a - b).abs()).sum();
+    along == 2 * (bottom - top)
+}
+
+/// Where the sides of two lines meet, from where the lines do.
+fn corner([before, after]: [Spot; 2], [side, other]: [Spot; 2], turns: i64) -> Spot {
+    let past = |direction: Spot, side: Spot| times(direction.y, side.x) - times(direction.x, side.y);
+    let [a, b] = [past(before, side), past(after, other)];
+    let part = |x: i64, y: i64| ratio(times(b, x) - times(a, y), turns);
+    Spot { x: part(before.x, after.x), y: part(before.y, after.y) }
+}
+
+/// The round end of a line, from one side of it to the other.
+fn half_round(at: Spot, side: Spot, reach: Spot) -> [Step; 2] {
+    /// What the imager has for the sharpness of a quarter of a circle.
+    const QUARTER: f32 = 27146.0 / ONE as f32;
+    let tip = at.plus(reach);
+    [Step::Conic(tip.plus(side), tip, QUARTER), Step::Conic(tip.minus(side), at.minus(side), QUARTER)]
 }
 
 /// The pieces of a line that dashes leave.
@@ -437,28 +624,36 @@ fn dashes(corners: &[Spot], lengths: &[f32]) -> Vec<Vec<Spot>> {
     let mut piece = Vec::from_iter(corners.first().copied());
     let (mut which, mut left) = (0, lengths[0]);
     for ends in corners.windows(2) {
-        let way = ends[1].minus(ends[0]);
-        let len = way.len();
-        let direction = way.unit();
-        let mut done = 0;
-        while len - done > left {
-            done += left;
-            let at = ends[0].plus(direction.scaled(done));
-            if which % 2 == 0 {
+        let (mut at, end) = (ends[0], ends[1]);
+        let mut rest = length(end.minus(at));
+        loop {
+            let way = end.minus(at);
+            let gap = which % 2 != 0;
+            if gap {
+                // What is left is measured again before each gap.
+                rest = length(way);
+            }
+            if rest < left {
+                left -= rest;
+                if !gap {
+                    piece.push(end);
+                }
+                break;
+            }
+            let direction = if gap { Spot { x: ratio(way.x, rest), y: ratio(way.y, rest) } } else { way.unit() };
+            at = at.plus(direction.scaled(left));
+            if gap {
+                piece = vec![at];
+            } else {
                 piece.push(at);
                 pieces.push(std::mem::take(&mut piece));
                 if pieces.len() > DASHES {
                     return pieces;
                 }
-            } else {
-                piece = vec![at];
             }
+            rest -= left;
             which = (which + 1) % lengths.len();
             left = lengths[which];
-        }
-        left -= len - done;
-        if which % 2 == 0 {
-            piece.push(ends[1]);
         }
     }
     if piece.len() > 1 {

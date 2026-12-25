@@ -1553,3 +1553,50 @@ fn a_text_in_a_drawing_stands_inside_its_margins() {
     // The frame is at 10, the text's box at 30 in it, and a margin is 4.
     assert_eq!(drawn.iter().map(|at| at.1).min(), Some(44));
 }
+
+/// Which pixels a line through these places darkens, row by row.
+fn traced(places: &[(f32, f32)], closed: bool, line: pen::Line<'_>) -> Vec<String> {
+    let mut picture = Picture::new(Size { width: 24, height: 16 });
+    let spots: Vec<_> = places.iter().map(|&(x, y)| pen::Spot::new(x, y)).collect();
+    let path = if closed { pen::Path::closed(&spots) } else { pen::Path { start: spots[0], steps: spots[1..].iter().map(|&at| pen::Step::Line(at)).collect(), closed: false } };
+    pen::Pen { picture: &mut picture, origin: (0, 0) }.stroke(&path, line, draw::Paint::Solid([0; 3]));
+    picture.pixels.chunks(24).map(|row| row.iter().map(|&p| if p == [0; 3] { '#' } else { '.' }).collect()).collect()
+}
+
+#[test]
+fn a_shape_has_whole_corners_where_a_line_that_turns_has_cut_ones() {
+    let corners = [(4.0, 4.0), (18.0, 4.0), (18.0, 12.0), (4.0, 12.0)];
+    let line = |join| pen::Line { width: 4.0, cap: pen::Cap::Flat, join, dashes: &[] };
+    let (whole, cut) = (traced(&corners, true, line(pen::Join::Corner)), traced(&corners, true, line(pen::Join::Cut)));
+    assert_eq!(whole[2], "..##################....");
+    assert!(cut[2].starts_with("...") && !cut[2].starts_with("...#"), "{}", cut[2]);
+    assert_eq!(whole[8], cut[8]);
+}
+
+#[test]
+fn a_round_end_goes_half_its_width_beyond_a_line_and_narrows() {
+    let line = |cap| pen::Line { width: 6.0, cap, join: pen::Join::Cut, dashes: &[] };
+    let dark = |rows: &[String]| rows.iter().map(|row| row.matches('#').count()).collect::<Vec<_>>();
+    let [flat, round, square] = [pen::Cap::Flat, pen::Cap::Round, pen::Cap::Square].map(|cap| dark(&traced(&[(6.0, 8.0), (16.0, 8.0)], false, line(cap))));
+    assert_eq!((flat[8], round[8], square[8]), (10, 16, 16));
+    assert!(flat[5] < round[5] && round[5] < square[5]);
+}
+
+#[test]
+fn a_dash_goes_on_around_a_corner() {
+    let line = pen::Line { width: 2.0, cap: pen::Cap::Flat, join: pen::Join::Cut, dashes: &[6.0, 4.0] };
+    let rows = traced(&[(2.0, 3.0), (15.0, 3.0), (15.0, 15.0)], false, line);
+    assert_eq!(rows[2], "..######....####........");
+    assert_eq!(rows[4], "..............##........");
+    assert_eq!(rows[7], "........................");
+}
+
+#[test]
+fn a_thin_line_that_leaves_its_frame_is_cut_at_the_edge() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Cut, dashes: &[] };
+    let inside = traced(&[(2.0, 2.0), (22.0, 12.0)], false, line);
+    let beyond = traced(&[(2.0, 2.0), (4002.0, 2002.0)], false, line);
+    assert_eq!(inside[4], beyond[4]);
+    assert!(beyond[12].ends_with("##") || beyond[12].ends_with("#."), "{}", beyond[12]);
+    assert_eq!(traced(&[(-50.0, -9.0), (50.0, -9.0)], false, line), traced(&[(0.0, 40.0), (9.0, 40.0)], false, line));
+}

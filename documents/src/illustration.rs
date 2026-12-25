@@ -5,7 +5,7 @@
 //! only those of its looks that differ from those of the shape before it in
 //! the same group.
 use super::draw::{Paint, Picture};
-use super::pen::{Cap, Line, Path, Pen, Spot, Step, CIRCLE};
+use super::pen::{Cap, Join, Line, Path, Pen, Spot, Step};
 use super::stroke::Area;
 use super::symbols::{self, Edge, Points};
 use super::zone::Ref;
@@ -270,8 +270,18 @@ impl View {
     }
 
     fn spot(self, place: Place) -> Spot {
-        let [x, y] = self.shown(place);
+        self.inside(self.shown(place))
+    }
+
+    /// From a place in the window.
+    fn inside(self, [x, y]: [f32; 2]) -> Spot {
         Spot::new(x, y).minus(Spot::new(self.corner[0], self.corner[1]))
+    }
+
+    /// The four corners of a parallelogram in the window.
+    fn corners(self, three: [Place; 3]) -> [[f32; 2]; 4] {
+        let [a, b, c] = three.map(|p| self.shown(p));
+        [a, b, c, [a[0] + c[0] - b[0], a[1] + c[1] - b[1]]]
     }
 }
 
@@ -377,7 +387,7 @@ impl Drawing<'_, '_> {
             if looks & (SHOWN | STYLE) == SHOWN | DOTS && looks & HOLDS != 0 && step.iter().all(|&step| step >= CLOSEST) {
                 self.pen.grid([x, y], step);
             }
-            self.pen.picture(x - SIZE, y - SIZE, &ROWS, Paint::Solid(BLACK));
+            self.pen.turned(x - SIZE, y - SIZE, &ROWS);
         }
         Ok(())
     }
@@ -408,7 +418,7 @@ impl Drawing<'_, '_> {
                 if upright(corners[0], corners[1]) && upright(corners[1], corners[2]) {
                     self.rectangle(corners[0], corners[2]);
                 } else {
-                    self.shape(Path::closed(&[corners[0], corners[1], corners[2], opposite(corners)].map(|p| self.view.spot(p))));
+                    self.shape(Path::closed(&self.view.corners(corners).map(|p| self.view.inside(p))), Join::Corner);
                 }
             }
             4 => {
@@ -421,7 +431,7 @@ impl Drawing<'_, '_> {
                 if let Some(&last) = edges.last() {
                     let mut traced = self.trace(r.place(last + 2)?, edges)?;
                     traced.path.closed = true;
-                    self.shape(traced.path);
+                    self.shape(traced.path, Join::Cut);
                 }
             }
             6 | 7 => {
@@ -443,13 +453,18 @@ impl Drawing<'_, '_> {
             11 => {
                 let corners = [place(0)?, place(1)?];
                 self.rectangle(corners[0], corners[1]);
-                let [(left, top), (right, bottom)] = corners.map(|corner| self.view.at(corner)).map(|[x, y]| self.pen.pixel(x, y));
-                let area = Area { x: left, y: top, width: right - left, height: bottom - top };
+                let area = self.area(corners);
                 (self.show)(self.pen.picture, Held::Image { node: Ref(r.word(at + 15)?), area });
             }
             _ => {}
         }
         Ok(())
+    }
+
+    /// The pixels between two corners.
+    fn area(&self, corners: [Place; 2]) -> Area {
+        let [(x, y), (right, bottom)] = corners.map(|corner| self.view.at(corner)).map(|[x, y]| self.pen.pixel(x, y));
+        Area { x, y, width: right - x, height: bottom - y }
     }
 
     fn trace(&self, start: Place, edges: Vec<usize>) -> Result<Traced> {
@@ -555,7 +570,7 @@ impl Drawing<'_, '_> {
         self.view.scale * self.looks.outline.width
     }
 
-    fn stroke(&mut self, path: &Path, cap: Cap) {
+    fn stroke(&mut self, path: &Path, cap: Cap, join: Join) {
         /// Dashes are measured in eightieths of an inch, whatever the illustration's scale.
         const DASH: f32 = 72.0 / 80.0;
         let outline = &self.looks.outline;
@@ -564,11 +579,20 @@ impl Drawing<'_, '_> {
             Style::Dashed => outline.dashes.iter().map(|len| len * DASH).collect(),
             Style::Whole | Style::None => Vec::new(),
         };
-        self.pen.stroke(path, Line { width: self.view.scale * outline.width, cap, dashes: &dashes }, paint);
+        self.pen.stroke(path, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, paint);
     }
 
     fn drawn(&self) -> bool {
         self.looks.outline.style != Style::None && self.width() > 0.0
+    }
+
+    /// The ends that the imager itself gives a line.
+    fn cap(&self) -> Cap {
+        match (self.looks.outline.ends.map(|end| end.look), self.looks.outline.style) {
+            ([0, 0], Style::Whole) => Cap::Square,
+            ([2, 2], Style::Whole) => Cap::Round,
+            _ => Cap::Flat,
+        }
     }
 
     fn line(&mut self, traced: Traced) {
@@ -576,11 +600,10 @@ impl Drawing<'_, '_> {
             return;
         }
         let Traced { mut path, ends, beside } = traced;
-        let Outline { style, ends: looks, dark, .. } = self.looks.outline;
-        match (looks.map(|end| end.look), style) {
-            ([0, 0], Style::Whole) => return self.stroke(&path, Cap::Square),
-            ([2, 2], Style::Whole) => return self.stroke(&path, Cap::Round),
-            _ => {}
+        let Outline { ends: looks, dark, .. } = self.looks.outline;
+        let cap = self.cap();
+        if cap != Cap::Flat {
+            return self.stroke(&path, cap, Join::Cut);
         }
         let width = self.width();
         let out = [0, 1].map(|i| ends[i].minus(beside[i]).unit());
@@ -593,7 +616,7 @@ impl Drawing<'_, '_> {
             ends[i].on(out[i], further, 0.0)
         });
         path.reach(reach[0], reach[1]);
-        self.stroke(&path, Cap::Flat);
+        self.stroke(&path, Cap::Flat, Join::Cut);
         for i in 0..2 {
             if looks[i].look == 2 {
                 let ink = self.ink(dark);
@@ -615,13 +638,13 @@ impl Drawing<'_, '_> {
         if end.by_width { self.width() } else { self.view.scale * end.size }
     }
 
-    fn shape(&mut self, path: Path) {
+    fn shape(&mut self, path: Path, join: Join) {
         if self.looks.inside.shown() {
             let paint = self.looks.inside.paint();
             self.pen.fill(std::slice::from_ref(&path), paint);
         }
         if self.drawn() {
-            self.stroke(&path, Cap::Flat);
+            self.stroke(&path, Cap::Flat, join);
         }
     }
 
@@ -631,7 +654,9 @@ impl Drawing<'_, '_> {
         let (width, height) = ((a[0] - b[0]).abs(), (a[1] - b[1]).abs());
         let style = self.looks.outline.style;
         if style == Style::Dashed {
-            return self.shape(Path::closed(&[Spot::new(a[0], a[1]), Spot::new(b[0], a[1]), Spot::new(b[0], b[1]), Spot::new(a[0], b[1])]));
+            // The dashes begin at its upper left corner, whichever was given first.
+            let (right, bottom) = (a[0].max(b[0]), a[1].max(b[1]));
+            return self.shape(Path::closed(&[Spot::new(x, y), Spot::new(right, y), Spot::new(right, bottom), Spot::new(x, bottom)]), Join::Corner);
         }
         /// No border is thinner than a pixel.
         const LEAST: f32 = 1.0;
@@ -656,10 +681,12 @@ impl Drawing<'_, '_> {
 
     /// The ellipse that touches the sides of a parallelogram.
     fn ellipse(&mut self, corners: [Place; 3]) {
-        let all = [corners[0], corners[1], corners[2], opposite(corners)];
-        let between = |a: Place, b: Place| self.view.spot(Place { x: (a.x + b.x) / 2.0, y: (a.y + b.y) / 2.0 });
-        let steps = (0..4).map(|i| Step::Conic(self.view.spot(all[i]), between(all[i], all[(i + 1) % 4]), CIRCLE)).collect();
-        self.shape(Path { start: between(all[3], all[0]), steps, closed: true });
+        /// What the program has for the sharpness of a quarter of a circle.
+        const QUARTER: f32 = 0.414_213;
+        let all = self.view.corners(corners);
+        let between = |a: [f32; 2], b: [f32; 2]| self.view.inside([0, 1].map(|i| (a[i] + b[i]) / 2.0));
+        let steps = (0..4).map(|i| Step::Conic(self.view.inside(all[i]), between(all[i], all[(i + 1) % 4]), QUARTER)).collect();
+        self.shape(Path { start: between(all[3], all[0]), steps, closed: true }, Join::Corner);
     }
 
     fn marker(&mut self, at: Place) {
@@ -710,9 +737,4 @@ fn outline(form: &[Edge], at: impl Fn(f32, f32) -> Spot) -> Path {
         .collect();
     let start = steps.last().map_or_else(|| at(0.0, 0.0), |step| step.end());
     Path { start, steps, closed: true }
-}
-
-/// The fourth corner of a parallelogram.
-fn opposite([a, b, c]: [Place; 3]) -> Place {
-    Place { x: a.x - b.x + c.x, y: a.y - b.y + c.y }
 }

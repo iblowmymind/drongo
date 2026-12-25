@@ -48,6 +48,7 @@ use image::{Framed, Images};
 use layout::Layout;
 use place::{Block, Item, Placing};
 use shape::Point;
+use stroke::Area;
 use text::Text;
 use trace::Tracer;
 use zone::{Node, Page, Zone};
@@ -226,9 +227,12 @@ impl Document {
         match held {
             Held::Text { x, y, .. } => {
                 let block = layout.fitted(Block { flows: false, ..Block::read(node, x, y)? })?;
+                let outer = picture.shown();
+                picture.cut(Area { x: block.x, y: block.y, width: block.size.width, height: block.size.height }.within(outer));
                 for line in layout.block(&block)? {
                     picture.line(&line, view);
                 }
+                picture.cut(outer);
             }
             Held::Image { area, .. } => {
                 if let Some(framed) = Framed::read(node, area)? {
