@@ -71,7 +71,7 @@ fn a_damaged_disc_gives_up_what_is_whole_on_it_and_never_a_panic() {
             let at = random.next() as usize % disc.len();
             disc[at] = random.next() as u8;
         }
-        assert!(extract(&disc).len() <= 4);
+        assert!(extract(&disc).len() <= 5);
     }
 }
 

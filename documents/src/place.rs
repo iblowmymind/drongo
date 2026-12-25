@@ -196,6 +196,7 @@ impl<'a> Placing<'a> {
                     let Size { width, height } = child.size()?;
                     Size { width: height, height: width }
                 }
+                (Kind::Text, _) => self.layout.fitted(Block::read(child, x, y)?)?.size,
                 _ => child.size()?,
             };
             match flow {
@@ -262,7 +263,11 @@ impl<'a> Placing<'a> {
                 }
             }
             Kind::TableFrame => {
-                let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
+                let mut size = node.size()?;
+                for table in self.beside(node.child()?)? {
+                    size.height += self.grown(table)?;
+                }
+                let (area, border) = self.frame(node, size, x, y, inside)?;
                 let color = node.word(22)?;
                 self.within(area, |placing| {
                     for table in placing.children(node)? {
@@ -271,7 +276,8 @@ impl<'a> Placing<'a> {
                         const WITH_FRAME: u16 = 2;
                         const SIDES: u16 = 0xFFF0;
                         const DOTTED: u16 = 0x6DB0;
-                        let size = table.size()?;
+                        let mut size = table.size()?;
+                        size.height += placing.grown(table)?;
                         let (x, y) = (area.x + (area.width - size.width).max(0) / 2, area.y + (area.height - size.height).max(0) / 2);
                         let look = table.word(8)?;
                         // A dotted border goes around the table's.
@@ -441,7 +447,7 @@ impl<'a> Placing<'a> {
 
     fn table(&mut self, node: Node<'a>, x: i32, y: i32, color: u16, depth: usize) -> Result<()> {
         let Size { width, height } = node.size()?;
-        let mut table = Table { columns: Vec::new(), bottom: y + height, color };
+        let mut table = Table { columns: Vec::new(), bottom: y + height + self.grown(node)?, color };
         let mut y = y;
         for part in self.children(node)? {
             match part.kind {
@@ -449,7 +455,7 @@ impl<'a> Placing<'a> {
                     // The column all others are divided from shows no heading,
                     // only the room for it.
                     for columns in self.children(part)?.into_iter().filter(|c| c.kind == Kind::Columns) {
-                        self.columns(columns, x, y + part.size()?.height - columns.size()?.height, &mut table, depth)?;
+                        self.columns(columns, x, y + part.size()?.height - Self::high(columns)?, &mut table, depth)?;
                     }
                     y += part.size()?.height;
                     self.line(Self::stroke(node, 10, color)?, x, y, Direction::Across, width);
@@ -461,9 +467,15 @@ impl<'a> Placing<'a> {
         Ok(())
     }
 
+    /// How high columns are with the room above and below them.
+    fn high(columns: Node<'a>) -> Result<i32> {
+        Ok(columns.size()?.height + columns.points(9)? + columns.points(10)?)
+    }
+
     /// The columns side by side under a heading, or in the whole table.
     fn columns(&mut self, node: Node<'a>, x: i32, y: i32, table: &mut Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
+        let room = node.points(9)?;
         let columns = self.children(node)?;
         let count = columns.len();
         let mut x = x;
@@ -476,9 +488,9 @@ impl<'a> Placing<'a> {
             table.columns.push(Column { at: column.at, x, margin: before });
             for heading in parts.iter().filter(|p| p.kind == Kind::Heading) {
                 let [above, _] = heading.bytes(18)?;
-                self.text(*heading, x + before, y + above + heading.points(16)?)?;
+                self.text(*heading, x + before, y + room + above + heading.points(16)?)?;
                 if let Some(columns) = divided {
-                    let y = y + height - columns.size()?.height;
+                    let y = y + height - Self::high(columns)?;
                     self.line(Self::stroke(*heading, 18, table.color)?, x, y, Direction::Across, width);
                     self.columns(columns, x, y, table, deeper)?;
                 }
@@ -499,7 +511,7 @@ impl<'a> Placing<'a> {
         let mut y = y;
         for (i, row) in rows.into_iter().enumerate() {
             let [above, below] = row.bytes(8)?;
-            let height = row.size()?.height;
+            let height = self.row_height(row)?;
             self.row(row, y + above, table, deeper)?;
             y += above + height + below;
             if i + 1 < count {
@@ -508,10 +520,47 @@ impl<'a> Placing<'a> {
         }
         Ok(())
     }
+    /// The nodes from one on, looked at before they are placed.
+    fn beside(&self, first: Option<Ref>) -> Result<Vec<Node<'a>>> {
+        const MOST: usize = 10_000;
+        let mut nodes = Vec::new();
+        let mut next = first;
+        while let Some(at) = next {
+            let node = self.zone.node(at)?;
+            next = node.link(1)?;
+            nodes.push(node);
+            if nodes.len() > MOST {
+                return Err(damaged());
+            }
+        }
+        Ok(nodes)
+    }
+
+    /// GlobalView makes a row of ViewPoint 2 as high as its highest cell again.
+    fn row_height(&self, row: Node<'a>) -> Result<i32> {
+        let stored = row.size()?.height;
+        let cells = if self.zone.is_older() { self.beside(row.child()?)? } else { Vec::new() };
+        if cells.is_empty() || cells.iter().any(|c| c.kind != Kind::Cell) {
+            return Ok(stored);
+        }
+        cells.into_iter().try_fold(0, |highest, cell| Ok(highest.max(self.layout.measured(&Block::read(cell, 0, 0)?)?)))
+    }
+
+    /// How much higher a table is than it was stored, by its rows.
+    fn grown(&self, table: Node<'a>) -> Result<i32> {
+        let mut grown = 0;
+        for rows in self.beside(table.child()?)?.into_iter().filter(|part| part.kind == Kind::Rows) {
+            for row in self.beside(rows.child()?)? {
+                grown += self.row_height(row)? - row.size()?.height;
+            }
+        }
+        Ok(grown)
+    }
+
     /// What one row has in each column; `y` is below its margin.
     fn row(&mut self, row: Node<'a>, y: i32, table: &Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
-        let height = row.size()?.height;
+        let height = self.row_height(row)?;
         let lead = |part: i32| Ok(match row.word(9)? >> 6 & 3 {
             0 => 0,
             1 => (height - part).max(0) / 2,
@@ -523,7 +572,7 @@ impl<'a> Placing<'a> {
             match part.kind {
                 Kind::Cell => {
                     let column = named(16)?;
-                    self.text(part, column.x + column.margin, y + lead(size.height)?)?;
+                    self.text(part, column.x + column.margin, y + lead(self.layout.measured(&Block::read(part, 0, 0)?)?)?)?;
                 }
                 // A divided column with one row of parts, or with several.
                 Kind::Row => {

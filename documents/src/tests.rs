@@ -157,33 +157,38 @@ pub(crate) mod made {
     /// lower left has the text. `after` is the look of the first column's
     /// line and the first row's.
     pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
-        table_of(content, divided, after, false, (80, 1 << 12), THIN, 0)
+        table_of(content, divided, after, false, (80, 1 << 12), THIN, [0; 3])
     }
 
     /// The table with the left cell in a row of its own within the row, as
     /// a divided column has it.
     pub fn row_in_row(content: &str) -> Vec<u8> {
-        table_of(content, false, THIN, true, (80, 1 << 12), THIN, 0)
+        table_of(content, false, THIN, true, (80, 1 << 12), THIN, [0; 3])
     }
 
     /// The table as older documents have it, with a border of its own in
     /// place of its frame's.
     pub fn bordered(border: u16) -> Vec<u8> {
-        table_of("", false, NONE, false, (80, 0), border, 0)
+        table_of("", false, NONE, false, (80, 0), border, [0; 3])
     }
 
     /// The table in a frame 10 points too narrow for it.
     pub fn cut_table() -> Vec<u8> {
-        table_of("", false, THIN, false, (70, 1 << 12), THIN, 0)
+        table_of("", false, THIN, false, (70, 1 << 12), THIN, [0; 3])
     }
 
     /// The table with room for a heading above all its columns, which is
     /// not shown.
     pub fn table_below_a_heading(room: u16) -> Vec<u8> {
-        table_of("", true, 0, false, (80, 1 << 12), THIN, room)
+        table_of("", true, 0, false, (80, 1 << 12), THIN, [room, 0, 0])
     }
 
-    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16, room: u16) -> Vec<u8> {
+    /// The divided table with room above and below the headings of its parts.
+    pub fn table_with_low_parts(above: u16, below: u16) -> Vec<u8> {
+        table_of("", true, 0, false, (80, 1 << 12), THIN, [0, above, below])
+    }
+
+    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16, [room, above, below]: [u16; 3]) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
         // but the second, to its next neighbor.
@@ -194,13 +199,13 @@ pub(crate) mod made {
         let columns = if divided {
             let last = column(&mut tree, 0, 30, 5, 0, THIN);
             let first = column(&mut tree, last, 20, 5, 0, THIN);
-            tree.node(48, &[0, 0, 0, 0, 5, 50, first])
+            tree.node(48, &[0, 0, 0, 0, 5, 50, first, 0, 0, above, below])
         } else {
             0
         };
         let right = column(&mut tree, 0, 50, 10, columns, THIN);
         let left = column(&mut tree, right, 30, 10, 0, after);
-        let columns = tree.node(48, &[0, 0, 0, 0, 10, 80, left]);
+        let columns = tree.node(48, &[0, 0, 0, 0, 10, 80, left, 0, 0, 0, 0]);
         let cell = tree.node(50, &[0, 0, 0, 0, 1, 0, 0, 0, 0, 30, 12, 0, 0, 0, 0, 0, left, 0]);
         let held = if inner { tree.node(49, &[0, 0, 0, 0, 12, 30, cell, 0, 0, THIN]) } else { cell };
         let second = tree.node(49, &[0, 0, 0, 0, 20, 80, held, 0, 0, THIN]);
@@ -587,6 +592,17 @@ pub(crate) mod made {
         older_in(&[(CHARACTERS, 1, text(content))], if framed { Held::Frame } else { Held::Fitted })
     }
 
+    /// Its text in the only cell of a table, whose row is stored as if it had
+    /// two lines.
+    pub fn older_table(content: &str) -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text(content))], Held::Table)
+    }
+
+    /// Its text above a frame, in a block stored higher than the text.
+    pub fn older_above_a_frame(content: &str) -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text(content))], Held::AboveAFrame)
+    }
+
     /// What the column of an older document holds.
     #[derive(Clone, Copy, PartialEq)]
     enum Held<'a> {
@@ -594,6 +610,10 @@ pub(crate) mod made {
         Fitted,
         Frame,
         Drawing(&'a [u16]),
+        /// A table with one row, stored 24 points high.
+        Table,
+        /// A text as high as itself, stored as 60, above an empty frame.
+        AboveAFrame,
     }
 
     fn older_in(content: &[(u16, u16, Vec<u8>)], held: Held<'_>) -> Vec<u8> {
@@ -606,10 +626,30 @@ pub(crate) mod made {
             at
         };
         const FITTED: u16 = 0x6000;
-        let looks = if matches!(held, Held::Fitted | Held::Frame) { FITTED } else { 0 };
-        let block = node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, looks, 0]);
+        let mut table = 0;
+        let looks = if matches!(held, Held::Fitted | Held::Frame | Held::AboveAFrame) { FITTED } else { 0 };
+        const FRAMED: [u16; 11] = [0, 0, 0, 0, 0, 80, 24, 0, 0, 0, 0];
+        let block = match held {
+            Held::Table => {
+                let column = node(46, &[0, 0, 0, 80, 0]);
+                let cell = node(50, &[0, 0, 0, 2, 0, 0, 0, 0, 80, 24, 0, 0, 0, column, 0]);
+                let row = node(49, &[0, 0, 0, 24, 80, cell, 0, 0, 0]);
+                let rows = node(51, &[0, 0, 0, 80, 24, row]);
+                let columns = node(48, &[0, 0, 0, 0, 80, column]);
+                let whole = node(46, &[0, rows, 0, 80, 0, columns]);
+                table = node(44, &[0, 0, 0, 80, 24, whole, 0, 0, 0, 0, 0]);
+                cell
+            }
+            Held::AboveAFrame => {
+                let frame = node(43, &[&FRAMED[..], &[0, 0, 0, 0, 2, 0x1100]].concat());
+                let below = node(54, &[0, 0, 0, 0, 0, 0, 100, 24, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0]);
+                node(53, &[0, below, 0, 1, 0, 0, 0, 0, 100, 60, 0, 0, looks, 0])
+            }
+            _ => node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, looks, 0]),
+        };
         let frame = match held {
-            Held::Text | Held::Fitted => None,
+            Held::Text | Held::Fitted | Held::AboveAFrame => None,
+            Held::Table => Some(node(45, &[&FRAMED[..], &[table, 0, 0, 0, 2, 0x1100]].concat())),
             Held::Frame => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
             Held::Drawing(_) => Some(node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
         };
@@ -656,7 +696,7 @@ pub(crate) mod made {
         }
         let drawings = match held {
             Held::Drawing(store) => Some((8, store)),
-            Held::Text | Held::Fitted | Held::Frame => None,
+            Held::Text | Held::Fitted | Held::Frame | Held::Table | Held::AboveAFrame => None,
         };
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
@@ -675,17 +715,21 @@ pub(crate) mod made {
         out.into_iter().flat_map(u16::to_be_bytes).collect()
     }
 
-    fn font(family: u16, set: &[u16]) -> Vec<u8> {
+    /// The character sets of a usual font: the letters, and those with the
+    /// hyphen and the wild card.
+    const USUAL: &[usize] = &[0, 0x21, 0xF0];
+
+    /// The same characters stand for each of these character sets.
+    fn font(family: u16, sets: &[usize], set: &[u16]) -> Vec<u8> {
         let mut words = vec![0; 14];
         words[3] = 1;
         words[12] = 14;
-        // The font: its character sets, then its description. The same set
-        // stands for the letters and for the one that has the hyphen.
-        const SETS: usize = 0x22;
+        // The font: its character sets, then its description.
+        const SETS: usize = 0xF1;
         let font = words.len();
         words.resize(font + 12 + 2 * SETS, 0);
         words[font + 3] = SETS as u16;
-        for set in [0, SETS - 1] {
+        for set in sets {
             words[font + 12 + 2 * set] = 12 + 2 * SETS as u16 + 5;
         }
         words.push(0);
@@ -700,12 +744,21 @@ pub(crate) mod made {
     /// Their picture is one row of four pixels less than the width, just
     /// above the baseline; the space's is empty, and `~` is not there.
     pub fn pictures(family: u16, width: u8, mica: u16) -> Vec<u8> {
+        with_sets(family, USUAL, width, mica)
+    }
+
+    /// The same without the hyphen and the wild card.
+    pub fn letters(family: u16, width: u8, mica: u16) -> Vec<u8> {
+        with_sets(family, &[0], width, mica)
+    }
+
+    fn with_sets(family: u16, sets: &[usize], width: u8, mica: u16) -> Vec<u8> {
         let mut set = vec![0, 0, 0x200, 0, 0, 1, 1, 0, 0, 0, 0, 0];
         set.extend((0..256).map(|c| if c == 0x20 { 2 } else { 1 }));
         set.extend((0..256).map(|c| if c == 0x7E { 0xFFFF } else { mica }));
         set.extend([u16::from_be_bytes([width; 2]); 128]);
         set.extend([0, !(0xFFFF_u32 >> (width - 4)) as u16, 0]);
-        font(family, &set)
+        font(family, sets, &set)
     }
 
     /// The font the workstation writes names in, `width` pixels a letter.
@@ -790,7 +843,7 @@ pub(crate) mod made {
     pub fn widths(family: u16, mica: u16) -> Vec<u8> {
         let mut set = vec![0, 0, 0x2FF, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         set.extend([mica; 256]);
-        font(family, &set)
+        font(family, USUAL, &set)
     }
 }
 
@@ -1094,6 +1147,40 @@ fn a_cell_in_a_row_within_a_row_is_shown_where_the_row_is() {
 }
 
 #[test]
+fn a_row_of_an_older_table_is_as_high_as_its_text_is_now() {
+    let high = |content| inked(&made::older_table(content)).len();
+    assert_eq!([high("|ab"), high("|ab;cd")], [12, 24]);
+}
+
+#[test]
+fn what_follows_an_older_block_stands_where_its_text_ends_now() {
+    let frame = |content| inked(&made::older_above_a_frame(content)).into_iter().find(|row| row.2 == 89).unwrap().0;
+    assert_eq!([frame("|ab"), frame("|ab;cd")], [22, 34]);
+}
+
+#[test]
+fn a_character_set_that_a_font_lacks_is_shown_from_classic() {
+    const CLASSIC: u16 = 0;
+    let first = |fonts: &[Vec<u8>]| drawn(&document("|a-b", LEFT, 1), fonts).remove(0);
+    let letters = made::letters(1, 10, TEN);
+    // Classic's hyphen is wider than the letters.
+    assert_eq!(first(&[letters, pictures(CLASSIC, 14, TEN)]), [10, 20, 34]);
+}
+
+#[test]
+fn the_wild_card_has_the_same_picture_in_every_font() {
+    let mut fonts = ScreenFonts::default();
+    for (family, width) in [(1, 10), (2, 20)] {
+        fonts.add(&pictures(family, width, TEN)).unwrap();
+    }
+    for family in [1, 2] {
+        let card = fonts.glyph(Face::read(&made::face(family)).unwrap(), 0xF0E5).unwrap();
+        let row = |y| card.columns().map(|x| if card.black(x, y) { '#' } else { '.' }).collect::<String>();
+        assert_eq!([row(0), row(5)], [".###########....", ".#...###...#...."]);
+    }
+}
+
+#[test]
 fn a_font_of_widths_only_borrows_the_widest_pictures_that_are_no_wider() {
     let paper = widths(1, 340);
     let fonts = [pictures(2, 6, 200), paper.clone(), pictures(3, 8, 330), pictures(4, 12, 400)];
@@ -1281,6 +1368,12 @@ fn a_divided_column_has_a_line_under_its_heading_and_between_its_parts() {
         (16, vec![15, 17, 45, 46, 65, 66, 93, 95]),
         (20, vec![15, 95]),
     ]);
+}
+
+#[test]
+fn room_above_and_below_the_parts_of_a_column_raises_their_line() {
+    let parts = |document: &[u8]| shape(document).into_iter().find(|(_, x)| x.contains(&65)).unwrap().0;
+    assert_eq!(parts(&table("", true, 0)) - parts(&made::table_with_low_parts(2, 1)), 3);
 }
 
 #[test]

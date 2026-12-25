@@ -244,8 +244,19 @@ impl ScreenFonts {
         }
     }
 
+    /// The font itself, or Classic of its size for a character set it lacks.
+    fn with_set(&self, face: Face, set: u8) -> Face {
+        const LETTERS: u8 = 0;
+        if self.sets.contains_key(&(face, LETTERS)) && !self.sets.contains_key(&(face, set)) {
+            Face { size: face.size, look: 0x40, family: 0x6000, width: 0 }
+        } else {
+            face
+        }
+    }
+
     /// Whether there is anything to show of a character set.
     pub(super) fn shows(&self, face: Face, set: u8) -> bool {
+        let face = self.with_set(face, set);
         self.sets.get(&(face, set)).is_some_and(|s| match s.kind {
             Kind::Pictures => true,
             Kind::Widths => self.stand_ins.get(&face).is_some_and(|other| self.sets.contains_key(&(other.face, set))),
@@ -291,8 +302,13 @@ impl ScreenFonts {
 
     pub(super) fn glyph(&self, face: Face, code: u16) -> Option<Glyph<'_>> {
         let [set, c] = code.to_be_bytes();
+        let face = self.with_set(face, set);
         let &CharacterSet { file, at, kind } = self.sets.get(&(face, set))?;
         let words = self.files[file].get(at..)?;
+        if code == WILD_CARD {
+            let mica = (*words.get(if kind == Kind::Pictures { MICAS } else { MICAS_ALONE } + usize::from(c))?).into();
+            return Some(Glyph { width: 13, mica, left: 0, right: 16, ascent: 9, height: 12, raster: &WILD_CARD_PICTURE });
+        }
         match kind {
             Kind::Pictures => pictured(words, c.into()),
             Kind::Widths => {
@@ -305,6 +321,10 @@ impl ScreenFonts {
         }
     }
 }
+
+/// The wild card of a search has a picture of its own in every font.
+const WILD_CARD: u16 = 0xF0E5;
+const WILD_CARD_PICTURE: [u16; 12] = [0x7FF0, 0x4010, 0x58D0, 0x58D0, 0x4D90, 0x4710, 0x4710, 0x4D90, 0x58D0, 0x58D0, 0x4010, 0x7FF0];
 
 /// A character of a character set with pictures.
 fn pictured(words: &[u16], c: usize) -> Option<Glyph<'_>> {

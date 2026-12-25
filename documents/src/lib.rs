@@ -10,8 +10,8 @@ mod breaks;
 mod draw;
 mod extract;
 mod family;
-pub mod icon;
 mod grid;
+pub mod icon;
 mod illustration;
 mod image;
 mod layout;
@@ -42,8 +42,8 @@ mod tests;
 pub use draw::{Picture, View};
 pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
-
 pub use symbols::Points;
+
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
 use layout::Layout;

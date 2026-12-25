@@ -244,8 +244,14 @@ impl<'a> Layout<'a> {
         dots
     }
 
+    /// How high the text of a cell is, which GlobalView measures again if it is
+    /// of ViewPoint 2.
+    pub fn measured(&self, block: &Block) -> Result<i32> {
+        Ok(if self.older { self.lay(&Block { lines: usize::MAX, ..*block })?.height } else { block.size.height })
+    }
+
     /// A block that is as large as its text. GlobalView measures those of
-    /// ViewPoint 2 again.
+    /// ViewPoint 2 again. A line of anchors alone stays as it was.
     pub fn fitted(&self, block: Block) -> Result<Block> {
         if !self.older || block.in_table || !(block.fits_width || block.fits_height) {
             return Ok(block);
@@ -259,7 +265,7 @@ impl<'a> Layout<'a> {
         Ok(Block {
             size: Size {
                 width: if block.fits_width { width } else { block.size.width },
-                height: if block.fits_height { laid.height } else { block.size.height },
+                height: if block.fits_height && !laid.lines.is_empty() { laid.height } else { block.size.height },
             },
             ..block
         })
