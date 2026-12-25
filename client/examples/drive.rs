@@ -296,6 +296,7 @@ fn main() {
             }
             ("at", [x, y]) => w.press(egui::pos2(*x, *y), PointerButton::Primary, 1),
             ("rightat", [x, y]) => w.press(egui::pos2(*x, *y), PointerButton::Secondary, 1),
+            ("doubleat", [x, y]) => w.press(egui::pos2(*x, *y), PointerButton::Primary, 2),
             ("drag", [x, y, x2, y2]) => w.drag(egui::pos2(*x, *y), egui::pos2(*x2, *y2)),
             ("scroll", [x, y, by]) => {
                 w.frame(vec![Event::PointerMoved(egui::pos2(*x, *y))]);

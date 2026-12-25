@@ -30,6 +30,9 @@ impl Item {
     pub fn type_name(&self) -> String {
         if self.is_folder() && self.entry.file_type <= 1 {
             t!("files-folder")
+        } else if self.entry.file_type == 4 {
+            // A letter from an in basket, which the workstation files as empty.
+            t!("files-mail-note")
         } else {
             drongo_manager::file_types::name(u64::from(self.entry.file_type))
         }

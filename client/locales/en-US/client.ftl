@@ -105,6 +105,7 @@ files-name = Name
 files-size = Size
 files-type = Type
 files-folder = Folder
+files-mail-note = Mail Note
 files-version = Ver
 files-version-long = Version
 files-modified = Modified

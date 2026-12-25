@@ -260,6 +260,11 @@ impl Files<'_> {
 
     fn held_entry(&self, h: &Held) -> Result<Entry> {
         let of = h.attributes()?;
+        // A serialized file has only the date it was made, as a rule.
+        let changed = match desktop::long(&of, fa::MODIFIED_ON) {
+            0 => desktop::long(&of, fa::CREATED_ON),
+            t => t,
+        };
         let folder = desktop::value(&of, fa::IS_DIRECTORY).and_then(|v| v.first()) == Some(&1);
         Ok(Entry {
             key: h.key.clone(),
@@ -268,7 +273,7 @@ impl Files<'_> {
             kind: if folder { Kind::Folder } else { Kind::File },
             file_type: desktop::long(&of, fa::TYPE),
             size: if folder { 0 } else { h.item()?.data.len() as u64 },
-            modified: self.client.unix(desktop::long(&of, fa::MODIFIED_ON)),
+            modified: self.client.unix(changed),
             at: desktop::value(&of, ICON_PLACE).and_then(icon_place),
         })
     }
@@ -347,7 +352,13 @@ impl Files<'_> {
             let of = h.attributes()?;
             let by = |kind| desktop::value(&of, kind).and_then(who);
             let created = self.client.unix(desktop::long(&of, fa::CREATED_ON));
-            return Ok(Details { entry: self.held_entry(&h)?, created, created_by: by(fa::CREATED_BY), modified_by: by(fa::MODIFIED_BY), read: None, rights: rights::READ });
+            let mut entry = self.held_entry(&h)?;
+            if let [_, _] = place.path.as_slice() {
+                // The desktop itself: when it was stored.
+                let (n, c) = self.find(place)?;
+                entry.modified = self.entry(&n, &c.ok_or(Problem::NotFound)?).modified;
+            }
+            return Ok(Details { entry, created, created_by: by(fa::CREATED_BY), modified_by: by(fa::MODIFIED_BY), read: None, rights: rights::READ });
         }
         let (n, c) = self.find(place)?;
         let c = c.ok_or(Problem::NotFound)?;

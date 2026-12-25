@@ -14,7 +14,9 @@ use xerox_documents::{xchar, Document, DocumentError, View};
 /// The file types a document has.
 const DOCUMENT: u32 = 4353;
 pub(super) const INTERPRESS: u32 = 4361;
-const BOOKS: [u32; 2] = [4444, 5640];
+/// Books and shared books of ViewPoint and of GlobalView, and the shared
+/// ones as they stand in a drawer.
+const BOOKS: [u32; 5] = [4444, 4534, 4531, 5152, 5640];
 /// The most text shown, in bytes.
 const MAX_TEXT: usize = 1 << 20;
 /// The width of a small picture, in pixels at least.

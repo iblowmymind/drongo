@@ -232,7 +232,8 @@ fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     };
     let note = [at(named("Re: Fence", files::MAIL_NOTE, false), 96, 81), vec![(4687, fa::string_value(b"Paint it."))]].concat();
     let kit = serial_two(&at(named("Kit", 1, true), 240, 153), b"", &[serial_two(&named("Brush", T_TEXT, false), b"thin", &[])]);
-    let all = serial_two(&named("Tom:Drongo:Xerox", 4352, true), b"", &[serial_two(&note, b"", &[]), kit]);
+    let book = serial_two(&[named("Fences", 4534, true), vec![(fa::CREATED_ON, fa::long_value(2_177_452_800 + 86_400))]].concat(), b"", &[serial_two(&named("One", T_TEXT, false), b"", &[])]);
+    let all = serial_two(&named("Tom:Drongo:Xerox", 4352, true), b"", &[serial_two(&note, b"", &[]), kit, book]);
     let service = crate::exec::remote::filing_over(&s, Tree::new(Vec::new())).with_activity(s.filing_activity.clone());
     let tree = service.tree();
     let desktops = tree.child_node(&tree.roots().next().unwrap(), DESKTOPS).unwrap();
@@ -244,7 +245,11 @@ fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     let tom = client(&s, "Tom");
     let desktop = tom.files().desktop().unwrap();
     let icons = tom.files().list(&desktop).unwrap();
-    assert_eq!(icons.iter().map(|e| (e.name.as_str(), e.kind, e.at)).collect::<Vec<_>>(), [("Re: Fence", files::Kind::File, Some((1, 1))), ("Kit", files::Kind::Folder, Some((3, 2)))]);
+    assert_eq!(icons.iter().map(|e| (e.name.as_str(), e.kind, e.at)).collect::<Vec<_>>(), [("Re: Fence", files::Kind::File, Some((1, 1))), ("Kit", files::Kind::Folder, Some((3, 2))), ("Fences", files::Kind::Folder, None)]);
+    assert_eq!(icons[2].modified, tom.unix(2_177_452_800 + 86_400), "the only date a serialized file has");
+    assert!(tom.files().details(&desktop).unwrap().entry.modified > 0, "when it was stored");
+    let documents::Opened::Book(chapters) = tom.open(&documents::Which::File(desktop.child("2"))).unwrap() else { panic!() };
+    assert_eq!(chapters[0].entry.name, "One");
     let documents::Opened::Text(words) = tom.open(&documents::Which::File(desktop.child("0"))).unwrap() else { panic!() };
     assert_eq!(words, "Paint it.");
     let kit = desktop.child("1");

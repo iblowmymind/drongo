@@ -51,6 +51,15 @@ pub enum Xerox {
     Text,
     Dictionary,
     Drawer,
+    PostScript,
+    InBasket,
+    /// An in basket with mail that has not been read.
+    NewMail,
+    OutBasket,
+    /// A File Service, as it stands on a desktop.
+    FileServer,
+    Directory,
+    Printer,
 }
 
 impl Xerox {
@@ -62,12 +71,19 @@ impl Xerox {
             4365 | 4388 => Xerox::RecordFile,
             4381 => Xerox::Spreadsheet,
             4428 => Xerox::Canvas,
-            4444 => Xerox::Book,
-            5640 => Xerox::SharedBook,
+            4444 | 4534 => Xerox::Book,
+            4531 | 5152 | 5640 => Xerox::SharedBook,
             4361 => Xerox::Interpress,
-            5 | 4418 => Xerox::MailNote,
+            4 | 5 | 4418 => Xerox::MailNote,
             2 | 4226 => Xerox::Text,
             4383 | 4456 | 4465 => Xerox::Dictionary,
+            4508 => Xerox::PostScript,
+            4225 | 4355 => Xerox::InBasket,
+            4416 => Xerox::NewMail,
+            4360 => Xerox::OutBasket,
+            4396 => Xerox::FileServer,
+            4356 => Xerox::Directory,
+            4371 | 4443 | 6572..=6574 => Xerox::Printer,
             _ if folder => Xerox::Folder,
             _ => Xerox::Document,
         }
@@ -87,21 +103,28 @@ impl Xerox {
             Xerox::Text => include_str!("../icons/text.svg"),
             Xerox::Dictionary => include_str!("../icons/dict.svg"),
             Xerox::Drawer => include_str!("../icons/drawer.svg"),
+            Xerox::PostScript => include_str!("../icons/postscript.svg"),
+            Xerox::InBasket => include_str!("../icons/in-basket.svg"),
+            Xerox::NewMail => include_str!("../icons/new-mail.svg"),
+            Xerox::OutBasket => include_str!("../icons/out-basket.svg"),
+            Xerox::FileServer => include_str!("../icons/server.svg"),
+            Xerox::Directory => include_str!("../icons/directory.svg"),
+            Xerox::Printer => include_str!("../icons/printer.svg"),
         }
     }
 
     /// The same shape simplified for a row of a list.
     fn small(self) -> &'static str {
         match self {
-            Xerox::Folder => include_str!("../icons/small-folder.svg"),
+            Xerox::Folder | Xerox::FileServer | Xerox::Directory => include_str!("../icons/small-folder.svg"),
             Xerox::Document => include_str!("../icons/small-file.svg"),
             Xerox::Spreadsheet => include_str!("../icons/small-sheet.svg"),
             Xerox::RecordFile => include_str!("../icons/small-table.svg"),
             Xerox::Book => include_str!("../icons/small-book.svg"),
             Xerox::SharedBook => include_str!("../icons/small-shared.svg"),
             Xerox::Canvas => include_str!("../icons/small-canvas.svg"),
-            Xerox::Interpress => include_str!("../icons/small-print.svg"),
-            Xerox::MailNote => include_str!("../icons/small-note.svg"),
+            Xerox::Interpress | Xerox::PostScript | Xerox::Printer => include_str!("../icons/small-print.svg"),
+            Xerox::MailNote | Xerox::InBasket | Xerox::NewMail | Xerox::OutBasket => include_str!("../icons/small-note.svg"),
             Xerox::Text | Xerox::Dictionary => include_str!("../icons/small-text.svg"),
             Xerox::Drawer => include_str!("../icons/small-drawer.svg"),
         }
@@ -111,7 +134,7 @@ impl Xerox {
     fn name_box(self) -> Rect {
         let (x, y, w, h) = match self {
             Xerox::Document => (11., 20., 47., 40.),
-            Xerox::Interpress | Xerox::MailNote => (11., 24., 47., 36.),
+            Xerox::Interpress | Xerox::PostScript | Xerox::MailNote => (11., 24., 47., 36.),
             Xerox::Folder | Xerox::RecordFile => (5., 23., 54., 37.),
             Xerox::Spreadsheet => (15.5, 22., 43., 38.),
             Xerox::Book => (12., 24., 43., 37.),
@@ -120,6 +143,9 @@ impl Xerox {
             Xerox::Text => (5., 32., 54., 29.),
             Xerox::Dictionary => (5., 24., 54., 36.),
             Xerox::Drawer => (9., 29., 46., 28.),
+            Xerox::InBasket | Xerox::NewMail | Xerox::OutBasket => (5., 48., 54., 13.),
+            Xerox::FileServer | Xerox::Directory => (5., 38., 54., 22.),
+            Xerox::Printer => (5., 45., 54., 16.),
         };
         Rect::from_min_size(egui::pos2(x, y - 1.), egui::vec2(w, h))
     }
@@ -197,7 +223,12 @@ pub fn xerox(ui: &egui::Ui, look: &Look, icon: Xerox, name: &str, rect: Rect, st
     let field = icon.name_box();
     let field = Rect::from_min_size(rect.min + field.min.to_vec2() * k, field.size() * k).shrink2(egui::vec2(1., 0.));
     let font = drongo_manager::ui::style::strong_font(ui);
+    // A basket is named for a person or a list: the object alone, as it is
+    // seen on the workstation.
+    let basket = matches!(icon, Xerox::InBasket | Xerox::NewMail);
+    let name = name.split(':').next().filter(|_| basket).unwrap_or(name);
     let mut job = egui::text::LayoutJob::simple(name.to_string(), font, text, field.width());
+    job.wrap.max_rows = ((field.height() + 2.) / 17.).max(1.) as usize;
     job.halign = egui::Align::Center;
     job.sections.iter_mut().for_each(|s| s.format.line_height = Some(17.));
     let galley = ui.painter().layout_job(job);

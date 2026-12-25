@@ -2,7 +2,7 @@
 //! left them, and folders that open in a window.
 
 use super::files::Item;
-use super::{narrow, paint, Here};
+use super::{narrow, paint, Here, Page};
 use crate::art::{self, App};
 use crate::link::Ask;
 use crate::model::{Details, Entry, EntryKind, Place};
@@ -101,6 +101,14 @@ fn open(here: &mut Here, st: &mut State, place: Place, e: &Entry) {
         here.open(place, e);
         return;
     }
+    // These stand for a service and hold nothing.
+    let icon = Item::from(e.clone()).icon();
+    for (service, page) in [(art::Xerox::FileServer, Page::Files), (art::Xerox::Printer, Page::Print)] {
+        if icon == service {
+            here.go = Some(page);
+            return;
+        }
+    }
     st.chosen = None;
     // One that is open comes to the front.
     if let Some(n) = st.windows.iter().position(|w| w.place == place) {
@@ -109,7 +117,7 @@ fn open(here: &mut Here, st: &mut State, place: Place, e: &Entry) {
         return;
     }
     st.made += 1;
-    st.windows.push(Window { id: st.made, place, name: e.name.clone(), list: Ask::default(), sort: Sort::default() });
+    st.windows.push(Window { id: st.made, place, name: here.me.familiar(&e.name).to_string(), list: Ask::default(), sort: Sort::default() });
 }
 
 fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, phone: bool) -> Option<Do> {
