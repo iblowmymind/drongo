@@ -390,3 +390,16 @@ fn a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no
     let out = session(&srv, "file\rcreate volume\rBad*Name\rDrongo\r");
     assert!(out.contains("Illegal character.") && out.contains("The specified volume already exists."), "{out}");
 }
+
+/// Workstations list every entry that is a file service, and would show the
+/// server as one more, with no drawers.
+#[test]
+fn a_server_whose_volumes_have_other_names_is_no_file_service_itself() {
+    let srv = server("own-entry");
+    let files = |n: &str| srv.chs.retrieve_item(&crate::chs::Name::new(n, "Drongo", "Xerox"), crate::chs::property::FILE_SERVICE).is_ok();
+    assert!(files("Drongo"));
+    session(&srv, "file\rcreate volume\rSpare\ronline volume\r");
+    assert!(files("Spare") && files("Drongo"));
+    session(&srv, "file\roffline volume\r1\rchange volume\rFiles\ry\ronline volume\r");
+    assert!(files("Files") && !files("Drongo"), "{:?}", srv.fs.volumes().unwrap().iter().map(|v| v.name.clone()).collect::<Vec<_>>());
+}

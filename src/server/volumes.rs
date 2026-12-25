@@ -47,8 +47,20 @@ impl Server {
         }
         crate::xns::register_service(&self.chs, &n, self.courier_address(), property::FILE_SERVICE).map_err(NotOnline::Clearinghouse)?;
         self.fs.set_state(volume, State::Online).map_err(NotOnline::Volumes)?;
+        self.offer_no_filing_of_its_own();
         self.volumes_changed();
         Ok(())
+    }
+
+    /// Without volumes the server's own entry is a file service, for clients
+    /// to find; once it has some, only a volume of its name makes it one
+    /// (a Xerox server's volumes are entries of their own).
+    fn offer_no_filing_of_its_own(&self) {
+        let own = self.name();
+        let is_own = |v: &str| Name::parse(v, &self.chs.default).to_string().eq_ignore_ascii_case(&own);
+        if self.fs.volumes().is_ok_and(|all| !all.iter().any(|v| is_own(&v.name))) {
+            let _ = self.chs.delete_property(&Name::parse(&own, &Name::default()), property::FILE_SERVICE);
+        }
     }
 
     /// Take a volume off-line, or close it, ending its users' sessions.
