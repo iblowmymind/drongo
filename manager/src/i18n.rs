@@ -21,6 +21,24 @@ mod bundled {
     include!(concat!(env!("OUT_DIR"), "/locales.rs"));
 }
 
+/// The bundled files of a program: each locale's name and its files (name,
+/// text).
+pub type Locales = &'static [(&'static str, &'static [(&'static str, &'static str)])];
+
+/// The words of a program built of the manager's parts, besides these.
+static MORE: std::sync::OnceLock<Locales> = std::sync::OnceLock::new();
+
+/// Add a program's own words (its `LOCALES`).  Call once, before any text
+/// is shown; the locales there are stay this crate's.
+pub fn add(words: Locales) {
+    if MORE.set(words).is_ok() {
+        if let (Some(b), Ok(mut c)) = (bundle(BASE), CATALOG.write()) {
+            c.base = b;
+            c.chosen = c.chosen.take().and_then(|(l, _)| bundle_for(&l).map(|b| (l, b)));
+        }
+    }
+}
+
 /// The base locale, complete by rule.
 pub const BASE: &str = "en-US";
 
@@ -49,7 +67,8 @@ fn bundle(locale: &str) -> Option<Bundle> {
     let mut b = FluentBundle::new_concurrent(vec![id]);
     // Directional isolation marks would show as boxes in egui's fonts.
     b.set_use_isolating(false);
-    for (_, text) in files.iter() {
+    let more = MORE.get().and_then(|m| m.iter().find(|(name, _)| name.eq_ignore_ascii_case(locale))).map_or(&[][..], |(_, files)| *files);
+    for (_, text) in files.iter().chain(more) {
         let res = match FluentResource::try_new((*text).to_string()) {
             Ok(r) | Err((r, _)) => r,
         };

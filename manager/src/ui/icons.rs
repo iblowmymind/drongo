@@ -19,6 +19,8 @@ pub enum Icon {
     Picture,
     Home,
     Download,
+    Upload,
+    Printer,
     Desktop,
     Network,
     Disk,
@@ -195,6 +197,16 @@ pub fn paint(painter: &egui::Painter, icon: Icon, center: Pos2, size: f32, color
             line(&[(0., -7.), (0., 2.5)]);
             line(&[(-3.8, -1.3), (0., 2.5), (3.8, -1.3)]);
             line(&[(-6., 6.5), (6., 6.5)]);
+        }
+        Icon::Upload => {
+            line(&[(0., 2.5), (0., -7.)]);
+            line(&[(-3.8, -3.2), (0., -7.), (3.8, -3.2)]);
+            line(&[(-6., 6.5), (6., 6.5)]);
+        }
+        Icon::Printer => {
+            line(&[(-4., -2.5), (-4., -7.), (4., -7.), (4., -2.5)]);
+            line(&[(-4., 3.5), (-7., 3.5), (-7., -2.5), (7., -2.5), (7., 3.5), (4., 3.5)]);
+            closed(&[(-4., 1.), (4., 1.), (4., 7.), (-4., 7.)]);
         }
         Icon::Desktop => {
             rect(-7., -6., 7., 3.);

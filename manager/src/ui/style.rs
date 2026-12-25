@@ -56,6 +56,16 @@ pub fn strong_style() -> TextStyle {
     TextStyle::Name(STRONG.into())
 }
 
+/// The face of titles at another size.
+pub fn title_font(size: f32) -> FontId {
+    FontId::new(size, family(TITLE_FACE))
+}
+
+/// The faces of text and of strong text at another size.
+pub fn text_font(size: f32, strong: bool) -> FontId {
+    FontId::new(size, family(if strong { STRONG } else { TEXT_FACE }))
+}
+
 /// The font of strong body text, for text painted by hand.
 pub fn strong_font(ui: &egui::Ui) -> FontId {
     let styles = &ui.style().text_styles;
@@ -140,6 +150,7 @@ impl HostLook {
 /// what heads or commands it (table headings, toolbars, panel titles) is
 /// a tone off it, and what surrounds it (sidebar, menu and status bars)
 /// another.  Lines, not space, part one area from the next.
+#[derive(Clone, Copy)]
 struct Palette {
     /// The sidebar, the menu bar and the status bar.
     chrome: Color32,
@@ -234,8 +245,44 @@ const DARK: Palette = Palette {
     shadow: 110,
 };
 
-fn palette(dark: bool) -> &'static Palette {
-    if dark { &DARK } else { &LIGHT }
+fn palette(dark: bool) -> Palette {
+    let base = if dark { DARK } else { LIGHT };
+    let tints = TINTS.read().map_or(Tints::default(), |t| *t);
+    match if dark { tints.dark } else { tints.light } {
+        Some(t) => Palette { edge: [base.edge[0], t.accent, t.accent], accent: t.accent, accent_fill: t.fill, selection: t.selection, ..base },
+        None => base,
+    }
+}
+
+/// The colours a program built of these parts takes for its own in place
+/// of the blue.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tint {
+    /// Links, the focus ring.
+    pub accent: Color32,
+    /// The default button, under white text.
+    pub fill: Color32,
+    /// Selected rows, under the usual text.
+    pub selection: Color32,
+}
+
+/// The tint of either theme; none is the manager's own look.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Tints {
+    pub light: Option<Tint>,
+    pub dark: Option<Tint>,
+}
+
+static TINTS: std::sync::RwLock<Tints> = std::sync::RwLock::new(Tints { light: None, dark: None });
+
+/// Take `tints` from now on, everywhere in this program.  The manager
+/// never does: it looks the same for every server.
+pub fn tint(ctx: &egui::Context, tints: Tints) {
+    if let Ok(mut t) = TINTS.write() {
+        *t = tints;
+    }
+    ctx.set_style_of(egui::Theme::Light, style(false));
+    ctx.set_style_of(egui::Theme::Dark, style(true));
 }
 
 /// The fill of the default button.

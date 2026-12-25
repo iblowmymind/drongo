@@ -32,6 +32,9 @@ fn patience(method: &str) -> Duration {
 pub struct Endpoint {
     /// `host:port`, as the server's Management Address.
     pub address: String,
+    /// The cookie its sessions are kept as; a browser sees to that itself.
+    #[cfg_attr(target_family = "wasm", expect(dead_code, reason = "the browser keeps the cookies"))]
+    cookie: &'static str,
     session: Arc<Mutex<Session>>,
 }
 
@@ -45,7 +48,12 @@ struct Session {
 
 impl Endpoint {
     pub fn new(address: impl Into<String>) -> Endpoint {
-        Endpoint { address: address.into(), session: Arc::new(Mutex::new(Session { id: None, touched: Instant::now() })) }
+        Endpoint::of_app(address, drongo::api::COOKIE)
+    }
+
+    /// Of another of the server's apps, by its cookie.
+    pub fn of_app(address: impl Into<String>, cookie: &'static str) -> Endpoint {
+        Endpoint { address: address.into(), cookie, session: Arc::new(Mutex::new(Session { id: None, touched: Instant::now() })) }
     }
 
     /// With a session already open, which a program that runs the server
@@ -95,7 +103,7 @@ pub enum Error {
     /// has one.
     LoggedOff(String),
     /// The log on was refused, for this reason.
-    Refused(String),
+    Refused { status: u16, why: String },
     /// The answer was not JSON-RPC.
     Protocol(String),
     /// The server answered the call with a JSON-RPC error.
@@ -107,7 +115,7 @@ impl std::fmt::Display for Error {
         match self {
             Error::Unreachable(why) => f.write_str(&t!("client-unreachable", why = why)),
             Error::LoggedOff(_) => f.write_str(&t!("client-logged-off")),
-            Error::Refused(why) => f.write_str(why),
+            Error::Refused { why, .. } => f.write_str(why),
             Error::Protocol(why) => f.write_str(&t!("client-not-understood", why = why)),
             Error::Fault(fault) => f.write_str(&fault.message),
         }
@@ -209,7 +217,7 @@ impl Client {
         let r = self.wire.post(&self.endpoint, "/logon", &json!({"name": name, "password": password}).to_string(), ANSWER).await?;
         match r.status {
             200 => Ok(()),
-            status => Err(Error::Refused(r.text("message").unwrap_or_else(|| t!("client-http-status", status = status)))),
+            status => Err(Error::Refused { status, why: r.text("message").unwrap_or_else(|| t!("client-http-status", status = status)) }),
         }
     }
 

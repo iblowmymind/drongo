@@ -448,6 +448,11 @@ pub fn stamp(time: i64) -> String {
     stamp_in(time, &jiff::tz::TimeZone::system())
 }
 
+/// A Unix time as "19 Dec 2026 21:04" in this computer's time zone.
+pub fn day_and_time(time: i64) -> String {
+    jiff::Timestamp::from_second(time).map(|t| t.to_zoned(jiff::tz::TimeZone::system()).strftime("%-d %b %Y %H:%M").to_string()).unwrap_or_default()
+}
+
 /// A Unix time as "21:04:11" in this computer's time zone.
 pub fn clock(time: i64) -> String {
     jiff::Timestamp::from_second(time).map(|t| t.to_zoned(jiff::tz::TimeZone::system()).strftime("%H:%M:%S").to_string()).unwrap_or_default()

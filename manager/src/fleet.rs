@@ -582,7 +582,7 @@ impl Worker {
         let link = match e {
             Error::LoggedOff(name) => Link::LoggedOff(name.clone()),
             Error::Fault(f) if f.kind == FaultKind::NotSetUp => Link::NotSetUp,
-            Error::Unreachable(_) | Error::Refused(_) | Error::Protocol(_) | Error::Fault(_) => Link::Unreachable(e.to_string()),
+            Error::Unreachable(_) | Error::Refused { .. } | Error::Protocol(_) | Error::Fault(_) => Link::Unreachable(e.to_string()),
         };
         {
             let mut g = lock(&self.shared);

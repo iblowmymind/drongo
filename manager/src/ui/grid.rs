@@ -58,6 +58,9 @@ pub struct Clicked {
     pub column: usize,
     /// By a click, not by a key.
     pub clicked: bool,
+    /// By the other button, or a long touch; only where rows have a menu
+    /// ([`Grid::menus`]).
+    pub menu: bool,
     pub double: bool,
     /// A heading clicked, sorted by or not.
     pub heading: Option<usize>,
@@ -71,6 +74,9 @@ pub struct Grid<'a> {
     /// The rows ticked, when the first column has a box in each.
     ticks: Option<Ticked>,
     row: f32,
+    /// More rows that are chosen.
+    marked: Option<&'a dyn Fn(usize) -> bool>,
+    menus: bool,
     /// As tall as its rows, up to this; None fills the room there is.
     fit: Option<f32>,
 }
@@ -93,7 +99,7 @@ fn widths(columns: &[Col], saved: Option<&Vec<f32>>, room: f32) -> Vec<f32> {
 impl<'a> Grid<'a> {
     /// A table; `id` is what its columns' widths are remembered by.
     pub fn new(id: &'a str, columns: &'a [Col]) -> Grid<'a> {
-        Grid { id, columns, sort: None, selected: None, ticks: None, row: ROW, fit: None }
+        Grid { id, columns, sort: None, selected: None, ticks: None, row: ROW, marked: None, menus: false, fit: None }
     }
     pub fn sort(mut self, sort: &'a mut Sort) -> Grid<'a> {
         self.sort = Some(sort);
@@ -101,6 +107,21 @@ impl<'a> Grid<'a> {
     }
     pub fn selected(mut self, row: Option<usize>) -> Grid<'a> {
         self.selected = row;
+        self
+    }
+    /// Rows chosen besides the one the arrow keys move from.
+    pub fn marked(mut self, marked: &'a dyn Fn(usize) -> bool) -> Grid<'a> {
+        self.marked = Some(marked);
+        self
+    }
+    /// Rows have a menu: the other button is told of too.
+    pub fn menus(mut self) -> Grid<'a> {
+        self.menus = true;
+        self
+    }
+    /// Rows of another height, as for a finger.
+    pub fn row_height(mut self, height: f32) -> Grid<'a> {
+        self.row = height;
         self
     }
     /// The first column is of boxes; the one over them shows this, and a
@@ -136,7 +157,7 @@ impl<'a> Grid<'a> {
                     let rect = egui::Rect::from_min_size(egui::pos2(left, top + r as f32 * self.row), egui::vec2(room, self.row));
                     let over = ui.rect_contains_pointer(rect);
                     let v = ui.visuals();
-                    let fill = if self.selected == Some(r) {
+                    let fill = if self.selected == Some(r) || self.marked.is_some_and(|m| m(r)) {
                         v.selection.bg_fill
                     } else if over {
                         v.selection.bg_fill.gamma_multiply(0.35)
@@ -161,8 +182,9 @@ impl<'a> Grid<'a> {
                         cell(r, c, &mut child);
                         if over && ui.input(|i| i.pointer.interact_pos().is_some_and(|p| box_.x_range().contains(p.x))) {
                             let (one, two) = ui.input(|i| (i.pointer.primary_clicked(), i.pointer.button_double_clicked(egui::PointerButton::Primary)));
-                            if one {
-                                clicked = Clicked { row: Some(r), column: c, clicked: true, double: two, heading: None };
+                            let menu = self.menus && ui.input(|i| i.pointer.secondary_clicked());
+                            if one || menu {
+                                clicked = Clicked { row: Some(r), column: c, clicked: true, menu, double: two, heading: None };
                             }
                         }
                         x += w;
