@@ -368,16 +368,9 @@ impl Ports {
     pub fn open(dir: &Path) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
         let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA))?;
-        {
-            // Prefixes made before dial-in addresses and synchronous lines
-            // lack the columns.
-            let c = db.lock();
-            for (column, kind) in [("dial_in", "TEXT NOT NULL DEFAULT ''"), ("nrzi", "INTEGER NOT NULL DEFAULT 0"), ("idle_flags", "INTEGER NOT NULL DEFAULT 0")] {
-                if !c.prepare("SELECT 1 FROM pragma_table_info('ports') WHERE name = ?1")?.exists([column])? {
-                    c.execute(&format!("ALTER TABLE ports ADD COLUMN {column} {kind}"), [])?;
-                }
-            }
-        }
+        // Prefixes made before dial-in addresses and synchronous lines lack
+        // the columns.
+        db.add_columns(&[("ports", "dial_in", "TEXT NOT NULL DEFAULT ''"), ("ports", "nrzi", "INTEGER NOT NULL DEFAULT 0"), ("ports", "idle_flags", "INTEGER NOT NULL DEFAULT 0")])?;
         Ok(Ports { db, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
     }
 

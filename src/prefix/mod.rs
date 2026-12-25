@@ -24,7 +24,7 @@ mod upkeep;
 
 use crate::catalog::Service;
 use crate::maintenance;
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
@@ -100,18 +100,26 @@ impl Db {
     pub fn open(path: &Path, schema: &str) -> Result<Db> {
         let c = Connection::open(path)?;
         c.create_collation(c"XEROX", crate::xns::xchar::compare)?;
+        // Making the tables does not wait for the disk: after a power
+        // failure they are made again.
+        c.pragma_update(None, "synchronous", "NORMAL")?;
         upkeep::keep_compactable(&c)?;
         c.pragma_update(None, "journal_mode", "WAL")?;
         c.pragma_update(None, "foreign_keys", "ON")?;
         c.busy_timeout(std::time::Duration::from_secs(5))?;
-        c.execute_batch(META)?;
-        match upkeep::schema(&c)? {
-            Some(v) if v > SCHEMA => return Err(Error::Newer(v)),
-            _ => {
-                c.execute_batch(schema)?;
-                c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', ?1)", params![SCHEMA.to_string()])?;
-            }
+        // One commit makes all the tables, and none if they are there.
+        let t = Transaction::new_unchecked(&c, TransactionBehavior::Immediate)?;
+        t.execute_batch(META)?;
+        let version = upkeep::schema(&t)?;
+        if let Some(v) = version.filter(|v| *v > SCHEMA) {
+            return Err(Error::Newer(v));
         }
+        t.execute_batch(schema)?;
+        if version != Some(SCHEMA) {
+            t.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema', ?1)", params![SCHEMA.to_string()])?;
+        }
+        t.commit()?;
+        c.pragma_update(None, "synchronous", "FULL")?;
         Ok(Db { connection: Mutex::new(c), path: Some(path.to_path_buf()) })
     }
 
@@ -126,6 +134,43 @@ impl Db {
 
     pub fn lock(&self) -> MutexGuard<'_, Connection> {
         self.connection.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// Make changes in one commit.  Each commit waits for the disk, often a
+    /// hundredth of a second, and a server that starts opens some twenty
+    /// databases: what is changed as they open goes through this.
+    pub fn at_once<T>(&self, change: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Result<T> {
+        let c = self.lock();
+        let t = Transaction::new_unchecked(&c, TransactionBehavior::Immediate)?;
+        let made = change(&t)?;
+        t.commit()?;
+        Ok(made)
+    }
+
+    /// Run `f` without its changes here waiting for the disk.  Only for
+    /// changes that are made again if a power failure loses them, as those
+    /// of a start are at the next one.
+    pub fn repeatable<T>(&self, f: impl FnOnce() -> T) -> T {
+        let synchronous = |how: &str| {
+            let _ = self.lock().pragma_update(None, "synchronous", how);
+        };
+        synchronous("NORMAL");
+        let made = f();
+        synchronous("FULL");
+        made
+    }
+
+    /// Add the columns (table, name, type) that a database made before them
+    /// lacks.
+    pub fn add_columns(&self, columns: &[(&str, &str, &str)]) -> Result<()> {
+        self.at_once(|c| {
+            for (table, column, kind) in columns {
+                if !c.prepare("SELECT 1 FROM pragma_table_info(?1) WHERE name = ?2")?.exists([table, column])? {
+                    c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
+                }
+            }
+            Ok(())
+        })
     }
 
     /// A service's setting (a store whose schema has `SETTINGS`).
@@ -256,14 +301,15 @@ impl Prefix {
 
     /// The profile entries a new prefix starts with; existing ones stand.
     fn defaults(&self) -> Result<()> {
-        let c = self.config.lock();
-        for e in profile::PROFILE.iter().filter(|e| !profile::is_system_wide(e.section, e.entry)) {
-            c.execute("INSERT OR IGNORE INTO profile (section, entry, value) VALUES (?1, ?2, ?3)", params![e.section, e.entry, e.default])?;
-        }
-        for s in Service::ALL {
-            c.execute("INSERT OR IGNORE INTO services (name, active) VALUES (?1, ?2)", params![s.name(), i64::from(s.starts_active())])?;
-        }
-        Ok(())
+        self.config.at_once(|c| {
+            for e in profile::PROFILE.iter().filter(|e| !profile::is_system_wide(e.section, e.entry)) {
+                c.execute("INSERT OR IGNORE INTO profile (section, entry, value) VALUES (?1, ?2, ?3)", params![e.section, e.entry, e.default])?;
+            }
+            for s in Service::ALL {
+                c.execute("INSERT OR IGNORE INTO services (name, active) VALUES (?1, ?2)", params![s.name(), i64::from(s.starts_active())])?;
+            }
+            Ok(())
+        })
     }
 
     pub fn get(&self, section: &str, entry: &str) -> Option<String> {

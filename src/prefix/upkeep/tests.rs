@@ -18,6 +18,46 @@ fn rows(path: &Path) -> i64 {
     reader(path).unwrap().query_row("SELECT count(*) FROM t", [], |r| r.get(0)).unwrap()
 }
 
+/// How many commits are in the write-ahead log of the database `path`: its
+/// frames that say how many pages the database then has.
+fn commits(path: &Path) -> usize {
+    const HEADER: usize = 32;
+    const FRAME: usize = 24 + 4096;
+    let log = std::fs::read(path.with_extension("db-wal")).unwrap();
+    log.get(HEADER..).unwrap_or_default().as_chunks::<FRAME>().0.iter().filter(|f| f[4..8] != [0; 4]).count()
+}
+
+#[test]
+fn opening_a_new_database_waits_for_the_disk_once_and_an_unchanged_one_never() {
+    let p = temp("commits").join("a.db");
+    let many: String = (0..20).map(|i| format!("CREATE TABLE IF NOT EXISTS t{i} (id INTEGER PRIMARY KEY);")).collect();
+    let first = Db::open(&p, &many).unwrap();
+    assert_eq!(commits(&p), 1, "all of its tables in one commit");
+    // `first` stays open, or closing it would empty the log.
+    let again = Db::open(&p, &many).unwrap();
+    assert_eq!(commits(&p), 1, "nothing to write");
+    drop((first, again));
+}
+
+#[test]
+fn a_database_waits_for_the_disk_at_each_commit_except_while_it_repeats_a_start() {
+    const NORMAL: i64 = 1;
+    const FULL: i64 = 2;
+    let db = Db::open(&temp("waits").join("a.db"), TABLE).unwrap();
+    let waits = || number(&db.lock(), "synchronous").unwrap();
+    assert_eq!(waits(), FULL);
+    assert_eq!(db.repeatable(waits), NORMAL);
+    assert_eq!(waits(), FULL);
+}
+
+#[test]
+fn a_new_prefixs_whole_profile_is_written_in_one_commit() {
+    let d = temp("profile");
+    let p = super::super::Prefix::open(&d).unwrap();
+    assert!(p.config.at_once(|c| c.query_row("SELECT count(*) FROM profile", [], |r| r.get::<_, i64>(0))).unwrap() > 20);
+    assert_eq!(commits(&d.join("config.db")), 2, "its tables, then its entries");
+}
+
 #[test]
 fn compacting_gives_deleted_rows_space_back_and_empties_the_write_ahead_log() {
     let p = temp("compact").join("a.db");

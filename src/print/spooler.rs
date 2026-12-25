@@ -479,17 +479,8 @@ impl Spooler {
     pub fn open(root: &Path, sealer: Arc<Sealer>) -> Result<Arc<Spooler>> {
         std::fs::create_dir_all(root)?;
         let db = Db::open(&root.join("config.db"), SCHEMA)?;
-        {
-            // Prefixes made before these columns lack them.
-            let c = db.lock();
-            for (table, column, kind) in ADDED {
-                let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
-                if !has {
-                    c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
-                }
-            }
-            c.execute("UPDATE printers SET number = rowid WHERE number = 0", [])?;
-        }
+        db.add_columns(&ADDED)?;
+        db.lock().execute("UPDATE printers SET number = rowid WHERE number = 0", [])?;
         let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), encrypted: Mutex::default(), sealer, clock_offset: AtomicI64::new(0) });
         for p in s.printers()? {
             spool::sweep(&s.dir(&p.name).join("spool"));

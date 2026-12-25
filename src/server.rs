@@ -397,7 +397,8 @@ impl Server {
                 move |from, folder, name| crate::exec::remote::printer_file(&*me.upgrade()?, from, folder, name)
             }),
         );
-        {
+        // What a start registers in the Clearinghouse, every start does.
+        s.chs.db().repeatable(|| {
             let mut st = s.lock();
             st.attachment = s.attach_network();
             st.attached_with = s.network_settings();
@@ -409,7 +410,7 @@ impl Server {
                 st.run.insert(Service::Manager, Run::Started);
             }
             s.put_on_network(&mut st);
-        }
+        });
         s.keep_schedules();
         s.keep_in_step();
         s.keep_in_step_with_xerox();

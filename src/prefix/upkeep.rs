@@ -27,13 +27,16 @@ fn number(c: &Connection, pragma: &str) -> rusqlite::Result<i64> {
     c.pragma_query_value(None, pragma, |r| r.get(0))
 }
 
-/// Let a database give space back a little at a time.  One with tables
-/// already is rebuilt for it, once; if that can't be done now, it is used as
-/// it is and rebuilt another time.
+/// Let a database give space back a little at a time.  A new one only has
+/// to be told.  One with tables already is rebuilt for it, once; if that
+/// can't be done now, it is used as it is and rebuilt another time.
 pub(super) fn keep_compactable(c: &Connection) -> rusqlite::Result<()> {
     if number(c, "auto_vacuum")? != INCREMENTAL {
+        let new = number(c, "page_count")? == 0;
         c.pragma_update(None, "auto_vacuum", INCREMENTAL)?;
-        let _ = c.execute_batch("VACUUM;");
+        if !new {
+            let _ = c.execute_batch("VACUUM;");
+        }
     }
     Ok(())
 }

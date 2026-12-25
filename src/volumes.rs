@@ -203,20 +203,11 @@ impl Volumes {
     /// Open `fs/config.db` under the prefix folder `root` (`fs/`).
     pub fn open(root: &Path) -> Result<Volumes> {
         std::fs::create_dir_all(root)?;
-        let db = Db::open(&root.join("config.db"), SCHEMA)?;
-        {
-            let c = db.lock();
-            c.execute_batch(backup::SCHEMA)?;
-            // Columns a prefix made before them lacks: a drawer's host
-            // folder, the name a renamed drawer was made with, and an
-            // increment's days in cycle.
-            for (table, column, kind) in [("drawers", "host", "TEXT"), ("drawers", "first_name", "TEXT"), ("backup_log", "cycle", "INTEGER NOT NULL DEFAULT 7")] {
-                let has: bool = c.prepare("SELECT 1 FROM pragma_table_info(?1) WHERE name = ?2")?.exists([table, column])?;
-                if !has {
-                    c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
-                }
-            }
-        }
+        let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}", backup::SCHEMA))?;
+        // Columns a prefix made before them lacks: a drawer's host folder,
+        // the name a renamed drawer was made with, and an increment's days
+        // in cycle.
+        db.add_columns(&[("drawers", "host", "TEXT"), ("drawers", "first_name", "TEXT"), ("backup_log", "cycle", "INTEGER NOT NULL DEFAULT 7")])?;
         let v = Volumes { db, root: root.to_path_buf(), counted: Default::default(), changes: AtomicU64::new(0) };
         // Volumes made before the desktop directory have none.
         for vol in v.volumes()? {
