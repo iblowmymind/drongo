@@ -10,6 +10,7 @@ use super::{frame, style, widgets};
 use crate::fleet::Connection;
 use crate::model::{Domain, FileEntry, Found, SearchPage};
 use crate::saved::{Search, Tab};
+use crate::xerox_path;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -325,10 +326,7 @@ impl Browser {
     }
 }
 
-/// A name without its domain and organization.
-pub fn short(name: &str) -> &str {
-    name.split(':').next().unwrap_or(name)
-}
+pub use xerox_path::short;
 
 /// What a field takes from the Clearinghouse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -392,17 +390,14 @@ struct Folder {
 impl Folder {
     /// The folder `text` names, if its volume is one of `volumes`.
     fn of<'a>(text: &str, mut volumes: impl Iterator<Item = &'a str>) -> Option<Folder> {
-        let (volume, path) = text.trim().strip_prefix('[')?.split_once(']')?;
-        let volume = volumes.find(|v| short(v).eq_ignore_ascii_case(short(volume.trim())))?.to_string();
-        let path = path.trim_start_matches('<').split('>').filter(|p| !p.is_empty()).map(str::to_string).collect();
+        let (volume, path) = xerox_path::read(text);
+        let volume = volumes.find(|v| volume.is_some_and(|named| short(v).eq_ignore_ascii_case(short(named))))?.to_string();
         Some(Folder { volume, path, ..Folder::default() })
     }
 
     /// As the field takes it.
     fn text(&self) -> String {
-        let folders: String = self.path.iter().map(|p| format!("{p}>")).collect();
-        let open = if self.path.is_empty() { "" } else { "<" };
-        format!("[{}]{open}{folders}", short(&self.volume))
+        xerox_path::folder(short(&self.volume), &self.path)
     }
 
     /// The folder's own folders and files; clicking a folder goes into it.

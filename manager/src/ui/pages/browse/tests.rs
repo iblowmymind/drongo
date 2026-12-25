@@ -1,0 +1,579 @@
+use super::transfer::*;
+use super::*;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+fn entry() -> FileEntry {
+    FileEntry {
+        name: "Report".into(),
+        version: Some(3),
+        file_type: Some(2),
+        created_on: Some(1_000_000_000),
+        modified_on: Some(1_000_000_500),
+        created_by: Some("Alice Ames:Engineering:Xerox".into()),
+        temporary: Some(false),
+        ..FileEntry::default()
+    }
+}
+
+fn server(path: &[&str]) -> Place {
+    Place::Server { volume: "Vol".into(), path: path.iter().map(|s| s.to_string()).collect() }
+}
+
+#[test]
+fn a_file_type_is_read_as_a_number_in_any_xerox_base_or_by_name() {
+    assert_eq!(parse_type("4353"), Ok(Some(4353)));
+    assert_eq!(parse_type("10401B"), Ok(Some(4353)));
+    assert_eq!(parse_type("1101H"), Ok(Some(4353)));
+    assert_eq!(parse_type("text"), Ok(Some(2)));
+    assert_eq!(parse_type(""), Ok(None));
+    assert!(parse_type("9B").is_err());
+}
+
+#[test]
+fn saving_attributes_sends_only_what_changed() {
+    let mut a = Attributes::new("Plans/Report!3".into(), &entry());
+    assert_eq!(a.params("Vol"), Ok(None), "nothing changed, nothing sent");
+    a.name = "Final Report".into();
+    a.modified_on = kit::stamp(1_100_000_000);
+    a.file_type = "Unspecified".into();
+    let p = a.params("Vol").unwrap().unwrap();
+    assert_eq!(p, json!({"volume": "Vol", "path": "Plans/Report!3", "name": "Final Report", "modifiedOn": 1_100_000_000, "type": 0}));
+    a.created_on = "last week".into();
+    assert!(a.params("Vol").is_err(), "a time that does not read is refused, not sent");
+}
+
+#[test]
+fn a_pcfa_file_goes_in_with_its_own_attributes_and_a_plain_one_under_its_name() {
+    let pcfa = import_params("Vol", "Plans", "Memo.pcfa", None, None, &[0x17, 0xEE, 0, 1]);
+    assert_eq!(pcfa["format"], "pcfa");
+    assert!(pcfa.get("name").is_none(), "a PCFA file names itself");
+    let plain = import_params("Vol", "Plans", "Memo.txt", None, None, b"%!PS");
+    assert_eq!((plain["format"].as_str(), plain["name"].as_str(), plain["path"].as_str()), (Some("raw"), Some("Memo.txt"), Some("Plans")));
+}
+
+#[test]
+fn a_plain_file_takes_the_type_its_suffix_has_in_globalview() {
+    assert_eq!(import_params("Vol", "Plans", "Memo.txt", None, None, b"hi")["type"], 2);
+    assert_eq!(import_params("Vol", "Plans", "Sheet.XLS", None, None, b"hi")["type"], 257_034);
+    assert!(import_params("Vol", "Plans", "Notes", None, None, b"hi").get("type").is_none(), "no suffix, no type");
+    assert!(import_params("Vol", "Plans", "Memo.txt", None, None, &[0x17, 0xEE, 0, 1]).get("type").is_none(), "a PCFA file keeps its own type");
+}
+
+#[test]
+fn trailing_bang_version_suffix_is_split_on_import() {
+    assert_eq!(split_version("test.txt!1"), ("test.txt", Some(1)));
+    assert_eq!(split_version("test.txt!2"), ("test.txt", Some(2)));
+    assert_eq!(split_version("test.txt!65534"), ("test.txt", Some(65534)));
+    assert_eq!(split_version("test.txt!0"), ("test.txt!0", None));
+    assert_eq!(split_version("test.txt!65535"), ("test.txt!65535", None));
+    assert_eq!(split_version("test.txt!abc"), ("test.txt!abc", None));
+    assert_eq!(split_version("!1"), ("!1", None));
+    let p1 = import_params("Vol", "Plans", "test.txt!1", None, None, b"one");
+    assert_eq!((p1["name"].as_str(), p1["version"].as_u64(), p1["type"].as_u64()), (Some("test.txt"), Some(1), Some(2)));
+    let p2 = import_params("Vol", "Plans", "test.txt!2", None, None, b"two");
+    assert_eq!((p2["name"].as_str(), p2["version"].as_u64(), p2["type"].as_u64()), (Some("test.txt"), Some(2), Some(2)));
+}
+
+#[test]
+fn moving_items_plans_same_side_moves() {
+    let host = Place::Host(PathBuf::from("/tmp/x"));
+    let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, source: Source::Host("/tmp/x/a.txt".into()) };
+    let remote = server_item(&entry(), false);
+    assert!(matches!(plan_move(&host, &Place::Host(PathBuf::from("/tmp/y")), &file), Ok((_, Task::MoveLocal { .. }))));
+    assert!(matches!(plan_move(&server(&["Plans"]), &server(&["Plans", "Sub"]), &remote), Ok((_, Task::Move { ref to_path, .. })) if to_path == "Plans/Sub"));
+    assert!(plan_move(&server(&["Plans"]), &host, &remote).is_err());
+}
+
+#[test]
+fn a_folder_of_a_container_type_says_what_it_is() {
+    let mut e = entry();
+    e.is_directory = true;
+    e.file_type = Some(4417);
+    let item = server_item(&e, false);
+    assert_eq!((item.kind.as_str(), item.folder), ("Mail Folder", true));
+    e.file_type = Some(1);
+    assert_eq!(server_item(&e, false).kind, "Folder");
+    e.is_directory = false;
+    e.file_type = Some(4353);
+    assert_eq!(server_item(&e, false).kind, "Document");
+}
+
+#[test]
+fn an_application_acts_as_a_file_and_copies_raw_as_a_folder_or_as_one_pcfa_application() {
+    let mut e = entry();
+    e.is_directory = true;
+    e.name = "Calculator".into();
+    e.file_type = Some(crate::file_types::APPLICATION);
+    let app = server_item(&e, false);
+    assert_eq!((app.kind.as_str(), app.folder, app.application()), ("Application", false, true), "it shows as an Application and doesn't open");
+    let host = Place::Host(PathBuf::from("/tmp/x"));
+    assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Raw), Ok((_, Task::ExportFolder { ref path, ref name, .. })) if *path == format!("Plans/{}", app.key) && name == "Calculator"), "raw: a folder of its files");
+    assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Pcfa), Ok((_, Task::Export { format: FileFormat::Pcfa, .. }))), "NSInterop: one application");
+    assert!(matches!(plan(&server(&["Plans"]), &server(&["Other"]), &app, FileFormat::Raw), Ok((_, Task::Copy { .. }))), "between volumes it stays an application");
+}
+
+#[test]
+fn copies_between_the_panes_become_the_right_transfer() {
+    let host = Place::Host(PathBuf::from("/tmp/x"));
+    let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, source: Source::Host("/tmp/x/a.txt".into()) };
+    let remote = server_item(&entry(), false);
+    let mut folder = entry();
+    folder.is_directory = true;
+    folder.name = "Reports".into();
+    let remote_folder = server_item(&folder, false);
+    assert!(matches!(plan(&host, &server(&["Plans"]), &file, FileFormat::Raw), Ok((_, Task::Import { ref folder, .. })) if folder == "Plans"));
+    assert!(matches!(plan(&server(&["Plans"]), &host, &remote, FileFormat::Raw), Ok((_, Task::Export { ref path, format: FileFormat::Raw, .. })) if path == "Plans/Report!3"));
+    assert!(matches!(plan(&server(&["Plans"]), &host, &remote_folder, FileFormat::Raw), Ok((_, Task::Export { format: FileFormat::Pcfa, .. }))), "a folder always leaves as PCFA");
+    assert!(matches!(plan(&server(&["Plans"]), &server(&["Other", "Sub"]), &remote, FileFormat::Raw), Ok((_, Task::Copy { ref to_path, .. })) if to_path == "Other/Sub"));
+    assert!(matches!(plan(&host, &host, &file, FileFormat::Raw), Ok((_, Task::Local { .. }))));
+    let mut host_folder = file.clone();
+    host_folder.folder = true;
+    assert!(matches!(plan(&host, &server(&["Plans"]), &host_folder, FileFormat::Raw), Ok((_, Task::Folder { ref folder, .. })) if folder == "Plans"), "a folder of this computer is made on the server, then filled");
+}
+
+#[test]
+fn a_copy_into_a_volumes_top_is_refused_in_that_pane() {
+    let mut st = State::default();
+    let dir = std::env::temp_dir().join(format!("browse-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("a.txt"), b"abc").unwrap();
+    st.left.go(Place::Host(dir.clone()));
+    st.right.go(server(&[]));
+    st.left.selected.insert("a.txt".into());
+    st.transfer(Side::Left);
+    assert!(st.transfers.waiting() == 0);
+    assert!(st.right.error.is_some());
+    st.right.go(server(&["Plans"]));
+    st.transfer(Side::Left);
+    assert_eq!(st.transfers.waiting(), 1);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn clicks_select_as_finder_and_explorer_do() {
+    let order: Vec<String> = ["a", "b", "c", "d"].iter().map(|s| s.to_string()).collect();
+    let (mut sel, mut anchor) = (BTreeSet::new(), None);
+    click_select(&mut sel, &mut anchor, &order, "b", false, false);
+    click_select(&mut sel, &mut anchor, &order, "d", false, true);
+    assert_eq!(sel.iter().map(String::as_str).collect::<Vec<_>>(), ["b", "c", "d"]);
+    click_select(&mut sel, &mut anchor, &order, "c", true, false);
+    assert_eq!(sel.iter().map(String::as_str).collect::<Vec<_>>(), ["b", "d"]);
+}
+
+#[test]
+fn the_address_bar_and_up_walk_a_volume_folder_by_folder() {
+    let at = typed_place(&server(&["X"]), "Plans/Reports", &[]).unwrap();
+    assert_eq!(at, server(&["Plans", "Reports"]));
+    assert_eq!(at.parent(), Some(server(&["Plans"])));
+    assert_eq!(server(&[]).parent(), None);
+    assert_eq!(crumbs(&at, &[]).len(), 3, "the volume, then each folder");
+    assert_eq!(at.drop_folder(), Some(("Vol".into(), "Plans/Reports".into())));
+    assert_eq!(server(&[]).drop_folder(), None);
+}
+
+#[test]
+fn a_pcfa_file_is_told_from_a_plain_one_by_its_seal() {
+    assert_eq!(FileFormat::sniff(&[0x17, 0xEE]), FileFormat::Pcfa);
+    assert_eq!(FileFormat::sniff(b"%!PS"), FileFormat::Raw);
+    assert_eq!(entry().path_name(), "Report!3");
+}
+
+#[test]
+fn folders_of_this_computer_copy_whole_and_delete_whole() {
+    let root = std::env::temp_dir().join(format!("browse-local-{}", std::process::id()));
+    let (from, into) = (root.join("Plans"), root.join("Out"));
+    std::fs::create_dir_all(from.join("Sub")).unwrap();
+    std::fs::create_dir_all(&into).unwrap();
+    std::fs::write(from.join("a.txt"), b"abc").unwrap();
+    std::fs::write(from.join("Sub").join("b.txt"), b"de").unwrap();
+    let made = copy_local(&from, &into).unwrap().made;
+    assert_eq!(std::fs::read(made.join("Sub").join("b.txt")).unwrap(), b"de");
+    let again = copy_local(&from, &into).unwrap().made;
+    assert_eq!(again.file_name().unwrap(), "Plans (1)", "a second copy never lands on the first");
+    assert!(copy_local(&from, &from.join("Sub")).is_err(), "a folder is not copied into itself");
+    let items: Vec<Item> = [made.clone(), again.clone()].iter().map(|p| host_item(p)).collect();
+    assert!(remove_local(&items).is_empty());
+    assert!(!made.exists() && !again.exists());
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// A pane pair on this computer: `names` at the left, nothing at the right.
+fn panes(tag: &str, names: &[&str]) -> (State, PathBuf) {
+    let root = std::env::temp_dir().join(format!("browse-{tag}-{}", std::process::id()));
+    std::fs::create_dir_all(root.join("Left")).unwrap();
+    std::fs::create_dir_all(root.join("Right")).unwrap();
+    for name in names {
+        std::fs::create_dir_all(root.join("Left").join(name)).unwrap();
+    }
+    let mut st = State::default();
+    st.left.go(Place::Host(root.join("Left")));
+    st.right.go(Place::Host(root.join("Right")));
+    st.focus = Side::Left;
+    st.pane_rects = [egui::Rect::from_min_max(egui::pos2(0., 0.), egui::pos2(400., 600.)), egui::Rect::from_min_max(egui::pos2(401., 0.), egui::pos2(800., 600.))];
+    (st, root)
+}
+
+/// One frame in which `events` happen.
+fn frame(ctx: &egui::Context, events: Vec<egui::Event>, dropped: &[&Path], mut run: impl FnMut(&egui::Context)) {
+    #[derive(Debug)]
+    struct File(PathBuf);
+    impl egui::DroppedFile for File {
+        fn path(&self) -> &Path {
+            &self.0
+        }
+
+        fn bytes(&self) -> Result<Vec<u8>, String> {
+            std::fs::read(&self.0).map_err(|e| e.to_string())
+        }
+    }
+    let mut input = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.))), ..Default::default() };
+    input.dropped_files = dropped.iter().map(|p| std::sync::Arc::new(File(p.to_path_buf())) as _).collect();
+    ctx.run_ui(input, |ui| run(ui.ctx())).textures_delta.clear();
+}
+
+fn press(st: &mut State, key: egui::Key, modifiers: egui::Modifiers) {
+    let ctx = egui::Context::default();
+    frame(&ctx, vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], &[], |ctx| keys::handle(ctx, st));
+}
+
+fn selected(st: &State, side: Side) -> Vec<&str> {
+    st.pane(side).selected.iter().map(String::as_str).collect()
+}
+
+#[test]
+fn the_arrow_keys_move_the_selection_of_the_last_used_pane_and_shift_extends_it() {
+    use egui::{Key, Modifiers};
+    let (mut st, root) = panes("arrows", &["a", "b", "c", "d"]);
+    press(&mut st, Key::ArrowDown, Modifiers::NONE);
+    press(&mut st, Key::ArrowDown, Modifiers::NONE);
+    assert_eq!(selected(&st, Side::Left), ["b"]);
+    press(&mut st, Key::ArrowDown, Modifiers::SHIFT);
+    press(&mut st, Key::ArrowDown, Modifiers::SHIFT);
+    assert_eq!(selected(&st, Side::Left), ["b", "c", "d"]);
+    press(&mut st, Key::ArrowUp, Modifiers::SHIFT);
+    assert_eq!(selected(&st, Side::Left), ["b", "c"], "the end that moves is the one last reached");
+    press(&mut st, Key::Home, Modifiers::NONE);
+    assert_eq!(selected(&st, Side::Left), ["a"]);
+    assert!(selected(&st, Side::Right).is_empty(), "the other pane keeps still");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn enter_opens_the_folder_selected_and_going_up_selects_the_folder_left() {
+    use egui::{Key, Modifiers};
+    let (mut st, root) = panes("enter", &["a", "b"]);
+    press(&mut st, Key::End, Modifiers::NONE);
+    press(&mut st, Key::Enter, Modifiers::NONE);
+    assert_eq!(st.left.place, Place::Host(root.join("Left").join("b")));
+    press(&mut st, Key::Backspace, Modifiers::NONE);
+    assert_eq!((&st.left.place, selected(&st, Side::Left)), (&Place::Host(root.join("Left")), vec!["b"]));
+    press(&mut st, Key::ArrowUp, Modifiers::COMMAND);
+    assert_eq!((&st.left.place, selected(&st, Side::Left)), (&Place::Host(root.clone()), vec!["Left"]));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn enter_on_a_file_copies_nothing() {
+    let (mut st, root) = panes("enter-file", &[]);
+    std::fs::write(root.join("Left").join("a.txt"), b"abc").unwrap();
+    st.left.relist();
+    press(&mut st, egui::Key::ArrowDown, egui::Modifiers::NONE);
+    press(&mut st, egui::Key::Enter, egui::Modifiers::NONE);
+    assert_eq!((selected(&st, Side::Left), st.transfers.waiting()), (vec!["a.txt"], 0));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn the_arrows_walk_icons_by_row_and_column() {
+    use keys::{Layout, Step};
+    let l = Layout { count: 8, columns: 3, rows: 2 };
+    assert_eq!(l.step(Some(1), Step::RowDown), Some(4));
+    assert_eq!(l.step(Some(5), Step::RowDown), Some(7), "a short last row takes the end");
+    assert_eq!(l.step(Some(7), Step::RowDown), Some(7));
+    assert_eq!(l.step(Some(2), Step::RowUp), Some(2));
+    assert_eq!(l.step(Some(2), Step::Next), Some(3));
+    assert_eq!(l.step(Some(7), Step::PageUp), Some(4));
+    assert_eq!(l.step(None, Step::RowUp), Some(7));
+    assert_eq!(Layout { count: 0, columns: 0, rows: 0 }.step(None, Step::First), None);
+}
+
+#[test]
+fn the_list_scrolls_only_as_far_as_the_row_reached_needs() {
+    assert_eq!(keys::reveal(100., 200., 150., 170.), 100., "in view already");
+    assert_eq!(keys::reveal(100., 200., 40., 60.), 40.);
+    assert_eq!(keys::reveal(100., 200., 300., 320.), 120.);
+}
+
+#[test]
+fn files_dropped_go_into_the_pane_the_pointer_is_over_after_the_drop() {
+    let (mut st, root) = panes("drop", &["a"]);
+    let file = root.join("Left").join("a");
+    let ctx = egui::Context::default();
+    // Last heard of over the left pane, before the drag began elsewhere.
+    frame(&ctx, vec![egui::Event::PointerMoved(egui::pos2(20., 300.))], &[], |ctx| drop::dropped_files(ctx, &mut st));
+    frame(&ctx, Vec::new(), &[&file], |ctx| drop::dropped_files(ctx, &mut st));
+    assert_eq!(st.transfers.waiting(), 0, "not known yet where they were dropped");
+    frame(&ctx, vec![egui::Event::PointerMoved(egui::pos2(799., 590.))], &[], |ctx| drop::dropped_files(ctx, &mut st));
+    assert_eq!((st.focus, st.transfers.waiting()), (Side::Right, 1), "the far edge of the right pane is the right pane");
+    assert!(st.dropped.is_none());
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+fn volumes(names: &[&str]) -> Vec<Volume> {
+    names.iter().map(|n| serde_json::from_value(json!({"name": n, "state": "Online", "drawers": 0, "filling": []})).unwrap()).collect()
+}
+
+#[test]
+fn a_volume_folder_is_shown_and_typed_as_xerox_software_writes_it() {
+    let vols = volumes(&["Aqua:Home:Xerox", "Cyan:Home:Xerox"]);
+    let at = Place::Server { volume: "Aqua:Home:Xerox".into(), path: vec!["Boot".into(), "Services!2".into()] };
+    let names: Vec<String> = crumbs(&at, &vols).into_iter().map(|(n, _)| n).collect();
+    assert_eq!(names, ["[Aqua]", "<Boot>", "Services>"]);
+    assert_eq!(at.folder_text(), "[Aqua]<Boot>Services>");
+    let there = Place::Server { volume: "Cyan:Home:Xerox".into(), path: vec!["Boot".into(), "Alto".into()] };
+    assert_eq!(typed_place(&at, "[Cyan]<Boot>Alto>", &vols), Ok(there.clone()), "another volume");
+    assert_eq!(typed_place(&there, "<Boot>Alto", &vols), Ok(there.clone()), "the same volume when none is named");
+    assert_eq!(typed_place(&Place::Host("/".into()), "[cyan]<Boot>Alto>", &vols), Ok(there));
+    assert!(typed_place(&at, "[Teal]<Boot>", &vols).is_err());
+}
+
+#[test]
+fn volumes_of_one_name_in_two_domains_are_shown_with_their_domains() {
+    let vols = volumes(&["Aqua:Home:Xerox", "Aqua:Work:Xerox"]);
+    let work = Place::Server { volume: "Aqua:Work:Xerox".into(), path: Vec::new() };
+    assert_eq!(crumbs(&work, &vols)[0].0, "[Aqua:Work:Xerox]");
+    assert_eq!(typed_place(&work, "[Aqua:Work:Xerox]", &vols), Ok(work.clone()));
+    assert_eq!(typed_place(&work, "[Aqua]", &vols), Ok(work.clone()), "the pane's own comes first");
+}
+
+#[test]
+fn a_version_is_changed_in_the_inspector_and_one_out_of_range_is_not_sent() {
+    let mut a = Attributes::new("Plans/Report!3".into(), &entry());
+    a.version = "7".into();
+    assert_eq!(a.params("Vol").unwrap().unwrap(), json!({"volume": "Vol", "path": "Plans/Report!3", "version": 7}));
+    for wrong in ["0", "65535", "two"] {
+        a.version = wrong.into();
+        assert!(a.params("Vol").is_err(), "{wrong}");
+    }
+}
+
+#[test]
+fn a_file_is_shown_without_its_version_suffix_and_addressed_with_it() {
+    let item = server_item(&entry(), false);
+    assert_eq!((item.name.as_str(), item.key.as_str(), item.version), ("Report", "Report!3", Some(3)));
+    assert_eq!(item_path(&server(&["Plans"]), &item), "[Vol]<Plans>Report");
+    let here = host_item(Path::new("/x/AltoD0.eb!2"));
+    assert_eq!((here.name.as_str(), here.key.as_str(), here.version), ("AltoD0.eb", "AltoD0.eb!2", Some(2)), "on this computer too");
+    let mut folder = entry();
+    folder.is_directory = true;
+    assert_eq!(folder.path_name(), "Report!3", "a second folder of the name needs its version");
+    folder.version = Some(1);
+    assert_eq!(folder.path_name(), "Report");
+    folder.name = "Report!3".into();
+    assert_eq!(folder.path_name(), "Report!3!1", "a name that ends as a version does is not taken for one");
+}
+
+#[test]
+fn a_copy_keeps_the_times_and_permissions_of_files_and_folders() {
+    let root = std::env::temp_dir().join(format!("browse-times-{}", std::process::id()));
+    std::fs::create_dir_all(root.join("Plans")).unwrap();
+    std::fs::create_dir_all(root.join("Out")).unwrap();
+    let file = root.join("Plans").join("C++ notes, 1985.cm");
+    std::fs::write(&file, b"abc").unwrap();
+    let then = UNIX_EPOCH + Duration::from_secs(486_000_000);
+    std::fs::File::options().write(true).open(&file).unwrap().set_modified(then).unwrap();
+    let mut mode = std::fs::metadata(&file).unwrap().permissions();
+    mode.set_readonly(true);
+    std::fs::set_permissions(&file, mode).unwrap();
+    std::fs::File::open(root.join("Plans")).unwrap().set_modified(then).unwrap();
+    let copy = copy_local(&root.join("Plans"), &root.join("Out")).unwrap();
+    let copied = std::fs::metadata(copy.made.join("C++ notes, 1985.cm")).expect("under its own name");
+    assert_eq!((copied.modified().unwrap(), copied.permissions().readonly()), (then, true));
+    assert_eq!(std::fs::metadata(&copy.made).unwrap().modified().unwrap(), then);
+    assert!(then < SystemTime::now());
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_move_never_lands_on_a_file_already_there() {
+    let (_, root) = panes("move", &[]);
+    let (from, into) = (root.join("Left").join("a.txt"), root.join("Right"));
+    std::fs::write(&from, b"new").unwrap();
+    std::fs::write(into.join("a.txt"), b"old").unwrap();
+    assert_eq!(move_local(&from, &into), Ok(into.join("a (1).txt")));
+    assert_eq!((std::fs::read(into.join("a.txt")).unwrap(), std::fs::read(into.join("a (1).txt")).unwrap()), (b"old".to_vec(), b"new".to_vec()));
+    assert!(!from.exists());
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn what_cannot_be_read_is_listed_and_reported_never_left_out_in_silence() {
+    let (_, root) = panes("unreadable", &["Plans"]);
+    let plans = root.join("Left").join("Plans");
+    std::fs::write(plans.join("a.txt"), b"abc").unwrap();
+    std::os::unix::fs::symlink("/nowhere", plans.join("gone")).unwrap();
+    let names: Vec<String> = list_host(&plans).unwrap().into_iter().map(|i| i.name).collect();
+    assert!(names.contains(&"gone".to_string()));
+    let copy = copy_local(&plans, &root.join("Right")).unwrap();
+    assert_eq!((copy.left_out.len(), copy.left_out[0].file.clone()), (1, plans.join("gone")));
+    assert!(copy.made.join("a.txt").exists(), "the rest is copied");
+    assert!(move_local(&plans, &root.join("Right").join("Plans").join("a.txt")).is_err());
+    assert!(plans.join("a.txt").exists(), "nothing is taken away that was not copied");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+// --- against a real server ---
+
+#[path = "../../../../tests/common/mod.rs"]
+mod common;
+
+/// The file manager on a real server, drawn frame after frame.
+struct Live {
+    _server: std::sync::Arc<drongo::server::Server>,
+    conn: crate::fleet::Connection,
+    ctx: egui::Context,
+    st: State,
+}
+
+/// What a server shows of a file, its path without version suffixes.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Seen {
+    path: String,
+    version: Option<u32>,
+    file_type: Option<u64>,
+    created: Option<i64>,
+    size: Option<u64>,
+}
+
+const VOLUME: &str = "Drongo:Drongo:Xerox";
+
+impl Live {
+    /// With the drawers IO and Backup.
+    fn new(tag: &str) -> Live {
+        let (server, address, token) = common::server(tag, drongo::api::tokens::Scope::Admin);
+        let endpoint = crate::client::Endpoint { address, token };
+        let mut client = crate::client::Client::new(endpoint.clone());
+        for drawer in ["IO", "Backup"] {
+            client.call("fs.drawer.add", json!({"volume": VOLUME, "name": drawer, "owner": "Alice Ames", "pageLimit": 0})).unwrap();
+        }
+        let conn = crate::fleet::Connection::open("A".into(), endpoint, Duration::from_secs(60), std::sync::Arc::new(|| {}));
+        let mut live = Live { _server: server, conn, ctx: egui::Context::default(), st: State::default() };
+        live.run("the server's answers", |l| l.conn.snapshot().is_some_and(|s| s.whoami.is_some() && s.volumes.is_some()));
+        live
+    }
+
+    fn frame(&mut self) {
+        let Some(snap) = self.conn.snapshot() else { return };
+        let volumes = snap.volumes.clone().unwrap_or_default();
+        let (mut pending, mut confirm, mut actions, mut searches, mut finder) = (Vec::new(), None, Default::default(), Vec::new(), Default::default());
+        let mut here = Here::new(&mut self.conn, snap, &mut pending, &mut confirm, &mut actions, &mut searches, &mut finder, Vec::new());
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 800.))), ..Default::default() };
+        let st = &mut self.st;
+        self.ctx.run_ui(input, |ui| show(ui, &mut here, st, &volumes)).textures_delta.clear();
+    }
+
+    fn run(&mut self, what: &str, mut until: impl FnMut(&Live) -> bool) {
+        let start = std::time::Instant::now();
+        loop {
+            self.frame();
+            if until(self) {
+                return;
+            }
+            assert!(start.elapsed() < Duration::from_secs(60), "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    /// Copy everything at `from` to `to`.
+    fn copy(&mut self, from: Place, to: Place) {
+        self.st.left.go(from);
+        self.st.right.go(to);
+        self.run("the listing", |l| !l.st.visible(Side::Left).is_empty());
+        self.st.left.selected = self.st.visible(Side::Left).into_iter().map(|i| i.key).collect();
+        self.st.transfer(Side::Left);
+        self.run("the copies", |l| !l.st.transfers.under_way());
+        assert_eq!(self.st.transfers.failures(), Vec::<String>::new());
+    }
+
+    /// Every file under a server folder.
+    fn tree(&self, folder: &str) -> BTreeSet<Seen> {
+        let mut client = crate::client::Client::new(self.conn.endpoint.clone());
+        let mut found = BTreeSet::new();
+        let mut folders = vec![(folder.to_string(), String::new())];
+        while let Some((path, shown)) = folders.pop() {
+            let list: Vec<FileEntry> = crate::model::parse("fs.browse", client.call("fs.browse", json!({"volume": VOLUME, "path": path})).unwrap()).unwrap();
+            for e in list {
+                if e.is_directory {
+                    folders.push((format!("{path}/{}", e.path_name()), format!("{shown}{}>", e.name)));
+                } else {
+                    found.insert(Seen { path: format!("{shown}{}", e.name), version: e.version, file_type: e.file_type, created: e.created_on, size: e.size });
+                }
+            }
+        }
+        found
+    }
+}
+
+/// Folders of an old machine's files, 400 in all, as the museums keep them:
+/// versions, names of a folder beside those of a file, read-only, old dates.
+fn old_files(root: &Path) -> BTreeSet<Seen> {
+    let mut all = BTreeSet::new();
+    for f in 0..20 {
+        let folder = if f % 5 == 0 { format!("Cedar{f}.dm!1_") } else { format!("Cedar{f}") };
+        let inside = if f % 4 == 0 { format!("{folder}/Top") } else { folder.clone() };
+        let dir = root.join(&inside);
+        std::fs::create_dir_all(&dir).unwrap();
+        for n in 0..20_u32 {
+            let (name, version) = (format!("File{}.txt", n / 2), n % 2 + 1);
+            let host = if version == 1 { name.clone() } else { format!("{name}!{version}") };
+            let bytes = vec![b'x'; (n as usize * 997 + f * 31) % 20_000 + 1];
+            let created = 486_000_000 + i64::from(n) * 1000;
+            let path = dir.join(host);
+            std::fs::write(&path, &bytes).unwrap();
+            let file = std::fs::File::options().write(true).open(&path).unwrap();
+            file.set_modified(UNIX_EPOCH + Duration::from_secs(created as u64)).unwrap();
+            let mut mode = file.metadata().unwrap().permissions();
+            mode.set_readonly(true);
+            file.set_permissions(mode).unwrap();
+            all.insert(Seen { path: format!("{}>{name}", inside.replace('/', ">")), version: Some(version), file_type: Some(2), created: Some(created), size: Some(bytes.len() as u64) });
+        }
+    }
+    all
+}
+
+#[test]
+fn hundreds_of_files_in_folders_arrive_whole_and_go_from_drawer_to_drawer_and_back() {
+    let root = std::env::temp_dir().join(format!("browse-hundreds-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let (tree, out) = (root.join("Tree"), root.join("Out"));
+    std::fs::create_dir_all(&out).unwrap();
+    let sent = old_files(&tree);
+    assert_eq!(sent.len(), 400);
+    let mut live = Live::new("browse-hundreds");
+    live.copy(Place::Host(tree), Place::on_server(VOLUME, "IO"));
+    assert_eq!(live.tree("IO"), sent, "name, version, type, date and size of each");
+    live.copy(Place::on_server(VOLUME, "IO"), Place::on_server(VOLUME, "Backup"));
+    assert_eq!(live.tree("Backup"), sent, "the copies between drawers");
+    live.copy(Place::on_server(VOLUME, "Backup/Cedar1"), Place::Host(out.clone()));
+    let saved = std::fs::metadata(out.join("File0.txt")).unwrap();
+    assert!([486_000_000, 486_001_000].contains(&modified_on(&saved).unwrap()), "saved with the date it was created");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn one_type_is_set_on_every_file_selected_and_folders_keep_theirs() {
+    let mut live = Live::new("browse-types");
+    let mut client = crate::client::Client::new(live.conn.endpoint.clone());
+    for name in ["a", "b", "c"] {
+        client.call("fs.file.put", json!({"volume": VOLUME, "path": "IO", "format": "raw", "name": name, "data": "eA=="})).unwrap();
+    }
+    client.call("fs.folder.add", json!({"volume": VOLUME, "path": "IO", "name": "Folder"})).unwrap();
+    live.st.right.go(Place::on_server(VOLUME, "IO"));
+    live.run("the listing", |l| l.st.visible(Side::Right).len() == 4);
+    let chosen = live.st.visible(Side::Right).into_iter().filter(|i| i.name != "c").collect::<Vec<_>>();
+    live.st.types.set(VOLUME, "IO", &chosen, 4353);
+    live.run("the types", |l| !l.st.types.busy());
+    let types: Vec<(String, Option<u64>)> = live.tree("IO").into_iter().map(|f| (f.path, f.file_type)).collect();
+    assert_eq!(types, [("a".into(), Some(4353)), ("b".into(), Some(4353)), ("c".into(), Some(0))]);
+}

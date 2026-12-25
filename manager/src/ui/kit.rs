@@ -119,6 +119,11 @@ impl<'a> Here<'a> {
         });
     }
 
+    /// Whether a question is on screen, waiting for its answer.
+    pub fn confirming(&self) -> bool {
+        self.confirm.is_some()
+    }
+
     pub fn allowed(&self, method: &str) -> Allowed {
         self.conn.can(method)
     }
@@ -1339,34 +1344,72 @@ pub fn save_pdf(name: &str, data: &str) -> Result<Option<std::path::PathBuf>, St
 }
 
 /// Save base64 `data` as `name` in `dir`, never over a file already
-/// there (a second copy is "name (1).ext"); returns where it went.
-pub fn save_in(dir: &std::path::Path, name: &str, data: &str) -> Result<std::path::PathBuf, String> {
+/// there (a second copy is "name (1).ext"), last changed at `modified`
+/// (seconds since 1970) when given; returns where it went.  A file that
+/// can't be written whole is not left behind.
+pub fn save_in(dir: &std::path::Path, name: &str, data: &str, modified: Option<i64>) -> Result<std::path::PathBuf, String> {
     let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
-    let (path, mut f) = create_new(dir, name)?;
-    use std::io::Write;
-    f.write_all(&bytes).map(|()| path).map_err(|e| t!("kit-cannot-write", error = e.to_string()))
+    let time = modified.and_then(|t| u64::try_from(t).ok()).map(|t| std::time::UNIX_EPOCH + Duration::from_secs(t));
+    write_new(dir, &safe_name(name), |f| {
+        std::io::Write::write_all(f, &bytes)?;
+        time.map_or(Ok(()), |t| f.set_modified(t))
+    })
+    .map_err(|e| match e {
+        NotWritten::Refused(why) => why,
+        NotWritten::Broken(e) => t!("kit-cannot-write", error = e.to_string()),
+    })
 }
 
-/// A new file in `dir` named after `name`, made safe for any computer:
-/// "name (1).ext" and on when the name is taken.
-pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathBuf, std::fs::File), String> {
-    let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
-    let safe = match safe.trim().trim_start_matches('.') {
+/// Why a new file is not there.
+pub enum NotWritten {
+    /// It could not be made, as this sentence says.
+    Refused(String),
+    /// It could not be filled, and was taken away again.
+    Broken(std::io::Error),
+}
+
+/// Make the file `name` in `dir` (`create_new`) and fill it.
+pub fn write_new(dir: &std::path::Path, name: &str, fill: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>) -> Result<std::path::PathBuf, NotWritten> {
+    let (path, mut f) = create_new(dir, name).map_err(NotWritten::Refused)?;
+    match fill(&mut f) {
+        Ok(()) => Ok(path),
+        Err(e) => {
+            drop(f);
+            let _ = std::fs::remove_file(&path);
+            Err(NotWritten::Broken(e))
+        }
+    }
+}
+
+/// A name from a server as a file name for this computer: what no system
+/// (or only some) takes in a name is an underscore.
+pub fn safe_name(name: &str) -> String {
+    let safe: String = name.chars().map(|c| if c.is_control() || "/\\:*?\"<>|".contains(c) { '_' } else { c }).collect();
+    match safe.trim().trim_start_matches('.') {
         "" => "file".to_string(),
         s => s.to_string(),
-    };
-    let (stem, ext) = match safe.rsplit_once('.') {
-        Some((s, e)) if !s.is_empty() => (s.to_string(), format!(".{e}")),
-        _ => (safe.clone(), String::new()),
-    };
+    }
+}
+
+/// `name`, or the `n`th name to try when it is taken: "name (1).ext" and
+/// on.
+pub fn nth_name(name: &str, n: u32) -> String {
+    match name.rsplit_once('.') {
+        _ if n == 0 => name.to_string(),
+        Some((stem, ext)) if !stem.is_empty() => format!("{stem} ({n}).{ext}"),
+        Some(_) | None => format!("{name} ({n})"),
+    }
+}
+
+/// A new file in `dir` called `name`, or the first `nth_name` not taken.
+pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathBuf, std::fs::File), String> {
     for n in 0..1000 {
-        let file = if n == 0 { format!("{stem}{ext}") } else { format!("{stem} ({n}){ext}") };
-        let path = dir.join(file);
+        let path = dir.join(nth_name(name, n));
         match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(f) => return Ok((path, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(t!("kit-cannot-save-in", folder = dir.display().to_string(), error = e.to_string())),
         }
     }
-    Err(t!("kit-too-many-copies", file = format!("{stem}{ext}"), folder = dir.display().to_string()))
+    Err(t!("kit-too-many-copies", file = name, folder = dir.display().to_string()))
 }

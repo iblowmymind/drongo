@@ -20,6 +20,8 @@ browse-filter = Filter
 # A transfer under way; $job is its label, such as "Copy Report".
 browse-job-progress = { $job }…
 browse-more-waiting = { $count } more waiting
+# Transfers that failed and are still listed in Activity.
+browse-status-failed = { $count } failed
 browse-status-items = { $count ->
     [one] { $count } item
    *[other] { $count } items
@@ -51,6 +53,7 @@ browse-up = Up one folder
 browse-no-folders = No folders
 # The address bar's name for the top folder of this computer.
 browse-computer = Computer
+browse-no-volume = There is no volume called { $volume }.
 browse-no-folder-at = There is no folder at { $path }.
 browse-open-a-drawer = Open a drawer here to copy files into it.
 browse-empty = Empty
@@ -174,12 +177,13 @@ browse-not-deleted = { $name } could not be deleted: { $error }
 ## Transfers, as Activity lists them
 
 browse-clear = Clear
+browse-retry-failed = Retry Failed
 browse-no-transfers = No transfers yet
 browse-job-waiting = Waiting
 browse-job-under-way = Under way
 browse-job-delete = Delete
 browse-job-copy = Copy { $name }
-# $folder is the folder copied into, its parts joined with ›.
+# $folder is the folder copied into, as [Aqua]<Boot>Services>.
 browse-job-copy-to = Copy { $name } to { $folder }
 browse-job-move = Move { $name }
 browse-job-move-to = Move { $name } to { $folder }
@@ -201,6 +205,8 @@ browse-stored-entries = Stored as { $name } (version { $version }, { $count ->
 # $stored is the line above; $note is the server's sentence on what a
 # drawer file could not keep.
 browse-stored-note = { $stored }. { $note }
+# The server holds another number of bytes than was sent.
+browse-stored-short = The server stored { $held } of { $sent } bytes.
 browse-made-folder-empty = Made the folder { $name }; it was empty
 browse-made-folder-queued = Made the folder { $name }; { $count ->
     [one] { $count } entry
@@ -220,7 +226,6 @@ browse-fact-size = Size
 browse-fact-kind = Kind
 browse-fact-modified = Modified
 browse-fact-where = Where
-browse-fact-version = Version
 browse-fact-created-by = Created by
 browse-fact-modified-by = Modified by
 browse-fact-read = Read
@@ -230,6 +235,7 @@ browse-read-on-by = { $date } by { $who }
 browse-drawer-hint = Change a drawer's owner, limit and access under Volumes and Drawers.
 browse-attr-name = Name
 browse-attr-type = Type
+browse-attr-version = Version
 browse-attr-type-hint = a number or a name
 browse-attr-created = Created
 browse-attr-modified = Modified
@@ -238,9 +244,18 @@ browse-attr-time-hint = YYYY-MM-DD HH:MM:SS
 browse-save = Save
 browse-revert = Revert
 browse-changed = Changed { $name }
+# Sets the type typed on every file selected.
+browse-set-type = Set Type of { $count ->
+    [one] { $count } File
+   *[other] { $count } Files
+}
+# While it is done, and in the log.
+browse-setting-types = Setting types
+browse-types-set = Types set
 browse-attrs-not-allowed = Your token can't change attributes.
 browse-name-needed = A name is needed.
 browse-not-a-time = { $text } is not a time like 2026-12-19 21:04:11.
+browse-not-a-version = { $text } is not a version, 1 to 65534.
 browse-not-a-type = { $text } is not a file type (a number, 4353, 10401B or 1101H, or a name such as Text).
 
 ## New Folder

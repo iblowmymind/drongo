@@ -8,6 +8,7 @@
 //! - `history`, `alarms`: trends and conditions from the polls.
 //! - `saved`: the servers and preferences kept between runs.
 //! - `base64`: files sent to and from the API.
+//! - `xerox_path`: paths on a volume, as Xerox software writes them.
 //! - `i18n`: the words on screen, from the Fluent files in `locales/`.
 //! - `ui`: the window.
 //!
@@ -32,7 +33,13 @@
 //!   already there, and the page says where.
 //! - Files move in Browse Files, laid out as VSEmu's File Manager inside
 //!   the page: two panes (this computer or a volume), copies between them
-//!   queued in its Activity, attributes edited in its Inspector.
+//!   queued in its Activity, attributes edited in its Inspector.  No
+//!   entry is left out of a copy in silence: what can't be read, sent or
+//!   kept whole is a failed transfer there, with its reason, to retry.
+//!   Dates, versions and types go with a file, never only its bytes.
+//! - A file's version is a property: the `!2` after its name is in paths
+//!   sent to a server (`model::path_part`) and never on screen.  Paths on
+//!   a volume are written and read by `xerox_path`: `[Aqua]<Boot>Alto>`.
 //! - Text on screen can be copied: labels and table cells stay
 //!   selectable, and every field takes Cut, Copy and Paste from the keys
 //!   and the Edit menu.  Commands live once, in `ui::menu`'s table, which
@@ -55,3 +62,4 @@ pub mod model;
 pub mod saved;
 pub mod system_print;
 pub mod ui;
+pub mod xerox_path;

@@ -1220,12 +1220,39 @@ pub struct FileEntry {
 }
 
 impl FileEntry {
-    /// The entry's name as a path part: with its version when it has one.
+    /// The entry's name as a path part.
     pub fn path_name(&self) -> String {
-        match self.version {
-            Some(v) if !self.is_directory => format!("{}!{v}", self.name),
-            Some(_) | None => self.name.clone(),
-        }
+        let kind = if self.is_directory { PartKind::Folder } else { PartKind::File };
+        self.version.map_or_else(|| self.name.clone(), |v| path_part(kind, &self.name, v))
+    }
+}
+
+/// What a part of a server path names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PartKind {
+    File,
+    Folder,
+}
+
+/// A name and version as a part of a server path: `Name!3`.  A folder's
+/// first version goes without, unless its name would read as a version.
+pub fn path_part(kind: PartKind, name: &str, version: u32) -> String {
+    match kind {
+        PartKind::Folder if version == 1 && split_version(name).1.is_none() => name.to_string(),
+        PartKind::Folder | PartKind::File => format!("{name}!{version}"),
+    }
+}
+
+/// A name and the version after its last `!`, 1 to 65534, as the server
+/// reads one.
+pub fn split_version(name: &str) -> (&str, Option<u16>) {
+    let Some((base, digits)) = name.rsplit_once('!') else { return (name, None) };
+    if base.is_empty() || digits.starts_with('0') || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return (name, None);
+    }
+    match digits.parse::<u16>() {
+        Ok(v) if (1..=65534).contains(&v) => (base, Some(v)),
+        Ok(_) | Err(_) => (name, None),
     }
 }
 
@@ -1266,6 +1293,9 @@ pub struct Stored {
     pub version: u32,
     /// Files and folders stored, the top one included.
     pub items: u64,
+    /// The bytes the file holds now, to compare with what was sent.
+    #[serde(default)]
+    pub size: Option<u64>,
     /// What a PCFA document had that a drawer file cannot hold, as a
     /// sentence to show.
     #[serde(default)]
@@ -1274,12 +1304,16 @@ pub struct Stored {
 
 /// A file as `fs.file.get` sends it.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
 pub struct FileData {
     pub name: String,
     /// "raw" or "pcfa".
     #[serde(default)]
     pub format: String,
     pub data: String,
+    /// When its contents were made, in seconds since 1970.
+    #[serde(default)]
+    pub created_on: Option<i64>,
 }
 
 impl FileData {

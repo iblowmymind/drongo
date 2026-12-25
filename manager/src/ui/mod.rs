@@ -11,6 +11,7 @@ pub mod kit;
 pub mod menu;
 pub mod network_number;
 pub mod pages;
+pub mod pointer;
 pub mod style;
 pub mod widgets;
 

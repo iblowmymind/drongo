@@ -7,7 +7,9 @@
 // unfulfilled on one of them.
 #![allow(clippy::unwrap_used, reason = "a test fails by panicking, its helpers included")]
 
-use drongo::api::tokens::{self, Scope};
+mod common;
+
+use drongo::api::tokens::Scope;
 use drongo::prefix::Prefix;
 use drongo::server::Server;
 use drongo_manager::alarms::{self, Rules};
@@ -25,30 +27,9 @@ fn set_up(client: &mut Client, form: &State) -> Result<Value, Error> {
     client.call(method, params)
 }
 
-/// A fresh server on loopback ports of its own, and a token of `scope`.
 fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
-    let d = std::env::temp_dir().join(format!("drongo-manager-live-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&d);
-    let p = Prefix::open(&d).unwrap();
-    // A prefix already through genesis (its name is what marks that).
-    p.set(drongo::prefix::profile::SERVER, "Network Number", "1").unwrap();
-    p.set(drongo::prefix::profile::SERVER, "Server Name", "Drongo:Drongo:Xerox").unwrap();
-    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
-    p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
-    // Set up as an administrator would: a new prefix has no volume or
-    // printer and runs no service.
-    let volumes = drongo::volumes::Volumes::open(&p.path("fs")).unwrap();
-    volumes.create("Drongo:Drongo:Xerox").unwrap();
-    volumes.set_state("Drongo:Drongo:Xerox", drongo::volumes::State::Online).unwrap();
-    drongo::print::spooler::Spooler::open(&p.path("print"), p.sealer.clone()).unwrap().add_printer("Drongo:Drongo:Xerox").unwrap();
-    for svc in drongo::catalog::Service::ALL {
-        p.set_active(svc, true).unwrap();
-    }
-    let secret = tokens::create(&p.config, "manager", scope).unwrap();
-    let s = Server::start(p).unwrap();
-    let addr = drongo::api::serve(&s).unwrap();
-    (s, Endpoint { address: addr.to_string(), token: secret })
+    let (s, address, token) = common::server(tag, scope);
+    (s, Endpoint { address, token })
 }
 
 fn wait_for(what: &str, mut ok: impl FnMut() -> bool) {

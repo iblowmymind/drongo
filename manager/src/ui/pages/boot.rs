@@ -6,6 +6,7 @@ use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::grid::{Col, Grid};
 use super::super::{frame, icons, style, widgets};
 use crate::model::{BootEntry, BootFiles, BootRequest, BootResult, FileEntry};
+use crate::xerox_path;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -42,19 +43,11 @@ pub(super) fn number_text(e: &BootEntry) -> String {
 
 /// Format a File Service boot path: `[Cyan]<Top>AltoMesaDorado.eb`.
 pub fn format_fs_path(volume: &str, drawer_and_path: &[String], file_name: &str) -> String {
-    let short = volume.split(':').next().unwrap_or(volume);
-    match drawer_and_path.split_first() {
-        None => format!("[{short}]<{file_name}>"),
-        Some((drawer, rest)) => {
-            let mut out = format!("[{short}]<{drawer}>");
-            for sub in rest {
-                out.push_str(sub);
-                out.push('>');
-            }
-            out.push_str(file_name);
-            out
-        }
+    let volume = xerox_path::short(volume);
+    if drawer_and_path.is_empty() {
+        return xerox_path::folder(volume, &[file_name.to_string()]);
     }
+    xerox_path::folder(volume, drawer_and_path) + file_name
 }
 
 /// Where a machine or kind comes in its list, for sorting; unknown ones last.
