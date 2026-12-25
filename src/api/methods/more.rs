@@ -287,8 +287,6 @@ pub fn fs_volume_delete(c: &Call) -> Result<Value, Fault> {
     Ok(Value::Null)
 }
 
-/// fs.browse {volume, path?}: the files of a drawer's directory, with
-/// their attributes; no path lists the drawers.
 /// A folder of a drawer, and the drawer it is in.
 pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterator<Item = &'a str>) -> Result<(Tree, Node), Fault> {
     let d = c.server.fs.drawer(volume, drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No file drawer {drawer}.")))?;
@@ -301,6 +299,10 @@ pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterato
     Ok((t, node))
 }
 
+/// fs.browse {volume, path?, incomplete?}: the files of a drawer's
+/// directory, with their attributes; no path lists the drawers.  With
+/// incomplete: true also those of which only parts have come from
+/// floppies, which nothing but the manager's file browser may show.
 pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
     let volume = c.name("volume")?.to_string();
     let path = c.text_or("path", "")?;
@@ -311,6 +313,7 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
     };
     let (t, node) = fs_folder(c, &volume, drawer, parts)?;
     let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().map(|[o, d, n]| format!("{n}:{d}:{o}"));
+    let incomplete = if c.flag("incomplete")?.unwrap_or(false) { t.path(&node) } else { None };
     Ok(Value::Array(
         t.children(&node)
             .iter()
@@ -323,6 +326,7 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
                     "createdBy": user(&x.meta.created_by), "modifiedBy": user(&x.meta.modified_by), "temporary": x.meta.temporary,
                 })
             })
+            .chain(incomplete.iter().flat_map(|dir| super::files::incomplete_files(c, dir)))
             .collect(),
     ))
 }

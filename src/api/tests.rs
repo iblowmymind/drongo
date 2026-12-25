@@ -1611,3 +1611,73 @@ fn a_file_or_folder_copied_on_the_server_keeps_every_attribute_and_the_original(
     assert_eq!(ok(copy())["version"], 2);
     assert!(call(&s, &admin, "fs.file.copy", json!({"volume": "Vol", "path": "Ada/Plans", "toPath": "Ada/Plans"}))["error"].is_object(), "not into itself");
 }
+
+/// A file split over floppies: until its last part is in, only the
+/// manager's file browser sees it.
+#[test]
+fn a_file_from_several_floppies_is_seen_by_the_manager_alone_until_every_part_is_in() {
+    use crate::api::methods::more::base64;
+    use crate::floppy::tests::{cut, pages, part, serialized, BINARY, SERIALIZED};
+    use crate::floppy::parts::Parts;
+    let s = server("floppy-parts");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let reader = token(&s, "Reader", Scope::Read);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    let dir = s.fs.drawer_dir("Vol:Drongo:Xerox", "Ada");
+    let all = pages(1500);
+    let of = |from: u32, to: u32, total: u32| part("Big", &BINARY, from, &all[from as usize..to as usize], total, total * 512 - 100);
+    let put = |p: &Parts| call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "parts", "data": base64(&p.encode())}));
+    let browse = |incomplete: bool| call(&s, &reader, "fs.browse", json!({"volume": "Vol", "path": "Ada", "incomplete": incomplete}))["result"].clone();
+
+    assert_eq!(put(&of(1000, 1500, 1500))["result"], json!({"name": "Big", "incomplete": 1}), "the last part first");
+    assert_eq!(put(&of(0, 500, 3001))["result"], json!({"name": "Big", "incomplete": 1}));
+    let row = browse(true)[0].clone();
+    assert_eq!((&row["name"], &row["type"], &row["size"]), (&json!("Big"), &json!(4353), &json!(1000 * 512)));
+    assert_eq!(row["incomplete"], json!({"number": 1, "runs": [[0, 499], [1000, 1499]], "pages": 1500, "lastPart": true}));
+    // What everything else goes by: the shared listing, Pup, a backup and
+    // the scavenger, all of which pass over these names.
+    assert_eq!(browse(false), json!([]));
+    assert!(std::fs::read_dir(&dir).unwrap().flatten().all(|e| crate::xns::filing::tree::is_clutter(&e.file_name().to_string_lossy())));
+    assert!(!crate::xns::filing::tree::is_empty(&dir), "but the drawer is not empty");
+
+    let mut other = of(500, 1000, 1500);
+    other.held.insert(499, vec![1; 512]);
+    let r = put(&other);
+    assert_eq!(r["error"]["message"], "The incomplete Big in that folder is another edition of the file.");
+    let got = call(&s, &reader, "fs.file.get", json!({"volume": "Vol", "path": "Ada", "incomplete": 1}));
+    let kept = Parts::decode(&methods::unbase64(got["result"]["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(kept.runs(), [(0, 499), (1000, 1499)], "a refused part changes nothing");
+
+    let r = put(&of(500, 1000, 3001));
+    assert_eq!((&r["result"]["version"], &r["result"]["size"]), (&json!(1), &json!(1500 * 512 - 100)), "{r}");
+    let row = browse(true);
+    assert_eq!(row.as_array().map(Vec::len), Some(1), "{row}");
+    assert_eq!((&row[0]["name"], &row[0]["type"], &row[0]["incomplete"]), (&json!("Big"), &json!(4353), &Value::Null));
+    assert_eq!(row, browse(false));
+    let left: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).filter(|n| n.starts_with(".incomplete")).collect();
+    assert_eq!(left, Vec::<String>::new());
+
+    // One can be deleted; another part starts anew.
+    put(&of(0, 500, 3001));
+    assert!(call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": "Ada", "incomplete": 1})).get("error").is_none());
+    assert_eq!(browse(true).as_array().map(Vec::len), Some(1));
+    assert!(call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": "Ada", "incomplete": 1}))["error"].is_object());
+
+    // ViewPoint's come out as they went in, with what is inside them.
+    let bytes = serialized();
+    let cuts = cut(&bytes);
+    let whole = part("Big", &SERIALIZED, 0, &cuts, cuts.len() as u32, bytes.len() as u32);
+    assert_eq!(put(&whole)["result"], json!({"name": "Big", "version": 2, "items": 2, "size": 0}));
+    let inside = call(&s, &reader, "fs.browse", json!({"volume": "Vol", "path": "Ada/Big"}))["result"].clone();
+    assert_eq!((&inside[0]["name"], &inside[0]["size"], &inside[0]["type"]), (&json!("Letter"), &json!(1501), &json!(4353)));
+    let share = crate::store::Share { server: String::new(), volume: String::new(), dir: dir.clone() };
+    let tree = crate::xns::filing::tree::Tree::new(vec![share]);
+    let top = tree.children(&crate::xns::filing::tree::Node::In { share: 0, rel: std::path::PathBuf::new() });
+    let folder = top.iter().find(|c| c.is_dir).unwrap();
+    assert_eq!((folder.meta.created_on, folder.meta.modified_on), (Some(whole.file.created), Some(whole.written)));
+    assert_eq!(folder.meta.extra.get(&4400), Some(&vec![1, 2, 3]), "an application's own attribute");
+    // Parts that do not fit together make nothing.
+    let short = part("Big", &SERIALIZED, 0, &cuts, cuts.len() as u32, bytes.len() as u32 - 2);
+    assert_eq!(put(&short)["error"]["message"], "The parts of Big do not fit together; one is of another edition of the file.");
+}

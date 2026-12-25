@@ -1,6 +1,8 @@
 //! The manager's file browser: files in a volume's drawers fetched and
 //! stored as they are or as PC File Access (NSInterop) files, their
-//! attributes changed, deleted, and folders made.
+//! attributes changed, deleted, and folders made.  Files copied from
+//! floppies come as parts, which are put together here
+//! ([`crate::floppy::incomplete`]).
 //!
 //! A path is the drawer and then folders and file, joined by `/`; a name
 //! may end in `!N` to pick a version, otherwise the highest is meant.
@@ -10,6 +12,8 @@
 use super::more::{base64, payload, MAX_PAYLOAD};
 use super::{bad, refused, Call, Fault};
 use crate::chs::Name;
+use crate::floppy::incomplete;
+use crate::floppy::parts::{Contents, Mismatch, Parts};
 use crate::pcfa::{self, Item};
 use crate::store::Share;
 use crate::xns::courier::Writer;
@@ -89,16 +93,55 @@ fn xerox(c: &Call, key: &str) -> Result<Option<u32>, Fault> {
 /// A file's created and modified times in seconds since 1970: the File
 /// Service's own without its Clock Offset, or the host's.
 pub(super) fn times(c: &Call, f: &Child) -> [i64; 2] {
-    let offset = c.server.clock_offset() + XEROX_EPOCH;
-    [f.meta.created_on, f.meta.modified_on].map(|own| own.map_or(i64::from(f.mtime) - XEROX_EPOCH, |t| i64::from(t) - offset))
+    [f.meta.created_on, f.meta.modified_on].map(|own| own.map_or(i64::from(f.mtime) - XEROX_EPOCH, |t| since_1970(c, t)))
 }
 
-fn format(c: &Call) -> Result<bool, Fault> {
+/// A time of the File Service's own in seconds since 1970, without its
+/// Clock Offset.
+fn since_1970(c: &Call, t: u32) -> i64 {
+    i64::from(t) - c.server.clock_offset() - XEROX_EPOCH
+}
+
+/// The incomplete files of the folder `dir`, for fs.browse.
+pub(super) fn incomplete_files(c: &Call, dir: &std::path::Path) -> Vec<Value> {
+    let row = |(number, h): (u32, crate::floppy::parts::Head)| {
+        json!({
+            "name": String::from_utf8_lossy(&h.file.name), "isDirectory": false, "size": u64::from(h.pages()) * crate::floppy::PAGE as u64,
+            "type": h.file.ns_type(h.file.contents()), "createdOn": since_1970(c, h.file.created), "modifiedOn": since_1970(c, h.written),
+            "incomplete": {"number": number, "runs": h.runs, "pages": h.size.pages, "lastPart": h.size.last_part},
+        })
+    };
+    incomplete::list(dir).into_iter().map(row).collect()
+}
+
+/// How a file goes over the API.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Format {
+    /// Its bytes.
+    Raw,
+    /// A PC File Access file.
+    Pcfa,
+    /// The parts of it copied from floppies (`Parts::encode`).
+    Parts,
+}
+
+fn format(c: &Call) -> Result<Format, Fault> {
     match c.text_or("format", "raw")? {
-        "raw" => Ok(false),
-        "pcfa" => Ok(true),
-        f => Err(bad(format!("\"format\" is raw or pcfa, not {f}"))),
+        "raw" => Ok(Format::Raw),
+        "pcfa" => Ok(Format::Pcfa),
+        "parts" => Ok(Format::Parts),
+        f => Err(bad(format!("\"format\" is raw, pcfa or parts, not {f}"))),
     }
+}
+
+/// The incomplete file a call is for ("incomplete", its number as
+/// fs.browse gives it, in the folder at "path"): the folder and the number.
+fn incomplete_file(c: &Call, d: &Drawer, parts: &[String]) -> Result<Option<(Node, PathBuf, u32)>, Fault> {
+    let Some(n) = c.number("incomplete")? else { return Ok(None) };
+    let gone = || refused("That incomplete file is no longer there.");
+    let (node, _) = walk(d, parts)?;
+    let dir = d.tree.path(&node).ok_or_else(gone)?;
+    Ok(Some((node, dir, u32::try_from(n).map_err(|_| gone())?)))
 }
 
 // --- fetching ---
@@ -133,15 +176,25 @@ fn item(t: &Tree, node: &Node, c: &Child, budget: &mut usize, depth: usize) -> R
     Ok(it)
 }
 
-/// fs.file.get {volume, path, format?}: a file's content, or with format
-/// pcfa a file or folder as a PC File Access file; base64.
+/// fs.file.get {volume, path, format?, incomplete?}: a file's content, or
+/// with format pcfa a file or folder as a PC File Access file; base64.  An
+/// incomplete file of the folder at path always comes as parts.
 pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
-    let as_pcfa = format(c)?;
+    let format = format(c)?;
     let (d, parts) = open(c)?;
+    if let Some((_, dir, number)) = incomplete_file(c, &d, &parts)? {
+        let held = incomplete::read(&dir, number).ok_or_else(|| refused("That incomplete file is no longer there."))?;
+        let name = String::from_utf8_lossy(&held.file.name).into_owned();
+        let data = held.encode();
+        if data.len() > MAX_PAYLOAD {
+            return Err(refused(format!("{name} is more than {} MB.", MAX_PAYLOAD >> 20)));
+        }
+        return Ok(json!({"name": name, "format": "parts", "data": base64(&data)}));
+    }
     let (node, entry) = walk(&d, &parts)?;
     let entry = entry.ok_or_else(|| refused("Pick a file or folder inside the drawer."))?;
     let name = String::from_utf8_lossy(&entry.name()).into_owned();
-    if !as_pcfa {
+    if format != Format::Pcfa {
         if entry.is_dir {
             return Err(refused(format!("{name} is a folder; fetch it as a PC File Access file.")));
         }
@@ -192,26 +245,73 @@ fn count(it: &Item) -> (usize, usize) {
     it.children.iter().map(count).fold((1, it.other_segments.min(1)), |a, b| (a.0 + b.0, a.1 + b.1))
 }
 
+/// The folder at `parts`, to put a file in.
+fn folder(d: &Drawer, parts: &[String]) -> Result<Node, Fault> {
+    let (dir, _) = walk(d, parts)?;
+    if d.tree.is_dir(&dir) { Ok(dir) } else { Err(refused("Files can only be put in a drawer or a folder.")) }
+}
+
 /// Store `it` in the folder at `parts`; the stored file's name, version
 /// and size, read back from the volume.
 fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, u16, u64), Fault> {
     if it.name.is_empty() || it.name.len() > pcfa::MAX_NAME {
         return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
     }
-    let (dir, _) = walk(d, parts)?;
-    if !d.tree.is_dir(&dir) {
-        return Err(refused("Files can only be put in a drawer or a folder."));
-    }
+    let dir = folder(d, parts)?;
     let server = Name::parse(&c.server.name(), &Name::default());
     let fallback: User = [server.organization.clone(), server.domain.clone(), server.object.clone()];
     let mut w = Writer::default();
     w.long(serial::Version::Three.number());
     serialize(it, &fallback, &mut w);
-    let filing = crate::exec::remote::filing_over(c.server, Tree::new(d.tree.shares.clone()));
     let over: Vec<Attribute> = version.into_iter().map(|v| Attribute { kind: fa::VERSION, value: vec![v] }).collect();
-    let node = serial::deserialize(&filing, &dir, &over, &w.done(), 0).map_err(|e| refused(store_failure(&e)))?;
+    let (version, size) = store_serialized(c, d, &dir, &over, &w.done())?;
+    Ok((String::from_utf8_lossy(&it.name).into_owned(), version, size))
+}
+
+/// Store a serialized file in `dir`, `over` in place of its own attributes:
+/// its version and size.
+fn store_serialized(c: &Call, d: &Drawer, dir: &Node, over: &[Attribute], data: &[u8]) -> Result<(u16, u64), Fault> {
+    let filing = crate::exec::remote::filing_over(c.server, Tree::new(d.tree.shares.clone()));
+    let node = serial::deserialize(&filing, dir, over, data, 0).map_err(|e| refused(store_failure(&e)))?;
     let size = d.tree.path(&node).and_then(|p| p.metadata().ok()).filter(|m| m.is_file()).map_or(0, |m| m.len());
-    Ok((String::from_utf8_lossy(&it.name).into_owned(), version_of(&node), size))
+    Ok((version_of(&node), size))
+}
+
+/// Store the parts of a file that a floppy holds.  They join those the
+/// folder has already; once all are there the file is made, with the
+/// attributes the floppies kept, and until then only the manager sees it.
+fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Value, Fault> {
+    let sent = Parts::decode(data).ok_or_else(|| refused("That is no part of a file from a floppy, or it is damaged."))?;
+    let name = String::from_utf8_lossy(&sent.file.name).into_owned();
+    let version = version(c)?;
+    let dir = folder(d, parts)?;
+    let host = d.tree.path(&dir).ok_or_else(|| refused("The folder is no longer there."))?;
+    let _held = d.tree.hold(&[&dir]);
+    let (all, number) = incomplete::joined(&host, sent).map_err(|e| {
+        refused(match e {
+            Mismatch::OtherFile => format!("The incomplete {name} in that folder is another edition of the file."),
+            Mismatch::TooLarge => format!("{name} is too large to be put together."),
+        })
+    })?;
+    let Some(whole) = all.item() else {
+        let number = incomplete::keep(&host, &all, number).map_err(|e| refused(format!("Cannot store {name}: {e}")))?;
+        c.server.log("File Service", &format!("Part of {name} stored in {} on {} from the manager", d.drawer, d.volume));
+        return Ok(json!({"name": name, "incomplete": number}));
+    };
+    let item = whole.map_err(|_| refused(format!("The parts of {name} do not fit together; one is of another edition of the file.")))?;
+    let (version, size) = match all.file.contents() {
+        Contents::Serialized => {
+            let mut over = vec![Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(all.written) }];
+            over.extend(version.map(|v| Attribute { kind: fa::VERSION, value: vec![v] }));
+            store_serialized(c, d, &dir, &over, &all.whole().unwrap_or_default())?
+        }
+        Contents::Text | Contents::Plain => store(c, d, parts, &item, version).map(|(_, version, size)| (version, size))?,
+    };
+    if let Some(n) = number {
+        std::fs::remove_file(incomplete::path(&host, n)).map_err(|e| refused(format!("Cannot delete the incomplete {name}: {e}")))?;
+    }
+    c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
+    Ok(json!({"name": name, "version": version, "items": count(&item).0, "size": size}))
 }
 
 /// The version of the file at `node`.
@@ -239,11 +339,16 @@ fn store_failure(e: &Fail) -> String {
 /// name; a PC File Access file brings its own, which name replaces, as the
 /// times and the user do).  A name already there gets a new version unless version
 /// (1..=65534) is given.  `size` is what the volume then holds, to compare
-/// with what was sent.
+/// with what was sent.  Format parts brings everything but a version, and
+/// answers `incomplete`, the file's number, while parts are missing.
 pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
-    let as_pcfa = format(c)?;
+    let format = format(c)?;
     let data = payload(c, "data")?;
     let (d, parts) = open(c)?;
+    if format == Format::Parts {
+        return store_parts(c, &d, &parts, &data);
+    }
+    let as_pcfa = format == Format::Pcfa;
     let mut it = if as_pcfa {
         pcfa::parse(&data).map_err(refused)?
     } else {
@@ -339,9 +444,14 @@ pub fn fs_file_attributes_set(c: &Call) -> Result<Value, Fault> {
     Ok(Value::Null)
 }
 
-/// fs.file.delete {volume, path}: a file, or a folder and everything in it.
+/// fs.file.delete {volume, path, incomplete?}: a file, a folder and
+/// everything in it, or an incomplete file of the folder at path.
 pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
+    if let Some((node, dir, number)) = incomplete_file(c, &d, &parts)? {
+        let _held = d.tree.hold(&[&node]);
+        return std::fs::remove_file(incomplete::path(&dir, number)).map(|()| Value::Null).map_err(|e| refused(format!("Cannot delete the incomplete file: {e}")));
+    }
     let (node, entry) = walk(&d, &parts)?;
     let entry = entry.ok_or_else(|| refused("A drawer is deleted with fs.drawer.delete."))?;
     let _held = d.tree.hold_meta(&node);

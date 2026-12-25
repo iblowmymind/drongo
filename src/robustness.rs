@@ -312,3 +312,46 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     }
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Floppy images and the parts of files from them, with bytes changed, cut
+/// short, or of nothing known.
+#[test]
+fn floppy_images_and_parts_of_files_are_refused_or_read_never_a_panic() {
+    use crate::floppy::{open, parts::Parts, tests as made};
+    let mut random = Random(0x6a09_e667_f3bc_c908);
+    let contents = made::cut(&made::serialized());
+    let file = made::part("Memo", &made::SERIALIZED, 0, &contents, contents.len() as u32, 1900);
+    let whole = made::serialized();
+    let hurt = |good: &[u8], most: usize, random: &mut Random| {
+        let mut b = good.to_vec();
+        for _ in 0..=random.next() % 8 {
+            // Near the start, where the lengths and counts are, or anywhere.
+            let within = if random.next().is_multiple_of(2) { most.min(b.len()) } else { b.len() };
+            let at = random.next() as usize % within;
+            b[at] = random.next() as u8;
+        }
+        if random.next().is_multiple_of(4) {
+            b.truncate(random.next() as usize % b.len());
+        }
+        b
+    };
+    for image in made::images(std::slice::from_ref(&file)) {
+        for _ in 0..60 {
+            // Sector nine, the file list and the leader page are in the
+            // first 40 KB of any of them.
+            let Ok(floppy) = open(&hurt(&image, 40_000, &mut random)) else { continue };
+            for f in floppy.files {
+                if let crate::floppy::File::Named(p) = f {
+                    let _ = (p.item(), Parts::decode(&p.encode()));
+                }
+            }
+        }
+    }
+    let kept = file.encode();
+    for _ in 0..4000 {
+        let _ = open(&random.bytes(600));
+        let _ = Parts::decode(&hurt(&kept, 100, &mut random)).map(|p| (p.item(), p.encode()));
+        let _ = serial::read(&hurt(&whole, 100, &mut random));
+        let _ = serial::read(&[&[0, 0, 0, 2], random.bytes(200).as_slice()].concat());
+    }
+}

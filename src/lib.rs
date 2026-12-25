@@ -59,6 +59,7 @@ pub mod esr;
 mod ether3;
 pub mod exec;
 pub mod genesis;
+pub mod floppy;
 pub mod fs;
 pub mod time;
 pub mod trace;

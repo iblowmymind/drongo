@@ -8,6 +8,7 @@ use super::attributes::*;
 use super::position;
 use super::tree::Node;
 use super::{AccessProblem, Fail, Result, Service, SpaceProblem, TransferProblem};
+use crate::pcfa::Item;
 use crate::xns::courier::{FileSource, Malformed, Reader, Writer};
 use crate::xns::spool::Spool;
 use std::io::{BufRead, Write};
@@ -354,6 +355,44 @@ fn make_from(me: &Service, dir: &Node, over: &[Attribute], r: &mut dyn BufRead, 
     // (deserialize_main_file: convert_attributes_4to5).
     let form = if version == 2 { Version::Two } else { Version::Three };
     make(me, dir, &mut i, over, session, 0, form, None)
+}
+
+/// A serialized file of either version, read whole, as a PC File Access
+/// file has it; None if it is not one or something follows it.
+pub fn read(data: &[u8]) -> Option<Item> {
+    fn node(i: &mut In, depth: usize) -> Option<Item> {
+        if depth > MAX_DEPTH {
+            return None;
+        }
+        let mut it = Item::default();
+        for a in i.attributes().ok()? {
+            match a.kind {
+                NAME => it.name = read_string(&a.value).ok()?,
+                TYPE => it.file_type = read_long(&a.value).ok()?,
+                IS_DIRECTORY => it.is_dir = a.value.first() == Some(&1),
+                CREATED_ON => it.created = read_long(&a.value).ok()?,
+                MODIFIED_ON => it.modified = read_long(&a.value).ok()?,
+                CREATED_BY => it.created_by = read_user(&a.value).ok(),
+                MODIFIED_BY => it.modified_by = read_user(&a.value).ok(),
+                _ => {}
+            }
+        }
+        let held = i.content(&mut |b| { it.data.extend_from_slice(b); Ok(()) }).ok()?;
+        if i.word().ok()? != 0 {
+            it.data.extend(held);
+        }
+        for _ in 0..i.word().ok()? {
+            it.children.push(node(i, depth + 1)?);
+        }
+        Some(it)
+    }
+    let mut rest = data;
+    let mut i = In { r: &mut rest };
+    if !matches!(i.long().ok()?, 2 | 3) {
+        return None;
+    }
+    let it = node(&mut i, 0)?;
+    rest.is_empty().then_some(it)
 }
 
 /// Read one serialized file and its children through, making nothing

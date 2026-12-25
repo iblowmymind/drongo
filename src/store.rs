@@ -244,7 +244,7 @@ impl Loaded {
             let recorded = sidecar_of(&dir);
             for e in rd.flatten() {
                 let Some(n) = e.file_name().to_str().map(str::to_string) else { continue };
-                if n.starts_with('.') {
+                if crate::xns::filing::tree::is_clutter(&n) {
                     continue;
                 }
                 let p = e.path();

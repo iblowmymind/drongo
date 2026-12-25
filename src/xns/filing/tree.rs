@@ -269,6 +269,12 @@ pub fn is_clutter(host: &str) -> bool {
     host.starts_with('.') || NAMES.iter().any(|n| n.eq_ignore_ascii_case(host))
 }
 
+/// Whether deleting the folder `dir` loses nothing: no file, nor parts of
+/// one from floppies.
+pub fn is_empty(dir: &Path) -> bool {
+    std::fs::read_dir(dir).map_or(true, |mut r| r.all(|e| e.is_ok_and(|e| is_clutter(&e.file_name().to_string_lossy())))) && crate::floppy::incomplete::list(dir).is_empty()
+}
+
 /// The Xerox name of a host file that has none in its folder's sidecar,
 /// such as one copied in on the host: what `host_name` escaped is read
 /// back.  A name `host_name` would not have written is taken as it is.
