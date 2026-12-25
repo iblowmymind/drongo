@@ -973,149 +973,6 @@ pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
     widgets::hint(ui, &why);
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn a_processor_number_is_one_here_when_the_server_takes_it() {
-        for typed in ["00-00-AA-00-15-2D", "00:00:aa:00:15:2d", "2-852-132-141", "2852132141", " AA00152DH ", "0", "", "-", "2-85-132", "2-+52-132", "+5", "00-00-AA-00-15-2G", "00-00-AA-00-15-+D", "00-00-AA-00-15", "281474976710655", "281474976710656", "the lab's"] {
-            assert_eq!(super::is_processor_number(typed), drongo::prefix::profile::parse_processor(typed).is_some(), "{typed:?}");
-        }
-    }
-
-    #[test]
-    fn a_file_with_versions_is_offered_once() {
-        let file = |name: &str, version: u32, directory: bool| serde_json::json!({"name": name, "version": version, "isDirectory": directory});
-        let list: Vec<crate::model::FileEntry> = crate::model::parse("fs.browse", serde_json::json!([file("a", 1, false), file("a", 2, false), file("b", 1, false), file("a", 1, true)])).unwrap_or_default();
-        let shown: Vec<(String, bool)> = super::newest(&list).into_iter().map(|e| (e.name, e.is_directory)).collect();
-        assert_eq!(shown, [("a".into(), false), ("b".into(), false), ("a".into(), true)]);
-    }
-
-    /// A card holding a button, drawn for one frame with `events`: whether
-    /// the button and the card each saw a click.
-    fn card_with_a_button(ctx: &egui::Context, events: Vec<egui::Event>) -> (bool, bool) {
-        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 300.))), events, ..Default::default() };
-        let mut got = (false, false);
-        let mut out = ctx.run_ui(input, |ui| {
-            let card = egui::Frame::new().inner_margin(20.).show(ui, |ui| ui.button("Stop Printing").clicked());
-            got = (card.inner, super::clicked_in(ui, &card.response));
-        });
-        out.textures_delta.clear();
-        got
-    }
-
-    #[test]
-    fn an_edit_stays_while_the_server_is_read_again_and_goes_with_another_object() {
-        let mut d = Draft::default();
-        d.follow("a", 1);
-        d.follow("a", 2);
-        assert_eq!((d.now, d.changed()), (2, false), "nothing was edited, so it follows the server");
-        d.now = 9;
-        d.follow("a", 3);
-        assert_eq!((d.now, d.changed()), (9, true));
-        d.follow("b", 4);
-        assert_eq!((d.now, d.changed()), (4, false));
-    }
-
-    #[test]
-    fn what_was_saved_gives_way_to_how_the_server_wrote_it() {
-        let mut d = Draft::default();
-        d.follow("a", "Staff");
-        d.now = "Clerks";
-        d.sent = Some(("Staff", "Clerks"));
-        d.follow("a", "Staff");
-        assert!(d.changed(), "the server has not taken it yet");
-        d.follow("a", "Clerks:PARC:Xerox");
-        assert_eq!((d.now, d.changed()), ("Clerks:PARC:Xerox", false));
-    }
-
-    #[test]
-    fn a_card_chosen_by_a_click_still_lets_its_buttons_be_clicked() {
-        let ctx = egui::Context::default();
-        let at = egui::pos2(40., 30.);
-        card_with_a_button(&ctx, vec![]);
-        card_with_a_button(&ctx, vec![egui::Event::PointerMoved(at)]);
-        card_with_a_button(&ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }]);
-        let (button, card) = card_with_a_button(&ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }]);
-        assert!(button, "the button inside the card gets the click");
-        assert!(card, "the card is chosen too");
-    }
-
-    #[test]
-    fn boot_file_numbers_are_typed_in_hex_or_octal_and_shown_in_both() {
-        for typed in ["0xAA000200", "AA000200H", "aa000200h", "25200001000B", "025200001000", "25200001000b"] {
-            assert_eq!(super::parse_boot_number(typed), Ok(0xAA00_0200), "{typed}");
-        }
-        assert!(super::parse_boot_number("25200001000").unwrap_err().contains("End a hexadecimal number with H"), "bare digits are ambiguous");
-        assert!(super::parse_boot_number("AA00020B").is_err(), "B ends octal, and A is no octal digit");
-        assert!(super::parse_boot_number("1FFFFFFFFFFFFH").is_err(), "more than 48 bits");
-        assert_eq!(super::boot_number(0xAA00_0200), "AA000200H (25200001000B)");
-    }
-
-    #[test]
-    fn numbers_are_written_in_xerox_groups_as_the_executive_writes_them() {
-        assert_eq!(super::xerox_number(1034), "1-034");
-        assert_eq!(super::xerox_number(66), "0-066");
-        assert_eq!(super::xerox_number(4_294_967_294), "4-294-967-294");
-        assert_eq!(super::xerox_number(1), "0-001");
-    }
-
-    #[test]
-    fn times_show_and_read_in_the_computers_time_zone_not_gmt() {
-        let new_york = jiff::tz::TimeZone::posix("EST5EDT,M3.2.0,M11.1.0").expect("a POSIX zone");
-        // 2026-12-20 02:04:11 GMT is the evening before in New York.
-        assert_eq!(super::stamp_in(1_797_732_251, &new_york), "2026-12-19 21:04:11");
-        assert_eq!(super::parse_stamp_in("2026-12-19 21:04:11", &new_york), Some(1_797_732_251));
-        // Summer time: four hours behind.
-        assert_eq!(super::stamp_in(1_781_910_000, &new_york), "2026-06-19 19:00:00");
-    }
-
-    #[test]
-    fn a_time_typed_as_shown_reads_back_and_a_wrong_one_does_not() {
-        for t in [0, 951_782_400, 1_797_721_451, -2_177_452_800] {
-            assert_eq!(super::parse_stamp(&super::stamp(t)), Some(t), "{}", super::stamp(t));
-        }
-        assert_eq!(super::parse_stamp("2026-12-19"), super::parse_stamp("2026-12-19 00:00:00"));
-        for bad in ["2026-13-01 00:00", "2026-02-30 00:00", "yesterday", "2026-12-19 25:00"] {
-            assert_eq!(super::parse_stamp(bad), None, "{bad}");
-        }
-    }
-
-    use super::*;
-
-    #[test]
-    fn times_and_sizes_read_as_people_say_them() {
-        assert_eq!(duration(5), "5 s");
-        assert_eq!(duration(125), "2 m 5 s");
-        assert_eq!(duration(4 * 3600 + 12 * 60 + 9), "4 h 12 m");
-        assert_eq!(duration(2 * 86400 + 3 * 3600), "2 d 3 h");
-        assert_eq!(bytes(999.), "999 B");
-        assert_eq!(bytes(1_400_000.), "1.4 MB");
-        assert_eq!(count(2341.), "2,341");
-        assert_eq!(count(-1_000_000.), "-1,000,000");
-        assert_eq!(stamp_in(0, &jiff::tz::TimeZone::UTC), "1970-01-01 00:00:00");
-        assert_eq!(stamp_in(1_797_714_174, &jiff::tz::TimeZone::UTC), "2026-12-19 21:02:54");
-    }
-
-    #[test]
-    fn csv_quotes_only_what_needs_it() {
-        assert_eq!(csv(&["a", "b"], &[vec!["x,y".into(), "say \"hi\"".into()]]), "a,b\n\"x,y\",\"say \"\"hi\"\"\"\n");
-    }
-
-    #[test]
-    fn numbers_sort_before_text_and_numerically() {
-        let mut v = vec![SortKey::Text("b".into()), SortKey::Number(10.), SortKey::Number(9.), SortKey::Text("A".into())];
-        v.sort();
-        assert_eq!(v, vec![SortKey::Number(9.), SortKey::Number(10.), SortKey::Text("A".into()), SortKey::Text("b".into())]);
-    }
-
-    #[test]
-    fn a_filter_matches_every_word_in_any_order_and_case() {
-        assert!(matches("ames alice", "Alice Ames:PARC:Xerox"));
-        assert!(!matches("bob", "Alice Ames"));
-        assert!(matches("", "anything"));
-    }
-}
-
 /// The most a file sent through the API may hold, as Drongo caps it.
 pub const MAX_PAYLOAD: u64 = 16 << 20;
 
@@ -1446,4 +1303,147 @@ pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathB
         }
     }
     Err(t!("kit-too-many-copies", file = name, folder = dir.display().to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_processor_number_is_one_here_when_the_server_takes_it() {
+        for typed in ["00-00-AA-00-15-2D", "00:00:aa:00:15:2d", "2-852-132-141", "2852132141", " AA00152DH ", "0", "", "-", "2-85-132", "2-+52-132", "+5", "00-00-AA-00-15-2G", "00-00-AA-00-15-+D", "00-00-AA-00-15", "281474976710655", "281474976710656", "the lab's"] {
+            assert_eq!(super::is_processor_number(typed), drongo::prefix::profile::parse_processor(typed).is_some(), "{typed:?}");
+        }
+    }
+
+    #[test]
+    fn a_file_with_versions_is_offered_once() {
+        let file = |name: &str, version: u32, directory: bool| serde_json::json!({"name": name, "version": version, "isDirectory": directory});
+        let list: Vec<crate::model::FileEntry> = crate::model::parse("fs.browse", serde_json::json!([file("a", 1, false), file("a", 2, false), file("b", 1, false), file("a", 1, true)])).unwrap_or_default();
+        let shown: Vec<(String, bool)> = super::newest(&list).into_iter().map(|e| (e.name, e.is_directory)).collect();
+        assert_eq!(shown, [("a".into(), false), ("b".into(), false), ("a".into(), true)]);
+    }
+
+    /// A card holding a button, drawn for one frame with `events`: whether
+    /// the button and the card each saw a click.
+    fn card_with_a_button(ctx: &egui::Context, events: Vec<egui::Event>) -> (bool, bool) {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 300.))), events, ..Default::default() };
+        let mut got = (false, false);
+        let mut out = ctx.run_ui(input, |ui| {
+            let card = egui::Frame::new().inner_margin(20.).show(ui, |ui| ui.button("Stop Printing").clicked());
+            got = (card.inner, super::clicked_in(ui, &card.response));
+        });
+        out.textures_delta.clear();
+        got
+    }
+
+    #[test]
+    fn an_edit_stays_while_the_server_is_read_again_and_goes_with_another_object() {
+        let mut d = Draft::default();
+        d.follow("a", 1);
+        d.follow("a", 2);
+        assert_eq!((d.now, d.changed()), (2, false), "nothing was edited, so it follows the server");
+        d.now = 9;
+        d.follow("a", 3);
+        assert_eq!((d.now, d.changed()), (9, true));
+        d.follow("b", 4);
+        assert_eq!((d.now, d.changed()), (4, false));
+    }
+
+    #[test]
+    fn what_was_saved_gives_way_to_how_the_server_wrote_it() {
+        let mut d = Draft::default();
+        d.follow("a", "Staff");
+        d.now = "Clerks";
+        d.sent = Some(("Staff", "Clerks"));
+        d.follow("a", "Staff");
+        assert!(d.changed(), "the server has not taken it yet");
+        d.follow("a", "Clerks:PARC:Xerox");
+        assert_eq!((d.now, d.changed()), ("Clerks:PARC:Xerox", false));
+    }
+
+    #[test]
+    fn a_card_chosen_by_a_click_still_lets_its_buttons_be_clicked() {
+        let ctx = egui::Context::default();
+        let at = egui::pos2(40., 30.);
+        card_with_a_button(&ctx, vec![]);
+        card_with_a_button(&ctx, vec![egui::Event::PointerMoved(at)]);
+        card_with_a_button(&ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }]);
+        let (button, card) = card_with_a_button(&ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }]);
+        assert!(button, "the button inside the card gets the click");
+        assert!(card, "the card is chosen too");
+    }
+
+    #[test]
+    fn boot_file_numbers_are_typed_in_hex_or_octal_and_shown_in_both() {
+        for typed in ["0xAA000200", "AA000200H", "aa000200h", "25200001000B", "025200001000", "25200001000b"] {
+            assert_eq!(super::parse_boot_number(typed), Ok(0xAA00_0200), "{typed}");
+        }
+        assert!(super::parse_boot_number("25200001000").unwrap_err().contains("End a hexadecimal number with H"), "bare digits are ambiguous");
+        assert!(super::parse_boot_number("AA00020B").is_err(), "B ends octal, and A is no octal digit");
+        assert!(super::parse_boot_number("1FFFFFFFFFFFFH").is_err(), "more than 48 bits");
+        assert_eq!(super::boot_number(0xAA00_0200), "AA000200H (25200001000B)");
+    }
+
+    #[test]
+    fn numbers_are_written_in_xerox_groups_as_the_executive_writes_them() {
+        assert_eq!(super::xerox_number(1034), "1-034");
+        assert_eq!(super::xerox_number(66), "0-066");
+        assert_eq!(super::xerox_number(4_294_967_294), "4-294-967-294");
+        assert_eq!(super::xerox_number(1), "0-001");
+    }
+
+    #[test]
+    fn times_show_and_read_in_the_computers_time_zone_not_gmt() {
+        let new_york = jiff::tz::TimeZone::posix("EST5EDT,M3.2.0,M11.1.0").expect("a POSIX zone");
+        // 2026-12-20 02:04:11 GMT is the evening before in New York.
+        assert_eq!(super::stamp_in(1_797_732_251, &new_york), "2026-12-19 21:04:11");
+        assert_eq!(super::parse_stamp_in("2026-12-19 21:04:11", &new_york), Some(1_797_732_251));
+        // Summer time: four hours behind.
+        assert_eq!(super::stamp_in(1_781_910_000, &new_york), "2026-06-19 19:00:00");
+    }
+
+    #[test]
+    fn a_time_typed_as_shown_reads_back_and_a_wrong_one_does_not() {
+        for t in [0, 951_782_400, 1_797_721_451, -2_177_452_800] {
+            assert_eq!(super::parse_stamp(&super::stamp(t)), Some(t), "{}", super::stamp(t));
+        }
+        assert_eq!(super::parse_stamp("2026-12-19"), super::parse_stamp("2026-12-19 00:00:00"));
+        for bad in ["2026-13-01 00:00", "2026-02-30 00:00", "yesterday", "2026-12-19 25:00"] {
+            assert_eq!(super::parse_stamp(bad), None, "{bad}");
+        }
+    }
+
+    use super::*;
+
+    #[test]
+    fn times_and_sizes_read_as_people_say_them() {
+        assert_eq!(duration(5), "5 s");
+        assert_eq!(duration(125), "2 m 5 s");
+        assert_eq!(duration(4 * 3600 + 12 * 60 + 9), "4 h 12 m");
+        assert_eq!(duration(2 * 86400 + 3 * 3600), "2 d 3 h");
+        assert_eq!(bytes(999.), "999 B");
+        assert_eq!(bytes(1_400_000.), "1.4 MB");
+        assert_eq!(count(2341.), "2,341");
+        assert_eq!(count(-1_000_000.), "-1,000,000");
+        assert_eq!(stamp_in(0, &jiff::tz::TimeZone::UTC), "1970-01-01 00:00:00");
+        assert_eq!(stamp_in(1_797_714_174, &jiff::tz::TimeZone::UTC), "2026-12-19 21:02:54");
+    }
+
+    #[test]
+    fn csv_quotes_only_what_needs_it() {
+        assert_eq!(csv(&["a", "b"], &[vec!["x,y".into(), "say \"hi\"".into()]]), "a,b\n\"x,y\",\"say \"\"hi\"\"\"\n");
+    }
+
+    #[test]
+    fn numbers_sort_before_text_and_numerically() {
+        let mut v = vec![SortKey::Text("b".into()), SortKey::Number(10.), SortKey::Number(9.), SortKey::Text("A".into())];
+        v.sort();
+        assert_eq!(v, vec![SortKey::Number(9.), SortKey::Number(10.), SortKey::Text("A".into()), SortKey::Text("b".into())]);
+    }
+
+    #[test]
+    fn a_filter_matches_every_word_in_any_order_and_case() {
+        assert!(matches("ames alice", "Alice Ames:PARC:Xerox"));
+        assert!(!matches("bob", "Alice Ames"));
+        assert!(matches("", "anything"));
+    }
 }

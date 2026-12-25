@@ -92,7 +92,7 @@ fn raw(d: &[u8]) -> Option<HashMap<Place, Vec<u8>>> {
     let mut out = HashMap::from([((0, 0, 9), nine.to_vec())]);
     let track_0 = if at == RAW_NINE[1] { Some(usize::from(heads) * track) } else { d.len().checked_sub(rest) };
     // One cut short has nothing that can be found.
-    let Some(mut pages) = track_0.and_then(|n| Some(d.get(n..)?.chunks_exact(PAGE))) else { return Some(out) };
+    let Some(mut pages) = track_0.and_then(|n| Some(d.get(n..)?.as_chunks::<PAGE>().0.iter())) else { return Some(out) };
     for c in 1..cylinders {
         for h in 0..heads {
             for s in 1..=count {

@@ -126,7 +126,7 @@ pub fn open(d: &[u8]) -> Result<Floppy, Unreadable> {
     if list.len() < PAGE || be16(&list, 0) != FILE_LIST_SEAL || be16(&list, 2) != VERSION {
         return Err(Unreadable::Damaged);
     }
-    let entries = list[LIST_HEADER..].chunks_exact(LIST_ENTRY).take(usize::from(be16(&list, 4)));
+    let entries = list[LIST_HEADER..].as_chunks::<LIST_ENTRY>().0.iter().take(usize::from(be16(&list, 4)));
     let starts = [
         (pages.heads * pages.per_track * INITIAL_MICROCODE_CYLINDER + 1, BootRole::InitialMicrocode),
         (word(12), BootRole::PilotMicrocode),
@@ -158,7 +158,7 @@ fn named(pages: &Pages, first: u32, room: u32) -> Option<Parts> {
     if be16(l, 0) != LEADER_SEAL || be16(l, 2) != VERSION || name.is_empty() {
         return None;
     }
-    let client = l[CLIENT_DATA..].chunks_exact(2).take(usize::from(be16(l, 134))).map(|w| be16(w, 0)).collect();
+    let client = l[CLIENT_DATA..].as_chunks::<2>().0.iter().take(usize::from(be16(l, 134))).map(|w| be16(w, 0)).collect();
     // More room may be set aside for a file than it fills.
     let size = long(l, 14).min(room.saturating_sub(1));
     let offset = long(l, 18);

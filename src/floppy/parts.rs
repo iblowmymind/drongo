@@ -200,14 +200,15 @@ impl Parts {
     /// Read what `encode` wrote; None if it is not that, or is damaged.
     pub fn decode(d: &[u8]) -> Option<Parts> {
         let (head, start) = Head::read(d)?;
-        let mut pages = d.get(start..)?.chunks_exact(PAGE);
+        let (pages, rest) = d.get(start..)?.as_chunks::<PAGE>();
+        let mut pages = pages.iter();
         let mut held = BTreeMap::new();
         for &(first, last) in &head.runs {
             for n in first..=last {
                 held.insert(n, pages.next()?.to_vec());
             }
         }
-        (pages.next().is_none() && pages.remainder().is_empty()).then_some(Parts { file: head.file, written: head.written, size: head.size, held })
+        (pages.next().is_none() && rest.is_empty()).then_some(Parts { file: head.file, written: head.written, size: head.size, held })
     }
 }
 
@@ -238,7 +239,7 @@ impl Head {
         };
         let (file_type, created, written) = (r.word()?, r.long()?, r.long()?);
         let client = match usize::from(r.word()?) {
-            n @ 0..=MAX_CLIENT => r.take(n * 2)?.chunks_exact(2).map(|w| be16(w, 0)).collect(),
+            n @ 0..=MAX_CLIENT => r.take(n * 2)?.as_chunks::<2>().0.iter().map(|w| be16(w, 0)).collect(),
             _ => return Err(Malformed),
         };
         let size = Size { pages: r.long()?, bytes: r.long()?, last_part: r.bool()? };
