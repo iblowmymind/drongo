@@ -8,6 +8,7 @@ disagree, then Services 11, then the PARC archive and the manuals. What was foun
 | [../COVERAGE.md](../COVERAGE.md) | every service, program and command: what the original does and what Drongo does |
 | [functions](functions/README.md) | every function of the four releases, XDE 5.0's Adobe Service and GVX's own printing, one line each, with a verdict |
 | [GAPS.md](GAPS.md) | what Drongo does not have |
+| [services11-boot-files.md](services11-boot-files.md) | the microcode and I/O processor code on the Services 11 disks, against Dunnock's 8010 |
 | [filing.md](filing.md) | the SDS file servers, procedure by procedure |
 | [mail-interserver.md](mail-interserver.md) | how Mail Services pass mail to each other |
 | [gv23-sources.md](gv23-sources.md) | the GlobalView 2.3 sources, module by module |
