@@ -175,12 +175,13 @@ impl<'a> Layout<'a> {
         let mut at = usize::from(!before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE));
         let block = &if self.older && !block.in_table { self.fitted(block, &text)? } else { *block };
         let mut y = block.y + block.top;
-        let mut hung = self.hung(block, &before)?;
+        let mut hung = if block.hung { self.hung(block, &before)? } else { None };
         // It leaves an empty line if its paragraph ends with it.
         if at == 1 && text.get(1).is_some_and(|c| c.code == NEW_PARAGRAPH) {
             lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
             let paragraph = self.paragraph(&text[0])?;
             y += paragraph.line_height + paragraph.after;
+            hung = None;
         }
         if let Some(&Item::Character { paragraph, .. }) = self.text.left_over(block.at) {
             let paragraph = self.text.paragraphs.get(usize::from(paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
@@ -268,7 +269,7 @@ impl<'a> Layout<'a> {
     fn hung(&self, block: &Block, before: &[Character]) -> Result<Option<Along>> {
         let mut hung = None;
         let mut at = 0;
-        while before[at..].iter().any(|c| c.code == PARAGRAPH_TAB) {
+        while at < before.len() && (hung.is_some() || before[at..].iter().any(|c| c.code == PARAGRAPH_TAB)) {
             let paragraph = self.paragraph(&before[at])?;
             at = self.line(before, at, paragraph, block.limits(paragraph), &mut hung)?.1;
         }

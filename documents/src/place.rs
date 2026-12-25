@@ -28,6 +28,9 @@ pub(super) struct Block {
     pub top: i32,
     /// If its text can go on in the next block.
     pub flows: bool,
+    /// Whether its first lines keep the indent of a paragraph tab in the
+    /// block before.
+    pub hung: bool,
     /// Whether it is a table's, which gives it its width.
     pub in_table: bool,
 }
@@ -37,7 +40,10 @@ impl Block {
     pub fn read(node: Node<'_>, x: i32, y: i32) -> Result<Block> {
         let [left, right] = node.bytes(11)?;
         let [top, _] = node.bytes(12)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
+        /// The number of the stop that a paragraph tab before reached.
+        const STOP: u16 = 0xFF << 5;
+        let hung = node.word(13)? & STOP != 0;
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, hung, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
     }
 }
 

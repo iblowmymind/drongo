@@ -396,17 +396,23 @@ pub(crate) mod made {
     /// A paragraph in a block that counts so many lines, and what the block
     /// below it holds.
     pub fn flowing(content: &str, lines: u16, next: &str) -> Vec<u8> {
-        divided(content, lines, &[], next)
+        divided(content, lines, 0, &[], next)
     }
 
     /// The same with a mark at the beginning of the block below.
     pub fn flowing_to_a_mark(content: &str, lines: u16, next: &str) -> Vec<u8> {
-        divided(content, lines, &[(MARK, 1, vec![0x11])], next)
+        divided(content, lines, 0, &[(MARK, 1, vec![0x11])], next)
     }
 
-    fn divided(content: &str, lines: u16, marks: &[(u16, u16, Vec<u8>)], next: &str) -> Vec<u8> {
+    /// The same where the block below keeps the indent of the first stop,
+    /// or of none.
+    pub fn flowing_from_a_stop(content: &str, kept: bool, next: &str) -> Vec<u8> {
+        divided(content, 1, u16::from(kept) << 5, &[], next)
+    }
+
+    fn divided(content: &str, lines: u16, stop: u16, marks: &[(u16, u16, Vec<u8>)], next: &str) -> Vec<u8> {
         let mut tree = Tree::new();
-        let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, stop, 0]);
         let block = tree.node(53, &[0, below, 0, 0, lines, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
         let mut runs = vec![(BLOCK, block, Vec::new()), (CHARACTERS, 1, text(content)), (BLOCK, below, Vec::new())];
         runs.extend_from_slice(marks);
@@ -482,7 +488,15 @@ pub(crate) mod made {
     /// What `document` makes with this content, looks `LEFT` and family 1,
     /// as ViewPoint 2 writes it.
     pub fn older(content: &str) -> Vec<u8> {
-        older_with(content, None)
+        older_with(&[(CHARACTERS, 1, text(content))], None)
+    }
+
+    /// Where the text of an older footnote's number, "xy", is stored.
+    const NUMBER: u16 = 190;
+
+    /// The same with the number of a footnote after its text.
+    pub fn older_footnote(content: &str) -> Vec<u8> {
+        older_with(&[(CHARACTERS, 1, text(content)), (MARK, 1, vec![0x11]), (CHARACTERS, 0, vec![6, 0x18, 0, 0, 0, NUMBER as u8])], None)
     }
 
     /// What `illustration` makes with a black square from 10 to 30 points
@@ -506,10 +520,10 @@ pub(crate) mod made {
         let frame = part(&[&[cluster, 0, 4], &reals(&[MICAS_IN_A_POINT])[..], &[0], &reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0])].concat());
         let root = part(&[0x042A, 2, frame]);
         store[3] = root;
-        older_with("ab", Some(&store))
+        older_with(&[(CHARACTERS, 1, text("ab"))], Some(&store))
     }
 
-    fn older_with(content: &str, drawing: Option<&[u16]>) -> Vec<u8> {
+    fn older_with(content: &[(u16, u16, Vec<u8>)], drawing: Option<&[u16]>) -> Vec<u8> {
         const ROOT: u16 = 200;
         let mut zone = vec![0, ROOT, 0xA57E];
         let mut node = |class: u16, data: &[u16]| {
@@ -530,6 +544,8 @@ pub(crate) mod made {
         let body = node(4, &[0, 0, 0, 60, 120, side]);
         let top = node(3, &[0, body, 0, 120, 10, 0]);
         let page = node(6, &[0, 0, 0, 120, 80, top]);
+        zone.resize(NUMBER.into(), 0);
+        zone.extend([2, 0x100, 2, 0xFF, 2, 0x7879]);
         zone.resize(ROOT.into(), 0);
         zone.extend([120, 0, 80, 0, 0, 1, 1, page, 7]);
 
@@ -552,11 +568,15 @@ pub(crate) mod made {
             at += table.len();
         }
         words[16 + tables.len()] = at as u16;
-        let content = text(content);
-        let end = content.len() as u16;
         // A run is its end and kind, its look or block, and its paragraph.
-        words[256 + 246..].copy_from_slice(&[END << 10 | end, 0, 0, end, 1, 1, BLOCK << 10, block, 0, 246]);
-        for (word, b) in words[256..].iter_mut().zip(content.chunks(2)) {
+        let (mut bytes, mut entry) = (Vec::new(), 256 + 255);
+        for (kind, what, run) in [(BLOCK, block, Vec::new())].iter().chain(content).chain([&(END, 0, Vec::new())]) {
+            bytes.extend(run);
+            entry -= 3;
+            words[entry..entry + 3].copy_from_slice(&[kind << 10 | bytes.len() as u16, *what, 1]);
+        }
+        words[256 + 255] = entry as u16 - 256;
+        for (word, b) in words[256..].iter_mut().zip(bytes.chunks(2)) {
             *word = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
         }
         let drawings = drawing.map(|store| (8, store));
@@ -696,7 +716,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{flowing, flowing_to_a_mark, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{flowing, flowing_from_a_stop, flowing_to_a_mark, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -823,6 +843,19 @@ fn the_number_of_a_footnote_is_shown_and_its_paragraph_goes_on_in_the_next_block
     // paragraph's last.
     let lines = drawn(&footnote(), &[pictures(1, 10, TEN)]);
     assert_eq!(lines, [vec![10, 20, 30, 40, 50, 100], vec![10, 20]]);
+}
+
+#[test]
+fn a_block_keeps_the_indent_of_the_one_before_only_if_it_says_so() {
+    let first = |kept, next| drawn(&flowing_from_a_stop("|a>bc", kept, next), &[pictures(1, 10, TEN)]).pop().unwrap()[0];
+    assert_eq!(first(true, "de"), 59);
+    assert_eq!(first(false, "de"), 10);
+}
+
+#[test]
+fn the_number_of_an_older_footnote_is_shown() {
+    let fonts = [pictures(1, 10, TEN)];
+    assert_eq!(drawn(&made::older_footnote("|ab"), &fonts), drawn(&made::older("|abxy"), &fonts));
 }
 
 #[test]

@@ -81,8 +81,8 @@ impl Tree {
 
     /// The bytes of a stored string.
     pub fn string(&self, at: Ref) -> Result<Vec<u8>> {
-        const BYTES: usize = 3;
-        let len = usize::from(self.old(at, 1));
+        const BYTES: usize = 5;
+        let len = usize::from(self.old(at, 2));
         let words = self.words.get(usize::from(at.0) + BYTES..).unwrap_or(&[]);
         let bytes: Vec<u8> = words.iter().take(len.div_ceil(2)).flat_map(|w| w.to_be_bytes()).collect();
         bytes.get(..len).map(<[u8]>::to_vec).ok_or(DocumentError::Damaged("a string"))
