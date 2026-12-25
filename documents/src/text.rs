@@ -200,7 +200,8 @@ impl Style {
 pub(super) enum Item {
     /// A character of `Text::styles` and, for the one that begins a
     /// paragraph, `Text::paragraphs`.
-    Character { code: u16, style: u16, paragraph: u16 },
+    /// `fresh` if a page of the text's segment begins with it.
+    Character { code: u16, style: u16, paragraph: u16, fresh: bool },
     /// Here a block of text begins, and the one before it ends.
     Block,
     /// The document's end.
@@ -355,7 +356,7 @@ impl Text {
 
     fn page(&mut self, set: &mut Run, form: Form, page: &[u16], zone: &Zone) -> Result<()> {
         let bytes: Vec<u8> = page.iter().flat_map(|w| w.to_be_bytes()).collect();
-        let mut begin = 0;
+        let (mut begin, before) = (0, self.items.len());
         // The look of a mark whose record comes next.
         let mut mark = None;
         for [end, kind, style, paragraph] in form.runs(page) {
@@ -384,6 +385,9 @@ impl Text {
                 }
             }
         }
+        if let Some(Item::Character { fresh, .. }) = self.items.get_mut(before) {
+            *fresh = true;
+        }
         Ok(())
     }
 
@@ -391,7 +395,7 @@ impl Text {
     /// chosen last holds on in the next run.
     fn characters(&mut self, set: &mut Run, run: &[u8], style: u16, paragraph: u16) {
         let mut bytes = run.iter().map(|&b| char::from(b));
-        self.items.extend(std::iter::from_fn(|| xchar::next(&mut bytes, set)).map(|code| Item::Character { code, style: style - 1, paragraph: paragraph.saturating_sub(1) }));
+        self.items.extend(std::iter::from_fn(|| xchar::next(&mut bytes, set)).map(|code| Item::Character { code, style: style - 1, paragraph: paragraph.saturating_sub(1), fresh: false }));
     }
 
     /// A color by its number in the document's table.

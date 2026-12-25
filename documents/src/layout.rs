@@ -9,7 +9,7 @@ use super::place::Block;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
 use std::collections::HashSet;
 
-const SPACE: u16 = 0x20;
+pub(super) const SPACE: u16 = 0x20;
 const HYPHEN: u16 = 0x2D;
 /// Shows, as a hyphen, only at the end of a line.
 const SOFT_HYPHEN: u16 = 0xEF23;
@@ -22,7 +22,7 @@ const FIRST_DIRECTION: u16 = 0xE0FC;
 const LAST_DIRECTION: u16 = 0xE0FE;
 /// A hyphen no line ends at.
 const FAST_HYPHEN: u16 = 0xEF22;
-const POINT: u16 = 0x2E;
+pub(super) const POINT: u16 = 0x2E;
 /// What the keyboard's hyphen is shown and measured by.
 const SHOWN_HYPHEN: u16 = 0x213E;
 
@@ -54,6 +54,8 @@ pub(super) enum Role {
     Pad,
     /// With dots that lead to its stop, or empty.
     Tab { dots: bool },
+    /// One of those dots, after the line's own characters.
+    Dot,
 }
 
 /// A character of a block, still to be placed.
@@ -62,6 +64,7 @@ struct Character {
     code: u16,
     style: u16,
     paragraph: u16,
+    fresh: bool,
     /// An accent that stands over the next character.
     over: bool,
 }
@@ -85,8 +88,18 @@ pub(super) struct Paper {
     /// How much wider than usual its spaces are, as a ratio.
     pub spaces: (i32, i32),
     /// The looks of the characters the line went over, also of those that do
-    /// not show, each with how many of the line's characters come before.
-    pub looks: Vec<(usize, Style)>,
+    /// not show.
+    pub looks: Vec<Look>,
+}
+
+/// The look of a character that a line went over.
+#[derive(Clone, Copy)]
+pub(super) struct Look {
+    /// How many of the line's characters come before it.
+    pub before: usize,
+    pub style: Style,
+    /// If a page of the text's segment begins with it.
+    pub fresh: bool,
 }
 
 /// How a line came to its end.
@@ -189,7 +202,7 @@ impl<'a> Layout<'a> {
         if let Some(Item::Character { style, paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
             let mut line = Self::empty(block, paragraph, block.y + block.top, None, End::Ended);
-            line.paper.looks.extend(self.text.styles.get(usize::from(*style)).map(|&style| (0, style)));
+            line.paper.looks.extend(self.text.styles.get(usize::from(*style)).map(|&style| Look { before: 0, style, fresh: false }));
             lines.push(line);
         }
         Ok(lines)
@@ -290,11 +303,11 @@ impl<'a> Layout<'a> {
     }
 
     /// The looks of the characters a line goes over.
-    fn looks(&self, line: &[Placed<'a>], text: &[Character], passed: std::ops::Range<usize>) -> Vec<(usize, Style)> {
+    fn looks(&self, line: &[Placed<'a>], text: &[Character], passed: std::ops::Range<usize>) -> Vec<Look> {
         let mut before = 0;
         passed.filter_map(|at| {
             before += line[before..].iter().take_while(|c| c.at.is_none_or(|own| own < at)).count();
-            self.text.styles.get(usize::from(text[at].style)).map(|&style| (before, style))
+            self.text.styles.get(usize::from(text[at].style)).map(|&style| Look { before, style, fresh: text[at].fresh })
         }).collect()
     }
 
@@ -334,7 +347,7 @@ impl<'a> Layout<'a> {
             let end = tab.x + tab.width;
             let first = (tab.x.div_euclid(CELL) + 2) * CELL;
             let last = (end.div_euclid(CELL) - 1) * CELL;
-            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: micas(x), paper: micas(x + CELL), glyph, style, raised, role: Role::Text }));
+            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: micas(x), paper: micas(x + CELL), glyph, style, raised, role: Role::Dot }));
         }
         dots
     }
@@ -389,23 +402,23 @@ impl<'a> Layout<'a> {
     /// The characters of a block that take part in its lines.
     fn characters(&self, items: &[Item]) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
-        let mut add = |code, style, paragraph| {
+        let mut add = |code, style, paragraph, fresh| {
             let over = xchar::stands_over(code);
             let Some(accent) = characters.last_mut().filter(|c| c.over) else {
-                return characters.push(Character { code, style, paragraph, over });
+                return characters.push(Character { code, style, paragraph, fresh, over });
             };
             if code == SPACE {
                 accent.over = false;
             } else if let Some(one) = xchar::accented(accent.code, code) {
                 (accent.code, accent.over) = (one, false);
             } else {
-                characters.push(Character { code, style, paragraph, over });
+                characters.push(Character { code, style, paragraph, fresh, over });
             }
         };
         for &item in items {
             match item {
-                Item::Character { code: PAGE_NUMBER, style, paragraph } => self.number.bytes().for_each(|b| add(b.into(), style, paragraph)),
-                Item::Character { code, style, paragraph } => add(code, style, paragraph),
+                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
+                Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh),
                 Item::Block | Item::End | Item::Mark => {}
             }
         }

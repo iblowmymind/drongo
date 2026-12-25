@@ -12,7 +12,7 @@ mod shape;
 mod tests;
 mod typeface;
 
-use super::layout::{Layout, Line, Role};
+use super::layout::{shown, Layout, Line, Role};
 use super::place::{Item, Placing};
 use super::text::{Style, Underline};
 use super::{Document, Resources, Result};
@@ -45,7 +45,7 @@ impl Document {
                     Item::Text(block) if block.size.height == 0 => {}
                     Item::Text(block) => {
                         for line in layout.block(&block)? {
-                            press.line(&line, micas(block.x));
+                            press.line(&line, block.x);
                         }
                     }
                     Item::Begins => press.above(true),
@@ -69,45 +69,90 @@ impl Document {
     }
 }
 
+/// The character that is printed for one of a text.
+fn printed(code: u16) -> u16 {
+    /// A hyphen of another character set, which fonts for printing lack.
+    const OTHER_HYPHEN: u16 = 0xEE2D;
+    match shown(code) {
+        OTHER_HYPHEN => 0x2D,
+        code => code,
+    }
+}
+
+impl Style {
+    /// If lines go under it or through it.
+    fn ruled(&self) -> bool {
+        self.underline != Underline::None || self.strikeout
+    }
+}
+
 impl Press {
-    fn line(&mut self, line: &Line<'_>, x: i32) {
+    fn line(&mut self, line: &Line<'_>, left: i32) {
+        let x = micas(left);
         let paper = &line.paper;
         self.place(x + paper.begin, micas(line.baseline));
         let after = line.characters.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
-        self.characters(line, 0..after, x);
+        self.characters(line, 0..after, left);
         match paper.width {
-            Some(width) => self.correct(Correct { width, spaces: paper.spaces }, |press| press.characters(line, after..usize::MAX, x)),
-            None => self.characters(line, after..usize::MAX, x),
+            Some(width) => self.correct(Correct { width, spaces: paper.spaces }, |press| press.characters(line, after..usize::MAX, left)),
+            None => self.characters(line, after..usize::MAX, left),
         }
     }
 
-    fn characters(&mut self, line: &Line<'_>, part: std::ops::Range<usize>, x: i32) {
-        let mut looks = line.paper.looks.iter().filter(|(before, _)| part.contains(before)).peekable();
+    fn characters(&mut self, line: &Line<'_>, part: std::ops::Range<usize>, left: i32) {
+        let x = micas(left);
+        let mut looks = line.paper.looks.iter().filter(|look| part.contains(&look.before)).peekable();
         let end = part.end.min(line.characters.len());
         let mut next = part.start;
         while next < end {
-            while let Some((_, style)) = looks.next_if(|(before, _)| *before <= next) {
-                self.look(style.face);
+            while let Some(look) = looks.next_if(|look| look.before <= next) {
+                self.look(look.style.face);
             }
             let first = &line.characters[next];
-            if let Role::Tab { .. } = first.role {
+            if first.role == Role::Dot {
+                break;
+            }
+            if let Role::Tab { dots } = first.role {
+                if dots {
+                    self.leader(first.from, first.x - left + first.width, x, micas(line.baseline));
+                }
                 self.ruled(&first.style, |press| press.place(x + first.paper, micas(line.baseline)));
                 next += 1;
                 continue;
             }
-            // Characters that look the same have their lines drawn at once.
-            let run = line.characters[next..end].iter().take_while(|c| !matches!(c.role, Role::Tab { .. }) && c.style == first.style);
+            // Characters that look the same have their lines drawn at once, as
+            // far as they are of one character set and on one page of the
+            // text's segment.
+            let end = looks.clone().find(|look| look.fresh).map_or(end, |look| end.min(look.before));
+            let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || printed(c.code) >> 8 == printed(first.code) >> 8));
             next += run.clone().count();
-            self.ruled(&first.style, |press| run.for_each(|c| press.character(super::layout::shown(c.code))));
+            self.ruled(&first.style, |press| run.for_each(|c| press.character(printed(c.code))));
         }
-        for (_, style) in looks {
-            self.look(style.face);
+        for look in looks {
+            self.look(look.style.face);
+        }
+    }
+
+    /// The dots in a tab from a place in micas to one in points. They stand in
+    /// cells of 6 points counted from the block's edge, with a space in the
+    /// second half of each.
+    fn leader(&mut self, from: i32, to: i32, x: i32, baseline: i32) {
+        const CELL: i32 = 6;
+        const MICAS: i32 = 212;
+        let first = from / MICAS + 2;
+        let halves = to.div_euclid(CELL / 2) - 3 - 2 * first;
+        if halves > 0 {
+            self.place(x + first * MICAS, baseline);
+            for half in 0..halves {
+                self.character(if half % 2 == 0 { super::layout::POINT } else { super::layout::SPACE });
+            }
+            self.show();
         }
     }
 
     /// Puts out what has this style with the lines under and through it.
     fn ruled(&mut self, style: &Style, put: impl FnOnce(&mut Press)) {
-        let ruled = style.underline != Underline::None || style.strikeout;
+        let ruled = style.ruled();
         if ruled {
             self.begin_rule();
         }
