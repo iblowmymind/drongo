@@ -26,6 +26,7 @@ pub(crate) mod more;
 mod print;
 mod rbs;
 mod sms;
+mod web_client;
 pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
 
 /// A JSON-RPC error.
@@ -234,6 +235,14 @@ pub static METHODS: &[Method] = &[
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
     m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
     m("mail.messages", Scope::Read, "A mailbox's message envelopes {mailbox}.", more::mail_messages),
+    m("webClient.status", Scope::Read, "The web client {on, address, listening (where it is reached, or null), name (shown in place of the server's), theme (default, gray, teal, green, plum, brick, or {light, dark}: {bar, background, accent, icons}), logo, background (stamps that change with the pictures, or null)}.", web_client::status),
+    m("webClient.serve", Scope::Admin, "Turn the web client on or off, or move it to another address {on?, address?}.", web_client::serve),
+    m("webClient.appearance.set", Scope::Admin, "Set the name and the colors everyone sees in the web client {name?, theme?}; one left out goes back to the server's own.", web_client::appearance_set),
+    m("webClient.picture", Scope::Read, "The web client's logo or the picture behind its home page {which: logo | background} -> {data (base64) or null}.", web_client::picture),
+    m("webClient.picture.set", Scope::Admin, "Set the web client's logo or background, a PNG or JPEG picture {which: logo | background, data (base64), or null for none}.", web_client::picture_set),
+    m("webClient.fonts", Scope::Read, "The screen fonts and hyphenation dictionaries documents are drawn with in the web client -> {installed: [{name, families, sizes, styles, borrowed | language, bytes, added}], missing: [{family, size, style}]}; missing are those a document asked for since the fonts last changed.", web_client::fonts),
+    m("webClient.font.add", Scope::Admin, "Install every screen font and dictionary in a file: one of them, or a floppy, disc or archive they shipped on {data (base64), at?, size? (of the whole, when it comes in parts, each after the one before)} -> {fonts, dictionaries, known}, or null while parts are missing.", web_client::font_add),
+    m("webClient.font.delete", Scope::Admin, "Delete a screen font or dictionary {name}.", web_client::font_delete),
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
     m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
     m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),

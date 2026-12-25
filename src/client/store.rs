@@ -4,16 +4,25 @@
 
 use crate::prefix::{Db, Error, SETTINGS};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
+use xerox_documents::store::{Added, StoreError};
+use xerox_documents::Missing;
 
 /// The largest logo or background picture, in bytes.
 pub const MAX_PICTURE: usize = 4 << 20;
+/// The largest file screen fonts are taken from: a compact disc.
+pub const MAX_FONTS: u64 = 1 << 30;
 /// The longest side of one, in pixels.
 const MAX_SIDE: u32 = 4096;
 /// The longest name shown in place of the server's, in characters.
 const MAX_NAME: usize = 60;
 /// The longest a person's saved preferences may be, in bytes.
 const MAX_PREFERENCES: usize = 32 << 10;
+
+/// The most missing fonts remembered.
+const MAX_MISSING: usize = 200;
 
 /// A color: red, green, blue.
 pub type Color = [u8; 3];
@@ -93,6 +102,8 @@ pub enum Refused {
     /// More bytes than [`MAX_PICTURE`] or a side past [`MAX_SIDE`].
     PictureTooLarge,
     Preferences,
+    /// A part of a file that does not follow the one before.
+    OutOfTurn,
     Failed,
 }
 
@@ -164,12 +175,66 @@ pub struct Store {
     dir: std::path::PathBuf,
     /// The screen fonts and dictionaries, one set for everyone.
     pub fonts: xerox_documents::store::Store,
+    /// Fonts documents asked for since the fonts last changed.
+    missing: Mutex<BTreeSet<Missing>>,
+    /// Files coming in parts, by who sends them.
+    coming: Mutex<std::collections::HashMap<String, Vec<u8>>>,
 }
 
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, dir: dir.into(), fonts: xerox_documents::store::Store::open(&dir.join("fonts"))? })
+        Ok(Store { db: Db::open(&dir.join("config.db"), SETTINGS)?, dir: dir.into(), fonts: xerox_documents::store::Store::open(&dir.join("fonts"))?, missing: Mutex::default(), coming: Mutex::default() })
+    }
+
+    /// Whether the client is served.
+    pub fn on(&self) -> bool {
+        self.db.setting("off").is_none()
+    }
+
+    pub fn set_on(&self, on: bool) -> Result<(), Refused> {
+        self.db.set_setting("off", (!on).then_some("off")).map_err(|_| Refused::Failed)
+    }
+
+    /// Remember what a document lacked, for the Manager's page.
+    pub fn note_missing(&self, fonts: Vec<Missing>) {
+        let mut all = self.missing.lock().unwrap_or_else(PoisonError::into_inner);
+        let room = MAX_MISSING.saturating_sub(all.len());
+        all.extend(fonts.into_iter().take(room));
+    }
+
+    pub fn missing(&self) -> Vec<Missing> {
+        self.missing.lock().unwrap_or_else(PoisonError::into_inner).iter().cloned().collect()
+    }
+
+    pub fn install_fonts(&self, bytes: &[u8]) -> Result<Added, StoreError> {
+        let added = self.fonts.install(bytes)?;
+        self.missing.lock().unwrap_or_else(PoisonError::into_inner).clear();
+        Ok(added)
+    }
+
+    /// An installed file's size, and when it was put there.
+    pub fn font_file(&self, name: &str) -> (u64, i64) {
+        let at = |m: std::fs::Metadata| m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
+        std::fs::metadata(self.dir.join("fonts").join(name)).map_or((0, 0), |m| (m.len(), at(m)))
+    }
+
+    /// The next part of a file of `size` bytes from `who`; the whole once
+    /// it is here.  A file begun again starts over.
+    pub fn take_part(&self, who: &str, at: u64, size: u64, part: &[u8]) -> Result<Option<Vec<u8>>, Refused> {
+        let mut coming = self.coming.lock().unwrap_or_else(PoisonError::into_inner);
+        if at == 0 {
+            // One at a time, so that nobody fills the memory with halves.
+            coming.clear();
+        }
+        let whole = coming.entry(who.to_string()).or_default();
+        let next = at + part.len() as u64;
+        if whole.len() as u64 != at || next > size || part.is_empty() {
+            coming.remove(who);
+            return Err(Refused::OutOfTurn);
+        }
+        whole.extend_from_slice(part);
+        Ok(if next == size { coming.remove(who) } else { None })
     }
 
     pub fn appearance(&self) -> Appearance {
@@ -266,6 +331,17 @@ mod tests {
         }
         assert_eq!(Appearance::parse(&json!({"name": "a\nb"})), Err(Refused::Name));
         assert_eq!(Appearance::parse(&json!({"name": "é".repeat(61)})), Err(Refused::Name));
+    }
+
+    #[test]
+    fn a_file_in_parts_is_whole_only_when_every_part_came_in_order() {
+        let s = store("parts");
+        assert_eq!(s.take_part("Ann", 0, 6, b"abc"), Ok(None));
+        assert_eq!(s.take_part("Ann", 3, 6, b"def"), Ok(Some(b"abcdef".to_vec())));
+        assert_eq!(s.take_part("Ann", 3, 6, b"def"), Err(Refused::OutOfTurn), "it was taken");
+        s.take_part("Ann", 0, 6, b"abc").unwrap();
+        assert_eq!(s.take_part("Ann", 3, 6, b"defg"), Err(Refused::OutOfTurn), "more than it said");
+        assert_eq!(s.take_part("Ann", 0, 0, b""), Err(Refused::OutOfTurn));
     }
 
     #[test]

@@ -93,7 +93,7 @@ impl From<Refused> for Fault {
             Refused::NotAPicture => "notAPicture",
             Refused::PictureTooLarge => "pictureTooLarge",
             Refused::Preferences => "badPreferences",
-            Refused::Failed => "failed",
+            Refused::OutOfTurn | Refused::Failed => "failed",
         })
     }
 }

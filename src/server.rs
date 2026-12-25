@@ -189,6 +189,8 @@ pub struct Server {
     pub adobe: Arc<crate::adobe::Store>,
     /// The web client's appearance and its people's preferences (`web/`).
     pub web: crate::client::store::Store,
+    /// Where the web client is reached.
+    pub web_door: crate::client::http::Door,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -333,6 +335,7 @@ impl Server {
             adobe,
             traces,
             web,
+            web_door: Default::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
             echo_tests: Arc::default(),

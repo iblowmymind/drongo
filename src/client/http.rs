@@ -14,11 +14,11 @@ use crate::prefix::profile::SERVER;
 use crate::server::Server;
 use crate::web::http::{Answer, Request, Status};
 use crate::web::sessions::{credentials, Guesses, Sessions, MAX_LOGON};
-use crate::web::{self, page, App};
+use crate::web::{self, page, App, Listening};
 use serde_json::{json, Value};
 use std::io;
 use std::net::{SocketAddr, TcpListener};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 /// The cookie of a client's session.
 pub const COOKIE: &str = "drongo-client";
@@ -31,11 +31,31 @@ struct People {
     guesses: Guesses,
 }
 
-/// Serve the client at the profile's Web Client Address.
-pub fn serve(server: &Arc<Server>) -> io::Result<SocketAddr> {
-    let l = TcpListener::bind(server.profile(SERVER, "Web Client Address"))?;
-    let people = People { server: server.clone(), sessions: Sessions::new(COOKIE), guesses: Guesses::default() };
-    Ok(web::serve("client", l, Arc::new(people))?.forever())
+/// Where the client is reached, which an administrator can close, open and
+/// move while the server runs.  Everyone is logged off by it.
+#[derive(Default)]
+pub struct Door(Mutex<Option<Listening>>);
+
+impl Door {
+    /// Serve the client at the profile's Web Client Address, and no longer
+    /// where it was; nowhere if it is off.
+    pub fn open(server: &Arc<Server>) -> io::Result<Option<SocketAddr>> {
+        let mut door = server.web_door.0.lock().unwrap_or_else(PoisonError::into_inner);
+        *door = None;
+        if !server.web.on() {
+            return Ok(None);
+        }
+        let l = TcpListener::bind(server.profile(SERVER, "Web Client Address"))?;
+        let people = People { server: server.clone(), sessions: Sessions::new(COOKIE), guesses: Guesses::default() };
+        let listening = web::serve("client", l, Arc::new(people))?;
+        let at = listening.addr;
+        *door = Some(listening);
+        Ok(Some(at))
+    }
+
+    pub fn at(&self) -> Option<SocketAddr> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).as_ref().map(|l| l.addr)
+    }
 }
 
 impl App for People {
@@ -152,7 +172,7 @@ mod tests {
     fn nothing_but_the_log_on_page_is_answered_before_the_log_on_and_after_the_log_off() {
         let s = server("http");
         s.prefix.set(SERVER, "Web Client Address", "127.0.0.1:0").unwrap();
-        let at = serve(&s).unwrap();
+        let at = Door::open(&s).unwrap().unwrap();
         assert_eq!(call(at, "", "appearance").1["result"]["theme"], "default");
         assert_eq!(call(at, "", "files.volumes").0, 401);
         assert_eq!(post(at, "", "/rpc", &json!([{"jsonrpc": "2.0", "id": 1, "method": "me"}])).status, 401);
@@ -170,7 +190,7 @@ mod tests {
     fn the_session_of_a_user_who_was_deleted_ends() {
         let s = server("http-gone");
         s.prefix.set(SERVER, "Web Client Address", "127.0.0.1:0").unwrap();
-        let at = serve(&s).unwrap();
+        let at = Door::open(&s).unwrap().unwrap();
         let cookie = post(at, "", "/logon", &json!({"name": "Huck", "password": "secret"})).cookie(COOKIE).unwrap().to_string();
         assert_eq!(call(at, &cookie, "me").0, 200);
         s.chs.delete_object(&Name::new("Huck", "Drongo", "Xerox")).unwrap();

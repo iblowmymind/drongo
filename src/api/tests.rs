@@ -24,6 +24,11 @@ fn call(s: &Arc<Server>, c: &Caller, method: &str, params: Value) -> Value {
     serde_json::from_str(&rpc(s, c, body.as_bytes()).unwrap()).unwrap()
 }
 
+/// The result, or the refusal.
+fn answered(v: Value) -> Result<Value, Value> {
+    v.get("result").cloned().ok_or_else(|| v["error"].clone())
+}
+
 /// A browser, or a Manager: it keeps the cookie it is given.
 struct Client {
     at: SocketAddr,
@@ -86,6 +91,38 @@ fn a_caller_calls_only_what_their_scope_allows_and_changes_are_logged_under_thei
     assert_eq!(r["error"]["message"], "Clearinghouse Service is already stopped.");
     let log = call(&s, &read, "server.log", json!({"limit": 5}));
     assert!(log["result"].as_array().unwrap().iter().any(|l| l["source"] == "Management" && l["message"] == "Stop a run service: Clearinghouse Service (Operator)"), "{log}");
+}
+
+#[test]
+fn the_web_client_is_moved_and_turned_off_while_the_server_runs_and_stays_where_it_was_if_it_cannot_move() {
+    let s = server("api-web-client");
+    let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p));
+    let reached = |v: &Value| std::net::TcpStream::connect(v["listening"].as_str().unwrap()).is_ok();
+    let on = ok("webClient.serve", json!({"on": true, "address": "127.0.0.1:0"})).unwrap();
+    assert!(reached(&on));
+    let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    assert!(ok("webClient.serve", json!({"address": taken.local_addr().unwrap().to_string()})).is_err());
+    let still = ok("webClient.status", json!({})).unwrap();
+    assert!(still["address"] == "127.0.0.1:0" && reached(&still));
+    let off = ok("webClient.serve", json!({"on": false})).unwrap();
+    assert!(off["on"] == false && off["listening"].is_null());
+    assert!(std::net::TcpStream::connect(still["listening"].as_str().unwrap()).is_err());
+    assert!(answered(call(&s, &caller("Ada", Scope::Operate), "webClient.serve", json!({"on": true}))).is_err());
+}
+
+#[test]
+fn the_web_clients_name_colors_and_logo_are_set_and_go_back_to_the_servers_own() {
+    let s = server("api-web-look");
+    let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p));
+    let v = ok("webClient.appearance.set", json!({"name": "Quillfeather", "theme": "teal"})).unwrap();
+    assert_eq!((v["name"].as_str(), v["theme"].as_str()), (Some("Quillfeather"), Some("teal")));
+    assert!(ok("webClient.appearance.set", json!({"theme": "tartan"})).is_err());
+    assert!(ok("webClient.picture.set", json!({"which": "logo", "data": "PHN2Zz4="})).is_err(), "an SVG file could run something");
+    let data = methods::base64(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x02\0\0\0");
+    assert!(ok("webClient.picture.set", json!({"which": "logo", "data": data})).unwrap()["logo"].is_string());
+    assert_eq!(ok("webClient.picture", json!({"which": "logo"})).unwrap()["data"], json!(data));
+    assert!(ok("webClient.picture.set", json!({"which": "logo", "data": null})).unwrap()["logo"].is_null());
+    assert_eq!(ok("webClient.appearance.set", json!({})).unwrap()["theme"], "default");
 }
 
 #[test]

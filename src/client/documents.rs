@@ -132,6 +132,7 @@ impl Client {
         match kind {
             DOCUMENT => {
                 let d = Document::open(&bytes)?;
+                self.server.web.note_missing(d.missing(&self.server.web.fonts.resources()));
                 let sizes = (0..d.pages()).map(|n| d.page_size(n).map(|s| (s.width.unsigned_abs() as usize, s.height.unsigned_abs() as usize))).collect::<std::result::Result<_, _>>()?;
                 Ok(Opened::Pages { sizes, prints: false })
             }
