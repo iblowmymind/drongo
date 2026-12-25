@@ -209,6 +209,27 @@ pub(crate) fn images(files: &[Parts]) -> [Vec<u8>; 3] {
     [raw(&s), imd(&s, None), dmk(&s)]
 }
 
+/// The floppy the manager's tests open (`office.imd`): a text, a folder
+/// ViewPoint wrote and the first half of a file.  Made by this; run the
+/// test with OFFICE=write to make it again.
+#[test]
+fn the_managers_test_floppy_is_the_one_made_here() {
+    let bytes = serialized();
+    let folder = cut(&bytes);
+    let half = pages(2);
+    let files = [
+        part("Memo", &TEXT, 0, &pages(1), 1, 300),
+        part("Big", &SERIALIZED, 0, &folder, folder.len() as u32, bytes.len() as u32),
+        part("Split", &BINARY, 0, &half[..1], 5, 512),
+        part("Split", &BINARY, 1, &half[1..], 2, 1000),
+    ];
+    let made = imd(&floppy(FIVE_INCH, &files), None);
+    if std::env::var_os("OFFICE").is_some() {
+        std::fs::write(concat!(env!("CARGO_MANIFEST_DIR"), "/src/floppy/office.imd"), &made).unwrap();
+    }
+    assert!(made == include_bytes!("office.imd"));
+}
+
 fn named(f: &Floppy) -> Vec<&Parts> {
     f.files.iter().filter_map(|f| match f { File::Named(p) => Some(p), File::Boot { .. } => None }).collect()
 }
