@@ -160,6 +160,7 @@ fn item(t: &Tree, node: &Node, c: &Child, budget: &mut usize, depth: usize) -> R
         modified: m.modified_on.unwrap_or(c.mtime),
         created_by: m.created_by.clone(),
         modified_by: m.modified_by.clone(),
+        extended: m.extra.range(pcfa::EXTENDED..).map(|(k, v)| (*k, v.clone())).collect(),
         ..Item::default()
     };
     if c.is_dir {
@@ -215,8 +216,8 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
 
 // --- storing ---
 
-fn count(it: &Item) -> (usize, usize) {
-    it.children.iter().map(count).fold((1, it.other_segments.min(1)), |a, b| (a.0 + b.0, a.1 + b.1))
+fn count(it: &Item) -> usize {
+    1 + it.children.iter().map(count).sum::<usize>()
 }
 
 /// The folder at `parts`, to put a file in.
@@ -282,7 +283,7 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Va
         std::fs::remove_file(incomplete::path(&host, n)).map_err(|e| refused(format!("Cannot delete the incomplete {name}: {e}")))?;
     }
     c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
-    Ok(json!({"name": name, "version": version, "items": count(&item).0, "size": size}))
+    Ok(json!({"name": name, "version": version, "items": count(&item), "size": size}))
 }
 
 /// The version of the file at `node`.
@@ -341,14 +342,10 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
         it.created_by = Some([by.organization, by.domain, by.object]);
     }
     let version = version(c)?;
-    let (items, documents) = count(&it);
+    let items = count(&it);
     let (name, version, size) = store(c, &d, &parts, &it, version)?;
     c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
-    let mut r = json!({"name": name, "version": version, "items": items, "size": size});
-    if documents > 0 {
-        r["notKept"] = json!(format!("{documents} of these hold document pages or properties that a File Service file has no place for; only their contents were kept."));
-    }
-    Ok(r)
+    Ok(json!({"name": name, "version": version, "items": items, "size": size}))
 }
 
 /// fs.folder.add {volume, path, name}: a new folder in the folder at path.

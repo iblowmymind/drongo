@@ -1355,10 +1355,6 @@ pub struct Stored {
     /// The bytes the file holds now, to compare with what was sent.
     #[serde(default)]
     pub size: Option<u64>,
-    /// What a PCFA document had that a drawer file cannot hold, as a
-    /// sentence to show.
-    #[serde(default)]
-    pub not_kept: Option<String>,
 }
 
 /// A file as `fs.file.get` sends it.

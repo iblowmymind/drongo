@@ -12,11 +12,14 @@
 //! many children it has.
 
 use crate::xns::filing::tree::User;
+use std::collections::BTreeMap;
 
 pub const SEAL: u16 = 0x17EE;
 /// The seal GlobalView's header writer uses for NSFile type 0x1100.
 const SEAL_1100: u16 = 0x0A65;
 const HEADER: usize = 512;
+/// A Pilot page, which a segment is a number of.
+const SEGMENT_PAGE: usize = 512;
 /// The longest NS name.
 pub const MAX_NAME: usize = 100;
 /// The deepest folder tree taken.
@@ -34,10 +37,12 @@ pub struct Item {
     pub modified: u32,
     pub created_by: Option<User>,
     pub modified_by: Option<User>,
+    /// The attributes applications gave it, from [`EXTENDED`] on: GlobalView
+    /// opens no document without its own (4374).
+    pub extended: BTreeMap<u32, Vec<u16>>,
+    /// As a File Service has it: a document's segments are one after
+    /// another, behind a page that names them.
     pub data: Vec<u8>,
-    /// Segments besides the data (documents have them); a File Service
-    /// file has only its data, so these are counted, not kept.
-    pub other_segments: usize,
     pub children: Vec<Item>,
 }
 
@@ -56,6 +61,9 @@ fn put32(b: &mut [u8], o: usize, v: u32) {
 fn sz(n: u32) -> usize {
     usize::try_from(n).unwrap_or(usize::MAX)
 }
+
+/// The first attribute type that is an application's.
+pub const EXTENDED: u32 = 4096;
 
 const NOT_PCFA: &str = "This is not a PC File Access file.";
 const DAMAGED: &str = "This PC File Access file is damaged.";
@@ -77,10 +85,6 @@ pub fn parse(d: &[u8]) -> Result<Item, &'static str> {
             let mut flat = Vec::new();
             let mut q = HEADER;
             while q < d.len() {
-                let tar = d.get(q..q + HEADER).ok_or(DAMAGED)?;
-                if tar[148..156] != *b"        " || tar[156] != b'0' {
-                    return Err("This folder was written in a layout Drongo does not read.");
-                }
                 let (item, children, end) = entry(d, q + HEADER)?;
                 flat.push((item, children));
                 q = end;
@@ -129,41 +133,98 @@ fn entry(d: &[u8], o: usize) -> Result<(Item, u32, usize), &'static str> {
     }
     let attr_end = (p + table).checked_add(attrs).filter(|&e| e <= end).ok_or(DAMAGED)?;
     let mut q = attr_end;
-    let (mut data, mut other) = (Vec::new(), 0);
+    let mut segments = Vec::new();
     for i in 0..(table - 6) / 6 {
         let len = sz(be32(d, p + 6 + 6 * i));
         let id = be16(d, p + 10 + 6 * i);
         let seg = q.checked_add(len).filter(|&e| e <= end).ok_or(DAMAGED)?;
-        if id == 0 {
-            data = d[q..seg].to_vec();
-        } else {
-            other += 1;
-        }
+        segments.push((id, &d[q..seg]));
         q = seg;
     }
     if q != end {
         return Err(DAMAGED);
     }
-    let users = Attrs::users(&d[p + table..attr_end]);
+    let attrs = variable(&d[p + table..attr_end]);
+    let who = |t: u32| attrs.iter().find(|a| a.0 == t).and_then(|a| user(a.1));
     let item = Item {
         name: h[0x1C..0x1C + name_len].to_vec(),
         file_type: be32(h, 0x0C),
         is_dir: h[0x89] != 0,
         created: be32(h, 0x10),
         modified: be32(h, 0x14),
-        created_by: users.0,
-        modified_by: users.1,
-        data,
-        other_segments: other,
+        created_by: who(ATTR_CREATED_BY),
+        modified_by: who(ATTR_MODIFIED_BY),
+        extended: attrs.iter().filter(|a| a.0 >= EXTENDED && a.1.len() / 2 <= usize::from(u16::MAX)).map(|(t, v)| (*t, v.as_chunks().0.iter().map(|w| u16::from_be_bytes(*w)).collect())).collect(),
+        data: joined(&segments)?,
         children: Vec::new(),
     };
     Ok((item, be32(h, 0x8A), end))
 }
 
-/// The attribute block's variable attributes: a directory at 0x8A (a word
+/// A file's segments in one, as GlobalView stores a document on a File
+/// Service: a page with their number, and of each its ID and its length,
+/// then their pages.  A file with nothing but its data is its data.
+fn joined(segments: &[(u16, &[u8])]) -> Result<Vec<u8>, &'static str> {
+    if let [] | [(0, _)] = segments {
+        return Ok(segments.first().map_or(Vec::new(), |s| s.1.to_vec()));
+    }
+    let mut out = (segments.len() as u16).to_be_bytes().to_vec();
+    for (id, data) in segments {
+        out.extend(id.to_be_bytes());
+        out.extend((data.len() as u32).to_be_bytes());
+    }
+    if out.len() > SEGMENT_PAGE || segments.iter().any(|s| !s.1.len().is_multiple_of(SEGMENT_PAGE)) {
+        return Err(DAMAGED);
+    }
+    out.resize(SEGMENT_PAGE, 0);
+    segments.iter().for_each(|s| out.extend(s.1));
+    Ok(out)
+}
+
+/// The segments in a file's data, if it is several in one.
+fn segments(data: &[u8]) -> Vec<(u16, &[u8])> {
+    let split = || {
+        let (page, mut rest) = data.split_at_checked(SEGMENT_PAGE)?;
+        let n = usize::from(be16(page, 0));
+        let (list, after) = page[2..].split_at_checked(6 * n)?;
+        let mut out = Vec::new();
+        for s in list.as_chunks::<6>().0 {
+            let (segment, more) = rest.split_at_checked(sz(be32(s, 2))).filter(|s| s.0.len().is_multiple_of(SEGMENT_PAGE))?;
+            out.push((be16(s, 0), segment));
+            rest = more;
+        }
+        (n > 1 && rest.is_empty() && after.iter().all(|b| *b == 0)).then_some(out)
+    };
+    split().unwrap_or_else(|| vec![(0, data)])
+}
+
+/// How long the attribute block's fixed part is, where it says that the
+/// rest begins on the next page as it doesn't fit on the first, and a page.
+const FIXED: usize = 0x88;
+const OVERFLOW: usize = 0x80;
+const PAGE: usize = 1024;
+
+/// The attribute block's variable attributes: a directory (a LONG
 /// count, then a LONG type and a LONG of flags and value end for each)
-/// and the values after it.
-struct Attrs;
+/// and the values after it, each padded to 4 bytes, by as many as the
+/// flags' first two bits say.
+fn variable(b: &[u8]) -> Vec<(u32, &[u8])> {
+    let long = |o: usize| b.get(o..)?.first_chunk().map(|w| sz(u32::from_be_bytes(*w)));
+    let at = long(OVERFLOW).filter(|o| *o != 0).unwrap_or(FIXED);
+    let mut out = Vec::new();
+    let n = long(at).filter(|n| *n <= b.len() / 8).unwrap_or(0);
+    let list = at + 4;
+    let base = list + 8 * n;
+    let mut prev = 0;
+    for k in 0..n {
+        let Some(place) = b.get(list + 8 * k..list + 8 * k + 8) else { break };
+        let (end, padding) = (sz(be32(place, 4) & 0xFF_FFFF), usize::from(place[4] >> 6));
+        let Some(v) = end.checked_sub(padding).and_then(|e| b.get(base + prev..base + e)) else { break };
+        out.push((be32(place, 0), v));
+        prev = end;
+    }
+    out
+}
 
 const ATTR_NAME: u32 = 0;
 const ATTR_CREATED_BY: u32 = 2;
@@ -172,37 +233,6 @@ const ATTR_READ_BY: u32 = 0xE;
 const ATTR_ACCESS_LIST: u32 = 0x13;
 const ATTR_DEFAULT_ACCESS_LIST: u32 = 0x14;
 const ATTR_FILED_BY: u32 = 0x18;
-
-impl Attrs {
-    /// createdBy and modifiedBy, when the block has them.
-    fn users(b: &[u8]) -> (Option<User>, Option<User>) {
-        let mut out = (None, None);
-        if b.len() < 0x8C {
-            return out;
-        }
-        let n = usize::from(be16(b, 0x8A));
-        let base = 0x8C + 8 * n;
-        if base > b.len() {
-            return out;
-        }
-        let mut prev = 0;
-        for k in 0..n {
-            let t = be32(b, 0x8C + 8 * k);
-            let end = sz(be32(b, 0x90 + 8 * k) & 0xFF_FFFF);
-            if end < prev || base + end > b.len() {
-                return out;
-            }
-            let v = &b[base + prev..base + end];
-            match t {
-                ATTR_CREATED_BY => out.0 = user(v),
-                ATTR_MODIFIED_BY => out.1 = user(v),
-                _ => {}
-            }
-            prev = end;
-        }
-        out
-    }
-}
 
 /// Three string values: organization, domain, name.
 fn user(v: &[u8]) -> Option<User> {
@@ -236,11 +266,11 @@ fn user_value(u: Option<&User>) -> Vec<u8> {
 
 /// The attribute block GlobalView writes for an item.
 fn attribute_block(i: &Item, id: u32, parent: u32) -> Vec<u8> {
-    let mut b = vec![0u8; 0x8A];
+    let mut b = vec![0u8; FIXED];
     put32(&mut b, 0x00, 0x000C_6363);
     put32(&mut b, 0x04, 0xFFFF_0000);
     put32(&mut b, 0x0C, id);
-    put32(&mut b, 0x14, i.data.len() as u32);
+    put32(&mut b, 0x14, segments(&i.data)[0].1.len() as u32);
     put32(&mut b, 0x18, if i.is_dir { 2 } else { 0 });
     put32(&mut b, 0x1C, if i.is_dir { 0xD } else { 9 });
     put32(&mut b, 0x20, 1);
@@ -271,17 +301,26 @@ fn attribute_block(i: &Item, id: u32, parent: u32) -> Vec<u8> {
         (6, Vec::new()),
         (0, internal),
     ];
-    b.extend_from_slice(&(list.len() as u16).to_be_bytes());
+    let extended = i.extended.iter().map(|(t, words)| (*t, words.iter().flat_map(|w| w.to_be_bytes()).collect()));
+    let list: Vec<(u32, Vec<u8>)> = list.into_iter().chain(extended).take(usize::from(u16::MAX)).collect();
+    let size: usize = list.iter().map(|(_, v)| 8 + v.len().next_multiple_of(4)).sum();
+    if FIXED + 4 + size > PAGE {
+        put32(&mut b, OVERFLOW, PAGE as u32);
+        b.resize(PAGE, 0);
+    }
+    b.extend_from_slice(&(list.len() as u32).to_be_bytes());
     let mut end = 0usize;
     for (t, v) in &list {
-        end += v.len();
+        end += v.len().next_multiple_of(4);
+        let padding = v.len().next_multiple_of(4) - v.len();
         b.extend_from_slice(&t.to_be_bytes());
-        b.extend_from_slice(&(end as u32).to_be_bytes());
+        b.extend_from_slice(&((padding as u32) << 30 | end as u32).to_be_bytes());
     }
     for (_, v) in &list {
         b.extend_from_slice(v);
+        b.resize(b.len() + v.len().next_multiple_of(4) - v.len(), 0);
     }
-    b.resize(b.len().div_ceil(1024) * 1024, 0);
+    b.resize(b.len().next_multiple_of(PAGE), 0);
     b
 }
 
@@ -307,18 +346,21 @@ fn header(i: &Item, stored: u32, copy_level: u8) -> Vec<u8> {
 /// One copy-level-1 entry.
 fn write_entry(i: &Item, id: u32, parent: u32, stored: u32, out: &mut Vec<u8>) {
     let start = out.len();
+    let segments = segments(&i.data);
     let mut h = header(i, stored, 1);
     if !i.is_dir {
-        put32(&mut h, 0x18, (i.data.len().div_ceil(512) * 512) as u32);
+        put32(&mut h, 0x18, segments[0].1.len().next_multiple_of(SEGMENT_PAGE) as u32);
     }
     out.extend_from_slice(&h);
     let attrs = attribute_block(i, id, parent);
-    out.extend_from_slice(&12u16.to_be_bytes());
+    out.extend_from_slice(&(6 + 6 * segments.len() as u16).to_be_bytes());
     out.extend_from_slice(&(attrs.len() as u32).to_be_bytes());
-    out.extend_from_slice(&(i.data.len() as u32).to_be_bytes());
-    out.extend_from_slice(&0u16.to_be_bytes());
+    for (id, data) in &segments {
+        out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        out.extend_from_slice(&id.to_be_bytes());
+    }
     out.extend_from_slice(&attrs);
-    out.extend_from_slice(&i.data);
+    segments.iter().for_each(|s| out.extend_from_slice(s.1));
     let size = (out.len() - start) as u32;
     put32(out, start + 8, size);
 }
@@ -456,6 +498,41 @@ mod tests {
         }
         clear(&mut back);
         assert_eq!(back, tree);
+    }
+
+    /// Without attribute 4374 GlobalView says "Unable to open object".
+    #[test]
+    fn the_attributes_applications_gave_a_file_are_kept_however_many() {
+        let mut f = file("Plan", b"words");
+        let by = Some(["BWS", "BWS", "CatalogImpl"].map(String::from));
+        (f.created_by, f.modified_by) = (by.clone(), by);
+        f.extended = [(4348, vec![0x55]), (4374, vec![0, 8, 0xa72e])].into();
+        assert_eq!(parse(&write(&f, 0)), Ok(f.clone()));
+        f.extended.extend((5000..5100).map(|t| (t, vec![t as u16; 9])));
+        let b = write(&f, 0);
+        assert_eq!(be32(&b, HEADER + 12 + OVERFLOW), PAGE as u32, "they begin on the second page");
+        assert_eq!(parse(&b), Ok(f));
+    }
+
+    #[test]
+    fn a_documents_segments_are_each_their_own_in_the_file_and_one_after_another_on_a_file_service() {
+        let mut data = vec![0u8; 512 * 4];
+        data[..14].copy_from_slice(&[0, 2, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 4, 0]);
+        data[512..].fill(7);
+        let b = write(&file("Plan", &data), 0);
+        assert_eq!((be16(&b, HEADER), be32(&b, HEADER + 6), be32(&b, HEADER + 12), be16(&b, HEADER + 16)), (18, 512, 1024, 1));
+        assert_eq!(parse(&b).unwrap().data, data);
+        let whole = parse(&write(&file("Plan", &data[..1024]), 0)).unwrap();
+        assert_eq!(whole.data, data[..1024], "what only begins like one is data");
+    }
+
+    /// GlobalView 2.2 leaves whatever was in memory in the tar headers of a
+    /// folder's files.
+    #[test]
+    fn a_folder_is_read_whatever_is_in_its_tar_headers() {
+        let mut b = write(&Item { name: b"F".to_vec(), file_type: 1, is_dir: true, children: vec![file("A", b"x")], ..Item::default() }, 0);
+        b[HEADER..2 * HEADER].fill(0xeb);
+        assert_eq!(parse(&b).unwrap().children[0].data, b"x");
     }
 
     #[test]

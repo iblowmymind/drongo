@@ -8,7 +8,7 @@ use super::attributes::*;
 use super::position;
 use super::tree::{Node, User};
 use super::{AccessProblem, Fail, Result, Service, SpaceProblem, TransferProblem};
-use crate::pcfa::Item;
+use crate::pcfa::{Item, EXTENDED};
 use crate::xns::courier::{FileSource, Malformed, Reader, Writer};
 use crate::xns::spool::Spool;
 use std::io::{BufRead, Write};
@@ -374,6 +374,9 @@ pub fn read(data: &[u8]) -> Option<Item> {
                 MODIFIED_ON => it.modified = read_long(&a.value).ok()?,
                 CREATED_BY => it.created_by = read_user(&a.value).ok(),
                 MODIFIED_BY => it.modified_by = read_user(&a.value).ok(),
+                EXTENDED.. => {
+                    it.extended.insert(a.kind, a.value);
+                }
                 _ => {}
             }
         }
@@ -412,6 +415,7 @@ pub fn write(it: &Item, fallback: &User) -> Vec<u8> {
         if it.modified != 0 {
             attrs.push(Attribute { kind: MODIFIED_ON, value: long_value(it.modified) });
         }
+        attrs.extend(it.extended.iter().map(|(&kind, value)| Attribute { kind, value: value.clone() }));
         write_sequence(w, &attrs);
         write_stream(w, &words(&it.data));
         w.bool(it.data.len().is_multiple_of(2));

@@ -404,11 +404,7 @@ fn put_text(p: &Put) -> String {
 }
 
 fn stored_text(s: &Stored) -> String {
-    let text = if s.items > 1 { t!("file-manager-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("file-manager-stored", name = s.name, version = s.version) };
-    match &s.not_kept {
-        Some(note) => t!("file-manager-stored-note", stored = text, note = note),
-        None => text,
-    }
+    if s.items > 1 { t!("file-manager-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("file-manager-stored", name = s.name, version = s.version) }
 }
 
 fn unreadable(path: &Path, e: &std::io::Error) -> String {

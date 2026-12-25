@@ -209,9 +209,6 @@ file-manager-stored-entries = Stored as { $name } (version { $version }, { $coun
     [one] { $count } entry
    *[other] { $count } entries
 } in all)
-# $stored is the line above; $note is the server's sentence on what a
-# drawer file could not keep.
-file-manager-stored-note = { $stored }. { $note }
 # The server holds another number of bytes than was sent.
 file-manager-stored-short = The server stored { $held } of { $sent } bytes.
 file-manager-made-folder-empty = Made the folder { $name }; it was empty

@@ -568,7 +568,7 @@ fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access
     let item = crate::pcfa::parse(&bytes).unwrap();
     assert!(item.is_dir && item.children.len() == 1 && item.children[0].data == [7u8; 1500], "{item:?}");
     let r = ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "pcfa", "name": "Plans copy", "data": pc["data"]})));
-    assert_eq!((&r["items"], r.get("notKept")), (&json!(2), None), "{r}");
+    assert_eq!(r["items"], json!(2), "{r}");
     let copy = browse("Ada/Plans copy");
     assert_eq!((&copy[0]["name"], &copy[0]["size"]), (&json!("Mill"), &json!(1500)), "{copy}");
 
