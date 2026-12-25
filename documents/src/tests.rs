@@ -79,6 +79,16 @@ pub(crate) mod made {
     /// lower left has the text. `after` is the look of the first column's
     /// line and the first row's.
     pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
+        table_of(content, divided, after, false)
+    }
+
+    /// The table with the left cell in a row of its own within the row, as
+    /// a divided column has it.
+    pub fn row_in_row(content: &str) -> Vec<u8> {
+        table_of(content, false, THIN, true)
+    }
+
+    fn table_of(content: &str, divided: bool, after: u16, inner: bool) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
         // but the second, to its next neighbor.
@@ -97,7 +107,8 @@ pub(crate) mod made {
         let left = column(&mut tree, right, 30, 10, 0, after);
         let columns = tree.node(48, &[0, 0, 0, 0, 10, 80, left]);
         let cell = tree.node(50, &[0, 0, 0, 0, 1, 0, 0, 0, 0, 30, 12, 0, 0, 0, 0, 0, left, 0]);
-        let second = tree.node(49, &[0, 0, 0, 0, 20, 80, cell, 0, 0, THIN]);
+        let held = if inner { tree.node(49, &[0, 0, 0, 0, 12, 30, cell, 0, 0, THIN]) } else { cell };
+        let second = tree.node(49, &[0, 0, 0, 0, 20, 80, held, 0, 0, THIN]);
         let first = tree.node(49, &[0, second, 0, 0, 20, 80, 0, 0, 0, after]);
         let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
         let whole = tree.node(46, &[0, rows, 0, 0, 80, 10, columns]);
@@ -251,6 +262,25 @@ pub(crate) mod made {
             words[256 + i] = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
         }
         stored(&[(0, &zone), (1, &words)])
+    }
+
+    /// The document as GlobalView for X writes it: numbers with their high
+    /// word first, counting bytes. Its text is one page long.
+    pub fn in_bytes(document: &[u8]) -> Vec<u8> {
+        let mut words: Vec<u16> = document.chunks(2).map(|b| u16::from(b[0]) << 8 | u16::from(b[1])).collect();
+        let zone = usize::from(words[3]);
+        let text = &mut words[256 + (zone / 2).next_multiple_of(256)..];
+        text[1] = 10;
+        let [paragraphs, order] = [8, 20].map(|table| usize::from(text[table]));
+        text[paragraphs + 1] *= 2;
+        text.swap(order, order + 1);
+        for at in [8, 10, 12, 14, 16, 20, 22] {
+            text[at] *= 2;
+            text.swap(at, at + 1);
+        }
+        text[256 + 254] *= 2;
+        text.swap(256 + 254, 256 + 255);
+        words.into_iter().flat_map(u16::to_be_bytes).collect()
     }
 
     fn stored(segments: &[(u16, &[u16])]) -> Vec<u8> {
@@ -553,6 +583,21 @@ fn a_color_is_shown_as_the_nearest_the_screen_has() {
 fn the_page_number_is_drawn_in_its_place() {
     let lines = drawn(&document("|a#b", LEFT, 1), &[pictures(1, 10, TEN)]);
     assert_eq!(lines, [vec![10, 20, 30]]);
+}
+
+#[test]
+fn a_document_of_globalview_for_x_reads_as_one_of_windows() {
+    let fonts = [pictures(1, 10, TEN)];
+    let windows = made::document("|ab c#|d/e fghijklm", made::LEFT, 1);
+    assert_eq!(drawn(&made::in_bytes(&windows), &fonts), drawn(&windows, &fonts));
+}
+
+#[test]
+fn a_cell_in_a_row_within_a_row_is_shown_where_the_row_is() {
+    let mut resources = Resources::default();
+    resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
+    let pixels = |file: &[u8]| Document::open(file).unwrap().draw(0, &resources, View::Printed).unwrap().pixels;
+    assert!(pixels(&made::row_in_row("|ab")) == pixels(&table("|ab", false, 0)));
 }
 
 #[test]

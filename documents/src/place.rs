@@ -350,29 +350,42 @@ impl<'a> Placing<'a> {
         for (i, row) in rows.into_iter().enumerate() {
             let [above, below] = row.bytes(8)?;
             let height = row.size()?.height;
-            for part in self.children(row)? {
-                let named = |at: usize| table.columns.iter().find(|c| Some(c.at) == part.link(at).ok().flatten()).ok_or_else(damaged);
-                match part.kind {
-                    Kind::Cell => {
-                        let column = named(16)?;
-                        let spare = (height - part.size()?.height).max(0);
-                        let lead = match row.word(9)? >> 6 & 3 {
-                            0 => 0,
-                            1 => spare / 2,
-                            _ => spare,
-                        };
-                        self.text(part, column.x + column.margin, y + above + lead)?;
-                    }
-                    Kind::Rows => {
-                        let column = named(8)?;
-                        self.rows(part, column.x, y, part.size()?.width, table, deeper)?;
-                    }
-                    _ => return Err(damaged()),
-                }
-            }
+            self.row(row, y + above, table, deeper)?;
             y += above + height + below;
             if i + 1 < count {
                 self.line(Self::stroke(row, 8, table.color)?, x, y, Direction::Across, width);
+            }
+        }
+        Ok(())
+    }
+    /// What one row has in each column; `y` is below its margin.
+    fn row(&mut self, row: Node<'a>, y: i32, table: &Table, depth: usize) -> Result<()> {
+        let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
+        let height = row.size()?.height;
+        let [above, _] = row.bytes(8)?;
+        let lead = |part: i32| Ok(match row.word(9)? >> 6 & 3 {
+            0 => 0,
+            1 => (height - part).max(0) / 2,
+            _ => (height - part).max(0),
+        });
+        for part in self.children(row)? {
+            let named = |at: usize| table.columns.iter().find(|c| Some(c.at) == part.link(at).ok().flatten()).ok_or_else(damaged);
+            let size = part.size()?;
+            match part.kind {
+                Kind::Cell => {
+                    let column = named(16)?;
+                    self.text(part, column.x + column.margin, y + lead(size.height)?)?;
+                }
+                // A divided column with one row of parts, or with several.
+                Kind::Row => {
+                    let [above, below] = part.bytes(8)?;
+                    self.row(part, y + lead(above + size.height + below)? + above, table, deeper)?;
+                }
+                Kind::Rows => {
+                    let column = named(8)?;
+                    self.rows(part, column.x, y - above, size.width, table, deeper)?;
+                }
+                _ => return Err(damaged()),
             }
         }
         Ok(())

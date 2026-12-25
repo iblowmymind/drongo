@@ -90,7 +90,11 @@ struct Fold {
 const MICAS: i32 = 35_277;
 
 fn micas(points: i32) -> i32 {
-    points * MICAS / 1000
+    (i64::from(points) * i64::from(MICAS) / 1000) as i32
+}
+
+fn points(micas: i32) -> i32 {
+    (i64::from(micas) * 1000 / i64::from(MICAS)) as i32
 }
 
 /// Micas and pixels from the left limit.
@@ -383,7 +387,7 @@ impl<'a> Layout<'a> {
         };
         let begin = Along {
             mica: (stop.at.mica - before.mica).max(stop.from.mica),
-            pixel: (stop.at.pixel - before.pixel).max(stop.from.mica * 1000 / MICAS),
+            pixel: (stop.at.pixel - before.pixel).max(points(stop.from.mica)),
         };
         for c in &mut line[stop.first..] {
             c.x += begin.pixel - stop.text.pixel;

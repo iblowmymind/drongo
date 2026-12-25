@@ -2,7 +2,7 @@
 //! block has its beginning, with the styles the characters refer to.
 use super::xchar::Run;
 use super::zone::{Ref, Zone};
-use super::{long, palette, xchar, word, DocumentError, Face, Result};
+use super::{palette, xchar, word, DocumentError, Face, Result};
 use std::collections::HashMap;
 
 const SEAL: u16 = 0x4475;
@@ -216,6 +216,42 @@ pub(super) struct Text {
     blocks: HashMap<Ref, usize>,
 }
 
+/// How the tables tell where something is.
+#[derive(Debug, Clone, Copy)]
+enum Form {
+    /// The low word of a number first, counting words.
+    Words,
+    /// The high word first, counting bytes: GlobalView for X writes this.
+    Bytes,
+}
+
+impl Form {
+    fn of(version: u16) -> Form {
+        if version < 10 { Form::Words } else { Form::Bytes }
+    }
+
+    /// A number of two words.
+    fn number(self, [first, second]: [u16; 2]) -> usize {
+        let [first, second] = [first, second].map(usize::from);
+        match self {
+            Form::Words => second << 16 | first,
+            Form::Bytes => first << 16 | second,
+        }
+    }
+
+    /// The word a place is at.
+    fn step(self, place: usize) -> usize {
+        match self {
+            Form::Words => place,
+            Form::Bytes => place / 2,
+        }
+    }
+
+    fn place(self, words: [u16; 2]) -> usize {
+        self.step(self.number(words))
+    }
+}
+
 impl Text {
     /// The text and the looks of a document; `zone` holds the strings some
     /// marks show.
@@ -223,25 +259,30 @@ impl Text {
         if word(&words, 0)? != SEAL {
             return Err(DocumentError::NotADocument);
         }
-        let table = |from, to| words.get(long(&words, from)?..long(&words, to)?).ok_or(DocumentError::Damaged("the text's tables"));
+        let form = Form::of(word(&words, 1)?);
+        let pair = |at| Ok([word(&words, at)?, word(&words, at + 1)?]);
+        let table = |from: usize, to: usize| {
+            let range = form.place(pair(from)?)..form.place(pair(to)?);
+            words.get(range).ok_or(DocumentError::Damaged("the text's tables"))
+        };
         let shapes = table(10, 12)?;
-        let paragraphs = table(8, 10)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(at[0].into()..).unwrap_or(&[]))).collect::<Result<_>>()?;
+        let paragraphs = table(8, 10)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(form.step(at[0].into())..).unwrap_or(&[]))).collect::<Result<_>>()?;
         let colors: Vec<Color> = table(12, 14)?.as_chunks::<4>().0.iter().map(color).collect();
         let styles = table(14, 16)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?;
         let mut text = Text { items: Vec::new(), styles, paragraphs, colors, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
-        let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| usize::from(page[0]));
+        let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| form.number([page[0], page[1]]));
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);
         for page in order.take(last) {
-            text.page(&mut run, words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?, zone)?;
+            text.page(&mut run, form, words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?, zone)?;
         }
         Ok(text)
     }
 
-    fn page(&mut self, set: &mut Run, page: &[u16], zone: &Zone) -> Result<()> {
+    fn page(&mut self, set: &mut Run, form: Form, page: &[u16], zone: &Zone) -> Result<()> {
         let bytes: Vec<u8> = page.iter().flat_map(|w| w.to_be_bytes()).collect();
-        let last = usize::from(page[LAST_RUN]);
+        let last = form.place([page[LAST_RUN], page[LAST_RUN + 1]]);
         let mut begin = 0;
         // The look of a mark whose record comes next.
         let mut mark = None;
