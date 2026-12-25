@@ -26,6 +26,9 @@ use std::time::{Duration, Instant};
 const ERRBUF_SIZE: usize = 256;
 const DLT_EN10MB: c_int = 1;
 const PCAP_IF_LOOPBACK: c_uint = 1;
+const PCAP_IF_WIRELESS: c_uint = 8;
+const PCAP_ERROR_PERM_DENIED: c_int = -8;
+const PCAP_ERROR_PROMISC_PERM_DENIED: c_int = -11;
 /// How long a read waits before the reader checks whether it should stop.
 const READ_TIMEOUT_MS: c_int = 20;
 const SNAPLEN: c_int = 65535;
@@ -105,18 +108,12 @@ unsafe fn load(name: &str) -> Result<Library, libloading::Error> {
 
 impl Api {
     fn load() -> Result<Api, String> {
-        let mut last = String::new();
         for name in candidates() {
-            match unsafe { load(&name) } {
-                Ok(lib) => return unsafe { Api::bind(lib) }.map_err(|e| format!("{name}: {e}")),
-                Err(e) => last = e.to_string(),
+            if let Ok(lib) = unsafe { load(&name) } {
+                return unsafe { Api::bind(lib) }.map_err(|e| format!("{name}: {e}"));
             }
         }
-        Err(if cfg!(windows) {
-            format!("Npcap is not installed ({last})")
-        } else {
-            format!("libpcap is not installed ({last})")
-        })
+        Err(if cfg!(windows) { "Npcap is not installed." } else { "libpcap is not installed." }.into())
     }
 
     unsafe fn bind(lib: Library) -> Result<Api, libloading::Error> {
@@ -149,14 +146,15 @@ impl Api {
     }
 }
 
+/// The library, looked for again until it is there: it may be installed
+/// while Drongo runs.
 fn api() -> Result<&'static Api, String> {
-    static API: OnceLock<Result<Api, String>> = OnceLock::new();
-    API.get_or_init(Api::load).as_ref().map_err(Clone::clone)
-}
-
-/// Whether the pcap library can be loaded on this host.
-pub fn available() -> Result<(), String> {
-    api().map(|_| ())
+    static API: OnceLock<Api> = OnceLock::new();
+    if let Some(api) = API.get() {
+        return Ok(api);
+    }
+    let api = Api::load()?;
+    Ok(API.get_or_init(|| api))
 }
 
 unsafe fn cstr(p: *const c_char) -> String {
@@ -198,8 +196,43 @@ fn pseudo_device(name: &str) -> bool {
     name == "any" || ["nflog", "nfqueue", "dbus", "bluetooth", "usbmon", "dpdk"].iter().any(|p| name.starts_with(p))
 }
 
-/// The adapters a machine can be attached to, loopback left out.
-pub fn devices() -> Result<Vec<Device>, String> {
+/// What this program lacks to use an adapter.
+const NO_RIGHT: &str = if cfg!(target_os = "linux") {
+    "Drongo is not allowed to use Ethernet adapters (CAP_NET_RAW)."
+} else if cfg!(target_os = "macos") {
+    "Drongo is not allowed to use Ethernet adapters (/dev/bpf)."
+} else {
+    "Drongo is not allowed to use Ethernet adapters."
+};
+
+/// The adapters the server can be on, or why it can be on none.
+pub fn adapters() -> Result<Vec<Device>, String> {
+    let api = api()?;
+    let (mut usable, mut denied) = (Vec::new(), false);
+    for d in devices()? {
+        match Handle::open(api, &d.name, Hears::Own) {
+            Ok(_) => usable.push(d),
+            Err(why) => denied |= why == NO_RIGHT,
+        }
+    }
+    match (usable.is_empty(), denied) {
+        (false, _) => Ok(usable),
+        (true, true) => Err(NO_RIGHT.into()),
+        (true, false) => Err("This computer has no wired Ethernet adapter.".into()),
+    }
+}
+
+/// The adapter pcap calls `name`; the library not there is an error, the
+/// adapter not there is not: it may be plugged in later.
+pub fn device(name: &str) -> Result<Device, String> {
+    let known = api().and_then(|_| devices())?.into_iter().find(|d| d.name == name);
+    Ok(known.unwrap_or_else(|| Device { name: name.into(), description: String::new() }))
+}
+
+/// The host's adapters, loopback left out, and wireless ones: an access
+/// point passes on only its members' own frames, so none for a server with
+/// an address of its own.
+fn devices() -> Result<Vec<Device>, String> {
     let api = api()?;
     let mut err = [0 as c_char; ERRBUF_SIZE];
     let mut list: *mut PcapIf = std::ptr::null_mut();
@@ -211,7 +244,7 @@ pub fn devices() -> Result<Vec<Device>, String> {
     while !p.is_null() {
         let d = unsafe { &*p };
         let name = unsafe { cstr(d.name) };
-        if d.flags & PCAP_IF_LOOPBACK == 0 && !pseudo_device(&name) {
+        if d.flags & (PCAP_IF_LOOPBACK | PCAP_IF_WIRELESS) == 0 && !pseudo_device(&name) {
             out.push(Device { name, description: unsafe { cstr(d.description) } });
         }
         p = d.next;
@@ -222,6 +255,14 @@ pub fn devices() -> Result<Vec<Device>, String> {
     Ok(out)
 }
 
+/// Which frames a handle hears.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Hears {
+    /// Those for the host itself, which is enough to try an adapter.
+    Own,
+    All,
+}
+
 /// An open, activated capture handle.
 struct Handle(*mut Pcap);
 
@@ -230,7 +271,7 @@ struct Handle(*mut Pcap);
 unsafe impl Send for Handle {}
 
 impl Handle {
-    fn open(api: &Api, device: &str) -> Result<Handle, String> {
+    fn open(api: &Api, device: &str, hears: Hears) -> Result<Handle, String> {
         let name = CString::new(device).map_err(|_| "bad device name".to_string())?;
         let mut err = [0 as c_char; ERRBUF_SIZE];
         let p = unsafe { (api.create)(name.as_ptr(), err.as_mut_ptr()) };
@@ -240,12 +281,15 @@ impl Handle {
         let h = Handle(p);
         unsafe {
             (api.set_snaplen)(p, SNAPLEN);
-            (api.set_promisc)(p, 1);
+            (api.set_promisc)(p, c_int::from(hears == Hears::All));
             (api.set_timeout)(p, READ_TIMEOUT_MS);
             if let Some(f) = api.set_immediate_mode {
                 f(p, 1);
             }
             let r = (api.activate)(p);
+            if matches!(r, PCAP_ERROR_PERM_DENIED | PCAP_ERROR_PROMISC_PERM_DENIED) {
+                return Err(NO_RIGHT.into());
+            }
             if r < 0 {
                 let e = cstr((api.geterr)(p));
                 return Err(if e.is_empty() { activate_error(r) } else { e });
@@ -261,7 +305,6 @@ impl Handle {
 /// Text for pcap_activate's error codes, for when pcap gives none.
 fn activate_error(r: c_int) -> String {
     match r {
-        -8 => "permission denied".into(),
         -9 => "the adapter is down".into(),
         -5 => "no such device".into(),
         _ => format!("pcap_activate failed ({r})"),
@@ -288,10 +331,10 @@ impl Adapter {
     fn open(device: &str, local: [u8; 6]) -> Result<Adapter, String> {
         let api = api()?;
         if device.is_empty() {
-            return Err("no adapter chosen".into());
+            return Err("No Ethernet adapter is chosen.".into());
         }
-        let reader = Handle::open(api, device)?;
-        let tx = Handle::open(api, device)?;
+        let reader = Handle::open(api, device, Hears::All)?;
+        let tx = Handle::open(api, device, Hears::All)?;
         let stop = Arc::new(AtomicBool::new(false));
         let (send, frames) = channel();
         let halt = stop.clone();
@@ -430,6 +473,15 @@ mod tests {
     fn labels() {
         let d = Device { name: "eth0".into(), description: String::new() };
         assert_eq!(d.label(), "eth0");
+    }
+
+    /// Whatever this host lacks is told in one short sentence.
+    #[test]
+    fn adapters_are_listed_or_the_reason_there_are_none_is_one_sentence() {
+        match adapters() {
+            Ok(list) => assert!(!list.is_empty()),
+            Err(why) => assert!(why.len() < 70 && why.ends_with('.') && !why.contains('\n'), "{why}"),
+        }
     }
 
     /// Opening a missing adapter fails cleanly whether or not pcap is here.

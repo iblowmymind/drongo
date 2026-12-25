@@ -20,6 +20,9 @@ pub enum Kind {
     /// One or more `host:port` to listen on, separated by commas; the host
     /// `0.0.0.0` is every address of this computer.
     Addresses,
+    /// An Ethernet adapter of the server's computer, by the name
+    /// `net::pcap` opens it by, or nothing.
+    Adapter,
     /// A 48-bit processor (host) number.
     Processor,
     /// A clock offset (`-40y+2d-3h`), or nothing.
@@ -83,7 +86,7 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Management Viewers", "", Kind::Text),
     e(NETWORK, "Attachment", "Host NetHub", Kind::Choice(ATTACHMENTS)),
     e(NETWORK, "NetHub Address", "localhost:3333", Kind::Address),
-    e(NETWORK, "Ethernet Adapter", "", Kind::Text),
+    e(NETWORK, "Ethernet Adapter", "", Kind::Adapter),
     e(CHS, XEROX_SERVERS, "No", Kind::Choice(NO_YES)),
     e(TIME, "Clock Offset", "", Kind::Offset),
     e(TIME, "Time Zone", "", Kind::Zone),
@@ -140,7 +143,7 @@ pub fn addresses(value: &str) -> Vec<String> {
 pub fn check(kind: Kind, value: &str) -> Result<String, &'static str> {
     let v = value.trim();
     match kind {
-        Kind::Text => Ok(v.to_string()),
+        Kind::Text | Kind::Adapter => Ok(v.to_string()),
         Kind::Name => {
             let parts: Vec<&str> = v.split(':').map(str::trim).collect();
             if parts.len() == 3 && parts.iter().all(|p| !p.is_empty() && p.len() <= 40) {

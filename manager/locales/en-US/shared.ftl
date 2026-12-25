@@ -8,6 +8,8 @@ shared-cancel = Cancel
 shared-copy-command = Copy command
 shared-clear = Clear
 shared-dismiss = Dismiss
+# In a list nothing is picked from yet.
+shared-choose = Choose…
 
 ## Lists
 

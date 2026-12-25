@@ -842,6 +842,17 @@ fn change_profile(s: &mut Session) -> Outcome {
                         None => continue,
                     }
                 }
+                Kind::Adapter => match crate::net::pcap::adapters() {
+                    Ok(list) => {
+                        let labels: Vec<String> = list.iter().map(crate::net::pcap::Device::label).collect();
+                        let at = list.iter().position(|d| d.name == current);
+                        s.choose_or_none(e.entry, &labels, at)?.and_then(|k| list.get(k)).map_or_else(String::new, |d| d.name.clone())
+                    }
+                    Err(why) => {
+                        s.say(&why)?;
+                        continue;
+                    }
+                },
                 _ => loop {
                     let typed = s.ask_default(e.entry, &current)?;
                     match profile::check(e.kind, &typed) {

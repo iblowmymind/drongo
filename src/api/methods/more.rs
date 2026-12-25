@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use std::sync::atomic::Ordering::Relaxed;
 
 /// The API's version: it goes up when a method changes shape.
-pub const API_VERSION: u32 = 7;
+pub const API_VERSION: u32 = 8;
 
 /// The largest binary payload a call carries or returns (before base64).
 pub const MAX_PAYLOAD: usize = 16 << 20;
@@ -89,6 +89,10 @@ pub fn genesis_parse_network(c: &Call) -> Result<Value, Fault> {
 
 pub fn genesis_run(_: &Call) -> Result<Value, Fault> {
     Err(Fault::new(super::FORBIDDEN, "Genesis has already been done on this prefix."))
+}
+
+pub fn network_adapters(_: &Call) -> Result<Value, Fault> {
+    crate::api::setup::adapters().map_err(|(code, message, _)| Fault::new(code, message))
 }
 
 // --- System and server ---

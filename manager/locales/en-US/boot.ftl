@@ -15,7 +15,6 @@ boot-status = { $count ->
 }
 boot-add-button = Add
 boot-browse-fs = Browse…
-boot-choose = Choose…
 boot-picker-title = Choose File from File Service
 boot-picker-title-files = Choose Files from File Service
 boot-picker-choose = { $count ->

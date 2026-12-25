@@ -22,6 +22,15 @@ fn wait(s: &mut net::Station) -> Option<Vec<u8>> {
 }
 
 #[test]
+fn a_server_whose_ethernet_adapter_cannot_be_used_says_it_is_not_attached() {
+    let s = server("no-adapter");
+    s.prefix.set("Network", "Ethernet Adapter", "drongo-no-such-adapter").unwrap();
+    s.prefix.set("Network", "Attachment", "Ethernet Adapter").unwrap();
+    s.reconfigure();
+    assert!(s.attachment().starts_with("Not attached: "), "{}", s.attachment());
+}
+
+#[test]
 fn workstations_attached_to_a_hosted_nethub_hear_each_other_and_not_frames_for_others() {
     let srv = server("attach");
     let a_mac = [0, 0, 0xAA, 0, 0, 1];

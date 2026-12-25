@@ -1125,6 +1125,8 @@ pub enum Kind {
     Address,
     /// Several, separated by commas.
     Addresses,
+    /// One of `network.adapters`, by name, or nothing.
+    Adapter,
     Processor,
     Offset,
     Zone,
@@ -1140,7 +1142,7 @@ impl Kind {
             Kind::Address | Kind::Addresses => Some(t!("configuration-kind-address")),
             Kind::Processor => Some(t!("configuration-kind-processor")),
             Kind::Offset => Some(t!("configuration-kind-offset")),
-            Kind::Text | Kind::Choice { .. } | Kind::Zone => None,
+            Kind::Text | Kind::Choice { .. } | Kind::Adapter | Kind::Zone => None,
         }
     }
 }
@@ -1154,6 +1156,13 @@ pub struct ProfileEntry {
     pub kind: Kind,
     #[serde(default)]
     pub risk: Option<Risk>,
+}
+
+/// An Ethernet adapter of the server's computer (`network.adapters`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Adapter {
+    pub name: String,
+    pub label: String,
 }
 
 /// The value of an entry that is asked about before it is set, and why.
@@ -1171,7 +1180,7 @@ pub struct Version {
 }
 
 /// The API version this manager was written for.
-pub const API_VERSION: u32 = 7;
+pub const API_VERSION: u32 = 8;
 
 /// One client session (`server.sessions`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

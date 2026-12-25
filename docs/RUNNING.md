@@ -13,6 +13,21 @@ that computer's own address, port 3333.
 The NetHub has no password: whoever reaches the port is on the network. Do this
 only on a network you trust.
 
+## On an Ethernet adapter
+
+Instead of a NetHub, a server can be on a real Ethernet, with Xerox machines and
+other Drongos. Choose Ethernet and the adapter at the first setup, or later
+`Attachment` and `Ethernet Adapter` (section `Network`). Drongo needs:
+
+- **Linux:** libpcap, and `CAP_NET_RAW`:
+  `sudo setcap cap_net_raw+ep /usr/local/bin/drongo`, or the line for it in
+  `drongo.service`.
+- **macOS:** read and write access to `/dev/bpf*`. Wireshark's ChmodBPF gives it.
+- **Windows:** [Npcap](https://npcap.com).
+
+Wi-Fi adapters are not listed: an access point does not pass on frames for the
+server's own Ethernet address.
+
 ## Who can use the Manager
 
 Log on with a name and password of the Clearinghouse. Administrators of the

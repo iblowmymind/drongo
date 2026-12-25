@@ -8,7 +8,7 @@
 use crate::client::Error;
 use crate::fleet::Connection;
 use crate::model::{self, Genesis};
-use crate::ui::{frame, network_number, style, widgets};
+use crate::ui::{adapters, frame, network_number, style, widgets};
 use eframe::egui;
 use serde_json::json;
 
@@ -19,11 +19,22 @@ pub enum Place {
     Join,
 }
 
+/// How the server is on its Ethernet.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Attachment {
+    /// Its own NetHub if it is the first, the network's if it joins.
+    #[default]
+    NetHub,
+    /// An adapter of its computer.
+    Ethernet,
+}
+
 /// One field of the form, by the name the server gives it in a fault's
 /// `data.field`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
     Hub,
+    Adapter,
     Network,
     Server,
     Domain,
@@ -38,6 +49,7 @@ impl Field {
     pub fn from_server(name: &str) -> Option<Field> {
         Some(match name {
             "hub" => Field::Hub,
+            "adapter" => Field::Adapter,
             "network" => Field::Network,
             "server" => Field::Server,
             "domain" => Field::Domain,
@@ -60,9 +72,12 @@ enum Run {
     Refused { field: Option<Field>, why: String },
 }
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct State {
     pub place: Option<Place>,
+    pub attachment: Attachment,
+    pub adapter: String,
+    adapters: adapters::State,
     pub hub: String,
     pub network: String,
     pub server: String,
@@ -83,10 +98,11 @@ impl State {
         let place = self.place.ok_or(None)?;
         let own: &[&String] = match place {
             Place::First => &[&self.network, &self.file_service],
-            Place::Join => &[&self.hub],
+            Place::Join => &[],
         };
+        let wire = self.wire(place).map(|(_, value)| value);
         let shared = [&self.server, &self.domain, &self.organization, &self.admin];
-        if own.iter().chain(&shared).any(|v| v.trim().is_empty()) || self.password.is_empty() {
+        if own.iter().copied().chain(shared).chain(wire).any(|v| v.trim().is_empty()) || self.password.is_empty() {
             return Err(None);
         }
         if place == Place::First {
@@ -96,6 +112,16 @@ impl State {
             }
         }
         Ok(place)
+    }
+
+    /// What says which Ethernet the server comes to; nothing for a first
+    /// server that hosts a NetHub.
+    fn wire(&self, place: Place) -> Option<(&'static str, &String)> {
+        match (self.attachment, place) {
+            (Attachment::NetHub, Place::First) => None,
+            (Attachment::NetHub, Place::Join) => Some(("hub", &self.hub)),
+            (Attachment::Ethernet, Place::First | Place::Join) => Some(("adapter", &self.adapter)),
+        }
     }
 
     /// The method that sets the server up, and its parameters.
@@ -108,10 +134,10 @@ impl State {
         });
         let (method, own) = match place {
             Place::First => ("genesis.run", vec![("network", &self.network), ("fileService", &self.file_service)]),
-            Place::Join => ("genesis.join", vec![("hub", &self.hub)]),
+            Place::Join => ("genesis.join", Vec::new()),
         };
         if let Some(o) = p.as_object_mut() {
-            o.extend(own.into_iter().map(|(k, v)| (k.to_string(), json!(v.trim()))));
+            o.extend(own.into_iter().chain(self.wire(place)).map(|(k, v)| (k.to_string(), json!(v.trim()))));
             if !self.description.trim().is_empty() {
                 o.insert("description".into(), json!(self.description.trim()));
             }
@@ -141,13 +167,25 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
                     ui.radio_value(&mut st.place, Some(Place::Join), t!("set-up-place-join"));
                 });
                 ui.end_row();
-                match st.place {
-                    Some(Place::First) => widgets::row(ui, &t!("set-up-network"), |ui| {
+                let Some(place) = st.place else { return };
+                widgets::row(ui, &t!("set-up-attachment"), |ui| {
+                    ui.radio_value(&mut st.attachment, Attachment::NetHub, t!("set-up-attachment-nethub"));
+                    ui.radio_value(&mut st.attachment, Attachment::Ethernet, t!("set-up-attachment-ethernet"));
+                });
+                match (st.attachment, place) {
+                    (Attachment::NetHub, Place::First) => {}
+                    (Attachment::NetHub, Place::Join) => field(ui, &t!("set-up-hub"), &mut st.hub, bad(Field::Hub), false),
+                    (Attachment::Ethernet, Place::First | Place::Join) => {
+                        st.adapters.keep(conn);
+                        widgets::row(ui, &t!("set-up-adapter"), |ui| st.adapters.pick(ui, WIDE, &mut st.adapter));
+                    }
+                }
+                match place {
+                    Place::First => widgets::row(ui, &t!("set-up-network"), |ui| {
                         let marked = marking(ui, bad(Field::Network));
                         network_number::field(ui, &mut st.network, |t| marked(t).hint_text(t!("set-up-network-hint")).desired_width(WIDE));
                     }),
-                    Some(Place::Join) => field(ui, &t!("set-up-hub"), &mut st.hub, bad(Field::Hub), false),
-                    None => {}
+                    Place::Join => {}
                 }
             });
             let Some(place) = st.place else { return };
@@ -297,6 +335,20 @@ mod tests {
         let (method, p) = s.request(Place::Join);
         assert_eq!((method, &p["hub"]), ("genesis.join", &json!("songbird:3333")));
         assert!(p.get("network").is_none() && p.get("fileService").is_none());
+    }
+
+    #[test]
+    fn a_server_on_ethernet_gives_its_adapter_first_or_not_and_no_nethub() {
+        for (place, method) in [(Place::First, "genesis.run"), (Place::Join, "genesis.join")] {
+            let mut s = State { place: Some(place), attachment: Attachment::Ethernet, hub: "songbird:3333".into(), ..filled() };
+            assert_eq!(s.check(), Err(None), "an adapter is to be chosen");
+            s.adapter = "eth0".into();
+            assert_eq!(s.check(), Ok(place));
+            let (sent, p) = s.request(place);
+            assert_eq!((sent, &p["adapter"]), (method, &json!("eth0")));
+            assert!(p.get("hub").is_none());
+        }
+        assert!(filled().request(Place::First).1.get("adapter").is_none(), "a first server hosts a NetHub unless told");
     }
 
     #[test]

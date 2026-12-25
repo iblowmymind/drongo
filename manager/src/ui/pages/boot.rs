@@ -32,7 +32,7 @@ pub(super) fn kind_label(kind: &str) -> String {
 
 /// A menu's text: what is chosen, or a prompt while nothing is.
 pub(super) fn chosen_or_prompt(value: &str, label: String) -> String {
-    if value.is_empty() { t!("boot-choose") } else { label }
+    if value.is_empty() { t!("shared-choose") } else { label }
 }
 
 /// A boot file number as the mapping shows it: XNS in hexadecimal and

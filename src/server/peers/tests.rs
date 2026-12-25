@@ -1,7 +1,7 @@
 use super::*;
 use crate::catalog::Service;
 use crate::chs::{property, Scope};
-use crate::genesis::{self, Genesis, Join};
+use crate::genesis::{self, Genesis, Join, Wire};
 use crate::net::hub::Hub;
 use crate::prefix::profile::NETWORK;
 use crate::prefix::Prefix;
@@ -29,7 +29,7 @@ pub(in crate::server) fn first(tag: &str, hub: &Hub, name: &str, runs: &[Service
 fn first_on(network: u32, tag: &str, hub: &Hub, name: &str, runs: &[Service]) -> Arc<Server> {
     let p = prefix(tag);
     let admin = genesis::Admin { name: "Blue".into(), password: PASSWORD.into(), description: "Administrator".into() };
-    genesis::run(&p, &Genesis { network, server: name.into(), description: "The first".into(), admin, file_service: "Files".into() }).unwrap();
+    genesis::run(&p, &Genesis { network, adapter: None, server: name.into(), description: "The first".into(), admin, file_service: "Files".into() }).unwrap();
     p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
     p.set(NETWORK, "NetHub Address", &hub.addr.to_string()).unwrap();
     start(p, runs)
@@ -42,14 +42,18 @@ fn start(p: Prefix, runs: &[Service]) -> Arc<Server> {
     Server::start(p).unwrap()
 }
 
+fn on(hub: &Hub) -> Wire {
+    Wire::NetHub(hub.addr.to_string())
+}
+
 fn asked(hub: &Hub, name: &str, admin: &str) -> Join {
-    Join { hub: hub.addr.to_string(), server: name.into(), description: "Another".into(), admin: admin.into(), password: PASSWORD.into() }
+    Join { wire: on(hub), server: name.into(), description: "Another".into(), admin: admin.into(), password: PASSWORD.into() }
 }
 
 /// Another server, which joins them.
 fn another(tag: &str, hub: &Hub, name: &str, admin: &str, runs: &[Service]) -> Arc<Server> {
     let p = prefix(tag);
-    let network = genesis::find(&hub.addr.to_string()).unwrap();
+    let network = genesis::find(&on(hub)).unwrap();
     assert_eq!(network.network, 1050, "the network says its number");
     genesis::join(&p, &asked(hub, name, admin), &network).unwrap();
     start(p, runs)
@@ -153,7 +157,7 @@ fn a_domain_two_servers_keep_goes_on_when_one_is_down_and_is_put_right_when_it_i
     a.shut_down();
     drop(a);
     // A workstation finds the one that is left, which answers for the domain.
-    let ws = genesis::find(&hub.addr.to_string()).unwrap();
+    let ws = genesis::find(&on(&hub)).unwrap();
     assert_eq!(ws.servers.iter().map(|a| a.host).collect::<Vec<_>>(), [b.processor()]);
     let mut r = Remote::open(&b.client, b.courier_address(), None);
     if let Ok(r) = &mut r {
@@ -170,7 +174,7 @@ fn a_server_joins_only_with_an_administrators_password_and_a_name_of_its_own() {
     let hub = hub();
     let a = first("refused", &hub, "One:PARC:Xerox", &[Service::Clearinghouse]);
     crate::xns::add_user(&a.chs, &name("Tom:PARC:Xerox"), PASSWORD, None, "").unwrap();
-    let network = genesis::find(&hub.addr.to_string()).unwrap();
+    let network = genesis::find(&on(&hub)).unwrap();
     let p = prefix("refused-new");
     let why = |j: Join| genesis::join(&p, &j, &network).unwrap_err().reason;
     assert_eq!(why(Join { password: "wrong1".into(), ..asked(&hub, "Two:PARC:Xerox", "Blue") }), "Invalid name and password.");
@@ -179,7 +183,7 @@ fn a_server_joins_only_with_an_administrators_password_and_a_name_of_its_own() {
     assert_eq!(why(asked(&hub, "One:OSBU North:Xerox", "Blue:PARC:Xerox")), "The server name One is already used by One:PARC:Xerox.");
     assert!(!genesis::done(&p), "a refused server is still new");
     assert_eq!(a.chs.servers().len(), 1);
-    assert_eq!(genesis::find("127.0.0.1:1").unwrap_err().field, "hub");
+    assert_eq!(genesis::find(&Wire::NetHub("127.0.0.1:1".into())).unwrap_err().field, "hub");
 }
 
 #[test]
@@ -436,7 +440,7 @@ fn a_new_server_goes_by_the_clock_of_the_network_it_joins() {
     let hub = hub();
     let p = prefix("clock-old");
     let admin = genesis::Admin { name: "Blue".into(), password: PASSWORD.into(), description: String::new() };
-    genesis::run(&p, &Genesis { network: 1050, server: "Then:PARC:Xerox".into(), description: String::new(), admin, file_service: "Files".into() }).unwrap();
+    genesis::run(&p, &Genesis { network: 1050, adapter: None, server: "Then:PARC:Xerox".into(), description: String::new(), admin, file_service: "Files".into() }).unwrap();
     p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
     p.set(NETWORK, "NetHub Address", &hub.addr.to_string()).unwrap();
     p.set("Time Service", "Clock Offset", "-29y").unwrap();

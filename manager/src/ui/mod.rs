@@ -2,6 +2,7 @@
 //! servers down the left, the chosen page in the middle and a status bar
 //! at the foot.  Pages live in `pages`; what they share in `kit`.
 
+pub mod adapters;
 pub mod addresses;
 pub mod autoprint;
 pub mod entries;

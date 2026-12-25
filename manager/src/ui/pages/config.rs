@@ -3,7 +3,7 @@
 //! applied together.
 
 use super::super::kit::{Fetch, Here};
-use super::super::{frame, network_number, style, widgets};
+use super::super::{adapters, frame, network_number, style, widgets};
 use crate::model::{Kind, ProfileEntry};
 use eframe::egui::{self, RichText};
 use serde_json::json;
@@ -13,6 +13,7 @@ use std::time::Duration;
 #[derive(Default)]
 pub struct State {
     profile: Fetch<Vec<ProfileEntry>>,
+    adapters: adapters::State,
     /// Edited values, by (section, entry).
     edits: BTreeMap<(String, String), String>,
 }
@@ -21,7 +22,7 @@ pub struct State {
 pub fn check(kind: &Kind, v: &str) -> Option<String> {
     let v = v.trim();
     match kind {
-        Kind::Text | Kind::Addresses | Kind::Zone | Kind::Offset | Kind::Processor => None,
+        Kind::Text | Kind::Adapter | Kind::Addresses | Kind::Zone | Kind::Offset | Kind::Processor => None,
         Kind::Name => {
             let parts: Vec<&str> = v.split(':').map(str::trim).collect();
             (parts.len() != 3 || parts.iter().any(|p| p.is_empty() || p.len() > 40)).then(|| t!("configuration-check-name"))
@@ -86,6 +87,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.profile.poll(here.conn);
     }
     let entries = st.profile.ok().cloned().unwrap_or_default();
+    if entries.iter().any(|e| e.kind == Kind::Adapter) {
+        st.adapters.keep(here.conn);
+    }
     let changed = st.edits.len();
     let fits = entries.iter().all(|e| st.edits.get(&(e.section.clone(), e.entry.clone())).is_none_or(|v| check(&e.kind, v).is_none()));
     let may = here.may("profile.set");
@@ -132,7 +136,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     frame::padded(ui, |ui| {
                         widgets::form(ui, &format!("profile-{section}"), |ui| {
                             for e in list {
-                                row(ui, e, may, &mut st.edits);
+                                row(ui, e, may, &mut st.edits, &st.adapters);
                             }
                         });
                     });
@@ -144,12 +148,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 
 /// An entry: its name, its editor, and at the right what it was or, when
 /// it is another, its default.
-fn row(ui: &mut egui::Ui, e: &ProfileEntry, may: bool, edits: &mut BTreeMap<(String, String), String>) {
+fn row(ui: &mut egui::Ui, e: &ProfileEntry, may: bool, edits: &mut BTreeMap<(String, String), String>, adapters: &adapters::State) {
     let edited = edits.contains_key(&(e.section.clone(), e.entry.clone()));
     let name = if edited { widgets::strong(ui, &e.entry).color(style::accent(ui.visuals())) } else { RichText::new(&e.entry) };
     hinted(ui.label(name), e);
     ui.horizontal(|ui| {
-        ui.add_enabled_ui(may, |ui| entry(ui, e, edits));
+        ui.add_enabled_ui(may, |ui| entry(ui, e, edits, adapters));
         let beside = if edited { Some(t!("configuration-was", value = written(&e.kind, &e.value))) } else { default_beside(e) };
         if let Some(text) = beside {
             frame::right(ui, |ui| ui.add(egui::Label::new(RichText::new(text).color(style::secondary(ui.visuals()))).truncate()));
@@ -171,7 +175,7 @@ fn hinted(r: egui::Response, e: &ProfileEntry) -> egui::Response {
     }
 }
 
-fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, String), String>) {
+fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, String), String>, adapters: &adapters::State) {
     let key = (e.section.clone(), e.entry.clone());
     let now = written(&e.kind, &e.value);
     let mut v = edits.get(&key).cloned().unwrap_or_else(|| now.clone());
@@ -183,6 +187,7 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
                 }
             });
         }
+        Kind::Adapter => adapters.pick(ui, 200., &mut v),
         Kind::Network => {
             let r = hinted(network_number::field(ui, &mut v, |t| t.desired_width(100.)), e);
             if let Some(p) = Some(&v).filter(|v| **v != now).and_then(|v| network_number::problem(v, &r)) {

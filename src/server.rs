@@ -61,8 +61,9 @@ pub enum Attachment {
     Hub(Arc<Hub>),
     /// It joined the NetHub at this address.
     Joined(String),
-    /// A host Ethernet adapter.
-    Adapter(String),
+    /// A host Ethernet adapter, and why it could not be used when the
+    /// services last tried.
+    Adapter { device: net::pcap::Device, refused: Option<String> },
     /// Not on any network (the attachment could not be made).
     Detached(String),
 }
@@ -671,7 +672,8 @@ impl Server {
                 n => format!("Hosting NetHub at {} ({n} stations)", h.addr),
             },
             Attachment::Joined(a) => format!("Joined NetHub at {a}"),
-            Attachment::Adapter(d) => format!("Ethernet adapter {d}"),
+            Attachment::Adapter { device, refused: None } => format!("Ethernet adapter {}", device.label()),
+            Attachment::Adapter { refused: Some(why), .. } => format!("Not attached: {why}"),
             Attachment::Detached(why) => format!("Not attached: {why}"),
         }
     }
@@ -1227,14 +1229,12 @@ impl Server {
         let addr = self.profile(NETWORK, "NetHub Address");
         let r = match how.as_str() {
             "Join NetHub" => Ok(Attachment::Joined(addr.clone())),
-            "Ethernet Adapter" => {
-                let d = self.profile(NETWORK, "Ethernet Adapter");
-                net::pcap::available().map(|()| Attachment::Adapter(d))
-            }
+            "Ethernet Adapter" => net::pcap::device(&self.profile(NETWORK, "Ethernet Adapter")).map(|device| Attachment::Adapter { device, refused: None }),
             _ => Hub::serve(&addr, None).map(Attachment::Hub).map_err(|e| e.to_string()),
         };
         r.unwrap_or_else(|e| {
-            self.log_failure("Network", &format!("{how} at {addr}: {e}"));
+            let at = if how == "Ethernet Adapter" { String::new() } else { format!(" at {addr}") };
+            self.log_failure("Network", &format!("{how}{at}: {e}"));
             Attachment::Detached(e)
         })
     }
@@ -1243,7 +1243,7 @@ impl Server {
         match a {
             Attachment::Hub(h) => Ok(h.attach("Drongo")),
             Attachment::Joined(addr) => net::hub::join(addr).map_err(|e| e.to_string()),
-            Attachment::Adapter(d) => net::pcap::port(d, self.processor()),
+            Attachment::Adapter { device, .. } => net::pcap::port(&device.name, self.processor()),
             Attachment::Detached(why) => Err(why.clone()),
         }
     }
@@ -1257,7 +1257,7 @@ impl Server {
         match &st.attachment {
             Attachment::Hub(h) => Ok(net::Station::new(h.attach(name), local)),
             Attachment::Joined(addr) => net::hub::join(addr).map(|p| net::Station::new(p, local)).map_err(|e| e.to_string()),
-            Attachment::Adapter(d) => Err(format!("the services are on Ethernet adapter {d}: attach the workstation to that adapter")),
+            Attachment::Adapter { device, .. } => Err(format!("the services are on Ethernet adapter {}: attach the workstation to that adapter", device.label())),
             Attachment::Detached(why) => Err(why.clone()),
         }
     }
@@ -1274,7 +1274,11 @@ impl Server {
         if !services.any() {
             return;
         }
-        match self.port(&st.attachment) {
+        let port = self.port(&st.attachment);
+        if let Attachment::Adapter { refused, .. } = &mut st.attachment {
+            *refused = port.as_ref().err().cloned();
+        }
+        match port {
             Ok(port) => {
                 let offset = crate::server_clock_offset(services.time_offset);
                 let link = crate::LocalLink::shared(services, offset);

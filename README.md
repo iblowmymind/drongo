@@ -178,6 +178,7 @@ Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the ma
 - Add internet mail accounts, Xerox mail gateways and X.400 to Mail Service
 - Add previews of files and prints, Xerox floppies and Mirror from PARC Archive to Drongo Manager
 - Add PC File Service for MS-DOS PCs (WIP), join networks of real Xerox servers
+- Set up new servers on an Ethernet adapter, enable Clearinghouse Service at first setup
 - Fix files lost when copying, printer fonts, boot presets and slow first start on Windows
 
 **v1.0.1 (12/24/2026)**

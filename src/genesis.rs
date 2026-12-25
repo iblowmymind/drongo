@@ -25,6 +25,7 @@ use crate::catalog::Service;
 use crate::chs::{self, Name, Scope};
 use crate::exec::{self, term::Term, Echo, Stop};
 use crate::prefix::profile::{self, NETWORK, SERVER, TIME};
+use crate::net::{self, Port};
 use crate::prefix::Prefix;
 use crate::time::ClockOffset;
 use crate::xns::client::Endpoint;
@@ -80,6 +81,9 @@ pub struct Admin {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Genesis {
     pub network: u32,
+    /// The Ethernet adapter the server is on; without one it hosts a
+    /// NetHub.
+    pub adapter: Option<String>,
     /// `object:domain:organization`.
     pub server: String,
     pub description: String,
@@ -167,6 +171,11 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
         return Err(problem("server", "Genesis has already been done on this prefix."));
     }
     let (server, admin, fs) = check(g)?;
+    let wire = g.adapter.as_deref().map(Wire::adapter).transpose()?;
+    if let Some(w) = &wire {
+        // Opened to see that it can be.
+        w.port(random_processor())?;
+    }
     let failed = |e: &dyn std::fmt::Display| problem("server", e.to_string());
     let db = chs::Database::open(&p.path("chs/config.db"), p.sealer.clone(), Name::new("", &server.domain, &server.organization)).map_err(|e| failed(&e))?;
     let ch = |e: chs::Error| problem("admin.name", crate::exec::chs::problem(&e));
@@ -187,17 +196,66 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
     set("Processor Number", &profile::format_processor(random_processor()))?;
     set("Server Description", g.description.trim())?;
     p.set_active(Service::Clearinghouse, true).map_err(|e| failed(&e))?;
+    if let Some(w) = wire {
+        w.keep(p)?;
+    }
     // The name goes last: it is what marks genesis done.
     set("Server Name", &server.to_string())?;
     p.log("Genesis", &format!("{server} on network {}; administrator {admin}", exec::format::number(u64::from(g.network))));
     Ok(())
 }
 
+/// The Ethernet a server comes to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Wire {
+    /// The NetHub at `host:port`.
+    NetHub(String),
+    /// The one an adapter of this computer is on, by the adapter's name.
+    Adapter(String),
+}
+
+impl Wire {
+    pub fn hub(address: &str) -> Result<Wire, Problem> {
+        match profile::check(profile::Kind::Address, address).map_err(|e| problem("hub", e))? {
+            a if a.is_empty() => Err(problem("hub", "Please enter the NetHub's address.")),
+            a => Ok(Wire::NetHub(a)),
+        }
+    }
+
+    pub fn adapter(name: &str) -> Result<Wire, Problem> {
+        match name.trim() {
+            "" => Err(problem("adapter", "Please choose an Ethernet adapter.")),
+            n => Ok(Wire::Adapter(n.into())),
+        }
+    }
+
+    /// A place on it for the address `host`.
+    fn port(&self, host: [u8; 6]) -> Result<Port, Problem> {
+        match self {
+            Wire::NetHub(at) => {
+                // Said at once, where a joined port would go on trying.
+                let there = std::net::TcpStream::connect(at).and_then(|_| net::hub::join(at));
+                there.map_err(|e| problem("hub", format!("No NetHub at {at}: {e}.")))
+            }
+            Wire::Adapter(name) => net::pcap::port(name, host).map_err(|e| problem("adapter", e)),
+        }
+    }
+
+    /// Set the profile to it.
+    fn keep(&self, p: &Prefix) -> Result<(), Problem> {
+        let (how, entry, value, field) = match self {
+            Wire::NetHub(at) => ("Join NetHub", "NetHub Address", at, "hub"),
+            Wire::Adapter(name) => ("Ethernet Adapter", "Ethernet Adapter", name, "adapter"),
+        };
+        p.set(NETWORK, "Attachment", how).and_then(|()| p.set(NETWORK, entry, value)).map_err(|e| problem(field, e.to_string()))
+    }
+}
+
 /// What a server that joins a network is told.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Join {
-    /// The NetHub the network's servers are on, `host:port`.
-    pub hub: String,
+    /// Where the network's servers are.
+    pub wire: Wire,
     /// `object:domain:organization`; the domain and the organization may
     /// be new.
     pub server: String,
@@ -208,7 +266,7 @@ pub struct Join {
     pub password: String,
 }
 
-/// This machine on a NetHub before it is a server: it can ask, and answers
+/// This machine on a network before it is a server: it can ask, and answers
 /// nothing.
 struct Visitor {
     client: Arc<Endpoint>,
@@ -216,13 +274,12 @@ struct Visitor {
 }
 
 impl Visitor {
-    fn enter(hub: &str, here: Here) -> std::io::Result<Visitor> {
-        // Said at once, where a joined port would go on trying.
-        drop(std::net::TcpStream::connect(hub)?);
+    fn enter(wire: &Wire, here: Here) -> Result<Visitor, Problem> {
+        let port = wire.port(here.host)?;
         let client = Endpoint::new();
         let services = crate::services::Services { pup_time: false, xns_time: false, client: Some(client.clone()), here, ..crate::services::Services::from_options(&Default::default()) };
         let stop = Arc::new(AtomicBool::new(false));
-        crate::net::run_services(crate::LocalLink::shared(services, 0), crate::net::hub::join(hub)?, stop.clone());
+        net::run_services(crate::LocalLink::shared(services, 0), port, stop.clone());
         Ok(Visitor { client, stop })
     }
 }
@@ -233,7 +290,7 @@ impl Drop for Visitor {
     }
 }
 
-/// A network found on a NetHub: its number, and the servers that answer
+/// A network found: its number, and the servers that answer
 /// for its Clearinghouse.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Found {
@@ -241,18 +298,17 @@ pub struct Found {
     pub servers: Vec<Addr>,
 }
 
-/// Look for the network of the servers on a NetHub.
-pub fn find(hub: &str) -> Result<Found, Problem> {
-    let hub = profile::check(profile::Kind::Address, hub).map_err(|e| problem("hub", e))?;
-    if hub.is_empty() {
-        return Err(problem("hub", "Please enter the NetHub's address."));
-    }
-    let v = Visitor::enter(&hub, Here { net: [0; 4], host: random_processor() }).map_err(|e| problem("hub", format!("No NetHub at {hub}: {e}.")))?;
-    // The hub takes a moment to know a new station.
+/// Look for the network of the servers on `wire`.
+pub fn find(wire: &Wire) -> Result<Found, Problem> {
+    let v = Visitor::enter(wire, Here { net: [0; 4], host: random_processor() })?;
+    // A hub takes a moment to know a new station.
     let servers = (0..3).map(|_| crate::xns::client::clearinghouse::find_clearinghouses(&v.client)).find(|s| !s.is_empty()).unwrap_or_default();
     match servers.first() {
         Some(a) => Ok(Found { network: u32::from_be_bytes(a.net), servers }),
-        None => Err(problem("hub", format!("No Clearinghouse answered on the NetHub at {hub}."))),
+        None => Err(match wire {
+            Wire::NetHub(at) => problem("hub", format!("No Clearinghouse answered on the NetHub at {at}.")),
+            Wire::Adapter(_) => problem("adapter", "No Clearinghouse answered on that Ethernet adapter."),
+        }),
     }
 }
 
@@ -269,8 +325,8 @@ fn network_clock(client: &Arc<Endpoint>, set: ClockOffset) -> ClockOffset {
     }
 }
 
-/// Set up the prefix as one more server of the network on a NetHub, found
-/// with [`find`].  Its domain is made if it is new, and this server then
+/// Set up the prefix as one more server of the network on `g.wire`,
+/// found with [`find`].  Its domain is made if it is new, and this server then
 /// keeps it.
 pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
     if done(p) {
@@ -287,7 +343,7 @@ pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
     let set = |section: &str, entry: &str, value: &str| p.set(section, entry, value).map_err(|e| failed(&e));
     set(SERVER, "Processor Number", &profile::format_processor(host))?;
     let me = Member { name: server.clone(), network: network.network, processor: host, clearinghouse: false };
-    let v = Visitor::enter(&g.hub, Here { net: network.network.to_be_bytes(), host }).map_err(|e| problem("hub", format!("No NetHub at {}: {e}.", g.hub)))?;
+    let v = Visitor::enter(&g.wire, Here { net: network.network.to_be_bytes(), host })?;
     let offset = network_clock(&v.client, p.get(TIME, OFFSET).and_then(|o| ClockOffset::parse(&o)).unwrap_or_default());
     let db = chs::Database::open(&p.path("chs/config.db"), p.sealer.clone(), Name::new("", &server.domain, &server.organization)).map_err(|e| failed(&e))?;
     db.stamp_with(host).map_err(ch)?;
@@ -305,8 +361,7 @@ pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
         db.add_keeper(&server.organization, &server.domain, &server).map_err(ch)?;
         p.set_active(Service::Clearinghouse, true).map_err(|e| failed(&e))?;
     }
-    set(NETWORK, "Attachment", "Join NetHub")?;
-    set(NETWORK, "NetHub Address", &g.hub)?;
+    g.wire.keep(p)?;
     if !offset.is_zero() {
         set(TIME, OFFSET, &offset.to_string())?;
     }
@@ -317,8 +372,8 @@ pub fn join(p: &Prefix, g: &Join, network: &Found) -> Result<(), Problem> {
     Ok(())
 }
 
-/// Genesis at a terminal, as a new server's first boot asks: the
-/// network number, the server's name and description, then the first
+/// Genesis at a terminal, as a new server's first boot asks: how it is on
+/// its Ethernet (a Drongo addition), the network number, the server's name and description, then the first
 /// administrator.  A server that is not the network's first joins it.  Ctrl-C starts a question over; the user going away
 /// (or genesis done elsewhere) ends it with Err.
 pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
@@ -344,6 +399,10 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
     if !yes(term, "Is this the first server on the network? (Y/N)")? {
         return join_dialog(p, term, &ask, &yes);
     }
+    let adapter = match ask_attachment(term)? {
+        Attached::NetHub => None,
+        Attached::Adapter(name) => Some(name),
+    };
     term.put("Network number not available.\nPlease enter network number\n")?;
     let network = loop {
         match parse_network(&ask(term, "    Network number", Echo::Plain)?) {
@@ -384,7 +443,7 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
         if !yes(term, "Confirm this User information? (Y/N)")? {
             continue;
         }
-        let g = Genesis { network, server: server.clone(), description: description.clone(), admin: Admin { name, password, description: admin_description }, file_service };
+        let g = Genesis { network, adapter: adapter.clone(), server: server.clone(), description: description.clone(), admin: Admin { name, password, description: admin_description }, file_service };
         match run(p, &g) {
             Ok(()) => {
                 let n = p.get(SERVER, "Server Name").unwrap_or_default();
@@ -403,6 +462,38 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
 type Ask<'a> = &'a dyn Fn(&mut dyn Term, &str, Echo) -> Result<String, Stop>;
 type Yes<'a> = &'a dyn Fn(&mut dyn Term, &str) -> Result<bool, Stop>;
 
+/// How the server is on its Ethernet, as it is asked first.
+enum Attached {
+    NetHub,
+    Adapter(String),
+}
+
+/// A NetHub, or one of this computer's Ethernet adapters.
+fn ask_attachment(term: &mut dyn Term) -> Result<Attached, Stop> {
+    let choose = |term: &mut dyn Term, title: &str, items: &[String], default: Option<usize>| loop {
+        match exec::choose_on(term, title, items, default, false) {
+            Err(Stop::Cancel) | Ok(None) => {}
+            Ok(Some(i)) => return Ok(i),
+            Err(gone) => return Err(gone),
+        }
+    };
+    loop {
+        if choose(term, "Attachment", &["NetHub".into(), "Ethernet Adapter".into()], Some(0))? == 0 {
+            return Ok(Attached::NetHub);
+        }
+        match net::pcap::adapters() {
+            Ok(list) => {
+                let labels: Vec<String> = list.iter().map(net::pcap::Device::label).collect();
+                let i = choose(term, "Ethernet Adapter", &labels, None)?;
+                if let Some(d) = list.get(i) {
+                    return Ok(Attached::Adapter(d.name.clone()));
+                }
+            }
+            Err(why) => term.put(&format!("{why}\n"))?,
+        }
+    }
+}
+
 /// The server's name and description.
 fn ask_server(term: &mut dyn Term, ask: Ask, yes: Yes) -> Result<(String, String), Stop> {
     loop {
@@ -420,10 +511,13 @@ fn ask_server(term: &mut dyn Term, ask: Ask, yes: Yes) -> Result<(String, String
 
 /// The questions to a server that joins a network.
 fn join_dialog(p: &Prefix, term: &mut dyn Term, ask: Ask, yes: Yes) -> Result<(), Stop> {
-    let (hub, network) = loop {
-        let hub = ask(term, "    NetHub Address", Echo::Plain)?;
-        match find(&hub) {
-            Ok(n) => break (hub.trim().to_string(), n),
+    let (wire, network) = loop {
+        let wire = match ask_attachment(term)? {
+            Attached::NetHub => Wire::hub(&ask(term, "    NetHub Address", Echo::Plain)?),
+            Attached::Adapter(name) => Wire::adapter(&name),
+        };
+        match wire.and_then(|w| find(&w).map(|n| (w, n))) {
+            Ok(found) => break found,
             Err(e) => term.put(&format!("{}\n", e.reason))?,
         }
     };
@@ -434,7 +528,7 @@ fn join_dialog(p: &Prefix, term: &mut dyn Term, ask: Ask, yes: Yes) -> Result<()
         term.put(&format!("{here} is not registered in the Clearinghouse.\nPlease log on as an administrator of {}:{} or, if it is new, of the network.\n", here.domain, here.organization))?;
         let admin = ask(term, "User", Echo::Plain)?;
         let password = ask(term, "Password", Echo::Hidden)?;
-        match join(p, &Join { hub: hub.clone(), server, description, admin, password }, &network) {
+        match join(p, &Join { wire: wire.clone(), server, description, admin, password }, &network) {
             Ok(()) => {
                 let n = p.get(SERVER, "Server Name").unwrap_or_default();
                 term.put(&format!("Done.  {n} is set up.\n"))?;
@@ -493,6 +587,7 @@ mod tests {
     fn sample() -> Genesis {
         Genesis {
             network: 1510,
+            adapter: None,
             server: "Foxdale:OurDomain:OurOrg".into(),
             description: "FS-Foxdale, 2nd Floor, East Wing".into(),
             admin: Admin { name: "Matthew Bennett".into(), password: "secret".into(), description: "Administrator".into() },
@@ -543,12 +638,24 @@ mod tests {
     }
 
     #[test]
+    fn a_first_server_on_an_adapter_that_cannot_be_used_is_refused_and_stays_new() {
+        let p = Prefix::open(&temp("adapter")).unwrap();
+        for (adapter, why) in [("", Some("Please choose an Ethernet adapter.")), ("drongo-no-such-adapter", None)] {
+            let e = run(&p, &Genesis { adapter: Some(adapter.into()), ..sample() }).unwrap_err();
+            assert_eq!(e.field, "adapter", "{e:?}");
+            assert!(why.is_none_or(|w| w == e.reason), "{e:?}");
+        }
+        assert!(!done(&p));
+        assert_eq!(p.get_or(NETWORK, "Attachment", ""), "Host NetHub");
+    }
+
+    #[test]
     fn genesis_at_a_terminal_asks_as_a_new_server_does_and_hides_the_password() {
         let p = Prefix::open(&temp("dialog")).unwrap();
-        let keys = "y\r1-34\rFoxdale:OurDomain:OurOrg\rFS-Foxdale\ry\rMatthew\rBennett\rsecret\rsecret\rAdministrator\rFoxdale FS\ry\r";
+        let keys = "y\r\r1-34\rFoxdale:OurDomain:OurOrg\rFS-Foxdale\ry\rMatthew\rBennett\rsecret\rsecret\rAdministrator\rFoxdale FS\ry\r";
         let mut t = exec::term::Script::typing(keys);
         dialog(&p, &mut t).unwrap();
-        assert!(t.out.starts_with("Is this the first server on the network? (Y/N):  y\nNetwork number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 0-134.\n"), "{}", t.out);
+        assert!(t.out.starts_with("Is this the first server on the network? (Y/N):  y\n        Attachment\n        1    NetHub\n        2    Ethernet Adapter\n        Enter choice number: 1\nNetwork number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 0-134.\n"), "{}", t.out);
         assert!(t.out.contains("Password:  ******\nPassword again:  ******\n"), "{}", t.out);
         assert!(!t.out.contains("secret"), "{}", t.out);
         assert!(done(&p));
@@ -558,7 +665,7 @@ mod tests {
     #[test]
     fn a_question_mark_at_the_home_file_service_says_what_to_type_and_an_empty_answer_asks_again() {
         let p = Prefix::open(&temp("homefs")).unwrap();
-        let keys = "y\r1050\rServices:Home:Chaos\rservices server\ry\rBlue\r\rsecret\rsecret\rblue\r?\rServices\ry\r";
+        let keys = "y\r\r1050\rServices:Home:Chaos\rservices server\ry\rBlue\r\rsecret\rsecret\rblue\r?\rServices\ry\r";
         let mut t = exec::term::Script::typing(keys);
         let r = dialog(&p, &mut t);
         assert!(r.is_ok(), "{}", t.out);

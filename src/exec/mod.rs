@@ -54,7 +54,7 @@ pub mod format;
 pub mod term;
 pub mod test;
 
-pub use input::{ask_helped, ask_on, ask_plain, choice_list, parse_choices, Echo, Naming};
+pub use input::{ask_helped, ask_on, ask_plain, choice_list, choose_on, parse_choices, Echo, Naming};
 use input::{Keys, Typed};
 
 use crate::catalog::Service;

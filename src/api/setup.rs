@@ -1,6 +1,6 @@
 //! The management API of a prefix genesis has not set up: only
-//! `genesis.status`, `genesis.parseNetwork`, `genesis.run` (the network's
-//! first server) and `genesis.join` (another one) answer; anything else is
+//! `genesis.status`, `genesis.parseNetwork`, `network.adapters`,
+//! `genesis.run` (the network's first server) and `genesis.join` (another one) answer; anything else is
 //! "not set up" (-32004).  It is opened by a temporary user and password,
 //! made each time the server starts and kept nowhere, which whoever runs
 //! the server shows on its console.  Genesis ends them and their sessions:
@@ -8,7 +8,7 @@
 //! on next.
 
 use super::{error, methods, COOKIE};
-use crate::genesis::{self, Admin, Genesis, Join};
+use crate::genesis::{self, Admin, Genesis, Join, Wire};
 use crate::prefix::profile::{self, ADDRESSES, LISTENS, MANAGER, SERVER};
 use crate::prefix::Prefix;
 use crate::web::http::{Answer, Request, Status};
@@ -234,6 +234,12 @@ pub fn parse_network(params: &Value) -> Result<Value, Failure> {
     Ok(json!({"network": n, "text": crate::exec::format::number(u64::from(n))}))
 }
 
+/// network.adapters -> [{name, label}]; why there are none is the error.
+pub fn adapters() -> Result<Value, Failure> {
+    let list = crate::net::pcap::adapters().map_err(|e| (methods::REFUSED, e, None))?;
+    Ok(list.iter().map(|d| json!({"name": d.name, "label": d.label()})).collect())
+}
+
 fn call_method(ctx: &Setting, method: &str, params: &Value) -> Result<Value, Failure> {
     match method {
         "genesis.status" => {
@@ -241,6 +247,7 @@ fn call_method(ctx: &Setting, method: &str, params: &Value) -> Result<Value, Fai
             Ok(if done { json!({"done": true, "server": ctx.prefix.get(SERVER, "Server Name")}) } else { json!({"done": false}) })
         }
         "genesis.parseNetwork" => parse_network(params),
+        "network.adapters" => adapters(),
         "genesis.run" => run(ctx, params),
         "genesis.join" => join(ctx, params),
         _ => Err((NOT_SET_UP, "not set up: run genesis first".into(), None)),
@@ -291,7 +298,8 @@ fn description(p: &Value) -> String {
     p.get("description").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
-/// genesis.run {network, server, description?, domain, organization, admin:
+/// genesis.run {network, adapter? (of network.adapters; else it hosts a
+/// NetHub), server, description?, domain, organization, admin:
 /// {name, password, description?}, fileService} -> {server, network}.
 fn run(ctx: &Setting, p: &Value) -> Result<Value, Failure> {
     set_up(ctx, || {
@@ -299,21 +307,23 @@ fn run(ctx: &Setting, p: &Value) -> Result<Value, Failure> {
         let named = Named::read(p)?;
         let (name, password) = admin(p)?;
         let admin = Admin { name, password, description: p.get("admin").map(description).unwrap_or_default() };
-        let g = Genesis { network, server: named.full(), description: description(p), admin, file_service: text(p, "fileService")? };
+        let adapter = p.get("adapter").map(|_| text(p, "adapter")).transpose()?;
+        let g = Genesis { network, adapter, server: named.full(), description: description(p), admin, file_service: text(p, "fileService")? };
         genesis::run(&ctx.prefix, &g).map_err(|e| named.blame(e))?;
         Ok(network)
     })
 }
 
-/// genesis.join {hub, server, description?, domain, organization, admin:
+/// genesis.join {hub or adapter, server, description?, domain, organization, admin:
 /// {name, password}} -> {server, network}: the administrator is one
-/// of the network on the NetHub at `hub`.
+/// of the network on the NetHub at `hub`, or on the Ethernet of `adapter`.
 fn join(ctx: &Setting, p: &Value) -> Result<Value, Failure> {
     set_up(ctx, || {
         let named = Named::read(p)?;
         let (admin, password) = admin(p)?;
-        let g = Join { hub: text(p, "hub")?.trim().to_string(), server: named.full(), description: description(p), admin, password };
-        let network = genesis::find(&g.hub).map_err(|e| named.blame(e))?;
+        let wire = if p.get("adapter").is_some() { Wire::adapter(&text(p, "adapter")?) } else { Wire::hub(&text(p, "hub")?) }.map_err(|e| named.blame(e))?;
+        let g = Join { wire, server: named.full(), description: description(p), admin, password };
+        let network = genesis::find(&g.wire).map_err(|e| named.blame(e))?;
         genesis::join(&ctx.prefix, &g, &network).map_err(|e| named.blame(e))?;
         Ok(network.network)
     })
@@ -393,7 +403,7 @@ mod tests {
         };
         let (_, p) = prefix("first");
         let admin = Admin { name: "Blue".into(), password: "secret".into(), description: String::new() };
-        genesis::run(&p, &Genesis { network: 1510, server: "One:PARC:Xerox".into(), description: String::new(), admin, file_service: "Files".into() }).unwrap();
+        genesis::run(&p, &Genesis { network: 1510, adapter: None, server: "One:PARC:Xerox".into(), description: String::new(), admin, file_service: "Files".into() }).unwrap();
         p.set("Network", "Attachment", "Join NetHub").unwrap();
         p.set("Network", "NetHub Address", &hub.addr.to_string()).unwrap();
         p.set_active(crate::catalog::Service::Clearinghouse, true).unwrap();
@@ -406,6 +416,10 @@ mod tests {
         let r = call(s.addr, &on, "genesis.join", g.clone());
         assert_eq!(r["error"]["data"], json!({"field": "admin.name", "reason": "Invalid name and password."}), "{r}");
         g["admin"]["password"] = json!("secret");
+        let mut wired = g.clone();
+        wired["adapter"] = json!("drongo-no-such-adapter");
+        let r = call(s.addr, &on, "genesis.join", wired);
+        assert_eq!(r["error"]["data"]["field"], "adapter", "{r}");
         let r = call(s.addr, &on, "genesis.join", g);
         assert_eq!((&r["result"]["server"], &r["result"]["network"]), (&json!("Two:PARC:Xerox"), &json!(1510)), "{r}");
         assert!(genesis::done(&Prefix::open(&d).unwrap()));

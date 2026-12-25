@@ -6,10 +6,6 @@ fn none<T>() -> Result<T, String> {
     Err("There are no Ethernet adapters here.".into())
 }
 
-pub fn available() -> Result<(), String> {
-    none()
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Device {
     pub name: String,
@@ -22,7 +18,11 @@ impl Device {
     }
 }
 
-pub fn devices() -> Result<Vec<Device>, String> {
+pub fn adapters() -> Result<Vec<Device>, String> {
+    none()
+}
+
+pub fn device(_name: &str) -> Result<Device, String> {
     none()
 }
 

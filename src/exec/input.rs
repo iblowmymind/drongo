@@ -127,6 +127,30 @@ pub fn choice_list(title: &str, items: &[String]) -> String {
     text
 }
 
+/// Choose one of a numbered list on a terminal with no session, `default`
+/// (an index) typed in; an empty answer chooses none, where `none_ok`.
+pub fn choose_on(term: &mut dyn Term, title: &str, items: &[String], default: Option<usize>, none_ok: bool) -> Result<Option<usize>, Stop> {
+    if let Some(Answer::One(a)) = term.ask(Question::One { title, items, default, none: none_ok })? {
+        return Ok(a.filter(|i| *i < items.len()));
+    }
+    let list = choice_list(title, items);
+    let typed = default.filter(|d| *d < items.len()).map(|d| (d + 1).to_string()).unwrap_or_default();
+    term.put(&list)?;
+    loop {
+        match prompt_once(term, &format!("{CHOICE_INDENT}Enter choice number: "), Echo::Plain, Keys::Number, &typed)? {
+            Typed::Help => term.put(&list)?,
+            Typed::Line(a) => match a.trim() {
+                "" if none_ok => return Ok(None),
+                "" => term.put(&format!("{REQUIRED}\n"))?,
+                a => match a.parse::<usize>() {
+                    Ok(n) if (1..=items.len()).contains(&n) => return Ok(Some(n - 1)),
+                    _ => term.put(&format!(" Enter a number between 1 and {}\n", items.len()))?,
+                },
+            },
+        }
+    }
+}
+
 impl Session<'_> {
     /// Ask for a line (`User name: `); Ctrl-C cancels.
     pub fn ask(&mut self, prompt: &str) -> Result<String, Stop> {
@@ -288,25 +312,7 @@ impl Session<'_> {
     }
 
     fn choose_from(&mut self, title: &str, items: &[String], default: Option<usize>, none_ok: bool) -> Result<Option<usize>, Stop> {
-        if let Some(Answer::One(a)) = self.term.ask(Question::One { title, items, default, none: none_ok })? {
-            return Ok(a.filter(|i| *i < items.len()));
-        }
-        let list = choice_list(title, items);
-        let typed = default.filter(|d| *d < items.len()).map(|d| (d + 1).to_string()).unwrap_or_default();
-        self.term.put(&list)?;
-        loop {
-            match prompt_once(&mut self.term, &format!("{CHOICE_INDENT}Enter choice number: "), Echo::Plain, Keys::Number, &typed)? {
-                Typed::Help => self.term.put(&list)?,
-                Typed::Line(a) => match a.trim() {
-                    "" if none_ok => return Ok(None),
-                    "" => self.say(REQUIRED)?,
-                    a => match a.parse::<usize>() {
-                        Ok(n) if (1..=items.len()).contains(&n) => return Ok(Some(n - 1)),
-                        _ => self.say(&format!(" Enter a number between 1 and {}", items.len()))?,
-                    },
-                },
-            }
-        }
+        choose_on(&mut self.term, title, items, default, none_ok)
     }
 
     /// Choose any of a numbered list (`1,3-5`); an empty answer chooses
