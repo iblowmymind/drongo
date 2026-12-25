@@ -333,8 +333,9 @@ struct Session {
     /// Whether its volume can be chosen no more (Filing 2 and 3): one was,
     /// or a call was made on the one it had.
     settled: bool,
-    /// When it was last called.
-    last: std::time::Instant,
+    /// When it was last called; None if one of the server's services has
+    /// it, which ends it itself.
+    last: Option<std::time::Instant>,
 }
 
 /// The transient controls of an open handle.
@@ -802,7 +803,7 @@ impl Service {
         r.words()?;
         let mut st = self.activity.state.lock().unwrap();
         let now = std::time::Instant::now();
-        let gone: Vec<u32> = st.sessions.iter().filter(|(_, s)| now.duration_since(s.last) > SESSION_IDLE).map(|(k, _)| *k).collect();
+        let gone: Vec<u32> = st.sessions.iter().filter(|(_, s)| s.last.is_some_and(|l| now.duration_since(l) > SESSION_IDLE)).map(|(k, _)| *k).collect();
         if !gone.is_empty() {
             drop(st);
             self.activity.end(&gone, Some(&self.tree()));
@@ -811,7 +812,7 @@ impl Service {
         Ok(match st.sessions.get_mut(&token) {
             None => Err(Fail::Session),
             Some(s) => {
-                s.last = now;
+                s.last = Some(now);
                 Ok(token)
             }
         })
@@ -993,27 +994,24 @@ impl Service {
     /// ContainedFileBImpl 48: SpaceError `[allocationExceeded]`).  Those that
     /// hold `moved` already count it.
     fn room(&self, n: &Node, more: u64, moved: Option<&Node>) -> Result<()> {
+        let more = more.div_ceil(512) * 512;
+        let over = self.limits(n, moved).any(|(used, limit)| used + more > limit);
+        if over { Err(Fail::Space(SpaceProblem::AllocationExceeded)) } else { Ok(()) }
+    }
+
+    /// The bytes used and allowed in each directory with a limit from `n`
+    /// up, as far as the first that `moved` is in.
+    fn limits<'a>(&'a self, n: &Node, moved: Option<&'a Node>) -> impl Iterator<Item = (u64, u64)> + 'a {
         let tree = self.tree();
-        let mut at = if tree.is_dir(n) { Some(n.clone()) } else { tree.parent(n) };
-        while let Some(dir) = at {
-            let Node::In { share, rel } = &dir else { break };
-            if moved.is_some_and(|m| m.is_in(&dir)) {
-                break;
+        let first = if tree.is_dir(n) { Some(n.clone()) } else { tree.parent(n) };
+        let above = tree.clone();
+        std::iter::successors(first, move |dir| above.parent(dir)).take_while(move |dir| matches!(dir, Node::In { .. }) && !moved.is_some_and(|m| m.is_in(dir))).filter_map(move |dir| match &dir {
+            Node::In { share, rel } if rel.as_os_str().is_empty() && tree.policy.get(*share).is_some_and(Option::is_some) => tree.policy[*share].as_ref().and_then(|p| (p.page_limit != 0).then(|| (crate::volumes::pages_under(&p.dir) * 512, u64::from(p.page_limit) * 512))),
+            _ => {
+                let limit = tree.meta(&dir).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()).filter(|&l| l != u32::MAX)?;
+                Some((tree.path(&dir).map_or(0, |p| subtree_bytes(&p)), limit.into()))
             }
-            let policy = if rel.as_os_str().is_empty() { tree.policy.get(*share).and_then(Option::as_ref) } else { None };
-            let over = match policy {
-                Some(p) => p.page_limit != 0 && crate::volumes::pages_under(&p.dir) + more.div_ceil(512) > u64::from(p.page_limit),
-                None => match tree.meta(&dir).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()) {
-                    None | Some(u32::MAX) => false,
-                    Some(limit) => tree.path(&dir).map_or(0, |p| subtree_bytes(&p)) + more.div_ceil(512) * 512 > u64::from(limit),
-                },
-            };
-            if over {
-                return Err(Fail::Space(SpaceProblem::AllocationExceeded));
-            }
-            at = tree.parent(&dir);
-        }
-        Ok(())
+        })
     }
 
     fn user(&self, session: u32) -> User {
@@ -1056,6 +1054,11 @@ impl Service {
     }
 
     fn new_handle(&self, node: Node, session: u32, controls: Controls, temporary: bool) -> Result<Vec<u8>> {
+        let v = handle_value(self.handle_on(node, session, controls, temporary)?);
+        Ok(Writer::default().word(v[0]).word(v[1]).done())
+    }
+
+    fn handle_on(&self, node: Node, session: u32, controls: Controls, temporary: bool) -> Result<u32> {
         if !self.lockable(&node, controls.lock, session) {
             return Err(Fail::Access(AccessProblem::FileInUse));
         }
@@ -1067,8 +1070,7 @@ impl Service {
         let id = self.tree().file_id(&node);
         st.ids.insert(id, node.clone());
         st.handles.insert(h, Handle { node, session, controls, temporary });
-        let v = handle_value(h);
-        Ok(Writer::default().word(v[0]).word(v[1]).done())
+        Ok(h)
     }
 
     /// Point open handles at a file's new place (after a move or rename),
@@ -2230,7 +2232,7 @@ impl Service {
                 if st.sessions.len() >= MAX_SESSIONS {
                     // SDS GarbageCollectSessions: sessions idle past 600 s
                     // go; if none did, ServiceError [serviceFull].
-                    let stale: Vec<u32> = st.sessions.iter().filter(|(_, x)| x.last.elapsed() > SESSION_COLLECTED).map(|(k, _)| *k).collect();
+                    let stale: Vec<u32> = st.sessions.iter().filter(|(_, x)| x.last.is_some_and(|l| l.elapsed() > SESSION_COLLECTED)).map(|(k, _)| *k).collect();
                     drop(st);
                     self.activity.end(&stale, Some(&self.tree()));
                     st = self.activity.state.lock().unwrap();
@@ -2241,7 +2243,7 @@ impl Service {
                 let token = st.fresh();
                 let shown = format!("{}:{}:{}", user[2], user[1], user[0]);
                 let volume_name = self.tree().volumes.get(usize::from(volume)).cloned().unwrap_or_default();
-                st.sessions.insert(token, Session { user, volume, settled: version >= 4, last: std::time::Instant::now() });
+                st.sessions.insert(token, Session { user, volume, settled: version >= 4, last: Some(std::time::Instant::now()) });
                 self.activity.opened(token, shown, volume_name);
                 let mut w = Writer::default();
                 w.long(token).words(&reply);

@@ -41,6 +41,7 @@ pub mod ps;
 pub mod remote;
 pub mod salient;
 pub mod gws;
+pub mod pcfs;
 pub mod its;
 pub mod librarian;
 pub mod databases;
@@ -442,6 +443,7 @@ impl<'a> Session<'a> {
             .chain(addresses::COMMANDS)
             .chain(rbs::COMMANDS)
             .chain(gws::COMMANDS)
+            .chain(pcfs::COMMANDS)
             .chain(cms::COMMANDS)
             .chain(librarian::COMMANDS)
             .chain(adobe::COMMANDS)
@@ -454,7 +456,18 @@ impl<'a> Session<'a> {
             .chain(remote::COMMANDS)
             .chain(test::COMMANDS)
             .filter(|c| c.context.is_none() || c.context == self.context)
+            .chain(self.shared())
             .collect()
+    }
+
+    /// The commands a context has of another's: the PC File Service backs
+    /// up the same volumes as the File Service (Services 11.0
+    /// `PCFileTTYExecAImpl` entry 34).
+    fn shared(&self) -> &'static [Command] {
+        match self.context {
+            Some(Context::Service(Service::PcFile)) => fs::BACKUP_COMMANDS,
+            _ => &[],
+        }
     }
 
     /// The contexts that can be set: the services running and Test, but not

@@ -44,6 +44,7 @@ use crate::chs::system::Member;
 use crate::chs::workstation::Workaround;
 use crate::chs::{self, property, Name};
 use crate::print::interpress::CanvasPixels;
+use crate::pcfs::wire;
 use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, SpoolFinish, Writer};
 use idp::{Addr, Packet};
 use listener::Listener;
@@ -788,6 +789,9 @@ pub struct Xns {
     courier: Listener<Courier>,
     /// Calls from other Mail Gateways.
     gateways: Listener<mail::gateway::Incoming>,
+    pcfs: Option<Arc<crate::pcfs::service::Service>>,
+    /// The PCs' connections.
+    pcs: Listener<wire::Connection>,
     /// Machines the Clearinghouse is hidden from, once the log says so.
     hidden: Mutex<HashSet<[u8; 6]>>,
 }
@@ -797,7 +801,7 @@ impl Xns {
     pub fn for_services(s: &Services) -> Option<Xns> {
         // The Clearinghouse is how workstations find every other service,
         // so it is served with any of them.
-        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() && s.librarian.is_none() && s.adobe.is_none() && !s.in_system() {
+        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() && s.librarian.is_none() && s.adobe.is_none() && s.pcfs.is_none() && !s.in_system() {
             return None;
         }
         let address = Addr { net: s.here.net, host: s.here.host, socket: COURIER_SOCKET };
@@ -893,7 +897,7 @@ impl Xns {
             })))
         });
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), courier: Listener::new("Courier"), gateways: Listener::new("Mail Gateway"), hidden: Mutex::default() })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), executives: s.executives.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone(), diagnostics: s.diagnostics.clone() }), courier: Listener::new("Courier"), gateways: Listener::new("Mail Gateway"), pcfs: s.pcfs.clone(), pcs: Listener::new("PC File Service"), hidden: Mutex::default() })
     }
 
     /// Where the services were reached by a packet: at `here`, or at a
@@ -956,6 +960,25 @@ impl Xns {
                 self.gateways.refused(net, &p);
                 true
             }
+            (idp::PEX, wire::NAME_SOCKET | wire::CALL_SOCKET) => {
+                let Some(pcfs) = &self.pcfs else { return false };
+                let answer = if p.dst.socket == wire::NAME_SOCKET { wire::name_asked(pcfs, p.data) } else { wire::called(pcfs, here, p.src.host, p.data) };
+                if let Some(body) = answer {
+                    net.frame(mac, ET_XNS, &idp::reply(&p, here, idp::PEX, true, &body));
+                }
+                true
+            }
+            (idp::SPP, wire::SOCKET) => {
+                let Some(pcfs) = &self.pcfs else { return false };
+                for pkt in self.pcs.receive(net, here, &p, &f[14..], |from| wire::Connection::new(pcfs.clone(), from)) {
+                    net.frame(mac, ET_XNS, &pkt);
+                }
+                true
+            }
+            (idp::ERROR, wire::SOCKET) => {
+                self.pcs.refused(net, &p);
+                true
+            }
             // Another type of packet to a Packet Exchange socket or to the
             // Courier listener: invalidPacketType (Services 11.2 Pilot
             // PacketExchangeImpl, NetworkStreamMgr.12).
@@ -1011,6 +1034,7 @@ impl Xns {
     pub fn tick(&self, net: &PupNet) {
         self.courier.tick(net);
         self.gateways.tick(net);
+        self.pcs.tick(net);
     }
 }
 

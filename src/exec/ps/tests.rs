@@ -220,7 +220,7 @@ fn a_print_service_run_with_no_printer_is_named_first_and_its_printer_made_under
     let srv = Server::start(p).unwrap();
     assert!(srv.spool.printers().unwrap().is_empty(), "a new server has no printer");
     assert_eq!(srv.contexts(), [crate::catalog::Service::Manager], "and runs no other service");
-    let out = session(&srv, "run service\r3\r\rLaser\rSecond floor\ry\r");
+    let out = session(&srv, "run service\r4\r\rLaser\rSecond floor\ry\r");
     assert!(out.contains("PS: Normal startup? (Y/N):  Y\nRunning Print Service.\n        Service name and description unknown.\n"), "{out}");
     assert!(out.contains("Validating Clearinghouse entry for: Laser:Drongo:Xerox\n        Done\nPrint Service run.\n\n>"), "{out}");
     assert_eq!(srv.spool.printers().unwrap().iter().map(|p| p.name.clone()).collect::<Vec<_>>(), ["Laser:Drongo:Xerox"]);
@@ -250,11 +250,11 @@ fn description(srv: &Server, name: &str) -> Option<String> {
 fn a_print_service_keeps_its_description_when_restarted_and_renamed() {
     let srv = server("described");
     srv.spool.delete_printer(&srv.name()).unwrap();
-    let out = session(&srv, "print\rstop service\r3\ry\rstart service\r1\rLaser\rSecond floor\ry\r");
+    let out = session(&srv, "print\rstop service\r4\ry\rstart service\r1\rLaser\rSecond floor\ry\r");
     assert_eq!(description(&srv, "Laser:Drongo:Xerox").as_deref(), Some("Second floor"), "{out}");
     srv.refresh_services();
     assert_eq!(description(&srv, "Laser:Drongo:Xerox").as_deref(), Some("Second floor"), "after a restart");
-    let out = session(&srv, "print\rstop service\r3\ry\rrename print service\rDover\ry\r");
+    let out = session(&srv, "print\rstop service\r4\ry\rrename print service\rDover\ry\r");
     assert!(out.contains("Done."), "{out}");
     assert_eq!(description(&srv, "Dover:Drongo:Xerox").as_deref(), Some("Second floor"), "{out}");
     assert_eq!(description(&srv, "Laser:Drongo:Xerox"), None);
@@ -265,7 +265,7 @@ fn a_print_service_keeps_its_description_when_restarted_and_renamed() {
 #[test]
 fn renaming_a_print_service_to_its_own_name_says_it_is_the_same() {
     let srv = server("samename");
-    let out = session(&srv, "print\rstop service\r3\ry\rrename print service\rDRONGO\r");
+    let out = session(&srv, "print\rstop service\r4\ry\rrename print service\rDRONGO\r");
     assert!(out.contains("The new service name is the same as the current name."), "{out}");
     assert!(!out.contains("already exists"), "{out}");
 }

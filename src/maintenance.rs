@@ -214,6 +214,7 @@ impl Server {
             ("Server", &self.prefix.config),
             (service(Service::Clearinghouse), self.chs.db()),
             (service(Service::File), self.fs.db()),
+            (service(Service::PcFile), self.pcfs.db()),
             (service(Service::Print), self.spool.db()),
             (service(Service::Mail), self.mail.db()),
             (service(Service::ExternalCommunication), self.ecs.db()),

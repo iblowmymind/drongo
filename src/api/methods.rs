@@ -25,6 +25,7 @@ mod its;
 mod librarian;
 mod lists;
 pub(crate) mod more;
+mod pcfs;
 mod print;
 mod rbs;
 mod sms;
@@ -305,6 +306,13 @@ pub static METHODS: &[Method] = &[
     m("rbs.port.put", Scope::Admin, "Add or change the RS-232-C port while the service is started {port: {name, description?, duplex (full, half), speed, autodialer, autostart, address}}.", rbs::rbs_port_put),
     m("rbs.port.delete", Scope::Admin, "Delete the RS-232-C port while the service is started.", rbs::rbs_port_delete),
     m("rbs.interpretation.set", Scope::Admin, "Set Interpretation until the service stops {interpretation: {default, fileType?, dcn? ({print, punch} or null), etx?}}; each interpretation is dp, wp, xns or uninterpreted.", rbs::rbs_interpretation_set),
+    m("pcfs.status", Scope::Read, "The PC File Service's name, session limit, net shares, sessions, open files and statistics.", pcfs::pcfs_status),
+    m("pcfs.set", Scope::Admin, "Change the name PCs call the service by and how many may use it at once {name?, sessionLimit? (1 to 20)}; a started service starts again.", pcfs::pcfs_set),
+    m("pcfs.share.add", Scope::Admin, "Offer a directory to PCs {volume, pathname, name? (its pathname if PCs can use that), password? (8 characters), rights? (read, write, readWrite, writeCreate, readWriteCreate)} -> {name}.", pcfs::pcfs_share_add),
+    m("pcfs.share.change", Scope::Admin, "Change a net share for PCs that connect from now on {name, password?, rights?}.", pcfs::pcfs_share_change),
+    m("pcfs.share.remove", Scope::Admin, "Take a net share off the list and away from the PCs that use it {name}.", pcfs::pcfs_share_remove),
+    m("pcfs.file.close", Scope::Operate, "Close a file PCs have open {volume, pathname}.", pcfs::pcfs_file_close),
+    m("pcfs.statistics.reset", Scope::Operate, "Reset the statistics {volume?}.", pcfs::pcfs_statistics_reset),
     m("gws.status", Scope::Read, "The 850/860 Gateway Service's configuration, line state and statistics.", gws::gws_status),
     m("gws.config.put", Scope::Admin, "Add or change the configuration while the service is started {clerk, duplex? (full, half), speed?, address}.", gws::gws_config_put),
     m("gws.config.delete", Scope::Admin, "Delete the configuration while the service is started.", gws::gws_config_delete),

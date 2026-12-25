@@ -79,6 +79,8 @@ fn registered(s: Service) -> (u16, u32) {
         Service::Mail => (50, property::MAIL_SERVICE),
         Service::Adobe => (56, property::ADOBE_SERVICE),
         Service::Librarian => (57, property::LIBRARIAN_SERVICE),
+        // PCFileCommandImpl of Services 11.0.
+        Service::PcFile => (262, 0),
         Service::File
         | Service::Print
         | Service::Boot

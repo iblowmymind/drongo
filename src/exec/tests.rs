@@ -138,7 +138,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Change, Copy, "), "{out}");
-    assert!(out.contains(" Start, Stop,\n        Store, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n") && out.ends_with("Mail, Manager, Print, Pup, Remote, Server, Test, Time, Web\n>"), "{out}");
+    assert!(out.contains(" Start, Stop,\n        Store, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n") && out.ends_with("Mail, Manager, PC, Print, Pup, Remote, Server, Test, Time, Web\n>"), "{out}");
     // A line of all 80 columns is wrapped by the terminal as well, and
     // leaves a blank one (seen in GlobalView for UNIX).
     assert!(out.lines().all(|l| l.len() < 80), "{out}");
@@ -478,8 +478,8 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     assert_eq!(srv.contexts(), [Service::Manager], "nothing else runs before Proceed");
     assert!(!srv.spool.printers().unwrap().is_empty());
     // Before the interrupt is left, Expunge Service lists every service.
-    let out = session(&srv, "expunge service\r3\ry\ry\r", false);
-    assert!(out.contains("        Select choices:\n        1    Clearinghouse Service\n        2    File Service\n        3    Print Service"), "{out}");
+    let out = session(&srv, "expunge service\r4\ry\ry\r", false);
+    assert!(out.contains("        Select choices:\n        1    Clearinghouse Service\n        2    File Service\n        3    PC File Service\n        4    Print Service"), "{out}");
     assert!(out.contains("PS: Confirm (Y/N):  y\nReady to delete all Print Service data, INCLUDING font files? (Y/N):  y\nExpunging Print Service.\nPrint Service expunged.\n\n"), "{out}");
     assert!(srv.spool.printers().unwrap().is_empty(), "the printers, queues and fonts are gone");
     assert!(!srv.prefix.installed(Service::Print) && !srv.prefix.active().contains(&Service::Print));
@@ -529,8 +529,8 @@ fn install_service_at_the_interrupt_puts_an_expunged_service_back() {
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
-    let _ = session(&srv, "expunge service\r3\ry\ry\r", false);
-    let out = session(&srv, "install service\r1\r\rproceed\rLaser\r\ry\r", false);
+    let _ = session(&srv, "expunge service\r4\ry\ry\r", false);
+    let out = session(&srv, "install service\r1\r\rproceed\rPCS\r\rLaser\r\ry\r", false);
     assert!(out.contains("        Installation choices:\n        1    Print Service\n"), "{out}");
     // NSExecEImpl entry 19: "Installing <1>..." then "done"; "Activate?"
     // with Y offered.

@@ -2,50 +2,77 @@
 //! (Services 11.2 NSFileDistImpl: a session of the user's here is one like
 //! any other): the files directly, under the rules Filing's calls follow.
 
-use super::attributes::Attribute;
+use super::attributes::{bool_value, string_value, Attribute};
 use super::tree::{Child, Node, Tree};
-use super::{forbidden, serial, AccessProblem, Fail, FileSource, HandleProblem, Relocation, Result, Service, Session, Spool, User};
+use super::{forbidden, serial, AccessProblem, Controls, Fail, FileSource, Handle, HandleProblem, Relocation, Result, Service, Session, Spool, User, IS_DIRECTORY, NAME};
 use crate::volumes::rights;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::sync::Arc;
 
 /// Who works on the files.
 pub enum As {
     User(User),
+    /// One of the server's services, which decides itself what its clients
+    /// may do: no access list is looked at, and what it makes is this
+    /// user's.
+    Service(User),
     /// The server itself, on its own jobs: no access list is looked at.
+    Server,
+}
+
+/// Whose work a session is.
+#[derive(Clone, Copy)]
+enum Worker {
+    User(u32),
+    Service(u32),
     Server,
 }
 
 /// A session of one of the server's programs, ended when dropped.
 pub struct Local {
     filing: Service,
-    /// None: the server's own work.
-    session: Option<u32>,
+    worker: Worker,
 }
 
 impl Local {
     pub fn new(filing: Service, by: As, volume: u16) -> Local {
-        let session = match by {
-            As::Server => None,
+        let open = |user: User, last| {
+            let mut st = filing.activity.state.lock().unwrap();
+            let token = st.fresh();
+            st.sessions.insert(token, Session { user, volume, settled: true, last });
+            token
+        };
+        let worker = match by {
+            As::Server => Worker::Server,
+            As::Service(user) => Worker::Service(open(user, None)),
             As::User(user) => {
                 let shown = format!("{}:{}:{}", user[2], user[1], user[0]);
                 let named = filing.tree().volumes.get(usize::from(volume)).cloned().unwrap_or_default();
-                let mut st = filing.activity.state.lock().unwrap();
-                let token = st.fresh();
-                st.sessions.insert(token, Session { user, volume, settled: true, last: std::time::Instant::now() });
-                drop(st);
+                let token = open(user, Some(std::time::Instant::now()));
                 filing.activity.opened(token, shown, named);
-                Some(token)
+                Worker::User(token)
             }
         };
-        Local { filing, session }
+        Local { filing, worker }
     }
 
     pub fn tree(&self) -> Arc<Tree> {
         self.filing.tree()
     }
 
+    /// Its session, 0 for the server's own work.
+    fn session(&self) -> u32 {
+        match self.worker {
+            Worker::User(s) | Worker::Service(s) => s,
+            Worker::Server => 0,
+        }
+    }
+
     fn require(&self, n: &Node, need: u8) -> Result<()> {
-        self.session.map_or(Ok(()), |s| self.filing.require(n, s, need))
+        match self.worker {
+            Worker::User(s) => self.filing.require(n, s, need),
+            Worker::Service(_) | Worker::Server => Ok(()),
+        }
     }
 
     /// Whether the files of `dir` may be listed.
@@ -56,12 +83,15 @@ impl Local {
     /// Whether `n` may be retrieved.
     pub fn may_read(&self, n: &Node) -> Result<()> {
         self.require(n, rights::READ)?;
-        self.filing.implicit(&[Some(n)], self.session.unwrap_or(0), false)
+        self.filing.implicit(&[Some(n)], self.session(), false)
     }
 
     /// The rights (`volumes::rights` bits) there are to `n`.
     pub fn rights(&self, n: &Node) -> u8 {
-        self.session.map_or(rights::ALL, |s| self.filing.rights(n, &self.filing.who(s)).rights)
+        match self.worker {
+            Worker::User(s) => self.filing.rights(n, &self.filing.who(s)).rights,
+            Worker::Service(_) | Worker::Server => rights::ALL,
+        }
     }
 
     /// An attribute of `n`, which is `child` of its directory if that is known.
@@ -90,8 +120,9 @@ impl Local {
 
     /// The user read `n` now.
     pub fn mark_read(&self, n: &Node) {
-        if let Some(s) = self.session {
-            self.filing.mark_read(n, s);
+        match self.worker {
+            Worker::User(s) | Worker::Service(s) => self.filing.mark_read(n, s),
+            Worker::Server => {}
         }
     }
 
@@ -106,7 +137,7 @@ impl Local {
         if !self.tree().is_dir(dir) {
             return Err(Fail::Handle(HandleProblem::DirectoryRequired));
         }
-        self.filing.implicit(&[Some(dir)], self.session.unwrap_or(0), true)
+        self.filing.implicit(&[Some(dir)], self.session(), true)
     }
 
     /// Make a file or directory in `dir`, as Filing's Store and Create do.
@@ -114,22 +145,22 @@ impl Local {
         forbidden::check(forbidden::CREATE, attrs)?;
         self.may_add_to(dir)?;
         self.filing.room(dir, content.as_ref().map_or(0, Spool::len), None)?;
-        self.filing.create(dir, attrs, self.session.unwrap_or(0), content)
+        self.filing.create(dir, attrs, self.session(), content)
     }
 
     /// Change attributes of `n`, as Filing's ChangeAttributes does.
     pub fn change(&self, n: &Node, attrs: Vec<Attribute>) -> Result<()> {
         forbidden::check(forbidden::CHANGE, &attrs)?;
-        let s = self.session.unwrap_or(0);
+        let s = self.session();
         self.filing.implicit(&[Some(n), self.tree().parent(n).as_ref()], s, true)?;
         self.filing.change_attributes(n, 0, attrs, s)
     }
 
     /// Copy `n` into `dir`, as Filing's Copy does; the copy.
     pub fn copy(&self, n: &Node, dir: &Node) -> Result<Node> {
-        let s = self.session.unwrap_or(0);
+        let s = self.session();
         self.may_add_to(dir)?;
-        if self.session.is_some() {
+        if matches!(self.worker, Worker::User(_)) {
             self.filing.require_subtree(n, s, rights::READ)?;
         }
         self.filing.implicit(&[Some(n)], s, false)?;
@@ -138,7 +169,7 @@ impl Local {
 
     /// Move `n` into `dir`, as Filing's Move does; where it is then.
     pub fn relocate(&self, n: &Node, dir: &Node) -> Result<Node> {
-        let s = self.session.unwrap_or(0);
+        let s = self.session();
         let parent = self.tree().parent(n);
         if self.filing.in_use(n, s) {
             return Err(Fail::Access(AccessProblem::FileInUse));
@@ -167,7 +198,7 @@ impl Local {
     pub fn replace(&self, n: &Node, data: &[u8]) -> Result<()> {
         self.require(n, rights::WRITE)?;
         let tree = self.tree();
-        let s = self.session.unwrap_or(0);
+        let s = self.session();
         self.filing.implicit(&[Some(n), tree.parent(n).as_ref()], s, true)?;
         let _held = tree.hold_meta(n);
         let path = self.filing.content_path(n)?;
@@ -184,23 +215,29 @@ impl Local {
         if let Some(p) = self.tree().parent(n) {
             self.require(&p, rights::REMOVE)?;
         }
-        if self.filing.in_use(n, self.session.unwrap_or(0)) {
+        if self.filing.in_use(n, self.session()) {
             return Err(Fail::Access(AccessProblem::FileInUse));
         }
         let tree = self.tree();
-        match self.session {
-            Some(s) => self.filing.delete(n, s),
+        let drawer = matches!(tree.parent(n), Some(Node::Root(_)) | None);
+        match self.worker {
+            Worker::User(s) => self.filing.delete(n, s),
+            Worker::Service(_) if drawer => self.filing.delete_drawer(n),
             // The server's own jobs work on what is in the drawers.
-            None if matches!(tree.parent(n), Some(Node::Root(_)) | None) => Err(Fail::Access(AccessProblem::AccessRightsInsufficient)),
-            None => self.filing.take_away(n),
+            Worker::Server if drawer => Err(Fail::Access(AccessProblem::AccessRightsInsufficient)),
+            Worker::Service(_) | Worker::Server => self.filing.take_away(n),
         }
     }
 
     pub fn serialize(&self, n: &Node) -> Result<Vec<u8>> {
-        if let Some(s) = self.session {
-            self.filing.require_subtree(n, s, rights::READ)?;
-        }
-        serial::serialize(&self.filing, n, self.session)
+        let session = match self.worker {
+            Worker::User(s) => {
+                self.filing.require_subtree(n, s, rights::READ)?;
+                Some(s)
+            }
+            Worker::Service(_) | Worker::Server => None,
+        };
+        serial::serialize(&self.filing, n, session)
     }
 
     /// Make a serialized file's tree in `dir`, as Filing's Deserialize does.
@@ -208,13 +245,162 @@ impl Local {
         forbidden::check(forbidden::DESERIALIZE, over)?;
         self.may_add_to(dir)?;
         self.filing.room(dir, data.len() as u64, None)?;
-        serial::deserialize(&self.filing, dir, over, data, self.session.unwrap_or(0))
+        serial::deserialize(&self.filing, dir, over, data, self.session())
     }
+
+    /// The file `path` names on a volume, `Drawer/Folder/File!1`; the
+    /// volume's root if it names none.
+    pub fn named(&self, volume: u16, path: &str) -> Result<Node> {
+        self.named_in(&Node::Root(volume), path)
+    }
+
+    /// The file `path` names from `dir` down.
+    pub fn named_in(&self, dir: &Node, path: &str) -> Result<Node> {
+        if path.is_empty() {
+            return Ok(dir.clone());
+        }
+        let bytes: Vec<u8> = path.chars().map(|c| u8::try_from(c).unwrap_or(b'?')).collect();
+        self.filing.walk(dir, &bytes)
+    }
+
+    /// The name of a file from its drawer down, with the versions.
+    pub fn pathname(&self, n: &Node) -> String {
+        self.filing.pathname(n).into_iter().map(char::from).collect()
+    }
+
+    /// What is in a directory, one its children cannot be told of left out.
+    pub fn children(&self, dir: &Node) -> Vec<(Node, Child)> {
+        let tree = self.tree();
+        tree.children(dir).into_iter().filter_map(|c| Some((tree.child_node(dir, &c.host)?, c))).collect()
+    }
+
+    /// Make an empty file named `name` in `dir`, with these attributes.
+    pub fn make_file(&self, dir: &Node, name: &[u8], attrs: Vec<Attribute>) -> Result<Node> {
+        self.may_add(dir, 0)?;
+        self.filing.create(dir, &with_name(name, attrs), self.session(), None)
+    }
+
+    /// Make a folder in `dir`, a drawer at a volume's root.
+    pub fn make_folder(&self, dir: &Node, name: &[u8]) -> Result<Node> {
+        self.require(dir, rights::ADD)?;
+        let attrs = with_name(name, vec![Attribute { kind: IS_DIRECTORY, value: bool_value(true) }]);
+        self.filing.create(dir, &attrs, self.session(), None)
+    }
+
+    /// Give `n` another name, in another directory if `dir` is one: where
+    /// it is now.
+    pub fn rename(&self, n: &Node, dir: &Node, name: &[u8]) -> Result<Node> {
+        let tree = self.tree();
+        let from = tree.parent(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+        self.require(n, rights::WRITE)?;
+        self.require(&from, rights::REMOVE)?;
+        self.require(dir, rights::ADD)?;
+        if self.filing.in_use(n, self.session()) {
+            return Err(Fail::Access(AccessProblem::FileInUse));
+        }
+        let attrs = with_name(name, Vec::new());
+        if tree.drawer(n).is_some() && from == *dir {
+            self.filing.change_drawer(n, attrs)?;
+            return Ok(n.clone());
+        }
+        let how = if from == *dir { Relocation::Rename } else { Relocation::Move };
+        self.filing.relocate(n, dir, &attrs, how, self.session())
+    }
+
+    /// Hold a file open, for other sessions to see that it is: to be read
+    /// beside others, or `alone`.
+    pub fn hold(&self, n: &Node, alone: bool) -> Result<u32> {
+        let controls = Controls { lock: if alone { 2 } else { 1 }, ..Controls::default() };
+        self.filing.handle_on(n.clone(), self.session(), controls, false)
+    }
+
+    /// Hold a file differently.
+    pub fn hold_again(&self, handle: u32, alone: bool) -> Result<()> {
+        let n = self.held(handle).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let lock = if alone { 2 } else { 1 };
+        if !self.filing.lockable(&n, lock, self.session()) {
+            return Err(Fail::Access(AccessProblem::FileInUse));
+        }
+        if let Some(h) = self.filing.activity.state.lock().unwrap().handles.get_mut(&handle) {
+            h.controls.lock = lock;
+        }
+        Ok(())
+    }
+
+    /// The file held with `handle`, wherever it is now; None once deleted.
+    pub fn held(&self, handle: u32) -> Option<Node> {
+        self.filing.activity.state.lock().unwrap().handles.get(&handle).map(|h: &Handle| h.node.clone())
+    }
+
+    pub fn let_go(&self, handle: u32) {
+        self.filing.activity.state.lock().unwrap().handles.remove(&handle);
+    }
+
+    /// The bytes of a file's content.
+    pub fn size(&self, n: &Node) -> Result<u64> {
+        Ok(self.filing.content_path(n)?.metadata()?.len())
+    }
+
+    /// Up to `count` bytes of a file's content from `at`.
+    pub fn read(&self, n: &Node, at: u64, count: u64) -> Result<Vec<u8>> {
+        self.require(n, rights::READ)?;
+        let mut f = std::fs::File::open(self.filing.content_path(n)?)?;
+        f.seek(SeekFrom::Start(at))?;
+        let mut data = Vec::new();
+        f.take(count).read_to_end(&mut data)?;
+        Ok(data)
+    }
+
+    /// Put `data` in a file's content at `at`.  Its dates stay until
+    /// [`Local::written`].
+    pub fn write(&self, n: &Node, at: u64, data: &[u8]) -> Result<()> {
+        self.grow(n, at + data.len() as u64)?;
+        let mut f = std::fs::File::options().write(true).open(self.filing.content_path(n)?)?;
+        f.seek(SeekFrom::Start(at))?;
+        Ok(f.write_all(data)?)
+    }
+
+    /// Make a file's content `size` bytes, what is added being zeros.
+    pub fn set_size(&self, n: &Node, size: u64) -> Result<()> {
+        self.grow(n, size)?;
+        Ok(std::fs::File::options().write(true).open(self.filing.content_path(n)?)?.set_len(size)?)
+    }
+
+    /// Whether a file may be written and be `size` bytes long.
+    fn grow(&self, n: &Node, size: u64) -> Result<()> {
+        self.require(n, rights::WRITE)?;
+        match size.saturating_sub(self.size(n)?) {
+            0 => Ok(()),
+            more => self.filing.room(n, more, None),
+        }
+    }
+
+    /// The bytes free under the limit above `n` that leaves the least, and
+    /// that limit; None if there is no limit.
+    pub fn least_room(&self, n: &Node) -> Option<(u64, u64)> {
+        self.filing.limits(n, None).map(|(used, limit)| (limit.saturating_sub(used), limit)).min()
+    }
+
+    /// A file's content was changed: by its user, now.
+    pub fn written(&self, n: &Node) -> Result<()> {
+        Ok(self.tree().change_meta(n, |meta| self.filing.touch_content(meta, self.session()))?)
+    }
+
+    /// A file's content was read: by its user, now.
+    pub fn was_read(&self, n: &Node) {
+        self.filing.mark_read(n, self.session());
+    }
+}
+
+/// Attributes with a name before them.
+fn with_name(name: &[u8], mut attrs: Vec<Attribute>) -> Vec<Attribute> {
+    attrs.insert(0, Attribute { kind: NAME, value: string_value(name) });
+    attrs
 }
 
 impl Drop for Local {
     fn drop(&mut self) {
-        if let Some(s) = self.session {
+        if let Worker::User(s) | Worker::Service(s) = self.worker {
             self.filing.activity.end(&[s], None);
         }
     }

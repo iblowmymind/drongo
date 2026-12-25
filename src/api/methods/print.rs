@@ -247,12 +247,12 @@ pub fn printer_set(c: &Call) -> Answer {
     }
     match queuing {
         None => {}
-        Some(Turn::Start) => sp.set_queuing(&p.name, &Switch::Started { by: c.token.name.clone() }).map_err(fail)?,
+        Some(Turn::Start) => sp.set_queuing(&p.name, &Switch::Started { by: c.caller.name.clone() }).map_err(fail)?,
         Some(_) => sp.set_queuing(&p.name, &stopped).map_err(fail)?,
     }
     match printing {
         None => {}
-        Some(Turn::Start) => sp.set_printing(&p.name, &Switch::Started { by: c.token.name.clone() }).map_err(fail)?,
+        Some(Turn::Start) => sp.set_printing(&p.name, &Switch::Started { by: c.caller.name.clone() }).map_err(fail)?,
         Some(Turn::Stop) => sp.set_printing(&p.name, &stopped).map_err(fail)?,
         Some(Turn::StopNow) => sp.stop_printing_now(&p.name, stopped).map_err(fail)?,
     }

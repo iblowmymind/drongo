@@ -554,6 +554,11 @@ impl Tree {
         self.online().into_iter().find(|&i| self.volumes[usize::from(i)].split(':').next().unwrap_or("").eq_ignore_ascii_case(name))
     }
 
+    /// The volume of a full name.
+    pub fn volume_fully_named(&self, name: &str) -> Option<u16> {
+        self.online().into_iter().find(|&i| self.volumes[usize::from(i)].eq_ignore_ascii_case(name))
+    }
+
     /// The volume a drawer is on.
     fn volume_of(&self, share: usize) -> u16 {
         let Some(s) = self.shares.get(share) else { return 0 };

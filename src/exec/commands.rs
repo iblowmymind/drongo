@@ -190,10 +190,11 @@ fn names_listed(srv: &Server, svc: Service) -> Vec<String> {
         Service::InteractiveTerminal => own(srv.its.name()),
         Service::RemoteBatch => own(srv.rbs.name()),
         Service::Gateway => own(srv.gws.name()),
+        Service::PcFile => vec![srv.pcfs.name().unwrap_or_else(|| srv.name())],
         Service::CommunicationsMonitoring => own(srv.cms.name()),
         Service::Librarian => own(srv.librarian.name()),
         Service::Adobe => own(srv.adobe.name()),
-        Service::Mail | Service::Boot | Service::Time | Service::Pup => vec![srv.name()],
+        Service::Mail | Service::Boot | Service::Time | Service::Pup | Service::Web | Service::Manager => vec![srv.name()],
     }
 }
 
@@ -529,18 +530,20 @@ fn run_service(s: &mut Session) -> Outcome {
 /// What a service says and asks as it is run, then "<1> run." and a blank
 /// line.  At a non-normal startup the Interactive Terminal Service asks for
 /// its resources and the Print Service for its startup options, and the Clearinghouse
-/// Service ("Run, but don't start") and the circuits of the Internetwork
+/// Service ("Run, but don't start"), the PC File Service and the circuits of the Internetwork
 /// Routing Service wait to be started.
 fn was_run(s: &mut Session, svc: Service, startup: ServiceStartup) -> Outcome {
     match (svc, startup) {
         (Service::Mail, _) => s.say("Opening Mail Service database.")?,
         (Service::Clearinghouse, _) => s.say("Done.  Clearinghouse database open.")?,
         (Service::File, _) => s.say("Initializing File Service...")?,
+        (Service::PcFile, _) => s.say("Initializing PC File Service...")?,
         _ => {}
     }
     match (svc, startup) {
         (Service::Clearinghouse, ServiceStartup::Normal) => s.say(super::chs::AVAILABLE)?,
         (Service::Clearinghouse, ServiceStartup::NonNormal) => {}
+        (Service::PcFile, ServiceStartup::NonNormal) => s.indented(super::pcfs::NOT_STARTED)?,
         (Service::InteractiveTerminal, ServiceStartup::NonNormal) => super::its::ask_resources(s)?,
         _ => begin(s, svc)?,
     }
@@ -557,6 +560,7 @@ fn begin(s: &mut Session, svc: Service) -> Outcome {
         Service::File => super::fs::on_start(s),
         Service::RemoteBatch => super::rbs::on_start(s),
         Service::Gateway => super::gws::on_start(s),
+        Service::PcFile => super::pcfs::on_start(s),
         Service::CommunicationsMonitoring => super::cms::on_start(s),
         Service::Print => super::ps::on_start(s),
         Service::Librarian => super::databases::Keeper::Librarian.on_start(s),
@@ -683,6 +687,9 @@ fn expunge_service(s: &mut Session) -> Outcome {
             continue;
         }
         if svc == Service::Print && !s.confirm("Ready to delete all Print Service data, INCLUDING font files?")? {
+            continue;
+        }
+        if svc == Service::PcFile && !super::pcfs::before_expunge(s)? {
             continue;
         }
         // LibServControl entry 18.

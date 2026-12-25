@@ -8,6 +8,8 @@ pub enum Service {
     /// 10/11 server.
     Clearinghouse,
     File,
+    /// Directories of the volumes as disks of IBM PCs.
+    PcFile,
     Print,
     Mail,
     ExternalCommunication,
@@ -38,9 +40,10 @@ pub enum Service {
 }
 
 impl Service {
-    pub const ALL: [Service; 18] = [
+    pub const ALL: [Service; 19] = [
         Service::Clearinghouse,
         Service::File,
+        Service::PcFile,
         Service::Print,
         Service::Mail,
         Service::ExternalCommunication,
@@ -63,6 +66,7 @@ impl Service {
         match self {
             Service::Clearinghouse => "Clearinghouse Service",
             Service::File => "File Service",
+            Service::PcFile => "PC File Service",
             Service::Print => "Print Service",
             Service::Mail => "Mail Service",
             Service::ExternalCommunication => "External Communication Service",
@@ -87,6 +91,7 @@ impl Service {
         match self {
             Service::Clearinghouse => "CHS",
             Service::File => "FS",
+            Service::PcFile => "PCFS",
             Service::Print => "PS",
             Service::Mail => "MS",
             Service::ExternalCommunication => "ECS",

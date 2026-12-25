@@ -180,6 +180,8 @@ pub struct Server {
     pub rbs: crate::rbs::Store,
     /// The 850/860 Gateway Service's name and configuration (`gws/`).
     pub gws: crate::gws::Store,
+    /// The PC File Service's name, sessions and net shares (`pcfs/`).
+    pub pcfs: crate::pcfs::Store,
     /// The Communications Monitoring Service's name, monitoring profile and
     /// working logs (`cms/`).
     pub cms: Arc<crate::cms::Store>,
@@ -277,7 +279,7 @@ pub enum Startup {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServiceStartup {
     Normal,
-    /// The Clearinghouse Service is run but not started, and the
+    /// The Clearinghouse and PC File Services are run but not started, and the
     /// Internetwork Routing Service starts no circuit by itself.
     NonNormal,
 }
@@ -310,12 +312,13 @@ impl Server {
             let its = crate::its::Store::open(&prefix.path("its"))?;
             let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
             let gws = crate::gws::Store::open(&prefix.path("gws"))?;
+            let pcfs = crate::pcfs::Store::open(&prefix.path("pcfs"), prefix.sealer.clone())?;
             let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
             let librarian = Arc::new(crate::librarian::Store::open(&prefix.path("lib"))?);
             let adobe = Arc::new(crate::adobe::Store::open(&prefix.path("adobe"))?);
             let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
             let web = crate::client::store::Store::open(&prefix.path("web"))?;
-            Ok((chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces, web))
+            Ok((chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, pcfs, cms, librarian, adobe, traces, web))
         };
         let mut prefix = prefix.restored()?;
         let stores = match stores(&prefix) {
@@ -325,7 +328,7 @@ impl Server {
             }
             r => r?,
         };
-        let (chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, cms, librarian, adobe, traces, web) = stores;
+        let (chs, fs, spool, mail, boot, ecs, irs, sms, esr, its, rbs, gws, pcfs, cms, librarian, adobe, traces, web) = stores;
         spool.run();
         let s = Arc::new_cyclic(|me| Server {
             prefix,
@@ -342,6 +345,7 @@ impl Server {
             its,
             rbs,
             gws,
+            pcfs,
             cms,
             librarian,
             adobe,
@@ -751,6 +755,7 @@ impl Server {
                     }
                 }
                 Service::Mail => self.mail.erase()?,
+                Service::PcFile => self.pcfs.clear()?,
                 Service::ServerMonitor => self.sms.erase()?,
                 // Hosts, ports and Communication Interface Units, each with
                 // its Clearinghouse entry (ECSOperator entry 32).
@@ -895,7 +900,7 @@ impl Server {
             return Err(Refused::AlreadyRun);
         }
         let run = match (s, startup) {
-            (Service::Clearinghouse, ServiceStartup::NonNormal) => Run::Stopped,
+            (Service::Clearinghouse | Service::PcFile, ServiceStartup::NonNormal) => Run::Stopped,
             (_, ServiceStartup::Normal | ServiceStartup::NonNormal) => {
                 self.starting(s, startup);
                 Run::Started
@@ -983,6 +988,7 @@ impl Server {
                 let Some(me) = self.me.upgrade() else { return };
                 self.answer_at(s, &self.management.door, "management", crate::api::app(&me));
             }
+            Service::PcFile => self.pcfs_starting(),
             Service::Clearinghouse | Service::File | Service::Time | Service::Pup => {}
         }
     }
@@ -995,6 +1001,51 @@ impl Server {
                 Err(why) => self.log_failure(s.name(), &format!("Not reached at {}: {why}", r.address)),
             }
         }
+    }
+
+    /// The PC File Service starts under the name it has.  Whether another
+    /// machine has that name is asked once this server is on the network.
+    fn pcfs_starting(&self) {
+        if let Err(why) = self.pcfs.start(self) {
+            self.log(Service::PcFile.name(), why.text());
+            return self.log(Service::PcFile.name(), "PC File Service not started");
+        }
+        let me = self.me.clone();
+        std::thread::spawn(move || {
+            let Some(s) = me.upgrade() else { return };
+            // Held until the services are on the network.
+            drop(s.lock());
+            let Some(running) = s.pcfs.running() else { return };
+            if crate::pcfs::is_taken(&s, &running.name) {
+                s.pcfs.stop();
+                s.put_on_network(&mut s.lock());
+                s.log(Service::PcFile.name(), crate::pcfs::Trouble::NameInUse.text());
+            }
+        });
+    }
+
+    /// Start the PC File Service again under the name and limit it now has.
+    pub fn restart_pcfs(&self) -> Result<(), crate::pcfs::Trouble> {
+        let name = self.pcfs.name().ok_or(crate::pcfs::Trouble::NoName)?;
+        // Claims to the name come to the service, so one that does not run
+        // is started before it asks.
+        let ran = self.pcfs.running().is_some();
+        if !ran {
+            self.pcfs.start(self)?;
+            self.refresh_services();
+        }
+        if crate::pcfs::is_taken(self, &name) {
+            if !ran {
+                self.pcfs.stop();
+                self.refresh_services();
+            }
+            return Err(crate::pcfs::Trouble::NameInUse);
+        }
+        if ran {
+            self.pcfs.start(self)?;
+            self.refresh_services();
+        }
+        Ok(())
     }
 
     /// What a service does as it stops: the Internetwork Routing Service
@@ -1011,6 +1062,9 @@ impl Server {
         }
         if s == Service::Gateway {
             self.gws.stop(false);
+        }
+        if s == Service::PcFile {
+            self.pcfs.stop();
         }
         if s == Service::Mail {
             crate::mail::gateway::stop_listening(&self.mail);
@@ -1282,6 +1336,7 @@ impl Server {
             mail: on(Service::Mail).then(|| self.mail.clone()),
             librarian: on(Service::Librarian).then(|| self.librarian.clone()),
             adobe: on(Service::Adobe).then(|| self.adobe.clone()),
+            pcfs: on(Service::PcFile).then(|| self.pcfs.running()).flatten(),
             boot_stats: self.boot.stats.clone(),
             started: self.started,
             gateway: Some(Arc::new(Gateway(self.me.clone()))),

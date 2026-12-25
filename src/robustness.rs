@@ -123,6 +123,60 @@ fn text_parsers_refuse_what_they_cannot_read() {
     }
 }
 
+/// PCs' messages, names and calls, whole or cut short, asked of a PC File
+/// Service with a net share and an open file.
+#[test]
+fn pcs_messages_of_any_content_are_answered_or_end_the_connection() {
+    use crate::xns::spp::Client;
+    let mut random = Random(0x1f83_d9ab_fb41_bd6b);
+    let srv = crate::pcfs::tests::server("robust", crate::pcfs::Rights::ReadWriteCreate);
+    let service = srv.pcfs.running().unwrap();
+    let here = crate::xns::idp::Here { net: [0, 0, 0, 1], host: [2; 6] };
+    let from = crate::xns::idp::Addr { net: [0; 4], host: [7; 6], socket: 9 };
+    let mut called = vec![0; 8];
+    called.extend(b"PCS             PC1            \0");
+    assert!(crate::pcfs::wire::called(&service, here, from.host, &called).is_some());
+    // What has the server write files of any size is left to the tests of the service.
+    const COMMANDS: [u8; 24] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0x0A, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x70, 0x71, 0x72, 0x80, 0x81, 0xD0];
+    let paths: [&[u8]; 8] = [b"\\\\PCS\\TOM", b"\\A.TXT", b"\\*.*", b"\\..\\..", b"", b"\\????????.???", b"secret", b"A:"];
+    let mut answered = 0;
+    for round in 0..4000 {
+        let n = random.next() as usize % 60;
+        let _ = crate::pcfs::wire::name_asked(&service, &random.bytes(n));
+        let _ = crate::pcfs::wire::called(&service, here, [9; 6], &random.bytes(n));
+        let mut pc = crate::pcfs::wire::Connection::new(service.clone(), from);
+        for _ in 0..4 {
+            let mut m = vec![0; 32];
+            m[..4].copy_from_slice(b"\xFFSMB");
+            m[4] = COMMANDS[random.next() as usize % COMMANDS.len()];
+            m[24] = (random.next() % 4) as u8;
+            let words = [0, 1, 2, 3, 4, 5, 8][random.next() as usize % 7];
+            m.push(words);
+            m.extend(random.bytes(2 * usize::from(words)).iter().map(|b| if round % 2 == 0 { b % 4 } else { *b }));
+            let mut bytes = Vec::new();
+            for _ in 0..random.next() % 4 {
+                bytes.push(4);
+                bytes.extend(paths[random.next() as usize % paths.len()]);
+                bytes.push(0);
+            }
+            if random.next() % 2 == 0 {
+                let length = [0, 21, 5][random.next() as usize % 3];
+                let key = random.bytes(length);
+                bytes.extend([5, key.len() as u8, 0]);
+                bytes.extend(key);
+            }
+            m.extend((bytes.len() as u16).to_le_bytes());
+            m.extend(bytes);
+            if round % 5 == 0 {
+                m.truncate(random.next() as usize % (m.len() + 1));
+            }
+            answered += pc.data(0, &m, true).iter().filter(|o| !o.data.is_empty()).count();
+        }
+    }
+    assert!(answered > 100, "some are understood");
+    assert!(service.sessions().is_empty() && service.open_files().is_empty());
+}
+
 /// A bisync line's characters, whatever they are, read as frames or
 /// refused (Hercules passes the guest's bytes through untouched).
 #[test]

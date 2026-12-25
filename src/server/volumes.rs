@@ -65,6 +65,7 @@ impl Server {
     pub fn rename_volume(&self, volume: &str, new: &str) -> Result<bool, crate::prefix::Error> {
         let done = self.fs.rename(volume, new)?;
         if done {
+            self.pcfs.shares.volume_renamed(volume, new)?;
             if !volume.eq_ignore_ascii_case(new) {
                 self.unregister("File Service", volume, property::FILE_SERVICE);
             }
@@ -77,6 +78,7 @@ impl Server {
     /// (SDS 14 fsadm5 DeleteVolume).
     pub fn delete_volume(&self, volume: &str) -> Result<(), crate::prefix::Error> {
         self.fs.delete(volume)?;
+        self.pcfs.shares.clear(Some(volume))?;
         self.filing_activity.disconnect(Some(volume));
         self.unregister("File Service", volume, property::FILE_SERVICE);
         self.volumes_changed();

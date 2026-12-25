@@ -69,6 +69,7 @@ pub mod ftp;
 pub mod gv;
 pub mod greeter;
 pub mod gws;
+pub mod pcfs;
 pub mod irs;
 pub mod leaf;
 pub mod librarian;

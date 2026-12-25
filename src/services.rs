@@ -269,6 +269,8 @@ pub struct Services {
     pub librarian: Option<std::sync::Arc<crate::librarian::Store>>,
     /// The Adobe Service's AR systems, when it is started.
     pub adobe: Option<std::sync::Arc<crate::adobe::Store>>,
+    /// The PC File Service.
+    pub pcfs: Option<std::sync::Arc<crate::pcfs::service::Service>>,
     /// Where GAP terminal sessions go (Remote System Administration, RS-232C
     /// lines); None refuses them.
     pub gateway: Option<std::sync::Arc<dyn crate::xns::gap::Gateway>>,
@@ -389,6 +391,7 @@ impl Services {
             mail: None,
             librarian: None,
             adobe: None,
+            pcfs: None,
             boot_stats: Default::default(),
             started: 0,
             here: Default::default(),
@@ -419,7 +422,7 @@ impl Services {
     }
 
     pub fn any(&self) -> bool {
-        self.pup || self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some() || self.adobe.is_some() || self.in_system()
+        self.pup || self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some() || self.adobe.is_some() || self.pcfs.is_some() || self.in_system()
     }
 }
 

@@ -519,7 +519,7 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
     let full = format!("{}:{}:{}", name.object, name.domain, name.organization);
     let service = filing_over(server, Tree::new(Vec::new())).with_activity(server.filing_activity.clone());
     let tree = service.tree();
-    if let Some(volume) = tree.online().into_iter().find(|&v| tree.volumes[usize::from(v)].eq_ignore_ascii_case(&full)) {
+    if let Some(volume) = tree.volume_fully_named(&full) {
         if server.state(Service::File) != Some(Run::Started) {
             return Err(Unreached::Stopped);
         }

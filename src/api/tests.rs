@@ -1266,6 +1266,40 @@ fn the_gateways_configuration_is_added_changed_and_deleted_and_its_line_and_stat
 }
 
 #[test]
+fn net_shares_are_added_changed_and_removed_and_their_passwords_never_told() {
+    use crate::catalog::Service;
+    let s = server("pcfs");
+    let admin = caller("Admin", Scope::Admin);
+    let read = caller("Watcher", Scope::Read);
+    let volume = s.fs.online()[0].clone();
+    s.fs.add_drawer(&volume, "Accounts", "", 0).unwrap();
+    s.stop_service(Service::PcFile).unwrap();
+    s.start_service(Service::PcFile).unwrap();
+    assert_eq!(call(&s, &read, "pcfs.status", json!({}))["result"]["running"], false, "it has no name yet");
+    assert_eq!(call(&s, &admin, "pcfs.set", json!({"name": "PCS"}))["error"]["message"], "Remote session limit not found or invalid.");
+    assert_eq!(call(&s, &admin, "pcfs.set", json!({"sessionLimit": 21}))["error"]["code"], methods::INVALID_PARAMS);
+    let r = call(&s, &admin, "pcfs.set", json!({"sessionLimit": 20}));
+    assert_eq!((r["result"]["name"].as_str(), r["result"]["running"].as_bool()), (Some("PCS"), Some(true)), "{r}");
+
+    let share = json!({"volume": volume, "pathname": "Accounts", "password": "secret", "rights": "readWrite"});
+    assert_eq!(call(&s, &read, "pcfs.share.add", share.clone())["error"]["code"], methods::FORBIDDEN);
+    assert_eq!(call(&s, &admin, "pcfs.share.add", share.clone())["result"]["name"], "ACCOUNTS");
+    assert_eq!(call(&s, &admin, "pcfs.share.add", share)["error"]["message"], "The network name is already in use.");
+    assert_eq!(call(&s, &admin, "pcfs.share.add", json!({"volume": volume, "pathname": "None"}))["error"]["message"], "The directory does not exist.");
+    let st = call(&s, &read, "pcfs.status", json!({}));
+    assert_eq!((st["result"]["shares"][0]["rights"].as_str(), st["result"]["shares"][0]["password"].as_bool()), (Some("readWrite"), Some(true)), "{st}");
+    assert!(!st.to_string().contains("secret"), "{st}");
+
+    done(call(&s, &admin, "pcfs.share.change", json!({"name": "accounts", "rights": "read"})));
+    let now = s.pcfs.shares.named("ACCOUNTS").unwrap();
+    assert_eq!((now.password.as_str(), now.rights), ("secret", crate::pcfs::Rights::Read), "what is not given stays");
+    assert_eq!(call(&s, &admin, "pcfs.file.close", json!({"volume": volume, "pathname": "Accounts"}))["error"]["message"], "The file is not open.");
+    done(call(&s, &admin, "pcfs.statistics.reset", json!({})));
+    done(call(&s, &admin, "pcfs.share.remove", json!({"name": "ACCOUNTS"})));
+    assert!(s.pcfs.shares.list().unwrap().is_empty());
+}
+
+#[test]
 fn the_monitoring_profile_is_set_logging_started_and_stopped_and_a_working_log_read() {
     use crate::catalog::Service;
     let s = server("cms");
