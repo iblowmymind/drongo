@@ -116,9 +116,10 @@ files-access-read = read
 files-access-write = write
 files-access-add = add
 files-access-remove = remove
+# $shown is $count with its thousands apart.
 files-pages = { $count ->
-    [one] { $count } page
-   *[other] { $count } pages
+    [one] { $shown } page
+   *[other] { $shown } pages
 }
 files-items = { $count ->
     [one] { $count } item

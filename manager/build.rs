@@ -4,6 +4,8 @@
 
 use std::path::Path;
 
+#[path = "icon.rs"]
+mod icon;
 #[path = "locales.rs"]
 mod locales;
 
@@ -12,19 +14,8 @@ fn main() {
     // compiled for another checkout must bundle this one's files.
     let Some(manifest) = std::env::var_os("CARGO_MANIFEST_DIR") else { return };
     version(Path::new(&manifest));
-    icon(Path::new(&manifest));
+    icon::link(Path::new(&manifest), "icon.res");
     locales::bundle(Path::new(&manifest));
-}
-
-/// The Windows program's icon (scripts/make-icons.sh), linked into the
-/// manager alone: a program that embeds it has its own.
-fn icon(manifest: &Path) {
-    let resource = manifest.join("..").join("packaging").join("icon.res");
-    println!("cargo:rerun-if-changed={}", resource.display());
-    // Microsoft's linker takes a compiled resource as it is.
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
-        println!("cargo:rustc-link-arg-bins={}", resource.display());
-    }
 }
 
 /// The manager's version, as `DRONGO_VERSION`: Drongo's, from the

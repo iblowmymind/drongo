@@ -189,7 +189,7 @@ fn written(ui: &mut egui::Ui, l: &Letter) {
     if !l.copies.is_empty() {
         rows.push((t!("mail-copies"), l.copies.join(", ")));
     }
-    rows.extend([(t!("mail-date"), kit::stamp(l.summary.posted)), (t!("files-size"), t!("files-pages", count = l.size.div_ceil(PAGE)))]);
+    rows.extend([(t!("mail-date"), kit::stamp(l.summary.posted)), (t!("files-size"), super::files::pages(l.size.div_ceil(PAGE)))]);
     let width = ui.available_width();
     ui.spacing_mut().item_spacing = egui::vec2(8., 5.);
     for (name, value) in rows {

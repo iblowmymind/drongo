@@ -23,8 +23,8 @@ short=$(git rev-parse --short=7 "$sha")
 
 shopt -s nullglob
 files=("$dist"/*.tar.gz "$dist"/*.AppImage)
-if [ ${#files[@]} -ne 8 ]; then
-  echo "::error::Expected 8 files (server and manager for 4 platforms), found ${#files[@]}"
+if [ ${#files[@]} -ne 12 ]; then
+  echo "::error::Expected 12 files (server, manager and client for 4 platforms), found ${#files[@]}"
   ls -l "$dist" || true
   exit 1
 fi

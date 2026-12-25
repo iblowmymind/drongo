@@ -544,6 +544,11 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     }
 }
 
+/// "1,933 pages".
+pub(super) fn pages(count: u64) -> String {
+    t!("files-pages", count = count, shown = kit::count(count as f64))
+}
+
 /// A question with two answers; Escape is no, Enter yes.
 pub fn question(ctx: &egui::Context, title: &str, words: &str, yes: &str, destroys: bool) -> Option<bool> {
     let mut open = true;

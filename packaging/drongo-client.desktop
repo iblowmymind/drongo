@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Drongo Client
+Comment=Files, documents, mail and printing on a Drongo server
+Exec=drongo-client
+Icon=drongo-client
+Categories=Office;Network;
+Terminal=false
+StartupWMClass=drongo-client

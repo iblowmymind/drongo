@@ -402,7 +402,7 @@ impl Pane {
                 return;
             }
             let words = match (&i.drawer, c) {
-                (Some((_, pages, _)), 1) => t!("files-pages", count = *pages),
+                (Some((_, pages, _)), 1) => super::pages(*pages),
                 (Some((owner, _, _)), 2) => owner.clone(),
                 (Some((_, _, rights)), 3) => access(*rights),
                 (None, 1) if i.entry.kind == EntryKind::Folder => "—".into(),

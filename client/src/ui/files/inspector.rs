@@ -113,7 +113,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, into: Option<&Pl
             ui.add(egui::Label::new(widgets::strong(ui, &one.entry.name)).wrap());
         });
         if let Some((owner, pages, rights)) = &one.drawer {
-            facts(ui, &[(t!("files-size"), t!("files-pages", count = *pages)), (t!("files-owner"), owner.clone()), (t!("files-access"), access(*rights))]);
+            facts(ui, &[(t!("files-size"), super::pages(*pages)), (t!("files-owner"), owner.clone()), (t!("files-access"), access(*rights))]);
         }
         if let Some(d) = st.details.ok().cloned() {
             did = did.take().or(known(ui, here, st, one, &d, &place));
