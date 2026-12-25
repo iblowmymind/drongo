@@ -355,3 +355,27 @@ fn floppy_images_and_parts_of_files_are_refused_or_read_never_a_panic() {
         let _ = serial::read(&[&[0, 0, 0, 2], random.bytes(200).as_slice()].concat());
     }
 }
+
+#[test]
+fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
+    use crate::document::{tests::made, Document, ScreenFonts, View};
+    let mut random = Random(0x3c6e_f372_fe94_f82b);
+    let whole = [made::document("|ab c#|d/e fgh", made::JUSTIFIED, 1), made::pictures(1, 10, 352), made::widths(2, 300)];
+    for _ in 0..3000 {
+        let [document, pictures, widths] = whole.clone().map(|mut file| {
+            for _ in 0..random.next() % 6 {
+                // Half of the damage hits the tables at the beginning.
+                let len = if random.next() % 2 == 0 { file.len() } else { file.len().min(1100) };
+                let at = random.next() as usize % len;
+                file[at] = random.next() as u8;
+            }
+            file
+        });
+        let mut fonts = ScreenFonts::default();
+        let _ = fonts.add(&pictures);
+        let _ = fonts.add(&widths);
+        if let Ok(document) = Document::open(&document) {
+            let _ = document.draw(0, &fonts, View::Printed);
+        }
+    }
+}

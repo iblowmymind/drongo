@@ -1,0 +1,240 @@
+//! A document's text: one stream of characters and marks in which every
+//! block has its beginning, with the styles the characters refer to.
+use super::zone::Ref;
+use super::{long, word, DocumentError, Face, Result};
+use std::collections::HashMap;
+
+const SEAL: u16 = 0x4475;
+/// The words of a page of text.
+const PAGE: usize = 256;
+/// Where on a page the first run is told; the others go down from it.
+const FIRST_RUN: usize = 250;
+/// The word that tells where the last one is.
+const LAST_RUN: usize = 254;
+const RUN: usize = 4;
+
+/// Where a line's text goes between its limits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Alignment {
+    Left,
+    Center,
+    Right,
+}
+
+/// What stands at a tab stop: the beginning, the middle or the end of
+/// the text after the tab, or its decimal point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum TabKind {
+    Left,
+    Center,
+    Right,
+    Decimal,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Tab {
+    /// Points from the paragraph's left limit.
+    pub at: i32,
+    pub kind: TabKind,
+}
+
+/// A paragraph's properties, in points.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Paragraph {
+    pub before: i32,
+    pub after: i32,
+    pub line_height: i32,
+    pub left: i32,
+    pub right: i32,
+    pub alignment: Alignment,
+    pub justified: bool,
+    pub default_tab: i32,
+    pub tabs: Vec<Tab>,
+}
+
+impl Paragraph {
+    /// What a line height of 0 stands for.
+    const LINE_HEIGHT: i32 = 12;
+
+    /// The stored bytes: their number first.
+    fn read(words: &[u16]) -> Result<Paragraph> {
+        let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let len = usize::from(*bytes.first().ok_or(DocumentError::Damaged("a paragraph style"))?);
+        let byte = |i: usize| if i < len { bytes.get(i).copied().unwrap_or(0) } else { 0 };
+        let tab = |i: usize| u16::from_be_bytes([byte(i), byte(i + 1)]);
+        let points = |tab: u16| i32::from(tab >> 3 & 0x7FF);
+        const DEFAULT_TAB: usize = 15;
+        const TABS: usize = 17;
+        let behavior = byte(13);
+        let mut at = 0;
+        let tabs = (TABS..len.saturating_sub(1)).step_by(2).map(|i| {
+            let tab = tab(i);
+            at += points(tab);
+            let kind = match tab & 3 {
+                0 => TabKind::Left,
+                1 => TabKind::Center,
+                2 => TabKind::Right,
+                _ => TabKind::Decimal,
+            };
+            Tab { at, kind }
+        }).collect();
+        Ok(Paragraph {
+            before: byte(4).into(),
+            after: byte(5).into(),
+            line_height: match byte(8) {
+                0 => Self::LINE_HEIGHT,
+                height => height.into(),
+            },
+            left: byte(9).into(),
+            right: byte(10).into(),
+            alignment: match behavior >> 3 & 3 {
+                1 => Alignment::Center,
+                2 => Alignment::Right,
+                _ => Alignment::Left,
+            },
+            justified: behavior & 4 != 0,
+            default_tab: points(tab(DEFAULT_TAB)),
+            tabs,
+        })
+    }
+}
+
+/// A line drawn under a character.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Underline {
+    None,
+    Single,
+    Double,
+}
+
+/// How characters look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Style {
+    pub face: Face,
+    pub placement: Placement,
+    pub underline: Underline,
+    pub strikeout: bool,
+}
+
+/// Above or below the line, by one step or two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Placement {
+    OnLine,
+    Sub,
+    SubSub,
+    SubSuper,
+    Super,
+    SuperSub,
+    SuperSuper,
+}
+
+impl Style {
+    fn read(words: &[u16]) -> Result<Style> {
+        let [look, flags] = [word(words, 0)?, word(words, 3)?];
+        Ok(Style {
+            face: Face::read(words)?,
+            placement: match look & 7 {
+                1 => Placement::Sub,
+                2 => Placement::SubSub,
+                3 => Placement::SubSuper,
+                4 => Placement::Super,
+                5 => Placement::SuperSub,
+                6 => Placement::SuperSuper,
+                _ => Placement::OnLine,
+            },
+            underline: match (flags & 0x4000 != 0, look & 0x10 != 0) {
+                (true, _) => Underline::Double,
+                (false, true) => Underline::Single,
+                (false, false) => Underline::None,
+            },
+            strikeout: look & 8 != 0,
+        })
+    }
+}
+
+/// One place in the text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Item {
+    /// A character of `Text::styles` and, for the one that begins a
+    /// paragraph, `Text::paragraphs`.
+    Character { code: u16, style: u16, paragraph: u16 },
+    /// Here a block of text begins, and the one before it ends.
+    Block,
+    /// The document's end.
+    End,
+    /// A mark that shows only with the document's structure.
+    Mark,
+}
+
+/// Beginning of a paragraph.
+pub(super) const NEW_PARAGRAPH: u16 = 0x1D;
+/// A new line in the same paragraph.
+pub(super) const NEW_LINE: u16 = 0x0D;
+pub(super) const TAB: u16 = 0x09;
+pub(super) const PAGE_NUMBER: u16 = 0x87;
+
+pub(super) struct Text {
+    pub items: Vec<Item>,
+    pub styles: Vec<Style>,
+    pub paragraphs: Vec<Paragraph>,
+    blocks: HashMap<Ref, usize>,
+}
+
+impl Text {
+    pub fn open(words: Vec<u16>) -> Result<Text> {
+        if word(&words, 0)? != SEAL {
+            return Err(DocumentError::NotADocument);
+        }
+        let table = |from, to| words.get(long(&words, from)?..long(&words, to)?).ok_or(DocumentError::Damaged("the text's tables"));
+        let shapes = table(10, 12)?;
+        let paragraphs = table(8, 10)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(at[0].into()..).unwrap_or(&[]))).collect::<Result<_>>()?;
+        let styles = table(14, 16)?.as_chunks::<16>().0.iter().map(|s| Style::read(s)).collect::<Result<_>>()?;
+        let mut text = Text { items: Vec::new(), styles, paragraphs, blocks: HashMap::new() };
+        // The pages of text in their order; there are no more than fit.
+        let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| usize::from(page[0]));
+        let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
+        for page in order.take(last) {
+            text.page(words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?)?;
+        }
+        Ok(text)
+    }
+
+    fn page(&mut self, page: &[u16]) -> Result<()> {
+        let bytes: Vec<u8> = page.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let last = usize::from(page[LAST_RUN]);
+        let mut begin = 0;
+        for at in (last..=FIRST_RUN).rev().step_by(RUN) {
+            let [end, kind, style, paragraph] = [page[at], page[at + 1], page[at + 2], page[at + 3]];
+            let end = usize::from(end);
+            let run = bytes.get(begin..end).ok_or(DocumentError::Damaged("a run of text"))?;
+            begin = end;
+            const CHARACTERS: u16 = 0;
+            const END: u16 = 2;
+            const BLOCK: u16 = 7;
+            match kind & 0x7FFF {
+                // A run without a style holds what the mark before it needs.
+                CHARACTERS if style == 0 => {}
+                CHARACTERS => self.items.extend(codes(run).map(|code| Item::Character { code, style: style - 1, paragraph: paragraph.saturating_sub(1) })),
+                END => self.items.push(Item::End),
+                BLOCK => {
+                    self.items.push(Item::Block);
+                    self.blocks.insert(Ref(style), self.items.len());
+                }
+                _ => self.items.push(Item::Mark),
+            }
+        }
+        Ok(())
+    }
+
+    /// The text of a block, up to where the next one begins.
+    pub fn block(&self, block: Ref) -> &[Item] {
+        let rest = self.blocks.get(&block).map_or(&[][..], |&at| &self.items[at..]);
+        let end = rest.iter().position(|i| matches!(i, Item::Block | Item::End)).unwrap_or(rest.len());
+        &rest[..end]
+    }
+}
+
+/// The character codes of a run, with their character sets.
+fn codes(run: &[u8]) -> impl Iterator<Item = u16> {
+    crate::xns::xchar::codes(&run.iter().map(|&b| char::from(b)).collect::<String>()).collect::<Vec<_>>().into_iter()
+}

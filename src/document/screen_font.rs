@@ -1,0 +1,257 @@
+//! The workstation's screen fonts (.NovaFont files): faces of one size
+//! each, with a picture for every character. Drongo has none of its own;
+//! they come from the software they shipped in.
+use super::{long, word, words, DocumentError, Result};
+use std::collections::HashMap;
+
+/// Which font: the parts of a font's description that choose its file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Face {
+    pub size: u8,
+    /// Weight and emphasis, as stored.
+    look: u8,
+    /// Family, pitch and ornateness, as stored.
+    family: u16,
+    /// 0 for a proportional font, 5 for one with characters of full width.
+    width: u8,
+}
+
+impl Face {
+    pub(super) fn read(description: &[u16]) -> Result<Face> {
+        let [size, look] = word(description, 0)?.to_be_bytes();
+        Ok(Face {
+            size,
+            look: look & 0xE0,
+            family: word(description, 1)? & 0x7FFE,
+            width: (word(description, 3)? >> 10 & 7) as u8,
+        })
+    }
+
+    pub(super) fn of_size(self, size: u8) -> Face {
+        Face { size, ..self }
+    }
+
+    /// Whether the other font may be shown in this one's place: it has the
+    /// same size, weight, emphasis, width and serifs.
+    fn resembles(self, other: Face) -> bool {
+        const SERIFS: u16 = 0x2000;
+        (self.size, self.look, self.width, self.family & SERIFS) == (other.size, other.look, other.width, other.family & SERIFS)
+    }
+
+    /// Brackets and other pieces of equations never replace a font.
+    fn is_equation_piece(self) -> bool {
+        matches!(self.family >> 1 & 0xFFF, 212..=217)
+    }
+}
+
+/// A character's picture and widths.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Glyph<'a> {
+    /// Pixels to the next character.
+    pub width: i32,
+    /// Micas to the next character on paper.
+    pub mica: i32,
+    /// The columns the picture covers.
+    left: i32,
+    right: i32,
+    /// Rows of the picture above the baseline, and all of them.
+    pub ascent: i32,
+    pub height: i32,
+    raster: &'a [u16],
+}
+
+impl Glyph<'_> {
+    /// The columns the picture covers.
+    pub fn columns(&self) -> std::ops::Range<i32> {
+        self.left..self.right
+    }
+
+    /// Whether the picture is black there; `row` 0 is its top.
+    pub fn black(&self, column: i32, row: i32) -> bool {
+        let across = self.columns().len();
+        let bit = row as usize * across + (column - self.left) as usize;
+        self.raster.get(bit / 16).is_some_and(|w| w >> (15 - bit % 16) & 1 == 1)
+    }
+}
+
+/// Where one character set of a face begins, in which file.
+#[derive(Debug, Clone, Copy)]
+struct CharacterSet {
+    file: usize,
+    at: usize,
+    kind: Kind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Pictures,
+    /// Only the widths on paper: the screen shows another font's pictures.
+    Widths,
+}
+
+/// A font as the workstation weighs it when it looks for one to show in
+/// another's place.
+#[derive(Debug, Clone, Copy)]
+struct Sample {
+    face: Face,
+    kind: Kind,
+    /// How wide the letters of a sample are together.
+    width: u32,
+}
+
+impl Sample {
+    /// Whether `new` is closer to this font than `old` is: the widest font
+    /// that is no wider, or else the narrowest.
+    fn prefers(&self, new: Sample, old: Option<Sample>) -> bool {
+        self.face.resembles(new.face)
+            && !new.face.is_equation_piece()
+            && old.is_none_or(|old| if old.width > self.width { new.width < old.width } else { (old.width + 1..=self.width).contains(&new.width) })
+    }
+}
+
+/// The fonts at hand.
+#[derive(Default)]
+pub struct ScreenFonts {
+    files: Vec<Vec<u16>>,
+    sets: HashMap<(Face, u8), CharacterSet>,
+    sizes: HashMap<Face, Vec<u8>>,
+    samples: Vec<Sample>,
+    /// The font shown in the place of one with widths only.
+    stand_ins: HashMap<Face, Sample>,
+}
+
+/// A character set: its version, ascent and height, then its tables.
+const VERSION: usize = 2;
+const WIDTHS_ONLY: u16 = 0x2FF;
+const HEIGHT: usize = 5;
+const ASCENT: usize = 6;
+const PICTURES: usize = 12;
+const MICAS: usize = PICTURES + 256;
+const WIDTHS: usize = MICAS + 256;
+const RASTERS: usize = WIDTHS + 128;
+/// Where the micas are in a character set without pictures.
+const MICAS_ALONE: usize = 12;
+const NOT_THERE: u16 = 0xFFFF;
+/// The tallest character a font may have, in pixels.
+const TALLEST: u16 = 256;
+
+/// The parts of a segment: its children's places and its own words.
+fn segment(words: &[u16], at: usize) -> Result<(Vec<Option<usize>>, usize)> {
+    const HEAD: usize = 12;
+    let count = usize::from(word(words, at + 3)?);
+    let children = (0..count).map(|i| Ok(Some(long(words, at + HEAD + 2 * i)?).filter(|&p| p != 0).map(|p| at + p))).collect::<Result<_>>()?;
+    Ok((children, at + HEAD + 2 * count + long(words, at + 4)?))
+}
+
+impl ScreenFonts {
+    /// Adds the fonts of a file. The first one added of a face and
+    /// character set stays, but pictures come before widths alone.
+    pub fn add(&mut self, bytes: &[u8]) -> Result<()> {
+        let words = words(bytes);
+        let file = self.files.len();
+        let (mut found, mut samples) = (Vec::new(), Vec::new());
+        for font in segment(&words, 0)?.0.into_iter().flatten() {
+            let (sets, own) = segment(&words, font)?;
+            // The size of the font's own words comes before its description.
+            let face = Face::read(words.get(own + 1..).ok_or(DocumentError::Damaged("a font"))?)?;
+            for (set, at) in sets.into_iter().enumerate() {
+                if let (Some(at), Ok(set)) = (at, u8::try_from(set)) {
+                    let kind = if word(&words, at + VERSION)? == WIDTHS_ONLY { Kind::Widths } else { Kind::Pictures };
+                    if kind == Kind::Pictures && word(&words, at + HEIGHT)? > TALLEST {
+                        return Err(DocumentError::Damaged("a font"));
+                    }
+                    found.push((face, set, CharacterSet { file, at, kind }));
+                    if set == 0 {
+                        samples.push(sample(&words[at..], face, kind)?);
+                    }
+                }
+            }
+        }
+        self.files.push(words);
+        for (face, set, here) in found {
+            let kept = self.sets.entry((face, set)).or_insert(here);
+            if (kept.kind, here.kind) == (Kind::Widths, Kind::Pictures) {
+                *kept = here;
+            }
+            let sizes = self.sizes.entry(face.of_size(0)).or_default();
+            if let Err(i) = sizes.binary_search(&face.size) {
+                sizes.insert(i, face.size);
+            }
+        }
+        samples.into_iter().for_each(|sample| self.weigh(sample));
+        Ok(())
+    }
+
+    /// Lets a new font stand in for others, or finds one for it.
+    fn weigh(&mut self, new: Sample) {
+        self.samples.push(new);
+        let (wanting, shown) = match new.kind {
+            Kind::Widths => (vec![new], self.samples.clone()),
+            Kind::Pictures => (self.samples.clone(), vec![new]),
+        };
+        for font in wanting.iter().filter(|f| f.kind == Kind::Widths) {
+            for &other in shown.iter().filter(|f| f.kind == Kind::Pictures) {
+                if font.prefers(other, self.stand_ins.get(&font.face).copied()) {
+                    self.stand_ins.insert(font.face, other);
+                }
+            }
+        }
+    }
+
+    /// The next smaller size of the face there is, or its own.
+    pub(super) fn smaller(&self, face: Face) -> Face {
+        let sizes = self.sizes.get(&face.of_size(0)).map_or(&[][..], Vec::as_slice);
+        sizes.iter().rev().find(|&&s| s < face.size).map_or(face, |&s| face.of_size(s))
+    }
+
+    pub(super) fn glyph(&self, face: Face, code: u16) -> Option<Glyph<'_>> {
+        let [set, c] = code.to_be_bytes();
+        let &CharacterSet { file, at, kind } = self.sets.get(&(face, set))?;
+        let words = self.files[file].get(at..)?;
+        match kind {
+            Kind::Pictures => pictured(words, c.into()),
+            Kind::Widths => {
+                let mica = *words.get(MICAS_ALONE + usize::from(c)).filter(|&&m| m != NOT_THERE)?;
+                let shown = self.stand_ins.get(&face)?.face;
+                let &CharacterSet { file, at, .. } = self.sets.get(&(shown, set))?;
+                let picture = pictured(self.files[file].get(at..)?, c.into())?;
+                Some(Glyph { mica: mica.into(), ..picture })
+            }
+        }
+    }
+}
+
+/// A character of a character set with pictures.
+fn pictured(words: &[u16], c: usize) -> Option<Glyph<'_>> {
+    let mica = *words.get(MICAS + c).filter(|&&m| m != NOT_THERE)?;
+    let picture = *words.get(PICTURES + c)?;
+    let width = words.get(WIDTHS + c / 2)?.to_be_bytes()[c % 2].into();
+    Some(Glyph {
+        width,
+        mica: mica.into(),
+        left: -i32::from(picture >> 15),
+        right: width + i32::from(picture >> 14 & 1),
+        ascent: (*words.get(ASCENT)? as i16).into(),
+        height: (*words.get(HEIGHT)? as i16).into(),
+        raster: words.get(RASTERS + usize::from(picture & 0x3FFF)..)?,
+    })
+}
+
+/// How the workstation weighs a font: by the letters and accents of its
+/// first character set. One that lacks some of them comes last.
+fn sample(words: &[u16], face: Face, kind: Kind) -> Result<Sample> {
+    let (there, micas) = match kind {
+        Kind::Pictures => (PICTURES, MICAS),
+        Kind::Widths => (MICAS_ALONE, MICAS_ALONE),
+    };
+    let (mut width, mut whole) = (0, true);
+    for c in (b'a'..=b'z').chain([0o301, 0o302, 0o303, 0o361, 0o366, 0o371, 0o372]).map(usize::from) {
+        if word(words, there + c)? == 0 {
+            whole = false;
+        } else {
+            width += u32::from(word(words, micas + c)?);
+        }
+    }
+    let width = if whole || kind == Kind::Widths { width } else { u32::MAX - width };
+    Ok(Sample { face, kind, width })
+}

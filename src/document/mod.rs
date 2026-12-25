@@ -1,0 +1,151 @@
+//! Star, ViewPoint and GlobalView documents: opened read only and drawn as
+//! the workstation shows them. docs/DOCUMENTS.md lists what is covered.
+//!
+//! A stored document is an NSFile with segments: a page of (segment,
+//! length) pairs, then each segment, padded to whole pages. Segment 0 is
+//! the tree of pages and blocks (`zone`), segment 1 the text with its
+//! styles (`text`).
+
+mod draw;
+mod layout;
+mod screen_font;
+mod text;
+mod zone;
+
+#[cfg(test)]
+pub(crate) mod tests;
+
+pub use draw::{Picture, View};
+pub use screen_font::{Face, ScreenFonts};
+
+use layout::Layout;
+use text::Text;
+use zone::{Node, Ref, Zone};
+
+/// Why a document cannot be shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DocumentError {
+    /// Not a stored document at all.
+    NotADocument,
+    /// A length, pointer or count in it leads nowhere.
+    Damaged(&'static str),
+    /// Larger than any workstation could make.
+    TooLarge,
+    /// No page of that number.
+    NoSuchPage,
+}
+
+impl std::fmt::Display for DocumentError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            DocumentError::NotADocument => write!(f, "This is not a document."),
+            DocumentError::Damaged(what) => write!(f, "The document is damaged ({what})."),
+            DocumentError::TooLarge => write!(f, "The document is too large to show."),
+            DocumentError::NoSuchPage => write!(f, "The document has no such page."),
+        }
+    }
+}
+
+type Result<T> = std::result::Result<T, DocumentError>;
+
+/// The bytes of a page of a file.
+const PAGE: usize = 512;
+/// A document's largest side, in points: more than an A0 sheet's.
+const LARGEST: i32 = 4000;
+
+/// Big-endian words, read with every index checked.
+fn word(words: &[u16], at: usize) -> Result<u16> {
+    words.get(at).copied().ok_or(DocumentError::Damaged("it ends early"))
+}
+
+/// Two words, the low one first.
+fn long(words: &[u16], at: usize) -> Result<usize> {
+    Ok(usize::from(word(words, at)?) | usize::from(word(words, at + 1)?) << 16)
+}
+
+fn words(bytes: &[u8]) -> Vec<u16> {
+    bytes.as_chunks::<2>().0.iter().map(|&b| u16::from_be_bytes(b)).collect()
+}
+
+/// The segments of a stored file.
+fn segments(bytes: &[u8]) -> Result<Vec<(u16, &[u8])>> {
+    const MOST: usize = 85;
+    let index = bytes.get(..PAGE).ok_or(DocumentError::NotADocument)?;
+    let count = usize::from(u16::from_be_bytes([index[0], index[1]]));
+    if count == 0 || count > MOST {
+        return Err(DocumentError::NotADocument);
+    }
+    let mut at = PAGE;
+    index[2..].as_chunks::<6>().0.iter().take(count).map(|e| {
+        let len = u32::from_be_bytes([e[2], e[3], e[4], e[5]]) as usize;
+        let end = at.checked_add(len).ok_or(DocumentError::NotADocument)?;
+        let segment = bytes.get(at..end).ok_or(DocumentError::Damaged("a segment is cut off"))?;
+        at = end.next_multiple_of(PAGE);
+        Ok((u16::from_be_bytes([e[0], e[1]]), segment))
+    }).collect()
+}
+
+/// A size in points; on the screen a point is a pixel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Size {
+    pub width: i32,
+    pub height: i32,
+}
+
+/// An open document.
+pub struct Document {
+    zone: Zone,
+    text: Text,
+    pages: Vec<Page>,
+}
+
+/// A page of the page table: where it is and its number.
+#[derive(Clone, Copy)]
+struct Page {
+    at: Ref,
+    number: u16,
+}
+
+impl Document {
+    pub fn open(bytes: &[u8]) -> Result<Document> {
+        let segments = segments(bytes)?;
+        let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
+        let zone = Zone::open(segment(0)?)?;
+        let text = Text::open(segment(1)?)?;
+        let root = zone.node(zone.root())?;
+        // The page table: size, a count, then a reference and a number for each page.
+        const TABLE: usize = 8;
+        let count = usize::from(root.word(6)?);
+        let pages = (0..count).map(|n| Ok(Page { at: Ref(root.word(TABLE + 2 * n)?), number: root.word(TABLE + 2 * n + 1)? })).collect::<Result<_>>()?;
+        Ok(Document { zone, text, pages })
+    }
+
+    pub fn pages(&self) -> usize {
+        self.pages.len()
+    }
+
+    fn page(&self, n: usize) -> Result<Node<'_>> {
+        self.zone.node(self.pages.get(n).ok_or(DocumentError::NoSuchPage)?.at)
+    }
+
+    pub fn page_size(&self, n: usize) -> Result<Size> {
+        let size = self.page(n)?.size()?;
+        if size.width > LARGEST || size.height > LARGEST {
+            return Err(DocumentError::TooLarge);
+        }
+        Ok(size)
+    }
+
+    /// Page `n`, from 0, as the workstation's screen shows it.
+    pub fn draw(&self, n: usize, fonts: &ScreenFonts, view: View) -> Result<Picture> {
+        let size = self.page_size(n)?;
+        let mut picture = Picture::new(size);
+        let layout = Layout::new(&self.text, fonts, self.pages[n].number.to_string());
+        for block in self.zone.blocks(self.page(n)?)? {
+            for line in layout.block(&block)? {
+                picture.line(&line, view);
+            }
+        }
+        Ok(picture)
+    }
+}
