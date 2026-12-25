@@ -52,13 +52,18 @@ pub(super) fn later(words: &[u16]) -> Result<Vec<u16>> {
     const HEAD: usize = 46;
     /// Of a grid only the axes are shown.
     const AXES: u16 = 0x4000;
+    /// A drawing has a pin if it has a grid.
+    const NO_GRID: u16 = 4;
+    const PINNED: u16 = 0x8000;
     let mut turning = Turning { old, new: vec![0; HEAD], seen: HashSet::new() };
     turning.copy(frame + 3, 24, 2)?;
     turning.copy(frame + 6, 28, 12)?;
-    turning.copy(frame + 2, 40, 1)?;
     turning.copy(frame + 32, 4, 4)?;
     turning.copy(frame + 50, 22, 1)?;
     turning.new[44] = AXES;
+    if turning.word(frame + 2)? != NO_GRID {
+        turning.new[43] = PINNED;
+    }
     turning.list(word(words, frame)?, 0, 0, Turning::form)?;
     Ok(turning.new)
 }

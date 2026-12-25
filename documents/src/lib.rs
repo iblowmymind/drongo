@@ -6,6 +6,7 @@
 //! the tree of pages and blocks (`zone`), segment 1 the text with its
 //! styles (`text`).
 
+mod beside;
 mod breaks;
 mod draw;
 mod extract;
@@ -187,6 +188,9 @@ pub struct Document {
     pages: Vec<Page>,
 }
 
+/// What the software keeps beside a document is in this attribute of its file.
+pub const ATTRIBUTE: u32 = 4374;
+
 impl Document {
     pub fn open(bytes: &[u8]) -> Result<Document> {
         let segments = segments(bytes)?;
@@ -194,6 +198,13 @@ impl Document {
         let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
         Ok(Document { zone, text, images: Images::new(&segments), illustrations: Illustrations::new(&segments), pages })
+    }
+
+    /// How it is shown, by what the software keeps in the attribute
+    /// [`ATTRIBUTE`] of its file. Without it nothing is left out.
+    pub fn with_attribute(mut self, stored: &[u16]) -> Document {
+        self.illustrations.detail = beside::detail(stored);
+        self
     }
 
     pub fn pages(&self) -> usize {

@@ -52,8 +52,9 @@ fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
             let at = begins + random.next() as usize % (file.len() - begins);
             file[at] = random.next() as u8;
         }
+        let kept: Vec<u16> = (0..random.next() % 80).map(|_| random.next() as u16 & 0x800F).collect();
         if let Ok(document) = Document::open(&file) {
-            let _ = document.draw(0, &Resources::default(), View::Printed);
+            let _ = document.with_attribute(&kept).draw(0, &Resources::default(), View::Printed);
         }
     }
 }

@@ -331,7 +331,7 @@ pub(crate) mod made {
             Grid::Loose => 0x80,
             Grid::Shown | Grid::Axes => 0xC80,
         };
-        words[40] = if grid == Grid::None { 4 } else { 1 };
+        words[43] = if grid == Grid::None { 0 } else { 0x8000 };
         let mut last = 0;
         for form in forms {
             // Its looks first: the inside, no outline, and the point's.
@@ -1641,6 +1641,20 @@ fn the_pin_of_a_drawing_shows_only_where_it_has_a_grid() {
 }
 
 #[test]
+fn a_document_set_to_outlines_shows_its_drawings_without_fills() {
+    let file = made::illustration(4, &[square(made::BLACK)], made::Grid::None);
+    let ink = |flags: u16| {
+        // What two parts of the editor keep, the second one's flags last.
+        let mut kept = vec![0; 18];
+        kept.extend([5, 1, 0x42, 0, 13, 4, 0x42A, 5, 0, 0, 0, 0, 0, flags]);
+        let picture = Document::open(&file).unwrap().with_attribute(&kept).draw(0, &Resources::default(), View::Printed).unwrap();
+        picture.pixels.iter().filter(|p| **p == [0; 3]).count()
+    };
+    // An area of 20 by 20 pixels, and a line around it.
+    assert_eq!((ink(0), ink(0x8000)), (400, 80));
+}
+
+#[test]
 fn the_dots_of_a_drawings_grid_turn_what_they_stand_on() {
     let draw = |forms: &[made::Form], grid| Document::open(&made::illustration(4, forms, grid)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
     let dark = |picture: &Picture, x: i32, y: i32| picture.pixels[(y * picture.size.width + x) as usize] == [0; 3];
@@ -1681,6 +1695,13 @@ fn a_gray_area_moved_by_a_point_keeps_its_pattern_on_the_page() {
     let row = |picture: &Picture| (21..40).map(|x| picture.pixels[(35 * picture.size.width + x) as usize]).collect::<Vec<_>>();
     assert_eq!(row(&here), row(&there));
     assert!(row(&here).contains(&[0; 3]) && row(&here).contains(&[0xFF; 3]));
+}
+
+#[test]
+fn a_shape_that_leads_too_far_for_the_workstations_numbers_is_not_drawn() {
+    let area = |y: f32| shape(&made::illustration(4, &[made::Form::Area { dark: made::BLACK, corners: [10.0, 40.0, 30.0, 41.0, 30.0, y] }], made::Grid::None));
+    assert_ne!(area(-20_000.0), []);
+    assert_eq!(area(-500_000.0), []);
 }
 
 #[test]

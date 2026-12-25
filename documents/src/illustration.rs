@@ -114,6 +114,17 @@ const TEXTURES: [[u16; 4]; 12] = [
     [0x6666, 0x6666, 0, 0],
 ];
 
+impl Looks {
+    /// Leaves thin black outlines of what is drawn at this scale.
+    fn outlines(&mut self, scale: f32) {
+        const POINT: f32 = 3.0;
+        let end = End { look: 1, size: 1.0, by_width: true };
+        self.outline = Outline { style: Style::Whole, width: 1.0 / scale, dashes: Vec::new(), dark: 1.0, ends: [end; 2] };
+        self.inside = Inside { dark: 0.0, texture: PLAIN, opaque: false };
+        self.marker = Marker { look: 0, width: POINT / scale, dark: 1.0 };
+    }
+}
+
 impl Inside {
     /// Whether there is anything to see.
     fn shown(self) -> bool {
@@ -157,8 +168,19 @@ fn painted(bits: [u16; 4], ground: Option<[u8; 3]>) -> Paint {
     }
 }
 
+/// How much of its drawings a document shows, which the person at the
+/// workstation chooses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(super) enum Detail {
+    #[default]
+    Whole,
+    /// Thin black outlines alone, which are drawn faster.
+    Outlines,
+}
+
 /// The drawings of a document, by their numbers.
 pub(super) struct Illustrations {
+    pub detail: Detail,
     /// The segment that holds them all.
     words: Vec<u16>,
     /// Those of Pro Illustrator 2, by their numbers.
@@ -292,6 +314,7 @@ struct Drawing<'a, 'p> {
     pen: Pen<'p>,
     looks: Looks,
     points: &'a Points,
+    detail: Detail,
     /// Writes the texts.
     show: &'p mut dyn FnMut(&mut Picture, Held),
 }
@@ -313,7 +336,7 @@ impl Illustrations {
             let words = words(bytes);
             Some((older_illustration::number(id, &words)?, older_illustration::later(&words).ok()?))
         });
-        Illustrations { words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
+        Illustrations { detail: Detail::default(), words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
     }
 
     fn record(&self, number: u16) -> Result<Record<'_>> {
@@ -357,6 +380,7 @@ impl Illustrations {
                 margins: [4.0; 4],
             },
             points,
+            detail: self.detail,
             show,
         };
         // What came before the damage is shown.
@@ -376,12 +400,13 @@ impl Drawing<'_, '_> {
         /// Whether what is drawn is drawn to the dots, across or down.
         const HOLDS: u16 = 0xC00;
         const AXES: u16 = 0x4000;
-        const NO_GRID: u16 = 4;
+        /// Whether there is a pin, with a grid or without.
+        const PINNED: u16 = 0x8000;
         const SIZE: f32 = 12.0;
         const ROWS: [u16; 12] = [0x1800, 0x3800, 0x7C00, 0xFE00, 0xFFE0, 0x3FE0, 0x1FC0, 0x0F80, 0x0FC0, 0x0EE0, 0x0C70, 0x0030];
         /// Dots any closer than this many pixels are not shown.
         const CLOSEST: f32 = 3.75;
-        if self.record.word(40)? != NO_GRID {
+        if self.record.word(43)? & PINNED != 0 {
             let [x, y] = self.view.at(self.record.place(36)?);
             let step = self.record.place(4)?;
             let step = [step.x, step.y].map(|step| step * self.view.scale);
@@ -404,6 +429,9 @@ impl Drawing<'_, '_> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         for at in self.record.list(list)? {
             self.record.looks(at, &mut self.looks)?;
+            if self.detail == Detail::Outlines {
+                self.looks.outlines(self.view.scale);
+            }
             self.form(at, deeper)?;
         }
         Ok(())

@@ -8,6 +8,8 @@ use super::stroke::Area;
 const ONE: i64 = 1 << 16;
 /// No drawing on a page reaches farther than this many pixels.
 const FARTHEST: f32 = 30_000.0;
+/// What lies further from its frame is not drawn at all.
+const FARTHEST_SHOWN: i64 = 28_000;
 /// How far a line may stay away from the curve it stands for.
 const CLOSE: i64 = 5 * ONE;
 /// The most often a curve is halved.
@@ -247,6 +249,18 @@ impl Path {
         Path { start, steps: corners.iter().skip(1).copied().chain([start]).map(Step::Line).collect(), closed: true }
     }
 
+    /// Whether it leads to where the workstation has no numbers for. It
+    /// then draws nothing of it.
+    fn too_far(&self) -> bool {
+        let far = |spot: Spot| spot.x.abs().max(spot.y.abs()) > FARTHEST_SHOWN * ONE;
+        far(self.start)
+            || self.steps.iter().any(|&step| match step {
+                Step::Line(end) => far(end),
+                Step::Conic(control, end, _) => far(control) || far(end),
+                Step::Bezier(first, second, end) => far(first) || far(second) || far(end),
+            })
+    }
+
     /// The corners of the path once its curves are lines, and which of them
     /// are the ends of its steps.
     fn corners(&self, grain: Grain) -> Vec<Spot> {
@@ -342,6 +356,9 @@ impl Pen<'_> {
 
     /// Fills everything the outlines go around.
     pub fn fill(&mut self, paths: &[Path], paint: Paint) {
+        if paths.iter().any(Path::too_far) {
+            return;
+        }
         let outlines: Vec<_> = paths.iter().map(|p| p.corners(Grain::Fine)).collect();
         self.outlines(&outlines, paint);
     }
@@ -408,6 +425,9 @@ impl Pen<'_> {
 
     /// Draws along a path.
     pub fn stroke(&mut self, path: &Path, line: Line<'_>, paint: Paint) {
+        if path.too_far() {
+            return;
+        }
         let width = fixed(line.width);
         if width <= THIN && line.dashes.is_empty() && matches!(paint, Paint::Solid(_)) {
             for ends in path.corners(Grain::Thin).windows(2) {

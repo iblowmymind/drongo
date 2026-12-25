@@ -387,7 +387,12 @@ fn a_desktops_icons_tell_where_the_workstation_left_them() {
     let attrs = [(fa::NAME, fa::string_value(b"Memo")), (fa::TYPE, fa::long_value(DOCUMENT)), (4403, vec![5 * 72 + 9, 2 * 72 + 7])].map(|(kind, value)| Attribute { kind, value });
     local.store(&desktop, &attrs, None).unwrap();
     let tom = client(&s, "Tom");
-    let mut at: Vec<_> = tom.files().list(&tom.files().desktop().unwrap()).unwrap().into_iter().map(|e| (e.name, e.at)).collect();
+    let desktop = tom.files().desktop().unwrap();
+    let there = tom.files().list(&desktop).unwrap();
+    // It is an attribute that the workstation's software keeps.
+    let memo = there.iter().find(|e| e.name == "Memo").unwrap();
+    assert_eq!(tom.files().attribute(&desktop.child(&memo.key), 4403), Some(vec![5 * 72 + 9, 2 * 72 + 7]));
+    let mut at: Vec<_> = there.into_iter().map(|e| (e.name, e.at)).collect();
     at.sort();
     assert_eq!(at, [("Memo".to_string(), Some((5, 1))), ("Report".to_string(), None)]);
 }
