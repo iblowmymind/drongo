@@ -1,43 +1,43 @@
 # function	copies	status	note
 MGWExtInterfaceImplA.0	DistSvcConfig	glue	Start: the texts and the zone
-MGWExtInterfaceImplA.27	DistSvcConfig	differs	Offers the sixteen commands; Drongo has the Mail Service 10.0 booklet's commands in `COMMANDS` of src/exec/ms/gateway.rs instead
-MGWExtInterfaceImplA.9	DistSvcConfig	differs	Add Partner; Drongo has the Mail Service 10.0 booklet's commands: Add Foreign Gateway
-MGWExtInterfaceImplA.8	DistSvcConfig	differs	Add Message Domain; Drongo has the Mail Service 10.0 booklet's commands: Add Foreign Domain
-MGWExtInterfaceImplA.5	DistSvcConfig	differs	Asks code name, and which kind when the server has both kinds of ports; Drongo has the Mail Service 10.0 booklet's commands, which have a telephone number for a code name
+MGWExtInterfaceImplA.27	DistSvcConfig	differs	Offers the sixteen commands; src/exec/ms/x400.rs has thirteen of them and gateway.rs the Mail Service 10.0 booklet's for the telephone half; Observe Gateway Log is not built
+MGWExtInterfaceImplA.9	DistSvcConfig	differs	Add Partner; Add Partner takes X.400 partners only, Add Foreign Gateway the others
+MGWExtInterfaceImplA.8	DistSvcConfig	differs	Add Message Domain; Add Message Domain takes X.400 domains only, Add Foreign Domain the others
+MGWExtInterfaceImplA.5	DistSvcConfig	differs	Asks code name, and which kind when the server has both kinds of ports; `ask` asks it; the kind is not asked, as each kind has commands of its own
 MGWExtInterfaceImplA.2	DistSvcConfig	differs	Add Message Domain for a partner by telephone: domain name asked, then its partner; Add Foreign Domain in Drongo
 MGWExtInterfaceImplA.3	DistSvcConfig	differs	Add Partner by telephone: number asked, dialer checked, added, then intervals asked; Add Foreign Gateway in Drongo
-MGWExtInterfaceImplA.4	DistSvcConfig	differs	Add Partner or Message Domain for X.400: country, domains, organization, network, addresses, agent and password; no X.400 in Drongo
+MGWExtInterfaceImplA.4	DistSvcConfig	differs	Add Partner or Message Domain for X.400: country, domains, organization, network, addresses, agent and password; `add_partner` and `add_domain` of src/exec/ms/x400.rs; the network address is `host:port`, so X.25 and SNPA are not asked
 MGWExtInterfaceImplA.28	DistSvcConfig	glue	Of adding for X.400: frees the nine texts
-MGWExtInterfaceImplA.7	DistSvcConfig	differs	Change Code Name: old and new; no code names in Drongo
-MGWExtInterfaceImplA.11	DistSvcConfig	differs	Change Partner: code name asked, 191 for a message domain; Change Foreign Gateway
+MGWExtInterfaceImplA.7	DistSvcConfig	match	Change Code Name: old and new; `change_code_name` with `rename_x400`
+MGWExtInterfaceImplA.11	DistSvcConfig	differs	Change Partner: code name asked, 191 for a message domain; `change_partner` for X.400, Change Foreign Gateway for telephone
 MGWExtInterfaceImplA.12	DistSvcConfig	differs	Of a telephone partner: add, change or delete an interval or change the number, 72 for an unknown start; the four choices of Change Foreign Gateway
-MGWExtInterfaceImplA.13	DistSvcConfig	differs	Of an X.400 partner: address, agent name, passwords, each kept when empty; no X.400 in Drongo
+MGWExtInterfaceImplA.13	DistSvcConfig	match	Of an X.400 partner: address, agent name, passwords, each kept when empty; `change_partner`, where an empty answer keeps what is there
 MGWExtInterfaceImplA.29	DistSvcConfig	glue	Of changing an X.400 partner: frees what was read
-MGWExtInterfaceImplA.15	DistSvcConfig	differs	Delete Partner; Drongo has the Mail Service 10.0 booklet's commands: Delete Foreign Gateway
-MGWExtInterfaceImplA.16	DistSvcConfig	differs	Delete Message Domain; Drongo has the Mail Service 10.0 booklet's commands: Delete Foreign Domain
-MGWExtInterfaceImplA.6	DistSvcConfig	differs	Deletes a partner or a domain after asking, warning of the domains behind a partner; Delete Foreign Gateway and Delete Foreign Domain do each
-MGWExtInterfaceImplA.10	DistSvcConfig	differs	List Partners: those that match a pattern, with their domains; List Foreign Gateways and List Foreign Domains show all
+MGWExtInterfaceImplA.15	DistSvcConfig	differs	Delete Partner; Delete Partner for X.400, Delete Foreign Gateway for telephone
+MGWExtInterfaceImplA.16	DistSvcConfig	differs	Delete Message Domain; Delete Message Domain for X.400, Delete Foreign Domain for the others
+MGWExtInterfaceImplA.6	DistSvcConfig	differs	Deletes a partner or a domain after asking, warning of the domains behind a partner; `delete_partner` and `delete_domain`, and the two Foreign commands, each for its own kind
+MGWExtInterfaceImplA.10	DistSvcConfig	differs	List Partners: those that match a pattern, with their domains; List Partners for X.400, List Foreign Gateways and Domains for telephone, which take no pattern
 MGWExtInterfaceImplA.34	DistSvcConfig	glue	Of the list: one domain by its kind
 MGWExtInterfaceImplA.31	DistSvcConfig	glue	Of the list: one partner that matches, then its domains
 MGWExtInterfaceImplA.21	DistSvcConfig	match	Show Partner: number, intervals, domains, last transfer and the reason of a failure among 21: Show Foreign Gateway; `Foreign` keeps the reason in words
-MGWExtInterfaceImplA.14	DistSvcConfig	differs	Show Message Domain: its names and its partner; List Foreign Domains shows domain and number
+MGWExtInterfaceImplA.14	DistSvcConfig	differs	Show Message Domain: its names and its partner; Show Message Domain for X.400; List Foreign Domains shows domain and number
 MGWExtInterfaceImplA.30	DistSvcConfig	glue	Of showing a domain: frees what was read
-MGWExtInterfaceImplA.22	DistSvcConfig	differs	Show Mail Gateway Info: how each port is used; the booklet has no such command, and `change_port` shows Drongo's address as its default
+MGWExtInterfaceImplA.22	DistSvcConfig	differs	Show Mail Gateway Info: how each port is used; Show Mail Gateway Info shows the X.400 data; `change_port` shows the telephone half's address as its default
 MGWExtInterfaceImplA.23	DistSvcConfig	differs	Show Port Statistics: of the mail or of the line, then the counts; Show RS232C Port Statistics
 MGWExtInterfaceImplA.17	DistSvcConfig	match	Expunge Mail Gateway: confirm, then all is deleted: the command of the same name
-MGWExtInterfaceImplA.19	DistSvcConfig	differs	Add Mail Gateway Info: X.400 data or telephone, by the server's options, error 7 when there already; Change RS232C Port sets what Drongo has
+MGWExtInterfaceImplA.19	DistSvcConfig	differs	Add Mail Gateway Info: X.400 data or telephone, by the server's options, error 7 when there already; Add Mail Gateway Info asks the X.400 data; Change RS232C Port sets the telephone half
 MGWExtInterfaceImplA.20	DistSvcConfig	differs	Of telephone: number and dialer, RS366 or Hayes, then the port is taken; Change RS232C Port asks the same two
-MGWExtInterfaceImplA.25	DistSvcConfig	differs	Change Mail Gateway Info: of X.400 or of telephone; Change RS232C Port
+MGWExtInterfaceImplA.25	DistSvcConfig	differs	Change Mail Gateway Info: of X.400 or of telephone; Change Mail Gateway Info for X.400, Change RS232C Port for telephone
 MGWExtInterfaceImplA.18	DistSvcConfig	differs	Change of the gateway's port: number and dialer, or both kept; Change RS232C Port sets an address and dialer
 MGWExtInterfaceImplA.32	DistSvcConfig	glue	Of changing the port: number and dialer as they were
-MGWExtInterfaceImplA.24	DistSvcConfig	differs	Delete Mail Gateway Info: warns, then port, X.400 data and its Clearinghouse entries; Expunge Mail Gateway deletes all of Drongo's
+MGWExtInterfaceImplA.24	DistSvcConfig	differs	Delete Mail Gateway Info: warns, then port, X.400 data and its Clearinghouse entries; Delete Mail Gateway Info takes the X.400 data and its partners away; Expunge Mail Gateway deletes all, and X.400 has no Clearinghouse entries
 MGWExtInterfaceImplA.26	DistSvcConfig	glue	At the start: finds the server's port set for the gateway
 MGWExtInterfaceImplA.33	DistSvcConfig	glue	Of the start: whether a port is the gateway's, asynchronous or not
 MGWExtInterfaceImplA.1	DistSvcConfig	glue	Gets a text by its number
 MGWExtInterfaceImplB.0	DistSvcConfig	glue	Start: the texts
 MGWExtInterfaceImplB.15	DistSvcConfig	glue	Finds the partner that a line of 37 words belongs to
 MGWExtInterfaceImplB.11	DistSvcConfig	match	Changes an interval: the old one deleted, the new one added, and the old one back if the new one overlaps: `change_foreign_gateway`, its second choice
-MGWExtInterfaceImplB.12	DistSvcConfig	differs	Whether an X.400 organization or number is the server's own or in use; no X.400 in Drongo
+MGWExtInterfaceImplB.12	DistSvcConfig	match	Whether an X.400 organization or number is the server's own or in use; `add_x400_domain`, `Refused::ServedHere` and `OrganizationExists`
 MGWExtInterfaceImplB.46	DistSvcConfig	glue	Of an organization in use: compares one domain
 MGWExtInterfaceImplB.54	DistSvcConfig	glue	Of an organization in use: goes through a partner's domains
 MGWExtInterfaceImplB.20	DistSvcConfig	differs	Changes the partners' numbers after the dialer changed; Drongo's addresses have no dialer's form
@@ -49,7 +49,7 @@ MGWExtInterfaceImplB.13	DistSvcConfig	match	Shows a partner's number: Show Forei
 MGWExtInterfaceImplB.34	DistSvcConfig	match	Asks a first interval, 7 when it is there, split at midnight when needed: `ask_interval` and `intervals`
 MGWExtInterfaceImplB.10	DistSvcConfig	match	Finds an interval by its start and gives its stop: `known` start in Change calling interval
 MGWExtInterfaceImplB.41	DistSvcConfig	glue	Of an interval: frees the partner
-MGWExtInterfaceImplB.22	DistSvcConfig	differs	Whether an X.400 partner without administration domain exists, as only one may; none in Drongo
+MGWExtInterfaceImplB.22	DistSvcConfig	match	Whether an X.400 partner without administration domain exists, as only one may; `add_x400_domain`, `Refused::AdministrationExists`
 MGWExtInterfaceImplB.40	DistSvcConfig	glue	Of the administration domain: whether one is there
 MGWExtInterfaceImplB.48	DistSvcConfig	glue	Of the administration domain: goes through a partner's domains
 MGWExtInterfaceImplB.32	DistSvcConfig	glue	Frees a partner's address
@@ -58,9 +58,9 @@ MGWExtInterfaceImplB.27	DistSvcConfig	match	Asks a foreign domain, at most 20 ch
 MGWExtInterfaceImplB.9	DistSvcConfig	match	Asks a time of day and gives its minutes: `parse_time`
 MGWExtInterfaceImplB.37	DistSvcConfig	differs	Asks which RS232C port, again until it is set for the gateway; Drongo's gateway has its own address
 MGWExtInterfaceImplB.43	DistSvcConfig	glue	Of asking a port: whether it is one of the gateway's
-MGWExtInterfaceImplB.24	DistSvcConfig	differs	Asks the X.400 data of this side: country, domains, agent, password, addresses; none in Drongo
+MGWExtInterfaceImplB.24	DistSvcConfig	differs	Asks the X.400 data of this side: country, domains, agent, password, addresses; `ask_info` of src/exec/ms/x400.rs; the network address is `host:port` and there is no X.25 number
 MGWExtInterfaceImplB.42	DistSvcConfig	glue	Of asking X.400 data: frees all of it
-MGWExtInterfaceImplB.39	DistSvcConfig	differs	Whether a domain or a partner's domain is an administration domain; none in Drongo
+MGWExtInterfaceImplB.39	DistSvcConfig	differs	Whether a domain or a partner's domain is an administration domain; `Reach::Administration` says it
 MGWExtInterfaceImplB.36	DistSvcConfig	match	Whether a partner has domains behind it: the warning in Delete Foreign Gateway
 MGWExtInterfaceImplB.44	DistSvcConfig	glue	Of the warning: frees the partner's record
 MGWExtInterfaceImplB.29	DistSvcConfig	match	Deleting is offered to who enabled, started or stopped: `delete_foreign_gateway` and `delete_foreign_domain`, `Access::Enabled`
@@ -72,21 +72,21 @@ MGWExtInterfaceImplB.31	DistSvcConfig	differs	Observe Gateway Log: how many entr
 MGWExtInterfaceImplB.49	DistSvcConfig	glue	Of the log: shows one entry's characters
 MGWExtInterfaceImplB.5	DistSvcConfig	match	Shows a time, or none when it never was: Last attempted transfer of Show Foreign Gateway
 MGWExtInterfaceImplB.23	DistSvcConfig	glue	Shows a domain and its organization
-MGWExtInterfaceImplB.16	DistSvcConfig	differs	Shows a transfer agent's refusal, one of 21; no transfer agent in Drongo
-MGWExtInterfaceImplB.25	DistSvcConfig	differs	Shows this side's data for each port; `change_port` offers address and dialer as they are
+MGWExtInterfaceImplB.16	DistSvcConfig	differs	Shows a transfer agent's refusal, one of 21; `words` of src/mail/gateway/x400/agent.rs gives the texts for those TCP and Drongo's transfer have
+MGWExtInterfaceImplB.25	DistSvcConfig	differs	Shows this side's data for each port; Show Mail Gateway Info for X.400; `change_port` offers address and dialer as they are
 MGWExtInterfaceImplB.2	DistSvcConfig	glue	Shows a warning or an error by its number
 MGWExtInterfaceImplB.38	DistSvcConfig	differs	Shows the counts: of a partner its three times and four counts, of a line its frames; `Runtime` has messages, bytes and failures
 MGWExtInterfaceImplB.45	DistSvcConfig	match	Of the counts: a partner's last call begun, last good one, last try, and its counts: Show Foreign Gateway
 MGWExtInterfaceImplB.50	DistSvcConfig	glue	Of the counts: shows a number in its text
 MGWExtInterfaceImplB.47	DistSvcConfig	differs	Of the counts: a line's frames sent, refused, repeated; a TCP connection has none
-MGWExtInterfaceImplB.17	DistSvcConfig	differs	Shows an X.400 address and session; none in Drongo
+MGWExtInterfaceImplB.17	DistSvcConfig	differs	Shows an X.400 address and session; Show Mail Gateway Info and Show Partner show selector and `host:port`
 MGWExtInterfaceImplB.3	DistSvcConfig	glue	Shows an error and ends the command
 MGWExtInterfaceImplB.8	DistSvcConfig	glue	A session address or an X.25 number as text
 MGWExtInterfaceImplB.55	DistSvcConfig	glue	Of a session address: takes the text over
 MGWExtInterfaceImplB.7	DistSvcConfig	glue	Two typed texts into an X.400 session address
 MGWExtInterfaceImplB.6	DistSvcConfig	glue	A network address as text
 MGWExtInterfaceImplB.51	DistSvcConfig	glue	Of an address: takes the text over
-MGWExtInterfaceImplB.35	DistSvcConfig	differs	Takes the X.400 administration domain away and saves this side's data; none in Drongo
+MGWExtInterfaceImplB.35	DistSvcConfig	differs	Takes the X.400 administration domain away and saves this side's data; `set_x400_own`; the administration domain is a blank, as this side has no provider
 MGWExtInterfaceImplB.53	DistSvcConfig	glue	Of saving: frees the old data
 MGWExtInterfaceImplB.1	DistSvcConfig	glue	Gets one of this module's texts by number
 MGWExtInterfaceImplB.4	DistSvcConfig	glue	Turns a typed text into characters of the server's set
@@ -98,25 +98,25 @@ MGWExtInterfaceImplC.15	DistSvcConfig	glue	Copies a session address
 MGWExtInterfaceImplC.13	DistSvcConfig	glue	Copies an X.25 number
 MGWExtInterfaceImplC.14	DistSvcConfig	glue	Compares two X.400 domains' four names
 MGWExtInterfaceImplC.21	DistSvcConfig	glue	Makes an empty text
-MGWExtInterfaceImplC.16	DistSvcConfig	differs	Asks a session address again until it is right or empty; none in Drongo
+MGWExtInterfaceImplC.16	DistSvcConfig	differs	Asks a session address again until it is right or empty; an address that `dial_address` doesn't take is asked again; a selector may be any text
 MGWExtInterfaceImplC.24	DistSvcConfig	glue	Of a session address: takes over the text to show
 MGWExtInterfaceImplC.25	DistSvcConfig	glue	Of a session address: frees the texts
 MGWExtInterfaceImplC.20	DistSvcConfig	differs	Asks a number and checks that the dialer can dial it; Drongo checks an address in `dial_address`
 MGWExtInterfaceImplC.6	DistSvcConfig	differs	Turns a number back from the dialer's form to show it; `host:port` is shown as typed
 MGWExtInterfaceImplC.7	DistSvcConfig	glue	Shows a text with warning or error before it
-MGWExtInterfaceImplC.4	DistSvcConfig	differs	Shows a network address, agent and session of an X.400 partner; none in Drongo
+MGWExtInterfaceImplC.4	DistSvcConfig	match	Shows a network address, agent and session of an X.400 partner; Show Partner, which shows the password as stars
 MGWExtInterfaceImplC.29	DistSvcConfig	glue	Of showing: takes over a second text of an address
 MGWExtInterfaceImplC.26	DistSvcConfig	glue	Of showing: takes over a text of an address
 MGWExtInterfaceImplC.11	DistSvcConfig	match	Shows an interval's start and stop as hours and minutes: `time_text`
 MGWExtInterfaceImplC.22	DistSvcConfig	glue	Of an interval: two digits
-MGWExtInterfaceImplC.19	DistSvcConfig	differs	Shows this side's X.400 names, with none for an empty one; no such names in Drongo
+MGWExtInterfaceImplC.19	DistSvcConfig	match	Shows this side's X.400 names, with none for an empty one; Show Mail Gateway Info
 MGWExtInterfaceImplC.18	DistSvcConfig	differs	Shows the gateway's port with number and dialer; `change_port` shows Drongo's as the default
 MGWExtInterfaceImplC.28	DistSvcConfig	differs	Of the port: RS366 or Hayes with the number; `change_port` says the dialer that is set
 MGWExtInterfaceImplC.2	DistSvcConfig	glue	Shows an error with a text behind it and ends the command
 MGWExtInterfaceImplC.17	DistSvcConfig	glue	Waits for a key after the log is shown
 MGWExtInterfaceImplC.5	DistSvcConfig	differs	Turns a number into the form of a dialer: pauses and tones for RS366, others for Hayes; `host:port` has one form
 MGWExtInterfaceImplC.1	DistSvcConfig	glue	Gets one of these texts by number
-MGWExtInterfaceImplC.8	DistSvcConfig	differs	Shows an X.400 session address; none in Drongo
+MGWExtInterfaceImplC.8	DistSvcConfig	differs	Shows an X.400 session address; the selector is shown as text
 MGWExtInterfaceImplC.27	DistSvcConfig	glue	Of showing a session: takes over its text
 MGWExtInterfaceImplC.9	DistSvcConfig	glue	Asks and reads one address
 MGWExtInterfaceImplC.3	DistSvcConfig	glue	Turns a typed number into the server's characters
@@ -131,7 +131,7 @@ MGWMessageKeysImpl.0	DistSvcConfig	glue	Start: calls the registering
 MGWMessageKeysImpl.5	DistSvcConfig	glue	Gives the handle of the texts
 MGWMessageKeysImpl.3	DistSvcConfig	glue	Registers all three parts of the texts, or takes those of the message file
 MGWMessageKeysImpl.1	DistSvcConfig	differs	The older texts: partners' numbers, intervals and the ways a call fails; src/mail/gateway.rs says those that a TCP connection can have
-MGWMessageKeysImpl.2	DistSvcConfig	differs	The texts of the X.400 commands and questions, as Add Partner and Enter remote NSAP; not in Drongo, which has no X.400
+MGWMessageKeysImpl.2	DistSvcConfig	differs	The texts of the X.400 commands and questions, as Add Partner and Enter remote NSAP; src/exec/ms/x400.rs has those of the questions Drongo asks; X.25 and SNPA are not among them
 MGWMessageKeysImpl.4	DistSvcConfig	differs	The refusals and statistics' texts: `Refused::text` has those of the commands that Drongo has
 MGWControlImplA.0	DistSvcConfig	glue	Start: states cleared, own name read
 MGWControlImplA.22	DistSvcConfig	differs	Which of the two software options 40 and 266 are on; Drongo has no such options
@@ -140,41 +140,41 @@ MGWControlImplA.34	DistSvcConfig	glue	Whether a body part's kind is 24
 MGWControlImplA.25	DistSvcConfig	differs	Whether a recipient is the gateway's own mailbox "Mail Gateway"; Drongo's gateway has none, such mail returns
 MGWControlImplA.12	DistSvcConfig	differs	Turns the gateway's special test operation on or off; none in Drongo
 MGWControlImplA.33	DistSvcConfig	glue	Before the start: the queue of the telephone partners and the log
-MGWControlImplA.31	DistSvcConfig	differs	Starts the gateway: zone, X.400 session, process and telephone calls, each if the options allow; `listen`
+MGWControlImplA.31	DistSvcConfig	differs	Starts the gateway: zone, X.400 session, process and telephone calls, each if the options allow; `listen` answers both kinds of address, and `send_due` starts what waits
 MGWControlImplA.19	DistSvcConfig	differs	Stops the gateway: policies closed, its process ended, telephone calls ended, log closed; `stop_listening` and the Mail Service's stop
 MGWControlImplA.32	DistSvcConfig	glue	Gives the queue's number for the gateway
-MGWControlImplA.30	DistSvcConfig	differs	Puts a message on the queue of its partner, telephone or X.400, by looking the partner up; `queue_for_gateway` knows one kind
+MGWControlImplA.30	DistSvcConfig	match	Puts a message on the queue of its partner, telephone or X.400, by looking the partner up; `queue_for_gateway` asks `x400_route` too, and queues the mail under the partner's line
 MGWControlImplA.38	DistSvcConfig	glue	Of queueing: whether a partner's domains are of the telephone kind
 MGWControlImplA.15	DistSvcConfig	glue	Reads a queued mail's recipients into an array, ten at a time
 MGWControlImplA.24	DistSvcConfig	glue	Whether there's room on the disk for a message, with a reserve
 MGWControlImplA.26	DistSvcConfig	glue	Makes the name of the gateway's own mailbox from three texts
 MGWControlImplA.16	DistSvcConfig	glue	Turns a mail heading into an X.400 one
-MGWControlImplA.17	DistSvcConfig	differs	Sends one queued mail out: recipients checked, X.400 message made, sent, logged; there is no X.400 in Drongo to send it to
+MGWControlImplA.17	DistSvcConfig	match	Sends one queued mail out: recipients checked, X.400 message made, sent, logged; `transfer` and `make_message` of src/mail/gateway/x400/agent.rs
 MGWControlImplA.36	DistSvcConfig	glue	Of sending out: frees what was made
-MGWControlImplA.28	DistSvcConfig	differs	Handles an X.400 message that came in: recipients to mailboxes, forwarded to others, or a report back; there is no X.400 in Drongo to send it to
+MGWControlImplA.28	DistSvcConfig	differs	Handles an X.400 message that came in: recipients to mailboxes, forwarded to others, or a report back; `deliver`; a recipient reached only through a partner is reported to the sender, not passed on
 MGWControlImplA.39	DistSvcConfig	glue	Of a message that came in: frees what was made
 MGWControlImplA.3	DistSvcConfig	glue	Reads a mail's heading, its id and the forwarding map
 MGWControlImplA.4	DistSvcConfig	glue	Which recipients' part of an X.400 message counts, by its kind
 MGWControlImplA.18	DistSvcConfig	glue	Which halves of the gateway the options allow
 MGWControlImplA.6	DistSvcConfig	glue	Frees the names of a mail's envelope
 MGWControlImplA.1	DistSvcConfig	glue	Frees an X.400 message by its description
-MGWControlImplA.21	DistSvcConfig	differs	Sends a report on an X.400 message that couldn't be delivered here; there is no X.400 in Drongo to send it to
-MGWControlImplA.5	DistSvcConfig	differs	Sends a forwarded X.400 message on through the gateway, or logs why not; there is no X.400 in Drongo to send it to
+MGWControlImplA.21	DistSvcConfig	match	Sends a report on an X.400 message that couldn't be delivered here; the router's report goes to the sender's partner by `make_report`
+MGWControlImplA.5	DistSvcConfig	differs	Sends a forwarded X.400 message on through the gateway, or logs why not; Drongo passes no X.400 mail from one partner to another: `refuse_gateways` has it reported
 MGWControlImplA.14	DistSvcConfig	glue	Which address of a recipient to use, by the kind of the message
-MGWControlImplA.29	DistSvcConfig	differs	Handles an X.400 report that came in: a delivery notice for a mail sent from here; there is no X.400 in Drongo to send it to
+MGWControlImplA.29	DistSvcConfig	match	Handles an X.400 report that came in: a delivery notice for a mail sent from here; `heard`
 MGWControlImplA.20	DistSvcConfig	glue	Start of the start: the queue's number for the gateway, and the own name
-MGWControlImplA.13	DistSvcConfig	differs	The process of outgoing X.400 mail: takes a message off queue 4, sends it, puts it back or makes a report; `call_due` does this for the queue Drongo has
-MGWControlImplA.8	DistSvcConfig	differs	A message came in from X.400: reads it, handles it as message or report, and says whether to keep the connection; there is no X.400 in Drongo to send it to
-MGWControlImplA.23	DistSvcConfig	differs	Routes an X.400 message's recipients: each mailbox here, a partner, or nobody; there is no X.400 in Drongo to send it to
-MGWControlImplA.10	DistSvcConfig	differs	Sends a message to each partner's transfer agent that its recipients need; there is no X.400 in Drongo to send it to
-MGWControlImplA.2	DistSvcConfig	differs	Turns an X.400 message or report into a Clearinghouse mail: envelope, heading, body, then to the mail queue; there is no X.400 in Drongo to send it to
+MGWControlImplA.13	DistSvcConfig	match	The process of outgoing X.400 mail: takes a message off queue 4, sends it, puts it back or makes a report; `send_due` starts a thread for each partner with mail waiting; `send` gives up what is too old
+MGWControlImplA.8	DistSvcConfig	match	A message came in from X.400: reads it, handles it as message or report, and says whether to keep the connection; `take`, which refuses what it could not keep, so that it comes again
+MGWControlImplA.23	DistSvcConfig	differs	Routes an X.400 message's recipients: each mailbox here, a partner, or nobody; `names::here` and the router: each mailbox here, else reported
+MGWControlImplA.10	DistSvcConfig	match	Sends a message to each partner's transfer agent that its recipients need; `transfer`, a partner at a time
+MGWControlImplA.2	DistSvcConfig	match	Turns an X.400 message or report into a Clearinghouse mail: envelope, heading, body, then to the mail queue; `deliver` with `convert::incoming`
 MGWControlImplA.35	DistSvcConfig	glue	Of a new mail: gives each recipient to the envelope
-MGWControlImplA.27	DistSvcConfig	differs	Reads a queued mail back into an X.400 envelope with its report, heading and map; there is no X.400 in Drongo to send it to
+MGWControlImplA.27	DistSvcConfig	differs	Reads a queued mail back into an X.400 envelope with its report, heading and map; the mail stays in the mail database; `make_message` and `make_report` read it from there
 MGWControlImplA.37	DistSvcConfig	glue	Of reading back: frees mail, heading and envelope
-MGWControlImplA.7	DistSvcConfig	differs	Makes the X.400 body from a mail's parts: as it is, or turned to text for a partner that needs it; there is no X.400 in Drongo to send it to
+MGWControlImplA.7	DistSvcConfig	differs	Makes the X.400 body from a mail's parts: as it is, or turned to text for a partner that needs it; `convert::outgoing` turns notes to text for every partner, other parts go as they are
 MGWControlImplA.9	DistSvcConfig	glue	Writes the X.400 envelope and heading in its coding
 MGWControlImplB.0	DistSvcConfig	glue	Start: a timer of 900 s
-MGWControlImplB.14	DistSvcConfig	differs	Whether a partner is of an older X.400 release; there is no X.400 in Drongo to send it to
+MGWControlImplB.14	DistSvcConfig	differs	Whether a partner is of an older X.400 release; every partner is taken for one of 1984's release
 MGWControlImplB.30	DistSvcConfig	glue	Of the release: finds the first domain of the partner
 MGWControlImplB.28	DistSvcConfig	glue	Of the release: looks at a partner's domains
 MGWControlImplB.11	DistSvcConfig	differs	Switches between two rules for recipients; Drongo has one
@@ -187,64 +187,64 @@ MGWControlImplB.19	DistSvcConfig	glue	Logs that a report was asked for
 MGWControlImplB.16	DistSvcConfig	glue	Logs that a message was dropped, with its name
 MGWControlImplB.13	DistSvcConfig	glue	Logs that a report came in, with the message's name
 MGWControlImplB.26	DistSvcConfig	glue	Makes a report's recipients with reason 16, no report yet
-MGWControlImplB.23	DistSvcConfig	differs	Turns an X.400 originator into a Clearinghouse name for the report; there is no X.400 in Drongo to send it to
-MGWControlImplB.24	DistSvcConfig	differs	Writes the X.400 message that couldn't be sent into the report, as body 25600; there is no X.400 in Drongo to send it to
+MGWControlImplB.23	DistSvcConfig	match	Turns an X.400 originator into a Clearinghouse name for the report; `x400_name`
+MGWControlImplB.24	DistSvcConfig	differs	Writes the X.400 message that couldn't be sent into the report, as body 25600; the sender's returned mail has its parts attached, as for any other gateway; no part 25600
 MGWControlImplB.5	DistSvcConfig	glue	Opens a mail to be written with its envelope, 25,600 bytes at first
 MGWControlImplB.17	DistSvcConfig	glue	Whether a reason is 2, try again
-MGWControlImplB.15	DistSvcConfig	differs	Sends an X.400 message to a transfer agent: opens the connection or uses it, body written in pieces; there is no X.400 in Drongo to send it to
+MGWControlImplB.15	DistSvcConfig	match	Sends an X.400 message to a transfer agent: opens the connection or uses it, body written in pieces; `Session::open` and `Session::send` of src/mail/gateway/x400/rts.rs
 MGWControlImplB.27	DistSvcConfig	glue	Of sending: writes the body to the connection
-MGWControlImplB.12	DistSvcConfig	differs	Turns the session's reasons into the numbers of the log; there is no X.400 in Drongo to send it to
-MGWControlImplB.21	DistSvcConfig	differs	Turns the session's refusals into a report's two numbers; there is no X.400 in Drongo to send it to
+MGWControlImplB.12	DistSvcConfig	differs	Turns the session's reasons into the numbers of the log; `words` gives the text itself
+MGWControlImplB.21	DistSvcConfig	differs	Turns the session's refusals into a report's two numbers; mail that could not be sent waits, and `give_up_old` returns it with `Reason::Timeout`
 MGWControlImplB.10	DistSvcConfig	glue	Parts a recipient list into those to serve and those to return
 MGWControlImplB.1	DistSvcConfig	glue	Copies one recipient, or takes the empty one
 MGWControlImplB.3	DistSvcConfig	glue	Chooses how a recipient is copied: as it is or turned
 MGWControlImplB.4	DistSvcConfig	glue	Whether there is quota for so many recipients
-MGWControlImplB.6	DistSvcConfig	differs	This side's X.400 country and domains out of the gateway's data; `local_gateway` has none
-MGWControlImplB.7	DistSvcConfig	differs	Whether an X.400 recipient is served here: own domain, and an organization that the Clearinghouse has; there is no X.400 in Drongo to send it to
+MGWControlImplB.6	DistSvcConfig	match	This side's X.400 country and domains out of the gateway's data; `x400_domain`
+MGWControlImplB.7	DistSvcConfig	differs	Whether an X.400 recipient is served here: own domain, and an organization that the Clearinghouse has; `names::here` compares the domain; whether the user exists is asked of the Clearinghouse when the mail is routed
 MGWControlImplB.32	DistSvcConfig	glue	Of served here: compares administration domains, where nothing means the own
 MGWControlImplB.29	DistSvcConfig	glue	Of served here: asks the organizations known, reading them if needed
-MGWControlImplB.2	DistSvcConfig	differs	Turns a recipient's Clearinghouse name into an X.400 one with this side's domain; there is no X.400 in Drongo to send it to
+MGWControlImplB.2	DistSvcConfig	match	Turns a recipient's Clearinghouse name into an X.400 one with this side's domain; `names::abroad`
 MGWControlImplB.9	DistSvcConfig	glue	Puts an attached message into a body part
 MGWControlImplB.8	DistSvcConfig	glue	Writes an attached message into a new mail with its heading
 MGWControlImplB.33	DistSvcConfig	glue	Of an attached message: gives each recipient to the envelope
-MGWOSIControlImpl.0	DistSvcConfig	differs	Start: the OSI network not running; no X.400 in Drongo
-MGWOSIControlImpl.15	DistSvcConfig	differs	Tells the running network of a new partner's address; no X.400 in Drongo
-MGWOSIControlImpl.8	DistSvcConfig	differs	Tells the network layer of a partner's X.25 number by its address; no X.400 in Drongo
-MGWOSIControlImpl.19	DistSvcConfig	differs	Tells the running network that a partner is gone; no X.400 in Drongo
+MGWOSIControlImpl.0	DistSvcConfig	differs	Start: the OSI network not running; Drongo's partners are on TCP by RFC 1006, so there is no OSI network to start
+MGWOSIControlImpl.15	DistSvcConfig	differs	Tells the running network of a new partner's address; a partner's `host:port` is looked up at each call, nothing is told
+MGWOSIControlImpl.8	DistSvcConfig	differs	Tells the network layer of a partner's X.25 number by its address; there is no X.25 under Drongo's gateway
+MGWOSIControlImpl.19	DistSvcConfig	differs	Tells the running network that a partner is gone; nothing is told, `delete_x400_partner` is enough
 MGWOSIControlImpl.18	DistSvcConfig	glue	Makes the two X.25 ends of the port
-MGWOSIControlImpl.22	DistSvcConfig	differs	Shows this side's X.25 number; no X.400 in Drongo
+MGWOSIControlImpl.22	DistSvcConfig	differs	Shows this side's X.25 number; there is no X.25 number; Show Mail Gateway Info shows `host:port`
 MGWOSIControlImpl.6	DistSvcConfig	glue	An empty X.25 address
-MGWOSIControlImpl.17	DistSvcConfig	differs	Shows a network address as digits, by three kinds; no X.400 in Drongo
-MGWOSIControlImpl.20	DistSvcConfig	differs	Starts OSI: port, X.25, network, transport and transfer, undone when one fails; no X.400 in Drongo
-MGWOSIControlImpl.21	DistSvcConfig	differs	Stops OSI in the reverse order; no X.400 in Drongo
-MGWOSIControlImpl.16	DistSvcConfig	differs	Reads a typed X.25 number of up to 14 digits and its extension; no X.400 in Drongo
+MGWOSIControlImpl.17	DistSvcConfig	differs	Shows a network address as digits, by three kinds; `host:port` is shown as typed
+MGWOSIControlImpl.20	DistSvcConfig	differs	Starts OSI: port, X.25, network, transport and transfer, undone when one fails; `listen` binds the TCP address
+MGWOSIControlImpl.21	DistSvcConfig	differs	Stops OSI in the reverse order; `stop_listening`
+MGWOSIControlImpl.16	DistSvcConfig	differs	Reads a typed X.25 number of up to 14 digits and its extension; there is no X.25 number to type
 MGWOSIControlImpl.3	DistSvcConfig	glue	Shows one hexadecimal digit in a text
-MGWOSIControlImpl.11	DistSvcConfig	differs	Tells the network layer of all X.25 partners at the start; no X.400 in Drongo
+MGWOSIControlImpl.11	DistSvcConfig	differs	Tells the network layer of all X.25 partners at the start; there is no X.25 under Drongo's gateway
 MGWOSIControlImpl.23	DistSvcConfig	glue	Of the start: gives one partner's number to the network
-MGWOSIControlImpl.12	DistSvcConfig	differs	Checks an address typed as two parts with a point; no X.400 in Drongo
-MGWOSIControlImpl.4	DistSvcConfig	differs	Makes an X.25 address of twelve digits from a partner's; no X.400 in Drongo
+MGWOSIControlImpl.12	DistSvcConfig	differs	Checks an address typed as two parts with a point; `dial_address` checks `host:port`
+MGWOSIControlImpl.4	DistSvcConfig	differs	Makes an X.25 address of twelve digits from a partner's; there is no X.25 under Drongo's gateway
 MGWOSIControlImpl.2	DistSvcConfig	glue	A number as a character
-MGWOSIControlImpl.14	DistSvcConfig	differs	Starts the transport service and its class on the network; no X.400 in Drongo
-MGWOSIControlImpl.13	DistSvcConfig	differs	Starts the X.25 line with this side's facilities; no X.400 in Drongo
+MGWOSIControlImpl.14	DistSvcConfig	differs	Starts the transport service and its class on the network; transport class 0 on TCP, src/mail/gateway/x400/transport.rs
+MGWOSIControlImpl.13	DistSvcConfig	differs	Starts the X.25 line with this side's facilities; there is no X.25 under Drongo's gateway
 MGWOSIControlImpl.7	DistSvcConfig	glue	A character's hexadecimal value
 MGWOSIControlImpl.10	DistSvcConfig	glue	Whether a character is a hexadecimal digit
-MGWOSIControlImpl.9	DistSvcConfig	differs	Whether a typed address is of two kinds, by a space or a last h; no X.400 in Drongo
+MGWOSIControlImpl.9	DistSvcConfig	differs	Whether a typed address is of two kinds, by a space or a last h; an address has the one form `host:port`
 MGWOSIControlImpl.24	DistSvcConfig	glue	Of checking: gives an address's last character
 MGWOSIControlImpl.5	DistSvcConfig	glue	Gives the OSI state
 MGWOSIControlImpl.1	DistSvcConfig	glue	Sets the OSI state
 MGWForwardingMapImpl.0	DistSvcConfig	glue	Start: nothing to do
-MGWForwardingMapImpl.19	DistSvcConfig	differs	Finds the message's id, heading field 20, and makes the map from it; Drongo makes no reports for X.400
-MGWForwardingMapImpl.20	DistSvcConfig	differs	Makes a map from a message heading's own notes; Drongo makes no reports for X.400
+MGWForwardingMapImpl.19	DistSvcConfig	differs	Finds the message's id, heading field 20, and makes the map from it; `x400_sent` keeps whom a report is wanted of, by message, partner and number
+MGWForwardingMapImpl.20	DistSvcConfig	differs	Makes a map from a message heading's own notes; a forwarded message is a body part of its own in Drongo and needs no map
 MGWForwardingMapImpl.23	DistSvcConfig	glue	Frees a map with all its levels
 MGWForwardingMapImpl.26	DistSvcConfig	glue	Of freeing: which part to free at which step
 MGWForwardingMapImpl.25	DistSvcConfig	glue	Of freeing: a level and those below it
 MGWForwardingMapImpl.24	DistSvcConfig	glue	Gives an empty map
 MGWForwardingMapImpl.21	DistSvcConfig	glue	Whether a map is empty
-MGWForwardingMapImpl.22	DistSvcConfig	differs	Turns a whole map into headings: counts, makes the table, notes, writes; Drongo makes no reports for X.400
+MGWForwardingMapImpl.22	DistSvcConfig	differs	Turns a whole map into headings: counts, makes the table, notes, writes; a forwarded message goes out as the parts it is made of; no map
 MGWForwardingMapImpl.6	DistSvcConfig	glue	Notes a recipient's address and answer in a table's free place
 MGWForwardingMapImpl.5	DistSvcConfig	glue	Fills one level of a map from the table, and those below it
-MGWForwardingMapImpl.12	DistSvcConfig	differs	Turns the table into headings of forwarded messages, field 4 with each level's recipients; Drongo makes no reports for X.400
-MGWForwardingMapImpl.18	DistSvcConfig	differs	Makes the map of a message that is to be forwarded, by table, name and time; Drongo makes no reports for X.400
+MGWForwardingMapImpl.12	DistSvcConfig	differs	Turns the table into headings of forwarded messages, field 4 with each level's recipients; no such headings are written; `x400_sent` answers whom a report is about
+MGWForwardingMapImpl.18	DistSvcConfig	differs	Makes the map of a message that is to be forwarded, by table, name and time; mail is not passed on from X.400 to X.400, so no map
 MGWForwardingMapImpl.10	DistSvcConfig	glue	Makes the array of the recipients of a level that are used
 MGWForwardingMapImpl.11	DistSvcConfig	glue	Makes the array of a level's numbers, copied
 MGWForwardingMapImpl.3	DistSvcConfig	glue	How many recipients all levels of a map have
@@ -257,7 +257,7 @@ MGWForwardingMapImpl.9	DistSvcConfig	glue	Makes a table of levels, all free
 MGWForwardingMapImpl.7	DistSvcConfig	differs	Fills a map from a message's forwarding notes, field 9 of its heading; Drongo passes the heading on as it is, `encode`
 MGWForwardingMapImpl.15	DistSvcConfig	glue	Makes an array of forwarding notes, empty
 MGWForwardingMapImpl.16	DistSvcConfig	glue	Counts the headings of kind 9, forwarded
-MGWForwardingMapImpl.2	DistSvcConfig	differs	Notes in the table which recipients a forwarded message inside a message had, level by level; Drongo makes no reports for X.400
+MGWForwardingMapImpl.2	DistSvcConfig	differs	Notes in the table which recipients a forwarded message inside a message had, level by level; `convert`'s `Found::read` writes each level's sender, recipients and subject in the note
 MGWForwardingMapImpl.14	DistSvcConfig	glue	Notes every recipient of a level's list
 MGWBCImpl.0	DistSvcConfig	glue	Start: nothing
 MGWBCImpl.16	DistSvcConfig	differs	Whether the disk holds a file of the first version, by its mark; Drongo's data are tables of mail/config.db
@@ -313,9 +313,9 @@ MailGatewayImpl.13	DistSvcConfig	glue	Copies a message domain into the zone
 MailGatewayImpl.14	DistSvcConfig	match	Whether two message domains are the same, in either case: the key of `foreign_domains`
 MailGatewayImpl.2	DistSvcConfig	match	A foreign gateway by its code name in either case: `foreign_gateway`, by its number
 MailGatewayImpl.16	DistSvcConfig	match	Whether a message domain is behind some partner already: `foreign_domain`
-MailGatewayImpl.12	DistSvcConfig	differs	A partner by X.25 serves X.400 domains, one by telephone Clearinghouse domains; Drongo's gateways are all of the second kind
+MailGatewayImpl.12	DistSvcConfig	differs	A partner by X.25 serves X.400 domains, one by telephone Clearinghouse domains; X.400 partners and foreign gateways are two tables, each with domains of its own kind
 MailGatewayImpl.10	DistSvcConfig	glue	Makes the empty data of this side, five records
-MailGatewayImpl.8	DistSvcConfig	differs	How well a domain fits an X.400 address, field by field, or a Clearinghouse domain wholly or not; `foreign_domain` needs the second only
+MailGatewayImpl.8	DistSvcConfig	match	How well a domain fits an X.400 address, field by field, or a Clearinghouse domain wholly or not; `MessageDomain::fits` for X.400, `foreign_domain` for Clearinghouse domains
 MailGatewayImpl.22	DistSvcConfig	glue	Lets the organizations known be read anew
 MailGatewayImpl.18	DistSvcConfig	glue	The start of the gateway's data with the queue made ready before
 MailGatewayImpl.17	DistSvcConfig	differs	At the first start: reads the stable file, of this or of the older version, and else makes a new one; Drongo opens its database
@@ -326,11 +326,11 @@ MailGatewayImpl.25	DistSvcConfig	fixed	Adds a message domain: partner known, 9, 
 MailGatewayImpl.20	DistSvcConfig	match	Adds a calling interval and wakes the partner's calls: `add_intervals`; the next look at `call_due` finds it
 MailGatewayImpl.47	DistSvcConfig	match	Of adding an interval: stop 0 is midnight, equal ends are 5, one past midnight becomes two and both are checked first: `intervals`
 MailGatewayImpl.6	DistSvcConfig	match	Puts an interval into the chain in order of time, an overlap is error 14: `Refused::Overlaps`
-MailGatewayImpl.23	DistSvcConfig	differs	Gives a partner or a domain a new code name, 20 when taken, 21 when unknown; Drongo has no code names, `renumber_foreign_gateway` changes the number
+MailGatewayImpl.23	DistSvcConfig	match	Gives a partner or a domain a new code name, 20 when taken, 21 when unknown; `rename_x400`; a foreign gateway has no code name and `renumber_foreign_gateway` changes its number
 MailGatewayImpl.24	DistSvcConfig	match	Changes how a partner is reached and wakes its calls: `renumber_foreign_gateway`
 MailGatewayImpl.51	DistSvcConfig	differs	Of changing how a partner is reached: 19 when the kind of line differs, times and failure cleared; Drongo keeps the times
 MailGatewayImpl.26	DistSvcConfig	glue	One reader of the gateway's data fewer
-MailGatewayImpl.27	DistSvcConfig	differs	Deletes a partner or a domain by its code name, 10 when unknown; `delete_foreign_gateway` and `delete_foreign_domain` are a command each
+MailGatewayImpl.27	DistSvcConfig	differs	Deletes a partner or a domain by its code name, 10 when unknown; `delete_x400_partner` and `delete_x400_domain`, `delete_foreign_gateway` and `delete_foreign_domain`: each a command
 MailGatewayImpl.7	DistSvcConfig	differs	Takes a message domain out of the Clearinghouse first and leaves it in place, error 1, if none answers; Drongo writes its own Clearinghouse
 MailGatewayImpl.48	DistSvcConfig	glue	Of deleting a domain: frees its record
 MailGatewayImpl.3	DistSvcConfig	differs	Deletes a partner by its place in the table and wakes the calls; `delete_foreign_gateway` goes by the number
@@ -340,39 +340,39 @@ MailGatewayImpl.49	DistSvcConfig	match	Of deleting an interval: found by its sta
 MailGatewayImpl.34	DistSvcConfig	match	Which partner a recipient belongs to: an equal Clearinghouse domain, or the best X.400 fit: `queue_for_gateway` for the first
 MailGatewayImpl.35	DistSvcConfig	match	Gives a caller every partner, the last first; List Foreign Gateways sorts them: `foreign_gateways`
 MailGatewayImpl.36	DistSvcConfig	match	Gives a caller every domain behind a partner: `Foreign` with its domains
-MailGatewayImpl.37	DistSvcConfig	differs	Whether a code name is a partner or a domain, and of which kind, 10 when unknown; no code names in Drongo
+MailGatewayImpl.37	DistSvcConfig	differs	Whether a code name is a partner or a domain, and of which kind, 10 when unknown; `x400_partner` and `x400_domains`; each command knows its kind
 MailGatewayImpl.38	DistSvcConfig	differs	A partner by the number that queued mail has for it, 9 when gone; `gateway_queue` has the telephone number
 MailGatewayImpl.39	DistSvcConfig	match	One partner's data by name, 9 when unknown: `foreign_gateway`
-MailGatewayImpl.40	DistSvcConfig	differs	A message domain with its partner by code name, 8 when unknown; `foreign_domain` goes by the domain
-MailGatewayImpl.41	DistSvcConfig	differs	This side's X.400 names and addresses to read; `local_gateway` returns the two things Drongo has
-MailGatewayImpl.29	DistSvcConfig	differs	Puts this side's X.400 data in place of the old, when nobody reads it; `set_local_gateway` has a number and a dialer
-MailGatewayImpl.43	DistSvcConfig	differs	Notes that a port is used for X.400 or telephone; Drongo has an address instead
+MailGatewayImpl.40	DistSvcConfig	match	A message domain with its partner by code name, 8 when unknown; `x400_domains`, by code name; `foreign_domain` goes by the domain
+MailGatewayImpl.41	DistSvcConfig	match	This side's X.400 names and addresses to read; `x400_own`; `local_gateway` has the telephone half
+MailGatewayImpl.29	DistSvcConfig	match	Puts this side's X.400 data in place of the old, when nobody reads it; `set_x400_own`; `set_local_gateway` has the telephone half
+MailGatewayImpl.43	DistSvcConfig	differs	Notes that a port is used for X.400 or telephone; each half has an address of its own instead of a port
 MailGatewayImpl.31	DistSvcConfig	differs	Moves the partners with telephone from one port to another; one address in Drongo
 MailGatewayImpl.45	DistSvcConfig	differs	Frees a port and deletes the partners of its kind; `expunge_gateway` deletes all
-MailGatewayImpl.33	DistSvcConfig	differs	Whether the ports are used for telephone, X.400, both or neither; `is_gateway` says yes or no
+MailGatewayImpl.33	DistSvcConfig	differs	Whether the ports are used for telephone, X.400, both or neither; `x400_own` and `is_gateway` say it for each half
 MailGatewayImpl.21	DistSvcConfig	differs	How one of the eight ports is used; Drongo's gateway has one address
-MailGatewayImpl.42	DistSvcConfig	differs	The first port used for X.400, 11 without one; no such port in Drongo
+MailGatewayImpl.42	DistSvcConfig	differs	The first port used for X.400, 11 without one; there are no ports; `x400_own` has the address
 MailGatewayImpl.46	DistSvcConfig	match	Gives the wait and the time limit: `RETRY`
 MailGatewayImpl.44	DistSvcConfig	differs	Sets the wait between calls and the time limit; `RETRY` is fixed
 MailGatewayImpl.1	DistSvcConfig	differs	Writes the gateway to its stable file, or a new empty one, and puts it in the server's directory; Drongo's is in its database at once
 MailGatewayImpl.52	DistSvcConfig	glue	Of writing the file: notes its place in the server's directory
 MGWDescriptionsImpl.0	DistSvcConfig	glue	Start: nothing to do
-MGWDescriptionsImpl.3	DistSvcConfig	differs	How a partner is reached: port, address and session, or a telephone number and speed; `foreign_gateways` has the number
-MGWDescriptionsImpl.7	DistSvcConfig	differs	A partner's whole record, 49 words: name, domains, line, intervals, counts; three tables in Drongo
+MGWDescriptionsImpl.3	DistSvcConfig	differs	How a partner is reached: port, address and session, or a telephone number and speed; an X.400 partner has selector and `host:port`, `foreign_gateways` the number
+MGWDescriptionsImpl.7	DistSvcConfig	differs	A partner's whole record, 49 words: name, domains, line, intervals, counts; rows of `x400_partners`, `x400_domains` and the three tables of the telephone half
 MGWDescriptionsImpl.15	DistSvcConfig	glue	Of a partner: each domain in the chain
 MGWDescriptionsImpl.16	DistSvcConfig	glue	Of a partner: each interval in the chain
 MGWDescriptionsImpl.13	DistSvcConfig	differs	The whole gateway's record, version first, 36 words; Drongo's database has no such record
 MGWDescriptionsImpl.11	DistSvcConfig	glue	A code name with its domain
-MGWDescriptionsImpl.8	DistSvcConfig	differs	This side's X.400 data, 28 words: two numbers, two session addresses, names and password; `local_gateway`
-MGWDescriptionsImpl.14	DistSvcConfig	differs	An X.400 domain's four names; none in Drongo
+MGWDescriptionsImpl.8	DistSvcConfig	differs	This side's X.400 data, 28 words: two numbers, two session addresses, names and password; `Own` of src/mail/gateway/x400.rs, in settings
+MGWDescriptionsImpl.14	DistSvcConfig	match	An X.400 domain's four names; `Domain` of src/mail/gateway/x400/p1.rs with the organization of `Reach`
 MGWDescriptionsImpl.10	DistSvcConfig	differs	An address of one of three kinds; Drongo's is `host:port`
 MGWDescriptionsImpl.9	DistSvcConfig	glue	The array of partners
-MGWDescriptionsImpl.4	DistSvcConfig	differs	Eight counts of a partner; `Runtime` counts messages, bytes and failures for the line
+MGWDescriptionsImpl.4	DistSvcConfig	differs	Eight counts of a partner; `Transfers` of a partner has the last times and failure; `Runtime` counts messages, bytes and failures for all
 MGWDescriptionsImpl.5	DistSvcConfig	glue	A partner's last call: when and how; `record_call` keeps the last good one too
-MGWDescriptionsImpl.6	DistSvcConfig	differs	A message domain: country, administration, private and organization, or a Clearinghouse domain; Drongo has the second
-MGWDescriptionsImpl.2	DistSvcConfig	differs	An X.400 session address, 11 words; no session in Drongo
+MGWDescriptionsImpl.6	DistSvcConfig	match	A message domain: country, administration, private and organization, or a Clearinghouse domain; `MessageDomain` with `Reach` for X.400, a foreign domain for the others
+MGWDescriptionsImpl.2	DistSvcConfig	differs	An X.400 session address, 11 words; the selector alone, as RFC 1006 has no more
 MGWDescriptionsImpl.12	DistSvcConfig	glue	The two times of the settings
-MGWDescriptionsImpl.1	DistSvcConfig	differs	An X.25 number, 37 words; no X.25 in Drongo
+MGWDescriptionsImpl.1	DistSvcConfig	differs	An X.25 number, 37 words; there is no X.25 under Drongo's gateway
 MGWXNSQueueMgtImpl.0	DistSvcConfig	glue	Start: counts at 0
 MGWXNSQueueMgtImpl.10	DistSvcConfig	match	Reads the mark at a message's start, error 16 when it isn't the expected one: `foreign::read` refuses the message
 MGWXNSQueueMgtImpl.11	DistSvcConfig	match	Writes the mark at a message's start: `foreign::head`
@@ -505,8 +505,8 @@ MGWHayesImpl.11	DistSvcConfig	glue	Empties the notes and makes the zone for buff
 MGWHayesImpl.7	DistSvcConfig	glue	Takes a finished buffer out of the notes
 MGWOrgCacheImpl.0	DistSvcConfig	glue	Start: reads the organizations
 MGWOrgCacheImpl.7	DistSvcConfig	glue	Frees the lists
-MGWOrgCacheImpl.6	DistSvcConfig	differs	Whether an organization is one of this internetwork, or not known yet; asked for X.400 names only
-MGWOrgCacheImpl.1	DistSvcConfig	differs	Reads all organizations of the Clearinghouse into a list, to know an X.400 organization from here; there is no X.400 in Drongo to send it to
+MGWOrgCacheImpl.6	DistSvcConfig	differs	Whether an organization is one of this internetwork, or not known yet; asked for X.400 names only; the router asks Drongo's own Clearinghouse each time, no cache
+MGWOrgCacheImpl.1	DistSvcConfig	differs	Reads all organizations of the Clearinghouse into a list, to know an X.400 organization from here; the router asks Drongo's own Clearinghouse each time, no cache
 MGWOrgCacheImpl.8	DistSvcConfig	glue	Of reading: puts one organization into the list
 MGWOrgCacheImpl.4	DistSvcConfig	glue	Makes an empty list
 MGWOrgCacheImpl.3	DistSvcConfig	glue	Puts the new list in the old one's place
@@ -514,33 +514,33 @@ MGWOrgCacheImpl.5	DistSvcConfig	glue	Reads now, else starts the process that tri
 MGWOrgCacheImpl.2	DistSvcConfig	glue	Tries again every 60 s until they are read
 MGWCHImplA.0	DistSvcConfig	glue	Start: the reserved name and whether its texts fit
 MGWCHImplA.22	DistSvcConfig	glue	Notes this server's name for the comparison
-MGWCHImplA.21	DistSvcConfig	differs	Whether an X.400 address is a Clearinghouse name of here; there is no X.400 in Drongo to send it to
+MGWCHImplA.21	DistSvcConfig	differs	Whether an X.400 address is a Clearinghouse name of here; `names::here` turns it into the name and the router looks that up
 MGWCHImplA.24	DistSvcConfig	fixed	The gateway for a name, for the mail that is routed: `look_anywhere` (mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent)
 MGWCHImplA.14	DistSvcConfig	fixed	The gateway for a name: for a Clearinghouse name its domain's entry, checked by the entry's own name: `gateways` (a_foreign_domain_is_registered_as_sds_lays_it_out)
 MGWCHImplA.26	DistSvcConfig	fixed	Whether a recipient abroad is good, for who posts a mail: `refusal` (mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent)
 MGWCHImplA.11	DistSvcConfig	fixed	A name of either kind: known abroad, not known, or can't tell: `look_anywhere` (a_foreign_domain_is_registered_as_sds_lays_it_out)
-MGWCHImplA.23	DistSvcConfig	differs	Whether a domain or an X.400 partner is registered already; Add Foreign Domain asks `gateways` for the first
+MGWCHImplA.23	DistSvcConfig	differs	Whether a domain or an X.400 partner is registered already; X.400 domains are not registered in the Clearinghouse; Add Foreign Domain asks `gateways` for the others
 MGWCHImplA.25	DistSvcConfig	glue	Whether a name can be looked up in the Clearinghouse
-MGWCHImplA.18	DistSvcConfig	differs	Whether an X.400 address is of this side's own domain, by country and names; none is set in Drongo
+MGWCHImplA.18	DistSvcConfig	match	Whether an X.400 address is of this side's own domain, by country and names; `names::here`
 MGWCHImplA.30	DistSvcConfig	glue	Of the own domain: compares country and administration domain of one entry
 MGWCHImplA.6	DistSvcConfig	glue	Frees an entry's object name
-MGWCHImplA.9	DistSvcConfig	differs	Whether property 20016 has the same X.400 domain as the one looked for; Drongo writes no 20016
+MGWCHImplA.9	DistSvcConfig	differs	Whether property 20016 has the same X.400 domain as the one looked for; X.400 domains are not registered in the Clearinghouse, so only users of this Mail Service reach them
 MGWCHImplA.19	DistSvcConfig	fixed	Whether property 20007 is the very domain looked for, in either case: `is_of` (a_foreign_domain_with_an_accented_name_is_found_in_either_case)
-MGWCHImplA.16	DistSvcConfig	differs	The gateway for an X.400 address by its administration domain alone; there is no X.400 in Drongo to send it to
+MGWCHImplA.16	DistSvcConfig	differs	The gateway for an X.400 address by its administration domain alone; `x400_route` finds it among this Mail Service's own domains, not in the Clearinghouse
 MGWCHImplA.32	DistSvcConfig	glue	Of the administration domain: frees what was read and puts the names back
 MGWCHImplA.33	DistSvcConfig	glue	Of the administration domain: tries one entry that begins with it
-MGWCHImplA.17	DistSvcConfig	differs	Reads an X.400 domain's four names from a property; nothing in Drongo writes one
+MGWCHImplA.17	DistSvcConfig	differs	Reads an X.400 domain's four names from a property; X.400 domains are rows of `x400_domains`, not Clearinghouse properties
 MGWCHImplA.1	DistSvcConfig	fixed	The mail servers in a group property: this server first, another by its address, else unknown now: `gateways` and `abroad` (a_foreign_domain_is_registered_as_sds_lays_it_out)
 MGWCHImplA.2	DistSvcConfig	fixed	An entry's shortened name: domain and organization, cut to 40: `entry` (a_foreign_domain_is_registered_as_sds_lays_it_out); the X.400 one is padded to 3, 19 and 35 and isn't made
-MGWCHImplA.12	DistSvcConfig	differs	Whether an entry's name is that of an X.400 domain and organization; no such entries
+MGWCHImplA.12	DistSvcConfig	differs	Whether an entry's name is that of an X.400 domain and organization; X.400 domains have no entries in Drongo's Clearinghouse
 MGWCHImplA.3	DistSvcConfig	glue	Found, or found elsewhere
 MGWCHImplA.8	DistSvcConfig	glue	Cuts an entry's name to its 16 last characters
-MGWCHImplA.27	DistSvcConfig	differs	Whether an X.400 domain's list names an organization; no lists 20018 in Drongo
+MGWCHImplA.27	DistSvcConfig	differs	Whether an X.400 domain's list names an organization; an organization is a message domain of its own, `Reach::Organization`; no lists 20018
 MGWCHImplA.28	DistSvcConfig	glue	Of that: one name of the list
 MGWCHImplA.7	DistSvcConfig	glue	Fills a text with spaces to a width
-MGWCHImplA.15	DistSvcConfig	differs	The gateway for an X.400 organization from the list 20018; there is no X.400 in Drongo to send it to
+MGWCHImplA.15	DistSvcConfig	differs	The gateway for an X.400 organization from the list 20018; `x400_route`, where an organization's domain fits best
 MGWCHImplA.31	DistSvcConfig	glue	Of an organization's gateway: checks one entry by its 20016
-MGWCHImplA.13	DistSvcConfig	differs	Any organization's gateway in an X.400 domain, when the address names none; there is no X.400 in Drongo to send it to
+MGWCHImplA.13	DistSvcConfig	differs	Any organization's gateway in an X.400 domain, when the address names none; `x400_route` takes the domain that fits best, whatever the address names
 MGWCHImplA.29	DistSvcConfig	glue	Of any organization: the first that leads to a server
 MGWCHImplA.10	DistSvcConfig	glue	Compares two texts character by character, for a caller outside
 MGWCHImplA.5	DistSvcConfig	glue	Makes a longer copy of a text
@@ -550,9 +550,9 @@ MGWCHImplB.0	DistSvcConfig	glue	Start: the texts and the reserved name
 MGWCHImplB.19	DistSvcConfig	fixed	Registers a domain or partner: comment, this server in the group, then the own name: `add` (a_foreign_domain_is_registered_as_sds_lays_it_out)
 MGWCHImplB.28	DistSvcConfig	fixed	Takes a domain or a partner's entries out of the Clearinghouse: `delete` (a_foreign_domain_is_registered_as_sds_lays_it_out)
 MGWCHImplB.30	DistSvcConfig	glue	Of taking out: looks at one organization of an X.400 domain
-MGWCHImplB.26	DistSvcConfig	differs	Writes a new transfer agent name into 20019; Drongo has no transfer agent
+MGWCHImplB.26	DistSvcConfig	differs	Writes a new transfer agent name into 20019; the agent's name is kept in `x400_partners` or `Own` only
 MGWCHImplB.27	DistSvcConfig	fixed	A domain that isn't registered is registered: Add Foreign Domain does so at once, `add_foreign_domain` in `ms::gateway` (a_foreign_domain_is_registered_as_sds_lays_it_out)
-MGWCHImplB.24	DistSvcConfig	differs	The nearest Mail Service with an X.400 gateway for a sender without X.400 address; there is no X.400 in Drongo to send it to
+MGWCHImplB.24	DistSvcConfig	differs	The nearest Mail Service with an X.400 gateway for a sender without X.400 address; mail goes out only through the Mail Service it was posted to
 MGWCHImplB.32	DistSvcConfig	glue	Of the nearest gateway: closes the connection
 MGWCHImplB.33	DistSvcConfig	glue	Of the nearest gateway: asks one Mail Service's address and compares
 MGWCHImplB.1	DistSvcConfig	glue	Raises unknown or unreachable for an answer that isn't good
@@ -564,23 +564,23 @@ MGWCHImplB.8	DistSvcConfig	glue	Puts up to four texts into the comment
 MGWCHImplB.5	DistSvcConfig	glue	Frees an entry's name with its record
 MGWCHImplB.22	DistSvcConfig	glue	Whether an entry has one of some properties
 MGWCHImplB.6	DistSvcConfig	fixed	The entry of a domain or X.400 partner: the domain and organization, cut to 40: `entry` (a_foreign_domain_is_registered_as_sds_lays_it_out)
-MGWCHImplB.14	DistSvcConfig	differs	Whether an entry's name is that of an X.400 partner, for the deletion; no such entries
+MGWCHImplB.14	DistSvcConfig	differs	Whether an entry's name is that of an X.400 partner, for the deletion; X.400 partners have no entries in Drongo's Clearinghouse
 MGWCHImplB.9	DistSvcConfig	glue	Gets a text of the comment by its number
 MGWCHImplB.12	DistSvcConfig	glue	Turns a Clearinghouse's answer into the gateway's eight
 MGWCHImplB.7	DistSvcConfig	glue	Fills a name with spaces to a width, for this module
 MGWCHImplB.10	DistSvcConfig	fixed	Takes this server out of the group, and the entry away with the last: `delete` (a_foreign_domain_is_registered_as_sds_lays_it_out)
 MGWCHImplB.31	DistSvcConfig	glue	Of the group: whether another server is in it, and this one goes
 MGWCHImplB.16	DistSvcConfig	differs	Deletes an entry whole, or only its properties when it is also something else; `delete` takes the entry
-MGWCHImplB.11	DistSvcConfig	differs	Writes an X.400 domain's names into a property, adding or changing it; `own_name` is the only one Drongo writes
+MGWCHImplB.11	DistSvcConfig	differs	Writes an X.400 domain's names into a property, adding or changing it; X.400 domains are not registered in the Clearinghouse; `own_name` is the only property Drongo writes
 MGWCHImplB.4	DistSvcConfig	glue	Makes a longer copy of a text, for this module
 MGWCHImplB.15	DistSvcConfig	glue	Adds one character to a name that grows
 MGWCHImplB.21	DistSvcConfig	glue	Joins two names, making room
-MGWCHImplB.17	DistSvcConfig	differs	Finds or makes the entry of an X.400 organization and its place in the domain's list; there is no X.400 in Drongo to send it to
+MGWCHImplB.17	DistSvcConfig	differs	Finds or makes the entry of an X.400 organization and its place in the domain's list; X.400 organizations are not registered in the Clearinghouse
 MGWCHImplB.34	DistSvcConfig	glue	Of finding an organization: checks one entry of the list
-MGWCHImplB.23	DistSvcConfig	differs	Makes an X.400 organization's entry name out of number and time; none made
+MGWCHImplB.23	DistSvcConfig	differs	Makes an X.400 organization's entry name out of number and time; X.400 organizations are not registered in the Clearinghouse
 MGWCHImplB.25	DistSvcConfig	glue	Makes three shortened copies of a name's parts
 MGWCHImplB.13	DistSvcConfig	glue	Cuts an entry's name to its 16 last characters, for this module
-MGWCHImplB.18	DistSvcConfig	differs	Sixteen characters from a number that is never used twice, for such an entry's name; none made
+MGWCHImplB.18	DistSvcConfig	differs	Sixteen characters from a number that is never used twice, for such an entry's name; X.400 organizations are not registered in the Clearinghouse
 MGWObjectImpl.0	DistSvcConfig	glue	Start: nothing
 MGWObjectImpl.13	DistSvcConfig	glue	Makes recipients that ask for a report and have none yet
 MGWObjectImpl.12	DistSvcConfig	glue	Makes an empty envelope, its time the earliest
@@ -614,10 +614,10 @@ MGWUtilitiesImpl.14	DistSvcConfig	fixed	Adds this gateway's trace to a mail from
 MGWUtilitiesImpl.13	DistSvcConfig	glue	The length of a list, or none
 MGWUtilitiesImpl.10	DistSvcConfig	glue	Copies characters into a new sequence
 MGWUtilitiesImpl.5	DistSvcConfig	match	Copies a stream to the disk by 1024 bytes and gives the length; Drongo holds a message's contents in memory and `deliver` stores them
-MGWUtilitiesImpl.22	DistSvcConfig	differs	Reads a stored part of a mail to a file in X.409's form; none in Drongo
+MGWUtilitiesImpl.22	DistSvcConfig	differs	Reads a stored part of a mail to a file in X.409's form; messages are coded in memory, up to 32 MB
 MGWUtilitiesImpl.15	DistSvcConfig	glue	Frees one of two kinds of names
-MGWUtilitiesImpl.11	DistSvcConfig	differs	A network name as X.400's 32 characters padded with spaces; no X.400 names in Drongo
-MGWUtilitiesImpl.25	DistSvcConfig	differs	An X.400 name of 32 characters back to a network name without its padding; none in Drongo
+MGWUtilitiesImpl.11	DistSvcConfig	differs	A network name as X.400's 32 characters padded with spaces; `names::abroad` does not pad
+MGWUtilitiesImpl.25	DistSvcConfig	differs	An X.400 name of 32 characters back to a network name without its padding; `names::here` ignores spaces at the ends
 MGWUtilitiesImpl.26	DistSvcConfig	glue	Finds an attribute by its number in a heading
 MGWUtilitiesImpl.27	DistSvcConfig	glue	Finds an attribute by its number in an envelope
 MGWUtilitiesImpl.12	DistSvcConfig	differs	At the start: goes through a queue and takes out or gives back what an earlier run left; Drongo's `gateway_queue` rows are deleted in the transaction that sends them
@@ -626,13 +626,13 @@ MGWUtilitiesImpl.28	DistSvcConfig	glue	The clean-up number and the text of the g
 MGWUtilitiesImpl.23	DistSvcConfig	glue	The length of a list of another kind, or none
 MGWUtilitiesImpl.16	DistSvcConfig	glue	A pointer with a zero behind it
 MGWUtilitiesImpl.30	DistSvcConfig	glue	A second pointer with a zero behind it
-MGWUtilitiesImpl.17	DistSvcConfig	differs	A person's X.400 name from given and family names, at most 40 characters; none in Drongo
-MGWUtilitiesImpl.18	DistSvcConfig	differs	A name's readable form of one kind for X.400; none in Drongo
-MGWUtilitiesImpl.19	DistSvcConfig	differs	Parts a name at its last space into given and family name; Drongo keeps names whole
-MGWUtilitiesImpl.20	DistSvcConfig	differs	A name in the printable letters of X.400, others by their codes; Drongo sends its own characters
-MGWUtilitiesImpl.21	DistSvcConfig	differs	Which organization an X.400 recipient belongs to, by the cache and then the Clearinghouse; none in Drongo
-MGWUtilitiesImpl.6	DistSvcConfig	differs	Which kind of partner serves an X.400 organization, the domain found or its default; no X.400 in Drongo
-MGWUtilitiesImpl.33	DistSvcConfig	differs	Of the kind of partner: compares four X.400 names, of which the last three may be absent; none in Drongo
+MGWUtilitiesImpl.17	DistSvcConfig	match	A person's X.400 name from given and family names, at most 40 characters; `names::abroad` with `Person::parts`
+MGWUtilitiesImpl.18	DistSvcConfig	differs	A name's readable form of one kind for X.400; `names::write` gives one form a workstation can type
+MGWUtilitiesImpl.19	DistSvcConfig	match	Parts a name at its last space into given and family name; `Person::parts`, for names that go to X.400
+MGWUtilitiesImpl.20	DistSvcConfig	differs	A name in the printable letters of X.400, others by their codes; `names::printable`: accents are left out, @ and % go as RFC 987 has them, others as ?
+MGWUtilitiesImpl.21	DistSvcConfig	differs	Which organization an X.400 recipient belongs to, by the cache and then the Clearinghouse; `names::here` and the router's look at the Clearinghouse
+MGWUtilitiesImpl.6	DistSvcConfig	match	Which kind of partner serves an X.400 organization, the domain found or its default; `x400_route`
+MGWUtilitiesImpl.33	DistSvcConfig	match	Of the kind of partner: compares four X.400 names, of which the last three may be absent; `MessageDomain::fits`
 MGWUtilitiesImpl.31	DistSvcConfig	glue	Of the kind of partner: looks the found partner up
 MGWUtilitiesImpl.3	DistSvcConfig	glue	Frees an envelope's four kinds of names
 MGWUtilitiesImpl.1	DistSvcConfig	glue	Frees the domains of a list's present entries
@@ -643,35 +643,35 @@ MGWUtilitiesImpl.2	DistSvcConfig	glue	Frees a domain's two names
 MGWUtilitiesImpl.7	DistSvcConfig	glue	Makes a spool file's name from the time
 MGWUtilitiesImpl.32	DistSvcConfig	glue	Of the spool name: appends one part
 MGWUtilitiesImpl.8	DistSvcConfig	glue	Gets the gateway's text 171
-MGWRTSImplA.0	DistSvcConfig	differs	Start of the reliable transfer for X.400: two processes, queue 7 and 8; no X.400 in Drongo
+MGWRTSImplA.0	DistSvcConfig	differs	Start of the reliable transfer for X.400: two processes, queue 7 and 8; `listen` and `send_due`, with a thread for each partner in use
 MGWRTSImplA.28	DistSvcConfig	differs	Whether the database has room for a content of 25,600 pages of a kind; Drongo has no such limit of kinds
-MGWRTSImplA.24	DistSvcConfig	differs	Puts an arrived X.400 content on the gateway's queue with this service's trace; no X.400 in Drongo
+MGWRTSImplA.24	DistSvcConfig	differs	Puts an arrived X.400 content on the gateway's queue with this service's trace; `deliver` routes it at once and keeps no trace
 MGWRTSImplA.35	DistSvcConfig	glue	Of queueing: gives the content's parts on
 MGWRTSImplA.30	DistSvcConfig	match	At the start: cleans the two outgoing queues: nothing in `gateway_queue` is half done
 MGWRTSImplA.25	DistSvcConfig	glue	Gives the state of the transfer in two halves
-MGWRTSImplA.26	DistSvcConfig	differs	Starts the X.400 sender when this side has its data; no X.400 in Drongo
-MGWRTSImplA.27	DistSvcConfig	differs	Whether this side's X.400 data are whole; no X.400 in Drongo
-MGWRTSImplA.32	DistSvcConfig	differs	Puts a mail on X.400's outgoing queue 7; no X.400 in Drongo
-MGWRTSImplA.6	DistSvcConfig	differs	Adds a waiting X.400 mail to one of three lists by urgency; no X.400 in Drongo
+MGWRTSImplA.26	DistSvcConfig	match	Starts the X.400 sender when this side has its data; `send_due` does nothing without `x400_own`
+MGWRTSImplA.27	DistSvcConfig	differs	Whether this side's X.400 data are whole; `set_x400_own` stores all of them or none
+MGWRTSImplA.32	DistSvcConfig	match	Puts a mail on X.400's outgoing queue 7; `queue_for_gateway` with the partner's line
+MGWRTSImplA.6	DistSvcConfig	differs	Adds a waiting X.400 mail to one of three lists by urgency; mail goes in the order it came; the priority is in its envelope
 MGWRTSImplA.12	DistSvcConfig	glue	Adds a mail to a list of a partner
 MGWRTSImplA.3	DistSvcConfig	glue	A new entry of the list of partners with mail
-MGWRTSImplA.13	DistSvcConfig	differs	Finds the address, names and passwords for a partner's association; no X.400 in Drongo
-MGWRTSImplA.14	DistSvcConfig	differs	Which of the next partners to try after a failure; no X.400 in Drongo
+MGWRTSImplA.13	DistSvcConfig	match	Finds the address, names and passwords for a partner's association; `x400_partner` and `x400_own` have them
+MGWRTSImplA.14	DistSvcConfig	differs	Which of the next partners to try after a failure; each partner has a thread of its own, so none waits for another
 MGWRTSImplA.15	DistSvcConfig	glue	Clears a partner's state after its round
 MGWRTSImplA.36	DistSvcConfig	glue	Of clearing: frees a list
-MGWRTSImplA.1	DistSvcConfig	differs	Gives up an association and logs it; no X.400 in Drongo
-MGWRTSImplA.23	DistSvcConfig	differs	One partner's round: opens, sends by urgency, closes, and takes the next; no X.400 in Drongo
+MGWRTSImplA.1	DistSvcConfig	match	Gives up an association and logs it; `send` notes and logs the failure
+MGWRTSImplA.23	DistSvcConfig	match	One partner's round: opens, sends by urgency, closes, and takes the next; `transfer`: opens, sends all that waits, closes
 MGWRTSImplA.37	DistSvcConfig	glue	Of a round: whether nothing is left
 MGWRTSImplA.38	DistSvcConfig	glue	Of a round: adds a waiting mail to its partner
-MGWRTSImplA.33	DistSvcConfig	differs	Of a round: takes the next of urgent, normal and other mail; no X.400 in Drongo
-MGWRTSImplA.34	DistSvcConfig	differs	Of a round: gathers all partners with waiting mail; no X.400 in Drongo
+MGWRTSImplA.33	DistSvcConfig	differs	Of a round: takes the next of urgent, normal and other mail; `waiting`, in the order it came
+MGWRTSImplA.34	DistSvcConfig	match	Of a round: gathers all partners with waiting mail; `send_due` with `waits_for`
 MGWRTSImplA.7	DistSvcConfig	glue	Frees the originator and id of a sent content
 MGWRTSImplA.9	DistSvcConfig	glue	Makes the id of a content that could not be read
-MGWRTSImplA.10	DistSvcConfig	differs	Opens an association with a partner by address and passwords; no X.400 in Drongo
-MGWRTSImplA.8	DistSvcConfig	differs	Sends one X.400 mail within an association, with checkpoints; no X.400 in Drongo
-MGWRTSImplA.17	DistSvcConfig	differs	Reads a queued X.400 mail and turns it into a content on the disk; no X.400 in Drongo
-MGWRTSImplA.18	DistSvcConfig	differs	Hands a content to the transfer service within 900 s; no X.400 in Drongo
-MGWRTSImplA.11	DistSvcConfig	differs	Counts an X.400 transfer for its partner; no X.400 in Drongo
+MGWRTSImplA.10	DistSvcConfig	match	Opens an association with a partner by address and passwords; `Session::open`, and the answering name and password are compared
+MGWRTSImplA.8	DistSvcConfig	match	Sends one X.400 mail within an association, with checkpoints; `Session::send`, a checkpoint every 16 KB
+MGWRTSImplA.17	DistSvcConfig	differs	Reads a queued X.400 mail and turns it into a content on the disk; `make_message`, in memory
+MGWRTSImplA.18	DistSvcConfig	match	Hands a content to the transfer service within 900 s; `Session::send`, the same 900 s
+MGWRTSImplA.11	DistSvcConfig	differs	Counts an X.400 transfer for its partner; `count_sent` counts for all partners, `note_x400_attempt` keeps the partner's times
 MGWRTSImplA.4	DistSvcConfig	glue	Whether two numbers are the same
 MGWRTSImplA.22	DistSvcConfig	glue	Whether a number is a missing one
 MGWRTSImplA.21	DistSvcConfig	match	Whether mail waits on either queue; a mail left from an earlier round goes back to the first: a row stays in `gateway_queue` until `sent`
@@ -684,21 +684,21 @@ MGWRTSImplA.19	DistSvcConfig	glue	Whether a partner is in the list already
 MGWRTSImplA.2	DistSvcConfig	differs	Changes the two transfer queues' roles, 7 and 8, after a round; Drongo's `gateway_queue` is one table with the partner in each row
 MGWRTSImplB.0	DistSvcConfig	glue	Start of the receiving half: no association
 MGWRTSImplB.12	DistSvcConfig	glue	Gives the two halves of this side's data
-MGWRTSImplB.11	DistSvcConfig	differs	Begins to take associations; no X.400 in Drongo
-MGWRTSImplB.13	DistSvcConfig	differs	Refuses an association in another mode; no X.400 in Drongo
-MGWRTSImplB.10	DistSvcConfig	differs	Stops taking associations; no X.400 in Drongo
-MGWRTSImplB.6	DistSvcConfig	differs	Sets the names, address and password this side answers with; no X.400 in Drongo
-MGWRTSImplB.3	DistSvcConfig	differs	Turns a list of names into X.409's form for the association; no X.400 in Drongo
+MGWRTSImplB.11	DistSvcConfig	match	Begins to take associations; `listen` and `answer`
+MGWRTSImplB.13	DistSvcConfig	match	Refuses an association in another mode; `Asked::hear` refuses with `Refusal::Mode`
+MGWRTSImplB.10	DistSvcConfig	match	Stops taking associations; `stop_listening`
+MGWRTSImplB.6	DistSvcConfig	match	Sets the names, address and password this side answers with; `Asked::accept` with `Own`'s agent
+MGWRTSImplB.3	DistSvcConfig	match	Turns a list of names into X.409's form for the association; `agent` of src/mail/gateway/x400/rts.rs
 MGWRTSImplB.7	DistSvcConfig	glue	Frees what this side answers with
-MGWRTSImplB.1	DistSvcConfig	differs	An association from a partner ended: counts and logs it; no X.400 in Drongo
-MGWRTSImplB.2	DistSvcConfig	differs	A partner asks for an association: name and password looked up, own ones given back, or refused with a reason; no X.400 in Drongo
+MGWRTSImplB.1	DistSvcConfig	differs	An association from a partner ended: counts and logs it; `answer` logs each message and a failure, `count_received` counts
+MGWRTSImplB.2	DistSvcConfig	match	A partner asks for an association: name and password looked up, own ones given back, or refused with a reason; `answer`: own name and password go back, or `Refusal::Validation`
 MGWRTSImplB.15	DistSvcConfig	glue	Of asking: shortens a name to 40 characters for the log
-MGWRTSImplB.4	DistSvcConfig	differs	A content has arrived: read off the disk, turned into a mail and queued, a failure logged; no X.400 in Drongo
+MGWRTSImplB.4	DistSvcConfig	differs	A content has arrived: read off the disk, turned into a mail and queued, a failure logged; `take`, from memory
 MGWRTSImplB.14	DistSvcConfig	glue	Of arriving: gives a content's parts on
 MGWRTSImplB.8	DistSvcConfig	glue	Whether an address is one of the kinds taken
-MGWRTSImplB.5	DistSvcConfig	differs	Puts an arrived mail on the input queue with its trace; no X.400 in Drongo
-MGWRTSImplB.9	DistSvcConfig	differs	Notes the last transfer of a partner by its name; no X.400 in Drongo
-MGWRTSImplB.16	DistSvcConfig	differs	Of the notes: finds a partner by name and counts time, bytes and reason; no X.400 in Drongo
+MGWRTSImplB.5	DistSvcConfig	differs	Puts an arrived mail on the input queue with its trace; `deliver` routes it at once and keeps no trace
+MGWRTSImplB.9	DistSvcConfig	differs	Notes the last transfer of a partner by its name; `Transfers` notes calls to a partner, not those it makes
+MGWRTSImplB.16	DistSvcConfig	differs	Of the notes: finds a partner by name and counts time, bytes and reason; `count_received` counts for all partners
 MGWRTSImplC.0	DistSvcConfig	glue	Start: the names of the transfer's folder
 MGWRTSImplC.9	DistSvcConfig	glue	Opens the folder of transfer files
 MGWRTSImplC.10	DistSvcConfig	glue	Opens the folder, making it when missing
@@ -706,26 +706,26 @@ MGWRTSImplC.11	DistSvcConfig	glue	Opens a transfer's file by name, making it whe
 MGWRTSImplC.12	DistSvcConfig	glue	Closes a transfer's file and gives its length
 MGWRTSImplC.13	DistSvcConfig	glue	Closes a transfer's file and deletes it
 MGWRTSImplC.14	DistSvcConfig	glue	Sets whether contents are traced
-MGWRTSImplC.8	DistSvcConfig	differs	Whether a content is a user's mail, a report or a probe; no X.400 in Drongo
+MGWRTSImplC.8	DistSvcConfig	match	Whether a content is a user's mail, a report or a probe; `p1::decode`
 MGWRTSImplC.3	DistSvcConfig	glue	Traced stream: closed, its copy too
 MGWRTSImplC.2	DistSvcConfig	glue	Traced stream: a block written
 MGWRTSImplC.7	DistSvcConfig	glue	Traced stream: a word written
 MGWRTSImplC.4	DistSvcConfig	glue	Traced stream: a byte written
-MGWRTSImplC.5	DistSvcConfig	differs	Whether a stored content begins as one of X.409's known kinds; no X.400 in Drongo
+MGWRTSImplC.5	DistSvcConfig	match	Whether a stored content begins as one of X.409's known kinds; `p1::decode`, which refuses all else
 MGWRTSImplC.6	DistSvcConfig	glue	Lets a stream's bytes be copied for a trace
-MGWRTSImplC.1	DistSvcConfig	differs	Finds the partner whose name, password and address an association gives; no X.400 in Drongo
-MGWRTSImplC.15	DistSvcConfig	differs	Of finding: compares address, name of up to 40 characters and password; no X.400 in Drongo
+MGWRTSImplC.1	DistSvcConfig	differs	Finds the partner whose name, password and address an association gives; `answer` goes by name and password; the address of a TCP caller says nothing
+MGWRTSImplC.15	DistSvcConfig	differs	Of finding: compares address, name of up to 40 characters and password; `is` compares name and password
 MGWLogImpl.0	DistSvcConfig	glue	Start: the log's names and the texts' handle
 MGWLogImpl.40	DistSvcConfig	glue	Closes the log's display
 MGWLogImpl.36	DistSvcConfig	glue	Gives the log's name
-MGWLogImpl.39	DistSvcConfig	differs	Gives an X.400 trace entry by the kind of event, seventeen kinds; no X.400 in Drongo
+MGWLogImpl.39	DistSvcConfig	differs	Gives an X.400 trace entry by the kind of event, seventeen kinds; there is no trace; the log has what was sent, received and refused
 MGWLogImpl.44	DistSvcConfig	glue	Logs a text as it is
-MGWLogImpl.41	DistSvcConfig	differs	Logs a number and text of a failed session; no X.400 in Drongo
+MGWLogImpl.41	DistSvcConfig	match	Logs a number and text of a failed session; `send` and `answer` log it with `words`
 MGWLogImpl.37	DistSvcConfig	glue	Gives a trace entry to the log, by the setting of four
 MGWLogImpl.43	DistSvcConfig	glue	Sets how much is logged
 MGWLogImpl.38	DistSvcConfig	glue	Opens the log and its display
 MGWLogImpl.42	DistSvcConfig	glue	Closes the log
-MGWLogImpl.9	DistSvcConfig	differs	Finds an X.400 partner's code name by its network address; no X.400 in Drongo
+MGWLogImpl.9	DistSvcConfig	differs	Finds an X.400 partner's code name by its network address; the partner is known by its agent's name, and an unknown one is logged by address
 MGWLogImpl.47	DistSvcConfig	glue	Of the X.400 name: gives the address when no partner has it
 MGWLogImpl.46	DistSvcConfig	glue	Of the X.400 name: compares one partner's address
 MGWLogImpl.21	DistSvcConfig	glue	Finds a partner's code name by its number
@@ -733,26 +733,26 @@ MGWLogImpl.45	DistSvcConfig	glue	Of the code name: compares one partner's number
 MGWLogImpl.7	DistSvcConfig	match	Shows a telephone number's digits or an address: the number in Drongo is a text already, put into each line of `call`
 MGWLogImpl.8	DistSvcConfig	glue	Shows an id of a mail with its kind before it
 MGWLogImpl.13	DistSvcConfig	glue	Shows an X.400 mail id with its place of origin
-MGWLogImpl.20	DistSvcConfig	differs	Logs an OSI transfer or reception that failed, 220 and 221, with 27 reasons; no X.400 in Drongo
-MGWLogImpl.3	DistSvcConfig	differs	Logs a mail's id for the conversion's lines; no X.400 in Drongo
-MGWLogImpl.2	DistSvcConfig	differs	Logs one X.400 mail's kind, id and number; no X.400 in Drongo
-MGWLogImpl.31	DistSvcConfig	differs	Logs a message that can't be turned from or to X.400 with its reason, 256 to 270; no X.400 in Drongo
-MGWLogImpl.35	DistSvcConfig	differs	Logs a line of a mail with partner, name and id; no X.400 in Drongo
-MGWLogImpl.33	DistSvcConfig	differs	Logs that the database has no room to convert, 287; no X.400 in Drongo
-MGWLogImpl.18	DistSvcConfig	differs	Logs that a report was asked for but suppressed, 286; no X.400 in Drongo
-MGWLogImpl.19	DistSvcConfig	differs	Logs a refused transfer association with its reason, 271 and 272; no X.400 in Drongo
-MGWLogImpl.24	DistSvcConfig	differs	Logs an error of the reliable transfer while sending or receiving, 275 and 276; no X.400 in Drongo
-MGWLogImpl.28	DistSvcConfig	differs	Logs that a Status Report was suppressed, 285; no X.400 in Drongo
-MGWLogImpl.23	DistSvcConfig	differs	Logs a report that timed out, 288; no X.400 in Drongo
-MGWLogImpl.4	DistSvcConfig	differs	Logs a transfer partner's name with a fault; no X.400 in Drongo
-MGWLogImpl.17	DistSvcConfig	differs	Logs an X.400 fault of originating in one of two forms; no X.400 in Drongo
-MGWLogImpl.32	DistSvcConfig	differs	Logs one of nine faults of the line below; no X.400 in Drongo
-MGWLogImpl.27	DistSvcConfig	differs	Logs a content for a partner that failed, with id; no X.400 in Drongo
-MGWLogImpl.22	DistSvcConfig	differs	Logs a content that can't be serialized, two forms; no X.400 in Drongo
-MGWLogImpl.34	DistSvcConfig	differs	Logs one of two faults of decoding a stored content; no X.400 in Drongo
-MGWLogImpl.30	DistSvcConfig	differs	Logs one of two faults of encoding; no X.400 in Drongo
-MGWLogImpl.14	DistSvcConfig	differs	Logs that an X.400 body part had no form, by the settings; no X.400 in Drongo
-MGWLogImpl.26	DistSvcConfig	differs	Logs one of two faults of a content's decoding; no X.400 in Drongo
+MGWLogImpl.20	DistSvcConfig	differs	Logs an OSI transfer or reception that failed, 220 and 221, with 27 reasons; `send` and `answer`, with the texts `words` has
+MGWLogImpl.3	DistSvcConfig	differs	Logs a mail's id for the conversion's lines; the lines on conversion have no id
+MGWLogImpl.2	DistSvcConfig	differs	Logs one X.400 mail's kind, id and number; the lines say the partner, not the id
+MGWLogImpl.31	DistSvcConfig	differs	Logs a message that can't be turned from or to X.400 with its reason, 256 to 270; "Unable to convert" and why, `transfer` and `answer`
+MGWLogImpl.35	DistSvcConfig	differs	Logs a line of a mail with partner, name and id; the lines say the partner only
+MGWLogImpl.33	DistSvcConfig	differs	Logs that the database has no room to convert, 287; the database's own error is logged
+MGWLogImpl.18	DistSvcConfig	differs	Logs that a report was asked for but suppressed, 286; a report nobody asked for is not logged
+MGWLogImpl.19	DistSvcConfig	match	Logs a refused transfer association with its reason, 271 and 272; `answer` and `send`: connection rejected, or refused, and why
+MGWLogImpl.24	DistSvcConfig	match	Logs an error of the reliable transfer while sending or receiving, 275 and 276; `send` and `answer`: transfer or reception failed, and why
+MGWLogImpl.28	DistSvcConfig	match	Logs that a Status Report was suppressed, 285; `deliver`
+MGWLogImpl.23	DistSvcConfig	match	Logs a report that timed out, 288; `send_due`, after seven days
+MGWLogImpl.4	DistSvcConfig	match	Logs a transfer partner's name with a fault; `answer` names the caller's agent
+MGWLogImpl.17	DistSvcConfig	differs	Logs an X.400 fault of originating in one of two forms; one form, `transfer`
+MGWLogImpl.32	DistSvcConfig	differs	Logs one of nine faults of the line below; `words` tells three faults of the line
+MGWLogImpl.27	DistSvcConfig	match	Logs a content for a partner that failed, with id; `transfer` logs that the partner did not take it
+MGWLogImpl.22	DistSvcConfig	differs	Logs a content that can't be serialized, two forms; "Unable to convert XNS message", one form
+MGWLogImpl.34	DistSvcConfig	match	Logs one of two faults of decoding a stored content; "Cannot deserialize X.400 message."
+MGWLogImpl.30	DistSvcConfig	differs	Logs one of two faults of encoding; coding cannot fail in Drongo
+MGWLogImpl.14	DistSvcConfig	differs	Logs that an X.400 body part had no form, by the settings; no part is without a form: an unknown one becomes a file
+MGWLogImpl.26	DistSvcConfig	differs	Logs one of two faults of a content's decoding; a content that can't be read is delivered as a file and not logged
 MGWLogImpl.6	DistSvcConfig	glue	Gets a text of the log by its number
 MGWLogImpl.5	DistSvcConfig	glue	Copies four words of one text into another
 MGWLogImpl.29	DistSvcConfig	match	Logs a text by its number alone, as There are no new recipients: `deliver`
@@ -760,120 +760,120 @@ MGWLogImpl.16	DistSvcConfig	fixed	Logs XNS message sent to or received from: in 
 MGWLogImpl.25	DistSvcConfig	match	Logs XNS Mail Gateway connection failure with one of 21 reasons: `call`, in the same words
 MGWLogImpl.1	DistSvcConfig	differs	How much is logged, by two switches of four settings: for each thing whether to the log and whether to the terminal; Drongo logs and LogWatch filters by source
 MGWLogImpl.15	DistSvcConfig	fixed	What of the XNS line is logged: a mail sent and one received, no new recipients, a failed connection; Drongo logged none received: `answer` and `transfer` (mail_for_a_foreign_domain_is_carried_to_the_foreign_gateway_in_its_calling_interval)
-MGWLogImpl.10	DistSvcConfig	differs	Writes the gateway's trace of opening, forwarding, receiving and closing for whoever observes; Drongo has no Observe Gateway Log
+MGWLogImpl.10	DistSvcConfig	differs	Writes the gateway's trace of opening, forwarding, receiving and closing for whoever observes; Drongo has no Observe Gateway Log; transfers are in the service's own log
 MGWLogImpl.12	DistSvcConfig	glue	Adds an outcome's words to a line
 MGWLogImpl.11	DistSvcConfig	match	The words of an outcome of a call, 23 of them: the reasons `transfer` returns
 MGWMessageConversionImplA.0	DistSvcConfig	glue	Start: only the faults that a conversion raises
-MGWMessageConversionImplA.49	DistSvcConfig	differs	From network to X.400: a report's body into a mail's record; no X.400 in Drongo
-MGWMessageConversionImplA.47	DistSvcConfig	differs	Makes a network mail's recipients from a report on this side's mail; no X.400 in Drongo
+MGWMessageConversionImplA.49	DistSvcConfig	match	From network to X.400: a report's body into a mail's record; `heard` tells the router, which makes the report mail
+MGWMessageConversionImplA.47	DistSvcConfig	match	Makes a network mail's recipients from a report on this side's mail; `heard`, by what `settle_x400_sent` kept
 MGWMessageConversionImplA.53	DistSvcConfig	glue	Of a report's recipients: frees them on a fault
 MGWMessageConversionImplA.50	DistSvcConfig	glue	Joins a turned body with its envelope
-MGWMessageConversionImplA.20	DistSvcConfig	differs	Adds a recipient whose mail was not delivered, with its reason; no X.400 in Drongo
-MGWMessageConversionImplA.7	DistSvcConfig	differs	Turns an arrived mail's recipients to those of a report; no X.400 in Drongo
+MGWMessageConversionImplA.20	DistSvcConfig	match	Adds a recipient whose mail was not delivered, with its reason; `heard` with `reason`
+MGWMessageConversionImplA.7	DistSvcConfig	differs	Turns an arrived mail's recipients to those of a report; `heard` goes by the recipient's number, so names are not turned back
 MGWMessageConversionImplA.21	DistSvcConfig	glue	Makes a list of five-word entries longer by one
-MGWMessageConversionImplA.19	DistSvcConfig	differs	Adds a recipient with an X.400 name to an envelope, by its wish for a report; no X.400 in Drongo
-MGWMessageConversionImplA.31	DistSvcConfig	differs	Adds a recipient that was delivered, with its time; no X.400 in Drongo
+MGWMessageConversionImplA.19	DistSvcConfig	match	Adds a recipient with an X.400 name to an envelope, by its wish for a report; `deliver`
+MGWMessageConversionImplA.31	DistSvcConfig	match	Adds a recipient that was delivered, with its time; `heard`, only for those who wanted to know
 MGWMessageConversionImplA.38	DistSvcConfig	glue	Adds one number to a recipient's list of traces
 MGWMessageConversionImplA.12	DistSvcConfig	glue	Finds a recipient by its number
-MGWMessageConversionImplA.10	DistSvcConfig	differs	Turns the body parts and heading of a personal mail; no X.400 in Drongo
+MGWMessageConversionImplA.10	DistSvcConfig	match	Turns the body parts and heading of a personal mail; `convert::incoming`
 MGWMessageConversionImplA.4	DistSvcConfig	glue	Clears the envelope's contents type of its own
-MGWMessageConversionImplA.2	DistSvcConfig	differs	Notes a content's kind, personal mail or other; no X.400 in Drongo
+MGWMessageConversionImplA.2	DistSvcConfig	differs	Notes a content's kind, personal mail or other; P2 is the only kind taken, `p1::read_envelope`
 MGWMessageConversionImplA.29	DistSvcConfig	glue	Clears a mark of an envelope
 MGWMessageConversionImplA.23	DistSvcConfig	glue	Clears a list of an envelope
 MGWMessageConversionImplA.11	DistSvcConfig	glue	Adds this service's trace with the time to an envelope
 MGWMessageConversionImplA.6	DistSvcConfig	glue	Gives a mail a new id
-MGWMessageConversionImplA.15	DistSvcConfig	differs	Notes a content's id and its text for a reply's reference; no X.400 in Drongo
-MGWMessageConversionImplA.36	DistSvcConfig	differs	Notes a mail's priority of three; no X.400 in Drongo
-MGWMessageConversionImplA.22	DistSvcConfig	differs	Turns a user's mail envelope into a network one; no X.400 in Drongo
-MGWMessageConversionImplA.26	DistSvcConfig	differs	Notes the trace of a mail from its X.400 trace; no X.400 in Drongo
-MGWMessageConversionImplA.42	DistSvcConfig	differs	Reads a content's id: the 32 characters of a network id, or a new one; no X.400 in Drongo
-MGWMessageConversionImplA.25	DistSvcConfig	differs	Reads an id of eight hexadecimal digits back; no X.400 in Drongo
-MGWMessageConversionImplA.46	DistSvcConfig	differs	Notes the flags asked for conversion and disclosure; no X.400 in Drongo
-MGWMessageConversionImplA.13	DistSvcConfig	differs	Notes the originator of an X.400 mail as a network name; no X.400 in Drongo
-MGWMessageConversionImplA.27	DistSvcConfig	differs	Notes the sender of a mail that is not an X.400 user; no X.400 in Drongo
+MGWMessageConversionImplA.15	DistSvcConfig	differs	Notes a content's id and its text for a reply's reference; kept in the envelope's own item `ORIGIN` for the report; "In reply to:" is a line of the note
+MGWMessageConversionImplA.36	DistSvcConfig	match	Notes a mail's priority of three; `deliver`, envelope item 14
+MGWMessageConversionImplA.22	DistSvcConfig	match	Turns a user's mail envelope into a network one; `deliver`
+MGWMessageConversionImplA.26	DistSvcConfig	differs	Notes the trace of a mail from its X.400 trace; the trace is read and not kept
+MGWMessageConversionImplA.42	DistSvcConfig	differs	Reads a content's id: the 32 characters of a network id, or a new one; the mail gets an id of this Mail Service; X.400's is in `ORIGIN`
+MGWMessageConversionImplA.25	DistSvcConfig	differs	Reads an id of eight hexadecimal digits back; reports are matched by `x400_sent` and the id's own text
+MGWMessageConversionImplA.46	DistSvcConfig	differs	Notes the flags asked for conversion and disclosure; disclosure is read and not kept; Drongo converts nothing on the way
+MGWMessageConversionImplA.13	DistSvcConfig	match	Notes the originator of an X.400 mail as a network name; `x400_name`
+MGWMessageConversionImplA.27	DistSvcConfig	differs	Notes the sender of a mail that is not an X.400 user; the sender is always the envelope's originator
 MGWMessageConversionImplA.28	DistSvcConfig	glue	Clears another list of an envelope
-MGWMessageConversionImplA.18	DistSvcConfig	differs	Turns a report's content into the text of a mail; no X.400 in Drongo
-MGWMessageConversionImplA.17	DistSvcConfig	differs	Turns a report's trace and recipients; no X.400 in Drongo
-MGWMessageConversionImplA.24	DistSvcConfig	differs	Notes the originator of a report; no X.400 in Drongo
-MGWMessageConversionImplA.33	DistSvcConfig	differs	Makes the only recipient of a report from an X.400 name; no X.400 in Drongo
+MGWMessageConversionImplA.18	DistSvcConfig	match	Turns a report's content into the text of a mail; the router makes the report mail
+MGWMessageConversionImplA.17	DistSvcConfig	differs	Turns a report's trace and recipients; `heard` reads the recipients; the trace is not kept
+MGWMessageConversionImplA.24	DistSvcConfig	differs	Notes the originator of a report; the report comes from this Mail Service
+MGWMessageConversionImplA.33	DistSvcConfig	differs	Makes the only recipient of a report from an X.400 name; the sender is found by `x400_sent`, not by the report's name
 MGWMessageConversionImplA.34	DistSvcConfig	glue	A place for a check that does nothing
 MGWMessageConversionImplA.35	DistSvcConfig	glue	Another place that does nothing
-MGWMessageConversionImplA.30	DistSvcConfig	differs	Notes whether copies are disclosed and a conversion refused, from flags; no X.400 in Drongo
-MGWMessageConversionImplA.5	DistSvcConfig	differs	Notes that a mail asks for a return of its contents; no X.400 in Drongo
-MGWMessageConversionImplA.14	DistSvcConfig	differs	Turns a report into a network report of delivered and failed; no X.400 in Drongo
+MGWMessageConversionImplA.30	DistSvcConfig	differs	Notes whether copies are disclosed and a conversion refused, from flags; read and not kept
+MGWMessageConversionImplA.5	DistSvcConfig	differs	Notes that a mail asks for a return of its contents; a return of contents is not offered to X.400
+MGWMessageConversionImplA.14	DistSvcConfig	match	Turns a report into a network report of delivered and failed; `heard`
 MGWMessageConversionImplA.39	DistSvcConfig	glue	Takes the first eight characters off a text
-MGWMessageConversionImplA.40	DistSvcConfig	differs	Turns a whole X.400 content into a network mail, by its three kinds; no X.400 in Drongo
-MGWMessageConversionImplA.41	DistSvcConfig	differs	Decodes one body part's addresses with the read content; no X.400 in Drongo
+MGWMessageConversionImplA.40	DistSvcConfig	match	Turns a whole X.400 content into a network mail, by its three kinds; `take`
+MGWMessageConversionImplA.41	DistSvcConfig	differs	Decodes one body part's addresses with the read content; `p2::decode` reads all parts at once
 MGWMessageConversionImplA.1	DistSvcConfig	glue	The next free place in an envelope, made longer by five when full
 MGWMessageConversionImplA.51	DistSvcConfig	glue	Of the next place: finds the first empty one
-MGWMessageConversionImplA.48	DistSvcConfig	differs	Whether an X.400 name's domain is this side's own; no X.400 in Drongo
-MGWMessageConversionImplA.32	DistSvcConfig	differs	Finds the network name that an X.400 name stands for; no X.400 in Drongo
+MGWMessageConversionImplA.48	DistSvcConfig	match	Whether an X.400 name's domain is this side's own; `names::here`
+MGWMessageConversionImplA.32	DistSvcConfig	match	Finds the network name that an X.400 name stands for; `names::here`, else `x400_name`
 MGWMessageConversionImplA.43	DistSvcConfig	glue	Copies a text if there is one
 MGWMessageConversionImplA.45	DistSvcConfig	glue	Makes an empty report record
-MGWMessageConversionImplA.8	DistSvcConfig	differs	Turns a content's recipients to reported ones; no X.400 in Drongo
-MGWMessageConversionImplA.37	DistSvcConfig	differs	Counts the kinds of trace entries of an arrived mail; no X.400 in Drongo
+MGWMessageConversionImplA.8	DistSvcConfig	match	Turns a content's recipients to reported ones; `make_report`
+MGWMessageConversionImplA.37	DistSvcConfig	differs	Counts the kinds of trace entries of an arrived mail; the trace is not counted
 MGWMessageConversionImplA.44	DistSvcConfig	glue	Frees a list of recipients with their texts
-MGWMessageConversionImplA.3	DistSvcConfig	differs	Reads a stored X.400 content and decodes envelope and mail; no X.400 in Drongo
+MGWMessageConversionImplA.3	DistSvcConfig	match	Reads a stored X.400 content and decodes envelope and mail; `p1::decode` and `p2::decode`
 MGWMessageConversionImplA.52	DistSvcConfig	glue	Of reading: closes file, buffer and decoder
-MGWMessageConversionImplA.16	DistSvcConfig	differs	Which recipient's domain is this side's or a partner's; no X.400 in Drongo
-MGWMessageConversionImplA.9	DistSvcConfig	differs	Whether an organization's number is this side's or a partner's; no X.400 in Drongo
+MGWMessageConversionImplA.16	DistSvcConfig	match	Which recipient's domain is this side's or a partner's; `names::here`
+MGWMessageConversionImplA.9	DistSvcConfig	differs	Whether an organization's number is this side's or a partner's; `x400_route` for mail that goes out; mail that comes is for this side only
 MGWMessageConversionImplB.0	DistSvcConfig	glue	Start: nothing
-MGWMessageConversionImplB.25	DistSvcConfig	differs	A whole personal mail into heading, sender and forwarded parts; no X.400 in Drongo
+MGWMessageConversionImplB.25	DistSvcConfig	match	A whole personal mail into heading, sender and forwarded parts; `convert::incoming`
 MGWMessageConversionImplB.26	DistSvcConfig	glue	Whether a record is a personal mail
-MGWMessageConversionImplB.10	DistSvcConfig	differs	Heading: authorizing users become From; no X.400 in Drongo
-MGWMessageConversionImplB.11	DistSvcConfig	differs	Heading: whether it was forwarded by a machine; no X.400 in Drongo
-MGWMessageConversionImplB.12	DistSvcConfig	differs	Heading: blind copies; no X.400 in Drongo
-MGWMessageConversionImplB.13	DistSvcConfig	differs	Heading: copies; no X.400 in Drongo
-MGWMessageConversionImplB.8	DistSvcConfig	differs	Heading: obsoletes these mails; no X.400 in Drongo
-MGWMessageConversionImplB.9	DistSvcConfig	differs	Heading: expires at a time; no X.400 in Drongo
-MGWMessageConversionImplB.4	DistSvcConfig	differs	Forwarded mails of a body, each within the other, into forwarded parts; no X.400 in Drongo
-MGWMessageConversionImplB.21	DistSvcConfig	differs	Heading: importance of three; no X.400 in Drongo
-MGWMessageConversionImplB.22	DistSvcConfig	differs	Heading: the immediate trace of a forwarded one; no X.400 in Drongo
-MGWMessageConversionImplB.24	DistSvcConfig	differs	Heading: which mail it answers; no X.400 in Drongo
-MGWMessageConversionImplB.14	DistSvcConfig	differs	Heading: its id, which must be there; no X.400 in Drongo
-MGWMessageConversionImplB.5	DistSvcConfig	differs	A heading into the attributes of a network mail, by fourteen steps; no X.400 in Drongo
-MGWMessageConversionImplB.7	DistSvcConfig	differs	Heading: replies to these mails; no X.400 in Drongo
-MGWMessageConversionImplB.17	DistSvcConfig	differs	Heading: the originator becomes Sender; no X.400 in Drongo
-MGWMessageConversionImplB.18	DistSvcConfig	differs	Heading: primary recipients become To; no X.400 in Drongo
-MGWMessageConversionImplB.19	DistSvcConfig	differs	Heading: reply by a time; no X.400 in Drongo
-MGWMessageConversionImplB.20	DistSvcConfig	differs	Heading: who is asked to reply; no X.400 in Drongo
-MGWMessageConversionImplB.15	DistSvcConfig	differs	Heading: reply to these users; no X.400 in Drongo
-MGWMessageConversionImplB.16	DistSvcConfig	differs	Heading: the subject when it is one text; no X.400 in Drongo
-MGWMessageConversionImplB.23	DistSvcConfig	differs	Heading: sensitivity of three; no X.400 in Drongo
-MGWMessageConversionImplB.2	DistSvcConfig	differs	A P2 name with free text into a network name or text; no X.400 in Drongo
-MGWMessageConversionImplB.3	DistSvcConfig	differs	A list of P2 names into network recipients; no X.400 in Drongo
+MGWMessageConversionImplB.10	DistSvcConfig	differs	Heading: authorizing users become From; a line of the note, "Authorized by:"
+MGWMessageConversionImplB.11	DistSvcConfig	differs	Heading: whether it was forwarded by a machine; not kept
+MGWMessageConversionImplB.12	DistSvcConfig	differs	Heading: blind copies; a line of the note, "Blind copies:"
+MGWMessageConversionImplB.13	DistSvcConfig	match	Heading: copies; `convert::incoming`
+MGWMessageConversionImplB.8	DistSvcConfig	differs	Heading: obsoletes these mails; not kept
+MGWMessageConversionImplB.9	DistSvcConfig	differs	Heading: expires at a time; a line of the note, "Expires:"
+MGWMessageConversionImplB.4	DistSvcConfig	differs	Forwarded mails of a body, each within the other, into forwarded parts; `Found::read` writes a forwarded message in the note after its sender, recipients and subject
+MGWMessageConversionImplB.21	DistSvcConfig	differs	Heading: importance of three; a line of the note, "Importance:"
+MGWMessageConversionImplB.22	DistSvcConfig	differs	Heading: the immediate trace of a forwarded one; not kept
+MGWMessageConversionImplB.24	DistSvcConfig	differs	Heading: which mail it answers; a line of the note, "In reply to:"
+MGWMessageConversionImplB.14	DistSvcConfig	differs	Heading: its id, which must be there; read, may be missing
+MGWMessageConversionImplB.5	DistSvcConfig	match	A heading into the attributes of a network mail, by fourteen steps; `convert::incoming`
+MGWMessageConversionImplB.7	DistSvcConfig	differs	Heading: replies to these mails; cross references are not kept
+MGWMessageConversionImplB.17	DistSvcConfig	match	Heading: the originator becomes Sender; `convert::incoming`
+MGWMessageConversionImplB.18	DistSvcConfig	match	Heading: primary recipients become To; `convert::incoming`, or the user it came for when it names none
+MGWMessageConversionImplB.19	DistSvcConfig	differs	Heading: reply by a time; a line of the note, "Reply by:"
+MGWMessageConversionImplB.20	DistSvcConfig	differs	Heading: who is asked to reply; not kept
+MGWMessageConversionImplB.15	DistSvcConfig	match	Heading: reply to these users; `convert::incoming`
+MGWMessageConversionImplB.16	DistSvcConfig	match	Heading: the subject when it is one text; `convert::incoming`, up to 200 characters
+MGWMessageConversionImplB.23	DistSvcConfig	differs	Heading: sensitivity of three; a line of the note, "Sensitivity:"
+MGWMessageConversionImplB.2	DistSvcConfig	match	A P2 name with free text into a network name or text; `person` of src/mail/gateway/x400/convert.rs
+MGWMessageConversionImplB.3	DistSvcConfig	match	A list of P2 names into network recipients; `convert::incoming`, up to 100 names
 MGWMessageConversionImplB.1	DistSvcConfig	glue	Counts a list's recipients that ask for a reply
 MGWMessageConversionImplB.6	DistSvcConfig	glue	Copies a text for the heading
 MGWMessageConversionImplC.0	DistSvcConfig	glue	Start: where five fixed texts are
-MGWMessageConversionImplC.24	DistSvcConfig	differs	A new trace that begins with this gateway; no X.400 in Drongo
-MGWMessageConversionImplC.23	DistSvcConfig	differs	Makes a new X.400 id with this side's domain; no X.400 in Drongo
-MGWMessageConversionImplC.29	DistSvcConfig	differs	A probe's or report's recipients into network ones; no X.400 in Drongo
+MGWMessageConversionImplC.24	DistSvcConfig	match	A new trace that begins with this gateway; `make_message` and `make_report`
+MGWMessageConversionImplC.23	DistSvcConfig	match	Makes a new X.400 id with this side's domain; `make_message`
+MGWMessageConversionImplC.29	DistSvcConfig	differs	A probe's or report's recipients into network ones; probes are only logged; `heard` has a report's
 MGWMessageConversionImplC.35	DistSvcConfig	glue	Compares a text with one of 32 characters
 MGWMessageConversionImplC.26	DistSvcConfig	glue	Compares two domain names by their kind
 MGWMessageConversionImplC.28	DistSvcConfig	glue	Compares a domain name with a text
 MGWMessageConversionImplC.1	DistSvcConfig	glue	Copies a domain name, number or letters
-MGWMessageConversionImplC.30	DistSvcConfig	differs	An X.400 name copied whole; no X.400 in Drongo
+MGWMessageConversionImplC.30	DistSvcConfig	differs	An X.400 name copied whole; names are Rust values, copied where needed
 MGWMessageConversionImplC.31	DistSvcConfig	glue	A text as a domain name, number or letters
 MGWMessageConversionImplC.41	DistSvcConfig	glue	Copies a trace whole
 MGWMessageConversionImplC.32	DistSvcConfig	glue	Makes an empty list of delivered recipients
 MGWMessageConversionImplC.38	DistSvcConfig	glue	Makes an empty list of failed recipients
 MGWMessageConversionImplC.7	DistSvcConfig	glue	Makes a trace of several entries
 MGWMessageConversionImplC.16	DistSvcConfig	glue	Makes an internal trace of several entries
-MGWMessageConversionImplC.36	DistSvcConfig	differs	A trace copied and this gateway added as relaying; no X.400 in Drongo
-MGWMessageConversionImplC.37	DistSvcConfig	differs	An internal trace copied and this gateway added; no X.400 in Drongo
+MGWMessageConversionImplC.36	DistSvcConfig	differs	A trace copied and this gateway added as relaying; Drongo relays no X.400 mail
+MGWMessageConversionImplC.37	DistSvcConfig	differs	An internal trace copied and this gateway added; there is no internal trace
 MGWMessageConversionImplC.4	DistSvcConfig	glue	Whether a list is empty
-MGWMessageConversionImplC.39	DistSvcConfig	differs	An X.400 name into the form with fields of a network envelope; no X.400 in Drongo
-MGWMessageConversionImplC.40	DistSvcConfig	differs	An X.400 id into an extended network name; no X.400 in Drongo
-MGWMessageConversionImplC.5	DistSvcConfig	differs	A P2 recipient's name into a network name, free text when there is no other; no X.400 in Drongo
-MGWMessageConversionImplC.13	DistSvcConfig	differs	An X.400 name into an extended network name; no X.400 in Drongo
-MGWMessageConversionImplC.25	DistSvcConfig	differs	A list of P2 names into network names; no X.400 in Drongo
-MGWMessageConversionImplC.33	DistSvcConfig	differs	One P2 name into one network name; no X.400 in Drongo
-MGWMessageConversionImplC.34	DistSvcConfig	differs	A list of P2 recipients into network names; no X.400 in Drongo
+MGWMessageConversionImplC.39	DistSvcConfig	differs	An X.400 name into the form with fields of a network envelope; `x400_name` gives a Clearinghouse name; the fields are not kept in the envelope
+MGWMessageConversionImplC.40	DistSvcConfig	differs	An X.400 id into an extended network name; kept as it came in `ORIGIN`
+MGWMessageConversionImplC.5	DistSvcConfig	match	A P2 recipient's name into a network name, free text when there is no other; `person`
+MGWMessageConversionImplC.13	DistSvcConfig	differs	An X.400 name into an extended network name; `x400_name` writes it with % between its parts, or by number when it is too long
+MGWMessageConversionImplC.25	DistSvcConfig	match	A list of P2 names into network names; `convert::incoming`
+MGWMessageConversionImplC.33	DistSvcConfig	match	One P2 name into one network name; `person`
+MGWMessageConversionImplC.34	DistSvcConfig	match	A list of P2 recipients into network names; `convert::incoming`
 MGWMessageConversionImplC.11	DistSvcConfig	glue	Shortens a text to 50 characters
-MGWMessageConversionImplC.27	DistSvcConfig	differs	A failure's X.400 reason of eighteen into a network one; no X.400 in Drongo
-MGWMessageConversionImplC.17	DistSvcConfig	differs	The attributes that no network name holds into text, first part; no X.400 in Drongo
-MGWMessageConversionImplC.19	DistSvcConfig	differs	The attributes that no network name holds into text, second part; no X.400 in Drongo
-MGWMessageConversionImplC.14	DistSvcConfig	differs	A person's X.400 names into one name, or three parts; no X.400 in Drongo
+MGWMessageConversionImplC.27	DistSvcConfig	differs	A failure's X.400 reason of eighteen into a network one; `reason`, by the diagnostic
+MGWMessageConversionImplC.17	DistSvcConfig	match	The attributes that no network name holds into text, first part; `names::write`: attributes as `kind=value`
+MGWMessageConversionImplC.19	DistSvcConfig	match	The attributes that no network name holds into text, second part; `names::write`: attributes as `kind=value`
+MGWMessageConversionImplC.14	DistSvcConfig	match	A person's X.400 names into one name, or three parts; `names::write`
 MGWMessageConversionImplC.3	DistSvcConfig	glue	Copies a text's characters
 MGWMessageConversionImplC.21	DistSvcConfig	glue	Copies a list of kinds with values
 MGWMessageConversionImplC.8	DistSvcConfig	glue	Copies one trace entry's data
@@ -881,238 +881,238 @@ MGWMessageConversionImplC.15	DistSvcConfig	glue	Copies an internal trace entry
 MGWMessageConversionImplC.22	DistSvcConfig	glue	Copies six texts of a name
 MGWMessageConversionImplC.6	DistSvcConfig	glue	Copies a global domain's three names
 MGWMessageConversionImplC.12	DistSvcConfig	glue	Copies a list of texts
-MGWMessageConversionImplC.9	DistSvcConfig	differs	Adds this gateway's entry to an X.400 trace; no X.400 in Drongo
-MGWMessageConversionImplC.20	DistSvcConfig	differs	This gateway's internal trace entry with its own name; no X.400 in Drongo
+MGWMessageConversionImplC.9	DistSvcConfig	match	Adds this gateway's entry to an X.400 trace; `make_message`
+MGWMessageConversionImplC.20	DistSvcConfig	differs	This gateway's internal trace entry with its own name; there is no internal trace
 MGWMessageConversionImplC.2	DistSvcConfig	glue	A domain name as text
-MGWMessageConversionImplC.18	DistSvcConfig	differs	A person's names as one text; no X.400 in Drongo
-MGWMessageConversionImplC.10	DistSvcConfig	differs	An X.400 name into a network name, personal or by its attributes; no X.400 in Drongo
+MGWMessageConversionImplC.18	DistSvcConfig	match	A person's names as one text; `names::write`
+MGWMessageConversionImplC.10	DistSvcConfig	match	An X.400 name into a network name, personal or by its attributes; `names::here`, else `names::write`
 MGWMessageConversionImplD.0	DistSvcConfig	glue	Start: nothing
-MGWMessageConversionImplD.28	DistSvcConfig	differs	From network to X.400: the whole turning, by mail or report; no X.400 in Drongo
+MGWMessageConversionImplD.28	DistSvcConfig	match	From network to X.400: the whole turning, by mail or report; `transfer`
 MGWMessageConversionImplD.31	DistSvcConfig	glue	Of turning: frees the decoded content on a fault
-MGWMessageConversionImplD.30	DistSvcConfig	differs	Makes the network mail that carries a returned report; no X.400 in Drongo
-MGWMessageConversionImplD.13	DistSvcConfig	differs	This side's own global domain; no X.400 in Drongo
-MGWMessageConversionImplD.7	DistSvcConfig	differs	Notes a mail's network id in the X.400 envelope; no X.400 in Drongo
-MGWMessageConversionImplD.23	DistSvcConfig	differs	Adds recipients of a further kind to a list; no X.400 in Drongo
-MGWMessageConversionImplD.8	DistSvcConfig	differs	A network mail's traces into an X.400 trace; no X.400 in Drongo
-MGWMessageConversionImplD.11	DistSvcConfig	differs	Gives each reported recipient its trace of delivery; no X.400 in Drongo
-MGWMessageConversionImplD.3	DistSvcConfig	differs	Notes when a mail was sent and by which originator; no X.400 in Drongo
-MGWMessageConversionImplD.5	DistSvcConfig	differs	Makes a sender's X.400 name for the envelope; no X.400 in Drongo
-MGWMessageConversionImplD.20	DistSvcConfig	differs	Two flags of a network envelope into X.400 ones; no X.400 in Drongo
-MGWMessageConversionImplD.25	DistSvcConfig	differs	A network priority into one of X.400's three; no X.400 in Drongo
+MGWMessageConversionImplD.30	DistSvcConfig	differs	Makes the network mail that carries a returned report; the router makes it
+MGWMessageConversionImplD.13	DistSvcConfig	match	This side's own global domain; `x400_domain`
+MGWMessageConversionImplD.7	DistSvcConfig	match	Notes a mail's network id in the X.400 envelope; `make_message`, from the time and number of the mail
+MGWMessageConversionImplD.23	DistSvcConfig	differs	Adds recipients of a further kind to a list; each recipient waits by itself, `w.to`
+MGWMessageConversionImplD.8	DistSvcConfig	differs	A network mail's traces into an X.400 trace; the trace begins with this side
+MGWMessageConversionImplD.11	DistSvcConfig	differs	Gives each reported recipient its trace of delivery; no trace of delivery is sent, only its time
+MGWMessageConversionImplD.3	DistSvcConfig	match	Notes when a mail was sent and by which originator; `make_message`
+MGWMessageConversionImplD.5	DistSvcConfig	match	Makes a sender's X.400 name for the envelope; `names::abroad`
+MGWMessageConversionImplD.20	DistSvcConfig	differs	Two flags of a network envelope into X.400 ones; copies are always disclosed, as the heading shows them; conversion is never forbidden
+MGWMessageConversionImplD.25	DistSvcConfig	match	A network priority into one of X.400's three; `p1::user`
 MGWMessageConversionImplD.14	DistSvcConfig	glue	Makes empty recipients of a user's mail
-MGWMessageConversionImplD.15	DistSvcConfig	differs	Network recipients and failures into reported ones; no X.400 in Drongo
-MGWMessageConversionImplD.16	DistSvcConfig	differs	Copies a name with its text; no X.400 in Drongo
-MGWMessageConversionImplD.9	DistSvcConfig	differs	A network envelope into a user's mail envelope; no X.400 in Drongo
-MGWMessageConversionImplD.10	DistSvcConfig	differs	A network envelope and body into a report's envelope; no X.400 in Drongo
-MGWMessageConversionImplD.19	DistSvcConfig	differs	Whether a mail can go out: recipients, kind and id are there; no X.400 in Drongo
-MGWMessageConversionImplD.12	DistSvcConfig	differs	An X.400 report about a mail that came from X.400; no X.400 in Drongo
-MGWMessageConversionImplD.21	DistSvcConfig	differs	A body's report into lists of delivered and failed; no X.400 in Drongo
+MGWMessageConversionImplD.15	DistSvcConfig	match	Network recipients and failures into reported ones; `make_report`
+MGWMessageConversionImplD.16	DistSvcConfig	differs	Copies a name with its text; names are Rust values, copied where needed
+MGWMessageConversionImplD.9	DistSvcConfig	match	A network envelope into a user's mail envelope; `make_message`
+MGWMessageConversionImplD.10	DistSvcConfig	match	A network envelope and body into a report's envelope; `make_report`
+MGWMessageConversionImplD.19	DistSvcConfig	match	Whether a mail can go out: recipients, kind and id are there; `make_message` refuses all but a standard message, with "Invalid message."
+MGWMessageConversionImplD.12	DistSvcConfig	match	An X.400 report about a mail that came from X.400; `make_report`, by `ORIGIN`
+MGWMessageConversionImplD.21	DistSvcConfig	match	A body's report into lists of delivered and failed; `Report::about`
 MGWMessageConversionImplD.18	DistSvcConfig	glue	Copies a recipient whole
 MGWMessageConversionImplD.2	DistSvcConfig	glue	Frees all that a turned mail holds
 MGWMessageConversionImplD.24	DistSvcConfig	glue	Makes a list of byte pairs of half the length
 MGWMessageConversionImplD.17	DistSvcConfig	glue	Makes empty reported recipients
 MGWMessageConversionImplD.29	DistSvcConfig	glue	Frees a domain name by its kind
 MGWMessageConversionImplD.6	DistSvcConfig	glue	Frees an X.400 name and its text
-MGWMessageConversionImplD.4	DistSvcConfig	differs	The kind of report that was asked for a recipient; no X.400 in Drongo
-MGWMessageConversionImplD.1	DistSvcConfig	differs	Codes a record to a file by its X.409 form; no X.400 in Drongo
-MGWMessageConversionImplD.22	DistSvcConfig	differs	Whether the contents kind is one of the two that go out; no X.400 in Drongo
-MGWMessageConversionImplD.27	DistSvcConfig	differs	A failure's network reason of seventeen into two X.400 numbers; no X.400 in Drongo
-MGWMessageConversionImplD.26	DistSvcConfig	differs	An id's words as hexadecimal characters; no X.400 in Drongo
+MGWMessageConversionImplD.4	DistSvcConfig	match	The kind of report that was asked for a recipient; `p1::recipient_flags`
+MGWMessageConversionImplD.1	DistSvcConfig	differs	Codes a record to a file by its X.409 form; coded in memory
+MGWMessageConversionImplD.22	DistSvcConfig	match	Whether the contents kind is one of the two that go out; `transfer`: a standard message or a report
+MGWMessageConversionImplD.27	DistSvcConfig	differs	A failure's network reason of seventeen into two X.400 numbers; `failure`, for the reasons Drongo gives
+MGWMessageConversionImplD.26	DistSvcConfig	match	An id's words as hexadecimal characters; `make_message`
 MGWMessageConversionImplE.0	DistSvcConfig	glue	Start: nothing
-MGWMessageConversionImplE.29	DistSvcConfig	differs	A whole network mail into a P2 mail: heading, body, reports; no X.400 in Drongo
+MGWMessageConversionImplE.29	DistSvcConfig	match	A whole network mail into a P2 mail: heading, body, reports; `convert::outgoing`
 MGWMessageConversionImplE.3	DistSvcConfig	glue	Whether a part is a forwarded mail
-MGWMessageConversionImplE.8	DistSvcConfig	differs	Goes through a heading's attributes into nine P2 fields; no X.400 in Drongo
-MGWMessageConversionImplE.2	DistSvcConfig	differs	Makes the id of a mail that has none, from its network id; no X.400 in Drongo
-MGWMessageConversionImplE.13	DistSvcConfig	differs	To's names, or the envelope's recipients, into a list; no X.400 in Drongo
-MGWMessageConversionImplE.14	DistSvcConfig	differs	Whether a mail asks for its contents again; no X.400 in Drongo
-MGWMessageConversionImplE.15	DistSvcConfig	differs	Blind copies' names of the attribute into a list; no X.400 in Drongo
-MGWMessageConversionImplE.12	DistSvcConfig	differs	Copies and blind copies into two lists; no X.400 in Drongo
-MGWMessageConversionImplE.10	DistSvcConfig	differs	References to other mails into a list; no X.400 in Drongo
-MGWMessageConversionImplE.11	DistSvcConfig	differs	A time of expiry into X.409's text; no X.400 in Drongo
-MGWMessageConversionImplE.6	DistSvcConfig	differs	A forwarded part into a forwarded P2 mail; no X.400 in Drongo
-MGWMessageConversionImplE.27	DistSvcConfig	differs	An importance into one of three; no X.400 in Drongo
-MGWMessageConversionImplE.4	DistSvcConfig	differs	A network heading into a P2 heading, with subject and lists; no X.400 in Drongo
-MGWMessageConversionImplE.22	DistSvcConfig	differs	A forwarded one's id into a P2 id; no X.400 in Drongo
-MGWMessageConversionImplE.9	DistSvcConfig	differs	Which mail a heading answers into its P2 reference; no X.400 in Drongo
-MGWMessageConversionImplE.7	DistSvcConfig	differs	From's names into authorizing users; no X.400 in Drongo
-MGWMessageConversionImplE.18	DistSvcConfig	differs	Obsoleted mails into a list; no X.400 in Drongo
-MGWMessageConversionImplE.19	DistSvcConfig	differs	The sender's name into a P2 name; no X.400 in Drongo
-MGWMessageConversionImplE.20	DistSvcConfig	differs	A time to reply by into X.409's text; no X.400 in Drongo
-MGWMessageConversionImplE.21	DistSvcConfig	differs	Reply to's names into a list; no X.400 in Drongo
-MGWMessageConversionImplE.28	DistSvcConfig	differs	The heading's id, taken over or left out; no X.400 in Drongo
-MGWMessageConversionImplE.16	DistSvcConfig	differs	A sensitivity into one of four; no X.400 in Drongo
-MGWMessageConversionImplE.17	DistSvcConfig	differs	The subject, else the first line of the body; no X.400 in Drongo
+MGWMessageConversionImplE.8	DistSvcConfig	differs	Goes through a heading's attributes into nine P2 fields; `convert::outgoing`, for the six that `Heading` has
+MGWMessageConversionImplE.2	DistSvcConfig	differs	Makes the id of a mail that has none, from its network id; every message gets its id from the mail's time and number
+MGWMessageConversionImplE.13	DistSvcConfig	differs	To's names, or the envelope's recipients, into a list; the heading's To alone; the envelope has the recipients
+MGWMessageConversionImplE.14	DistSvcConfig	differs	Whether a mail asks for its contents again; never asked of X.400
+MGWMessageConversionImplE.15	DistSvcConfig	differs	Blind copies' names of the attribute into a list; `Heading` has no blind copies
+MGWMessageConversionImplE.12	DistSvcConfig	differs	Copies and blind copies into two lists; copies only
+MGWMessageConversionImplE.10	DistSvcConfig	differs	References to other mails into a list; `Heading` has no references
+MGWMessageConversionImplE.11	DistSvcConfig	differs	A time of expiry into X.409's text; `Heading` has no time of expiry
+MGWMessageConversionImplE.6	DistSvcConfig	differs	A forwarded part into a forwarded P2 mail; a forwarded message goes as the Xerox part it is
+MGWMessageConversionImplE.27	DistSvcConfig	differs	An importance into one of three; always normal; the envelope has the priority
+MGWMessageConversionImplE.4	DistSvcConfig	match	A network heading into a P2 heading, with subject and lists; `convert::outgoing`
+MGWMessageConversionImplE.22	DistSvcConfig	differs	A forwarded one's id into a P2 id; a forwarded message goes as the Xerox part it is
+MGWMessageConversionImplE.9	DistSvcConfig	differs	Which mail a heading answers into its P2 reference; `Heading` does not read in-reply-to
+MGWMessageConversionImplE.7	DistSvcConfig	differs	From's names into authorizing users; `Heading` does not read authorizing users
+MGWMessageConversionImplE.18	DistSvcConfig	differs	Obsoleted mails into a list; `Heading` has no such field
+MGWMessageConversionImplE.19	DistSvcConfig	match	The sender's name into a P2 name; `convert::outgoing`
+MGWMessageConversionImplE.20	DistSvcConfig	differs	A time to reply by into X.409's text; `Heading` has no such field
+MGWMessageConversionImplE.21	DistSvcConfig	match	Reply to's names into a list; `convert::outgoing`
+MGWMessageConversionImplE.28	DistSvcConfig	differs	The heading's id, taken over or left out; every message gets its id from the mail's time and number
+MGWMessageConversionImplE.16	DistSvcConfig	differs	A sensitivity into one of four; `Heading` has no sensitivity
+MGWMessageConversionImplE.17	DistSvcConfig	differs	The subject, else the first line of the body; an empty subject is left out
 MGWMessageConversionImplE.25	DistSvcConfig	glue	Whether two texts of a choice are the same
-MGWMessageConversionImplE.26	DistSvcConfig	differs	Whether a heading has an immediate trace; no X.400 in Drongo
+MGWMessageConversionImplE.26	DistSvcConfig	differs	Whether a heading has an immediate trace; not looked at
 MGWMessageConversionImplE.24	DistSvcConfig	glue	Makes a list with a new first entry
-MGWMessageConversionImplE.5	DistSvcConfig	differs	Whether a heading must be sent, by what is in it; no X.400 in Drongo
-MGWMessageConversionImplE.1	DistSvcConfig	differs	Finds the text to a recipient's name in an extension; no X.400 in Drongo
+MGWMessageConversionImplE.5	DistSvcConfig	differs	Whether a heading must be sent, by what is in it; the heading is always sent
+MGWMessageConversionImplE.1	DistSvcConfig	differs	Finds the text to a recipient's name in an extension; no such extension is read
 MGWMessageConversionImplE.23	DistSvcConfig	glue	Always says yes
 MGWMessageConversionImplF.0	DistSvcConfig	glue	Start: nothing
-MGWMessageConversionImplF.17	DistSvcConfig	differs	A P2 name with its free text copied; no X.400 in Drongo
+MGWMessageConversionImplF.17	DistSvcConfig	match	A P2 name with its free text copied; `descriptor` of `convert::outgoing`
 MGWMessageConversionImplF.18	DistSvcConfig	glue	Makes empty P2 names
 MGWMessageConversionImplF.22	DistSvcConfig	glue	Makes empty P2 names with text
 MGWMessageConversionImplF.23	DistSvcConfig	glue	Makes empty P2 recipients
-MGWMessageConversionImplF.24	DistSvcConfig	differs	Whether two names' given parts can be the same person; no X.400 in Drongo
-MGWMessageConversionImplF.19	DistSvcConfig	differs	A network name into a P2 name with free text; no X.400 in Drongo
-MGWMessageConversionImplF.20	DistSvcConfig	differs	A network name into an X.400 name; no X.400 in Drongo
+MGWMessageConversionImplF.24	DistSvcConfig	differs	Whether two names' given parts can be the same person; names are not matched to one another
+MGWMessageConversionImplF.19	DistSvcConfig	match	A network name into a P2 name with free text; `descriptor` of `convert::outgoing`
+MGWMessageConversionImplF.20	DistSvcConfig	match	A network name into an X.400 name; `names::abroad`, or `names::read` for one of X.400
 MGWMessageConversionImplF.21	DistSvcConfig	glue	Always says yes to a second question
 MGWMessageConversionImplF.10	DistSvcConfig	glue	Always says yes to a name
-MGWMessageConversionImplF.14	DistSvcConfig	differs	Reads the text of an X.400 name typed with its field names; no X.400 in Drongo
+MGWMessageConversionImplF.14	DistSvcConfig	differs	Reads the text of an X.400 name typed with its field names; `names::read` reads Drongo's own form with %
 MGWMessageConversionImplF.15	DistSvcConfig	glue	Whether two lists of pairs are the same
-MGWMessageConversionImplF.8	DistSvcConfig	differs	Whether two optional names are the same; no X.400 in Drongo
-MGWMessageConversionImplF.9	DistSvcConfig	differs	A telephone extension apart from a name; no X.400 in Drongo
+MGWMessageConversionImplF.8	DistSvcConfig	differs	Whether two optional names are the same; `PartialEq`
+MGWMessageConversionImplF.9	DistSvcConfig	differs	A telephone extension apart from a name; no such extension is read
 MGWMessageConversionImplF.12	DistSvcConfig	glue	Copies a list of texts
-MGWMessageConversionImplF.7	DistSvcConfig	differs	A name of a choice into characters; no X.400 in Drongo
+MGWMessageConversionImplF.7	DistSvcConfig	match	A name of a choice into characters; `names::printable`
 MGWMessageConversionImplF.11	DistSvcConfig	glue	Makes an empty list of text pairs
 MGWMessageConversionImplF.6	DistSvcConfig	glue	Makes a list of flags of a length
 MGWMessageConversionImplF.1	DistSvcConfig	glue	Compares a text with a fixed one without regard to case
 MGWMessageConversionImplF.2	DistSvcConfig	glue	Frees a text
 MGWMessageConversionImplF.5	DistSvcConfig	glue	A text into an optional field
 MGWMessageConversionImplF.16	DistSvcConfig	glue	One text into a list of one
-MGWMessageConversionImplF.4	DistSvcConfig	differs	An extended network name into the standard attributes of an X.400 one; no X.400 in Drongo
+MGWMessageConversionImplF.4	DistSvcConfig	differs	An extended network name into the standard attributes of an X.400 one; `x400_named` finds the whole name again by its number
 MGWMessageConversionImplF.3	DistSvcConfig	glue	A choice's text copied, with its kind
-MGWMessageConversionImplF.13	DistSvcConfig	differs	Whether an attribute's text is one of the fixed names; no X.400 in Drongo
+MGWMessageConversionImplF.13	DistSvcConfig	match	Whether an attribute's text is one of the fixed names; `STANDARD` of src/mail/gateway/x400/p1.rs
 MGWMessageConversionImplG.0	DistSvcConfig	glue	Start: nothing
-MGWMessageConversionImplG.17	DistSvcConfig	differs	An X.400 part into a network body part, by text, file or mail; no X.400 in Drongo
-MGWMessageConversionImplG.20	DistSvcConfig	differs	Makes the list of parts longer by those forwarded; no X.400 in Drongo
-MGWMessageConversionImplG.21	DistSvcConfig	differs	A network part into a file of its own; no X.400 in Drongo
-MGWMessageConversionImplG.22	DistSvcConfig	differs	A mail's note into the first part; no X.400 in Drongo
-MGWMessageConversionImplG.23	DistSvcConfig	differs	A forwarded mail's parts into a list of parts; no X.400 in Drongo
-MGWMessageConversionImplG.18	DistSvcConfig	differs	A part's network type by its X.400 kind; no X.400 in Drongo
-MGWMessageConversionImplG.19	DistSvcConfig	differs	How long a part of each kind is; no X.400 in Drongo
-MGWMessageConversionImplG.9	DistSvcConfig	differs	All parts of a mail into X.400 parts' files; no X.400 in Drongo
+MGWMessageConversionImplG.17	DistSvcConfig	match	An X.400 part into a network body part, by text, file or mail; `Found::read`
+MGWMessageConversionImplG.20	DistSvcConfig	differs	Makes the list of parts longer by those forwarded; forwarded messages go into the note
+MGWMessageConversionImplG.21	DistSvcConfig	differs	A network part into a file of its own; parts are kept in the mail database
+MGWMessageConversionImplG.22	DistSvcConfig	match	A mail's note into the first part; `convert::incoming`
+MGWMessageConversionImplG.23	DistSvcConfig	differs	A forwarded mail's parts into a list of parts; `Found::read`, whose text joins the note and whose files the attachments
+MGWMessageConversionImplG.18	DistSvcConfig	match	A part's network type by its X.400 kind; `KINDS` of src/mail/gateway/x400/p2.rs
+MGWMessageConversionImplG.19	DistSvcConfig	differs	How long a part of each kind is; lengths are those of the bytes
+MGWMessageConversionImplG.9	DistSvcConfig	match	All parts of a mail into X.400 parts' files; `convert::outgoing`
 MGWMessageConversionImplG.8	DistSvcConfig	glue	Makes an empty list of parts
-MGWMessageConversionImplG.12	DistSvcConfig	differs	One X.400 part's kind of seventeen into a network type; no X.400 in Drongo
-MGWMessageConversionImplG.16	DistSvcConfig	differs	One part with its file into the mail's list; no X.400 in Drongo
+MGWMessageConversionImplG.12	DistSvcConfig	differs	One X.400 part's kind of seventeen into a network type; text, Xerox's own and forwarded messages; the others become files
+MGWMessageConversionImplG.16	DistSvcConfig	match	One part with its file into the mail's list; `Found::read`
 MGWMessageConversionImplG.2	DistSvcConfig	glue	Frees a buffer
-MGWMessageConversionImplG.3	DistSvcConfig	differs	Whether a part's kind is one of ViewPoint's, 310 with 11 to 31; no X.400 in Drongo
-MGWMessageConversionImplG.6	DistSvcConfig	differs	Copies a part's piece or pieces to a file; no X.400 in Drongo
+MGWMessageConversionImplG.3	DistSvcConfig	match	Whether a part's kind is one of ViewPoint's, 310 with 11 to 31; `p2::read_body`
+MGWMessageConversionImplG.6	DistSvcConfig	differs	Copies a part's piece or pieces to a file; parts are kept in the mail database
 MGWMessageConversionImplG.7	DistSvcConfig	glue	Makes a buffer of 1024 bytes
-MGWMessageConversionImplG.10	DistSvcConfig	differs	Which X.400 kind a network body part's type gets, eleven of them; no X.400 in Drongo
+MGWMessageConversionImplG.10	DistSvcConfig	match	Which X.400 kind a network body part's type gets, eleven of them; `KINDS` for the twenty-one it has; notes go as IA5 or T.61 text
 MGWMessageConversionImplG.15	DistSvcConfig	glue	A part's kind with a type
 MGWMessageConversionImplG.13	DistSvcConfig	glue	A part's kind with a number
-MGWMessageConversionImplG.11	DistSvcConfig	differs	Clears the length of a ViewPoint part; no X.400 in Drongo
+MGWMessageConversionImplG.11	DistSvcConfig	differs	Clears the length of a ViewPoint part; `KINDS` has no lengths
 MGWMessageConversionImplG.1	DistSvcConfig	glue	How far one position is from another
 MGWMessageConversionImplG.4	DistSvcConfig	glue	Adds up the lengths of a list of pieces
-MGWMessageConversionImplG.14	DistSvcConfig	differs	How long a part is when read again as X.409; no X.400 in Drongo
-MGWMessageConversionImplG.5	DistSvcConfig	differs	Copies a piece of a file to another by 1024 bytes; no X.400 in Drongo
+MGWMessageConversionImplG.14	DistSvcConfig	differs	How long a part is when read again as X.409; coded in memory
+MGWMessageConversionImplG.5	DistSvcConfig	differs	Copies a piece of a file to another by 1024 bytes; parts are kept in the mail database
 MGWMessageConversionImplH.0	DistSvcConfig	glue	Start: a new names' table is used
-MGWMessageConversionImplH.3	DistSvcConfig	differs	Finds the network domain for an X.400 name and gives the name; no X.400 in Drongo
-MGWMessageConversionImplH.1	DistSvcConfig	differs	Finds a network name in the table by the X.400 domain; no X.400 in Drongo
+MGWMessageConversionImplH.3	DistSvcConfig	match	Finds the network domain for an X.400 name and gives the name; `names::here`
+MGWMessageConversionImplH.1	DistSvcConfig	differs	Finds a network name in the table by the X.400 domain; `names::here` works the name out, no table
 MGWMessageConversionImplH.5	DistSvcConfig	glue	Of finding: compares one partner's domain
 MGWMessageConversionImplH.8	DistSvcConfig	glue	Of finding: gives the partner's number when found
-MGWMessageConversionImplH.2	DistSvcConfig	differs	Finds a domain in the table by its X.400 four names; no X.400 in Drongo
+MGWMessageConversionImplH.2	DistSvcConfig	differs	Finds a domain in the table by its X.400 four names; `names::here` works the name out, no table
 MGWMessageConversionImplH.6	DistSvcConfig	glue	Of the four names: compares one partner's
 MGWMessageConversionImplH.7	DistSvcConfig	glue	Of the four names: gives the partner's domain when found
-MGWMessageConversionImplH.4	DistSvcConfig	differs	Notes a content's type and place in its envelope; no X.400 in Drongo
+MGWMessageConversionImplH.4	DistSvcConfig	differs	Notes a content's type and place in its envelope; coded in memory
 P1Impl.0	DistSvcConfig	glue	Start: the tags of the X.400 transfer protocol's records
 P1Impl.34	DistSvcConfig	glue	Makes an empty record of one of the three mail kinds
 P1Impl.31	DistSvcConfig	glue	Frees one decoded mail
-P1Impl.36	DistSvcConfig	differs	X.409 form of the choice among user's mail, report and probe; no X.400 in Drongo
+P1Impl.36	DistSvcConfig	match	X.409 form of the choice among user's mail, report and probe; `p1::decode`
 P1Impl.44	DistSvcConfig	glue	Of the choice: makes the record the tag asks for
-P1Impl.18	DistSvcConfig	differs	X.409 form of the choice of report or probe; no X.400 in Drongo
+P1Impl.18	DistSvcConfig	differs	X.409 form of the choice of report or probe; `p1::decode`, all three at once
 P1Impl.46	DistSvcConfig	glue	Of report or probe: makes the record the tag asks for
-P1Impl.28	DistSvcConfig	differs	X.409 form of a user's mail: envelope and content side by side; no X.400 in Drongo
+P1Impl.28	DistSvcConfig	match	X.409 form of a user's mail: envelope and content side by side; `p1::user` and `decode`
 P1Impl.37	DistSvcConfig	glue	Of a user's mail: gives its two halves
-P1Impl.27	DistSvcConfig	differs	X.409 form of a user's mail envelope with twelve fields; no X.400 in Drongo
-P1Impl.38	DistSvcConfig	differs	Of the envelope: reads or writes a field by its tag, defaults left out; no X.400 in Drongo
-P1Impl.8	DistSvcConfig	differs	X.409 form of a whole user's mail: envelope, then P2 content; no X.400 in Drongo
-P1Impl.4	DistSvcConfig	differs	X.409 form of a domain and a text behind it; no X.400 in Drongo
+P1Impl.27	DistSvcConfig	differs	X.409 form of a user's mail envelope with twelve fields; `p1::user` and `read_envelope`, for nine of them; the others are skipped
+P1Impl.38	DistSvcConfig	differs	Of the envelope: reads or writes a field by its tag, defaults left out; `read_envelope`, by each tag; the defaults are written out
+P1Impl.8	DistSvcConfig	match	X.409 form of a whole user's mail: envelope, then P2 content; `p1::user`
+P1Impl.4	DistSvcConfig	match	X.409 form of a domain and a text behind it; `message_id`
 P1Impl.43	DistSvcConfig	glue	Of a domain and text: gives its two halves
-P1Impl.33	DistSvcConfig	differs	X.409 form of a priority; no X.400 in Drongo
-P1Impl.10	DistSvcConfig	differs	X.409 form of a country and administration domain pair; no X.400 in Drongo
+P1Impl.33	DistSvcConfig	match	X.409 form of a priority; `p1::user` and `read_envelope`
+P1Impl.10	DistSvcConfig	match	X.409 form of a country and administration domain pair; `domain` and `read_domain`
 P1Impl.48	DistSvcConfig	glue	Of a domain pair: gives its three halves
-P1Impl.9	DistSvcConfig	differs	X.409 form of a recipient: number, flags of 8 or 16 bits, name; no X.400 in Drongo
+P1Impl.9	DistSvcConfig	match	X.409 form of a recipient: number, flags of 8 or 16 bits, name; `read_recipient` and `recipient_flags`
 P1Impl.50	DistSvcConfig	glue	Of a recipient: gives the field with the tag
-P1Impl.35	DistSvcConfig	differs	X.409 form of a list of trace entries; no X.400 in Drongo
-P1Impl.3	DistSvcConfig	differs	X.409 form of a message id with its domain; no X.400 in Drongo
+P1Impl.35	DistSvcConfig	match	X.409 form of a list of trace entries; `trace` and `read_trace`
+P1Impl.3	DistSvcConfig	match	X.409 form of a message id with its domain; `message_id` and `read_message_id`
 P1Impl.45	DistSvcConfig	glue	Of a message id: gives its two halves
-P1Impl.32	DistSvcConfig	differs	X.409 form of a list of content ids; no X.400 in Drongo
-P1Impl.6	DistSvcConfig	differs	X.409 form of a content id with a domain; no X.400 in Drongo
+P1Impl.32	DistSvcConfig	differs	X.409 form of a list of content ids; one content id, `p1::user`
+P1Impl.6	DistSvcConfig	differs	X.409 form of a content id with a domain; one content id, `p1::user`
 P1Impl.56	DistSvcConfig	glue	Of a content id: gives its two halves
-P1Impl.25	DistSvcConfig	differs	X.409 form of a person's four names; no X.400 in Drongo
+P1Impl.25	DistSvcConfig	match	X.409 form of a person's four names; `p1::name` and `read_name`
 P1Impl.58	DistSvcConfig	glue	Of a person's names: gives the one with the tag
-P1Impl.24	DistSvcConfig	differs	X.409 form of a name's standard attributes, part one; no X.400 in Drongo
+P1Impl.24	DistSvcConfig	match	X.409 form of a name's standard attributes, part one; `p1::name` and `read_name`
 P1Impl.60	DistSvcConfig	glue	Of standard attributes: gives the one with the tag
-P1Impl.7	DistSvcConfig	differs	X.409 form of a global domain, private name optional; no X.400 in Drongo
+P1Impl.7	DistSvcConfig	match	X.409 form of a global domain, private name optional; `domain` and `read_domain`
 P1Impl.62	DistSvcConfig	glue	Of a global domain: gives its three names
-P1Impl.1	DistSvcConfig	differs	X.409 form of a country or domain name, number or letters; no X.400 in Drongo
+P1Impl.1	DistSvcConfig	match	X.409 form of a country or domain name, number or letters; `choice` and `inner`
 P1Impl.39	DistSvcConfig	glue	Of a domain name: a number or letters
-P1Impl.2	DistSvcConfig	differs	X.409 form of a trace entry: domain, then its data; no X.400 in Drongo
+P1Impl.2	DistSvcConfig	match	X.409 form of a trace entry: domain, then its data; `trace` and `read_trace`
 P1Impl.40	DistSvcConfig	glue	Of a trace entry: gives its two halves
-P1Impl.20	DistSvcConfig	differs	X.409 form of an organization's domain with two options; no X.400 in Drongo
+P1Impl.20	DistSvcConfig	differs	X.409 form of an organization's domain with two options; skipped when it comes, never sent
 P1Impl.52	DistSvcConfig	glue	Of an organization's domain: gives its four fields
-P1Impl.22	DistSvcConfig	differs	X.409 form of a time pair in a trace; no X.400 in Drongo
+P1Impl.22	DistSvcConfig	differs	X.409 form of a time pair in a trace; the time of arrival only
 P1Impl.54	DistSvcConfig	glue	Of a time pair: gives both times
-P1Impl.29	DistSvcConfig	differs	X.409 form of four texts where one at least must be there; no X.400 in Drongo
+P1Impl.29	DistSvcConfig	match	X.409 form of four texts where one at least must be there; `p1::name`; one that names nothing at all is taken
 P1Impl.41	DistSvcConfig	glue	Of four texts: finds the one with the tag
-P1Impl.5	DistSvcConfig	differs	X.409 form of the four per-message flags and names; no X.400 in Drongo
+P1Impl.5	DistSvcConfig	differs	X.409 form of the four per-message flags and names; the flag of disclosure only
 P1Impl.42	DistSvcConfig	glue	Of the flags: gives the field with the tag
-P1Impl.26	DistSvcConfig	differs	X.409 form of a word of 32 flags; no X.400 in Drongo
-P1Impl.23	DistSvcConfig	differs	X.409 form of kinds of information, five options; no X.400 in Drongo
+P1Impl.26	DistSvcConfig	match	X.409 form of a word of 32 flags; `bits` of src/mail/gateway/x400/ber.rs
+P1Impl.23	DistSvcConfig	differs	X.409 form of kinds of information, five options; `p2::kinds` gives the bits; read and not kept
 P1Impl.47	DistSvcConfig	glue	Of kinds of information: finds the one with the tag
-P1Impl.16	DistSvcConfig	differs	X.409 form of a report: envelope and content; no X.400 in Drongo
+P1Impl.16	DistSvcConfig	match	X.409 form of a report: envelope and content; `p1::report` and `read_report`
 P1Impl.63	DistSvcConfig	glue	Of a report: gives its two halves
-P1Impl.13	DistSvcConfig	differs	X.409 form of a reported mail's data and its recipients; no X.400 in Drongo
+P1Impl.13	DistSvcConfig	match	X.409 form of a reported mail's data and its recipients; `p1::report` and `read_report`
 P1Impl.49	DistSvcConfig	glue	Of a reported mail: gives the field with the tag
-P1Impl.11	DistSvcConfig	differs	X.409 form of a report's envelope; no X.400 in Drongo
+P1Impl.11	DistSvcConfig	match	X.409 form of a report's envelope; `p1::report` and `read_report`
 P1Impl.51	DistSvcConfig	glue	Of a report's envelope: gives the field with the tag
-P1Impl.17	DistSvcConfig	differs	X.409 form of a reported recipient with its trace; no X.400 in Drongo
+P1Impl.17	DistSvcConfig	differs	X.409 form of a reported recipient with its trace; `read_reported`; its trace is not kept
 P1Impl.53	DistSvcConfig	glue	Of a reported recipient: gives the field with the tag
-P1Impl.12	DistSvcConfig	differs	X.409 form of a report's content on one mail; no X.400 in Drongo
+P1Impl.12	DistSvcConfig	match	X.409 form of a report's content on one mail; `p1::report` and `read_report`
 P1Impl.55	DistSvcConfig	glue	Of a report's content: gives the field with the tag
-P1Impl.15	DistSvcConfig	differs	X.409 form of the choice delivered or not; no X.400 in Drongo
+P1Impl.15	DistSvcConfig	match	X.409 form of the choice delivered or not; `read_outcome`
 P1Impl.57	DistSvcConfig	glue	Of delivered or not: makes the one the tag asks for
-P1Impl.14	DistSvcConfig	differs	X.409 form of a delivery with time and kind of user; no X.400 in Drongo
+P1Impl.14	DistSvcConfig	match	X.409 form of a delivery with time and kind of user; `read_outcome`; always a private user in what goes out
 P1Impl.59	DistSvcConfig	glue	Of a delivery: gives time or kind of user
-P1Impl.21	DistSvcConfig	differs	X.409 form of a failure's reason and its detail; no X.400 in Drongo
+P1Impl.21	DistSvcConfig	match	X.409 form of a failure's reason and its detail; `Failure`
 P1Impl.61	DistSvcConfig	glue	Of a failure: gives reason or detail
-P1Impl.19	DistSvcConfig	differs	X.409 form of a probe's envelope in its frame; no X.400 in Drongo
-P1Impl.30	DistSvcConfig	differs	X.409 form of a probe's envelope with eleven fields; no X.400 in Drongo
-P1Impl.64	DistSvcConfig	differs	Of a probe: reads or writes a field by its tag; no X.400 in Drongo
+P1Impl.19	DistSvcConfig	differs	X.409 form of a probe's envelope in its frame; `p1::decode` reads who asks and no more
+P1Impl.30	DistSvcConfig	differs	X.409 form of a probe's envelope with eleven fields; `p1::decode` reads who asks and no more; none are sent
+P1Impl.64	DistSvcConfig	differs	Of a probe: reads or writes a field by its tag; `p1::decode` reads who asks and no more
 P2Impl.0	DistSvcConfig	glue	Start: the tags of the X.400 personal mail protocol's records
 P2Impl.19	DistSvcConfig	glue	Makes an empty record, personal mail or status report
 P2Impl.21	DistSvcConfig	glue	Frees a decoded record
-P2Impl.22	DistSvcConfig	differs	X.409 form of the choice of personal mail or status report; no X.400 in Drongo
+P2Impl.22	DistSvcConfig	match	X.409 form of the choice of personal mail or status report; `p2::decode`, which knows a status report and no more of it
 P2Impl.26	DistSvcConfig	glue	Of the choice: makes the record the tag asks for
-P2Impl.4	DistSvcConfig	differs	X.409 form of a personal mail: heading and body; no X.400 in Drongo
+P2Impl.4	DistSvcConfig	match	X.409 form of a personal mail: heading and body; `message` and `read_message`
 P2Impl.28	DistSvcConfig	glue	Of a personal mail: gives heading, then body
-P2Impl.8	DistSvcConfig	differs	X.409 form of a heading with sixteen fields; no X.400 in Drongo
-P2Impl.29	DistSvcConfig	differs	Of the heading: reads or writes a field by its tag, empty ones left out; no X.400 in Drongo
-P2Impl.10	DistSvcConfig	differs	X.409 form of a message reference; no X.400 in Drongo
+P2Impl.8	DistSvcConfig	differs	X.409 form of a heading with sixteen fields; `message` writes eight and `read_message` reads thirteen; the others are skipped
+P2Impl.29	DistSvcConfig	match	Of the heading: reads or writes a field by its tag, empty ones left out; `message` and `read_message`, by each tag
+P2Impl.10	DistSvcConfig	match	X.409 form of a message reference; `message_id` and `read_message_id`
 P2Impl.23	DistSvcConfig	glue	Of a reference: takes its text
-P2Impl.3	DistSvcConfig	differs	X.409 form of a name with a message number; no X.400 in Drongo
+P2Impl.3	DistSvcConfig	match	X.409 form of a name with a message number; `message_id` and `read_message_id`
 P2Impl.24	DistSvcConfig	glue	Of a name with number: gives the field with the tag
-P2Impl.2	DistSvcConfig	differs	X.409 form of a recipient's name with free text; no X.400 in Drongo
+P2Impl.2	DistSvcConfig	match	X.409 form of a recipient's name with free text; `descriptor` and `read_descriptor`
 P2Impl.30	DistSvcConfig	glue	Of a name with text: gives the field with the tag
-P2Impl.5	DistSvcConfig	differs	X.409 form of a recipient with its wish for a report; no X.400 in Drongo
+P2Impl.5	DistSvcConfig	differs	X.409 form of a recipient with its wish for a report; `recipients`; its wish for a notice is not kept, none is sent
 P2Impl.27	DistSvcConfig	glue	Of a recipient: gives the field with the tag
-P2Impl.7	DistSvcConfig	differs	X.409 form of a list of body parts; no X.400 in Drongo
-P2Impl.17	DistSvcConfig	differs	X.409 form of a body part, one of seventeen kinds; no X.400 in Drongo
+P2Impl.7	DistSvcConfig	match	X.409 form of a list of body parts; `message` and `read_message`
+P2Impl.17	DistSvcConfig	differs	X.409 form of a body part, one of seventeen kinds; `body` and `read_body`: text, teletex, forwarded and Xerox's; any other is kept as it came
 P2Impl.41	DistSvcConfig	glue	Of a text part: begins its record
 P2Impl.31	DistSvcConfig	glue	Of a text part: gives its kind and the bytes
 P2Impl.43	DistSvcConfig	glue	Of a part with kind: begins its record
 P2Impl.33	DistSvcConfig	glue	Of a part with kind: gives its number and the bytes
 P2Impl.25	DistSvcConfig	glue	Of a body part: finds the kind's procedure among fifteen
-P2Impl.1	DistSvcConfig	differs	Copies a body part's bytes to or from its place while the content is coded; no X.400 in Drongo
-P2Impl.6	DistSvcConfig	differs	Copies a body part of unknown kind without looking into it; no X.400 in Drongo
+P2Impl.1	DistSvcConfig	differs	Copies a body part's bytes to or from its place while the content is coded; coded in memory
+P2Impl.6	DistSvcConfig	match	Copies a body part of unknown kind without looking into it; `Body::Other`
 P2Impl.37	DistSvcConfig	glue	Of copying: adds up the pieces' lengths
-P2Impl.12	DistSvcConfig	differs	X.409 form of a body part's kind number; no X.400 in Drongo
+P2Impl.12	DistSvcConfig	match	X.409 form of a body part's kind number; `read_body`, by the tag
 P2Impl.39	DistSvcConfig	glue	Of a kind number: 5 is left out
-P2Impl.18	DistSvcConfig	differs	Reads a forwarded mail's body into a record of its own; no X.400 in Drongo
+P2Impl.18	DistSvcConfig	match	Reads a forwarded mail's body into a record of its own; `read_body`
 P2Impl.35	DistSvcConfig	glue	Of a forwarded body: gives information, then mail
-P2Impl.16	DistSvcConfig	differs	X.409 form of a forwarded mail; no X.400 in Drongo
+P2Impl.16	DistSvcConfig	match	X.409 form of a forwarded mail; `read_body`, eight deep at most
 P2Impl.32	DistSvcConfig	glue	Of a forwarded mail: gives the field with the tag
-P2Impl.9	DistSvcConfig	differs	X.409 form of a status report with ten fields; no X.400 in Drongo
+P2Impl.9	DistSvcConfig	differs	X.409 form of a status report with ten fields; a status report is known, logged and not read
 P2Impl.34	DistSvcConfig	glue	Of a status report: gives the field with the tag
-P2Impl.15	DistSvcConfig	differs	X.409 form of a forwarded mail's delivery information; no X.400 in Drongo
+P2Impl.15	DistSvcConfig	differs	X.409 form of a forwarded mail's delivery information; skipped
 P2Impl.36	DistSvcConfig	glue	Of delivery information: gives the field with the tag
-P2Impl.11	DistSvcConfig	differs	X.409 form of received or not received; no X.400 in Drongo
+P2Impl.11	DistSvcConfig	differs	X.409 form of received or not received; a status report is known, logged and not read
 P2Impl.38	DistSvcConfig	glue	Of received or not: gives the record with the tag
-P2Impl.13	DistSvcConfig	differs	X.409 form of a not received notice, four fields; no X.400 in Drongo
+P2Impl.13	DistSvcConfig	differs	X.409 form of a not received notice, four fields; a status report is known, logged and not read
 P2Impl.40	DistSvcConfig	glue	Of a not received notice: gives the field with the tag
-P2Impl.14	DistSvcConfig	differs	X.409 form of a received notice, three fields; no X.400 in Drongo
+P2Impl.14	DistSvcConfig	differs	X.409 form of a received notice, three fields; a status report is known, logged and not read
 P2Impl.42	DistSvcConfig	glue	Of a received notice: gives the field with the tag
-P2Impl.20	DistSvcConfig	differs	Reads one body part again from where it stands in the file; no X.400 in Drongo
+P2Impl.20	DistSvcConfig	differs	Reads one body part again from where it stands in the file; all parts are read at once
 P2Impl.44	DistSvcConfig	glue	Of reading again: starts at the part's tag

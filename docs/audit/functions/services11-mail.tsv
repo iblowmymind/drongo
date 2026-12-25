@@ -849,7 +849,7 @@ MailTransportServerInternalImpl.8	DistSvcConfig	match	Keeps the session and the 
 MailTransportServerInternalImpl.5	DistSvcConfig	match	Bad recipients' numbers back into the names the caller gave; `transport4` numbers them by their place, test `an_unknown_recipient_comes_back_with_its_old_reason_and_name`
 MailTransportServerInternalImpl.7	DistSvcConfig	match	No such recipient and no mailbox are 0, illegal name 2, report not allowed 4, lists not allowed 6; `old_reason`
 MSFormatConversionImplA.0	DistSvcConfig	glue	module start: fetches the default zone
-MSFormatConversionImplA.26	DistSvcConfig	differs	the X.400 gateway's second postmark; Drongo has no X.400 gateway
+MSFormatConversionImplA.26	DistSvcConfig	differs	the X.400 gateway's second postmark; Drongo's X.400 gateway keeps no postmarks
 MSFormatConversionImplA.28	DistSvcConfig	glue	clears a set of old attributes before freeing them
 MSFormatConversionImplA.6	DistSvcConfig	glue	clears an old envelope and frees its names
 MSFormatConversionImplA.11	DistSvcConfig	glue	copies a stretch of one stream into another
@@ -1229,7 +1229,7 @@ MailTransportEnvelopeFormatImpl.7	MailStubConfig	match	an RName and the time: it
 MailTransportEnvelopeFormatImpl.16	MailStubConfig	match	item 14 is one word, which `Message::priority` reads
 MailTransportEnvelopeFormatImpl.17	MailStubConfig	match	at most 500 body parts: MAX_PARTS
 MailTransportEnvelopeFormatImpl.21	MailStubConfig	match	two booleans, contents wanted and alternate recipient allowed: `report::options`
-MailTransportEnvelopeFormatImpl.14	MailStubConfig	differs	item 12, at most four lists; only the X.400 gateway writes it, and Drongo's gateway makes no X.400 reports
+MailTransportEnvelopeFormatImpl.14	MailStubConfig	differs	item 12, at most four lists; only the X.400 gateway writes it; Drongo keeps whom a report is about in `x400_sent` and the item `ORIGIN`
 MailTransportEnvelopeFormatImpl.39	MailStubConfig	differs	looks for item 12 in an envelope or in the report it holds; nothing in Drongo asks for it
 MailTransportEnvelopeFormatImpl.30	MailStubConfig	glue	frees the lists of item 12
 MailTransportEnvelopeFormatImpl.12	MailStubConfig	glue	allocates a list of types and words

@@ -37,8 +37,8 @@ No code survives for 850/860 Memorywriter documents, formatting in the Formattin
 packet layer, or the Remote Batch and Interactive Terminal Services. Those follow the manuals, as do the Internetwork
 Routing Service's X.25 commands; its router has code (`INRImpl`).
 
-Two things have code in Services 11.2 that was read, but no counterpart in Drongo: X.400 (`MGW*`, `P1Impl`, `P2Impl`) and
-SNA (`SNA*Impl` in RS232CCommon), where a TN3270 server answers instead.
+SNA has code in Services 11.2 (`SNA*Impl` in RS232CCommon) that was read, but no counterpart in Drongo, where a TN3270
+server answers instead. No Xerox X.400 gateway could be run: Drongo's was tested with ISODE and PP.
 
 ## Sources
 

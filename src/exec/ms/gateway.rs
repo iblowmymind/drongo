@@ -12,12 +12,12 @@ use super::super::{Access, Command, Context, Outcome, Session, Stop};
 use super::{started, stopped};
 use crate::catalog::Service;
 use crate::chs::{MAX_DOMAIN, MAX_ORGANIZATION};
-use crate::mail::gateway::{intervals, registration, time_text, Foreign, Interval, Refused, NETWORK_MARK};
+use crate::mail::gateway::{intervals, registration, time_text, Foreign, Interval, Refused, Transfers, NETWORK_MARK};
 use crate::server::Run;
 use crate::xns::mail::gateway as network;
 use std::sync::atomic::Ordering;
 
-const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
+pub(super) const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Context::Service(Service::Mail)), access, when, run }
 }
 
@@ -38,25 +38,25 @@ pub static COMMANDS: &[Command] = &[
 const NOT_KNOWN: &str = "No such Foreign Gateway is known to this Mail Service.";
 const NONE_FOUND: &str = "None found.";
 
-fn say(s: &mut Session, text: &str) -> Outcome {
+pub(super) fn say(s: &mut Session, text: &str) -> Outcome {
     s.say(text).map_err(Stop::from)
 }
 
-fn error(s: &mut Session, text: &str) -> Outcome {
+pub(super) fn error(s: &mut Session, text: &str) -> Outcome {
     say(s, &format!("ERROR: {text}"))
 }
 
 /// How a change went, as the last line of its command.
-fn told(s: &mut Session, r: crate::mail::Result<Result<(), Refused>>) -> Outcome {
+pub(super) fn told<R: std::fmt::Display>(s: &mut Session, r: crate::mail::Result<Result<(), R>>) -> Outcome {
     match r {
         Ok(Ok(())) => say(s, "Done."),
-        Ok(Err(r)) => error(s, r.text()),
+        Ok(Err(r)) => error(s, &r.to_string()),
         Err(e) => error(s, &format!("Unexpected problem. ({e})")),
     }
 }
 
 /// A question whose No gives the command up.
-fn confirm(s: &mut Session, question: &str) -> Outcome {
+pub(super) fn confirm(s: &mut Session, question: &str) -> Outcome {
     if s.confirm(question)? { Ok(()) } else { Err(Stop::Cancel) }
 }
 
@@ -84,10 +84,15 @@ fn ask_known(s: &mut Session, prompt: &str) -> Result<Option<Foreign>, Stop> {
 
 fn known(s: &mut Session, prompt: &str) -> Result<Option<Foreign>, Stop> {
     let f = ask_known(s, prompt)?;
-    if f.is_none() {
-        error(s, NOT_KNOWN)?;
+    known_or(s, f, NOT_KNOWN)
+}
+
+/// What was looked up, saying so when there is none.
+pub(super) fn known_or<T>(s: &mut Session, found: Option<T>, none: &str) -> Result<Option<T>, Stop> {
+    if found.is_none() {
+        error(s, none)?;
     }
-    Ok(f)
+    Ok(found)
 }
 
 /// A time of day, or a length of time, in minutes.
@@ -161,7 +166,7 @@ fn change_interval(s: &mut Session, f: &Foreign) -> Outcome {
     // comes back if the new one can't be had.
     if old.is_some() {
         if let Err(e) = m.delete_interval(&f.phone, start) {
-            return told(s, Err(e));
+            return told::<Refused>(s, Err(e));
         }
     }
     let r = m.add_intervals(&f.phone, &new);
@@ -181,7 +186,7 @@ fn delete_foreign_gateway(s: &mut Session) -> Outcome {
     }
     unregister(s, &f.domains);
     let r = s.server.mail.delete_foreign_gateway(&f.phone);
-    told(s, r.map(Ok))
+    told(s, r.map(Ok::<_, Refused>))
 }
 
 fn is_name_part(part: &str, longest: usize) -> bool {
@@ -240,7 +245,7 @@ fn delete_foreign_domain(s: &mut Session) -> Outcome {
     }
     unregister(s, std::slice::from_ref(&domain));
     let r = s.server.mail.delete_foreign_domain(&domain);
-    told(s, r.map(|_| Ok(())))
+    told(s, r.map(|_| Ok::<_, Refused>(())))
 }
 
 /// A listing, or that there is nothing to list.
@@ -268,7 +273,7 @@ fn when(t: Option<i64>) -> String {
 
 /// Lines indented by eight under a title, "None found." when there are
 /// none.
-fn section(title: &str, lines: impl Iterator<Item = String>) -> String {
+pub(super) fn section(title: &str, lines: impl Iterator<Item = String>) -> String {
     let mut t: String = lines.map(|l| format!("        {l}\n")).collect();
     if t.is_empty() {
         t = format!("        {NONE_FOUND}\n");
@@ -281,11 +286,14 @@ fn intervals_text(f: &Foreign) -> String {
 }
 
 /// Show Status's lines on the gateway's transfers (`MailGatewayImpl`
-/// entry 31): the last of all foreign gateways'.
+/// entry 31): the last of all foreign gateways' and X.400 partners'.
 pub fn status_text(m: &crate::mail::Store) -> String {
-    let all: Vec<Foreign> = m.foreign_gateways().unwrap_or_default().iter().filter_map(|p| m.foreign_gateway(p).ok().flatten()).collect();
+    let foreign = m.foreign_gateways().unwrap_or_default().into_iter().filter_map(|p| Some((m.foreign_gateway(&p).ok()??.transfers, p)));
+    let partners = m.x400_partners().unwrap_or_default().into_iter().map(|p| (p.line(), p.transfers)).map(|(line, t)| (t, line));
+    let (all, lines): (Vec<Transfers>, Vec<String>) = foreign.chain(partners).unzip();
+    let calling = lines.iter().any(|l| m.calling(l));
     let mut lines = Vec::new();
-    if all.iter().any(|f| m.calling(&f.phone)) {
+    if calling {
         lines.push("Transfer in progress.".to_string());
     }
     let last = all.iter().filter(|f| f.last_attempt.is_some()).max_by_key(|f| f.last_attempt);
@@ -298,14 +306,20 @@ pub fn status_text(m: &crate::mail::Store) -> String {
 /// Show Foreign Gateway's screen.
 fn foreign_text(m: &crate::mail::Store, f: &Foreign) -> String {
     let mut t = intervals_text(f) + &section("Foreign Domains:", f.domains.iter().cloned());
-    if m.waits_for(&f.phone) {
+    t.push_str(&transfers_text(m.waits_for(&f.phone), &f.transfers));
+    t
+}
+
+pub(super) fn transfers_text(waits: bool, of: &Transfers) -> String {
+    let mut t = String::new();
+    if waits {
         t.push_str("Outgoing mail queued for transfer.\n");
     }
-    t.push_str(&format!("Last attempted transfer: {}\n", when(f.last_attempt)));
-    if let Some(why) = &f.failure {
+    t.push_str(&format!("Last attempted transfer: {}\n", when(of.last_attempt)));
+    if let Some(why) = &of.failure {
         t.push_str(&format!("Last attempted transfer failed: {why}\n"));
     }
-    t.push_str(&format!("Last Successful Transfer: {}\n", when(f.last_success)));
+    t.push_str(&format!("Last Successful Transfer: {}\n", when(of.last_success)));
     t
 }
 
@@ -329,7 +343,7 @@ fn change_port(s: &mut Session) -> Outcome {
     if r.is_ok() && s.server.state(Service::Mail) == Some(Run::Started) {
         crate::mail::gateway::listen(&s.server);
     }
-    told(s, r.map(Ok))
+    told(s, r.map(Ok::<_, Refused>))
 }
 
 /// The counts in the order of `MGWStreamImpl` entry 45.  Drongo's line is
@@ -367,9 +381,9 @@ fn expunge(s: &mut Session) -> Outcome {
     unregister(s, &domains);
     match s.server.mail.expunge_gateway() {
         Ok(()) => Ok(()),
-        Err(e) => told(s, Err(e)),
+        Err(e) => told::<Refused>(s, Err(e)),
     }
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

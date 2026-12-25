@@ -43,6 +43,20 @@ impl Default for Person {
     }
 }
 
+impl Person {
+    /// Given name, initials, surname and generation; a free name's last
+    /// word is the surname (`MGWUtilitiesImpl` entry 19).
+    pub fn parts(&self) -> [String; 4] {
+        match self {
+            Person::Parts(p) => p.clone(),
+            Person::Free(s) => {
+                let (given, surname) = s.trim().rsplit_once(' ').unwrap_or(("", s.trim()));
+                [given.trim().into(), String::new(), surname.into(), String::new()]
+            }
+        }
+    }
+}
+
 impl RName {
     /// A heading's list of names, of any length; one that ends early counts
     /// as empty (SDS 14 `ReplaceWithNullPrimaryValue`).

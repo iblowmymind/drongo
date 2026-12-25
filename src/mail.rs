@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
+pub(crate) mod arriving;
 pub mod backup;
 pub mod body;
 pub mod format;
@@ -201,11 +202,19 @@ fn deliver(c: &rusqlite::Connection, mailbox: &str, id: i64) -> Result<Option<i6
     Ok(Some(idx))
 }
 
+/// The tables whose rows keep a message.
+const HOLDERS: [&str; 6] = ["deliveries", "gateway_queue", "forward_queue", "pending_queue", "internet_queue", "x400_sent"];
+
+/// Whether a mailbox or queue holds the message `id`, as a condition.
+fn held(id: &str) -> String {
+    HOLDERS.map(|t| format!("EXISTS (SELECT 1 FROM {t} WHERE message = {id})")).join(" OR ")
+}
+
 impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA, internet::SCHEMA))?;
+        let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}{}", backup::SCHEMA, gateway::schema(), forward::SCHEMA, routing::SCHEMA, internet::SCHEMA))?;
         let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), clock_offset: AtomicI64::new(0), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), internet: internet::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
         store.collect_unplaced()?;
         spool::sweep(&root.join("msg"));
@@ -232,7 +241,7 @@ impl Store {
     fn collect_unplaced(&self) -> Result<()> {
         let ids: Vec<i64> = {
             let c = self.db.lock();
-            let mut q = c.prepare("SELECT id FROM messages WHERE id NOT IN (SELECT message FROM deliveries UNION SELECT message FROM gateway_queue UNION SELECT message FROM forward_queue UNION SELECT message FROM pending_queue UNION SELECT message FROM internet_queue)")?;
+            let mut q = c.prepare(&format!("SELECT id FROM messages WHERE NOT ({})", held("messages.id")))?;
             let ids = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
             ids
         };
@@ -556,7 +565,7 @@ impl Store {
             {
                 let mut c = self.db.lock();
                 let t = c.transaction()?;
-                for table in ["deliveries", "gateway_queue", "forward_queue", "pending_queue", "internet_queue"] {
+                for table in HOLDERS {
                     t.execute(&format!("DELETE FROM {table} WHERE message = ?1"), [id])?;
                 }
                 t.commit()?;
@@ -572,8 +581,8 @@ impl Store {
     /// Remove a message no mailbox or queue holds.
     pub fn collect(&self, id: i64) -> Result<()> {
         let c = self.db.lock();
-        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1) + (SELECT COUNT(*) FROM forward_queue WHERE message = ?1) + (SELECT COUNT(*) FROM pending_queue WHERE message = ?1) + (SELECT COUNT(*) FROM internet_queue WHERE message = ?1)", [id], |r| r.get(0))?;
-        if held == 0 {
+        let held: bool = c.query_row(&format!("SELECT {}", held("?1")), [id], |r| r.get(0))?;
+        if !held {
             c.execute("DELETE FROM messages WHERE id = ?1", [id])?;
             let _ = std::fs::remove_dir_all(self.root.join("msg").join(id.to_string()));
         }

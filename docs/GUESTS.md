@@ -179,11 +179,30 @@ To set it up:
    `serial.rs232=connect:localhost:4072`. The clock is as for Services 11.2.
 2. On the server, `Add Foreign Gateway` with any number and a calling interval,
    and `Add Foreign Domain`.
-3. In Drongo's Mail Service the same, with `:4072` as the local gateway number.
+3. In Drongo's Mail Service the same, with `0.0.0.0:4072` as the local gateway number.
    For Drongo to call the server, give the port `listen:4071` instead, and that
    address as the foreign gateway's number.
 
 The server calls when mail waits, at most every 15 minutes.
+
+## X.400 with ISODE and PP
+
+No Xerox X.400 gateway could be run, so the partner is ISODE 8.0, whose reliable
+transfer, session and transport of the time answer and call Drongo's gateway,
+and PP 6.0, the X.400 mail system made for it, whose programs read what arrived.
+
+- Drongo's message and both its delivery reports arrive, and PP reads each
+  without a fault.
+- What ISODE sends reaches the mailbox: notes, teletex pages, a forwarded
+  message, 111 KB of text, attached files, and a report as returned mail. Of two
+  recipients the one that does not exist is reported back.
+- Wireshark decodes the transport, session and bind of both sides without a
+  fault. It does not show the message in them.
+
+Between two Drongos, with GVWin 2.2 at one end: New Mail brings a message from
+X.400, Answer addresses its sender (`Ann Lee:Xerox%Drongo:US%%ACME`), and the
+answer arrives, with a second recipient typed by hand. The one that does not
+exist comes back as returned mail. No other workstation was tried.
 
 ## A ViewPoint 2.0 workstation over a serial line
 

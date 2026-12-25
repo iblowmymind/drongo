@@ -16,12 +16,13 @@
 //! (`xns::mail::gateway`).  Any other is a `host:port`, as Drongo's lines
 //! are TCP like an emulated server's RS-232-C port.  What crosses them is
 //! the Services protocol: `link` carries the packets, `call` the messages
-//! and `xns::mail::foreign` has their form.  The X.400 half of the Services
-//! 11.2 gateway isn't here.
+//! and `xns::mail::foreign` has their form.  `x400` is the other half of
+//! the Services 11.2 gateway.
 
 pub mod call;
 mod link;
 pub mod registration;
+pub mod x400;
 
 use super::routing::{Recipient, Report, PENDING_WAIT};
 use super::{Message, Result, Store};
@@ -40,7 +41,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::{Duration, Instant};
 
-pub(super) const SCHEMA: &str = "
+const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS gateway (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS foreign_gateways (
     phone TEXT PRIMARY KEY COLLATE NOCASE,
@@ -65,6 +66,11 @@ CREATE TABLE IF NOT EXISTS gateway_queue (
 /// What a "phone number" starts with that names a gateway reached over the
 /// internetwork instead.
 pub const NETWORK_MARK: char = '!';
+
+/// The tables of both halves.
+pub(super) fn schema() -> String {
+    format!("{SCHEMA}{}", x400::SCHEMA)
+}
 
 /// The most messages one call carries.
 const MAX_PER_CALL: usize = 500;
@@ -117,15 +123,21 @@ pub fn intervals(start: u32, length: u32) -> Option<Vec<Interval>> {
     }
 }
 
+/// How the calls to another gateway went.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Transfers {
+    pub last_attempt: Option<i64>,
+    pub last_success: Option<i64>,
+    pub failure: Option<String>,
+}
+
 /// A foreign gateway as Show Foreign Gateway shows it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Foreign {
     pub phone: String,
     pub intervals: Vec<Interval>,
     pub domains: Vec<String>,
-    pub last_attempt: Option<i64>,
-    pub last_success: Option<i64>,
-    pub failure: Option<String>,
+    pub transfers: Transfers,
 }
 
 /// Why a change to the gateway was refused, in the message texts.
@@ -152,12 +164,18 @@ impl Refused {
     }
 }
 
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.text())
+    }
+}
+
 /// While the Mail Service runs: the inbound line and the counts Show
 /// RS232C Port Statistics gives.
 #[derive(Default)]
 pub struct Runtime {
-    listening: Mutex<Option<Arc<AtomicBool>>>,
-    /// Calls in progress, by phone number.
+    listening: Mutex<Vec<Arc<AtomicBool>>>,
+    /// Calls in progress, by phone number, or X.400 partner.
     calling: Mutex<Vec<String>>,
     pub messages_sent: AtomicU64,
     pub messages_received: AtomicU64,
@@ -175,6 +193,20 @@ impl Runtime {
     pub fn count_received(&self, bytes: u64) {
         self.bytes_received.fetch_add(bytes, Ordering::Relaxed);
         self.messages_received.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Make a call, unless one to the same place is in progress.
+    fn alone<T>(&self, phone: &str, call: impl FnOnce() -> T) -> std::result::Result<T, String> {
+        {
+            let mut c = lock(&self.calling);
+            if c.iter().any(|p| p.eq_ignore_ascii_case(phone)) {
+                return Err("Transfer in progress.".into());
+            }
+            c.push(phone.to_string());
+        }
+        let r = call();
+        lock(&self.calling).retain(|p| !p.eq_ignore_ascii_case(phone));
+        Ok(r)
     }
 }
 
@@ -205,7 +237,7 @@ impl Store {
 
     /// Whether this Mail Service is an External Mail Gateway.
     pub fn is_gateway(&self) -> bool {
-        self.local_gateway().is_some() || !self.foreign_gateways().unwrap_or_default().is_empty()
+        self.local_gateway().is_some() || !self.foreign_gateways().unwrap_or_default().is_empty() || self.x400_own().is_some()
     }
 
     pub fn foreign_gateways(&self) -> Result<Vec<String>> {
@@ -228,7 +260,7 @@ impl Store {
         let intervals = q.query_map([&phone], |r| Ok(Interval { start: r.get(0)?, stop: r.get(1)? }))?.collect::<std::result::Result<_, _>>()?;
         let mut q = c.prepare("SELECT domain FROM foreign_domains WHERE phone = ?1 ORDER BY domain")?;
         let domains = q.query_map([&phone], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
-        Ok(Some(Foreign { phone, intervals, domains, last_attempt, last_success, failure }))
+        Ok(Some(Foreign { phone, intervals, domains, transfers: Transfers { last_attempt, last_success, failure } }))
     }
 
     /// Add a foreign gateway with its first calling interval(s).
@@ -301,6 +333,12 @@ impl Store {
         self.db.lock().query_row("SELECT phone FROM foreign_domains WHERE domain = ?1", [domain], |r| r.get(0)).optional().ok().flatten()
     }
 
+    /// Where mail for `name` waits on the gateway queue, if it is in a
+    /// foreign or a message domain.
+    pub fn gateway_for(&self, name: &Name) -> Option<String> {
+        self.foreign_domain(&format!("{}:{}", name.domain, name.organization)).or_else(|| self.x400_route(name).map(|(_, partner)| x400::line(&partner)))
+    }
+
     pub fn add_foreign_domain(&self, domain: &str, phone: &str) -> Result<std::result::Result<(), Refused>> {
         let Some(f) = self.foreign_gateway(phone)? else { return Ok(Err(Refused::UnknownGateway)) };
         if self.foreign_domain(domain).is_some() {
@@ -320,6 +358,7 @@ impl Store {
         for p in self.foreign_gateways()? {
             self.delete_foreign_gateway(&p)?;
         }
+        self.expunge_x400()?;
         self.db.lock().execute("DELETE FROM gateway", [])?;
         Ok(())
     }
@@ -332,7 +371,7 @@ impl Store {
     /// Put a recipient of message `id` on the gateway queue, or on the
     /// pending queue to be routed anew if the domain is no longer foreign.
     pub(super) fn queue_for_gateway(&self, id: i64, since: i64, to: &Recipient) -> Result<()> {
-        let Some(phone) = self.foreign_domain(&format!("{}:{}", to.name.domain, to.name.organization)) else {
+        let Some(phone) = self.gateway_for(&to.name) else {
             return self.queue_pending(id, since, 0, to);
         };
         self.db
@@ -436,7 +475,7 @@ pub fn call_due(server: &Arc<Server>, now: i64) {
     let minute = minute_now(now);
     for phone in m.foreign_gateways().unwrap_or_default() {
         let Ok(Some(f)) = m.foreign_gateway(&phone) else { continue };
-        let recent = f.last_attempt.is_some_and(|t| now - t < RETRY && now >= t);
+        let recent = f.transfers.last_attempt.is_some_and(|t| now - t < RETRY && now >= t);
         if m.waits_for(&phone) && !recent && f.intervals.iter().any(|i| i.contains(minute)) && !m.calling(&phone) {
             let s = server.clone();
             std::thread::spawn(move || {
@@ -450,15 +489,7 @@ pub fn call_due(server: &Arc<Server>, now: i64) {
 /// words (the MailGateway message texts) if the transfer failed.
 pub fn call(server: &Server, phone: &str) -> std::result::Result<usize, String> {
     let m = &server.mail;
-    {
-        let mut c = lock(&m.gateway.calling);
-        if c.iter().any(|p| p.eq_ignore_ascii_case(phone)) {
-            return Err("Transfer in progress.".into());
-        }
-        c.push(phone.to_string());
-    }
-    let r = transfer(server, phone);
-    lock(&m.gateway.calling).retain(|p| !p.eq_ignore_ascii_case(phone));
+    let r = m.gateway.alone(phone, || transfer(server, phone))?;
     let now = crate::store::now_unix();
     let _ = m.record_call(phone, now, r.as_ref().err().map(String::as_str));
     if r.is_err() {
@@ -552,19 +583,29 @@ fn send(server: &Server, call: &mut Call, w: &Waiting, last: bool) -> std::io::R
     }
 }
 
-/// Answer calls from foreign gateways at the local gateway number while
-/// the Mail Service runs.
+/// Answer foreign gateways at the local gateway number, and X.400 partners
+/// at the local NSAP, while the Mail Service runs.
 pub fn listen(server: &Arc<Server>) {
     let m = &server.mail;
     stop_listening(m);
-    let Some((phone, _)) = m.local_gateway() else { return };
-    let Ok(l) = TcpListener::bind(phone.as_str()) else {
-        server.log_failure("Mail Service", &format!("Mail Gateway: cannot answer at {phone}."));
+    if let Some((phone, _)) = m.local_gateway() {
+        listen_at(server, &phone, answer);
+    }
+    if let Some(own) = m.x400_own() {
+        listen_at(server, &own.address, x400::answer);
+    }
+}
+
+type Answer = fn(&Weak<Server>, TcpStream, &AtomicBool) -> std::io::Result<()>;
+
+fn listen_at(server: &Arc<Server>, address: &str, answer: Answer) {
+    let Ok(l) = TcpListener::bind(address) else {
+        server.log_failure("Mail Service", &format!("Mail Gateway: cannot answer at {address}."));
         return;
     };
     let _ = l.set_nonblocking(true);
     let stop = Arc::new(AtomicBool::new(false));
-    *lock(&m.gateway.listening) = Some(stop.clone());
+    lock(&server.mail.gateway.listening).push(stop.clone());
     let me = Arc::downgrade(server);
     std::thread::spawn(move || {
         let open = Arc::new(());
@@ -574,6 +615,7 @@ pub fn listen(server: &Arc<Server>) {
                     let (me, stop, open) = (me.clone(), stop.clone(), open.clone());
                     std::thread::spawn(move || {
                         let _open = open;
+                        let _ = c.set_nonblocking(false);
                         let _ = answer(&me, c, &stop);
                     });
                 }
@@ -585,7 +627,7 @@ pub fn listen(server: &Arc<Server>) {
 }
 
 pub fn stop_listening(m: &Store) {
-    if let Some(f) = lock(&m.gateway.listening).take() {
+    for f in lock(&m.gateway.listening).drain(..) {
         f.store(true, Ordering::SeqCst);
     }
 }

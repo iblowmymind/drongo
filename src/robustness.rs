@@ -466,3 +466,40 @@ fn internet_mail_of_any_content_is_refused_or_read_never_a_panic() {
         let _ = letters::to_unicode(&b.iter().map(|b| char::from(*b)).collect::<String>());
     }
 }
+
+/// X.400 messages, reports and session packets with some of their bytes
+/// changed or cut off, as a partner that is broken or means harm sends them.
+#[test]
+fn x400_of_any_content_is_refused_or_read_never_a_panic() {
+    use crate::mail::gateway::x400::{made_of, p1, p2, session};
+    use crate::mail::rname::{Gateway, Person};
+    use crate::mail::routing::{Priority, Report};
+    let ann = Gateway { country: "US".into(), administration: " ".into(), private: "ACME".into(), organization: "Sales".into(), units: vec!["West".into()], person: Person::Free("Ann Lee".into()), specific: Vec::new() };
+    let domain = p1::Domain { country: "US".into(), administration: " ".into(), private: "ACME".into() };
+    let id = p1::MessageId { domain: domain.clone(), local: "1".into() };
+    let to = p1::Recipient { name: ann.clone(), number: 1, responsible: true, report: Report::All };
+    let trace = vec![p1::Passed { domain, at: 900_000_000 }];
+    let who = p2::Descriptor { name: Some(ann.clone()), free: Some("Ann".into()) };
+    let inner = p2::Message { subject: "Old".into(), body: vec![p2::Body::Ia5(b"Hello".to_vec())], ..p2::Message::default() };
+    let message = p2::Message { originator: Some(who.clone()), to: vec![who], subject: "New".into(), expires: Some(900_000_000), body: vec![p2::Body::Teletex(b"Hi".to_vec()), p2::Body::Xerox { kind: 1, data: b"file".to_vec() }, p2::Body::Forwarded(Box::new(inner))], ..p2::Message::default() };
+    let envelope = p1::Envelope { id: id.clone(), originator: ann.clone(), content_id: Some("1".into()), priority: Priority::Normal, disclose: true, recipients: vec![to.clone()], trace: trace.clone() };
+    let failed = p1::Outcome::Failed(p1::Failure { reason: 1, diagnostic: Some(0) });
+    let report = p1::DeliveryReport { id: id.clone(), to: ann, trace, about: id, content_id: None, recipients: vec![p1::Reported { recipient: to, arrived: 900_000_000, outcome: failed }] };
+    let start = session::Unit::new(session::Kind::ActivityStart).with(0x29, b"1".to_vec()).encode();
+    let whole = [p1::user(&envelope, 0, &p2::encode(&message)), p1::report(&report), p2::encode(&message), start];
+    assert!(whole[..2].iter().all(|b| p1::decode(b).is_ok()) && p2::decode(&whole[2]).is_ok() && session::decode(&whole[3]).is_some());
+    let mut random = Random(0xd131_0ba6_98df_b5ac);
+    for _ in 0..20_000 {
+        let mut b = whole[random.next() as usize % whole.len()].clone();
+        for _ in 0..random.next() % 4 {
+            let at = random.next() as usize % b.len();
+            b[at] = random.next() as u8;
+        }
+        if random.next().is_multiple_of(4) {
+            b.truncate(random.next() as usize % b.len());
+        }
+        made_of(&b);
+        let _ = session::decode(&b);
+        let _ = p1::Origin::read(&b);
+    }
+}

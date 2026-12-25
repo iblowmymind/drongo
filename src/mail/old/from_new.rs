@@ -514,7 +514,7 @@ impl LeftOut {
 /// `IsFullyCompatibleWithOldEnvelope`: an old report only says whom the
 /// message did not reach.
 fn fits_old_envelope(report: Option<&report::Report>) -> bool {
-    report.is_none_or(|r| !r.undelivered() && !matches!(r.about(), Ok(About::Recipients { delivered: 1.., .. })))
+    report.is_none_or(|r| !r.undelivered() && !r.delivers())
 }
 
 /// Whether the only part is a heading for forwarded messages that are not

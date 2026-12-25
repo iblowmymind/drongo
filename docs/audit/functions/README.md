@@ -85,7 +85,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services11-file-service](services11-file-service.tsv) | 414 | 0 | 0 | 162 | 1 | 174 | 77 | 0 |
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 0 | 0 | 25 | 1 | 7 | 88 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 0 | 0 | 181 | 37 | 10 | 172 | 0 |
-| [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 0 | 0 | 82 | 23 | 456 | 556 | 0 |
+| [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 0 | 0 | 241 | 23 | 297 | 556 | 0 |
 | [services11-mail](services11-mail.tsv) | 1454 | 0 | 0 | 639 | 99 | 240 | 476 | 0 |
 | [services11-pilot](services11-pilot.tsv) | 2443 | 0 | 0 | 177 | 10 | 51 | 2205 | 0 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 0 | 0 | 47 | 18 | 3 | 69 | 0 |
@@ -118,4 +118,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 41391 | 0 | 0 | 11740 | 1101 | 6764 | 19210 | 2576 |
+| Total | 41391 | 0 | 0 | 11899 | 1101 | 6605 | 19210 | 2576 |

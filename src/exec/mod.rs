@@ -452,6 +452,7 @@ impl<'a> Session<'a> {
             .chain(ps::COMMANDS)
             .chain(ms::COMMANDS)
             .chain(ms::gateway::COMMANDS)
+            .chain(ms::x400::COMMANDS)
             .chain(ms::internet::COMMANDS)
             .chain(remote::COMMANDS)
             .chain(test::COMMANDS)

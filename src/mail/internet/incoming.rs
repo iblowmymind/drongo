@@ -6,27 +6,17 @@
 //! be read, which is what lets it be marked read at the provider.
 
 use super::letters::{to_xerox, Written};
-use crate::mail::format::{note, Heading};
-use crate::its::files::T_VP_DOCUMENT;
-use crate::mail::{heading, Body};
+use crate::mail::arriving::{add_text, bytes, file, parts};
+use crate::mail::format::Heading;
+use crate::mail::Body;
 use crate::pcfa::{self, Item};
-use crate::xns::filing::attributes::{T_DIRECTORY, T_TEXT, T_UNSPECIFIED};
-use crate::xns::filing::serial;
+use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use mail_parser::{AddressList, MessageParser, MessagePart, MessageRef, PartKind};
 
-/// The longest text that goes in the note, in characters: SDS gives an old
-/// client no more (`ConvertBodyParts`).  A longer one is a text file.
-const MAX_NOTE: usize = 8000;
 /// The most files one message brings, and names of a list kept.
 const MAX_FILES: usize = 200;
 const MAX_NAMES: usize = 100;
 const MAX_SUBJECT: usize = 200;
-
-/// Body part types for a folder, a document and another file.  GlobalView
-/// opens a document only when it is told of as one.
-const FOLDER: u32 = 1;
-const DOCUMENT: u32 = 3;
-const OTHER_FILE: u32 = 4;
 
 /// The MIME type SDS 12's `gvxsend` gives a GlobalView file.
 pub const NS_FORMAT: &str = "x-nsformat";
@@ -51,10 +41,6 @@ pub trait Names {
 
 fn addresses(list: Option<AddressList>, names: &mut dyn Names) -> Vec<String> {
     list.into_iter().flat_map(|l| l.mailboxes()).filter_map(|m| m.address().filter(|a| super::is_address(a)).map(str::to_string)).take(MAX_NAMES).map(|a| names.name(&a)).collect()
-}
-
-fn heading_part(h: &Heading) -> (u32, Body) {
-    (heading::HEADING_PART, h.encode().into())
 }
 
 fn one_line(s: &str) -> Written {
@@ -90,22 +76,12 @@ pub fn make(raw: &[u8], me: &str, names: &mut dyn Names) -> Made {
     if !name.is_empty() && name != sender {
         words = format!("From: {name}\r\r");
     }
-    let length = crate::xns::xchar::codes(&w.text).count();
-    if length + words.len() > MAX_NOTE || w.text.len() > usize::from(u16::MAX) / 2 {
-        files.insert(0, file(b"Message text".to_vec(), T_TEXT, bytes(&w.text)));
-        words.push_str("The text of this message is in the attached file.");
-    } else {
-        words.push_str(&w.text);
-    }
+    add_text(&mut words, &w.text, &mut files);
     // A text that lost its letters comes as it was sent, too.
     if !whole {
         files.push(original(raw));
     }
-    let mut parts = vec![heading_part(&h)];
-    if !words.is_empty() {
-        parts.push((heading::MULTINATIONAL_NOTE, note(&words).into()));
-    }
-    parts.extend(attach(files, me));
+    let parts = parts(&h, &words, files, me);
     let ids = |l: Option<mail_parser::TextList>| l.into_iter().flat_map(|l| l.iter().map(str::to_string).collect::<Vec<_>>()).collect::<Vec<_>>();
     let mut references = ids(m.references());
     if references.is_empty() {
@@ -118,8 +94,7 @@ pub fn make(raw: &[u8], me: &str, names: &mut dyn Names) -> Made {
 fn unreadable(raw: &[u8], me: &str) -> Made {
     const SUBJECT: &str = "Message that could not be read";
     let h = Heading { originator: Some(me.to_string()), to: vec![me.to_string()], subject: SUBJECT.into(), ..Heading::default() };
-    let mut parts = vec![heading_part(&h), (heading::MULTINATIONAL_NOTE, note("Drongo could not read this internet message.  It is attached as it came.").into())];
-    parts.extend(attach(vec![original(raw)], me));
+    let parts = parts(&h, "Drongo could not read this internet message.  It is attached as it came.", vec![original(raw)], me);
     Made { from: String::new(), subject: SUBJECT.into(), message_id: None, references: Vec::new(), parts, whole: false }
 }
 
@@ -206,44 +181,6 @@ fn attached(p: &MessagePart, n: usize, whole: &mut bool) -> Item {
 
 fn original(raw: &[u8]) -> Item {
     file(b"Original message.eml".to_vec(), T_UNSPECIFIED, raw.to_vec())
-}
-
-/// The bytes of Xerox text, which is kept a byte to a character.
-fn bytes(s: &str) -> Vec<u8> {
-    s.chars().map(|c| c as u32 as u8).collect()
-}
-
-/// A file with a name the File Service takes.
-fn file(name: Vec<u8>, file_type: u32, data: Vec<u8>) -> Item {
-    let mut name: Vec<u8> = name.into_iter().map(|b| if matches!(b, b'/' | b'!' | b'*' | b'#') { b'-' } else { b }).filter(|b| *b >= b' ').collect();
-    let ending = name.iter().rposition(|b| *b == b'.').filter(|at| name.len() - at <= 8).map(|at| name[at..].to_vec()).unwrap_or_default();
-    if name.len() > pcfa::MAX_NAME {
-        name.truncate(pcfa::MAX_NAME - ending.len());
-        name.extend(ending);
-    }
-    let now = crate::xns::filing::tree::now(0);
-    Item { name, file_type, created: now, modified: now, data, ..Item::default() }
-}
-
-/// The files as a body part, in a folder: GlobalView opens a message with
-/// one plain file as that file, and its note is not seen.  A GlobalView
-/// object comes as itself.
-fn attach(mut files: Vec<Item>, me: &str) -> Option<(u32, Body)> {
-    let user = crate::chs::Name::parse(me, &crate::chs::Name::default());
-    let user = [user.object, user.domain, user.organization];
-    let created = files.first()?.created;
-    let alone = files.len() == 1 && !matches!(files[0].file_type, T_TEXT | T_UNSPECIFIED);
-    let it = if alone {
-        files.remove(0)
-    } else {
-        Item { name: b"Attachments".to_vec(), file_type: T_DIRECTORY, is_dir: true, created, modified: created, children: files, ..Item::default() }
-    };
-    let kind = match it.file_type {
-        T_DIRECTORY => FOLDER,
-        T_VP_DOCUMENT => DOCUMENT,
-        _ => OTHER_FILE,
-    };
-    Some((kind, serial::write(&it, &user).into()))
 }
 
 #[cfg(test)]

@@ -38,8 +38,6 @@ counts and 400 dots to the inch.
 the Executive or in the Manager is not turned into Xerox character codes, so such a name or password does
 not match the one a workstation sends.
 
-**X.400.** The Services 11.2 Mail Gateway also carries mail to X.400 partners (P1 and P2 over a reliable
-transfer, OSI transport and X.25) and has the operator commands for it: Add, Change, Delete, List and Show
-Partner, Add, Delete and Show Message Domain, Add, Change, Delete and Show Mail Gateway Info, Change Code
-Name and Observe Gateway Log. Drongo has the Mail Service 10.0 booklet's Foreign Gateway and Foreign Domain
-commands and only gateways between Xerox networks.
+**X.400.** The Mail Gateway's X.400 half works over TCP (RFC 1006) only, not X.25. It has no Observe Gateway
+Log (the service's own log has the transfers), passes no mail from one partner to another, and does not
+register its domains in the Clearinghouse, so only users of its own Mail Service reach them.

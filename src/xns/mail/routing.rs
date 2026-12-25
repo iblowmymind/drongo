@@ -243,11 +243,11 @@ impl Router<'_> {
         if [&full.object, &full.domain, &full.organization].iter().any(|p| wild(p)) {
             return Some(Invalid::IllegalName);
         }
+        if self.store.gateway_for(&full).is_some() {
+            return None;
+        }
         if self.is_on_the_internet(&full) {
             return (!self.store.may_send_out(&self.known_as(user))).then_some(Invalid::NoSuchRecipient);
-        }
-        if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
-            return None;
         }
         // Not asked of another Clearinghouse, whose illegalObjectName would
         // read as one that can't say (`MSSiteCacheInternalImpl.LookUpName`).
@@ -359,12 +359,12 @@ impl Router<'_> {
         if wild(&full.domain) || wild(&full.organization) {
             return bad.note(routes, r, Reason::IllegalName);
         }
+        // A recipient in a foreign domain waits on the gateway queue.
+        if self.store.gateway_for(&full).is_some() {
+            return routes.add(Destination::Gateway(r));
+        }
         if self.is_on_the_internet(&full) {
             return routes.add(Destination::Internet(r));
-        }
-        // A recipient in a foreign domain waits on the gateway queue.
-        if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
-            return routes.add(Destination::Gateway(r));
         }
         if wild(&full.object) {
             match self.matching(&full) {
@@ -455,7 +455,13 @@ impl Router<'_> {
         self.keep_in(m, &mut routes);
         self.store.place_from(m, sent(m), &routes.to)?;
         self.settled(m, [&routes].into_iter().collect());
-        self.report(m, &routes)?;
+        if let Err(e) = self.report(m, &routes) {
+            // Who sent a message that has been placed must not send it again.
+            if routes.to.is_empty() {
+                return Err(e);
+            }
+            self.store.log.write(|| format!("Report on a message of {} failed: {e}", m.originator));
+        }
         self.store.collect(m.id)?;
         Ok(m.id)
     }

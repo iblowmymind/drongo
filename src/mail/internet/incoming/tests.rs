@@ -1,4 +1,7 @@
 use super::*;
+use crate::its::files::T_VP_DOCUMENT;
+use crate::mail::heading;
+use crate::xns::filing::serial;
 use crate::mail::format::note_text;
 
 struct Plain;
@@ -113,7 +116,7 @@ fn a_globalview_document_comes_as_the_document_it_is() {
     let document = Item { name: b"Plan".to_vec(), file_type: T_VP_DOCUMENT, data: vec![1, 2, 3, 4], ..Item::default() };
     let sent = mail_builder::MessageBuilder::new().from("a@example.org").subject("x").text_body("Hi").attachment("application/x-nsformat", "Plan.pcfa", pcfa::write(&document, 0));
     let m = make(&sent.write_to_vec().unwrap(), ME, &mut Plain);
-    assert_eq!((m.parts.last().unwrap().0, file_of(&m).name, file_of(&m).data), (DOCUMENT, document.name, document.data));
+    assert_eq!((m.parts.last().unwrap().0, file_of(&m).name, file_of(&m).data), (3, document.name, document.data));
 }
 
 /// Star stops for good at a folder that does not say how its files are

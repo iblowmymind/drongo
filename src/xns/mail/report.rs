@@ -25,8 +25,12 @@ pub enum Reason {
     NoMailbox = 1,
     IllegalName = 2,
     Timeout = 3,
+    /// What another mail system says of a recipient or the message.
+    TooLong = 5,
+    Ambiguous = 6,
     /// An old Mail Service has no form for it.
     TooComplex = 8,
+    Transient = 10,
     TooManyRecipients = 12,
 }
 
@@ -297,26 +301,32 @@ impl<'a> Report<'a> {
             1 => None,
             _ => return Err(Malformed),
         };
-        let mut delivered = 0;
+        let mut delivered = Vec::new();
         if list.is_none() {
-            delivered = r.word()?;
-            for _ in 0..delivered {
-                RName::read(&mut r)?;
-                r.long()?;
-                r.long()?;
+            for _ in 0..r.word()? {
+                let who = RName::read(&mut r)?;
+                let id = r.word()?;
+                r.word()?;
+                delivered.push(Arrived { who, id, at: r.long()? });
             }
         }
         let failed = (0..r.word()?)
             .map(|_| {
                 let who = RName::read(&mut r)?;
-                r.long()?;
-                Ok(Failed { who, reason: r.word()? })
+                let id = r.word()?;
+                r.word()?;
+                Ok(Failed { who, id, reason: r.word()? })
             })
             .collect::<Result<_, Malformed>>()?;
         Ok(match list {
             Some(name) => About::List { name, members: failed },
             None => About::Recipients { delivered, failed },
         })
+    }
+
+    /// Whether it tells of recipients who have the message.
+    pub fn delivers(&self) -> bool {
+        matches!(self.about(), Ok(About::Recipients { delivered, .. }) if !delivered.is_empty())
     }
 
     /// The message's recipients who did not get it, unless the report is
@@ -335,13 +345,23 @@ pub enum About {
     /// A distribution list, and its members that are no mailboxes.
     List { name: RName, members: Vec<Failed> },
     /// The message's own recipients.
-    Recipients { delivered: u16, failed: Vec<Failed> },
+    Recipients { delivered: Vec<Arrived>, failed: Vec<Failed> },
+}
+
+/// A name the message reached, the sender's number for it, and when, in
+/// Xerox time.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Arrived {
+    pub who: RName,
+    pub id: u16,
+    pub at: u32,
 }
 
 /// A name the message did not reach, and the report's Reason.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failed {
     pub who: RName,
+    pub id: u16,
     pub reason: u16,
 }
 

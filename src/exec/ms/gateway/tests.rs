@@ -5,7 +5,7 @@ use crate::prefix::Prefix;
 use crate::server::Server;
 use std::sync::Arc;
 
-fn server(tag: &str) -> Arc<Server> {
+pub(in crate::exec::ms) fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-mgw-exec-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
@@ -14,7 +14,7 @@ fn server(tag: &str) -> Arc<Server> {
     Server::start(p).unwrap()
 }
 
-fn run(srv: &Arc<Server>, typed: &str) -> String {
+pub(in crate::exec::ms) fn run(srv: &Arc<Server>, typed: &str) -> String {
     let mut t = Script::typing(typed);
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
@@ -23,7 +23,7 @@ fn run(srv: &Arc<Server>, typed: &str) -> String {
     t.out.replace('\x07', "")
 }
 
-fn free_address() -> String {
+pub(in crate::exec::ms) fn free_address() -> String {
     std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string()
 }
 

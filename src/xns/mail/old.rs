@@ -183,7 +183,7 @@ pub(super) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts
 /// is not sent to one (`MSInterserverBCImpl.CheckForDeliveryReport`).
 pub(super) fn reports_deliveries(m: &crate::mail::Message) -> bool {
     let report = optional_item(&m.optional, report::ITEM).filter(|_| m.contents_type == crate::mail::heading::REPORT);
-    report.as_deref().and_then(report::Report::read).is_some_and(|r| matches!(r.about(), Ok(report::About::Recipients { delivered: 1.., .. })))
+    report.as_deref().and_then(report::Report::read).is_some_and(|r| r.delivers())
 }
 
 impl Service {
