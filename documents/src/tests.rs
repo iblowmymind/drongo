@@ -1398,6 +1398,22 @@ fn an_ellipse_a_point_high_has_no_outline() {
 }
 
 #[test]
+fn a_very_small_ellipse_is_fuller_on_its_left() {
+    // At 18 and 19 on the page.
+    let black = shape(&made::drawing(&[(34, vec![8, 8, 2, 2, 1, 0x1000, 0x4000, 1, 1, 1, 0, 0])]));
+    assert_eq!(black, [(19, vec![18, 20]), (20, vec![18, 21]), (21, vec![18, 20]), (22, vec![])]);
+}
+
+#[test]
+fn a_very_small_curve_ends_as_soon_as_the_workstation_thinks_it_is_there() {
+    let curve = |points: [u16; 6]| shape(&made::drawing(&[(33, [&[8, 8, 4, 4, 1, 0x1240, 0, 1][..], &points, &[27146, 0]].concat())]));
+    let turning = curve([1, 0, 0, 3, 3, 3]);
+    let straight = curve([0, 0, 1, 1, 2, 2]);
+    assert_eq!(turning, [(19, vec![19, 20]), (22, vec![20, 22]), (23, vec![])]);
+    assert_eq!(straight, [(18, vec![18, 19]), (20, vec![19, 20]), (21, vec![20, 21]), (22, vec![])]);
+}
+
+#[test]
 fn only_the_gray_of_an_ellipse_covers_what_is_below_it() {
     let filled = |class, shade| (class, vec![8, 8, 40, 40, 1, 0, shade, 1, 1, 1, 0, 0]);
     let (black, gray, lines) = (0x4000, 0x2000, 0x0200);

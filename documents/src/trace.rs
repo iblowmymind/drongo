@@ -283,8 +283,8 @@ fn around(points: [Point; 3]) -> Area {
 enum Finish {
     /// Back at its start.
     Closed,
-    /// Near a point this far from the start.
-    At(Point),
+    /// Near a point this far from the start, which is at `from`.
+    At { end: Point, from: Point },
 }
 
 impl Equation {
@@ -332,6 +332,16 @@ impl Equation {
         }
         unit(across, down)
     }
+}
+
+/// A step along a curve.
+#[derive(Clone, Copy)]
+struct Step {
+    by: Point,
+    octant: usize,
+    /// Whether it was taken back at a turn. Such a step still counts in the
+    /// curve's length and in the area inside it.
+    undone: bool,
 }
 
 impl Conic {
@@ -402,17 +412,21 @@ impl Conic {
         }
     }
 
-    /// The steps of a curve, each with the octant it was taken in.
-    fn steps(e: Equation, finish: Finish, bounds: Area) -> Vec<(Point, usize)> {
+    /// The steps of a curve.
+    fn steps(e: Equation, finish: Finish, bounds: Area, width: i32) -> Vec<Step> {
         const TURNS: usize = 100;
         let mut conic = Conic::new(e);
         conic.turns = 0;
         let mut steps = Vec::new();
         let (mut left, near) = match finish {
             Finish::Closed => (point(0, 0), 0),
-            Finish::At(end) => (end, 4),
+            Finish::At { end, .. } => (end, 4),
         };
-        let mut distance = left.x.abs() + left.y.abs();
+        // At first the workstation counts the start's place as well.
+        let mut distance = match finish {
+            Finish::Closed => 0,
+            Finish::At { end, from } => (end.x - from.x).abs() + (end.y - from.y).abs(),
+        };
         let mut away = finish == Finish::Closed;
         while conic.turns <= TURNS && steps.len() < STEPS {
             // It looks at three steps at a time; an ellipse takes back the
@@ -429,25 +443,29 @@ impl Conic {
                 }
                 (distance, away) = (now, leaving);
                 conic.step();
-                steps.push((next, conic.octant));
+                steps.push(Step { by: next, octant: conic.octant, undone: false });
                 if conic.past() {
                     if finish == Finish::Closed && step % 3 == 0 && turn_due {
                         (conic.a, conic.b, conic.d, left, distance) = before;
-                        steps.pop();
+                        if let Some(step) = steps.last_mut() {
+                            step.undone = true;
+                        }
                     }
                     break;
                 }
                 if steps.len() >= STEPS {
                     break;
                 }
-                // A curve that misses its end is given up beside its area.
-                if let (2, Finish::At(end)) = (step % 3, finish) {
-                    const BESIDE: i32 = 8;
-                    let at = minus(end, left);
-                    let across = bounds.x - BESIDE..=bounds.x + bounds.width + BESIDE;
-                    let down = bounds.y - BESIDE..=bounds.y + bounds.height + BESIDE;
-                    if !across.contains(&at.x) || !down.contains(&at.y) {
-                        steps.truncate(steps.len() - 3);
+                // It draws a group in a square of its own, and gives a curve
+                // up that has missed its end once a square is past its area.
+                if let (2, Finish::At { end, .. }) = (step % 3, finish) {
+                    let first = minus(end, plus(left, plus(steps[steps.len() - 1].by, steps[steps.len() - 2].by)));
+                    let corner = |at: i32, slanting: i32| at - width / 2 - if slanting == 1 { 0 } else { 2 };
+                    let slanting = SLANTING[conic.octant];
+                    let [x, y] = [corner(first.x, slanting.x), corner(first.y, slanting.y)];
+                    let beside = (width + 1) / 2 + 2;
+                    let past = |at: i32, from: i32, len: i32| at < from - beside || at + width + 2 > from + len + beside;
+                    if past(x, bounds.x, bounds.width) || past(y, bounds.y, bounds.height) {
                         return steps;
                     }
                 }
@@ -740,10 +758,10 @@ impl Tracer<'_> {
     fn ellipse(&mut self, area: Area, line: Option<Line>, fill: Option<Fill>) {
         let Area { x, y, width, height } = area;
         if width <= 1 || height <= 1 {
-            // An outline of one row or column of pixels is not drawn.
-            return self.rectangle(area, None, fill);
+            // One a pixel wide or high is only seen if it has no outline.
+            return self.rectangle(area, None, fill.filter(|_| line.is_none()));
         }
-        let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed, area);
+        let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed, area, 0);
         let top = point(x + width / 2, y);
         if let Some(fill) = fill {
             self.inside(top, height, &steps, self.paint(fill));
@@ -751,6 +769,7 @@ impl Tracer<'_> {
         let Some(line) = line else { return };
         let len = i32::try_from(steps.len()).unwrap_or(0);
         let mut ink = Ink::new(line, CurveDashes::new(line, len), 0, None);
+        self.dot(top, ink.width, self.solid(line.color));
         for at in walk(top, &steps) {
             if ink.next().dot {
                 self.dot(at, ink.width, self.solid(line.color));
@@ -759,10 +778,10 @@ impl Tracer<'_> {
     }
 
     /// The rows within an ellipse, both halves at once.
-    fn inside(&mut self, top: Point, height: i32, steps: &[(Point, usize)], paint: Paint) {
+    fn inside(&mut self, top: Point, height: i32, steps: &[Step], paint: Paint) {
         let mut upper = Area { x: top.x, y: top.y, width: 0, height: 1 };
         let mut lower = Area { x: top.x, y: top.y + height, width: 0, height: 1 };
-        for &(step, octant) in steps {
+        for &Step { by: step, octant, .. } in steps {
             const BOTTOM: usize = 5;
             let last = octant == BOTTOM || step.x == -1 || step.y == -1;
             if last || step.x != 0 {
@@ -784,9 +803,26 @@ impl Tracer<'_> {
         }
     }
 
+    /// The square end of a curve, away from its control point.
+    fn square_end(&mut self, control: Point, tip: Point, line: Line) {
+        if let Some(direction) = toward(control, tip) {
+            let width = line.width.min(WIDEST) * 8;
+            let side = along(aside(direction), width);
+            let near = eighths(tip);
+            let far = plus(near, half(along(direction, width)));
+            self.quad(near, side, far, side, self.solid(line.color));
+        }
+    }
+
     fn curve(&mut self, places: [Point; 3], sharpness: u16, line: Line, ends: [End; 2]) {
         let [from, control, to] = places;
         let Some(equation) = Equation::curve(minus(control, from), minus(to, from), sharpness) else {
+            // It draws the square ends before it finds the curve straight.
+            for (tip, end) in [from, to].into_iter().zip(ends) {
+                if end == End::Square {
+                    self.square_end(control, tip, line);
+                }
+            }
             if from == to {
                 self.dot(from, brush_width(line), self.solid(line.color));
             } else {
@@ -795,7 +831,7 @@ impl Tracer<'_> {
             return;
         };
         let bounds = around([point(0, 0), minus(control, from), minus(to, from)]);
-        let steps = Conic::steps(equation, Finish::At(minus(to, from)), bounds);
+        let steps = Conic::steps(equation, Finish::At { end: minus(to, from), from }, bounds, line.width.min(WIDEST));
         let paint = self.solid(line.color);
         let width = line.width.min(WIDEST);
         let middle = (width / 2).min(3);
@@ -813,14 +849,7 @@ impl Tracer<'_> {
                 }
                 End::Flush if middle >= 2 => taken[i] = middle,
                 End::Flush => {}
-                End::Square => {
-                    if let Some(direction) = toward(control, tip) {
-                        let side = along(aside(direction), width * 8);
-                        let near = eighths(tip);
-                        let far = plus(near, half(along(direction, width * 8)));
-                        self.quad(near, side, far, side, paint);
-                    }
-                }
+                End::Square => self.square_end(control, tip, line),
                 End::Round => self.dot(tip, width, paint),
             }
             len -= taken[i];
@@ -835,7 +864,6 @@ impl Tracer<'_> {
                         if let Some(direction) = toward(tip, at) {
                             self.head(eighths(tip), head, direction, width, Some(paint));
                         }
-                        self.dot(at, width, paint);
                     }
                     End::Flush => {
                         let outer = if i == 0 { toward(from, control) } else { toward(control, to) };
@@ -960,9 +988,9 @@ impl Ink {
 }
 
 /// The places a curve goes through.
-fn walk(from: Point, steps: &[(Point, usize)]) -> impl Iterator<Item = Point> + '_ {
-    std::iter::once(from).chain(steps.iter().scan(from, |at, (step, _)| {
-        *at = plus(*at, *step);
+fn walk(from: Point, steps: &[Step]) -> impl Iterator<Item = Point> + '_ {
+    std::iter::once(from).chain(steps.iter().filter(|step| !step.undone).scan(from, |at, step| {
+        *at = plus(*at, step.by);
         Some(*at)
     }))
 }
@@ -1167,7 +1195,7 @@ impl Tracer<'_> {
             const MOST: usize = 22;
             let mut corners = vec![eighths(center), eighths(start)];
             let mut passed = 0;
-            let steps = Equation::curve(minus(meeting, start), minus(end, start), sharpness).map(|e| Conic::steps(e, Finish::At(minus(end, start)), around([point(0, 0), minus(meeting, start), minus(end, start)])));
+            let steps = Equation::curve(minus(meeting, start), minus(end, start), sharpness).map(|e| Conic::steps(e, Finish::At { end: minus(end, start), from: start }, around([point(0, 0), minus(meeting, start), minus(end, start)]), 1));
             for at in walk(start, &steps.unwrap_or_default()).skip(1).map(eighths) {
                 passed += 1;
                 if passed >= slice.every() && corners.last().is_some_and(|last| last.y != at.y) {

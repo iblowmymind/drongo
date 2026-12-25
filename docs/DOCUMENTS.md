@@ -104,12 +104,12 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 149 | 937 | 876 |
-| XWS 3.x | 333 | 333 | 332 | 257 | 864 | 746 |
-| GVWin 1.x | 217 | 217 | 217 | 178 | 510 | 431 |
-| GVWin 2.x | 172 | 172 | 172 | 161 | 417 | 402 |
-| GVX 1.x | 197 | 197 | 195 | 167 | 380 | 341 |
-| GVX 2.x | 88 | 88 | 85 | 42 | 221 | 120 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 152 | 937 | 879 |
+| XWS 3.x | 333 | 333 | 332 | 264 | 864 | 753 |
+| GVWin 1.x | 217 | 217 | 217 | 183 | 510 | 436 |
+| GVWin 2.x | 172 | 172 | 172 | 166 | 417 | 407 |
+| GVX 1.x | 197 | 197 | 195 | 171 | 380 | 345 |
+| GVX 2.x | 88 | 88 | 85 | 46 | 221 | 124 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them. Star 5's documents are of another kind of file, which Drongo does not read yet.
 
