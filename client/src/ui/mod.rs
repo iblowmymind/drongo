@@ -14,8 +14,8 @@ pub mod settings;
 use crate::app::{Feeds, Session};
 use crate::art::{self, Gallery, Sent, Shown};
 use crate::link::{BrandPicture, Link};
-use crate::model::{Entry, Me, Place, Preferences, Recent};
-use crate::transfers::Transfers;
+use crate::model::{Entry, Me, Place, Preferences, Recent, Service};
+use crate::transfers::{Transfers, What};
 use crate::theme::{Brand, Look};
 use drongo_manager::host;
 use drongo_manager::ui::icons::{self, Icon};
@@ -61,6 +61,26 @@ impl Page {
             Page::Settings => "settings",
             Page::Home | Page::Document(_) => "",
         }
+    }
+
+    /// The service it is a page of.
+    fn service(&self) -> Option<Service> {
+        match self {
+            Page::Files | Page::Desktop => Some(Service::File),
+            Page::Mail => Some(Service::Mail),
+            Page::Print => Some(Service::Print),
+            Page::Document(subject) => Some(match subject.what {
+                What::File(_) => Service::File,
+                What::Attached { .. } => Service::Mail,
+                What::Printed(_) => Service::Print,
+            }),
+            Page::Home | Page::Settings => None,
+        }
+    }
+
+    /// Whether it is there on a server with these services.
+    pub fn offered(&self, services: &[Service]) -> bool {
+        self.service().is_none_or(|s| services.contains(&s))
     }
 
     pub fn name(&self) -> String {
@@ -125,6 +145,16 @@ pub struct Here<'a> {
 }
 
 impl Here<'_> {
+    pub fn has(&self, service: Service) -> bool {
+        self.me.services.contains(&service)
+    }
+
+    /// The pages of `APPS` this server has.
+    fn apps(&self) -> impl Iterator<Item = &'static (Page, art::App, Icon)> + use<> {
+        let services = self.me.services.clone();
+        APPS.iter().filter(move |(p, _, _)| p.offered(&services))
+    }
+
     /// Show a document, and remember it.
     pub fn open(&mut self, place: Place, e: &Entry) {
         let opened = host::SystemTime::now().duration_since(host::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
@@ -145,7 +175,7 @@ impl Here<'_> {
 pub fn show(root: &mut egui::Ui, link: &mut Link, gallery: &mut Gallery, toasts: &mut Vec<Toast>, look: &Look, brand: &Brand, s: &mut Session) -> bool {
     let ctx = root.ctx().clone();
     let phone = narrow(&ctx);
-    let mut here = Here { link, gallery, toasts, look, me: s.me.ok().cloned().unwrap_or_default(), set: &mut s.set, feeds: &mut s.feeds, transfers: &mut s.transfers, go: None, print: false, status: Vec::new() };
+    let mut here = Here { link, gallery, toasts, look, me: s.me.clone(), set: &mut s.set, feeds: &mut s.feeds, transfers: &mut s.transfers, go: None, print: false, status: Vec::new() };
     let bar = egui::Frame::new().fill(look.bar);
     let off = egui::Panel::top("top").exact_size(if phone { 52. } else { 37. }).frame(bar).show_separator_line(false).show(root, |ui| top(ui, &mut here, brand, &s.page, &s.pages.document.from)).inner;
     let page = egui::Frame::new().fill(style::page_fill(root.visuals()));
@@ -228,7 +258,7 @@ fn top(ui: &mut egui::Ui, here: &mut Here, brand: &Brand, page: &Page, from: &Pa
         row.painter().vline(line.center().x, line.y_range(), egui::Stroke::new(1.0_f32, look.on_bar.gamma_multiply(0.3)));
         // A document belongs to the page it was opened on.
         let on = if matches!(page, Page::Document(_)) { from } else { page };
-        for (to, _, icon) in &APPS {
+        for (to, _, icon) in here.apps() {
             let new = if *to == Page::Mail { here.feeds.new_mail() } else { 0 };
             if b.show(&mut row, Face::Icon(*icon), &to.name(), to == on, new).clicked() {
                 here.go = Some(to.clone());
@@ -317,6 +347,17 @@ impl BarButton {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_is_there_only_with_its_service() {
+        let there = |has: &[Service]| APPS.iter().filter(|(p, _, _)| p.offered(has)).map(|(p, _, _)| p.slug()).collect::<Vec<_>>();
+        assert_eq!(there(&[Service::File, Service::Mail, Service::Print]), ["files", "mail", "print", "desktop"]);
+        assert_eq!(there(&[Service::File]), ["files", "desktop"]);
+        assert_eq!(there(&[Service::Mail]), ["mail"]);
+        assert!(there(&[]).is_empty() && Page::Home.offered(&[]) && Page::Settings.offered(&[]));
+        let printed = document::Subject { what: What::Printed(1), name: String::new(), file_type: 0, version: 1 };
+        assert!(!Page::Document(printed).offered(&[Service::File, Service::Mail]));
+    }
 
     #[test]
     fn a_page_loaded_again_comes_back_to_where_it_was() {

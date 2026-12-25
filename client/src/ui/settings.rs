@@ -2,7 +2,7 @@
 
 use super::document::{papers, sides};
 use super::{narrow, paint, Here};
-use crate::model::{Form, Light, View};
+use crate::model::{Form, Light, Service, View};
 use drongo_manager::ui::{frame, style, widgets};
 use drongo_manager::{i18n, xerox_path};
 use eframe::egui::{self, Align2, Color32, Rect, Sense, Vec2};
@@ -10,6 +10,9 @@ use eframe::egui::{self, Align2, Color32, Rect, Sense, Vec2};
 const COLUMN: f32 = 470.;
 const LABEL: f32 = 104.;
 const FIELD: f32 = 220.;
+
+/// One panel of the page.
+type Part = fn(&mut egui::Ui, &mut Here);
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here) {
     let room = ui.available_rect_before_wrap();
@@ -24,7 +27,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here) {
         let left = room.left() + (room.width() - wide) / 2.;
         let start = ui.cursor().top() + top;
         let each = if two { COLUMN } else { wide };
-        let mut column = |ui: &mut egui::Ui, x: f32, y: f32, parts: &[fn(&mut egui::Ui, &mut Here)]| {
+        let mut first: Vec<Part> = vec![appearance];
+        first.extend(here.has(Service::Print).then_some(printing as Part));
+        let mut second: Vec<Part> = Vec::new();
+        second.extend(here.has(Service::File).then_some(file_manager as Part));
+        second.push(downloads);
+        let mut column = |ui: &mut egui::Ui, x: f32, y: f32, parts: &[Part]| {
             let rect = Rect::from_min_size(egui::pos2(x, y), egui::vec2(each, 0.));
             let r = ui.scope_builder(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::top_down(egui::Align::Min)), |ui| {
                 ui.set_width(each);
@@ -38,10 +46,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here) {
             r.response.rect.bottom()
         };
         if two {
-            column(ui, left, start, &[appearance, printing]);
-            column(ui, left + COLUMN + 22., start, &[file_manager, downloads]);
+            column(ui, left, start, &first);
+            column(ui, left + COLUMN + 22., start, &second);
         } else {
-            column(ui, left, start, &[appearance, printing, file_manager, downloads]);
+            column(ui, left, start, &[first, second].concat());
         }
         ui.add_space(top);
     });

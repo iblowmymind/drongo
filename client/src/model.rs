@@ -11,6 +11,17 @@ pub struct Me {
     /// The server's own name in the Clearinghouse.
     pub server: String,
     pub administrator: bool,
+    /// Those the server has enabled.
+    pub services: Vec<Service>,
+}
+
+/// A service with pages of its own here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Service {
+    File,
+    Mail,
+    Print,
 }
 
 impl Me {

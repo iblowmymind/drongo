@@ -11,6 +11,7 @@ use super::documents::{self, Opened, Which};
 use super::{letters, mail, print, Client};
 use crate::preview;
 use crate::api::methods::{base64, unbase64, Fault, INVALID_PARAMS, MAX_PAYLOAD, NO_METHOD, REFUSED};
+use crate::catalog::Service;
 use crate::chs::Name;
 use crate::pcfa::Item;
 use crate::print::Paper;
@@ -274,7 +275,7 @@ struct Method {
 }
 
 const METHODS: &[Method] = &[
-    Method { name: "me", run: |c, _| Ok(json!({"name": c.user().object, "domain": c.user().domain, "organization": c.user().organization, "server": c.server.name(), "administrator": c.administers()})) },
+    Method { name: "me", run: me },
     Method { name: "preferences.get", run: |c, _| Ok(c.server.web.preferences(&c.user.to_string())) },
     Method { name: "preferences.set", run: |c, p| Ok(c.server.web.set_preferences(&c.user.to_string(), p.0).map(|()| Value::Null)?) },
     Method { name: "files.volumes", run: |c, _| Ok(json!(c.files().volumes())) },
@@ -308,6 +309,16 @@ const METHODS: &[Method] = &[
     Method { name: "print.cancel", run: |c, p| Ok(c.cancel(p.fits("id")?).map(|()| Value::Null)?) },
     Method { name: "print.release", run: |c, p| Ok(c.release(p.fits("id")?, p.text("password")?).map(|()| Value::Null)?) },
 ];
+
+/// Who is logged on, and which of the services behind the client's pages the
+/// server has enabled: a stopped one is still enabled.
+fn me(c: &Client, _: &Params) -> Answer {
+    let services: Vec<&str> = [(Service::File, "file"), (Service::Mail, "mail"), (Service::Print, "print")].into_iter().filter(|(s, _)| c.server.state(*s).is_some()).map(|(_, code)| code).collect();
+    Ok(json!({
+        "name": c.user().object, "domain": c.user().domain, "organization": c.user().organization,
+        "server": c.server.name(), "administrator": c.administers(), "services": services,
+    }))
+}
 
 fn change_file(c: &Client, p: &Params) -> Answer {
     let given = |key: &str| p.0.get(key).is_some_and(|v| !v.is_null());
@@ -484,6 +495,21 @@ mod tests {
         assert_eq!(call(&tom, "preferences.get", Value::Null).unwrap(), json!({"panes": 2}));
         assert_eq!(call(&becky, "preferences.get", Value::Null).unwrap(), Value::Null);
         assert!(call(&tom, "preferences.set", json!({"x": "y".repeat(40_000)})).is_err());
+    }
+
+    #[test]
+    fn a_person_is_told_the_enabled_services_also_while_one_is_stopped() {
+        let s = server("api-services");
+        let tom = client(&s, "Tom");
+        for v in [Service::File, Service::Mail, Service::Print] {
+            s.disable_service(v).unwrap();
+        }
+        assert_eq!(call(&tom, "me", Value::Null).unwrap()["services"], json!([]));
+        s.enable_service(Service::Print).unwrap();
+        s.enable_service(Service::File).unwrap();
+        assert_eq!(call(&tom, "me", Value::Null).unwrap()["services"], json!(["file", "print"]));
+        s.stop_service(Service::Print).unwrap();
+        assert_eq!(call(&tom, "me", Value::Null).unwrap()["services"], json!(["file", "print"]));
     }
 
     #[test]

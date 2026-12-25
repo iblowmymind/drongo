@@ -6,7 +6,7 @@ use super::{narrow, paint, Here, Page};
 use crate::art::{self, App};
 use crate::icons;
 use crate::link::Ask;
-use crate::model::{Details, Entry, EntryKind, Place};
+use crate::model::{Details, Entry, EntryKind, Place, Service};
 use drongo_manager::ui::grid::{Col, Grid};
 use drongo_manager::ui::icons::Icon;
 use drongo_manager::ui::kit::{self, text_key, Sort, SortKey};
@@ -77,7 +77,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if let Some(d) = st.details.ok() {
         here.status.push((t!("desktop-stored", when = kit::day_and_time(d.entry.modified)), None));
     }
-    let shown: Vec<Entry> = all.into_iter().filter(|e| kit::matches(&st.filter, &e.name)).collect();
+    let printer = |e: &Entry| Item::from(e.clone()).icon() == art::Xerox::Printer;
+    let shown: Vec<Entry> = all.into_iter().filter(|e| kit::matches(&st.filter, &e.name) && (here.has(Service::Print) || !printer(e))).collect();
     if phone && !st.windows.is_empty() {
         asked = asked.or(phone_folder(ui, here, st));
     } else {
@@ -105,7 +106,7 @@ fn open(here: &mut Here, st: &mut State, place: Place, e: &Entry) {
     let icon = Item::from(e.clone()).icon();
     for (service, page) in [(art::Xerox::FileServer, Page::Files), (art::Xerox::Printer, Page::Print)] {
         if icon == service {
-            here.go = Some(page);
+            here.go = Some(page).filter(|p| p.offered(&here.me.services));
             return;
         }
     }
@@ -132,7 +133,7 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, phone: bool) -> Opt
         if ui.add_enabled(chosen.is_some(), egui::Button::new(t!("files-open"))).clicked() {
             asked = chosen.clone().map(|(p, e)| Do::Open(p, e));
         }
-        if !phone && ui.add_enabled(chosen.is_some() && !folder, egui::Button::new(t!("files-print"))).clicked() {
+        if !phone && here.has(Service::Print) && ui.add_enabled(chosen.is_some() && !folder, egui::Button::new(t!("files-print"))).clicked() {
             here.print = true;
             asked = chosen.clone().map(|(p, e)| Do::Open(p, e));
         }

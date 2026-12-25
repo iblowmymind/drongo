@@ -1,9 +1,9 @@
 //! The home page: the apps down the side, what is new beside them.
 
 use super::document::Subject;
-use super::{narrow, paint, Here, Page, APPS};
+use super::{narrow, paint, Here, Page};
 use crate::art::{self, Sent, Shown};
-use crate::model::{Job, JobStatus, Recent};
+use crate::model::{Job, JobStatus, Recent, Service};
 use crate::theme::Brand;
 use crate::transfers::What;
 use drongo_manager::ui::{kit, style};
@@ -22,13 +22,13 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, brand: &Brand) {
     let dock = room.with_max_x(room.left() + DOCK);
     ui.painter().rect_filled(dock, 0., Color32::from_black_alpha(51));
     let step = 64. + 9. + 17. + 30.;
-    for (n, (page, icon, _)) in APPS.iter().enumerate() {
+    for (n, (page, icon, _)) in here.apps().enumerate() {
         app(ui, here, page, *icon, &page.name(), egui::pos2(dock.center().x, dock.top() + 32. + n as f32 * step), 64.);
     }
     app(ui, here, &Page::Settings, art::App::Settings, &Page::Settings.name(), egui::pos2(dock.center().x, dock.bottom() - 28. - 90.), 64.);
     let body = Rect::from_min_max(egui::pos2(dock.right() + 40., room.top() + 30.), room.max - egui::vec2(40., 32.));
     let mut top = body.top();
-    if !here.set.recent.is_empty() {
+    if shows_recent(here) {
         const WIDE: f32 = 184.;
         let count = (((body.width() + 16.) / (WIDE + 16.)) as usize).max(1);
         let gap = if count > 1 { ((body.width() - count as f32 * WIDE) / (count as f32 - 1.)).min(40.) } else { 0. };
@@ -39,9 +39,19 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, brand: &Brand) {
         top += 40. + WIDE * paint::SHEET + 48. + 30.;
     }
     let cards = Rect::from_min_max(egui::pos2(body.left(), top), egui::pos2(body.right(), body.bottom().max(top + 220.).min(top + 420.)));
-    let left = (cards.width() - 28.) * 1.15 / 2.15;
-    mail(ui, here, cards.with_max_x(cards.left() + left), 58., 20.);
-    printing(ui, here, cards.with_min_x(cards.left() + left + 28.), 194., 20.);
+    // One alone has the whole width.
+    let left = if here.has(Service::Mail) && here.has(Service::Print) { (cards.width() - 28.) * 1.15 / 2.15 } else { cards.width() };
+    if here.has(Service::Mail) {
+        mail(ui, here, cards.with_max_x(cards.left() + left), 58., 20.);
+    }
+    if here.has(Service::Print) {
+        printing(ui, here, if here.has(Service::Mail) { cards.with_min_x(cards.left() + left + 28.) } else { cards }, 194., 20.);
+    }
+}
+
+/// The documents read last are files.
+fn shows_recent(here: &Here) -> bool {
+    here.has(Service::File) && !here.set.recent.is_empty()
 }
 
 fn phone(ui: &mut egui::Ui, here: &mut Here) {
@@ -49,11 +59,11 @@ fn phone(ui: &mut egui::Ui, here: &mut Here) {
         let wide = ui.available_width();
         let (dock, _) = ui.allocate_exact_size(egui::vec2(wide, 24. + 86. + 26.), Sense::hover());
         let each = (wide - 36.) / 5.;
-        let apps = APPS.iter().map(|(p, i, _)| (p, *i)).chain([(&Page::Settings, art::App::Settings)]);
+        let apps = here.apps().map(|(p, i, _)| (p, *i)).chain([(&Page::Settings, art::App::Settings)]);
         for (n, (page, icon)) in apps.enumerate() {
             app(ui, here, page, icon, &page.short(), egui::pos2(dock.left() + 18. + each * (n as f32 + 0.5), dock.top() + 24.), 60.);
         }
-        if !here.set.recent.is_empty() {
+        if shows_recent(here) {
             const WIDE: f32 = 140.;
             let (row, _) = ui.allocate_exact_size(egui::vec2(wide, 38.), Sense::hover());
             heading(ui, here, row.min + egui::vec2(18., 0.));
@@ -65,10 +75,15 @@ fn phone(ui: &mut egui::Ui, here: &mut Here) {
                 }
             });
         }
-        let letters = here.feeds.inbox.ok().map_or(0, |l| l.len().min(3));
-        let high = CARD_HEAD + if letters == 0 { 110. } else { letters as f32 * 62. };
-        let (rect, _) = ui.allocate_exact_size(egui::vec2(wide, high + 26.), Sense::hover());
-        mail(ui, here, Rect::from_min_size(rect.min + egui::vec2(14., 0.), egui::vec2(wide - 28., high)), 62., 18.);
+        if here.has(Service::Mail) {
+            let letters = here.feeds.inbox.ok().map_or(0, |l| l.len().min(3));
+            let high = CARD_HEAD + if letters == 0 { 110. } else { letters as f32 * 62. };
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(wide, high + 26.), Sense::hover());
+            mail(ui, here, Rect::from_min_size(rect.min + egui::vec2(14., 0.), egui::vec2(wide - 28., high)), 62., 18.);
+        }
+        if !here.has(Service::Print) {
+            return;
+        }
         let high = CARD_HEAD + if here.feeds.jobs.ok().is_none_or(|j| j.queue.is_empty()) { 110. } else { 112. * paint::SHEET + 60. };
         let (rect, _) = ui.allocate_exact_size(egui::vec2(wide, high + 34.), Sense::hover());
         printing(ui, here, Rect::from_min_size(rect.min + egui::vec2(14., 0.), egui::vec2(wide - 28., high)), 112., 18.);

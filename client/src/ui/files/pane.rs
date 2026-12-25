@@ -61,6 +61,8 @@ pub struct Around<'a> {
     /// The other pane takes copies.
     pub across: bool,
     pub clip: bool,
+    /// The server prints.
+    pub prints: bool,
     pub filter: &'a str,
     pub cut: &'a [Place],
 }
@@ -542,7 +544,9 @@ impl Pane {
                 return;
             }
             item(ui, t!("files-open"), some == 1, Do::Open);
-            item(ui, t!("files-print"), some == 1 && !folder, Do::Print);
+            if around.prints {
+                item(ui, t!("files-print"), some == 1 && !folder, Do::Print);
+            }
             ui.separator();
             item(ui, t!("files-download"), true, Do::Download);
             ui.separator();

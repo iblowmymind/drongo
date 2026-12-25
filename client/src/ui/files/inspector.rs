@@ -5,7 +5,7 @@ use super::pane::access;
 use super::Item;
 use crate::art::{self, Sent, Shown};
 use crate::link::Ask;
-use crate::model::{Details, Entry, EntryKind, Place, Rights};
+use crate::model::{Details, Entry, EntryKind, Place, Rights, Service};
 use crate::ui::{paint, Here};
 use drongo_manager::file_types;
 use drongo_manager::ui::{kit, style, widgets};
@@ -122,7 +122,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, into: Option<&Pl
             if ui.button(t!("files-open")).clicked() {
                 did = Some(Did::Open);
             }
-            if !one.is_folder() && ui.button(t!("files-print")).clicked() {
+            if !one.is_folder() && here.has(Service::Print) && ui.button(t!("files-print")).clicked() {
                 did = Some(Did::Print);
             }
         });

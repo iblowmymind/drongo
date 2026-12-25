@@ -7,7 +7,7 @@ mod pane;
 
 use super::{narrow, Here};
 use crate::art::{FileIcon, Xerox};
-use crate::model::{Drawer, Entry, EntryKind, Form, Place, Rights};
+use crate::model::{Drawer, Entry, EntryKind, Form, Place, Rights, Service};
 use crate::transfers::{Stage, Work};
 use crate::ui::paint;
 use drongo_manager::host::{self, Pick, Picking};
@@ -370,7 +370,7 @@ fn pane_at(ui: &mut egui::Ui, here: &mut Here, st: &mut State, rect: Rect, n: us
     let clip = st.clip.is_some();
     let across = two && st.panes.get(1 - n).is_some_and(Pane::may_add);
     let cut: Vec<Place> = st.clip.iter().filter(|c| c.cut).flat_map(|c| c.items.iter().map(|(_, p)| p.clone())).collect();
-    let more = pane::Around { n, two, across, clip, filter: &st.filter, cut: &cut };
+    let more = pane::Around { n, two, across, clip, prints: here.has(Service::Print), filter: &st.filter, cut: &cut };
     let asked = st.panes.get_mut(n).and_then(|p| p.show(&mut child, here, &more));
     if ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(rect) && st.dialog.is_none() {
         st.active = n;

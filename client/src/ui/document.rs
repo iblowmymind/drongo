@@ -4,7 +4,7 @@
 use super::{narrow, paint, Here, Page};
 use crate::art::{self, Gallery, Sent, Shown, Xerox};
 use crate::link::{add, Ask, Link};
-use crate::model::{Opened, Sides};
+use crate::model::{Opened, Service, Sides};
 use crate::transfers::What;
 use drongo_manager::ui::icons::Icon;
 use drongo_manager::ui::viewer::{self, Kind, Sheets, Viewer};
@@ -232,14 +232,14 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, 
         let title = widgets::strong(ui, &subject.name);
         frame::right(ui, |ui| {
             if phone {
-                if ui.add_enabled_ui(prints, |ui| widgets::icon_button(ui, Icon::Printer, false, &t!("files-print"))).inner.clicked() {
+                if here.has(Service::Print) && ui.add_enabled_ui(prints, |ui| widgets::icon_button(ui, Icon::Printer, false, &t!("files-print"))).inner.clicked() {
                     st.printing = Some(Printing::new(here));
                 }
                 if widgets::icon_button(ui, Icon::Download, false, &t!("files-download")).clicked() {
                     download(here, subject);
                 }
             } else {
-                if ui.add_enabled(prints, egui::Button::new(t!("files-print"))).clicked() {
+                if here.has(Service::Print) && ui.add_enabled(prints, egui::Button::new(t!("files-print"))).clicked() {
                     st.printing = Some(Printing::new(here));
                 }
                 if widgets::icon_text_button(ui, Icon::Download, &t!("files-download"), true, false).clicked() {
@@ -332,7 +332,7 @@ pub fn sides() -> [(Sides, String); 2] {
 
 fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, subject: &Subject) {
     let pages = st.leaves.len();
-    if st.opened.value.is_some() && !matches!(st.opened.ok(), Some(Opened::Pages { prints: true, .. })) {
+    if !here.has(Service::Print) || st.opened.value.is_some() && !matches!(st.opened.ok(), Some(Opened::Pages { prints: true, .. })) {
         st.printing = None;
     }
     let Some(p) = &mut st.printing else { return };

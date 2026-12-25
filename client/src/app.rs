@@ -2,7 +2,7 @@
 
 use crate::art::{Gallery, Sent};
 use crate::link::{Ask, BrandPicture, Call, Link, Problem, Wire};
-use crate::model::{Jobs, Light, Me, Preferences, Printer, Summary};
+use crate::model::{Jobs, Light, Me, Preferences, Printer, Service, Summary};
 use crate::theme::{self, Brand, Look, Theme};
 use crate::transfers::Transfers;
 use crate::ui::{self, Page};
@@ -21,6 +21,8 @@ pub type Connect = Box<dyn Fn(&egui::Context, &str) -> Box<dyn Wire>>;
 /// asked for again, in seconds; those of printing while something prints.
 const LISTS: f64 = 20.;
 const PRINTING: f64 = 3.;
+/// How soon a service that was switched on or off is noticed.
+const SERVICES: f64 = 10.;
 
 /// What the program starts with.
 pub struct Launch {
@@ -74,11 +76,15 @@ pub struct Feeds {
 }
 
 impl Feeds {
-    fn fresh(&mut self, link: &mut Link) {
-        self.inbox.fresh(link, LISTS, "mail.inbox", || Value::Null);
-        let printing = self.jobs.ok().is_some_and(|j| !j.queue.is_empty());
-        self.jobs.fresh(link, if printing { PRINTING } else { LISTS }, "print.documents", || Value::Null);
-        self.printers.fresh(link, 60., "print.printers", || Value::Null);
+    fn fresh(&mut self, link: &mut Link, services: &[Service]) {
+        if services.contains(&Service::Mail) {
+            self.inbox.fresh(link, LISTS, "mail.inbox", || Value::Null);
+        }
+        if services.contains(&Service::Print) {
+            let printing = self.jobs.ok().is_some_and(|j| !j.queue.is_empty());
+            self.jobs.fresh(link, if printing { PRINTING } else { LISTS }, "print.documents", || Value::Null);
+            self.printers.fresh(link, 60., "print.printers", || Value::Null);
+        }
     }
 
     pub fn new_mail(&self) -> usize {
@@ -88,7 +94,9 @@ impl Feeds {
 
 /// Someone at work.
 pub struct Session {
-    pub me: Ask<Me>,
+    /// As the server last said: it stays while the server can't be reached.
+    pub me: Me,
+    asked: Ask<Me>,
     prefs: Ask<Option<Preferences>>,
     /// As set now, and as the server has them.
     pub set: Preferences,
@@ -101,12 +109,10 @@ pub struct Session {
 }
 
 impl Session {
-    fn new(link: &mut Link) -> Session {
-        let mut me = Ask::default();
-        me.method(link, "me", Value::Null);
+    fn new(link: &mut Link, me: Me) -> Session {
         let mut prefs = Ask::default();
         prefs.method(link, "preferences.get", Value::Null);
-        Session { me, prefs, set: Preferences::default(), saved: Preferences::default(), saving: Ask::default(), feeds: Feeds::default(), transfers: Transfers::default(), page: Page::kept(&host::shown()), pages: ui::Pages::default() }
+        Session { me, asked: Ask::default(), prefs, set: Preferences::default(), saved: Preferences::default(), saving: Ask::default(), feeds: Feeds::default(), transfers: Transfers::default(), page: Page::kept(&host::shown()), pages: ui::Pages::default() }
     }
 
     /// What `Page::kept` finds the page again by.
@@ -116,7 +122,14 @@ impl Session {
     }
 
     fn follow(&mut self, link: &mut Link) {
-        self.me.poll(link);
+        if self.asked.fresh(link, SERVICES, "me", || Value::Null) {
+            if let Some(me) = self.asked.ok() {
+                self.me = me.clone();
+            }
+        }
+        if !self.page.offered(&self.me.services) {
+            self.page = Page::Home;
+        }
         if self.prefs.poll(link) {
             if let Some(p) = self.prefs.ok().and_then(Clone::clone) {
                 self.saved = p.clone();
@@ -131,16 +144,25 @@ impl Session {
                 self.saved = self.set.clone();
             }
         }
-        self.feeds.fresh(link);
+        self.feeds.fresh(link, &self.me.services);
         self.transfers.work(link);
     }
 }
 
 enum Phase {
-    /// The server is asked whether this browser is logged on already.
+    /// The server is asked who is logged on: after a log on, or for a
+    /// browser that may be already.
     Asking(Ask<Me>),
     LogOn(ui::logon::State),
     In(Box<Session>),
+}
+
+impl Phase {
+    fn asking(link: &mut Link) -> Phase {
+        let mut me = Ask::default();
+        me.method(link, "me", Value::Null);
+        Phase::Asking(me)
+    }
 }
 
 pub struct App {
@@ -164,9 +186,7 @@ impl App {
         // A program's log on ends with it; a browser keeps the last.
         let phase = match launch.server {
             Server::Fixed => {
-                let mut me = Ask::default();
-                me.method(&mut link, "me", Value::Null);
-                Phase::Asking(me)
+                Phase::asking(&mut link)
             }
             Server::Asked { .. } => Phase::LogOn(ui::logon::State::new(launch.asked())),
         };
@@ -214,14 +234,17 @@ impl App {
         }
         if std::mem::take(&mut self.link.ended) {
             if let Phase::In(s) = &self.phase {
-                let name = s.me.ok().map(|m| m.name.clone()).unwrap_or_default();
+                let name = s.me.name.clone();
                 self.phase = Phase::LogOn(ui::logon::State::ended(self.launch.asked(), name));
                 self.gallery = Gallery::default();
             }
         }
         if let Phase::Asking(me) = &mut self.phase {
             if me.poll(&mut self.link) {
-                self.phase = if me.ok().is_some() { Phase::In(Box::new(Session::new(&mut self.link))) } else { Phase::LogOn(ui::logon::State::new(self.launch.asked())) };
+                self.phase = match me.ok().cloned() {
+                    Some(me) => Phase::In(Box::new(Session::new(&mut self.link, me))),
+                    None => Phase::LogOn(ui::logon::State::new(self.launch.asked())),
+                };
             }
         }
         match &mut self.phase {
@@ -233,7 +256,7 @@ impl App {
                             self.toasts.push(Toast::new(ToastKind::Error, t!("app-not-kept", why = e.to_string())));
                         }
                     }
-                    self.phase = Phase::In(Box::new(Session::new(&mut self.link)));
+                    self.phase = Phase::asking(&mut self.link);
                     self.brand = Ask::default();
                 }
                 Some(ui::logon::Did::Server(address)) => {
