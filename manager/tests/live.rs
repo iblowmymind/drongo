@@ -92,6 +92,7 @@ fn the_reads_the_pages_make_parse_too() {
     let mut c = Client::new(ep);
     let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
     model::parse::<Vec<model::ProfileEntry>>("profile.get", call(&mut c, "profile.get", json!({}))).unwrap();
+    model::parse::<Vec<model::WebClient>>("webClient.sessions", call(&mut c, "webClient.sessions", json!({}))).unwrap();
     model::parse::<Vec<model::LoggedOn>>("sessions.list", call(&mut c, "sessions.list", json!({}))).unwrap();
     model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     model::parse::<Vec<model::MethodInfo>>("system.methods", call(&mut c, "system.methods", json!({}))).unwrap();

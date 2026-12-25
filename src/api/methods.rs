@@ -268,6 +268,8 @@ pub static METHODS: &[Method] = &[
     m("webClient.picture", Scope::Read, "The web client's logo or the picture behind its home page {which: logo | background} -> {data (base64) or null}.", web_client::picture),
     did("webClient.picture.set", Scope::Admin, told::CHANGE, "the web client's {which}", "Set the web client's logo or background, a PNG or JPEG picture {which: logo | background, data (base64), or null for none}.", web_client::picture_set),
     m("webClient.fonts", Scope::Read, "The screen fonts and hyphenation dictionaries documents are drawn with in the web client, and the icons of its files -> {installed: [{name, families, sizes, styles, borrowed | language | icons (how many), bytes, added}], missing: [{family, size, style}]}; missing are those a document asked for since the fonts last changed.", web_client::fonts),
+    m("webClient.sessions", Scope::Read, "Who is logged on to the web client, in a browser or with its program, from where and since when.", web_client::sessions),
+    did("webClient.session.end", Scope::Admin, told::LOG_OFF, "{name} from the web client", "Log somebody off the web client {id} -> {name}.", web_client::session_end),
     did("webClient.font.add", Scope::Admin, told::INSTALL, "web client fonts: {fonts} fonts, {dictionaries} dictionaries, {icons} icons", "Install every screen font, dictionary and icon in a file: one of them, or a floppy, disc or archive they shipped on {data (base64), at?, size? (of the whole, when it comes in parts, each after the one before)} -> {fonts, dictionaries, icons, known}, or null while parts are missing.", web_client::font_add),
     did("webClient.font.delete", Scope::Admin, told::DELETE, "web client font {name}", "Delete a screen font, a dictionary or a file of icons {name}.", web_client::font_delete),
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
@@ -1321,21 +1323,29 @@ fn boot_requests(c: &Call) -> Result<Value, Fault> {
 
 // --- Who is logged on ---
 
+/// When a session was last used, in seconds since 1970.
+fn last_used<P>(s: &Session<P>) -> u64 {
+    (std::time::SystemTime::now() - s.unused()).duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
 fn sessions_list(c: &Call) -> Result<Value, Fault> {
-    let since_1970 = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let one = |s: &Arc<Session<Person>>| {
         let who = super::caller(c.server, s)?;
-        let last = since_1970(std::time::SystemTime::now() - s.unused());
-        Some(json!({"id": s.id, "name": who.name, "scope": who.scope.name(), "from": s.from, "since": s.since, "lastUsed": last, "current": s.id == c.caller.session}))
+        Some(json!({"id": s.id, "name": who.name, "scope": who.scope.name(), "from": s.from, "since": s.since, "lastUsed": last_used(s), "current": s.id == c.caller.session}))
     };
     Ok(c.server.management.sessions.list().iter().filter_map(one).collect())
 }
 
 fn sessions_end(c: &Call) -> Result<Value, Fault> {
-    let id = c.params.get("id").and_then(Value::as_u64).ok_or_else(|| bad("\"id\" (a number) is required"))?;
     let open = &c.server.management.sessions;
-    let name = open.list().iter().find(|s| s.id == id).and_then(|s| super::caller(c.server, s)).map(|p| p.name);
-    if !open.end(id) {
+    log_off(c, |id| open.list().iter().find(|s| s.id == id).and_then(|s| super::caller(c.server, s)).map(|p| p.name), |id| open.end(id))
+}
+
+/// End the session of the id given; whose it was, for the log.
+fn log_off(c: &Call, name: impl FnOnce(u64) -> Option<String>, end: impl FnOnce(u64) -> bool) -> Result<Value, Fault> {
+    let id = c.params.get("id").and_then(Value::as_u64).ok_or_else(|| bad("\"id\" (a number) is required"))?;
+    let name = name(id);
+    if !end(id) {
         return Err(refused("They are not logged on any more."));
     }
     Ok(json!({ "name": name }))

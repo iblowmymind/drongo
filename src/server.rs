@@ -197,7 +197,8 @@ pub struct Server {
     pub web: crate::client::store::Store,
     /// The files Managers have open to look at.
     pub previews: crate::preview::Kept,
-    /// Where the web client is reached.
+    /// Who is logged on to the web client.
+    pub clients: crate::client::http::Clients,
     /// Where the Web Service is reached.
     web_door: Door,
     /// The traces in the prefix's trace folder (Start Trace).
@@ -357,6 +358,7 @@ impl Server {
             adobe,
             traces,
             web,
+            clients: Default::default(),
             web_door: Default::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -1096,6 +1098,7 @@ impl Server {
         }
         if s == Service::Web {
             self.web_door.close();
+            self.clients.end_all();
         }
         if s == Service::Manager {
             self.management.door.close();

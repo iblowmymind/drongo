@@ -11,7 +11,7 @@ use crate::api::{calls, MAX_BODY};
 use crate::chs::{Keys, Name};
 use crate::server::Server;
 use crate::web::http::{Answer, Request, Status};
-use crate::web::sessions::{credentials, Guesses, Sessions, MAX_LOGON};
+use crate::web::sessions::{credentials, Guesses, Session, Sessions, MAX_LOGON};
 use crate::web::{page, App};
 use serde_json::{json, Value};
 use std::io;
@@ -25,32 +25,65 @@ const KEEP: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// The largest body from nobody who is logged on.
 const MAX_OPEN: usize = 4 * 1024;
 
+/// Who is logged on to the web client, each with the password they gave.
+pub struct Clients(Sessions<(Name, Keys)>);
+
+impl Default for Clients {
+    fn default() -> Clients {
+        Clients(Sessions::new(COOKIE, KEEP))
+    }
+}
+
+impl Clients {
+    /// Everyone logged on, oldest first.
+    pub fn list(&self, server: &Server) -> Vec<Arc<Session<(Name, Keys)>>> {
+        self.0.list().into_iter().filter(|s| still(server, &s.person)).collect()
+    }
+
+    /// Log one off; false when there is none by that id.
+    pub fn end(&self, id: u64) -> bool {
+        self.0.end(id)
+    }
+
+    /// Log everyone off, as the service stops.
+    pub fn end_all(&self) {
+        self.0.end_all();
+    }
+}
+
+/// Whether the Clearinghouse still has the user, with the same password.
+fn still(server: &Server, (name, keys): &(Name, Keys)) -> bool {
+    server.chs.distinguished(name).is_some_and(|n| n.same(name)) && server.chs.keys(name) == *keys
+}
+
 struct People {
     server: Arc<Server>,
-    sessions: Arc<Sessions<(Name, Keys)>>,
     guesses: Arc<Guesses>,
 }
 
 /// What the server's door has.  It doesn't keep the server.
 struct Behind {
     server: Weak<Server>,
-    sessions: Arc<Sessions<(Name, Keys)>>,
     guesses: Arc<Guesses>,
 }
 
 impl App for Behind {
     fn answer(&self, req: &mut Request) -> io::Result<Answer> {
         let server = self.server.upgrade().ok_or(io::ErrorKind::ConnectionAborted)?;
-        People { server, sessions: self.sessions.clone(), guesses: self.guesses.clone() }.answer(req)
+        People { server, guesses: self.guesses.clone() }.answer(req)
     }
 }
 
-/// What the Web Service serves, with nobody logged on.
+/// What the Web Service serves.
 pub fn app(server: &Arc<Server>) -> Arc<dyn App> {
-    Arc::new(Behind { server: Arc::downgrade(server), sessions: Arc::new(Sessions::new(COOKIE, KEEP)), guesses: Arc::default() })
+    Arc::new(Behind { server: Arc::downgrade(server), guesses: Arc::default() })
 }
 
 impl People {
+    fn sessions(&self) -> &Sessions<(Name, Keys)> {
+        &self.server.clients.0
+    }
+
     fn answer(&self, req: &mut Request) -> io::Result<Answer> {
         let path = req.head.path.split('?').next().unwrap_or_default().to_string();
         Ok(match (req.head.method.as_str(), path.as_str()) {
@@ -67,7 +100,7 @@ impl People {
                     Err(bad) => Answer::refusal(bad.status(), bad.status().1),
                 }
             }
-            ("GET" | "HEAD", _) => self.sessions.renewed(&req.head, page::client(&req.head)),
+            ("GET" | "HEAD", _) => self.sessions().renewed(&req.head, page::client(&req.head)),
             (_, "/rpc" | "/logon" | "/logoff") => Answer::refusal(Status::NOT_ALLOWED, "Method not allowed."),
             _ => Answer::refusal(Status::NOT_FOUND, "Not found."),
         })
@@ -78,13 +111,11 @@ impl People {
     /// Who a request is from; the session of a user the Clearinghouse no
     /// longer has, or has another password for, ends.
     fn client(&self, req: &Request) -> Option<Client> {
-        let session = self.sessions.of(&req.head)?;
-        let (name, keys) = &session.person;
-        let chs = &self.server.chs;
-        if chs.distinguished(name).is_some_and(|n| n.same(name)) && chs.keys(name) == *keys {
-            return Some(Client::new(self.server.clone(), name.clone()));
+        let session = self.sessions().of(&req.head)?;
+        if still(&self.server, &session.person) {
+            return Some(Client::new(self.server.clone(), session.person.0.clone()));
         }
-        self.sessions.end(session.id);
+        self.sessions().end(session.id);
         None
     }
 
@@ -119,25 +150,25 @@ impl People {
         };
         self.guesses.right(req.from);
         // In place of the session there was.
-        if let Some(old) = self.sessions.of(&req.head) {
-            self.sessions.end(old.id);
+        if let Some(old) = self.sessions().of(&req.head) {
+            self.sessions().end(old.id);
         }
         let name = user.to_string();
         let keys = self.server.chs.keys(&user);
-        match self.sessions.open((user, keys), req.from.to_string()) {
+        match self.sessions().open((user, keys), req.from.to_string()) {
             Ok(secret) => {
                 self.server.log("Client", &format!("{name} logged on ({}).", req.from));
-                Answer::json(Status::OK, &json!({ "name": name })).with("Set-Cookie", self.sessions.set_cookie(&req.head, &secret))
+                Answer::json(Status::OK, &json!({ "name": name })).with("Set-Cookie", self.sessions().set_cookie(&req.head, &secret))
             }
             Err(e) => Answer::refusal(Status::UNAVAILABLE, &e.to_string()),
         }
     }
 
     fn log_off(&self, req: &Request) -> Answer {
-        if let Some(session) = self.sessions.of(&req.head) {
-            self.sessions.end(session.id);
+        if let Some(session) = self.sessions().of(&req.head) {
+            self.sessions().end(session.id);
         }
-        Answer::empty(Status::NO_CONTENT).with("Set-Cookie", self.sessions.clear_cookie())
+        Answer::empty(Status::NO_CONTENT).with("Set-Cookie", self.sessions().clear_cookie())
     }
 }
 
@@ -187,6 +218,26 @@ mod tests {
         assert_eq!(call(at, &cookie, "chs.user.add").1["error"]["code"], crate::api::methods::NO_METHOD);
         assert_eq!(post(at, &cookie, "/logoff", &Value::Null).status, 204);
         assert_eq!(call(at, &cookie, "me").0, 401);
+    }
+
+    #[test]
+    fn an_administrator_sees_who_is_logged_on_and_logs_one_off() {
+        use crate::api::{caller::{Caller, Scope}, methods};
+        let s = server("http-list");
+        let at = reached(&s);
+        let on = |name: &str| post(at, "", "/logon", &json!({"name": name, "password": "secret"})).cookie(COOKIE).unwrap().to_string();
+        let (tom, huck) = (on("Tom"), on("Huck"));
+        let as_scope = |scope, method: &str, params: Value| methods::dispatch(&s, &Caller { name: "Admin".into(), scope, session: 0 }, method, &params);
+        let list = as_scope(Scope::Read, "webClient.sessions", Value::Null).unwrap();
+        assert_eq!((list[0]["user"].as_str(), list[1]["user"].as_str(), list[1]["from"].as_str()), (Some("Tom:Drongo:Xerox"), Some("Huck:Drongo:Xerox"), Some("127.0.0.1")), "{list}");
+        let one = json!({"id": list[0]["id"]});
+        assert!(as_scope(Scope::Operate, "webClient.session.end", one.clone()).is_err());
+        assert_eq!(as_scope(Scope::Admin, "webClient.session.end", one.clone()).unwrap(), json!({"name": "Tom:Drongo:Xerox"}));
+        assert!(as_scope(Scope::Admin, "webClient.session.end", one).is_err());
+        assert_eq!((call(at, &tom, "me").0, call(at, &huck, "me").0), (401, 200));
+        // Nor is one listed who can't go on.
+        s.chs.set_password(&Name::new("Huck", "Drongo", "Xerox"), "another").unwrap();
+        assert_eq!(as_scope(Scope::Read, "webClient.sessions", Value::Null).unwrap(), json!([]));
     }
 
     #[test]

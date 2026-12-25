@@ -61,6 +61,8 @@ pub struct Snapshot {
     pub executives: Option<Vec<Executive>>,
     /// None when the server joins a hub or uses pcap rather than hosting.
     pub stations: Option<Vec<Station>>,
+    /// Who is logged on to the web client.
+    pub web_clients: Option<Vec<WebClient>>,
     pub domains: Option<Vec<Domain>>,
     /// `server.metrics`, flattened to "service.counter", when offered.
     pub metrics: BTreeMap<String, f64>,
@@ -85,6 +87,13 @@ impl Snapshot {
     /// but its own services'.  None when it hosts none.
     pub fn workstations(&self) -> Option<Vec<&Station>> {
         self.stations.as_ref().map(|s| s.iter().filter(|s| s.peer != "Drongo").collect())
+    }
+
+    /// How many work with the server: at a workstation, or in the web
+    /// client.  None when neither is known.
+    pub fn at_work(&self) -> Option<usize> {
+        let (stations, web) = (self.workstations().map(|w| w.len()), self.web_clients.as_ref().map(Vec::len));
+        (stations.is_some() || web.is_some_and(|n| n > 0)).then(|| stations.unwrap_or(0) + web.unwrap_or(0))
     }
 
     /// The numbers the manager graphs and checks, by name.
@@ -421,6 +430,7 @@ const POLL: &[&str] = &[
     "databases.status",
     "server.executives",
     "server.stations",
+    "webClient.sessions",
     "chs.domains",
     "server.metrics",
 ];
@@ -547,6 +557,7 @@ impl Worker {
                 "databases.status" => model::parse(method, v).map(|x| s.databases = Some(x)),
                 "server.executives" => model::parse(method, v).map(|x| s.executives = Some(x)),
                 "server.stations" => model::parse(method, v).map(|x| s.stations = x),
+                "webClient.sessions" => model::parse(method, v).map(|x| s.web_clients = Some(x)),
                 "chs.domains" => model::parse(method, v).map(|x| s.domains = Some(x)),
                 "server.metrics" => {
                     s.metrics = flatten_metrics(&v);

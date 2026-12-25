@@ -1102,6 +1102,19 @@ pub struct Executive {
     pub enabled: bool,
 }
 
+/// A person logged on to the web client, in a browser or with its program
+/// (`webClient.sessions`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct WebClient {
+    pub id: u64,
+    pub user: String,
+    /// The computer it is from.
+    pub from: String,
+    pub since: i64,
+    pub last_used: i64,
+}
+
 /// `server.stations`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Station {

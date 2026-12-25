@@ -1,8 +1,8 @@
-//! The web client's methods: how it looks to everyone, and the screen fonts
-//! its documents are drawn with.
+//! The web client's methods: how it looks to everyone, the screen fonts
+//! its documents are drawn with, and who is logged on to it.
 
 use super::more::payload;
-use super::{bad, base64, refused, Call, Fault};
+use super::{bad, base64, last_used, log_off, refused, Call, Fault};
 use crate::client::store::{Appearance, Picture, Refused, MAX_FONTS};
 use serde_json::{json, Value};
 use xerox_documents::store::{Content, Pictures, StoreError};
@@ -34,6 +34,15 @@ pub fn status(c: &Call) -> Answer {
 pub fn appearance_set(c: &Call) -> Answer {
     c.server.web.set_appearance(&Appearance::parse(c.params).map_err(said)?).map_err(said)?;
     status(c)
+}
+
+pub fn sessions(c: &Call) -> Answer {
+    Ok(c.server.clients.list(c.server).iter().map(|s| json!({"id": s.id, "user": s.person.0.to_string(), "from": s.from, "since": s.since, "lastUsed": last_used(s)})).collect())
+}
+
+pub fn session_end(c: &Call) -> Answer {
+    let open = &c.server.clients;
+    log_off(c, |id| open.list(c.server).iter().find(|s| s.id == id).map(|s| s.person.0.to_string()), |id| open.end(id))
 }
 
 fn which(c: &Call) -> Result<Picture, Fault> {

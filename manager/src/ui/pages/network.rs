@@ -1,13 +1,14 @@
 //! How the server is on the network and who is on it: the workstations on
 //! an Ethernet it hosts, with what the chosen one is and has asked to
-//! boot, its client sessions and the Executives open on it.
+//! boot, and among them those who work in the web client; its client
+//! sessions and the Executives open on it.
 
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort, SortKey};
 use super::super::{frame, style, widgets};
 use super::{boot, Page};
 use crate::fleet::Allowed;
-use crate::model::{BootRequest, BootResult, Session, Station};
+use crate::model::{BootRequest, BootResult, Session, Station, WebClient};
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::time::Duration;
@@ -26,8 +27,21 @@ pub struct State {
     tab: Tab,
     filter: String,
     sort: Sort,
-    /// The workstation chosen, by its id.
-    station: Option<u64>,
+    /// The workstation chosen.
+    chosen: Option<At>,
+}
+
+/// What a row of the workstations is, by its id.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum At {
+    Station(u64),
+    WebClient(u64),
+}
+
+/// The one chosen, while it is there.
+enum Chosen<'a> {
+    Station(&'a Station),
+    WebClient(&'a WebClient),
 }
 
 /// What a tab lists.
@@ -38,13 +52,13 @@ struct Table {
 
 struct Row {
     /// The workstation it is of.
-    station: Option<u64>,
+    at: Option<At>,
     cells: Vec<Cell>,
 }
 
 impl From<Vec<Cell>> for Row {
     fn from(cells: Vec<Cell>) -> Row {
-        Row { station: None, cells }
+        Row { at: None, cells }
     }
 }
 
@@ -92,7 +106,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         None => frame::Tab::new(is, name),
     };
     let tabs = [
-        tab(Tab::Workstations, t!("network-workstations"), s.workstations().map(|w| w.len())),
+        tab(Tab::Workstations, t!("network-workstations"), s.at_work()),
         tab(Tab::Sessions, t!("network-sessions"), st.sessions.ok().map(Vec::len)),
         tab(Tab::Executives, t!("network-executives"), s.executives.as_ref().map(Vec::len)),
     ];
@@ -129,11 +143,17 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let lines: Vec<Vec<String>> = rows.iter().map(|r| r.cells.iter().map(|c| c.text.clone()).collect()).collect();
         ui.ctx().copy_text(kit::csv(&headers, &lines));
     }
-    let chosen = s.workstations().into_iter().flatten().find(|w| st.tab == Tab::Workstations && st.station == Some(w.id));
-    if let Some(w) = chosen {
-        frame::pane(ui, frame::At::Bottom, "network-station", 270., |ui| station_pane(ui, here, w));
+    let chosen = st.chosen.filter(|_| st.tab == Tab::Workstations).and_then(|at| match at {
+        At::Station(id) => s.workstations().into_iter().flatten().find(|w| w.id == id).map(Chosen::Station),
+        At::WebClient(id) => s.web_clients.iter().flatten().find(|w| w.id == id).map(Chosen::WebClient),
+    });
+    if let Some(chosen) = &chosen {
+        frame::pane(ui, frame::At::Bottom, "network-station", 270., |ui| match chosen {
+            Chosen::Station(w) => station_pane(ui, here, w),
+            Chosen::WebClient(w) => web_client_pane(ui, here, w),
+        });
     }
-    let selected = chosen.and_then(|w| rows.iter().position(|r| r.station == Some(w.id)));
+    let selected = chosen.and(st.chosen).and_then(|at| rows.iter().position(|r| r.at == Some(at)));
     let clicked = Grid::new(id, &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
         let Some(cell) = rows.get(r).and_then(|r| r.cells.get(c)) else { return };
         let text = match cell.look {
@@ -144,8 +164,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         };
         ui.label(text).on_hover_text(&cell.text);
     });
-    if let Some(id) = clicked.row.and_then(|r| rows.get(r)).and_then(|r| r.station) {
-        st.station = Some(id);
+    if let Some(at) = clicked.row.and_then(|r| rows.get(r)).and_then(|r| r.at) {
+        st.chosen = Some(at);
     }
 }
 
@@ -198,13 +218,40 @@ fn station_pane(ui: &mut egui::Ui, here: &mut Here, w: &Station) {
     });
 }
 
+/// Who the chosen web client is, which is no machine to register.
+fn web_client_pane(ui: &mut egui::Ui, here: &mut Here, w: &WebClient) {
+    frame::band(ui, &w.user, |ui| {
+        frame::right(ui, |ui| {
+            if here.button(ui, "webClient.session.end", &t!("security-end-button")) {
+                here.confirm(&t!("security-end-title"), t!("security-end-text", name = &w.user), &t!("security-end-confirm"), true, t!("security-ended", name = &w.user), vec![("webClient.session.end", json!({"id": w.id}))]);
+            }
+        });
+    });
+    frame::padded(ui, |ui| {
+        widgets::form(ui, "network-web-client-form", |ui| {
+            let facts = [
+                (t!("network-user-header"), w.user.clone()),
+                (t!("network-protocol-header"), t!("network-web-client")),
+                (t!("network-connected-from-header"), w.from.clone()),
+                (t!("network-since-header"), kit::stamp(w.since)),
+                (t!("network-last-activity-header"), kit::stamp(w.last_used)),
+            ];
+            for (label, value) in facts {
+                widgets::row(ui, &label, |ui| ui.add(egui::Label::new(value).selectable(true)));
+            }
+        });
+    });
+}
+
 /// The workstations on the Ethernet the server hosts, and what each last
-/// asked to boot; None when it hosts none.
+/// asked to boot, then those logged on to the web client; None when it
+/// hosts no Ethernet and nobody is.
 fn workstations(here: &Here) -> Option<Table> {
-    let list = here.snap.workstations()?;
+    here.snap.at_work()?;
+    let list = here.snap.workstations().unwrap_or_default();
     let columns = vec![
         Col::new(t!("network-station-header"), 220.),
-        Col::new(t!("network-protocol-header"), 80.),
+        Col::new(t!("network-protocol-header"), 90.),
         Col::new(t!("network-processor-header"), 150.),
         Col::new(t!("network-connected-from-header"), 160.),
         Col::rest(t!("network-boot-header")),
@@ -229,10 +276,26 @@ fn workstations(here: &Here) -> Option<Table> {
                 result,
                 Cell::when(boot.map(|b| b.last)),
             ];
-            Row { station: Some(w.id), cells }
+            Row { at: Some(At::Station(w.id)), cells }
         })
+        .chain(here.snap.web_clients.iter().flatten().map(web_client_row))
         .collect();
     Some(Table { columns, rows })
+}
+
+/// A web client among the workstations: it has booted nothing, so its log
+/// on stands where a machine's last boot does.
+fn web_client_row(w: &WebClient) -> Row {
+    let cells = vec![
+        Cell::text(w.user.clone()).look(Look::Strong),
+        Cell::text(t!("network-web-client")),
+        Cell::text(""),
+        Cell::text(w.from.clone()),
+        Cell::text(""),
+        Cell::text(t!("network-logged-on")),
+        Cell::when(Some(w.since)),
+    ];
+    Row { at: Some(At::WebClient(w.id)), cells }
 }
 
 fn sessions(list: &[Session]) -> Table {

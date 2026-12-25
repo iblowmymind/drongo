@@ -153,6 +153,11 @@ impl<P> Sessions<P> {
         open.by.len() < before
     }
 
+    /// End every one.
+    pub fn end_all(&self) {
+        lock(&self.open).by.clear();
+    }
+
     /// Everyone logged on, oldest first.
     pub fn list(&self) -> Vec<Arc<Session<P>>> {
         let mut all: Vec<_> = lock(&self.open).by.values().filter(|s| !s.lapsed()).cloned().collect();

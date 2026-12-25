@@ -46,7 +46,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     });
     let people = [
-        s.workstations().map(|w| t!("overview-status-workstations", count = w.len())),
+        s.at_work().map(|n| t!("overview-status-workstations", count = n)),
         s.users().map(|u| t!("overview-status-sessions", count = u.filing)),
         s.executives.as_ref().map(|e| t!("overview-status-executives", count = e.len())),
     ];
