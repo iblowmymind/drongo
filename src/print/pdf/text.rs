@@ -14,34 +14,34 @@ const MOST: usize = 16 << 20;
 pub(super) fn contents(lines: &[Line], sheet: f32) -> String {
     let mut s = String::from("\nBT\n3 Tr\n");
     for l in lines {
-        let n = l.ends.len() as f64;
-        let long = f64::from(l.ends.last().copied().unwrap_or(0.0));
-        if l.size <= 0.0 || long <= 0.0 {
+        if l.size <= 0.0 || l.text.is_empty() {
             continue;
         }
-        // Drawn as wide as they are on average, then moved to their places.
-        let wide = (long / n / (WIDTH / 1000.0 * f64::from(l.size)) * 100.0).clamp(1.0, 1000.0);
         let (x, y) = l.toward;
-        s.push_str(&format!("{x:.4} {:.4} {y:.4} {x:.4} {:.2} {:.2} Tm /F3 {:.2} Tf {wide:.2} Tz [", -y, l.at.0, sheet - l.at.1, l.size));
-        let unit = unit(l.size, wide);
+        s.push_str(&format!("{x:.4} {:.4} {y:.4} {x:.4} {:.2} {:.2} Tm /F3 {:.3} Tf", -y, l.at.0, sheet - l.at.1, l.size));
+        // Each as wide as it was printed: a viewer takes a gap for a space.
         let mut at = 0.0;
         for (c, end) in l.text.chars().zip(&l.ends) {
             let mut two = [0; 2];
             let code = c.encode_utf16(&mut two);
             let code = if let [one] = code { *one } else { 0xFFFD };
-            let back = (WIDTH - (f64::from(*end) - at) / unit).round();
-            s.push_str(&format!("<{code:04X}>{back:.0} "));
-            at += (WIDTH - back) * unit;
+            let wide = tenth((f64::from(*end) - at) / percent(l.size)).clamp(0.1, 10_000.0);
+            s.push_str(&format!(" {wide} Tz <{code:04X}> Tj"));
+            at += wide * percent(l.size);
         }
-        s.push_str("] TJ\n");
+        s.push('\n');
     }
     s.push_str("ET");
     s
 }
 
-/// A thousandth of a character's size, in points.
-fn unit(size: f32, wide: f64) -> f64 {
-    f64::from(size) / 1000.0 * wide / 100.0
+fn tenth(v: f64) -> f64 {
+    (v * 10.0).round() / 10.0
+}
+
+/// A hundredth of a character's own width, in points.
+fn percent(size: f32) -> f64 {
+    f64::from(size) * WIDTH / 1000.0 / 100.0
 }
 
 /// The lines `contents` wrote; None if the page has no text of this kind.
@@ -52,15 +52,15 @@ pub(super) fn read(stream: &[u8], sheet: f32) -> Option<Vec<Line>> {
 }
 
 fn line(s: &str, sheet: f32) -> Option<Line> {
-    let (place, shown) = s.strip_suffix("] TJ")?.split_once('[')?;
+    let (place, shown) = s.split_once(" Tf ")?;
     let mut n = place.split(' ').filter_map(|w| w.parse::<f32>().ok()).filter(|v| v.is_finite());
-    let [x, _, y, _, left, up, size, wide] = std::array::from_fn(|_| n.next());
-    let (size, unit) = (size?, unit(size?, wide?.into()));
+    let [x, _, y, _, left, up, size] = std::array::from_fn(|_| n.next());
+    let size = size?;
     let (mut text, mut ends, mut at) = (String::new(), Vec::new(), 0.0);
-    for c in shown.split_whitespace() {
-        let (code, back) = c.strip_prefix('<')?.split_once('>')?;
-        at += (WIDTH - back.parse::<f64>().ok()?) * unit;
-        text.push(char::from_u32(u32::from_str_radix(code, 16).ok()?)?);
+    for c in shown.split_terminator(" Tj") {
+        let (wide, code) = c.trim_start().split_once(" Tz <")?;
+        at += wide.parse::<f64>().ok()? * percent(size);
+        text.push(char::from_u32(u32::from_str_radix(code.strip_suffix('>')?, 16).ok()?)?);
         ends.push(at as f32);
     }
     Some(Line { at: (left?, sheet - up?), toward: (x?, y?), size, text, ends })
@@ -174,6 +174,13 @@ mod tests {
         }
         assert_eq!(r.page(1).unwrap().image.unwrap().rows, [0xF0]);
         assert_eq!((r.text(2), r.text(3)), (Some(Vec::new()), None));
+    }
+
+    #[test]
+    fn a_letter_is_as_wide_as_it_was_printed_so_that_no_gap_reads_as_a_space() {
+        let wide = Line { ends: vec![3.0, 15.0], ..line("im") };
+        let drawn = super::contents(&[wide], 800.0);
+        assert!(drawn.ends_with(" 12.000 Tf 50 Tz <0069> Tj 200 Tz <006D> Tj\nET"), "{drawn}");
     }
 
     #[test]
