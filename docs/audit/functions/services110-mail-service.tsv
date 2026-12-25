@@ -1,145 +1,145 @@
 # function	copies	status	note
-MailSDF.0	MailSDF	todo	
-MailSDF.1	MailSDF	todo	
-MSStarter.0	MSStarter	todo	
-InbasketImpl.0	MailStubConfig	todo	
-InbasketImpl.4	MailStubConfig	todo	
-InbasketImpl.1	MailStubConfig	todo	
-InbasketImpl.2	MailStubConfig	todo	
-InbasketImpl.3	MailStubConfig	todo	
-InbasketImpl.5	MailStubConfig	todo	
-InbasketImpl.10	MailStubConfig	todo	
-InbasketImpl.11	MailStubConfig	todo	
-InbasketImpl.8	MailStubConfig	todo	
-InbasketImpl.6	MailStubConfig	todo	
-InbasketImpl.7	MailStubConfig	todo	
-InbasketImpl.9	MailStubConfig	todo	
-MailAttributesImpl.13	MailStubConfig	todo	
-MailAttributesImpl.5	MailStubConfig	todo	
-MailAttributesImpl.24	MailStubConfig	todo	
-MailAttributesImpl.4	MailStubConfig	todo	
-MailAttributesImpl.19	MailStubConfig	todo	
-MailAttributesImpl.1	MailStubConfig	todo	
-MailAttributesImpl.28	MailStubConfig	todo	
-MailAttributesImpl.35	MailStubConfig	todo	
-MailAttributesImpl.8	MailStubConfig	todo	
-MailAttributesImpl.7	MailStubConfig	todo	
-MailAttributesImpl.2	MailStubConfig	todo	
-MailAttributesImpl.3	MailStubConfig	todo	
-MailAttributesImpl.21	MailStubConfig	todo	
-MailAttributesImpl.12	MailStubConfig	todo	
-MailAttributesImpl.22	MailStubConfig	todo	
-MailAttributesImpl.20	MailStubConfig	todo	
-MailAttributesImpl.14	MailStubConfig	todo	
-MailAttributesImpl.10	MailStubConfig	todo	
-MailAttributesImpl.15	MailStubConfig	todo	
-MailAttributesImpl.31	MailStubConfig	todo	
-MailAttributesImpl.9	MailStubConfig	todo	
-MailAttributesImpl.27	MailStubConfig	todo	
-MailAttributesImpl.44	MailStubConfig	todo	
-MailAttributesImpl.23	MailStubConfig	todo	
-MailAttributesImpl.11	MailStubConfig	todo	
-MailAttributesImpl.42	MailStubConfig	todo	
-MailAttributesImpl.29	MailStubConfig	todo	
-MailAttributesImpl.41	MailStubConfig	todo	
-MailAttributesImpl.6	MailStubConfig	todo	
-MailAttributesImpl.32	MailStubConfig	todo	
-MailAttributesImpl.33	MailStubConfig	todo	
-MailAttributesImpl.39	MailStubConfig	todo	
-MailAttributesImpl.30	MailStubConfig	todo	
-MailAttributesImpl.38	MailStubConfig	todo	
-MailAttributesImpl.36	MailStubConfig	todo	
-MailAttributesImpl.34	MailStubConfig	todo	
-MailAttributesImpl.25	MailStubConfig	todo	
-MailAttributesImpl.26	MailStubConfig	todo	
-MailAttributesImpl.40	MailStubConfig	todo	
-MailAttributesImpl.17	MailStubConfig	todo	
-MailAttributesImpl.18	MailStubConfig	todo	
-MailAttributesImpl.37	MailStubConfig	todo	
-MailAttributesImpl.43	MailStubConfig	todo	
-MailAttributesImpl.0	MailStubConfig	todo	
-MailAttributesImpl.16	MailStubConfig	todo	
-MailCourierImpl.2	MailStubConfig	todo	
-MailCourierImpl.8	MailStubConfig	todo	
-MailCourierImpl.6	MailStubConfig	todo	
-MailCourierImpl.4	MailStubConfig	todo	
-MailCourierImpl.3	MailStubConfig	todo	
-MailCourierImpl.5	MailStubConfig	todo	
-MailCourierImpl.7	MailStubConfig	todo	
-MailCourierImpl.14	MailStubConfig	todo	
-MailCourierImpl.10	MailStubConfig	todo	
-MailCourierImpl.1	MailStubConfig	todo	
-MailCourierImpl.13	MailStubConfig	todo	
-MailCourierImpl.17	MailStubConfig	todo	
-MailCourierImpl.11	MailStubConfig	todo	
-MailCourierImpl.16	MailStubConfig	todo	
-MailCourierImpl.15	MailStubConfig	todo	
-MailCourierImpl.0	MailStubConfig	todo	
-MailCourierImpl.12	MailStubConfig	todo	
-MailCourierImpl.9	MailStubConfig	todo	
-MailCourierImpl.18	MailStubConfig	todo	
-MailStubDispatcherImpl.3	MailStubConfig	todo	
-MailStubDispatcherImpl.18	MailStubConfig	todo	
-MailStubDispatcherImpl.10	MailStubConfig	todo	
-MailStubDispatcherImpl.7	MailStubConfig	todo	
-MailStubDispatcherImpl.1	MailStubConfig	todo	
-MailStubDispatcherImpl.13	MailStubConfig	todo	
-MailStubDispatcherImpl.2	MailStubConfig	todo	
-MailStubDispatcherImpl.9	MailStubConfig	todo	
-MailStubDispatcherImpl.6	MailStubConfig	todo	
-MailStubDispatcherImpl.16	MailStubConfig	todo	
-MailStubDispatcherImpl.5	MailStubConfig	todo	
-MailStubDispatcherImpl.21	MailStubConfig	todo	
-MailStubDispatcherImpl.17	MailStubConfig	todo	
-MailStubDispatcherImpl.15	MailStubConfig	todo	
-MailStubDispatcherImpl.14	MailStubConfig	todo	
-MailStubDispatcherImpl.19	MailStubConfig	todo	
-MailStubDispatcherImpl.20	MailStubConfig	todo	
-MailStubDispatcherImpl.4	MailStubConfig	todo	
-MailStubDispatcherImpl.0	MailStubConfig	todo	
-MailStubDispatcherImpl.11	MailStubConfig	todo	
-MailStubDispatcherImpl.8	MailStubConfig	todo	
-MailStubDispatcherImpl.12	MailStubConfig	todo	
-MailTransportImpl.15	MailStubConfig	todo	
-MailTransportImpl.4	MailStubConfig	todo	
-MailTransportImpl.21	MailStubConfig	todo	
-MailTransportImpl.27	MailStubConfig	todo	
-MailTransportImpl.10	MailStubConfig	todo	
-MailTransportImpl.2	MailStubConfig	todo	
-MailTransportImpl.3	MailStubConfig	todo	
-MailTransportImpl.5	MailStubConfig	todo	
-MailTransportImpl.6	MailStubConfig	todo	
-MailTransportImpl.7	MailStubConfig	todo	
-MailTransportImpl.23	MailStubConfig	todo	
-MailTransportImpl.24	MailStubConfig	todo	
-MailTransportImpl.12	MailStubConfig	todo	
-MailTransportImpl.13	MailStubConfig	todo	
-MailTransportImpl.22	MailStubConfig	todo	
-MailTransportImpl.25	MailStubConfig	todo	
-MailTransportImpl.26	MailStubConfig	todo	
-MailTransportImpl.17	MailStubConfig	todo	
-MailTransportImpl.20	MailStubConfig	todo	
-MailTransportImpl.18	MailStubConfig	todo	
-MailTransportImpl.19	MailStubConfig	todo	
-MailTransportImpl.9	MailStubConfig	todo	
-MailTransportImpl.14	MailStubConfig	todo	
-MailTransportImpl.11	MailStubConfig	todo	
-MailTransportImpl.1	MailStubConfig	todo	
-MailTransportImpl.8	MailStubConfig	todo	
-MailTransportImpl.16	MailStubConfig	todo	
-MailTransportImpl.0	MailStubConfig	todo	
-MailStreamImpl.0	MailStubConfig	todo	
-MailStreamImpl.15	MailStubConfig	todo	
-MailStreamImpl.17	MailStubConfig	todo	
-MailStreamImpl.14	MailStubConfig	todo	
-MailStreamImpl.16	MailStubConfig	todo	
-MailStreamImpl.5	MailStubConfig	todo	
-MailStreamImpl.12	MailStubConfig	todo	
-MailStreamImpl.8	MailStubConfig	todo	
-MailStreamImpl.9	MailStubConfig	todo	
-MailStreamImpl.11	MailStubConfig	todo	
-MailStreamImpl.13	MailStubConfig	todo	
-MailStreamImpl.4	MailStubConfig	todo	
-MailStreamImpl.7	MailStubConfig	todo	
-MailStreamImpl.6	MailStubConfig	todo	
-MailStreamImpl.1	MailStubConfig	todo	
+MailSDF.0	MailSDF	glue	main body: announces the Mail Service
+MailSDF.1	MailSDF	glue	announces the Mail Service with its three programs, three message files and start priority 200
+MSStarter.0	MSStarter	glue	one call: the Mail Service may be started now
+InbasketImpl.0	MailStubConfig	glue	main body: keeps the number of the Inbasket program
+InbasketImpl.4	MailStubConfig	match	procedure 1, Delete: session and range, no results: `inbasket1` deletes at once
+InbasketImpl.1	MailStubConfig	match	procedure 5, Logon: name, cache verifier and a flag go out, session and cache state come back: `inbasket1`
+InbasketImpl.2	MailStubConfig	match	procedure 7, MailPoll: one word comes back, on a connection of its own or in one packet: `inbasket1` answers with `old_state`
+InbasketImpl.3	MailStubConfig	match	procedure 0, ChangeStatus: session, range and one status: `inbasket1` reads it with `OldStatus::read`
+InbasketImpl.5	MailStubConfig	match	procedure 2, List: range, which envelopes, the attributes asked for and a bulk sink; the records come back in segments: `inbasket1`
+InbasketImpl.10	MailStubConfig	match	one record of a List: index, transport envelope, inbasket envelope, attributes, in that order; an attribute sent empty is one the message lacks: `inbasket1` sends one item for each asked
+InbasketImpl.11	MailStubConfig	glue	reads the segments of a List off the stream and ends the connection's data when the client stops early
+InbasketImpl.8	MailStubConfig	match	procedure 3, Locate: one status asked, one index answered, 0 for none: `inbasket1`
+InbasketImpl.6	MailStubConfig	match	procedure 4, Logoff: gives two longs back, then the connection closes whatever the answer: `inbasket1` sends eight bytes
+InbasketImpl.7	MailStubConfig	match	procedure 6, MailCheck: the state and how long the session may stay idle: `INBASKET_IDLE`
+InbasketImpl.9	MailStubConfig	match	procedure 8, Retrieve: index, contents type and a sink, then both envelopes as results: `inbasket1` with `envelope` and `inbasket_envelope`
+MailAttributesImpl.13	MailStubConfig	glue	frees a transport envelope
+MailAttributesImpl.5	MailStubConfig	glue	frees a list of names
+MailAttributesImpl.24	MailStubConfig	match	items put into an envelope by number, unknown ones passed over: `optional_item` looks each up the same way
+MailAttributesImpl.4	MailStubConfig	glue	frees encoded items
+MailAttributesImpl.19	MailStubConfig	match	a sequence of the items an envelope has, in rising order, 1000 last: `sequence`
+MailAttributesImpl.1	MailStubConfig	match	an envelope's items by number: 0 postmark, 1 message ID, 2 contents type, 3 size, 4 sender, 6 problem, 7 the name to return to, 8 names already served; 1000 is an inbasket's status: `old_items`, `inbasket_envelope` and `routing::RETURN_TO`
+MailAttributesImpl.28	MailStubConfig	glue	frees any of the four kinds of envelope
+MailAttributesImpl.35	MailStubConfig	glue	how many words an envelope takes
+MailAttributesImpl.8	MailStubConfig	match	two words, kind and count, before a segment of a List: `inbasket1` writes 0 and 1, and 1 and 0 at the end
+MailAttributesImpl.7	MailStubConfig	match	a List's record after its index: three lists of items: `inbasket1` writes them in that order
+MailAttributesImpl.2	MailStubConfig	match	a list of plain names after its count: `name_list`
+MailAttributesImpl.3	MailStubConfig	match	one long: `long` in src/mail/old.rs
+MailAttributesImpl.21	MailStubConfig	match	a message ID is five words: `message_id` in src/xns/mail.rs
+MailAttributesImpl.12	MailStubConfig	match	the sender as a plain name: `old_items` turns a gateway's into one
+MailAttributesImpl.22	MailStubConfig	match	a problem is a choice, left out when there is none: `envelope` adds item 6 only for a report of failures
+MailAttributesImpl.20	MailStubConfig	match	a status is one word: `OldStatus::read`
+MailAttributesImpl.14	MailStubConfig	match	a transport problem: refused names, then the message's own envelope: `problem`
+MailAttributesImpl.10	MailStubConfig	glue	frees a heading's names and strings
+MailAttributesImpl.15	MailStubConfig	glue	frees a mail file's envelope and heading
+MailAttributesImpl.31	MailStubConfig	differs	reads envelope and heading back out of a workstation's mail file; no such file comes to the server, `read_attributes` only reads a posted one
+MailAttributesImpl.9	MailStubConfig	match	each attribute's own form: lists of names, strings, longs; one that can't be read counts as missing: `decode`
+MailAttributesImpl.27	MailStubConfig	differs	a mail file on a workstation's disk: envelope as attribute 4281, heading as the nine others; Drongo gives a message out by mail only and `to_new` never sees 4281
+MailAttributesImpl.44	MailStubConfig	glue	adds one attribute to a file's list
+MailAttributesImpl.23	MailStubConfig	glue	frees a file's attributes
+MailAttributesImpl.11	MailStubConfig	match	the forms going out, the same nine: `attributes_of` in src/mail/old/from_new.rs
+MailAttributesImpl.42	MailStubConfig	differs	fills in the user's own domain and organization where a name lacks them; the client does it before posting, and `Name::read` takes what comes
+MailAttributesImpl.29	MailStubConfig	glue	which file attributes a mail program must ask its file system for
+MailAttributesImpl.41	MailStubConfig	glue	adds one empty attribute to be filled in
+MailAttributesImpl.6	MailStubConfig	match	the nine heading attributes 4674, 4677, 4672, 4690, 4687, 9, 4676, 16 and 17: the constants of `attr`, FROM to IN_REPLY_TO
+MailAttributesImpl.32	MailStubConfig	glue	frees a list of selections
+MailAttributesImpl.33	MailStubConfig	glue	adds the mail attributes to a program's own selections of file attributes
+MailAttributesImpl.39	MailStubConfig	glue	adds one selection
+MailAttributesImpl.30	MailStubConfig	glue	blanks a domain or organization equal to the user's own, for showing
+MailAttributesImpl.38	MailStubConfig	glue	blanks the parts of names in one list equal to the user's own
+MailAttributesImpl.36	MailStubConfig	match	a posted or listed heading back from its attributes: `decode` starts from an empty one too
+MailAttributesImpl.34	MailStubConfig	match	a heading's attributes encoded one after another in the order given: `write_attributes`
+MailAttributesImpl.25	MailStubConfig	match	the attributes asked for in a List go out as a sequence of longs after the two flags for the envelopes: `inbasket1` reads both flags and `wanted`
+MailAttributesImpl.26	MailStubConfig	match	segments until one is marked last: `inbasket1` ends its stream with an empty last one
+MailAttributesImpl.40	MailStubConfig	glue	frees one List record
+MailAttributesImpl.17	MailStubConfig	match	the numbers back to the nine attributes, any other is an error: `decode` passes other numbers over
+MailAttributesImpl.18	MailStubConfig	glue	clears the one attribute that could not be read
+MailAttributesImpl.37	MailStubConfig	match	a List's stream: one record to a segment, then the last, empty one: `inbasket1`
+MailAttributesImpl.43	MailStubConfig	match	each List record after its own segment header of kind 0 and count 1: `inbasket1`
+MailAttributesImpl.0	MailStubConfig	glue	main body: makes the mail client's heap
+MailAttributesImpl.16	MailStubConfig	glue	makes the heap
+MailCourierImpl.2	MailStubConfig	match	a bulk source or sink after its own word: `Reader::bulk`
+MailCourierImpl.8	MailStubConfig	glue	frees a call's arguments
+MailCourierImpl.6	MailStubConfig	fixed	the results by version: ServerPoll with verifier and name from 3 on, Post with a message ID from 4 on: `transport4` (test a_client_with_mailtransport_2_or_3_finds_the_service_and_posts)
+MailCourierImpl.4	MailStubConfig	match	an error's long argument, the right contents type: CONTENTS_TYPE_MISMATCH in `inbasket1`
+MailCourierImpl.3	MailStubConfig	match	refused names, each after its reason: the list `transport4` answers Post with
+MailCourierImpl.5	MailStubConfig	glue	an error's one word
+MailCourierImpl.7	MailStubConfig	glue	program numbers 17, 18 and 126, moved up by a thousand for each step of 11.0's own testing mode
+MailCourierImpl.14	MailStubConfig	match	the socket for packets, 26: `MAIL_SOCKET`
+MailCourierImpl.10	MailStubConfig	match	a list of plain names: `transport4`'s recipients
+MailCourierImpl.1	MailStubConfig	match	a sequence of envelope items, each a long type and its words: `transport4` reads and `sequence` writes them
+MailCourierImpl.13	MailStubConfig	match	a postmark: a plain name and a time: `old_items`
+MailCourierImpl.17	MailStubConfig	fixed	the arguments by version: before 3 ServerPoll has credentials alone, Post a name but no choice about lists and no envelope; version 1 of ForwardMessage has no receiver's name: `transport4` (test a_client_with_mailtransport_2_or_3_finds_the_service_and_posts)
+MailCourierImpl.11	MailStubConfig	match	an error's number in each program: transport 0, 1, 2, 4, 5, 7, 8, 6 count from 0, Inbasket has nine and the interserver program four: `mod transport` and `mod inbasket1`
+MailCourierImpl.16	MailStubConfig	match	procedures 0 to 7, 0 to 8 and 0 to 2 of the three programs, any other is refused: `Reject::NoSuchProcedure`
+MailCourierImpl.15	MailStubConfig	match	an error number back to its meaning, on the caller's side: `send_one` tells aborts apart from answers
+MailCourierImpl.0	MailStubConfig	glue	the tables of errors and of which calls take credentials or a session
+MailCourierImpl.12	MailStubConfig	fixed	the version ranges 11.0 answers a wrong version with: 1 to 4, 1 to 1 and 1 to 2; Drongo took 1 to 2 for a server without version 2 and kept its mail for ever: `wants_old_version` (test a_mail_service_with_version_2_and_not_3_wants_the_old_version)
+MailCourierImpl.9	MailStubConfig	glue	sets the testing mode, which also takes socket 27 for 26
+MailCourierImpl.18	MailStubConfig	glue	tells the testing mode
+MailStubDispatcherImpl.3	MailStubConfig	match	a call goes to a service in the same machine, by one packet, or over Courier, and each error comes back with its own arguments: `Outcome::Abort` carries them the same way
+MailStubDispatcherImpl.18	MailStubConfig	glue	picks local call, packet or connection and turns every error into a number
+MailStubDispatcherImpl.10	MailStubConfig	match	each call of a session has a new verifier and the session's own token before the arguments, one call at a time: `Service::read_session`
+MailStubDispatcherImpl.7	MailStubConfig	glue	waits until no other call uses the session
+MailStubDispatcherImpl.1	MailStubConfig	glue	lets the next call have the session
+MailStubDispatcherImpl.13	MailStubConfig	match	Logon and BeginRetrieval keep the connection for the session, other calls close it at once: `Service::write_session` gives the token for those two
+MailStubDispatcherImpl.2	MailStubConfig	match	a name with a password makes credentials for the Mail Service asked, none at all leaves them empty, which `credentials` reads as nobody
+MailStubDispatcherImpl.9	MailStubConfig	match	closes the connection and forgets the credentials after Logoff; a session left without one goes by `drop_idle`
+MailStubDispatcherImpl.6	MailStubConfig	glue	makes the bulk stream of a call, to send or to take
+MailStubDispatcherImpl.16	MailStubConfig	glue	connects a local caller's stream with the local service, or stops a transfer
+MailStubDispatcherImpl.5	MailStubConfig	match	a call in one packet to socket 26, with the time to live and the answer checked: MAIL_SOCKET
+MailStubDispatcherImpl.21	MailStubConfig	match	The same code as MailStubDispatcherImpl.14 of 11.2: a result is read by the call's own layout, an error by its number: `Dispatch` answers with one or the other
+MailStubDispatcherImpl.17	MailStubConfig	glue	The same code as MailStubDispatcherImpl.15 of 11.2: hands an error's arguments to its reader
+MailStubDispatcherImpl.15	MailStubConfig	glue	the address of a Mail Service in the same machine
+MailStubDispatcherImpl.14	MailStubConfig	match	ServerPoll by broadcast, five rings outward with empty credentials: `Dispatch` answers it on MAIL_SOCKET
+MailStubDispatcherImpl.19	MailStubConfig	glue	goes on to farther networks until a server has answered
+MailStubDispatcherImpl.20	MailStubConfig	match	an answer that is a result is read with ServerPoll's layout, any other packet is passed over: `transport4` answers in that layout, and `takes_posts` keeps a closed service silent on a broadcast
+MailStubDispatcherImpl.4	MailStubConfig	match	a failed logon becomes the mail program's own authentication problem: wrong password, no such user, key or Clearinghouse unreachable: `AUTHENTICATION` with the problem's number
+MailStubDispatcherImpl.0	MailStubConfig	glue	main body: address of this machine, socket and no local service
+MailStubDispatcherImpl.11	MailStubConfig	glue	The same code as MailStubDispatcherImpl.10 of 11.2: lets calls to this machine skip the network
+MailStubDispatcherImpl.8	MailStubConfig	glue	The same code as MailStubDispatcherImpl.11 of 11.2: makes calls to this machine use the network
+MailStubDispatcherImpl.12	MailStubConfig	glue	keeps the procedure of a Mail Service in the same machine
+MailTransportImpl.15	MailStubConfig	glue	frees an envelope's names and its transport problem
+MailTransportImpl.4	MailStubConfig	glue	frees the list of refused recipients
+MailTransportImpl.21	MailStubConfig	match	Post: polls the server used last, else broadcasts, then posts and gets refused names and the message ID: `transport4` procedures 0 and 1
+MailTransportImpl.27	MailStubConfig	match	of the answers to a poll the least of distance plus willingness wins, so in version 4 a low number is good: `transport4` sends 11 less `WILLINGNESS`
+MailTransportImpl.10	MailStubConfig	glue	lets one process poll at a time
+MailTransportImpl.2	MailStubConfig	glue	the server used last, for ten calls, else this machine
+MailTransportImpl.3	MailStubConfig	glue	remembers a server and how far away it is
+MailTransportImpl.5	MailStubConfig	glue	wakes the processes that waited for a poll
+MailTransportImpl.6	MailStubConfig	glue	waits for another process's poll and takes its server
+MailTransportImpl.7	MailStubConfig	glue	has the next post look for a server again
+MailTransportImpl.23	MailStubConfig	glue	gives the address of the server used last
+MailTransportImpl.24	MailStubConfig	glue	sets the server to use
+MailTransportImpl.12	MailStubConfig	match	procedure 3 of version 4, a session call without results that leaves the message unread: `transport4`
+MailTransportImpl.13	MailStubConfig	match	procedure 2, BeginRetrieval: name in, session out: `transport4`
+MailTransportImpl.22	MailStubConfig	match	procedure 4, RetrieveContent: contents type and a sink: `transport4`
+MailTransportImpl.25	MailStubConfig	match	procedure 5, RetrieveEnvelope: a flag for no more messages, then the envelope: `transport4`
+MailTransportImpl.26	MailStubConfig	match	procedure 6, EndRetrieval, then the connection closes even after an error: `transport4`
+MailTransportImpl.17	MailStubConfig	match	procedure 7, MailPoll: one word, is there mail: `transport4`
+MailTransportImpl.20	MailStubConfig	match	ForwardMessage, procedure 2 of the interserver program: the envelope, then the contents; each refusal gets its own number for the sender's log: `send_one` tells them apart
+MailTransportImpl.18	MailStubConfig	match	QueryUp, procedure 0 of the interserver program: willingness of a Mail Service to take mail on: `interserver` answers it
+MailTransportImpl.19	MailStubConfig	match	SendCacheFlush, procedure 1 of the interserver program, no results: `interserver` takes it
+MailTransportImpl.9	MailStubConfig	glue	frees an encoded envelope
+MailTransportImpl.14	MailStubConfig	glue	decodes an envelope and says whether there was one
+MailTransportImpl.11	MailStubConfig	glue	encodes a transport envelope into items
+MailTransportImpl.1	MailStubConfig	glue	ends a bulk stream a failed call left open
+MailTransportImpl.8	MailStubConfig	glue	frees the names of a user's Mail Services
+MailTransportImpl.16	MailStubConfig	match	property 31 of the user lists the Mail Services, whose addresses are looked up in turn; no such user is told apart from a user without a mailbox: `mail::registration` keeps that property
+MailTransportImpl.0	MailStubConfig	glue	main body: no server used yet, no poll under way
+MailStreamImpl.0	MailStubConfig	glue	main body: takes the mail client's heap
+MailStreamImpl.15	MailStubConfig	glue	a client's Retrieve as a stream of plain bytes, the heading taken out first
+MailStreamImpl.17	MailStubConfig	glue	hands a retrieved file's bytes to the caller and stops the transfer when it asks
+MailStreamImpl.14	MailStubConfig	differs	a client's post of a serialized file; Drongo is the server here, and `Store::post` puts its own mail in
+MailStreamImpl.16	MailStubConfig	differs	writes heading and bytes of a post into the connection; the server reads both with `to_new`
+MailStreamImpl.5	MailStubConfig	glue	The same code as MailStreamImpl.9 of 11.2: a stream that packs and unpacks the blocks of a serialized file
+MailStreamImpl.12	MailStubConfig	differs	a client writes its heading into the file's attributes, once and before any bytes; the server reads them with `read_attributes`
+MailStreamImpl.8	MailStubConfig	match	The same code as MailStreamImpl.25 of 11.2: whole words go out in a block that isn't the last, an odd byte is held back: `write_content` makes the same blocks from bytes it has together
+MailStreamImpl.9	MailStubConfig	match	The same code as MailStreamImpl.24 of 11.2: the last block, whether its last byte counts, and no children: `write_content` and the 0 of `write_tree`
+MailStreamImpl.11	MailStubConfig	match	blocks of words, each after a flag that says if it is the last, then one that says if the last byte counts, then the children, none: `read_content`
+MailStreamImpl.13	MailStubConfig	match	version 2 and the attributes of a retrieved message, which must come before its bytes: `write_file`
+MailStreamImpl.4	MailStubConfig	match	The same code as MailStreamImpl.11 of 11.2: the high word first: `Writer::long`
+MailStreamImpl.7	MailStubConfig	differs	reads version 2 only and steps over the attributes; `to_new` keeps them, for a new client to see
+MailStreamImpl.6	MailStubConfig	match	The same code as MailStreamImpl.1 of 11.2: version 2 and no attributes before a body without its own: `Tree::default` with `write_file`
+MailStreamImpl.1	MailStubConfig	match	The same code as MailStreamImpl.2 of 11.2: 0 or 1 as a word: `Writer::bool`

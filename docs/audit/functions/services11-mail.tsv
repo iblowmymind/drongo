@@ -928,7 +928,7 @@ MSFormatConversionImplB.20	DistSvcConfig	match	only a report on recipients with 
 MSFormatConversionImplB.57	DistSvcConfig	glue	frees a half-made problem
 MSFormatConversionImplB.59	DistSvcConfig	glue	frees the envelope of a problem
 MSFormatConversionImplB.1	DistSvcConfig	match	surname or free name, else the first special value; organization%unit cut to 20; country%domain: `Gateway::to_name`
-MSFormatConversionImplB.31	DistSvcConfig	differs	recipients of a queued post for an old queue header (item 8), which `envelope` doesn't send
+MSFormatConversionImplB.31	DistSvcConfig	fixed	The recipients of a report as names for the old envelope's item 8, those a gateway has served; `gateway::envelope` sends it to Mail Services (two_gateways_that_each_think_the_other_has_a_domain_do_not_send_mail_back_and_forth)
 MSFormatConversionImplB.4	DistSvcConfig	match	missing domain and organization from the sender: `old_names`
 MSFormatConversionImplB.10	DistSvcConfig	match	items 0 to 8 that are there, then 1000 for an Inbasket: `envelope`, `inbasket_envelope`
 MSFormatConversionImplB.19	DistSvcConfig	match	the returned message's envelope without a status: `old_items` in `problem`

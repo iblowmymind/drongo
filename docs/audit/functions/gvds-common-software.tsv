@@ -1414,7 +1414,7 @@ MSFormatConversionImplB.ConvertReportToProblem	sds14	match	only a report on reci
 MSFormatConversionImplB.Cleanup#3	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.CleanupLocals#2	sds14,sds12~	glue	clean-up, and a stream that counts what is written
 MSFormatConversionImplB.ConvertToXName	sds14	match	surname or free name, else the first special value; organization%unit cut to 20; country%domain: `Gateway::to_name`
-MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	differs	recipients of a queued post for an old queue header (item 8), which `envelope` doesn't send
+MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	fixed	Recipients as the names of the old envelope's item 8, those a gateway has served; `gateway::envelope` sends it to Mail Services (two_gateways_that_each_think_the_other_has_a_domain_do_not_send_mail_back_and_forth)
 MSFormatConversionImplB.ConvertRNameToXNameList	sds14	match	missing domain and organization from the sender: `old_names`
 MSFormatConversionImplB.EncodeVariantEnvelope	sds14	match	items 0 to 8 that are there, then 1000 for an Inbasket: `envelope`, `inbasket_envelope`
 MSFormatConversionImplB.EncodeReturnedEnvelope	sds14,sds12~	match	the returned message's envelope in old items, without a status: `old_items` called by `problem`
@@ -2673,7 +2673,7 @@ MSFormatConversionImplB.ConvertMailFormat@sds12	sds12	match	The same 3 calls and
 MSFormatConversionImplB.MySendAttention@sds12	sds12	glue	It calls nothing and tests nothing in either release. the counting stream's attention, passed on
 MSFormatConversionImplB.ConvertReportToProblem@sds12	sds12	match	The same report written as text for old clients as in SDS 14. only a report on recipients with a failure is a problem; names, old reasons, old envelope: `problem`
 MSFormatConversionImplB.ConvertToXName@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (43 steps, order 1.00). surname or free name, else the first special value; organization%unit cut to 20; country%domain: `Gateway::to_name`
-MSFormatConversionImplB.ConvertRecipientToXNameList@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00). recipients of a queued post for an old queue header (item 8), which `envelope` doesn't send
+MSFormatConversionImplB.ConvertRecipientToXNameList@sds12	sds12	fixed	The same calls, tested numbers and constants as in SDS 14 (2 steps, order 1.00): recipients as the names of the old envelope's item 8; `gateway::envelope` (two_gateways_that_each_think_the_other_has_a_domain_do_not_send_mail_back_and_forth)
 MSFormatConversionImplB.ConvertRNameToXNameList@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (6 steps, order 1.00). missing domain and organization from the sender: `old_names`
 MSFormatConversionImplB.EncodeVariantEnvelope@sds12	sds12	match	The same calls, tested numbers and constants as in SDS 14 (10 steps, order 1.00). items 0 to 8 that are there, then 1000 for an Inbasket: `envelope`, `inbasket_envelope`
 MSFormatConversionImplB.FreeOldEnvelopeFields@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (3 steps, order 1.00). frees an old envelope and its problem

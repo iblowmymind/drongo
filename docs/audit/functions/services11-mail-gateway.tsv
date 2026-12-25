@@ -463,7 +463,7 @@ MGWStreamImpl.41	DistSvcConfig	match	Places a call: number and dialer, dials, wa
 MGWStreamImpl.39	DistSvcConfig	match	Gives up the line and its network listener for good: `stop_listening`
 MGWStreamImpl.35	DistSvcConfig	glue	Sets the procedure to be told of statistics
 MGWXNSBCImpl.0	DistSvcConfig	glue	Start: the longest wait and the zone
-MGWXNSBCImpl.10	DistSvcConfig	differs	Reads a mail in the form of an older gateway's line; Drongo's line has its own framing, `XNS-MGW2`, and refuses another greeting
+MGWXNSBCImpl.10	DistSvcConfig	fixed	Reads a mail in the old form, which an older gateway and any reached over the internetwork sends; Drongo took none: `gateway::Incoming` (mail_for_a_gateway_reached_over_the_internetwork_goes_there_in_one_connection)
 MGWXNSBCImpl.14	DistSvcConfig	glue	Of reading: frees what was read and gives up
 MGWXNSBCImpl.11	DistSvcConfig	glue	Of reading: takes at most the length said from the line
 MGWXNSBCImpl.19	DistSvcConfig	glue	Of reading: one byte, or the end of the line
@@ -471,7 +471,7 @@ MGWXNSBCImpl.15	DistSvcConfig	glue	Of reading: two bytes as one word
 MGWXNSBCImpl.16	DistSvcConfig	glue	Of reading: how many of the three recipient lists are there
 MGWXNSBCImpl.17	DistSvcConfig	glue	Of reading: gives each recipient on
 MGWXNSBCImpl.18	DistSvcConfig	glue	Of reading: makes the envelope from the sender
-MGWXNSBCImpl.9	DistSvcConfig	differs	Writes a mail in the form of an older gateway's line; Drongo's line has its own framing and no older gateway can call it
+MGWXNSBCImpl.9	DistSvcConfig	fixed	Writes a mail in the old form to an older gateway and any reached over the internetwork; Drongo had only its own framing over TCP: `gateway::transfer` (mail_for_a_gateway_reached_over_the_internetwork_goes_there_in_one_connection)
 MGWXNSBCImpl.12	DistSvcConfig	glue	Of writing: frees what was made
 MGWXNSBCImpl.7	DistSvcConfig	glue	Copies a stream to the disk
 MGWXNSBCImpl.3	DistSvcConfig	glue	Turns a mail's kind of contents into the sender it has
@@ -610,7 +610,7 @@ MGWObjectImpl.1	DistSvcConfig	glue	Gets words from the heap
 MGWObjectImpl.7	DistSvcConfig	glue	Copies a list without its gaps
 MGWObjectImpl.4	DistSvcConfig	glue	Makes an envelope's two lists longer
 MGWUtilitiesImpl.0	DistSvcConfig	glue	Start: what the queue clean-up looks for
-MGWUtilitiesImpl.14	DistSvcConfig	fixed	Adds this gateway's trace to a mail from the line, so that one going in circles is known; Drongo sends none on to a gateway, and dropped them silently: `refuse_gateways` tells the sender (mail_from_one_gateway_for_another_goes_back_to_its_sender)
+MGWUtilitiesImpl.14	DistSvcConfig	fixed	Adds this gateway's trace to a mail from the line, so that one going in circles is known; over a TCP line Drongo sends none on to a gateway, and dropped them silently: `refuse_gateways` tells the sender (mail_from_one_gateway_for_another_goes_back_to_its_sender)
 MGWUtilitiesImpl.13	DistSvcConfig	glue	The length of a list, or none
 MGWUtilitiesImpl.10	DistSvcConfig	glue	Copies characters into a new sequence
 MGWUtilitiesImpl.5	DistSvcConfig	match	Copies a stream to the disk by 1024 bytes and gives the length; Drongo holds a message's contents in memory and `deliver` stores them
