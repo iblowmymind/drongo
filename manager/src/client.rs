@@ -15,9 +15,16 @@ const MAX_BODY: usize = 32 * 1024 * 1024;
 /// The longest header line, and the most header lines.
 const MAX_LINE: usize = 8 * 1024;
 const MAX_HEADERS: usize = 64;
-/// How long to wait to connect, and for an answer.
+/// How long to wait to connect, for an answer, and for the answer to a
+/// request that stores or copies files, however many.
 const CONNECT: Duration = Duration::from_secs(4);
 const ANSWER: Duration = Duration::from_secs(30);
+const FILES: Duration = Duration::from_secs(600);
+
+/// How long to wait for the answer to a call.
+fn patience(method: &str) -> Duration {
+    if method.starts_with("fs.file.") { FILES } else { ANSWER }
+}
 
 /// Where a server is and the token to call it with.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -141,7 +148,7 @@ impl Client {
     pub fn call(&mut self, method: &str, params: Value) -> Result<Value, Error> {
         let id = self.next_id;
         self.next_id += 1;
-        let answer = self.post(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string())?;
+        let answer = self.post(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string(), patience(method))?;
         let r: Value = serde_json::from_slice(&answer).map_err(|e| Error::Protocol(e.to_string()))?;
         result_of(&r)
     }
@@ -160,7 +167,8 @@ impl Client {
             .map(|((method, params), id)| json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}))
             .collect();
         let text = Value::Array(body).to_string();
-        let answer = self.post(&text)?;
+        let wait = calls.iter().map(|(method, _)| patience(method)).max().unwrap_or(ANSWER);
+        let answer = self.post(&text, wait)?;
         let parsed: Value = serde_json::from_slice(&answer).map_err(|e| Error::Protocol(e.to_string()))?;
         let list = match parsed {
             Value::Array(list) => list,
@@ -181,17 +189,23 @@ impl Client {
     }
 
     /// POST a body to /rpc and return the answer's body, trying once more
-    /// on a fresh connection if a kept one was closed under us.
-    fn post(&mut self, body: &str) -> Result<Vec<u8>, Error> {
+    /// on a fresh connection if a kept one was closed under us.  A request
+    /// that only takes long is not sent again, as the server would store
+    /// its files twice, and its connection is not used again: a late
+    /// answer would be taken for the next one.
+    fn post(&mut self, body: &str, wait: Duration) -> Result<Vec<u8>, Error> {
         let reused = self.conn.is_some();
-        match self.exchange(body) {
-            Ok(r) => Ok(r),
-            Err(Exchange::Io(_)) if reused => {
+        let answer = match self.exchange(body, wait) {
+            Err(Exchange::Io(e)) if reused && !matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
                 self.conn = None;
-                self.exchange(body).map_err(Exchange::into_error)
+                self.exchange(body, wait)
             }
-            Err(e) => Err(e.into_error()),
+            other => other,
+        };
+        if let Err(Exchange::Io(_)) = answer {
+            self.conn = None;
         }
+        answer.map_err(Exchange::into_error)
     }
 
     fn connect(&self) -> io::Result<(BufReader<TcpStream>, TcpStream)> {
@@ -199,7 +213,6 @@ impl Client {
         for addr in self.endpoint.address.to_socket_addrs()? {
             match TcpStream::connect_timeout(&addr, CONNECT) {
                 Ok(s) => {
-                    s.set_read_timeout(Some(ANSWER))?;
                     s.set_write_timeout(Some(ANSWER))?;
                     s.set_nodelay(true)?;
                     let w = s.try_clone()?;
@@ -211,7 +224,7 @@ impl Client {
         Err(last)
     }
 
-    fn exchange(&mut self, body: &str) -> Result<Vec<u8>, Exchange> {
+    fn exchange(&mut self, body: &str, wait: Duration) -> Result<Vec<u8>, Exchange> {
         if self.conn.is_none() {
             self.conn = Some(self.connect().map_err(Exchange::Io)?);
         }
@@ -223,6 +236,7 @@ impl Client {
             body.len(),
             body
         );
+        w.set_read_timeout(Some(wait)).map_err(Exchange::Io)?;
         w.write_all(request.as_bytes()).map_err(Exchange::Io)?;
         w.flush().map_err(Exchange::Io)?;
         let response = read_response(r).map_err(Exchange::Io)?;

@@ -103,3 +103,41 @@ fn a_server_not_set_up_and_a_refused_field_are_named_in_the_fault() {
     let Err(Error::Fault(f)) = c.call("genesis.run", json!({})) else { panic!("a fault") };
     assert_eq!((f.kind, f.field.as_deref()), (FaultKind::InvalidParams, Some("network")));
 }
+
+#[test]
+fn a_request_that_takes_too_long_is_not_sent_twice_and_its_late_answer_is_no_ones() {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = l.local_addr().unwrap().to_string();
+    let (asked_tx, asked) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for conn in l.incoming().flatten() {
+            let asked = asked_tx.clone();
+            std::thread::spawn(move || {
+                let mut r = BufReader::new(conn.try_clone().unwrap());
+                let mut w = conn;
+                loop {
+                    let mut len = 0;
+                    while let Some(h) = line(&mut r).ok().filter(|h| !h.is_empty()) {
+                        len = h.strip_prefix("Content-Length: ").map_or(len, |v| v.parse().unwrap());
+                    }
+                    let mut body = vec![0; len];
+                    if len == 0 || r.read_exact(&mut body).is_err() {
+                        return;
+                    }
+                    let body = String::from_utf8(body).unwrap();
+                    asked.send(body.clone()).unwrap();
+                    if body == "slow" {
+                        std::thread::sleep(Duration::from_millis(400));
+                    }
+                    let _ = w.write_all(ok(&body).as_bytes());
+                }
+            });
+        }
+    });
+    let mut c = Client::new(Endpoint { address, token: "t".into() });
+    assert_eq!(c.post("first", ANSWER), Ok(b"first".to_vec()));
+    assert!(matches!(c.post("slow", Duration::from_millis(100)), Err(Error::Unreachable(_))));
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(c.post("next", ANSWER), Ok(b"next".to_vec()));
+    assert_eq!(asked.try_iter().collect::<Vec<_>>(), ["first", "slow", "next"]);
+}
