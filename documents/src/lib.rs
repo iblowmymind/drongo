@@ -7,10 +7,13 @@
 //! styles (`text`).
 
 mod draw;
+mod extract;
+mod family;
 mod layout;
 mod lexicon;
 mod place;
 mod screen_font;
+pub mod store;
 mod stroke;
 mod text;
 pub mod xchar;
@@ -111,8 +114,37 @@ pub struct Size {
 #[derive(Default)]
 pub struct Resources {
     pub fonts: ScreenFonts,
-    /// The US English System Dictionary, to hyphenate by.
-    pub english: Option<Lexicon>,
+    /// To hyphenate by, one for a language.
+    pub dictionaries: Vec<Lexicon>,
+}
+
+impl Resources {
+    fn take(&mut self, kind: extract::Kind, file: &[u8]) {
+        match kind {
+            // A damaged file adds nothing.
+            extract::Kind::Font => drop(self.fonts.add(file)),
+            extract::Kind::Dictionary => self.dictionaries.extend(Lexicon::open(file).ok()),
+        }
+    }
+
+    /// Whether a file has nothing that is not here.
+    fn has(&self, kind: extract::Kind, file: &[u8]) -> bool {
+        match kind {
+            extract::Kind::Font => {
+                let mut fonts = ScreenFonts::default();
+                fonts.add(file).is_ok() && self.fonts.cover(&fonts)
+            }
+            extract::Kind::Dictionary => Lexicon::open(file).is_ok_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
+        }
+    }
+}
+
+/// A font a document uses and nobody installed.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Missing {
+    pub family: String,
+    pub size: u8,
+    pub style: store::FontStyle,
 }
 
 /// An open document.
@@ -157,6 +189,14 @@ impl Document {
             return Err(DocumentError::TooLarge);
         }
         Ok(size)
+    }
+
+    /// The fonts to install so that no character is a black box.
+    pub fn missing(&self, resources: &Resources) -> Vec<Missing> {
+        let mut missing: Vec<_> = Layout::new(&self.text, resources, String::new()).missing().into_iter().map(Face::describe).collect();
+        missing.sort();
+        missing.dedup();
+        missing
     }
 
     /// Page `n`, from 0, as the workstation's screen shows it.

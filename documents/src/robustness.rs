@@ -1,6 +1,6 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{tests::made, Document, Lexicon, Resources, View};
+use super::{extract::extract, tests::made, Document, Lexicon, Resources, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -28,7 +28,7 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
             }
             file
         });
-        let mut resources = Resources { english: Lexicon::open(&lexicon).ok(), ..Resources::default() };
+        let mut resources = Resources { dictionaries: Lexicon::open(&lexicon).into_iter().collect(), ..Resources::default() };
         let _ = resources.fonts.add(&pictures);
         let _ = resources.fonts.add(&widths);
         for document in [document, table] {
@@ -37,4 +37,36 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
             }
         }
     }
+}
+
+#[test]
+fn a_damaged_disc_gives_up_what_is_whole_on_it_and_never_a_panic() {
+    let mut random = Random(0x1f83_d9ab_fb41_bd6b);
+    let mut packed = b"SZDD\x88\xF0'3A\0\0\x10\0\0".to_vec();
+    packed.extend((0..2000).map(|_| random.next() as u8));
+    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), packed, made::widths(2, 300)].concat();
+    assert_eq!(extract(&whole).len(), 3);
+    for _ in 0..300 {
+        let mut disc = whole.clone();
+        for _ in 0..random.next() % 20 {
+            let at = random.next() as usize % disc.len();
+            disc[at] = random.next() as u8;
+        }
+        assert!(extract(&disc).len() <= 3);
+    }
+}
+
+#[test]
+fn a_file_of_nothing_but_beginnings_is_searched_in_a_moment() {
+    let font = made::pictures(1, 10, 352);
+    let begun = std::time::Instant::now();
+    let mut heads = font[..28].repeat(100_000);
+    // Each says that a million words are its own, and leads nowhere.
+    for head in heads.as_chunks_mut::<28>().0 {
+        head[20..24].copy_from_slice(&[0, 0, 0, 0x10]);
+        head[26..].copy_from_slice(&[0x7F, 0xFF]);
+    }
+    assert!(extract(&heads).is_empty());
+    assert!(extract(&b"SZDD\x88\xF0'3A\0\xFF\xFF\xFF\xFF".repeat(100_000)).is_empty());
+    assert!(begun.elapsed().as_secs() < 20);
 }

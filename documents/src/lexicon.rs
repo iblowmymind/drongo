@@ -58,6 +58,25 @@ const LEAST: usize = 2;
 const CUT_OFF: DocumentError = DocumentError::Damaged("a lexicon");
 
 impl Lexicon {
+    pub const US_ENGLISH: &'static str = "US English";
+
+    pub fn language(&self) -> &'static str {
+        const LANGUAGE: usize = 16;
+        match self.words.get(LANGUAGE).map_or(0, |w| w & 0xFF) {
+            1 => Lexicon::US_ENGLISH,
+            2 => "UK English",
+            3 => "French",
+            4 => "Spanish",
+            5 => "German",
+            6 => "Italian",
+            7 => "Dutch",
+            0xA => "Swedish",
+            0xB => "Portuguese",
+            0xD => "Danish",
+            _ => "Unknown Language",
+        }
+    }
+
     pub fn open(bytes: &[u8]) -> Result<Lexicon> {
         let words = words(bytes);
         let place = |at: usize| Ok(usize::from(word(&words, at)?));

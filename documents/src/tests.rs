@@ -1,3 +1,4 @@
+use super::store::{Added, Content, FontStyle, Fonts, Pictures, Script, Store, StoreError};
 use super::*;
 
 /// Files made for these tests; none of it comes from Xerox's software.
@@ -169,6 +170,8 @@ pub(crate) mod made {
         words.push(0);
         words.extend(face(family));
         words.extend(set);
+        words[2] = 0xFFFF;
+        words[10] = (words.len() - font) as u16;
         words.into_iter().flat_map(u16::to_be_bytes).collect()
     }
 
@@ -189,15 +192,18 @@ pub(crate) mod made {
     pub fn lexicon(word: &str) -> Vec<u8> {
         const LETTERS: u8 = 0x20;
         const FIRST_ARC: u8 = 4;
-        let mut words = vec![0_u16; 32];
+        let mut words = vec![0_u16; 34];
         let mut bytes = Vec::new();
         let mut table = |words: &mut Vec<u16>, header: usize, content: &[u8]| {
-            words[header] = 64 + bytes.len() as u16;
+            words[header] = 68 + bytes.len() as u16;
             bytes.extend(content);
             bytes.resize(bytes.len().next_multiple_of(2), 0);
             words[header]
         };
-        words[2] = 0x2600;
+        words[2] = 0x2602;
+        words[16] = 1;
+        words[27] = 0x203;
+        words[32] = 1;
         words[3] = u16::from_be_bytes([0, FIRST_ARC]);
         words[4] = u16::from_be_bytes([FIRST_ARC; 2]);
         words[22] = b'a'.into();
@@ -221,6 +227,9 @@ pub(crate) mod made {
         let part: Vec<u8> = [0, first, 0, 0, 0, 0, 0, marks].iter().flat_map(|w: &u16| w.to_be_bytes()).collect();
         let part = table(&mut words, 0, &part);
         table(&mut words, 21, &part.to_be_bytes());
+        // Its length in three bytes.
+        let [high, low] = (68 + bytes.len() as u16).to_be_bytes();
+        (words[0], words[1]) = (high.into(), u16::from(low) << 8);
         words.into_iter().flat_map(u16::to_be_bytes).chain(bytes).collect()
     }
 
@@ -240,7 +249,7 @@ fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
 }
 
 fn drawn_with(document: &[u8], fonts: &[Vec<u8>], english: Option<Lexicon>) -> Vec<Vec<i32>> {
-    let mut resources = Resources { fonts: ScreenFonts::default(), english };
+    let mut resources = Resources { fonts: ScreenFonts::default(), dictionaries: english.into_iter().collect() };
     for font in fonts {
         resources.fonts.add(font).unwrap();
     }
@@ -423,4 +432,89 @@ fn a_cell_shows_its_text_in_its_row_and_column() {
     // Its one line's baseline is 9 points down, and the font's row just above.
     assert_eq!(row(47), [15, 16, 45, 93, 94]);
     assert_eq!(row(48), [15, 16, 17, 18, 19, 20, 25, 26, 27, 28, 29, 30, 45, 93, 94]);
+}
+
+/// A folder for one test, gone when it ends.
+struct Folder(std::path::PathBuf);
+
+impl Folder {
+    fn new(test: &str) -> Folder {
+        let folder = std::env::temp_dir().join(format!("xerox-documents-{test}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        Folder(folder)
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn names(store: &Store) -> Vec<String> {
+    store.list().into_iter().map(|i| i.name).collect()
+}
+
+/// Microsoft's COMPRESS with every byte as it is.
+fn compressed(bytes: &[u8]) -> Vec<u8> {
+    let mut out = b"SZDD\x88\xF0'3A\0".to_vec();
+    out.extend((bytes.len() as u32).to_le_bytes());
+    for group in bytes.chunks(8) {
+        out.push(0xFF);
+        out.extend(group);
+    }
+    out
+}
+
+#[test]
+fn the_store_finds_fonts_and_dictionaries_anywhere_in_a_file_and_keeps_them() {
+    let folder = Folder::new("finds");
+    let store = Store::open(&folder.0).unwrap();
+    let disc = [&b"odd"[..], &pictures(1, 10, TEN), b"between", &widths(208, 300), &compressed(&lexicon("fg-hi")), b"end"].concat();
+    assert_eq!(store.install(&disc).unwrap(), Added { fonts: 2, dictionaries: 1, known: 0 });
+    let expected = ["CG Times Widths", "Modern 10", "US English Dictionary"];
+    assert_eq!(names(&store), expected);
+    assert_eq!(names(&Store::open(&folder.0).unwrap()), expected);
+    assert_eq!(store.list()[1].content, Content::Fonts(Fonts {
+        families: vec!["Modern".into()],
+        sizes: vec![10],
+        styles: vec![FontStyle::Regular],
+        script: Script::Latin,
+        pictures: Pictures::Own,
+    }));
+    assert_eq!(std::fs::read(folder.0.join("Modern 10")).unwrap(), pictures(1, 10, TEN));
+}
+
+#[test]
+fn a_font_installed_twice_is_kept_once_and_can_be_removed() {
+    let folder = Folder::new("twice");
+    let store = Store::open(&folder.0).unwrap();
+    let font = pictures(1, 10, TEN);
+    store.install(&font).unwrap();
+    assert_eq!(store.install(&[font.clone(), font].concat()).unwrap(), Added { known: 2, ..Added::default() });
+    assert_eq!(names(&store), ["Modern 10"]);
+    store.remove("Modern 10").unwrap();
+    assert!(names(&store).is_empty());
+    assert!(matches!(store.remove("../Modern 10"), Err(StoreError::NoSuchFile)));
+}
+
+#[test]
+fn a_file_without_fonts_is_not_installed() {
+    let folder = Folder::new("none");
+    let store = Store::open(&folder.0).unwrap();
+    assert!(matches!(store.install(&document("|abc", LEFT, 1)), Err(StoreError::NothingFound)));
+    assert!(!folder.0.exists());
+}
+
+#[test]
+fn a_document_tells_the_fonts_it_misses() {
+    let document = Document::open(&document("|abc", LEFT, 1)).unwrap();
+    let mut resources = Resources::default();
+    let modern = Missing { family: "Modern".into(), size: 10, style: FontStyle::Regular };
+    assert_eq!(document.missing(&resources), std::slice::from_ref(&modern));
+    // Widths alone show nothing without the pictures of another font.
+    resources.fonts.add(&widths(1, 340)).unwrap();
+    assert_eq!(document.missing(&resources), [modern]);
+    resources.fonts.add(&pictures(2, 6, 300)).unwrap();
+    assert_eq!(document.missing(&resources), []);
 }

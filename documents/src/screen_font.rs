@@ -1,8 +1,9 @@
 //! The workstation's screen fonts (.NovaFont files): faces of one size
 //! each, with a picture for every character. Drongo has none of its own;
 //! they come from the software they shipped in.
-use super::{long, word, words, DocumentError, Result};
-use std::collections::HashMap;
+use super::store::{FontStyle, Fonts, Pictures, Script};
+use super::{family, long, word, words, DocumentError, Missing, Result};
+use std::collections::{BTreeSet, HashMap};
 
 /// Which font: the parts of a font's description that choose its file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -38,9 +39,29 @@ impl Face {
         (self.size, self.look, self.width, self.family & SERIFS) == (other.size, other.look, other.width, other.family & SERIFS)
     }
 
+    fn style(self) -> FontStyle {
+        match (self.look >> 6, self.look & 0x20 != 0) {
+            (0, false) => FontStyle::Light,
+            (0, true) => FontStyle::LightItalic,
+            (1, false) => FontStyle::Regular,
+            (1, true) => FontStyle::Italic,
+            (_, false) => FontStyle::Bold,
+            (_, true) => FontStyle::BoldItalic,
+        }
+    }
+
+    pub(super) fn describe(self) -> Missing {
+        Missing { family: family::name(self.number()), size: self.size, style: self.style() }
+    }
+
+    /// The family alone.
+    fn number(self) -> u16 {
+        self.family >> 1 & 0xFFF
+    }
+
     /// Brackets and other pieces of equations never replace a font.
     fn is_equation_piece(self) -> bool {
-        matches!(self.family >> 1 & 0xFFF, 212..=217)
+        matches!(self.number(), 212..=217)
     }
 }
 
@@ -132,6 +153,8 @@ const RASTERS: usize = WIDTHS + 128;
 /// Where the micas are in a character set without pictures.
 const MICAS_ALONE: usize = 12;
 const NOT_THERE: u16 = 0xFFFF;
+/// A character set's number is a byte.
+const MOST_SETS: usize = 256;
 /// The tallest character a font may have, in pixels.
 const TALLEST: u16 = 256;
 
@@ -144,16 +167,21 @@ fn segment(words: &[u16], at: usize) -> Result<(Vec<Option<usize>>, usize)> {
 }
 
 impl ScreenFonts {
-    /// Adds the fonts of a file. The first one added of a face and
-    /// character set stays, but pictures come before widths alone.
-    pub fn add(&mut self, bytes: &[u8]) -> Result<()> {
+    /// Adds the fonts of a file, and says how many. The first one added of a
+    /// face and character set stays, but pictures come before widths alone.
+    pub fn add(&mut self, bytes: &[u8]) -> Result<usize> {
         let words = words(bytes);
         let file = self.files.len();
         let (mut found, mut samples) = (Vec::new(), Vec::new());
+        // Every character set has at least its widths.
+        let most = words.len() / MICAS;
         for font in segment(&words, 0)?.0.into_iter().flatten() {
             let (sets, own) = segment(&words, font)?;
             // The size of the font's own words comes before its description.
             let face = Face::read(words.get(own + 1..).ok_or(DocumentError::Damaged("a font"))?)?;
+            if found.len() + sets.len() > most + MOST_SETS {
+                return Err(DocumentError::Damaged("a font"));
+            }
             for (set, at) in sets.into_iter().enumerate() {
                 if let (Some(at), Ok(set)) = (at, u8::try_from(set)) {
                     let kind = if word(&words, at + VERSION)? == WIDTHS_ONLY { Kind::Widths } else { Kind::Pictures };
@@ -168,6 +196,7 @@ impl ScreenFonts {
             }
         }
         self.files.push(words);
+        let count = found.len();
         for (face, set, here) in found {
             let kept = self.sets.entry((face, set)).or_insert(here);
             if (kept.kind, here.kind) == (Kind::Widths, Kind::Pictures) {
@@ -179,7 +208,48 @@ impl ScreenFonts {
             }
         }
         samples.into_iter().for_each(|sample| self.weigh(sample));
-        Ok(())
+        Ok(count)
+    }
+
+    /// Whether every character set of the others is here, with pictures if
+    /// it has them there.
+    pub(super) fn cover(&self, others: &ScreenFonts) -> bool {
+        others.sets.iter().all(|(key, other)| self.sets.get(key).is_some_and(|own| own.kind == Kind::Pictures || other.kind == Kind::Widths))
+    }
+
+    pub(super) fn describe(&self) -> Fonts {
+        let faces: BTreeSet<_> = self.sets.keys().map(|(face, _)| (face.number(), face.size, face.style())).collect();
+        let mut families: Vec<_> = faces.iter().map(|f| family::name(f.0)).collect();
+        families.dedup();
+        let sizes: BTreeSet<_> = faces.iter().map(|f| f.1).collect();
+        let styles: BTreeSet<_> = faces.iter().map(|f| f.2).collect();
+        Fonts {
+            families,
+            sizes: sizes.into_iter().collect(),
+            styles: styles.into_iter().collect(),
+            script: self.script(),
+            pictures: if self.sets.values().any(|s| s.kind == Kind::Pictures) { Pictures::Own } else { Pictures::Borrowed },
+        }
+    }
+
+    fn script(&self) -> Script {
+        let first = self.sets.keys().map(|(_, set)| *set).min();
+        match first {
+            Some(0x24..=0x25) => Script::Kana,
+            Some(0x30..=0x7E) => Script::Kanji,
+            Some(0xA1..=0xDF) => Script::Chinese,
+            Some(0xE0) => Script::Arabic,
+            Some(0xE1) => Script::Hebrew,
+            _ => Script::Latin,
+        }
+    }
+
+    /// Whether there is anything to show of a character set.
+    pub(super) fn shows(&self, face: Face, set: u8) -> bool {
+        self.sets.get(&(face, set)).is_some_and(|s| match s.kind {
+            Kind::Pictures => true,
+            Kind::Widths => self.stand_ins.get(&face).is_some_and(|other| self.sets.contains_key(&(other.face, set))),
+        })
     }
 
     /// Lets a new font stand in for others, or finds one for it.

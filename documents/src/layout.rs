@@ -4,7 +4,8 @@
 use super::screen_font::Glyph;
 use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, TAB};
 use super::place::Block;
-use super::{DocumentError, Face, Resources, Result};
+use super::{DocumentError, Face, Lexicon, Resources, Result};
+use std::collections::HashSet;
 
 const SPACE: u16 = 0x20;
 const HYPHEN: u16 = 0x2D;
@@ -100,6 +101,15 @@ struct Stop {
     first: usize,
 }
 
+/// The keyboard's hyphen and dollar are shown by other characters.
+fn shown(code: u16) -> u16 {
+    match code {
+        HYPHEN => SHOWN_HYPHEN,
+        0x24 => 0xA4,
+        other => other,
+    }
+}
+
 impl<'a> Layout<'a> {
     pub fn new(text: &'a Text, resources: &'a Resources, number: String) -> Layout<'a> {
         Layout { text, resources, number }
@@ -144,13 +154,19 @@ impl<'a> Layout<'a> {
 
     fn glyph(&self, style: &Style, code: u16) -> (Option<Glyph<'a>>, i32) {
         let (face, raised) = self.placed(style);
-        // The keyboard's hyphen and dollar are shown by other characters.
-        let code = match code {
-            HYPHEN => SHOWN_HYPHEN,
-            0x24 => 0xA4,
-            other => other,
-        };
-        (self.resources.fonts.glyph(face, code), raised)
+        (self.resources.fonts.glyph(face, shown(code)), raised)
+    }
+
+    /// The faces nothing can be shown of, with characters in the text.
+    pub fn missing(&self) -> HashSet<Face> {
+        let used: HashSet<(u16, u8)> = self.characters(&self.text.items).into_iter()
+            .filter(|c| !matches!(c.code, NEW_PARAGRAPH | NEW_LINE | TAB))
+            .map(|c| (c.style, shown(c.code).to_be_bytes()[0]))
+            .collect();
+        used.into_iter().filter_map(|(style, set)| {
+            let (face, _) = self.placed(self.text.styles.get(usize::from(style))?);
+            (!self.resources.fonts.shows(face, set)).then_some(face)
+        }).collect()
     }
 
     /// The face of characters above or below the line, and their height.
@@ -260,7 +276,7 @@ impl<'a> Layout<'a> {
     /// it and a part fits with a hyphen. `fold` is where the word begins.
     fn divide(&self, text: &[Character], begin: usize, fold: Option<Fold>, ends: &[(usize, i32)], paragraph: &Paragraph, limit: i32) -> Option<Fold> {
         let lexicon = match (paragraph.hyphenated, paragraph.language) {
-            (true, Language::English) => self.resources.english.as_ref()?,
+            (true, Language::English) => self.resources.dictionaries.iter().find(|d| d.language() == Lexicon::US_ENGLISH)?,
             (true, Language::Other(_)) | (false, _) => return None,
         };
         let letter = |c: &Character| match c.code {
