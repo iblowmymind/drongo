@@ -15,6 +15,7 @@ mod image;
 mod layout;
 mod lexicon;
 mod older;
+mod older_illustration;
 mod palette;
 mod pen;
 mod place;

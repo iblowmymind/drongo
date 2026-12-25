@@ -448,7 +448,35 @@ pub(crate) mod made {
     /// What `document` makes with this content, looks `LEFT` and family 1,
     /// as ViewPoint 2 writes it.
     pub fn older(content: &str) -> Vec<u8> {
-        const ROOT: u16 = 100;
+        older_with(content, None)
+    }
+
+    /// What `illustration` makes with a black square from 10 to 30 points
+    /// from the left and 20 to 40 up, as Pro Illustrator 2 writes it.
+    pub fn older_illustration() -> Vec<u8> {
+        const MICAS_IN_A_POINT: f32 = 2540.0 / 72.0;
+        let mut store = vec![0xA72E, 0x200, 1, 0, 0, 0, 0, 0x40];
+        // Each stands after what it names, at a multiple of eight.
+        let mut part = |data: &[u16]| {
+            store.resize(store.len().next_multiple_of(8), 0);
+            let at = store.len() as u16;
+            store.extend([&[data.len() as u16 + 1], data].concat());
+            at << 3
+        };
+        let no_outline = part(&[0, 0x2500, 0, 0x3F80, 0, 0xFFFE]);
+        let black = part(&[no_outline, 0x4400, 0xFFFE, 0x5555, 0x5555]);
+        let corners = reals(&[10.0, 40.0, 30.0, 40.0, 30.0, 20.0]);
+        let square = part(&[&[0, black, 0, 0, 3], &corners[..]].concat());
+        // It is in a cluster in a frame.
+        let cluster = part(&[0, 0, 0, 0, 7, 0, square]);
+        let frame = part(&[&[cluster, 0, 4], &reals(&[MICAS_IN_A_POINT])[..], &[0], &reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0])].concat());
+        let root = part(&[0x042A, 2, frame]);
+        store[3] = root;
+        older_with("ab", Some(&store))
+    }
+
+    fn older_with(content: &str, drawing: Option<&[u16]>) -> Vec<u8> {
+        const ROOT: u16 = 200;
         let mut zone = vec![0, ROOT, 0xA57E];
         let mut node = |class: u16, data: &[u16]| {
             let at = zone.len() as u16 + 1;
@@ -457,7 +485,13 @@ pub(crate) mod made {
             at
         };
         let block = node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
-        let column = node(2, &[0, 0, 0, 100, 60, block]);
+        let held = if drawing.is_some() {
+            let frame = node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+            node(54, &[0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0])
+        } else {
+            block
+        };
+        let column = node(2, &[0, 0, 0, 100, 60, held]);
         let side = node(3, &[0, column, 0, 10, 60, 0]);
         let body = node(4, &[0, 0, 0, 60, 120, side]);
         let top = node(3, &[0, body, 0, 120, 10, 0]);
@@ -491,7 +525,8 @@ pub(crate) mod made {
         for (word, b) in words[256..].iter_mut().zip(content.chunks(2)) {
             *word = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
         }
-        stored(&[(0, &zone), (1, &words)])
+        let drawings = drawing.map(|store| (8, store));
+        stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
 
     fn stored(segments: &[(u16, &[u16])]) -> Vec<u8> {
@@ -1165,6 +1200,11 @@ fn a_drawing_is_found_whatever_the_number_of_its_segment() {
     assert_eq!(drawn, [(30, vec![20, 40]), (50, vec![])]);
     assert_eq!(shape(&made::illustration(3, &[square(made::BLACK)], false)), drawn);
     assert_eq!(shape(&made::illustration(5, &[square(made::BLACK)], false)), drawn);
+}
+
+#[test]
+fn a_drawing_of_pro_illustrator_2_reads_as_a_later_one() {
+    assert_eq!(shape(&made::older_illustration()), shape(&made::illustration(4, &[square(made::BLACK)], false)));
 }
 
 #[test]

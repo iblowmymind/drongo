@@ -9,16 +9,16 @@ use super::pen::{Cap, Line, Path, Pen, Spot, Step, CIRCLE};
 use super::stroke::Area;
 use super::symbols::{self, Edge, Points};
 use super::zone::Ref;
-use super::{long, word, words, DocumentError, Result, PAGE};
-use std::collections::HashSet;
+use super::{long, older_illustration, word, words, DocumentError, Result, PAGE};
+use std::collections::{HashMap, HashSet};
 
-const SEAL: u16 = 0x042A;
+pub(super) const SEAL: u16 = 0x042A;
 /// The words of a page of the segment.
 const PAGE_WORDS: usize = PAGE / 2;
 /// Deeper than this no drawing nests its groups.
 const DEEPEST: usize = 64;
 
-fn damaged() -> DocumentError {
+pub(super) fn damaged() -> DocumentError {
     DocumentError::Damaged("an illustration")
 }
 
@@ -159,7 +159,10 @@ fn painted(bits: [u16; 4], ground: Option<[u8; 3]>) -> Paint {
 
 /// The drawings of a document, by their numbers.
 pub(super) struct Illustrations {
+    /// The segment that holds them all.
     words: Vec<u16>,
+    /// Those of Pro Illustrator 2, by their numbers.
+    older: HashMap<u16, Vec<u16>>,
 }
 
 /// A text block in a drawing: the node it is, and where its corner is.
@@ -295,10 +298,17 @@ impl Illustrations {
     /// the next one that was free.
     pub fn new(segments: &[(u16, &[u8])]) -> Illustrations {
         let sealed = segments.iter().find(|s| s.1.starts_with(&SEAL.to_be_bytes()));
-        Illustrations { words: sealed.map_or(Vec::new(), |s| words(s.1)) }
+        let older = segments.iter().filter_map(|&(id, bytes)| {
+            let words = words(bytes);
+            Some((older_illustration::number(id, &words)?, older_illustration::later(&words).ok()?))
+        });
+        Illustrations { words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
     }
 
     fn record(&self, number: u16) -> Result<Record<'_>> {
+        if let Some(words) = self.older.get(&number) {
+            return Ok(Record(words));
+        }
         let page = |n: usize| n.checked_mul(PAGE_WORDS).ok_or_else(damaged);
         let table = self.words.get(page(long(&self.words, 2)?)?..).ok_or_else(damaged)?;
         const ENTRY: usize = 5;
