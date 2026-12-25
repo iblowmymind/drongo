@@ -102,6 +102,18 @@ The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their s
 4. Import the BootService.profile and adjust the server prefix to where you put the files.
 5. Copy over a software's (ie. VP2.0, XWS3.2) network installation scripts and its files into `Installation Drawer` and `VP Applications`. 
 
+### Files from the Xerox PARC archive
+
+`scripts/parc-mirror.py` (Python 3.9 or later) fetches files of the Computer History Museum's [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/) as archives that the File Service restores, with their types, dates, authors, versions and names:
+
+```
+python3 scripts/parc-mirror.py -o archives cyan/cedar6.1    # a file drawer
+python3 scripts/parc-mirror.py -o archives cyan             # a volume
+python3 scripts/parc-mirror.py -o archives --everything     # all 18 volumes
+```
+
+Restore an archive on the Drongo Manager's Backup page, or with Restore File System. Everything is 203,394 files, 4.7 GB before compression. An interrupted run goes on where it stopped when you repeat the command. `--plain-dir` writes folders instead, and `--help` lists the other choices.
+
 ## Supported services
 
 | Service | Purpose |
