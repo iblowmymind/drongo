@@ -3,10 +3,10 @@
 
 use super::tokens::{self, Scope, Token};
 use crate::catalog::Service;
-use crate::chs::workstation::Workaround;
+use crate::chs::workstation::{Workaround, Workstation};
 use crate::chs::{self, property, Name};
 use crate::exec::format;
-use crate::prefix::profile::{self, Kind};
+use crate::prefix::profile::{self, format_processor, Kind};
 use crate::server::{Refused, Run, Server};
 use crate::volumes::Added;
 use serde_json::{json, Map, Value};
@@ -107,6 +107,15 @@ impl Call<'_> {
         Ok(Name::parse(&self.server.qualify(v), &Name::default()))
     }
 
+    /// A processor number, in any form it is typed in; None when it is
+    /// left out, null or blank.
+    fn processor(&self) -> Result<Option<[u8; 6]>, Fault> {
+        match self.text_or("processor", "")?.trim() {
+            "" => Ok(None),
+            text => profile::parse_processor(text).map(Some).ok_or_else(|| bad("That is not a processor number.")),
+        }
+    }
+
     fn property(&self) -> Result<u32, Fault> {
         self.number("property")?.and_then(|p| u32::try_from(p).ok()).ok_or_else(|| bad("\"property\" (a Clearinghouse property number) is required"))
     }
@@ -135,7 +144,7 @@ pub static METHODS: &[Method] = &[
     m("server.metrics", Scope::Read, "Counters for every service, grouped by service.", more::server_metrics),
     m("server.sessions", Scope::Read, "Open File Service, Mail Service and Executive sessions.", more::server_sessions),
     m("server.executives", Scope::Read, "The Executives open on the server.", executives),
-    m("server.stations", Scope::Read, "Stations on the server's hosted NetHub: what each speaks, its Pup address or registered name, and its last boot request.", stations),
+    m("server.stations", Scope::Read, "Stations on the server's hosted NetHub: what each speaks, its processor number or Pup address, its registered name, and its last boot request.", stations),
     m("server.stop", Scope::Admin, "Stop the server and end every session on it, as the Executive's Stop Server.", server_stop),
     m("services.list", Scope::Read, "Every service: active, run, started.", services_list),
     m("services.run", Scope::Operate, "Run a service {service}.", services_run),
@@ -168,7 +177,7 @@ pub static METHODS: &[Method] = &[
     m("chs.password.set", Scope::Admin, "Set a user's password (simple and strong keys) {name, password}.", chs_password_set),
     m("chs.user.add", Scope::Admin, "Add a user as Add User does {name, password, fileService?, description?, aliases?}.", chs_user_add),
     m("chs.group.add", Scope::Admin, "Add a group as Add Group does {name, description?}.", chs_group_add),
-    m("chs.workstation.add", Scope::Admin, "Add a workstation as Add Workstation does {name, description?}.", chs_workstation_add),
+    m("chs.workstation.add", Scope::Admin, "Add a workstation as Add Workstation does {name, description?, processor?}.", chs_workstation_add),
     m("chs.printService.add", Scope::Admin, "Register a print service that cannot register itself {name, description?, network, processor}.", chs_print_service_add),
     m("chs.description.set", Scope::Admin, "Change an object's description {name, description}.", chs_description_set),
     m("chs.home.set", Scope::Admin, "Change a user's home File Service {name, fileService?}; none clears it.", chs_home_set),
@@ -424,10 +433,10 @@ fn stations(c: &Call) -> Result<Value, Fault> {
     Ok(all
         .iter()
         .map(|s| {
-            let (protocol, address, name) = match s.talks {
-                None => (None, None, None),
-                Some(Talks::Xns(host)) => (Some("XNS"), None, registered.name(host)),
-                Some(Talks::Pup(host)) => (Some("Pup"), Some(format!("{net:o}#{host:o}#")), None),
+            let (protocol, processor, address, name) = match s.talks {
+                None => (None, None, None, None),
+                Some(Talks::Xns(host)) => (Some("XNS"), Some(format_processor(host)), None, registered.name(host)),
+                Some(Talks::Pup(host)) => (Some("Pup"), None, Some(format!("{net:o}#{host:o}#")), None),
             };
             let asked = requests.iter().find(|r| match (r.from, s.talks) {
                 (Asker::Xns(a), Some(Talks::Xns(b))) => a == b,
@@ -435,7 +444,7 @@ fn stations(c: &Call) -> Result<Value, Fault> {
                 (Asker::Xns(_) | Asker::Pup { .. }, Some(Talks::Xns(_) | Talks::Pup(_)) | None) => false,
             });
             let boot = asked.map(|r| json!({"last": r.last, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()}));
-            json!({"id": s.id, "peer": s.peer, "protocol": protocol, "address": address, "name": name, "boot": boot})
+            json!({"id": s.id, "peer": s.peer, "protocol": protocol, "processor": processor, "address": address, "name": name, "boot": boot})
         })
         .collect())
 }
@@ -720,7 +729,14 @@ fn chs_group_add(c: &Call) -> Result<Value, Fault> {
 }
 
 fn chs_workstation_add(c: &Call) -> Result<Value, Fault> {
-    done(crate::xns::add_workstation(&c.server.chs, &c.name("name")?, c.text_or("description", "")?))
+    // Checked first: a wrong number adds nothing.
+    let processor = c.processor()?;
+    let db = &c.server.chs;
+    let n = crate::xns::add_workstation(db, &c.name("name")?, c.text_or("description", "")?).map_err(|e| ch(&e))?;
+    if processor.is_some() {
+        db.set_workstation(&n, c.server.here().net, &Workstation { processor, workarounds: Vec::new() }).map_err(|e| ch(&e))?;
+    }
+    done(Ok(n))
 }
 
 fn chs_workarounds(_: &Call) -> Result<Value, Fault> {
@@ -730,7 +746,7 @@ fn chs_workarounds(_: &Call) -> Result<Value, Fault> {
 fn chs_workstation(c: &Call) -> Result<Value, Fault> {
     let w = c.server.chs.workstation(&c.name("name")?).map_err(|e| ch(&e))?;
     Ok(json!({
-        "processor": w.processor.map(crate::prefix::profile::format_processor),
+        "processor": w.processor.map(format_processor),
         "workarounds": w.workarounds.iter().map(|w| w.name()).collect::<Vec<_>>(),
     }))
 }
@@ -739,10 +755,8 @@ fn chs_workstation_set(c: &Call) -> Result<Value, Fault> {
     let n = c.name("name")?;
     let db = &c.server.chs;
     let mut w = db.workstation(&n).map_err(|e| ch(&e))?;
-    match c.params.get("processor") {
-        None => {}
-        Some(Value::Null) => w.processor = None,
-        Some(_) => w.processor = Some(crate::prefix::profile::parse_processor(c.text("processor")?).ok_or_else(|| bad("That is not a processor number."))?),
+    if c.params.get("processor").is_some() {
+        w.processor = c.processor()?;
     }
     if let Some(names) = c.params.get("workarounds") {
         let names = names.as_array().ok_or_else(|| bad("\"workarounds\" must be a list of names"))?;
@@ -757,7 +771,7 @@ fn chs_workstation_set(c: &Call) -> Result<Value, Fault> {
 fn chs_print_service_add(c: &Call) -> Result<Value, Fault> {
     let n = c.name("name")?;
     let net = crate::genesis::parse_network(c.text("network")?).map_err(bad)?;
-    let host = crate::prefix::profile::parse_processor(c.text("processor")?).ok_or_else(|| bad("That is not a processor number."))?;
+    let host = c.processor()?.ok_or_else(|| bad("\"processor\" (a processor number) is required"))?;
     let db = &c.server.chs;
     if db.distinguished(&n).is_some() {
         return Err(refused(format!("{n} is already registered.")));
@@ -1279,11 +1293,11 @@ fn boot_requests(c: &Call) -> Result<Value, Fault> {
     let requests = c.server.boot.stats.requests.newest().into_iter().filter(|r| number.is_none_or(|n| r.number == n) && xns.is_none_or(|x| r.xns == x)).take(limit);
     Ok(requests
         .map(|r| {
-            let name = match r.from {
-                Asker::Xns(host) => registered.name(host),
-                Asker::Pup { .. } => None,
+            let (from, name) = match r.from {
+                Asker::Xns(host) => (format_processor(host), registered.name(host)),
+                Asker::Pup { .. } => (r.from.to_string(), None),
             };
-            json!({"first": r.first, "last": r.last, "count": r.count, "from": r.from.to_string(), "name": name, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()})
+            json!({"first": r.first, "last": r.last, "count": r.count, "from": from, "name": name, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()})
         })
         .collect())
 }

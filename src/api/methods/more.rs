@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use std::sync::atomic::Ordering::Relaxed;
 
 /// The API's version: it goes up when a method changes shape.
-pub const API_VERSION: u32 = 6;
+pub const API_VERSION: u32 = 7;
 
 /// The largest binary payload a call carries or returns (before base64).
 pub const MAX_PAYLOAD: usize = 16 << 20;

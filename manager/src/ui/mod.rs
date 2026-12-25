@@ -695,6 +695,7 @@ impl App {
                 let before = actions.clone();
                 let mut searches = self.settings.searches.clone();
                 let alarms = self.alarms.open().into_iter().filter(|a| a.server == m.conn.label).cloned().collect();
+                let server_domain = pages::chs::domain_part(&snap.info.name).to_string();
                 let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches, &mut m.finder, alarms);
                 pages::show(ui, page, &mut here, &mut m.pages);
                 let go = here.go.take();
@@ -714,6 +715,10 @@ impl App {
                         self.view = View::Server(i, Page::Log);
                     }
                     Some(kit::Go::Alarms) => self.view = View::Alarms,
+                    Some(kit::Go::AddWorkstation(processor)) => {
+                        m.pages.chs.add_workstation(processor, server_domain);
+                        self.view = View::Server(i, Page::Clearinghouse);
+                    }
                     None => {}
                 }
                 if changed || searches != self.settings.searches {

@@ -55,6 +55,7 @@ chs-error-name-too-long = First, middle and last names together must be 40 chara
 chs-error-password = Type a password.
 chs-error-passwords-differ = The passwords differ.
 chs-error-name = Type a name.
+chs-error-processor = That is not a processor number.
 chs-error-no-domain = Choose a domain.
 chs-error-alias = Type the name and its new alias.
 chs-error-member = Type the group and its new member.

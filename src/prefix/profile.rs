@@ -152,7 +152,7 @@ pub fn check(kind: Kind, value: &str) -> Result<String, &'static str> {
 /// Xerox decimal form `2-852-132-141`.
 pub fn parse_processor(s: &str) -> Option<[u8; 6]> {
     let parts: Vec<&str> = s.split(['-', ':']).collect();
-    if parts.len() == 6 && parts.iter().all(|p| p.len() == 2) {
+    if parts.len() == 6 && parts.iter().all(|p| p.len() == 2 && p.bytes().all(|b| b.is_ascii_hexdigit())) {
         let mut b = [0u8; 6];
         for (i, p) in parts.iter().enumerate() {
             b[i] = u8::from_str_radix(p, 16).ok()?;

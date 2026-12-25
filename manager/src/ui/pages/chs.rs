@@ -106,6 +106,8 @@ struct AddForm {
     password: String,
     again: String,
     description: String,
+    /// A workstation's: which machine it is, if it is known.
+    processor: String,
     home: String,
     aliases: String,
     target: String,
@@ -158,12 +160,21 @@ impl AddForm {
                 }
                 Ok((t!("chs-added-user", name = full), Value::Object(p)))
             }
-            Kind::Group | Kind::Workstation => {
+            Kind::Group => {
                 if !given(&self.name) {
                     return Err(t!("chs-error-name"));
                 }
-                let done = if self.kind == Kind::Group { t!("chs-added-group", name = name()) } else { t!("chs-added-workstation", name = name()) };
-                Ok((done, json!({"name": name(), "description": description})))
+                Ok((t!("chs-added-group", name = name()), json!({"name": name(), "description": description})))
+            }
+            Kind::Workstation => {
+                if !given(&self.name) {
+                    return Err(t!("chs-error-name"));
+                }
+                let processor = self.processor.trim();
+                if !processor_or_blank(processor) {
+                    return Err(t!("chs-error-processor"));
+                }
+                Ok((t!("chs-added-workstation", name = name()), json!({"name": name(), "description": description, "processor": processor})))
             }
             Kind::Alias => {
                 if !given(&self.target) || !given(&self.name) {
@@ -196,6 +207,11 @@ impl AddForm {
             }
         }
     }
+}
+
+/// Whether a Processor Number field holds one, or nothing.
+fn processor_or_blank(text: &str) -> bool {
+    text.trim().is_empty() || kit::is_processor_number(text)
 }
 
 /// What to say when a change is made, and the change.
@@ -239,9 +255,10 @@ impl Edit {
         }
     }
 
-    /// Workarounds are for the machine with the processor number given.
+    /// The processor number is one, and workarounds are for the machine it
+    /// says.
     fn complete(&self) -> bool {
-        self.workarounds.is_empty() || !self.processor.trim().is_empty()
+        processor_or_blank(&self.processor) && (self.workarounds.is_empty() || !self.processor.trim().is_empty())
     }
 
     /// What `chs.workstation.set` is sent, if anything of it changed.
@@ -287,8 +304,16 @@ pub struct State {
     reread: bool,
 }
 
+impl State {
+    /// Open Add Object on a workstation with this processor number, in
+    /// `domain` ("PARC:Xerox").
+    pub fn add_workstation(&mut self, processor: String, domain: String) {
+        self.dialog = Dialog::Add(Box::new(AddForm { kind: Kind::Workstation, processor, domain, ..AddForm::default() }));
+    }
+}
+
 /// The domain of a full name, as "PARC:Xerox".
-fn domain_part(name: &str) -> &str {
+pub fn domain_part(name: &str) -> &str {
     name.split_once(':').map_or("", |(_, d)| d)
 }
 
@@ -810,8 +835,13 @@ fn add_form(ui: &mut egui::Ui, here: &mut Here, f: &mut AddForm, domains: &[(Str
                 widgets::row(ui, &t!("chs-home-label"), |ui| field(ui, here, &mut f.home, 260., Takes::One(Tab::Volumes)));
                 plain(ui, &t!("chs-aliases-label"), &mut f.aliases, &t!("chs-aliases-hint"));
             }
-            Kind::Group | Kind::Workstation => {
+            Kind::Group => {
                 plain(ui, &t!("chs-name-label"), &mut f.name, "");
+                plain(ui, &t!("chs-description-label"), &mut f.description, "");
+            }
+            Kind::Workstation => {
+                plain(ui, &t!("chs-name-label"), &mut f.name, "");
+                plain(ui, &t!("chs-processor-label"), &mut f.processor, "");
                 plain(ui, &t!("chs-description-label"), &mut f.description, "");
             }
             Kind::Alias => {
@@ -1053,7 +1083,7 @@ mod tests {
         let f = |kind, name: &str, target: &str| AddForm { kind, name: name.into(), target: target.into(), organization: "Chaos".into(), ..AddForm::default() };
         let cases = [
             (Kind::Group, "Staff", "", json!({"name": "Staff:Home:Chaos", "description": ""})),
-            (Kind::Workstation, "Lab", "", json!({"name": "Lab:Home:Chaos", "description": ""})),
+            (Kind::Workstation, "Lab", "", json!({"name": "Lab:Home:Chaos", "description": "", "processor": ""})),
             (Kind::Alias, "AA", "Alice Ames", json!({"alias": "AA:Home:Chaos", "name": "Alice Ames:Home:Chaos"})),
             (Kind::Member, "Alice Ames", "Staff", json!({"name": "Staff:Home:Chaos", "property": 3, "member": "Alice Ames:Home:Chaos"})),
             (Kind::Domain, "Sales", "", json!({"domain": "Sales:Chaos"})),
@@ -1063,6 +1093,22 @@ mod tests {
             assert_eq!(f(kind, name, target).request(&qualify).map(|(_, p)| p), Ok(want), "{kind:?}");
         }
         assert!(f(Kind::Member, "Alice", "").request(&qualify).is_err());
+    }
+
+    #[test]
+    fn a_machine_registered_from_another_page_opens_add_object_as_a_workstation_with_its_number() {
+        let mut st = State::default();
+        st.add_workstation("00-00-AA-00-15-2D".into(), "Home:Chaos".into());
+        let Dialog::Add(f) = &mut st.dialog else { panic!("Add Object is not open") };
+        let in_domain = f.domain.clone();
+        let request = |f: &AddForm| f.request(&|n| qualified(n, &in_domain));
+        assert_eq!(request(f), Err(t!("chs-error-name")), "only the name is left to type");
+        f.name = "Lab".into();
+        assert_eq!(request(f).map(|(_, p)| p), Ok(json!({"name": "Lab:Home:Chaos", "description": "", "processor": "00-00-AA-00-15-2D"})));
+        f.processor = "the lab's".into();
+        assert_eq!(request(f), Err(t!("chs-error-processor")));
+        f.kind = Kind::Group;
+        assert_eq!(request(f).map(|(_, p)| p), Ok(json!({"name": "Lab:Home:Chaos", "description": ""})), "a group has no machine");
     }
 
     #[test]

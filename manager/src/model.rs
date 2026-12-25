@@ -949,7 +949,8 @@ pub struct BootRequest {
     pub first: i64,
     pub last: i64,
     pub count: u64,
-    /// The machine's address, and its Clearinghouse name when it has one.
+    /// The machine's processor number (XNS) or address (Pup), and its
+    /// Clearinghouse name when it has one.
     pub from: String,
     pub name: Option<String>,
     pub xns: bool,
@@ -960,7 +961,7 @@ pub struct BootRequest {
 
 impl BootRequest {
     /// Who asked: a Pup host by its address, an XNS machine by its name.
-    /// One without a name is only that: its processor number is not shown.
+    /// One without a name is only that.
     pub fn who(&self) -> String {
         match &self.name {
             Some(n) => n.clone(),
@@ -1060,6 +1061,8 @@ pub struct Station {
     pub peer: String,
     /// "XNS" or "Pup"; none of these until it has sent something.
     pub protocol: Option<String>,
+    /// An XNS station's processor number.
+    pub processor: Option<String>,
     /// A Pup host's address.
     pub address: Option<String>,
     /// The name an XNS station is registered under.
@@ -1070,9 +1073,14 @@ pub struct Station {
 
 impl Station {
     /// Its name or its Pup address.  An XNS station without a name is only
-    /// that: its processor number is not shown.
+    /// that.
     pub fn who(&self) -> String {
         self.name.clone().or_else(|| self.address.clone()).unwrap_or_else(|| if self.protocol.is_some() { t!("model-boot-unnamed") } else { t!("model-station-silent") })
+    }
+
+    /// Whether this station made a boot request.
+    pub fn asked(&self, r: &BootRequest) -> bool {
+        (if r.xns { &self.processor } else { &self.address }).as_ref() == Some(&r.from)
     }
 }
 
@@ -1144,7 +1152,7 @@ pub struct Version {
 }
 
 /// The API version this manager was written for.
-pub const API_VERSION: u32 = 6;
+pub const API_VERSION: u32 = 7;
 
 /// One client session (`server.sessions`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]

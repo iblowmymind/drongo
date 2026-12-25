@@ -62,6 +62,9 @@ pub enum Go {
     Log(String),
     /// Every server's alarms.
     Alarms,
+    /// The Clearinghouse page, adding the workstation with this processor
+    /// number.
+    AddWorkstation(String),
 }
 
 /// What a page works with: its server's connection and latest poll.
@@ -973,6 +976,13 @@ pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn a_processor_number_is_one_here_when_the_server_takes_it() {
+        for typed in ["00-00-AA-00-15-2D", "00:00:aa:00:15:2d", "2-852-132-141", "2852132141", " AA00152DH ", "0", "", "-", "2-85-132", "2-+52-132", "+5", "00-00-AA-00-15-2G", "00-00-AA-00-15-+D", "00-00-AA-00-15", "281474976710655", "281474976710656", "the lab's"] {
+            assert_eq!(super::is_processor_number(typed), drongo::prefix::profile::parse_processor(typed).is_some(), "{typed:?}");
+        }
+    }
+
+    #[test]
     fn a_file_with_versions_is_offered_once() {
         let file = |name: &str, version: u32, directory: bool| serde_json::json!({"name": name, "version": version, "isDirectory": directory});
         let list: Vec<crate::model::FileEntry> = crate::model::parse("fs.browse", serde_json::json!([file("a", 1, false), file("a", 2, false), file("b", 1, false), file("a", 1, true)])).unwrap_or_default();
@@ -1294,6 +1304,26 @@ pub fn parse_boot_number(text: &str) -> Result<u64, String> {
         return Err(t!("kit-number-too-big", text = text));
     }
     Ok(n)
+}
+
+/// Whether text is a processor number as the server takes one: six bytes
+/// in hexadecimal (`00-00-AA-00-15-2D`), or a number (`2-852-132-141`,
+/// `AA00152DH`).
+pub fn is_processor_number(text: &str) -> bool {
+    let t = text.trim();
+    let bytes: Vec<&str> = t.split(['-', ':']).collect();
+    if bytes.len() == 6 && bytes.iter().all(|b| b.len() == 2) {
+        return bytes.iter().all(|b| b.bytes().all(|c| c.is_ascii_hexdigit()));
+    }
+    let n = match t.strip_suffix(['h', 'H']) {
+        Some(h) => u64::from_str_radix(h, 16).ok(),
+        None => {
+            let mut groups = t.split('-');
+            let digits = |g: &str| !g.is_empty() && g.bytes().all(|b| b.is_ascii_digit());
+            (groups.next().is_some_and(digits) && groups.all(|g| g.len() == 3 && digits(g))).then(|| t.replace('-', "").parse().ok()).flatten()
+        }
+    };
+    n.is_some_and(|n| n < 1 << 48)
 }
 
 /// A boot file number in the form its machines' manuals use: XNS in

@@ -42,3 +42,13 @@ fn rights_read_as_filing_names_them() {
     assert_eq!(Rights(1 | 8).text(), "Read, Add");
     assert_eq!(Rights(0).text(), "None");
 }
+
+#[test]
+fn a_stations_boot_requests_are_those_of_its_processor_number_or_its_pup_address() {
+    let station = |processor: Option<&str>, address: Option<&str>| Station { id: 1, peer: "10.0.0.2:4000".into(), protocol: None, processor: processor.map(Into::into), address: address.map(Into::into), name: None, boot: None };
+    let request = |xns, from: &str| BootRequest { first: 1, last: 2, count: 1, from: from.into(), name: None, xns, number: 0o10, file: None, result: BootResult::Sent };
+    let (dove, alto) = (station(Some("02-60-8C-01-02-03"), None), station(None, Some("5#146#")));
+    assert!(dove.asked(&request(true, "02-60-8C-01-02-03")) && !dove.asked(&request(true, "02-60-8C-01-02-04")));
+    assert!(alto.asked(&request(false, "5#146#")) && !alto.asked(&request(false, "5#147#")) && !alto.asked(&request(true, "02-60-8C-01-02-03")) && !dove.asked(&request(false, "5#146#")));
+    assert!(!station(None, None).asked(&request(false, "5#146#")), "one that has said nothing");
+}

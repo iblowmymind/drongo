@@ -1,11 +1,13 @@
 //! How the server is on the network and who is on it: the workstations on
-//! an Ethernet it hosts, its client sessions and the Executives open on it.
+//! an Ethernet it hosts, with what the chosen one is and has asked to
+//! boot, its client sessions and the Executives open on it.
 
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort, SortKey};
 use super::super::{frame, style, widgets};
+use super::{boot, Page};
 use crate::fleet::Allowed;
-use crate::model::{BootResult, Session};
+use crate::model::{BootRequest, BootResult, Session, Station};
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::time::Duration;
@@ -24,12 +26,26 @@ pub struct State {
     tab: Tab,
     filter: String,
     sort: Sort,
+    /// The workstation chosen, by its id.
+    station: Option<u64>,
 }
 
-/// What a tab lists: its columns, and each row's cells.
+/// What a tab lists.
 struct Table {
     columns: Vec<Col>,
-    rows: Vec<Vec<Cell>>,
+    rows: Vec<Row>,
+}
+
+struct Row {
+    /// The workstation it is of.
+    station: Option<u64>,
+    cells: Vec<Cell>,
+}
+
+impl From<Vec<Cell>> for Row {
+    fn from(cells: Vec<Cell>) -> Row {
+        Row { station: None, cells }
+    }
 }
 
 /// A cell: its text, how it is shown and what it sorts by.
@@ -106,15 +122,20 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         },
     };
     let Table { columns, mut rows } = table;
-    rows.retain(|r| kit::matches(&st.filter, &r.iter().map(|c| c.text.as_str()).collect::<Vec<_>>().join(" ")));
-    st.sort.apply(&mut rows, |r, c| r.get(c).map_or(SortKey::Number(0.), |c| c.sort.clone()));
+    rows.retain(|r| kit::matches(&st.filter, &r.cells.iter().map(|c| c.text.as_str()).collect::<Vec<_>>().join(" ")));
+    st.sort.apply(&mut rows, |r, c| r.cells.get(c).map_or(SortKey::Number(0.), |c| c.sort.clone()));
     if copy {
         let headers: Vec<&str> = columns.iter().map(|c| c.title.as_str()).collect();
-        let lines: Vec<Vec<String>> = rows.iter().map(|r| r.iter().map(|c| c.text.clone()).collect()).collect();
+        let lines: Vec<Vec<String>> = rows.iter().map(|r| r.cells.iter().map(|c| c.text.clone()).collect()).collect();
         ui.ctx().copy_text(kit::csv(&headers, &lines));
     }
-    Grid::new(id, &columns).sort(&mut st.sort).show(ui, rows.len(), |r, c, ui| {
-        let Some(cell) = rows.get(r).and_then(|r| r.get(c)) else { return };
+    let chosen = s.workstations().into_iter().flatten().find(|w| st.tab == Tab::Workstations && st.station == Some(w.id));
+    if let Some(w) = chosen {
+        frame::pane(ui, frame::At::Bottom, "network-station", 270., |ui| station_pane(ui, here, w));
+    }
+    let selected = chosen.and_then(|w| rows.iter().position(|r| r.station == Some(w.id)));
+    let clicked = Grid::new(id, &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(cell) = rows.get(r).and_then(|r| r.cells.get(c)) else { return };
         let text = match cell.look {
             Look::Plain => RichText::new(&cell.text),
             Look::Strong => widgets::strong(ui, &cell.text),
@@ -122,6 +143,58 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             Look::Warn => widgets::strong(ui, &cell.text).color(style::warn(ui.visuals())),
         };
         ui.label(text).on_hover_text(&cell.text);
+    });
+    if let Some(id) = clicked.row.and_then(|r| rows.get(r)).and_then(|r| r.station) {
+        st.station = Some(id);
+    }
+}
+
+/// What the chosen workstation is, beside the boot files it asked for.
+fn station_pane(ui: &mut egui::Ui, here: &mut Here, w: &Station) {
+    frame::band(ui, &w.who(), |ui| {
+        frame::right(ui, |ui| {
+            // One not registered yet, while the Clearinghouse is there to take it.
+            let new = w.processor.clone().filter(|_| w.name.is_none() && !Page::Clearinghouse.hidden(here.conn));
+            if here.button_when(ui, new.is_some(), "chs.workstation.add", &t!("network-register-button")) {
+                here.go = new.map(kit::Go::AddWorkstation);
+            }
+        });
+    });
+    let half = ui.available_width() * 0.4;
+    frame::pane(ui, frame::At::Left, "network-station-facts", half, |ui| {
+        egui::ScrollArea::vertical().id_salt("station").auto_shrink([false, false]).show(ui, |ui| {
+            frame::padded(ui, |ui| {
+                widgets::form(ui, "network-station-form", |ui| {
+                    let facts = [
+                        (t!("network-name-label"), &w.name),
+                        (t!("network-protocol-header"), &w.protocol),
+                        (t!("network-processor-header"), &w.processor),
+                        (t!("network-pup-address-label"), &w.address),
+                        (t!("network-connected-from-header"), &Some(w.peer.clone())),
+                    ];
+                    for (label, value) in facts {
+                        if let Some(value) = value {
+                            widgets::row(ui, &label, |ui| ui.add(egui::Label::new(value).selectable(true)));
+                        }
+                    }
+                });
+            });
+        });
+    });
+    let Some(requests) = &here.snap.boot_requests else {
+        return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::BootRequests, here.allowed("boot.requests")));
+    };
+    let mut rows: Vec<&BootRequest> = requests.iter().filter(|r| w.asked(r)).collect();
+    rows.sort_by_key(|r| std::cmp::Reverse(r.last));
+    let columns = [Col::new(t!("boot-col-request"), 150.), Col::new(t!("boot-col-number"), 190.), Col::rest(t!("boot-col-file")), Col::new(t!("boot-col-result"), 120.)];
+    Grid::new("network-station-requests", &columns).show(ui, rows.len(), |r, c, ui| {
+        let Some(r) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(kit::stamp(r.last))),
+            1 => drop(ui.label(boot::request_number(r))),
+            2 => drop(ui.label(r.file.as_deref().unwrap_or_default())),
+            _ => boot::result_cell(ui, r),
+        }
     });
 }
 
@@ -132,6 +205,7 @@ fn workstations(here: &Here) -> Option<Table> {
     let columns = vec![
         Col::new(t!("network-station-header"), 220.),
         Col::new(t!("network-protocol-header"), 80.),
+        Col::new(t!("network-processor-header"), 150.),
         Col::new(t!("network-connected-from-header"), 160.),
         Col::rest(t!("network-boot-header")),
         Col::new(t!("network-result-header"), 130.),
@@ -146,14 +220,16 @@ fn workstations(here: &Here) -> Option<Table> {
                 b.file.as_ref().map_or(number.clone(), |f| t!("network-boot-file", number = number, file = f.rsplit('>').next().unwrap_or(f)))
             });
             let result = boot.map_or_else(|| Cell::text(""), |b| Cell::text(b.result.text()).look(if b.result == BootResult::Sent { Look::Plain } else { Look::Bad }));
-            vec![
+            let cells = vec![
                 Cell::text(w.who()).look(if w.name.is_some() || w.address.is_some() { Look::Strong } else { Look::Plain }),
                 Cell::text(w.protocol.clone().unwrap_or_default()),
+                Cell::text(w.processor.clone().unwrap_or_default()),
                 Cell::text(w.peer.clone()),
                 Cell::text(asked.unwrap_or_default()),
                 result,
                 Cell::when(boot.map(|b| b.last)),
-            ]
+            ];
+            Row { station: Some(w.id), cells }
         })
         .collect();
     Some(Table { columns, rows })
@@ -179,6 +255,7 @@ fn sessions(list: &[Session]) -> Table {
                 Cell::when(Some(x.since)),
                 Cell::when(x.last_activity),
             ]
+            .into()
         })
         .collect();
     Table { columns, rows }
@@ -197,7 +274,7 @@ fn executives(here: &Here) -> Option<Table> {
         .iter()
         .map(|e| {
             let enabled = if e.enabled { Cell::text(t!("network-enabled-yes")).look(Look::Warn) } else { Cell::text(t!("network-enabled-no")) };
-            vec![Cell::text(e.user.clone().unwrap_or_default()).look(Look::Strong), enabled, Cell::text(e.host.clone()), Cell::when(Some(e.created)), Cell::when(Some(e.last_activity))]
+            vec![Cell::text(e.user.clone().unwrap_or_default()).look(Look::Strong), enabled, Cell::text(e.host.clone()), Cell::when(Some(e.created)), Cell::when(Some(e.last_activity))].into()
         })
         .collect();
     Some(Table { columns, rows })

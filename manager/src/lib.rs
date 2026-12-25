@@ -25,7 +25,8 @@
 //! - Words on screen are for the person running the servers: say what
 //!   happens and what to do, in plain sentences.  Leave out how it is
 //!   done (polls, batches, scopes, sockets, files inside the prefix,
-//!   method names) and numbers they never need, like processor numbers.
+//!   method names) and numbers they never need, like the server's own
+//!   processor number; a workstation's is shown where it is registered.
 //! - Files sent to a server are picked in the system's file picker
 //!   (`ui::kit::pick_files`, `pick_folder_files`) and sent one after
 //!   another with `ui::kit::Batch`, which shows progress and one summary;

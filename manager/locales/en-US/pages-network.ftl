@@ -9,6 +9,7 @@ network-sessions = Sessions
 network-executives = Executives
 network-stations-elsewhere = This server joins another network, so it can't list workstations.
 network-station-header = Station
+network-processor-header = Processor Number
 network-connected-from-header = Connected From
 network-enabled-header = Enabled
 network-opened-header = Opened
@@ -27,4 +28,12 @@ network-copy-csv = Copy as CSV
 network-boot-header = Last Boot Request
 network-result-header = Result
 network-time-header = Time
+
+## The chosen workstation, below the list.
+
+# Adds the machine to the Clearinghouse, with its processor number.
+network-register-button = Register Workstation…
+network-name-label = Name
+network-pup-address-label = Pup Address
+
 network-boot-file = { $number }, { $file }

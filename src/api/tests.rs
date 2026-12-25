@@ -117,6 +117,20 @@ fn a_workstation_has_a_processor_number_and_workarounds() {
     assert!(set(json!({"name": "Ada", "processor": "1"})).get("error").is_some(), "only a workstation has them");
 }
 
+#[test]
+fn a_workstation_is_added_with_its_processor_number_and_a_wrong_number_adds_nothing() {
+    let s = server("workstationadd");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let add = |name: &str, processor: &str| call(&s, &admin, "chs.workstation.add", json!({"name": name, "description": "Lab 6085", "processor": processor}));
+    let r = add("Marten", "2-852-132-141");
+    assert_eq!(r["result"], "Marten:Drongo:Xerox", "{r}");
+    assert_eq!(call(&s, &admin, "chs.workstation", json!({"name": "Marten"}))["result"], json!({"processor": "00-00-AA-00-15-2D", "workarounds": []}));
+    assert_eq!(add("Stoat", "the lab's")["error"]["code"], methods::INVALID_PARAMS);
+    assert!(call(&s, &admin, "chs.object", json!({"name": "Stoat"})).get("error").is_some(), "nothing was added");
+    assert!(add("Stoat", "")["error"].is_null(), "the number may be left blank");
+    assert_eq!(call(&s, &admin, "chs.workstation", json!({"name": "Stoat"}))["result"]["processor"], Value::Null);
+}
+
 /// The Manager's API Console shows the descriptions to the person using it.
 #[test]
 fn a_methods_description_says_what_it_does_without_naming_other_methods() {
@@ -1262,6 +1276,7 @@ fn a_station_is_told_by_its_registered_name_or_its_pup_address_and_what_it_last_
     }
     let (x, a) = (station("6085"), station("Alto"));
     assert_eq!((&x["protocol"], &x["name"], &x["boot"]), (&json!("XNS"), &json!("Marten:Drongo:Xerox"), &Value::Null));
+    assert_eq!((&x["processor"], &a["processor"]), (&json!("02-60-8C-01-02-03"), &Value::Null), "a Pup host has only its address");
     assert_eq!((&a["protocol"], &a["address"]), (&json!("Pup"), &json!(format!("{:o}#146#", s.pup_network()))));
     assert_eq!(a["boot"]["result"], "noMapping");
     assert_eq!(station("Silent")["protocol"], Value::Null);
@@ -1285,6 +1300,7 @@ fn boot_requests_say_who_asked_for_which_file_and_what_became_of_it() {
     let v = v["result"].as_array().unwrap();
     assert_eq!((v.len(), &v[0]["from"], &v[0]["count"], &v[0]["result"]), (2, &json!("5#146#"), &json!(2), &json!("noMapping")));
     assert_eq!((&v[1]["name"], &v[1]["result"]), (&json!("Marten:Drongo:Xerox"), &json!("sent")));
+    assert_eq!(v[1]["from"], "02-60-8C-01-02-03", "as server.stations gives the machine's number");
     let one = call(&s, &reader, "boot.requests", json!({"number": 0o3425, "xns": false}));
     assert_eq!(one["result"].as_array().unwrap().len(), 1, "{one}");
 }
