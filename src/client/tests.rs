@@ -420,3 +420,19 @@ fn an_interpress_master_is_printed_as_told_and_only_by_who_may_read_it() {
     let nowhere = print::How { printer: "None:Drongo:Xerox".into(), ..how };
     assert_eq!(tom.print(&master, "Master", &nowhere).unwrap_err(), documents::Problem::Print(print::Problem::NotFound));
 }
+
+#[test]
+fn the_small_picture_of_a_book_is_its_first_page() {
+    let s = server("book-cover");
+    let tom = client(&s, "Tom");
+    let f = tom.files();
+    let key = f.add_folder(&fence(), "Fences").unwrap().key;
+    let book = fence().child(&key);
+    let mut up = f.upload(&book).unwrap();
+    up.write(&crate::print::pages::test_pattern("Alignment Grid").unwrap()).unwrap();
+    let cover = documents::Which::File(book.child(&f.store(up, "Cover", documents::INTERPRESS).unwrap().key));
+    let whole = documents::Which::File(book);
+    assert!(tom.page(&whole, 1, true).is_err(), "a folder has none");
+    f.change(&fence().child(&key), &Change { file_type: Some(4534), ..Change::default() }).unwrap();
+    assert_eq!(tom.page(&whole, 1, true).unwrap().png, tom.page(&cover, 1, true).unwrap().png);
+}

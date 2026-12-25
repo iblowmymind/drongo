@@ -154,6 +154,14 @@ impl Client {
     /// A picture of page `page` of what is opened, counted from 1; `small`
     /// is for a row of them.
     pub fn page(&self, which: &Which, page: usize, small: bool) -> Result<Page> {
+        // A book is known by its first page.
+        if let (Which::File(place), 1, true) = (which, page, small) {
+            let e = self.files().find_entry(place)?;
+            if e.kind == Kind::Folder && BOOKS.contains(&e.file_type) {
+                let first = self.files().chapters(place)?.into_iter().find(|c| c.kind != Kind::Folder).ok_or(Problem::NoSuchPage)?;
+                return self.page(&Which::File(place.child(&first.key)), 1, true);
+            }
+        }
         let (kind, bytes) = self.content(which)?;
         match kind {
             DOCUMENT => {
