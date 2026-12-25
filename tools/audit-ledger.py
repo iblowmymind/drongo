@@ -209,6 +209,39 @@ SERVICES11 = {
     'File Service': ['BasicFileConfig', 'CopyVolumeConfig', 'ScavOpsConfig', 'NSVolumeSupport'],
     'Boot': ['FloppyImpl'],
 }
+# Services 11.0, the only release here whose File, PC File and Print Services are at hand.
+SERVICES110 = {
+    'File Service': ['FileServiceConfig', 'FSCommonConfig', 'FileSDF'],
+    'PC File Service': ['PCFileServiceConfig', 'PCFileOpsConfig', 'PCProtocolConfig', 'PCFileSDF'],
+    'Print Service': ['PrintServiceConfig', 'PSRasterConfig', 'DecompressorsConfig', 'PrintSDF'],
+    'Interpress': ['IPKernelConfig'],
+    'Printer Engines': ['RavenConfig', 'BansheeConfig'],
+    'Foreign Gateway': ['FGAService', 'FGASDF', 'HDLCConfig'],
+    'Mail Service': ['MailSDF', 'MSStarter', 'MailStubConfig'],
+    'Clearinghouse and Mail': ['DistSvcConfig'],
+    'Communication': ['RS232CCommon', 'CommSvcComSoft', 'CIUMultiRS232CHeads', 'CIURS232CHeadsDLion'],
+    'ESR': ['ESRConfig'],
+    'System': ['BackstopBody', 'BasicHeadsDLion'],
+}
+
+
+def mesa_functions(path):
+    """The functions of a disassembled configuration: module, entry, and the code without addresses."""
+    module, name, code = None, None, []
+    for line in open(path, errors='replace'):
+        m = re.match(r'-- (?!code)(\S+)  \(', line)
+        n = re.match(r'entry (\d+):', line)
+        if (m or n) and name:
+            yield module, name, tuple(code)
+            name = None
+        if m:
+            module = m[1]
+        elif n and module:
+            name, code = n[1], []
+        elif name and (i := re.match(r' +[0-9a-f]+: (?:[0-9a-f]{2} )*[0-9a-f]{2}\s+(\S.*)$', line)):
+            code.append(re.sub(r'-> 0x[0-9a-f]+', '->', ' '.join(i[1].split())))
+    if name:
+        yield module, name, tuple(code)
 
 
 def read(path):
@@ -292,6 +325,13 @@ def scan(ref):
             if m and module:
                 area = 'xde5-adobe' if adobe else 'services11-' + place.get(module, 'Server').lower().replace(' ', '-')
                 found.setdefault(area, {}).setdefault(f'{module}.{m[1]}', set()).add(config)
+    decomp = os.path.join(ref, 'decomp')
+    later = {(m, code) for d in os.listdir(decomp) if d.startswith('svc11-') for m, _, code in mesa_functions(os.path.join(decomp, d, 'all.dis'))}
+    for area, configs in SERVICES110.items():
+        for config in configs:
+            for m, n, code in mesa_functions(os.path.join(decomp, 'svc110-' + config, 'all.dis')):
+                if (m, code) not in later:
+                    found.setdefault('services110-' + area.lower().replace(' ', '-'), {}).setdefault(f'{m}.{n}', set()).add(config)
     for area, fns in sorted(found.items()):
         keep(area, [(n, ','.join(sorted(c))) for n, c in fns.items()])
 

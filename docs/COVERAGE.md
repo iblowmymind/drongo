@@ -256,7 +256,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Moderator |  |  |  | checked (SDS 14 ChSvcGroups.DeleteModerator; SDS 14 `ChSvcGroups`) |
 | Delete NEC 6300 Host |  | yes |  | checked (Services 11.2 FujiHostSvcUserInterfaceImpl 12) |
 | Delete Obsolete Backup Increments | yes |  |  | checked (Services 11.0 BkTTYExecC2Impl 8; the SDS File Service has no such command; each increment keeps the cycle it was made with) |
-| Delete Old Versions | yes |  |  | checked (Services 11.0 FSTTYExecCImpl 4, 6 and 11, DelVerCommandImpl; the SDS File Service has no such command) |
+| Delete Old Versions | yes |  |  | checked (Services 11.0 FSTTYExecCImpl 4, 6 and 11, DelVerCommandImpl; the SDS File Service has no such command; an old version of a folder goes with all in it) |
 | Delete Partner | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Delete Port | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Delete Remote Files | yes | yes |  | checked (SCSFileMgmtImpl entries 32, 55, 12, 76 and 75: of a name without a version the oldest goes) |
@@ -382,7 +382,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Release Job |  |  | yes | checked (SDS 14 PSExecCImpl.ReleaseJob; GVDS PS Executive `PSExecCImpl.ReleaseJob`; password hash comparison inferred) |
 | Rename Print Service |  |  |  | checked (SDS 14 PSExecAImpl.RenameService) |
 | Rename Service |  | yes |  | done (from the manual, no code for it survives: Remote Batch Service) |
-| Report Disk Usage |  |  |  | done (Drongo's own) |
+| Report Disk Usage | yes |  |  | checked (Services 11.0 DiskUsageCommandImpl; the report's place needs Add or Owner access; a folder counts as a file of no pages) |
 | Reset Context |  | yes |  | checked (Services 11.2 NSExecAImpl 30) |
 | Reset Statistics |  |  |  | checked (SDS 14 PSExecDImpl.ResetStatistics) |
 | Restore | yes |  |  | checked (SDS 14 ChSvcBackup.ServiceRestore; Services 11.2 ChSvcBackup 3; CHS: from the Clearinghouse drawer) |
@@ -743,12 +743,13 @@ SDS 14 `fsadm5` (the File Service administration program, read with its symbols)
 
 Services 11.2's own File Service access code (ServicesBaseConfig/ClientOpsConfig `AccessListImpl`, `AccessCacheImpl`, `FileOpsAImpl`, `FileOpsBImpl`, `FileOpsCImpl`; no symbols; read for structure, not traced procedure by procedure): an access entry's name matches a user part by part, each part equal or exactly `*` (`AccessListImpl` entry 27; a part such as `A*` is no pattern there), then by group membership through `AccessCacheImpl`, a per-session cache of up to 16 names and their membership answers, flushed with the session; a pattern is valid only when each part is all `*` or none (entry 13), as SDS fsadm5's `CheckWildcardValidity` and Drongo's Executive check. Drongo matches with its general pattern match, which gives the same answer for every entry the Executive and the Manager let in, and asks its Clearinghouse store for membership each time (no cache to go stale). `FileOpsAImpl` and `FileOpsBImpl` are the Filing operations done as jobs (`JobImpl`), `FileOpsCImpl` the session and credentials side (logon through `AuthInitiatorImpl`, `FilingSessionAImpl`); Drongo's File Service follows SDS 14 `p10.v5`, read with its symbols, and where the two Xerox implementations differ in order or errors is not known: this is the open part of the File Service.
 
+- Start says "Initializing File Service..." and that it is started, and Stop lists who is connected before it asks (Services 11.0 `FSTTYExecAImpl`, `FSControlImpl`).
 - Backup and restore (`src/volumes/backup`, `src/exec/fs/backup.rs`) work as Services 11.0's `FSCommonConfig` does:
   - A backup holds the files changed since their last backup, and those last backed up more than a cycle before; nothing last changed before the epoch. A file that cannot be read is passed over with a warning and stays due (`BackupEnumerate2Impl` 15).
-  - Every increment has an index of all the files the volume had. A restore takes the index of the newest increment it uses, so a file deleted or moved since does not come back from an earlier one. An archive without an index restores everything it and the earlier ones hold.
+  - Every increment has an index of all the files the volume had; Services writes a placeholder for each file that is not copied (`BackupEnumerate2Impl` 1 and 16). A restore takes the index of the newest increment it uses, so a file deleted or moved since does not come back from an earlier one (`RestoreEnumerate2Impl` 19). An archive without an index restores everything it and the earlier ones hold.
   - Restore files through a date starts with the first increment made after it (`BkStateImpl` 15), and passes over what was created or changed later. A file that is elsewhere on the volume is a duplicate and is skipped.
   - An increment is obsolete once a complete one, made more than its own cycle later, needs nothing from it (`BkTTYExecC2Impl` 8).
-  - Drongo's own: archives take the place of floppy disks, tapes and Write-Once disks, so no increment is split; a restored file keeps its version number (Services gives it the next one); a missing drawer or folder is made again (Services says "Container parent not found on destination volume.").
+  - Drongo's own: a file's backed-up date is to the second (Services puts it to the start of the day, so what changed earlier that day goes again); archives take the place of floppy disks, tapes and Write-Once disks, so no increment is split; a restored file keeps its version number (Services gives it the next one); a missing drawer or folder is made again (Services says "Container parent not found on destination volume.").
 
 ### Mail Service
 

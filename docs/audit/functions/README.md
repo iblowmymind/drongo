@@ -12,8 +12,9 @@ run-time glue is left out. These ledgers give the verdict on each.
 - `scope`: not compared: software options and their keys, and code
   that nothing in its program calls (`FS_marshal_*`, Filing's marshalling linked a second time into SDS 12's fsadmin5);
   the driver of the SPARCprinter; and the windows of a GlobalView desktop for a printer attached to
-  it, which are the workstation's and no service's (what they check or say of a printer is compared).
-- `todo`: not compared yet; none are left.
+  it, which are the workstation's and no service's (what they check or say of a printer is compared); and
+  the drivers of floppy, tape and Write-Once disks, for which Drongo writes archive files.
+- `todo`: not compared yet.
 
 One line is one distinct function. `copies` are the programs or releases that hold the same code;
 `~` marks a copy made by another compiler (the same calls, branches and constants). A function whose
@@ -52,7 +53,7 @@ which has no symbols, into readable pseudo-code; read the modules with it.
 FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 
 <!-- count -->
-**17389 of 17389 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 0 are left; 14812 are glue and 1375 out of scope.**
+**17697 of 21274 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 3577 are left; 15108 are glue and 1836 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
@@ -67,11 +68,11 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [gvx-printing](gvx-printing.tsv) | 1742 | 0 | 0 | 246 | 26 | 158 | 682 | 630 |
 | [services11-authentication](services11-authentication.tsv) | 83 | 0 | 0 | 47 | 0 | 21 | 15 | 0 |
 | [services11-boot](services11-boot.tsv) | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 100 |
-| [services11-clearinghouse](services11-clearinghouse.tsv) | 1444 | 0 | 0 | 310 | 41 | 611 | 482 | 0 |
+| [services11-clearinghouse](services11-clearinghouse.tsv) | 1444 | 0 | 0 | 309 | 42 | 611 | 482 | 0 |
 | [services11-clients](services11-clients.tsv) | 1515 | 0 | 0 | 522 | 94 | 547 | 352 | 0 |
 | [services11-esr](services11-esr.tsv) | 121 | 0 | 0 | 47 | 7 | 15 | 52 | 0 |
 | [services11-executive](services11-executive.tsv) | 831 | 0 | 0 | 266 | 32 | 37 | 493 | 3 |
-| [services11-external-communication](services11-external-communication.tsv) | 2192 | 0 | 0 | 436 | 58 | 238 | 1455 | 5 |
+| [services11-external-communication](services11-external-communication.tsv) | 2192 | 0 | 0 | 436 | 59 | 237 | 1455 | 5 |
 | [services11-file-service](services11-file-service.tsv) | 414 | 0 | 0 | 162 | 1 | 174 | 77 | 0 |
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 0 | 0 | 25 | 1 | 7 | 88 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 0 | 0 | 181 | 37 | 10 | 172 | 0 |
@@ -79,10 +80,21 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services11-mail](services11-mail.tsv) | 1454 | 0 | 0 | 639 | 98 | 241 | 476 | 0 |
 | [services11-pilot](services11-pilot.tsv) | 2443 | 0 | 0 | 177 | 10 | 51 | 2205 | 0 |
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 0 | 0 | 47 | 18 | 3 | 69 | 0 |
-| [services11-server-monitor](services11-server-monitor.tsv) | 226 | 0 | 0 | 74 | 36 | 9 | 91 | 16 |
+| [services11-server-monitor](services11-server-monitor.tsv) | 226 | 0 | 0 | 74 | 37 | 9 | 90 | 16 |
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 436 | 53 | 700 | 481 | 152 |
 | [services11-test](services11-test.tsv) | 314 | 0 | 0 | 44 | 53 | 77 | 53 | 87 |
 | [services11-time](services11-time.tsv) | 61 | 0 | 0 | 3 | 2 | 41 | 15 | 0 |
+| [services110-clearinghouse-and-mail](services110-clearinghouse-and-mail.tsv) | 1130 | 1130 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-communication](services110-communication.tsv) | 88 | 88 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-esr](services110-esr.tsv) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-file-service](services110-file-service.tsv) | 1065 | 0 | 0 | 198 | 35 | 74 | 297 | 461 |
+| [services110-foreign-gateway](services110-foreign-gateway.tsv) | 174 | 174 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-interpress](services110-interpress.tsv) | 585 | 585 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-mail-service](services110-mail-service.tsv) | 144 | 144 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 378 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-print-service](services110-print-service.tsv) | 686 | 686 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-printer-engines](services110-printer-engines.tsv) | 202 | 202 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [services110-system](services110-system.tsv) | 178 | 178 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
 | [unix-executive](unix-executive.tsv) | 1353 | 0 | 0 | 435 | 1 | 215 | 702 | 0 |
 | [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
@@ -93,4 +105,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 33576 | 0 | 0 | 10281 | 984 | 6124 | 14812 | 1375 |
+| Total | 38218 | 3577 | 0 | 10478 | 1022 | 6197 | 15108 | 1836 |

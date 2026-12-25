@@ -200,6 +200,21 @@ fn a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
 }
 
 #[test]
+fn a_backup_whose_user_is_gone_or_has_another_password_says_which() {
+    use crate::volumes::{BackupParams, Medium, Target};
+    let srv = server("backupuser");
+    srv.fs.create("Spare:Drongo:Xerox").unwrap();
+    srv.fs.add_drawer("Spare:Drongo:Xerox", "FSBackup", "", 0).unwrap();
+    let refused = |user: &str| {
+        let medium = Medium::Rigid { group: "Spare".into(), drawer: "FSBackup".into(), user: user.into(), password: srv.prefix.sealer.seal(b"no such password") };
+        let p = BackupParams { medium, epoch: None, cycle: 0, automatic: false, start: String::new(), stop: String::new(), hours: 24, set_on: 0 };
+        srv.start_file_backup(&Target::volume(VOLUME), &p, crate::server::file_backups::Kind::Backup).unwrap_err()
+    };
+    assert_eq!(refused("Nobody"), "Backup cancelled.  The user name is invalid.");
+    assert_eq!(refused("Tom"), "Backup cancelled.  The user password is invalid.");
+}
+
+#[test]
 fn a_container_is_copied_to_an_archive_file_and_restored_from_it() {
     let srv = server("archive");
     let v = "Drongo:Drongo:Xerox";

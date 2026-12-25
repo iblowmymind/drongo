@@ -1,0 +1,1066 @@
+# function	copies	status	note
+FSCommandImpl.20	FileServiceConfig	match	checks a client's credentials against the volume's key and that the user is in the Clearinghouse, else authentication error or credentials invalid: the logon in xns/filing/mod.rs
+FSCommandImpl.8	FileServiceConfig	differs	finds the credentials a volume uses by its name; Drongo's Filing checks a client against the server's own Clearinghouse
+FSCommandImpl.12	FileServiceConfig	differs	keeps a volume's Clearinghouse conversation in its row of seven; none in Drongo
+FSCommandImpl.5	FileServiceConfig	match	opens a drawer by name, "not found" if it is not there: Volumes::drawer
+FSCommandImpl.25	FileServiceConfig	match	goes through the drawers of a volume with the attributes, pattern and order given: Volumes::drawers and chs::matches
+FSCommandImpl.22	FileServiceConfig	differs	keeps a volume's credentials for checking clients; one key in Drongo, the server's
+FSCommandImpl.2	FileServiceConfig	match	opens a volume's Desktops or SystemFiles directory, by type under the root, and makes it if it is missing: Volumes::ensure_desktops; Drongo keeps no system files on a volume
+FSCommandImpl.31	FileServiceConfig	differs	asked for the service's state while it stops, looks whether a session is left and if not is stopped; Drongo is never between the two
+FSCommandImpl.36	FileServiceConfig	glue	the callback that finds a remote session left, for entry 31
+FSCommandImpl.4	FileServiceConfig	match	shuts out new sessions and, when told to, ends those there are: disconnect in xns/filing/activity.rs
+FSCommandImpl.35	FileServiceConfig	match	ends one remote session, passing over one that has just ended: Activity::end
+FSCommandImpl.16	FileServiceConfig	fixed	deletes a desktop by its name, then by the name the Clearinghouse gives for it; "not found" or "busy": delete_one_desktop, test a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own
+FSCommandImpl.38	FileServiceConfig	glue	frees the names of a desktop's deletion
+FSCommandImpl.28	FileServiceConfig	match	goes through the desktops of a volume in the order of their names: Volumes::desktops
+FSCommandImpl.39	FileServiceConfig	glue	hands a desktop's name, pages and date to the lister
+FSCommandImpl.18	FileServiceConfig	match	deletes a drawer with all in it, "busy" when it is in use: delete_file_drawer with Volumes::delete_drawer
+FSCommandImpl.14	FileServiceConfig	match	changes a drawer's name, owner, limit and lists in one go, looking up each name on the lists, "busy" when it is in use and "already exists" for another's name: Volumes::change_drawer, with the names looked up as they are asked
+FSCommandImpl.32	FileServiceConfig	glue	closes the drawer of a change
+FSCommandImpl.11	FileServiceConfig	differs	writes the registered name when it is new or changed; see entry 3
+FSCommandImpl.3	FileServiceConfig	differs	the name a volume was last registered under, kept as an attribute of its root and made afresh when missing; Drongo registers a volume under the name in its volumes table
+FSCommandImpl.41	FileServiceConfig	glue	frees the attributes of the registered name
+FSCommandImpl.10	FileServiceConfig	differs	reads the registered name out of that attribute; see entry 3
+FSCommandImpl.21	FileServiceConfig	match	brings a volume online: its system directories opened, then taken as online, and its registered name set: volume_online in server/volumes.rs
+FSCommandImpl.6	FileServiceConfig	glue	opens each system directory in the list of those registered on a volume that comes online
+FSCommandImpl.42	FileServiceConfig	match	whether a volume's system directory is missing: ensure_desktops looks for the directory
+FSCommandImpl.9	FileServiceConfig	glue	makes one system directory with its six attributes
+FSCommandImpl.7	FileServiceConfig	differs	forgets a volume's credentials and Clearinghouse conversation as it goes offline; Drongo asks its own Clearinghouse and keeps none
+FSCommandImpl.1	FileServiceConfig	match	notes that the service starts, runs, stops or is stopped: Run in server.rs, which has only started and stopped as Drongo stops at once
+FSCommandImpl.30	FileServiceConfig	match	takes a volume offline, wrong state if it is not online: volume_offline
+FSCommandImpl.23	FileServiceConfig	match	goes through the sessions but the system's own, as many as are wanted: connections in xns/filing/activity.rs
+FSCommandImpl.33	FileServiceConfig	glue	the callback that leaves out the system's own session
+FSCommandImpl.15	FileServiceConfig	match	opens the service to remote sessions as it starts: Run::Started in Server::start_service
+FSCommandImpl.26	FileServiceConfig	match	stopping: waits, when it is to be at once, until the last remote session has ended: Server::stop_service ends them before it returns
+FSCommandImpl.37	FileServiceConfig	glue	the callback that finds a remote session left, for entry 26
+FSCommandImpl.19	FileServiceConfig	glue	the File Service's section in the profile editor
+FSCommandImpl.13	FileServiceConfig	fixed	the name List Services shows for the File Service is each volume's full name: list_services, test list_services_shows_each_service_by_its_own_name
+FSCommandImpl.27	FileServiceConfig	match	opens every volume of the server as the service starts: Volumes::served
+FSCommandImpl.17	FileServiceConfig	glue	an empty callback of the service's registration
+FSCommandImpl.24	FileServiceConfig	differs	goes through the Desktops directory for Validate Desktops and deletes what is no desktop; left out with it
+FSCommandImpl.40	FileServiceConfig	differs	hands an entry of the Desktops directory to Validate Desktops and deletes it if told to; left out with it
+FSCommandImpl.29	FileServiceConfig	differs	reads one desktop through to see whether it is damaged, for Validate Desktops; left out with it
+FSCommandImpl.34	FileServiceConfig	differs	the reader of entry 29: reads 200 pages at a time and throws them away
+FSCommandImpl.0	FileServiceConfig	glue	module start: the tables of online volumes, their credentials and drawers
+FSControlImpl.2	FileServiceConfig	match	registers the service as "File Service", "FS", with its commands: Service::name and acronym in catalog.rs
+FSControlImpl.3	FileServiceConfig	glue	an empty callback
+FSControlImpl.1	FileServiceConfig	fixed	running the service: "Initializing File Service...", "File Service is started.", every volume brought online, sessions dropped after 600 s without a call (SESSION_COLLECTED in xns/filing/mod.rs): was_run and on_start, test the_file_service_says_who_uses_it_as_it_stops_and_that_it_is_started_again; the software option and a start without volumes have no counterpart
+FSControlImpl.4	FileServiceConfig	differs	puts the section File Service into the profile editor; its one entry is Validate Desktops, left out with it
+FSControlImpl.5	FileServiceConfig	differs	the profile entry Validate Desktops, a yes or no with no as its default; left out (FSTTYExecBImpl entry 8)
+FSControlImpl.0	FileServiceConfig	glue	module start
+DelVerCommandImpl.1	FileServiceConfig	match	goes through the container in the order of its names and gives back whether any name matched, the files and the pages: Volumes::old_versions with delete_old_versions
+DelVerCommandImpl.6	FileServiceConfig	glue	frees what the walk made
+DelVerCommandImpl.7	FileServiceConfig	match	at each new name goes back over the one before if it matched and has more than the versions to keep, or holds folders at all levels: old_versions
+DelVerCommandImpl.8	FileServiceConfig	fixed	deletes the lowest versions until the number to keep is left, folders as well as files, and goes on into the folders that stay: old_versions and delete_version, test delete_old_versions_takes_an_old_version_of_a_folder_whole
+DelVerCommandImpl.5	FileServiceConfig	match	counts the entries of one name, whatever the case of its letters: surplus in volumes/usage.rs
+DelVerCommandImpl.2	FileServiceConfig	glue	the callback when none is given: delete it
+DelVerCommandImpl.4	FileServiceConfig	glue	the callback when none is given: say nothing
+DelVerCommandImpl.3	FileServiceConfig	glue	the callback when none is given: not stopped
+DelVerCommandImpl.0	FileServiceConfig	glue	module start
+DiskUsageCommandImpl.8	FileServiceConfig	match	the location is checked before the drawers are read; no drawer of that name and size gives "File drawer not found" and no report: report_disk_usage
+DiskUsageCommandImpl.12	FileServiceConfig	glue	closes the report and its files
+DiskUsageCommandImpl.10	FileServiceConfig	match	takes the drawers with at least the smallest size asked for and reads each to all levels: Volumes::disk_usage
+DiskUsageCommandImpl.11	FileServiceConfig	fixed	counts every file and folder, its pages by its last reading up to 30, 60, 90 and 180 days ago or longer, and the versions of a file but the highest as old: disk_usage, test the_disk_usage_report_counts_files_old_versions_and_pages_by_age; Drongo rounds a file's pages up where this rounds them down
+DiskUsageCommandImpl.1	FileServiceConfig	glue	opens a volume's root directory
+DiskUsageCommandImpl.6	FileServiceConfig	match	a drawer's name and below it nine numbers in columns of 16, 9, 12, 9, 10, 9, 9, 9 and 10: disk_usage_report
+DiskUsageCommandImpl.13	FileServiceConfig	match	the blanks before a number: what is left of its column, or two if nothing is: disk_usage_report
+DiskUsageCommandImpl.14	FileServiceConfig	match	one number of the report in decimal, right-aligned: disk_usage_report
+DiskUsageCommandImpl.9	FileServiceConfig	glue	the callback when none is given: not stopped
+DiskUsageCommandImpl.7	FileServiceConfig	glue	the callback when none is given: say nothing
+DiskUsageCommandImpl.2	FileServiceConfig	fixed	the report location must be a directory the user may add to or own; the document is named "Disk Usage Report-" and the date: report_disk_usage and container_rights, test a_logged_on_user_changes_only_the_access_list_of_a_drawer_that_lets_them
+DiskUsageCommandImpl.4	FileServiceConfig	match	the report's head: "Volume" and its name, the document's name, a blank line and two lines of headings: disk_usage_report
+DiskUsageCommandImpl.5	FileServiceConfig	differs	ends the report with the pages that could not be read, if any ("pages on volume inaccessible"); the host's files are counted without being read
+DiskUsageCommandImpl.3	FileServiceConfig	match	puts the finished document in the location: Volumes::write_report
+DiskUsageCommandImpl.0	FileServiceConfig	glue	module start
+FileServiceMsgImpl.3	FileServiceConfig	glue	gives the text table
+FileServiceMsgImpl.2	FileServiceConfig	glue	opens FileService.messages, or takes the built-in texts
+FileServiceMsgImpl.1	FileServiceConfig	glue	the built-in English texts of the File Service commands; each text was looked for in Drongo's sources by a script and the missing ones traced to their procedure
+FileServiceMsgImpl.4	FileServiceConfig	glue	frees the text table
+FileServiceMsgImpl.0	FileServiceConfig	glue	module start
+FSTTYExecAImpl.12	FileServiceConfig	fixed	Delete Desktop: a name asks "Confirm" with yes offered and then looks for it, a pattern goes through the desktops: delete_desktop, test a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own
+FSTTYExecAImpl.28	FileServiceConfig	glue	frees the strings of Delete Desktop
+FSTTYExecAImpl.29	FileServiceConfig	match	"Delete <1>?" with nothing offered for a desktop a pattern found, then "Desktop busy", "Desktop not found", "Desktop not deleted" or "Done": delete_one_desktop and its caller
+FSTTYExecAImpl.4	FileServiceConfig	match	List Desktops: a volume, the table, "No Desktops" indented when there are none, "Total space used by listed desktops: N disk pages": list_desktops
+FSTTYExecAImpl.30	FileServiceConfig	match	a desktop's line, a new one after a name of more than 40 characters, and its pages added to the total: list_desktops with to_column
+FSTTYExecAImpl.27	FileServiceConfig	match	the headings "Desktop Name", "Pages" at 42 and "Created" at 49: list_desktops
+FSTTYExecAImpl.13	FileServiceConfig	match	Delete File Drawer asks for the name again after "File drawer not found", keeping what was typed, and ends with "Done" unless the last one failed: delete_file_drawer
+FSTTYExecAImpl.31	FileServiceConfig	glue	frees the string of Delete File Drawer
+FSTTYExecAImpl.24	FileServiceConfig	match	one drawer about to be deleted: only a name found through a pattern is asked for, an empty one goes at once, else "File drawer is not empty.  Delete it anyway?"; "File drawer busy", "File drawer not deleted": delete_file_drawer
+FSTTYExecAImpl.20	FileServiceConfig	differs	Online Volume chooses among the open volumes and hands on to the dialogue; Drongo's online_volume does both
+FSTTYExecAImpl.15	FileServiceConfig	match	Show Statistics: the date of the reset, then nine lines, the number right-aligned in ten columns, stores counting creates and replaces: show_statistics
+FSTTYExecAImpl.14	FileServiceConfig	match	Reset Statistics starts the counts and their date anew, "Done": reset_statistics
+FSTTYExecAImpl.9	FileServiceConfig	fixed	Offline Volume lists the volume's users, asks "Disconnect active users" with nothing offered, "Volume remains online." or "Done": offline_volume, test offline_volume_lists_its_users_and_disconnects_them_only_when_told_to
+FSTTYExecAImpl.18	FileServiceConfig	match	Show Activity is that list for every volume: show_activity
+FSTTYExecAImpl.21	FileServiceConfig	fixed	"File Service is started.", indented, once the backup clock runs: on_start, test the_file_service_says_who_uses_it_as_it_stops_and_that_it_is_started_again
+FSTTYExecAImpl.22	FileServiceConfig	fixed	stopping lists the connections, "Warning: Backup is running." for each volume it runs on, then "File Service is stopped." (or "stopping" when it waits for them; Drongo ends them at once): before_stop, test the_file_service_says_who_uses_it_as_it_stops_and_that_it_is_started_again
+FSTTYExecAImpl.17	FileServiceConfig	match	lists the connections of one volume or all, "No active users." indented if none, and says whether there were any: show_connections
+FSTTYExecAImpl.25	FileServiceConfig	match	a connection's line: user, volume at column 37, start at 54 and last action at 67 as times of day: show_connections
+FSTTYExecAImpl.26	FileServiceConfig	match	the headings "User Name", "Volume Name", "Start time", "Last Action" in those columns: show_connections
+FSTTYExecAImpl.3	FileServiceConfig	glue	hands Backup File System to the backup commands
+FSTTYExecAImpl.8	FileServiceConfig	glue	hands Copy Container to the backup commands
+FSTTYExecAImpl.6	FileServiceConfig	glue	hands Delete Obsolete Backup Increments to the backup commands
+FSTTYExecAImpl.10	FileServiceConfig	glue	hands Restore File System to the backup commands
+FSTTYExecAImpl.11	FileServiceConfig	glue	hands Restore Container to the backup commands
+FSTTYExecAImpl.5	FileServiceConfig	glue	hands Set Backup Parameters to the backup commands
+FSTTYExecAImpl.7	FileServiceConfig	glue	hands Show Backup Index to the backup commands
+FSTTYExecAImpl.16	FileServiceConfig	glue	hands Show Backup Parameters to the backup commands
+FSTTYExecAImpl.2	FileServiceConfig	glue	hands Stop Backup to the backup commands with the service's number
+FSTTYExecAImpl.1	FileServiceConfig	glue	frees a name
+FSTTYExecAImpl.23	FileServiceConfig	match	the 22 commands with who may give each: logged on for Change File Drawer, Delete Desktop, Delete Old Versions, Report Disk Usage and the lists, anyone for Show Statistics and Show Activity, enabled for the rest: COMMANDS in exec/fs.rs and exec/fs/backup.rs
+FSTTYExecAImpl.19	FileServiceConfig	match	puts a quote before each quote mark and brackets in a name about to be a pattern; Drongo's pattern matcher is given the name typed as it is: chs::matches
+FSTTYExecAImpl.0	FileServiceConfig	glue	module start: the heap, and the time Show Statistics counts from
+FSTTYExecBImpl.2	FileServiceConfig	fixed	an owner's name looked up in the Clearinghouse as a user, "Illegal character" for one that is no name: ask_owner, test owners_are_individuals_and_access_list_names_are_ones_the_clearinghouse_has
+FSTTYExecBImpl.30	FileServiceConfig	glue	frees the name of entry 2
+FSTTYExecBImpl.1	FileServiceConfig	glue	frees a name
+FSTTYExecBImpl.4	FileServiceConfig	match	the same quoting of a typed name as FSTTYExecAImpl entry 19, for Change and List File Drawers; not needed by chs::matches
+FSTTYExecBImpl.11	FileServiceConfig	fixed	Add File Drawer: "File drawer name" and "Owner's name" asked until good, "Page limit (type 0 for no limit)", "<owner> is granted full access.", "Change Access List?" with no offered: add_file_drawer, test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows
+FSTTYExecBImpl.18	FileServiceConfig	glue	frees what Add File Drawer made
+FSTTYExecBImpl.13	FileServiceConfig	match	List File Drawers: "*" offered, three questions with no offered, "No file drawers" for "*" or "File drawer not found", the total only for more than one: list_file_drawers
+FSTTYExecBImpl.17	FileServiceConfig	glue	an empty clean-up procedure of List File Drawers
+FSTTYExecBImpl.25	FileServiceConfig	match	a drawer's name on a line, "Not a file drawer." at column 2 for the Desktops directory, then what was asked for: list_file_drawers
+FSTTYExecBImpl.5	FileServiceConfig	match	"owner:" at column 2 and the name at 10, no line for a drawer without one: list_file_drawers
+FSTTYExecBImpl.9	FileServiceConfig	match	"size:", "N disk pages", " used out of L" only with a limit: list_file_drawers
+FSTTYExecBImpl.7	FileServiceConfig	match	"access list:", each name at column 10 and its rights at 14, "no permissions", "permission to read, write, add, remove, change access", "No one has access to this file drawer.": list_file_drawers and rights_text; an empty name prints "World" there, which Drongo's lists never hold
+FSTTYExecBImpl.12	FileServiceConfig	fixed	Change File Drawer: name, owner and limit only for an enabled user, everything done together after "Confirm the above changes", else "No changes made.": change_file_drawer, test a_logged_on_user_changes_only_the_access_list_of_a_drawer_that_lets_them
+FSTTYExecBImpl.15	FileServiceConfig	match	the drawer to change is the first the name finds; the user needs to be enabled or have the right to change the access list, else "Insufficient access." and the name again: ask_drawer_to_change
+FSTTYExecBImpl.21	FileServiceConfig	glue	frees the names of Change File Drawer
+FSTTYExecBImpl.14	FileServiceConfig	glue	frees the attributes of Change File Drawer
+FSTTYExecBImpl.3	FileServiceConfig	fixed	the access list dialogue: wild cards by whole parts, five permissions offered as they are, a new name with none not added, "Deleting name from access list", "Make another change to access list?": edit_access and ask_member, test an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go
+FSTTYExecBImpl.32	FileServiceConfig	match	a permission's offered answer is yes if the name has the right, else no: edit_access
+FSTTYExecBImpl.19	FileServiceConfig	glue	an empty callback
+FSTTYExecBImpl.26	FileServiceConfig	match	an organization in an access list: the server's own is taken unasked, another must be there, "The organization name was not found.": ask_member
+FSTTYExecBImpl.23	FileServiceConfig	glue	compares an organization the Clearinghouse listed with the one sought
+FSTTYExecBImpl.20	FileServiceConfig	match	a domain with a name in an access list: the server's own is taken unasked, any other must be there, "The domain name was not found.": ask_member; Drongo looks its own up too
+FSTTYExecBImpl.29	FileServiceConfig	glue	compares a domain the Clearinghouse listed with the one sought
+FSTTYExecBImpl.22	FileServiceConfig	match	"The local name was not found.", for a name with no wild card beside parts that have one, which the checks before it already refuse: ask_member gives the same earlier answer
+FSTTYExecBImpl.31	FileServiceConfig	glue	compares a local name the Clearinghouse listed with the one sought
+FSTTYExecBImpl.24	FileServiceConfig	glue	frees what the access list dialogue made
+FSTTYExecBImpl.10	FileServiceConfig	differs	bringing a volume online validates its Clearinghouse entry, registers it by a dialogue if there is none, and takes the name it is registered under if that is another; volume_online in server/volumes.rs registers the volume under its own name without asking, and refuses the name of another object
+FSTTYExecBImpl.27	FileServiceConfig	glue	frees what bringing a volume online made
+FSTTYExecBImpl.28	FileServiceConfig	match	a volume's new name is good if no other volume here has it: Volumes::rename, "The specified volume already exists."
+FSTTYExecBImpl.8	FileServiceConfig	differs	Validate Desktops as a volume comes online, off unless its profile entry is set: reads every desktop through to find damaged ones and deletes what is no desktop; Drongo's desktops are host files with nothing of their own to be damaged, and Scavenge reads them
+FSTTYExecBImpl.16	FileServiceConfig	differs	what Validate Desktops says of each desktop ("Desktop may be damaged; ", "desktop has never been backed up."); left out with it (entry 8)
+FSTTYExecBImpl.6	FileServiceConfig	match	whether a name has a parenthesis, wild card or other character no service name may have: volume_name_problem
+FSTTYExecBImpl.0	FileServiceConfig	glue	module start
+FSTTYExecCImpl.3	FileServiceConfig	fixed	Report Disk Usage: its four questions and what is wrong with the report location, each after "Problem with report location:  ": report_disk_usage, test a_disk_usage_report_is_stored_as_a_document_in_the_location_given
+FSTTYExecCImpl.8	FileServiceConfig	glue	frees the location of the report
+FSTTYExecCImpl.5	FileServiceConfig	differs	whether the user has stopped the report from the keyboard, asked every ten files; Drongo reads a drawer in one go
+FSTTYExecCImpl.10	FileServiceConfig	match	each drawer's name with "..." as it is read: report_disk_usage; Drongo writes them once all are counted
+FSTTYExecCImpl.1	FileServiceConfig	glue	gives the text of a message number
+FSTTYExecCImpl.4	FileServiceConfig	fixed	Delete Old Versions: a container asked until there is one, 1 .. 65534 versions with 1 offered, two questions with nothing offered, then the count of files and pages or "No old versions deleted", and "Done": delete_old_versions, test delete_old_versions_asks_as_services_does_and_keeps_the_newest
+FSTTYExecCImpl.6	FileServiceConfig	match	the directory's name once before its files, then "Delete <name>?" with yes offered or the name itself, and "...": delete_old_versions
+FSTTYExecCImpl.7	FileServiceConfig	differs	whether the user has stopped Delete Old Versions from the keyboard; Drongo's ends between two questions only
+FSTTYExecCImpl.11	FileServiceConfig	match	after the "...": "deleted", "File in use.", "Insufficient access." or "Indeterminate access.": delete_old_versions says what the host gave
+FSTTYExecCImpl.9	FileServiceConfig	glue	frees what Delete Old Versions made
+FSTTYExecCImpl.2	FileServiceConfig	match	a pathname written with "/" between its parts is taken apart and put back in the print form: Drongo shows the parts joined by "/" as they were typed, old_versions
+FSTTYExecCImpl.0	FileServiceConfig	glue	module start: the heap and the texts
+AutoCVInternalImpl.8	FileServiceConfig	differs	Run Auto Copy Volume: source and destination drive, the time, what will be overwritten and closed, "Proceed"; copy_volume asks for the two volumes and confirms
+AutoCVInternalImpl.3	FileServiceConfig	differs	the two commands may be given by anyone; Drongo has copy_volume, for an enabled user
+AutoCVInternalImpl.4	FileServiceConfig	differs	Cancel Auto Copy Volume: "Auto Copy Volume cancelled." or "Auto Copy Volume wasn't waiting."; nothing waits in Drongo
+AutoCVInternalImpl.5	FileServiceConfig	differs	the drive the server started from, which can only be copied by starting again
+AutoCVInternalImpl.11	FileServiceConfig	differs	adds Run and Cancel Auto Copy Volume to the Executive; not in Drongo, whose backups do that work
+AutoCVInternalImpl.9	FileServiceConfig	differs	the commands are there only on a server started without its volumes' floppy switch; Drongo's command is always there
+AutoCVInternalImpl.1	FileServiceConfig	differs	forgets the waiting copy and wakes its process; Drongo copies a volume while its user waits
+AutoCVInternalImpl.6	FileServiceConfig	differs	starts the waiting process and joins it once it ends; no such process in Drongo
+AutoCVInternalImpl.7	FileServiceConfig	differs	at the time given: a minute's warning, the File Service stopped or the source volume closed, updates waited for, then the copy or a restart to make it; copy_volume in exec/commands.rs copies at once
+AutoCVInternalImpl.12	FileServiceConfig	differs	whether the File Service still runs, before the copy stops it
+AutoCVInternalImpl.10	FileServiceConfig	differs	"Updates in progress.  Waiting...", every 20 seconds until a volume has none; Volumes::copy_volume copies each file whole and closed ones only
+AutoCVInternalImpl.2	FileServiceConfig	differs	which volume is on a drive; Drongo's volumes are on no drives
+AutoCVInternalImpl.0	FileServiceConfig	glue	module start: the two commands and their variables
+FSCommonImpl.0	FSCommonConfig	glue	module start, which also starts the flushing process
+FSCommonImpl.8	FSCommonConfig	match	makes a drawer: it must have an owner and a name, gets an access list of its owner alone if none is given, versions in it by name, and "already exists" for a name taken: Volumes::add_drawer
+FSCommonImpl.24	FSCommonConfig	glue	frees the attributes of entry 8
+FSCommonImpl.4	FSCommonConfig	match	the names of an access list looked up one by one, one not found kept as it is: ask_member looks each up as it is typed, and one already there is kept
+FSCommonImpl.25	FSCommonConfig	glue	an empty callback
+FSCommonImpl.5	FSCommonConfig	match	the owner's name looked up and put in full before a drawer is made: ask_owner
+FSCommonImpl.19	FSCommonConfig	fixed	the volume to work on: the only one, or "Select Volume" by short names; "All open volumes are already online.", "No online volumes.", "No open or online volumes.": select_volume_or, test drawer_commands_look_only_at_open_and_online_volumes
+FSCommonImpl.9	FSCommonConfig	glue	gives a common text by number
+FSCommonImpl.12	FSCommonConfig	glue	gives a restore text by number
+FSCommonImpl.10	FSCommonConfig	glue	gives a backup text by number
+FSCommonImpl.11	FSCommonConfig	glue	gives a text of the backup media by number
+FSCommonImpl.21	FSCommonConfig	glue	gives a text of the backup parameters by number
+FSCommonImpl.22	FSCommonConfig	glue	gives a text of the write-once disks by number
+FSCommonImpl.13	FSCommonConfig	glue	loads the texts
+FSCommonImpl.14	FSCommonConfig	glue	frees the texts
+FSCommonImpl.1	FSCommonConfig	match	the user's own Clearinghouse conversation, or the one given: Drongo's commands ask the server's Clearinghouse as the user, Server::chs
+FSCommonImpl.3	FSCommonConfig	match	a user's full name from any name for them, checked to be a user, or the Clearinghouse's error: ask_owner
+FSCommonImpl.23	FSCommonConfig	glue	frees the names of entry 3
+FSCommonImpl.18	FSCommonConfig	glue	waits a number of seconds
+FSCommonImpl.2	FSCommonConfig	glue	opens a volume's root directory
+FSCommonImpl.20	FSCommonConfig	match	a name, two blanks and what the Clearinghouse says against it, nothing after the name for three results that are no error: say_refused
+FSCommonImpl.15	FSCommonConfig	match	a question with values put for <1> to <4>, as a prompt or as a line: the format strings given to Session::say and ask in exec/fs/backup.rs
+FSCommonImpl.16	FSCommonConfig	match	a line with values put for <1> to <4>, on a line of its own: Session::say
+FSCommonImpl.17	FSCommonConfig	match	who may give the commands for administrators: logged on and enabled, Access::Enabled in exec/fs.rs
+FSCommonImpl.7	FSCommonConfig	differs	every twelve hours forgets what is remembered of the Clearinghouse for access checks; granted in chs/mod.rs asks the database each time
+FSCommonImpl.6	FSCommonConfig	match	whether a user is in a group, for Filing's access check, by property 3 of the group and of the groups in it: granted in chs/mod.rs
+FSCommonImpl.26	FSCommonConfig	glue	frees the conversation of entry 6
+FSCommonMsgImpl.0	FSCommonConfig	glue	module start
+FSCommonMsgImpl.2	FSCommonConfig	glue	opens FSCommon.messages, or takes the built-in texts, all six tables
+FSCommonMsgImpl.3	FSCommonConfig	glue	built-in texts of the tape and floppy dialogues
+FSCommonMsgImpl.15	FSCommonConfig	glue	turns one table's texts into the form the text opener takes
+FSCommonMsgImpl.5	FSCommonConfig	glue	built-in texts of the backup parameters
+FSCommonMsgImpl.6	FSCommonConfig	glue	built-in texts of the restore dialogues
+FSCommonMsgImpl.7	FSCommonConfig	glue	built-in texts of the write-once disk dialogues
+FSCommonMsgImpl.4	FSCommonConfig	glue	built-in texts common to the commands ("Done", "Insufficient access.", "Volume Name")
+FSCommonMsgImpl.1	FSCommonConfig	glue	built-in English texts of the backup dialogues; the texts were looked for in Drongo by a script
+FSCommonMsgImpl.9	FSCommonConfig	glue	frees all six tables
+FSCommonMsgImpl.16	FSCommonConfig	glue	frees one table
+FSCommonMsgImpl.8	FSCommonConfig	glue	gives the first table
+FSCommonMsgImpl.12	FSCommonConfig	glue	gives the second table
+FSCommonMsgImpl.13	FSCommonConfig	glue	gives the third table
+FSCommonMsgImpl.10	FSCommonConfig	glue	gives the fourth table
+FSCommonMsgImpl.11	FSCommonConfig	glue	gives the sixth table
+FSCommonMsgImpl.14	FSCommonConfig	glue	gives the fifth table
+BkDeviceImpl.0	FSCommonConfig	glue	module start: no devices
+BkDeviceImpl.3	FSCommonConfig	match	takes a drive for one user at a time; a volume as medium is always free, as here
+BkDeviceImpl.5	FSCommonConfig	scope	lets a drive go
+BkDeviceImpl.2	FSCommonConfig	scope	makes the table of the drives
+BkDeviceImpl.4	FSCommonConfig	scope	a drive's number when none was asked for
+BkDeviceImpl.1	FSCommonConfig	scope	the next floppy, tape or disk drive of a kind
+BkTTYExecA2Impl.0	FSCommonConfig	glue	sets the module's heap
+BkTTYExecA2Impl.8	FSCommonConfig	match	Backup File System: "Backup is already running." first, then the parameters and the backup: backup_file_system
+BkTTYExecA2Impl.10	FSCommonConfig	glue	a new empty parameter record when none are set
+BkTTYExecA2Impl.9	FSCommonConfig	glue	frees the backup's records and tape
+BkTTYExecA2Impl.12	FSCommonConfig	fixed	"Parameters are not set.", "Automatic Backup is waiting to run at", "Use parameters that have been set for this volume?", "Backup will be started immediately.", "Run in background?" with no default: backup_file_system, test a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
+BkTTYExecA2Impl.6	FSCommonConfig	match	Copy Container: volume, container, copy, "Done": exec/fs/backup.rs copy_container
+BkTTYExecA2Impl.14	FSCommonConfig	glue	ends a backup dialogue: the tape or volume and the parameters freed
+BkTTYExecA2Impl.15	FSCommonConfig	scope	the choice between floppy disk, tape and optical disk for a backup; Drongo writes to a volume or a folder of the host
+BkTTYExecA2Impl.16	FSCommonConfig	match	Copy Container's heading with the source volume's name and "Enter full container name, beginning with file drawer name.": copy_container
+BkTTYExecA2Impl.4	FSCommonConfig	differs	the same with the user at the terminal: warnings, "Trouble accessing volume" and "Command cancelled" in backup_file_system; the prompts to change a full tape or floppy have no counterpart
+BkTTYExecA2Impl.5	FSCommonConfig	match	Backup File System run in the background, forked: start_file_backup's thread
+BkTTYExecA2Impl.11	FSCommonConfig	match	the background run's body: "Backup is starting...", the backup, then how it ended: start_file_backup and its log lines
+BkTTYExecA2Impl.7	FSCommonConfig	match	an automatic backup waits for the start time, today's or tomorrow's, runs, and moves on by its frequency in days: file_backups.rs due, in_window and keep_file_backups
+BkTTYExecA2Impl.13	FSCommonConfig	match	an automatic run passes when a backup is already running: keep_file_backups with hold_volume
+BkTTYExecA2Impl.3	FSCommonConfig	differs	a background backup: "Backup is already running.", "Backup is starting...", "The previous Backup was not complete." as server/file_backups.rs start_file_backup and backup_file_system; changing tapes along a chain of devices has no counterpart
+BkTTYExecA2Impl.2	FSCommonConfig	glue	turns the errors of tapes and Write-Once disks into their texts; no such media
+BkTTYExecA2Impl.1	FSCommonConfig	match	why a backup ended, on the terminal or to every Executive, then "Source volume": exec/fs/backup.rs backup_file_system, texts in server/file_backups.rs
+BkTTYExecB2Impl.0	FSCommonConfig	glue	sets the module's heap once more
+BkTTYExecB2Impl.3	FSCommonConfig	match	Restore File System: the volume, the increment data question, "Backup information will be retrieved from the volume.": restore with container false
+BkTTYExecB2Impl.4	FSCommonConfig	glue	frees Restore File System's records
+BkTTYExecB2Impl.7	FSCommonConfig	differs	restores the volume; a missing parent asks "Continue with next file drawer", which cannot come up in Drongo: it makes the drawer again (restore.rs drawer_name)
+BkTTYExecB2Impl.2	FSCommonConfig	fixed	Restore Container: "Restoring to volume", "Enter full container name, beginning with file drawer name.", "Restore using increment data from this volume?": exec/fs/backup.rs restore, test a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
+BkTTYExecB2Impl.5	FSCommonConfig	glue	frees Restore Container's records
+BkTTYExecB2Impl.6	FSCommonConfig	differs	restores the container; a missing parent stops the command there, Drongo makes the drawer and folders again (restore.rs directory)
+BkTTYExecB2Impl.1	FSCommonConfig	glue	closes the medium and gives the device back
+BkTTYExecB2InternalImpl.0	FSCommonConfig	glue	sets this module's heap
+BkTTYExecB2InternalImpl.6	FSCommonConfig	fixed	the restore dialogue: the through date (now offered, not later than now, a day alone meaning all of it), "Confirm each restore", "Suppress feedback", "Skip this backup increment" (no offered), "Continue with Restore": restore, ask_through, test a_restore_goes_back_from_the_first_increment_made_after_its_date
+BkTTYExecB2InternalImpl.7	FSCommonConfig	glue	turns the terminal's page stops on again and frees the names
+BkTTYExecB2InternalImpl.4	FSCommonConfig	match	what a restore says as it goes: each file, "Restore file", duplicates and damaged files skipped, an unreadable index, a busy volume: Asked::about and restore_one
+BkTTYExecB2InternalImpl.1	FSCommonConfig	match	"Backup increment of <date> on Rigid disk <volume>": exec/fs/backup.rs increment_name
+BkTTYExecB2InternalImpl.2	FSCommonConfig	scope	finds the Write-Once disk an increment is on
+BkTTYExecB2InternalImpl.3	FSCommonConfig	glue	remembers which Write-Once volume is open
+BkTTYExecB2InternalImpl.5	FSCommonConfig	scope	chooses the device a tape or Write-Once increment is read from
+BkTTYExecC2Impl.0	FSCommonConfig	glue	sets that module's heap
+BkTTYExecC2Impl.3	FSCommonConfig	match	Delete Obsolete Backup Increments: the volume, then the increments: delete_obsolete
+BkTTYExecC2Impl.5	FSCommonConfig	glue	frees the delete command's records
+BkTTYExecC2Impl.8	FSCommonConfig	fixed	which increments are obsolete: older than what every later complete one still needs by its own cycle: volumes/backup/mod.rs obsolete_increments, test increments_a_cycle_older_than_the_latest_complete_one_are_obsolete; "Confirm each delete", "Deleting...", "Not deleted.": delete_obsolete
+BkTTYExecC2Impl.9	FSCommonConfig	match	an increment's start less its own cycle in days: the needed time in obsolete_increments
+BkTTYExecC2Impl.4	FSCommonConfig	match	Show Backup Index: the source asked, then the contents: show_backup_index
+BkTTYExecC2Impl.6	FSCommonConfig	glue	frees the index command's records
+BkTTYExecC2Impl.7	FSCommonConfig	glue	writes a block to the terminal
+BkTTYExecC2Impl.18	FSCommonConfig	match	the volume's increments newest first, several chosen at once, "Backup increment information for the volume is unavailable." when there are none: show_backup_index with choose_many_as
+BkTTYExecC2Impl.19	FSCommonConfig	glue	frees the choices of Delete Obsolete Backup Increments
+BkTTYExecC2Impl.10	FSCommonConfig	match	one increment shown, "No backup data for source volume." when its drawer holds none: show_backup_index
+BkTTYExecC2Impl.11	FSCommonConfig	match	"Show Backup increment of <name>" and its contents: show_backup_index's loop with show_contents
+BkTTYExecC2Impl.12	FSCommonConfig	scope	reads the directory of a tape or Write-Once disk
+BkTTYExecC2Impl.13	FSCommonConfig	glue	frees the tape directory
+BkTTYExecC2Impl.14	FSCommonConfig	scope	lists the increments on a tape, "There is no backup data on this tape."
+BkTTYExecC2Impl.15	FSCommonConfig	glue	frees the list of lines
+BkTTYExecC2Impl.16	FSCommonConfig	differs	"Select" with a local volume or a specific disk or tape: show_backup_index offers a local volume or an archive file
+BkTTYExecC2Impl.17	FSCommonConfig	match	goes to the volume's increments or to the one medium, and asks "File name" with * offered: show_backup_index, ask_archive
+BkTTYExecC2Impl.2	FSCommonConfig	match	one increment's line: date, medium, volume, "(complete)" or "(incomplete)": increment_name with completeness
+BkTTYExecC2Impl.1	FSCommonConfig	match	what Show Backup Index and the delete say of errors: exec/fs/backup.rs show_contents ("The backup increment information is not available.") and delete_obsolete; tape and Write-Once cases have no counterpart
+BkTTYExecC2Impl.20	FSCommonConfig	glue	frees the parameters of the increment chosen
+BkTTYExecD2Impl.0	FSCommonConfig	glue	sets the module heap here
+BkTTYExecD2Impl.1	FSCommonConfig	match	when a volume comes online its automatic backup is set waiting: server/file_backups.rs keep_file_backups looks at every volume's parameters
+BkTTYExecD2Impl.9	FSCommonConfig	glue	frees the parameters of the automatic start
+BkTTYExecD2Impl.3	FSCommonConfig	match	Stop Backup: only volumes with a backup running are offered, "Backup is not running.", "Stopping backup...": stop_backup
+BkTTYExecD2Impl.4	FSCommonConfig	match	Set Backup Parameters: what is set or running now, the questions, "Automatic Backup is set to run at", "Done": set_backup_parameters
+BkTTYExecD2Impl.10	FSCommonConfig	glue	frees the parameters that were set
+BkTTYExecD2Impl.7	FSCommonConfig	glue	an empty parameter record
+BkTTYExecD2Impl.2	FSCommonConfig	fixed	Show Backup Parameters: labels, values at column 28, "(not set)", start and stop time and frequency only when set: show_backup_parameters, test a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
+BkTTYExecD2Impl.8	FSCommonConfig	glue	frees the shown parameters
+BkTTYExecD2Impl.6	FSCommonConfig	differs	"Select Backup Medium" of the media the server has: choose_medium offers Archive file and Rigid disk
+BkTTYExecD2Impl.5	FSCommonConfig	differs	"Backup volume name" and "Backup file drawer" until the drawer opens; Drongo's restore asks once and says "No backup data for source volume.": restore
+BkTTYExecTapeImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.25	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecTapeImpl.26	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTTYExecWOImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.11	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecWOImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkTTYExecUtilityImpl.0	FSCommonConfig	glue	sets the utility module's heap
+BkTTYExecUtilityImpl.1	FSCommonConfig	differs	which authentication errors ask again; Drongo asks again after any: ask_backup_user
+BkTTYExecUtilityImpl.2	FSCommonConfig	differs	which Clearinghouse errors ask again; its own Clearinghouse always answers Drongo: ask_backup_user
+BkTTYExecUtilityImpl.4	FSCommonConfig	differs	which session errors ask again; Drongo opens no session for the check: ask_backup_user
+BkTTYExecUtilityImpl.8	FSCommonConfig	glue	copies a parameter record
+BkTTYExecUtilityImpl.7	FSCommonConfig	glue	frees a backup's parameters and names
+BkTTYExecUtilityImpl.3	FSCommonConfig	glue	frees a parameter record
+BkTTYExecUtilityImpl.9	FSCommonConfig	fixed	the parameter questions: group, drawer, user and password checked with "continuing...", "Epoch time may not be later than current time.", days in cycle 0 to 90, "Run backup automatically?" only with a cycle, start, stop, frequency up to the cycle: ask_params and ask_backup_user, test a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
+BkTTYExecUtilityImpl.13	FSCommonConfig	match	the texts of a failed backup command: server/file_backups.rs and super::problem
+BkTTYExecUtilityImpl.11	FSCommonConfig	match	"Warning: ..." with the file or container under it: backup_file_system's unread files and Asked::about's duplicates
+BkTTYExecUtilityImpl.10	FSCommonConfig	scope	"Split increment #<1> of <2> for <3> complete."
+BkTTYExecUtilityImpl.6	FSCommonConfig	scope	"<device> is in use."
+BkTTYExecUtilityImpl.12	FSCommonConfig	glue	closes the medium and its device
+BkTTYExecUtilityImpl.5	FSCommonConfig	glue	closes a tape or Write-Once disk
+BkTTYExecUtilityImpl.14	FSCommonConfig	scope	the texts of floppy errors
+BkTTYExecUtilityImpl.15	FSCommonConfig	scope	the texts of cartridge tape errors
+BkTTYExecUtilityImpl.16	FSCommonConfig	scope	the texts of High Capacity tape errors
+BkTTYExecUtilityImpl.17	FSCommonConfig	scope	how the recovery of a tape or Write-Once disk ended ("The last increment was damaged and could not be recovered."): no such media
+BkTTYExecUtilityImpl.18	FSCommonConfig	match	the texts of a backup volume's errors: server/file_backups.rs backup_refused and backup_volume
+BkTTYExecUtilityImpl.19	FSCommonConfig	differs	a Courier error's text; Drongo's backup volume is its own, no connection is made
+BackupEnumerate2Impl.0	FSCommonConfig	glue	module start
+BackupEnumerate2Impl.16	FSCommonConfig	match	the walk over a volume: each file due is copied, each other one gets a placeholder; ends for a stop, for the time, or each hour for a flush: collect and write_items
+BackupEnumerate2Impl.5	FSCommonConfig	match	a full entry of the index for a file copied, with where its copy is: Files.txt has its path, which is where it is in the backup too: Sink::file
+BackupEnumerate2Impl.8	FSCommonConfig	match	an entry that holds the attributes themselves, for a directory or a file with no pages: Sink::directory writes the attributes file
+BackupEnumerate2Impl.1	FSCommonConfig	fixed	a placeholder in the index for a file that is there but not copied this time, by which a restore knows that it still existed: Sink::index writes the path of every file and directory, test a_file_deleted_or_moved_before_the_latest_increment_does_not_come_back_from_an_earlier_one
+BackupEnumerate2Impl.7	FSCommonConfig	fixed	copies one file: one in use, damaged or gone is passed over and noted, the rest go with attributes and content: write_items, test a_file_that_cannot_be_read_is_passed_over_and_stays_due
+BackupEnumerate2Impl.17	FSCommonConfig	glue	closes a file, or keeps it open for its mark
+BackupEnumerate2Impl.4	FSCommonConfig	glue	rounds bytes up to pages
+BackupEnumerate2Impl.2	FSCommonConfig	match	says which file was damaged or busy and goes on: Progress::unread, in the service log
+BackupEnumerate2Impl.13	FSCommonConfig	match	the pages of a file with all its segments: Drongo's files have one content, and what goes with it is in its sidecar
+BackupEnumerate2Impl.3	FSCommonConfig	glue	frees a pathname
+BackupEnumerate2Impl.12	FSCommonConfig	glue	puts a date's time to a second past midnight, for the date stored with each copy
+BackupEnumerate2Impl.15	FSCommonConfig	differs	a file is copied if it was filed or changed since it was last backed up, or that is more than the cycle ago; one dated after the backup's start is passed over there, but copied by write_increment, as a host's clock may be ahead
+BackupEnumerate2Impl.10	FSCommonConfig	match	whether a backup is past its stop time: in_window
+BackupEnumerate2Impl.11	FSCommonConfig	differs	whether an hour has gone since the last flush, so that the files so far are marked; Drongo marks them when the increment ends or is stopped
+BackupEnumerate2Impl.9	FSCommonConfig	glue	puts a file on the list of those copied
+BackupEnumerate2Impl.6	FSCommonConfig	differs	goes on in the walk at the file an increment that was cut short had come to, with entries for the directories on the way; Drongo's next increment takes the files that have no date from the one before, wherever that stopped
+BackupEnumerate2Impl.14	FSCommonConfig	glue	reads a file's attributes and the length of their stored form
+BackupInternal2Impl.0	FSCommonConfig	glue	module start: the table of backups, one row a drive, all empty
+BackupInternal2Impl.5	FSCommonConfig	glue	writes the stored form of the backup parameters
+BackupInternal2Impl.18	FSCommonConfig	fixed	a backup from its start: the medium opened, the increment numbered and logged, files copied and marked, the index written, the end recorded; stops complete, out of time, stopped or failed: back_up, test a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
+BackupInternal2Impl.31	FSCommonConfig	glue	opens the medium of a backup
+BackupInternal2Impl.30	FSCommonConfig	glue	closes the medium
+BackupInternal2Impl.36	FSCommonConfig	glue	makes the index of a backup
+BackupInternal2Impl.32	FSCommonConfig	glue	frees a backup's index
+BackupInternal2Impl.38	FSCommonConfig	glue	frees what a backup made
+BackupInternal2Impl.39	FSCommonConfig	differs	a backup's medium is full: marks what is on it and goes on in another part of the increment; Drongo's increments have one part
+BackupInternal2Impl.40	FSCommonConfig	match	writes the new increment to the log: number, start, "incomplete", kind of medium, user, volume and drawer: the row back_up adds
+BackupInternal2Impl.26	FSCommonConfig	fixed	Copy Container: the container alone to a medium, not logged and nothing marked as backed up: copy_container in volumes/backup/mod.rs, test a_container_is_copied_to_an_archive_file_and_restored_from_it
+BackupInternal2Impl.42	FSCommonConfig	glue	opens the medium of Copy Container
+BackupInternal2Impl.33	FSCommonConfig	glue	closes the medium and the walk of Copy Container
+BackupInternal2Impl.34	FSCommonConfig	glue	makes the index of Copy Container
+BackupInternal2Impl.35	FSCommonConfig	glue	frees the index of Copy Container
+BackupInternal2Impl.41	FSCommonConfig	glue	frees what Copy Container made
+BackupInternal2Impl.37	FSCommonConfig	differs	Copy Container's medium is full: goes on to the next one; an archive of Drongo's is as large as its disk allows
+BackupInternal2Impl.28	FSCommonConfig	glue	frees an attribute list
+BackupInternal2Impl.24	FSCommonConfig	match	a volume's backup state, none for one that has changed drives: file_backups
+BackupInternal2Impl.25	FSCommonConfig	match	notes the process that waits for a volume's automatic backup: Drongo has one clock for all volumes, due in server/file_backups.rs
+BackupInternal2Impl.29	FSCommonConfig	match	the attributes stored with a file: all of the standard ones that say something and every extended one: Drongo writes each file's sidecar line with it, volumes/backup/store.rs
+BackupInternal2Impl.27	FSCommonConfig	glue	gives the stop mark of a row
+BackupInternal2Impl.22	FSCommonConfig	match	stores a volume's backup parameters: set_backup_params
+BackupInternal2Impl.23	FSCommonConfig	match	lets a volume go after a backup, and an automatic one goes on waiting unless it failed for good: the drop of Held
+BackupInternal2Impl.19	FSCommonConfig	match	takes a volume for a backup, error naming it if one runs there: hold_volume
+BackupInternal2Impl.20	FSCommonConfig	match	reads a volume's backup parameters, none set being an error of its own: backup_params
+BackupInternal2Impl.21	FSCommonConfig	match	whether a volume's running backup has been told to stop: Progress::check
+BackupInternal2Impl.17	FSCommonConfig	match	waits for a volume's running backup to stop before a new one, or puts away a waiting one: hold_volume refuses with "Backup is running" and does not wait
+BackupInternal2Impl.6	FSCommonConfig	glue	finds a volume by its name among those there are, and gives its drive and ID
+BackupInternal2Impl.4	FSCommonConfig	match	gives a row to the volume now on the drive, and puts away a waiting process of the one before; error if one runs: hold_volume goes by the volume's name
+BackupInternal2Impl.7	FSCommonConfig	glue	closes the files copied that will not be marked
+BackupInternal2Impl.11	FSCommonConfig	glue	turns a problem of the medium into the reason a backup ended
+BackupInternal2Impl.12	FSCommonConfig	glue	copies a string
+BackupInternal2Impl.13	FSCommonConfig	glue	frees the two lists of files
+BackupInternal2Impl.9	FSCommonConfig	glue	frees a string
+BackupInternal2Impl.1	FSCommonConfig	match	a volume's backup state from its two processes: none, waiting, running or both: Inner in server/file_backups.rs
+BackupInternal2Impl.10	FSCommonConfig	glue	takes a date apart, puts its time to one second past midnight and puts it together again
+BackupInternal2Impl.2	FSCommonConfig	glue	takes the next file off the list of those copied
+BackupInternal2Impl.3	FSCommonConfig	match	reads the backup state again after each file, to see an automatic backup's changed parameters or a stop: Progress::check
+BackupInternal2Impl.14	FSCommonConfig	match	sets a file's backed-up date without changing its other dates, passing over one that is busy or gone: the backed_up_on rows write_increment stores
+BackupInternal2Impl.15	FSCommonConfig	match	marks a volume's running backup to stop: stop_file_backup
+BackupInternal2Impl.16	FSCommonConfig	differs	marks the files copied so far as backed up, a flush at a time, and counts the flush; the date is that of the increment's day, a second past midnight, so what changed earlier on that day goes again the next time. write_increment stores the exact second for each file at the end, for a folder in a drawer also after a stop, for an archive file only once it is whole
+BackupInternal2Impl.8	FSCommonConfig	match	ends an increment that is complete: its last time and state "complete" written to the log and the volume's last complete backup set to its start: write_increment
+BkCommand2Impl.0	FSCommonConfig	glue	module start
+BkCommand2Impl.22	FSCommonConfig	match	Backup File System and an automatic backup, with errors told as reasons and "failed" as the end if there is none better: back_up
+BkCommand2Impl.32	FSCommonConfig	fixed	"The user name is invalid" and "The user password is invalid" told apart before a backup starts: backup_destination, test a_backup_whose_user_is_gone_or_has_another_password_says_which
+BkCommand2Impl.34	FSCommonConfig	match	the end of a backup: names, session and drawer let go and the volume with them: the drop of Held
+BkCommand2Impl.25	FSCommonConfig	scope	closes a tape or disk
+BkCommand2Impl.26	FSCommonConfig	scope	deletes an increment from a tape or disk that is not in the log
+BkCommand2Impl.20	FSCommonConfig	scope	what is written on a tape or disk
+BkCommand2Impl.23	FSCommonConfig	scope	opens a tape or disk to look at it
+BkCommand2Impl.24	FSCommonConfig	match	Restore, with errors told as reasons: restore_one
+BkCommand2Impl.40	FSCommonConfig	match	Restore File System's body: refused while the volume runs a backup, then everything restored: hold_volume and restore
+BkCommand2Impl.29	FSCommonConfig	match	Restore Container, with errors told as reasons: restore in exec/fs/backup.rs
+BkCommand2Impl.41	FSCommonConfig	match	Restore Container's body: the volume from the container's pathname, then the restore of that container: Target and Restore::new
+BkCommand2Impl.18	FSCommonConfig	match	Copy Container, with errors told as reasons: copy_container
+BkCommand2Impl.39	FSCommonConfig	match	Copy Container's body: the container must be there, "no such container" or an illegal name being errors, and is then copied with no line in the log: copy_container, which gives None for one that is not there
+BkCommand2Impl.35	FSCommonConfig	glue	frees what the index text made
+BkCommand2Impl.21	FSCommonConfig	match	Show Backup Index of an increment, with errors told as reasons: show_contents
+BkCommand2Impl.37	FSCommonConfig	match	reads an increment's index and lists what matches the container and file name: show_contents
+BkCommand2Impl.31	FSCommonConfig	match	the order of an index: a directory's entries before those of the next, each directory once: index_lines
+BkCommand2Impl.27	FSCommonConfig	match	gives the parameters of a volume to the dialogues: backup_params
+BkCommand2Impl.28	FSCommonConfig	match	stores the parameters a dialogue made: set_backup_params
+BkCommand2Impl.10	FSCommonConfig	differs	every half of the session's time limit says to the other file service that the restore is still there; Drongo's drawer is on this server
+BkCommand2Impl.3	FSCommonConfig	match	where a file service's name leads, by the Clearinghouse: Drongo's backup volume is on this server, backup_volume in server/file_backups.rs
+BkCommand2Impl.17	FSCommonConfig	match	deletes an increment, with errors told as reasons: delete_increment
+BkCommand2Impl.30	FSCommonConfig	match	deletes an increment's folder in the backup drawer and then its line in the log, which goes even if the folder is gone: delete_increment
+BkCommand2Impl.19	FSCommonConfig	match	hands the increments of a volume, newest first, to a lister: increments
+BkCommand2Impl.12	FSCommonConfig	scope	which media there are: floppy, floppy tape, tape, write-once disk
+BkCommand2Impl.7	FSCommonConfig	glue	adds a date to a string
+BkCommand2Impl.14	FSCommonConfig	match	whether the file name asked for is something other than "*": index_lines, which leaves out empty folders then
+BkCommand2Impl.11	FSCommonConfig	differs	logs on to the backup drawer's file service as the user of the parameters; Drongo checks that user's name, password and rights to the drawer itself
+BkCommand2Impl.2	FSCommonConfig	glue	makes a heap
+BkCommand2Impl.1	FSCommonConfig	glue	frees a heap
+BkCommand2Impl.9	FSCommonConfig	match	a restore's body, of a volume or a container: the first increment from the log by its date, or asked for when the volume has no log, then each before it: restore in exec/fs/backup.rs
+BkCommand2Impl.42	FSCommonConfig	match	the next increment a restore is to read, as the dialogue gives them: restore in exec/fs/backup.rs'
+BkCommand2Impl.33	FSCommonConfig	glue	makes the record of a restore: volume, medium, user and drawer copied into it
+BkCommand2Impl.5	FSCommonConfig	match	sorts the errors of the disk, the network and the file service into the reasons a backup can end for: Stopped
+BkCommand2Impl.13	FSCommonConfig	fixed	the text of Show Backup Index: "Source volume", the date, then each drawer, folder and file under the one it is in, with version and size: index_lines, test a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
+BkCommand2Impl.36	FSCommonConfig	glue	a volume's name with colons between its parts, for a line of the index
+BkCommand2Impl.15	FSCommonConfig	match	checks a backup volume and drawer as they are typed: "no such file service", no Clearinghouse, no such drawer: archive_for and backup_volume in server/file_backups.rs
+BkCommand2Impl.38	FSCommonConfig	match	whether the drawer of a file service the Clearinghouse gave is there: backup_volume
+BkCommand2Impl.4	FSCommonConfig	glue	adds blanks to a string
+BkCommand2Impl.16	FSCommonConfig	differs	logs off the backup drawer's file service; nothing to log off from
+BkCommand2Impl.8	FSCommonConfig	fixed	whether a name matches a pattern, "*" any characters and "#" any one, letters of either case alike: index_lines with matches in xns/filing/attributes.rs, test a_number_sign_in_a_file_name_asked_for_is_any_one_character
+BkCommand2Impl.6	FSCommonConfig	match	splits a pathname at its slashes, one after a single quote mark being part of the name: wanted
+BkFloppyAImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.27	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.26	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyAImpl.25	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyBImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.28	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.26	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.27	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.25	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeAImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFloppyTapeBImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.26	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.27	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.28	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.29	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.25	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkFTDirectoryImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkIndexImpl.0	FSCommonConfig	glue	module start
+BkIndexImpl.15	FSCommonConfig	glue	makes an empty index with a root
+BkIndexImpl.21	FSCommonConfig	glue	an index's memory, to be written out
+BkIndexImpl.22	FSCommonConfig	glue	frees an index
+BkIndexImpl.17	FSCommonConfig	glue	an index's size in pages
+BkIndexImpl.18	FSCommonConfig	match	adds an entry: name, file ID, version, dates and one of three kinds, full, placeholder or with its attributes: a line of Files.txt, and what is in the backup itself says which it is
+BkIndexImpl.19	FSCommonConfig	match	the next entry in depth-first order, for a restore: each reads an archive in the order it was written, which is that one
+BkIndexImpl.20	FSCommonConfig	glue	an entry's parent
+BkIndexImpl.9	FSCommonConfig	glue	the entry after this one in its directory
+BkIndexImpl.10	FSCommonConfig	glue	the first entry of a directory
+BkIndexImpl.23	FSCommonConfig	glue	an entry's fields
+BkIndexImpl.24	FSCommonConfig	glue	an entry's file ID
+BkIndexImpl.25	FSCommonConfig	glue	an entry's version
+BkIndexImpl.26	FSCommonConfig	glue	an entry's attributes, if the index keeps them
+BkIndexImpl.16	FSCommonConfig	glue	an entry's name
+BkIndexImpl.1	FSCommonConfig	glue	gives the part of an entry that says whether it is full, a placeholder or holds its attributes
+BkIndexImpl.4	FSCommonConfig	glue	puts a string into the index
+BkIndexImpl.5	FSCommonConfig	match	joins an entry to its parent directory, which must have come before it or is made known: collect gives a directory before what is in it
+BkIndexImpl.6	FSCommonConfig	glue	makes the table of open directories
+BkIndexImpl.7	FSCommonConfig	glue	frees that table
+BkIndexImpl.2	FSCommonConfig	glue	makes the table of open directories longer
+BkIndexImpl.14	FSCommonConfig	glue	adds a parent to the table of open directories
+BkIndexImpl.11	FSCommonConfig	glue	finds a parent by its file ID
+BkIndexImpl.8	FSCommonConfig	glue	writes an entry's file ID, version and dates
+BkIndexImpl.12	FSCommonConfig	glue	reads an entry's stored attributes
+BkIndexImpl.13	FSCommonConfig	glue	writes an entry's attributes
+BkIndexImpl.3	FSCommonConfig	glue	gives a string of the index
+BkListImpl.0	FSCommonConfig	glue	module start
+BkListImpl.23	FSCommonConfig	differs	for the pause of a flush keeps its path and holds the directory it is in open; Drongo's host files need no pause
+BkListImpl.21	FSCommonConfig	glue	ends a walk
+BkListImpl.27	FSCommonConfig	match	the next item of the walk, or none at its end, and keeps the path to it: collect gives them in the same order
+BkListImpl.24	FSCommonConfig	match	the pathname of an item for what is said of it: Item::path
+BkListImpl.25	FSCommonConfig	glue	makes a walk with the attributes it is to give
+BkListImpl.17	FSCommonConfig	glue	frees an item its user is done with
+BkListImpl.26	FSCommonConfig	glue	begins a walk again where a pause left it
+BkListImpl.22	FSCommonConfig	glue	begins again with the directories above the start
+BkListImpl.10	FSCommonConfig	glue	stops the listing process and waits for it
+BkListImpl.16	FSCommonConfig	match	keeps the path the walk is at, to go on from there after a pause: the dates of the files copied do that, backed_up_on
+BkListImpl.9	FSCommonConfig	glue	closes a directory of the walk
+BkListImpl.18	FSCommonConfig	glue	copies the path the walk is to go on at
+BkListImpl.3	FSCommonConfig	glue	frees a list
+BkListImpl.19	FSCommonConfig	glue	puts a list back among the free ones
+BkListImpl.8	FSCommonConfig	glue	copies an item
+BkListImpl.4	FSCommonConfig	glue	makes an item from a file's attributes
+BkListImpl.5	FSCommonConfig	glue	takes the next item off the ring
+BkListImpl.7	FSCommonConfig	glue	empties the ring
+BkListImpl.2	FSCommonConfig	glue	makes a link of the walk's lists
+BkListImpl.6	FSCommonConfig	match	opens where the walk begins and the directories above it, an error of its own if it has gone: collect gives the error of a folder that has gone
+BkListImpl.20	FSCommonConfig	glue	adds a directory at the end of a path
+BkListImpl.12	FSCommonConfig	differs	the listing process itself, running beside the copying; the same
+BkListImpl.29	FSCommonConfig	match	goes through a directory; one that is in use is given as an item that cannot be read: walk, where one that cannot be read ends the backup with its error
+BkListImpl.28	FSCommonConfig	match	takes each file found, and what is in it if it is a directory; on the way to where a pause was, the earlier ones are passed over: walk in volumes/backup/store.rs
+BkListImpl.11	FSCommonConfig	differs	the listing process puts an item on the ring and waits while it is full; collect lists a drawer first and then copies
+BkListImpl.14	FSCommonConfig	glue	comes up from a directory
+BkListImpl.13	FSCommonConfig	glue	goes down into a directory
+BkListImpl.1	FSCommonConfig	glue	frees an item of the walk
+BkListImpl.15	FSCommonConfig	glue	notes that the listing has ended
+BkMapImpl.0	FSCommonConfig	glue	module start
+BkMapImpl.6	FSCommonConfig	match	a map for the length of a restore from file IDs in the backup to those on the volume: ids and places in Restore
+BkMapImpl.8	FSCommonConfig	glue	closes the map and deletes its file
+BkMapImpl.9	FSCommonConfig	glue	the size of the map's file
+BkMapImpl.10	FSCommonConfig	match	what a file ID of the backup is on the volume now: Restore::places for directories
+BkMapImpl.11	FSCommonConfig	match	notes a file ID, an error if it is there: ids.insert in Restore::entry
+BkMapImpl.12	FSCommonConfig	glue	lets go of an entry of the map
+BkMapImpl.7	FSCommonConfig	glue	writes an entry of the map
+BkMapImpl.3	FSCommonConfig	glue	gives the map's memory
+BkMapImpl.4	FSCommonConfig	glue	makes the map's file
+BkMapImpl.2	FSCommonConfig	glue	makes a key of the map
+BkMapImpl.5	FSCommonConfig	glue	reads a value of the map
+BkMapImpl.1	FSCommonConfig	glue	frees an entry of the map
+BkRtStatsImpl.0	FSCommonConfig	glue	module start
+BkRtStatsImpl.2	FSCommonConfig	differs	gives the counters of one part, cleared if asked; Drongo's Progress counts bytes and files
+BkRtStatsImpl.1	FSCommonConfig	differs	makes the table of the counters of how long each part of a backup takes; Drongo counts no times
+BkSCSIDirectoryImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.25	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.26	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.27	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSIDirectoryImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeAImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkSCSITapeBImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.23	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.25	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.22	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.24	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.19	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.21	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.20	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileAImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.0	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.12	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.14	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.13	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.16	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.15	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.11	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.9	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.1	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.10	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.5	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.6	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.8	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.7	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.3	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.18	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.17	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.2	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkTapeFileBImpl.4	FSCommonConfig	scope	Floppy disk, cartridge tape and High Capacity tape media: Drongo writes a .tar.gz archive in their place, so there is no device, label, split or tape directory to handle
+BkStateImpl.0	FSCommonConfig	glue	module start: the name "Backup Increments Log"
+BkStateImpl.13	FSCommonConfig	match	writes an increment's line again as it ends: the UPDATE in back_up
+BkStateImpl.12	FSCommonConfig	match	deletes an increment's line from the log: delete_increment
+BkStateImpl.4	FSCommonConfig	differs	the page before a line in the log file's chain; rows are put in order by their number
+BkStateImpl.11	FSCommonConfig	glue	frees the list of increments
+BkStateImpl.15	FSCommonConfig	fixed	which increment a restore through a date begins with, the last one that started after it, or the newest: increments_from, test a_restore_goes_back_from_the_first_increment_made_after_its_date
+BkStateImpl.9	FSCommonConfig	match	all increments of a volume, newest first, the one being written left out while a backup runs: increments
+BkStateImpl.19	FSCommonConfig	glue	turns a line of the log into an increment of the list
+BkStateImpl.2	FSCommonConfig	differs	opens the log, a file in SystemFiles, and makes it with ten free pages if it is to be written; Drongo's is the table backup_log
+BkStateImpl.17	FSCommonConfig	glue	reads a line of the log
+BkStateImpl.18	FSCommonConfig	match	reads how a volume's backup stands, "never" when nothing is stored: increments, whose first line says it
+BkStateImpl.20	FSCommonConfig	glue	frees the attributes of entry 18
+BkStateImpl.14	FSCommonConfig	match	adds an increment's line with the next number: the INSERT in write_increment
+BkStateImpl.16	FSCommonConfig	match	stores how a volume's backup stands (last complete, files flushed, where it stopped): the columns finished, complete and files of backup_log
+BkStateImpl.1	FSCommonConfig	glue	writes the stored form of a line of the log
+BkStateImpl.8	FSCommonConfig	differs	finds a free page or makes the log file longer; the database's work
+BkStateImpl.5	FSCommonConfig	differs	finds the last line of the chain; the same
+BkStateImpl.7	FSCommonConfig	differs	the page after a line in the chain; the same
+BkStateImpl.10	FSCommonConfig	differs	takes a line out of the chain; the same as entry 3
+BkStateImpl.3	FSCommonConfig	differs	frees a page of the log file; a row is deleted instead
+BkStateImpl.6	FSCommonConfig	glue	opens the SystemFiles directory of a volume
+BkStorageImpl.0	FSCommonConfig	glue	module start
+BkStorageImpl.3	FSCommonConfig	glue	makes an index's memory
+BkStorageImpl.6	FSCommonConfig	glue	frees it
+BkStorageImpl.4	FSCommonConfig	glue	empties it
+BkStorageImpl.1	FSCommonConfig	glue	takes words from an index's memory, an error when it is full
+BkStorageImpl.5	FSCommonConfig	glue	takes room for a string
+BkStorageImpl.2	FSCommonConfig	glue	pages used of an index's memory
+BkStorageImpl.7	FSCommonConfig	glue	pages left in it
+BkStoreImpl.0	FSCommonConfig	glue	module start
+BkStoreImpl.1	FSCommonConfig	scope	a call passed on to the module for a tape or disk by its kind
+BkStoreImpl.2	FSCommonConfig	glue	frees pages
+BkStoreImpl.3	FSCommonConfig	match	reads the attributes stored with a file, of an older backup too, whose form is turned into today's: Drongo reads its own attributes files, and an increment without a manifest
+BkStoreImpl.4	FSCommonConfig	scope	deletes an increment by the kind of its medium: floppy tape, tape, write-once disk or a drawer
+BkStoreImpl.5	FSCommonConfig	scope	writes a label on a tape or disk by its kind
+BkStoreImpl.6	FSCommonConfig	scope	opens a tape or disk to look at it by its kind
+BkStoreImpl.7	FSCommonConfig	match	opens the medium of a backup or restore by its kind: Place and Sink::create, which know a folder and an archive file
+BkVolumeAImpl.0	FSCommonConfig	glue	module start
+BkVolumeAImpl.22	FSCommonConfig	match	opens the backup drawer for a backup, a restore or a deletion: backup_volume and Sink::create
+BkVolumeAImpl.8	FSCommonConfig	glue	closes the backup drawer and frees what was made for it
+BkVolumeAImpl.6	FSCommonConfig	match	begins an increment, or its next part: its folder and in it a folder for the part and an empty index: Sink::create
+BkVolumeAImpl.10	FSCommonConfig	match	ends an increment or its part: index and description written, "complete" if it is the last: Sink::finish and the row's complete
+BkVolumeAImpl.17	FSCommonConfig	differs	goes to the increment asked for, or the newest or oldest, and connects to the file service again if the session was lost; Drongo's drawer is on this server
+BkVolumeAImpl.7	FSCommonConfig	match	begins a restore from the newest increment: its description read, a folder with none deleted: store::manifest
+BkVolumeAImpl.19	FSCommonConfig	match	goes to the increment before this one and reads its description: increments_in
+BkVolumeAImpl.9	FSCommonConfig	glue	closes an increment's folder
+BkVolumeAImpl.21	FSCommonConfig	match	reads an increment's index; one that cannot be read is an error of its own: store::index
+BkVolumeAImpl.20	FSCommonConfig	match	the stored attributes of a file in the drawer: the attributes files each reads
+BkVolumeAImpl.11	FSCommonConfig	match	puts the content of a file back from the drawer: put_file
+BkVolumeAImpl.5	FSCommonConfig	match	stores one file, attributes and content, in the increment's folder; a copy that was damaged is counted: Sink::file
+BkVolumeAImpl.14	FSCommonConfig	glue	says that there is room for more on the medium
+BkVolumeAImpl.15	FSCommonConfig	match	deletes the increment's folder that was found: delete_increment
+BkVolumeAImpl.16	FSCommonConfig	glue	gives the description of the increment that is open
+BkVolumeAImpl.3	FSCommonConfig	glue	clears a page
+BkVolumeAImpl.13	FSCommonConfig	match	puts the index of an increment into its folder: Sink::index
+BkVolumeAImpl.1	FSCommonConfig	glue	gives the fields of an increment's description to be stored or read
+BkVolumeAImpl.18	FSCommonConfig	glue	gives the fields of a name and a file ID in a description
+BkVolumeAImpl.4	FSCommonConfig	match	finds the newest increment folder made before a date: increments_in, in the order of their dates
+BkVolumeAImpl.2	FSCommonConfig	glue	makes the file service's address from the name in a description
+BkVolumeAImpl.12	FSCommonConfig	glue	bytes to pages
+BkVolumeBImpl.0	FSCommonConfig	glue	module start
+BkVolumeBImpl.4	FSCommonConfig	glue	calls entry 17 with retries
+BkVolumeBImpl.17	FSCommonConfig	match	opens the backup drawer and in it the folder named for the volume backed up, made for a backup and an error for anything else: increment_dir_name puts volume and number in the folder's name instead
+BkVolumeBImpl.2	FSCommonConfig	glue	closes a file
+BkVolumeBImpl.5	FSCommonConfig	glue	calls entry 23 with retries
+BkVolumeBImpl.23	FSCommonConfig	glue	looks for one folder in the drawer
+BkVolumeBImpl.7	FSCommonConfig	glue	calls entry 26 with retries
+BkVolumeBImpl.26	FSCommonConfig	glue	gives attributes of a file in the drawer
+BkVolumeBImpl.9	FSCommonConfig	glue	calls entry 28 with retries
+BkVolumeBImpl.28	FSCommonConfig	match	the increment's folder, "Backup Increment of" and the date: increment_dir_name names it by volume and number, and the manifest holds the date
+BkVolumeBImpl.10	FSCommonConfig	glue	calls entry 20 with retries
+BkVolumeBImpl.20	FSCommonConfig	glue	deletes a folder in the drawer
+BkVolumeBImpl.12	FSCommonConfig	glue	calls entry 22 with retries
+BkVolumeBImpl.22	FSCommonConfig	differs	the folder "Split Increment #" of an increment's part, by which no folder holds too many files; a host folder has no such limit
+BkVolumeBImpl.6	FSCommonConfig	glue	calls entry 34 with retries
+BkVolumeBImpl.34	FSCommonConfig	glue	opens a copy and reads its attributes alone
+BkVolumeBImpl.18	FSCommonConfig	glue	reads a file's attributes alone from its copy
+BkVolumeBImpl.15	FSCommonConfig	glue	calls entry 37 with retries
+BkVolumeBImpl.37	FSCommonConfig	match	stores one file in the increment's folder as one new file, attributes first; a damaged or unreadable original is an error of its own: Sink::file
+BkVolumeBImpl.19	FSCommonConfig	glue	writes a file's attributes and then its content to its copy
+BkVolumeBImpl.3	FSCommonConfig	glue	calls entry 21 with retries
+BkVolumeBImpl.21	FSCommonConfig	match	a copy out of the drawer onto the volume; one that has gone or is damaged is an error of its own: put_file
+BkVolumeBImpl.31	FSCommonConfig	glue	reads the attributes of a copy past and puts its content into the file
+BkVolumeBImpl.14	FSCommonConfig	glue	calls entry 24 with retries
+BkVolumeBImpl.24	FSCommonConfig	glue	writes an index into its file
+BkVolumeBImpl.25	FSCommonConfig	glue	sends an index thirty pages at a time
+BkVolumeBImpl.8	FSCommonConfig	glue	calls entry 27 with retries
+BkVolumeBImpl.27	FSCommonConfig	match	the index is a file of its own, "Backup Index of" and the date: Files.txt in the increment's folder
+BkVolumeBImpl.16	FSCommonConfig	glue	calls entry 29 with retries
+BkVolumeBImpl.29	FSCommonConfig	glue	reads an index from its file
+BkVolumeBImpl.30	FSCommonConfig	glue	receives an index thirty pages at a time
+BkVolumeBImpl.13	FSCommonConfig	glue	calls entry 32 with retries
+BkVolumeBImpl.32	FSCommonConfig	glue	writes a description into the increment's folder
+BkVolumeBImpl.33	FSCommonConfig	glue	sends a description thirty pages at a time
+BkVolumeBImpl.11	FSCommonConfig	glue	calls entry 35 with retries
+BkVolumeBImpl.35	FSCommonConfig	glue	reads a description from the increment's folder
+BkVolumeBImpl.36	FSCommonConfig	glue	receives a description thirty pages at a time
+BkVolumeBImpl.1	FSCommonConfig	differs	does a call to the backup drawer's file service up to so many times, a second apart, before it gives up; Drongo's drawer is on this server
+BkWriteOnceStoreImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.20	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.21	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.19	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.23	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.18	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.11	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.24	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.22	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.16	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.14	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.15	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.17	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.12	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceStoreImpl.13	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.11	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.14	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.13	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.18	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.17	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.12	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.16	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.19	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.20	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.25	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.21	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.24	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.15	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.22	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.23	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWriteOnceRestoreImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.14	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.15	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.16	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.17	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.11	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.18	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.19	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.13	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.20	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.23	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.24	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.25	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.21	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.22	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.12	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+BkWODirectoryImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+RestoreEnumerate2Impl.0	FSCommonConfig	glue	module start: the names of three extended attributes left out of a restore
+RestoreEnumerate2Impl.19	FSCommonConfig	fixed	the walk over an index: the newest increment decides which files there were, a placeholder there waits for its copy in an earlier one, and what the newest does not have is passed over: listed in Restore::entry, test a_file_deleted_or_moved_before_the_latest_increment_does_not_come_back_from_an_earlier_one
+RestoreEnumerate2Impl.21	FSCommonConfig	glue	closes what the walk had open and the volume with it
+RestoreEnumerate2Impl.22	FSCommonConfig	fixed	makes a file or directory that is not there under its file ID: one of the same name is told as a duplicate if names must be unique, confirmed first if each is to be: Found::Duplicate, test a_restore_through_a_date_undoes_later_changes_and_leaves_moved_files_where_they_are
+RestoreEnumerate2Impl.23	FSCommonConfig	match	takes up the next entry: its new parent, opened and noted as the directory being filled, and its path: Restore::directory with places
+RestoreEnumerate2Impl.24	FSCommonConfig	differs	deletes a directory that was made for the restore and into which nothing came; Drongo makes none before a file goes into it
+RestoreEnumerate2Impl.1	FSCommonConfig	glue	closes a file
+RestoreEnumerate2Impl.8	FSCommonConfig	match	whether a file was made after the time wanted, by the date stored with its copy: the created_on test in Restore::entry
+RestoreEnumerate2Impl.9	FSCommonConfig	differs	makes the file; if its version is taken it is made again without one, and gets the next: Drongo keeps the backup's own version number where it is free and replaces the file there
+RestoreEnumerate2Impl.14	FSCommonConfig	match	what comes back at the top of a volume is made a file drawer again: Restore::directory with add_drawer
+RestoreEnumerate2Impl.17	FSCommonConfig	glue	puts together an entry's pathname from its parents in the index
+RestoreEnumerate2Impl.6	FSCommonConfig	match	puts one entry back, new or over the file there: attributes from the index or the copy, then the content; a damaged copy or a name in use is said and passed over: Restore::entry
+RestoreEnumerate2Impl.25	FSCommonConfig	glue	frees what one entry took
+RestoreEnumerate2Impl.7	FSCommonConfig	match	turns stored attributes into those of a file, what is not stored set to nothing: parse_sidecar
+RestoreEnumerate2Impl.20	FSCommonConfig	glue	error for an extended attribute stored twice
+RestoreEnumerate2Impl.3	FSCommonConfig	fixed	a file made and changed after the time wanted is left out of the restore: Restore::entry, test a_restore_through_a_date_undoes_later_changes_and_leaves_moved_files_where_they_are
+RestoreEnumerate2Impl.16	FSCommonConfig	differs	a file whose name is taken by another file gets one more than its newest version; Drongo does that only for Existing::NewVersion, and else keeps the backup's own number
+RestoreEnumerate2Impl.11	FSCommonConfig	match	whether the copy takes the place of the file there: not changed after the time wanted, and the one there changed after that time or older than the copy: Existing::AsOf in Restore::entry
+RestoreEnumerate2Impl.13	FSCommonConfig	match	whether a date is at or after another: the comparisons on Existing::AsOf
+RestoreEnumerate2Impl.2	FSCommonConfig	match	whether a date is after another, one that was never set being after all: the comparisons on Existing::AsOf
+RestoreEnumerate2Impl.15	FSCommonConfig	glue	gives the file ID of an entry's parent in the index
+RestoreEnumerate2Impl.18	FSCommonConfig	glue	takes the version out of an attribute list
+RestoreEnumerate2Impl.4	FSCommonConfig	glue	takes away the directory's own setting that kept a file out, for another try
+RestoreEnumerate2Impl.5	FSCommonConfig	glue	gives a file's ID
+RestoreEnumerate2Impl.12	FSCommonConfig	match	a directory is closed with its own date put back once what is in it has been restored: Restore::write_attributes
+RestoreEnumerate2Impl.10	FSCommonConfig	glue	opens a file by its name in a directory, a "(" in it quoted
+RestoreInternal2Impl.0	FSCommonConfig	glue	module start
+RestoreInternal2Impl.10	FSCommonConfig	match	a restore of one container, whose pathname must be one: wanted
+RestoreInternal2Impl.11	FSCommonConfig	match	a restore of everything: the same with no container
+RestoreInternal2Impl.9	FSCommonConfig	glue	gives the address of the backup drawer's file service
+RestoreInternal2Impl.3	FSCommonConfig	fixed	goes over the increments one after the other, newest first, until told to stop, and asks before each: restore and increments_from, test a_restore_goes_back_from_the_first_increment_made_after_its_date
+RestoreInternal2Impl.4	FSCommonConfig	match	finds a container in an index by its pathname, part by part from the drawer on: inside in volumes/backup/restore.rs
+RestoreInternal2Impl.13	FSCommonConfig	match	whether an entry has the name, letters of either case alike, and the version if one was given: inside, which any_twin helps with version 1
+RestoreInternal2Impl.12	FSCommonConfig	match	looks through the entries of one directory of an index for a name and version: on_the_way, a part of a path at a time
+RestoreInternal2Impl.5	FSCommonConfig	match	the entry after all that is in a directory, where a container ends or a skipped directory is passed over: inside
+RestoreInternal2Impl.6	FSCommonConfig	match	goes to the increment before the one just read, by the log's chain or by asking where there is no log, and says whether there is one: the list increments_from gives
+RestoreInternal2Impl.17	FSCommonConfig	differs	asks for the medium of the next increment when the volume has no log, again until it is accepted; Drongo finds a volume's increments in the backup drawer by itself: increments_in
+RestoreInternal2Impl.22	FSCommonConfig	glue	copies the answer on the next medium into the restore's record
+RestoreInternal2Impl.14	FSCommonConfig	match	asks whether to go on with an increment, if each is to be confirmed: restore in exec/fs/backup.rs
+RestoreInternal2Impl.15	FSCommonConfig	glue	whether the medium asked for is the one already open: same kind, service and drawer
+RestoreInternal2Impl.1	FSCommonConfig	glue	opens the medium of a restore
+RestoreInternal2Impl.7	FSCommonConfig	match	the container out of one increment, over its folders if it is split; one that does not hold it is told as such: Restore::from
+RestoreInternal2Impl.16	FSCommonConfig	glue	makes the index of an increment
+RestoreInternal2Impl.19	FSCommonConfig	glue	frees the index of an increment
+RestoreInternal2Impl.18	FSCommonConfig	differs	the directory the container was in must be on the volume, else the restore ends; Drongo makes missing folders and drawers again from the backup's own: Restore::directory
+RestoreInternal2Impl.8	FSCommonConfig	match	everything out of one increment, over its folders if it is split: Restore::from with an empty container
+RestoreInternal2Impl.20	FSCommonConfig	glue	makes the index of the restore of a whole volume
+RestoreInternal2Impl.21	FSCommonConfig	glue	frees the index of the restore of a whole volume
+RestoreInternal2Impl.2	FSCommonConfig	glue	gives the first entry of an index that is no placeholder
+FSWORMCommonMsgImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FSWORMCommonMsgImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.16	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.21	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.11	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.25	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.27	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.15	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.22	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.24	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.13	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.14	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.26	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.23	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.12	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.17	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.19	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.20	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+WORMTTYExecImpl.18	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.0	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.19	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.20	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.21	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.22	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.16	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.24	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.25	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.26	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.27	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.28	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.29	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.30	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.9	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.7	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.33	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.17	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.18	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.3	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.1	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.5	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.8	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.15	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.23	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.13	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.12	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.11	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.10	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.2	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.4	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.14	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.31	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.32	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.6	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.34	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+CommonWORMVolumeOpsImpl.35	FSCommonConfig	scope	Write-Once (optical) disks: a .tar.gz archive takes their place in Drongo
+FileSDFImpl.0	FileSDF	glue	module start of the software option table
+FileSDFImpl.1	FileSDF	scope	the File Service's software option and its texts: licensing
