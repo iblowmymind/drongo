@@ -7,6 +7,7 @@
 //! - `fleet`: the servers watched, each polled on a thread of its own.
 //! - `history`, `alarms`: trends and conditions from the polls.
 //! - `saved`: the servers and preferences kept between runs.
+//! - `archive_facts`: what a PARC archive download records about its files.
 //! - `base64`: files sent to and from the API.
 //! - `xerox_path`: paths on a volume, as Xerox software writes them.
 //! - `i18n`: the words on screen, from the Fluent files in `locales/`.
@@ -53,6 +54,7 @@
 #[macro_use]
 pub mod i18n;
 pub mod alarms;
+pub mod archive_facts;
 pub mod base64;
 pub mod client;
 pub mod file_types;
