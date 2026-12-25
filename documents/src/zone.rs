@@ -58,7 +58,7 @@ impl From<u16> for Kind {
             3 => Kind::Filler,
             4 => Kind::List,
             6 => Kind::Page,
-            29 | 32 | 37 => Kind::Chart,
+            27 | 30 | 32 | 37 => Kind::Chart,
             33 => Kind::Drawn(Figure::Curve),
             34 => Kind::Drawn(Figure::Ellipse),
             35 => Kind::GraphicsFrame,

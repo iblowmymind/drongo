@@ -111,11 +111,23 @@ pub(crate) mod made {
     /// column's top, with drawn shapes in it: the class of each and its
     /// record, from its place on.
     pub fn drawing(shapes: &[(u16, Vec<u16>)]) -> Vec<u8> {
+        framed(shapes, None)
+    }
+
+    /// The same, with the shapes in a chart of this class.
+    pub fn chart(class: u16, shapes: &[(u16, Vec<u16>)]) -> Vec<u8> {
+        framed(shapes, Some(class))
+    }
+
+    fn framed(shapes: &[(u16, Vec<u16>)], chart: Option<u16>) -> Vec<u8> {
         let mut tree = Tree::new();
         let mut next = 0;
         for (class, record) in shapes.iter().rev() {
             let (place, rest) = record.split_at(4);
             next = tree.node(*class, &[&[0, next, 0, 0], place, &[0; 6], rest].concat());
+        }
+        if let Some(class) = chart {
+            next = tree.node(class, &[0, 0, 0, 0, 0, 0, 100, 59, 0, 0, 0, 0, 0, 0, next]);
         }
         let frame = tree.node(35, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, next, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
@@ -181,6 +193,21 @@ pub(crate) mod made {
             (CHARACTERS, 1, text("c d ")),
             (BLOCK, below, Vec::new()),
             (CHARACTERS, 1, text("ef")),
+        ];
+        with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
+    }
+
+    /// A paragraph in a block that counts so many lines, and what the block
+    /// below it holds.
+    pub fn flowing(content: &str, lines: u16, next: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let block = tree.node(53, &[0, below, 0, 0, lines, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let runs = [
+            (BLOCK, block, Vec::new()),
+            (CHARACTERS, 1, text(content)),
+            (BLOCK, below, Vec::new()),
+            (CHARACTERS, 1, text(next)),
         ];
         with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
     }
@@ -359,7 +386,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{flowing, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -486,6 +513,29 @@ fn the_number_of_a_footnote_is_shown_and_its_paragraph_goes_on_in_the_next_block
     // paragraph's last.
     let lines = drawn(&footnote(), &[pictures(1, 10, TEN)]);
     assert_eq!(lines, [vec![10, 20, 30, 40, 50, 100], vec![10, 20]]);
+}
+
+#[test]
+fn a_word_divided_between_two_blocks_gets_its_hyphen() {
+    let lines = drawn(&flowing("|ab cd", 1, "ef"), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines[0], [10, 20, 80, 90, 100]);
+}
+
+#[test]
+fn the_last_line_of_a_block_is_spread_when_only_an_anchor_is_left_for_the_next() {
+    let first = |lines| drawn(&flowing("|ab cd ", lines, "|ef"), &[pictures(1, 10, TEN)]).remove(0);
+    assert_eq!(first(1), [10, 20, 40, 50]);
+    assert_eq!(first(2), [10, 20, 90, 100]);
+}
+
+#[test]
+fn a_character_set_is_chosen_even_when_the_choice_is_cut_between_two_runs() {
+    let mut run = xchar::Run::OneSet(0);
+    let codes = ["a\u{FF}", "\u{21}b", "\u{FF}\u{FF}", "\0\u{22}", "c"].map(|piece| {
+        let mut chars = piece.chars();
+        std::iter::from_fn(|| xchar::next(&mut chars, &mut run)).collect::<Vec<_>>()
+    });
+    assert_eq!(codes, [vec![0x61], vec![0x2162], vec![], vec![], vec![0x2263]]);
 }
 
 #[test]
@@ -748,4 +798,21 @@ fn a_document_tells_the_fonts_it_misses() {
     assert_eq!(document.missing(&resources), [modern]);
     resources.fonts.add(&pictures(2, 6, 300)).unwrap();
     assert_eq!(document.missing(&resources), []);
+}
+
+#[test]
+fn bar_line_and_pie_charts_and_joined_shapes_show_what_they_are_made_of() {
+    let (_, class, record, _) = made::real_shapes().remove(0);
+    let line = [(class, record)];
+    let alone = shape(&made::drawing(&line));
+    for chart in [27, 32, 37, 30] {
+        assert_eq!(shape(&made::chart(chart, &line)), alone);
+    }
+}
+
+#[test]
+fn an_ellipse_a_point_high_has_no_outline() {
+    let ellipse = |height| (34, vec![8, 8, 40, height, 2, 0x1000, 0, 1, 1, 1, 0, 0]);
+    assert_eq!(shape(&made::drawing(&[ellipse(1)])), shape(&made::drawing(&[])));
+    assert_ne!(shape(&made::drawing(&[ellipse(2)])), shape(&made::drawing(&[])));
 }

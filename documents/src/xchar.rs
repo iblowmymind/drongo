@@ -7,11 +7,17 @@ use std::cmp::Ordering;
 /// character now takes two bytes.
 const SELECT: u8 = 0xFF;
 
-/// How the next bytes of a string are read.
+/// How the next byte of a string is read. A selection or a character can
+/// be cut between two pieces of text.
 #[derive(Debug, Clone, Copy)]
 pub enum Run {
     OneSet(u8),
     TwoBytes,
+    /// After the first byte of a character of two bytes.
+    Second(u8),
+    /// After one `SELECT`, and after two.
+    Selecting,
+    SelectingTwo,
 }
 
 /// The character codes of a string, the character set in the high byte.
@@ -27,19 +33,17 @@ pub(crate) fn next(chars: &mut impl Iterator<Item = char>, run: &mut Run) -> Opt
     loop {
         let c = chars.next()?;
         let Ok(b) = u8::try_from(c) else { return Some(c as u32 as u16) };
-        let mut byte = || chars.next().map(|c| c as u32 as u8);
-        if b != SELECT {
-            return Some(match *run {
-                Run::OneSet(set) => u16::from_be_bytes([set, b]),
-                Run::TwoBytes => u16::from_be_bytes([b, byte()?]),
-            });
-        }
-        *run = match byte()? {
-            SELECT => {
-                byte()?;
-                Run::TwoBytes
+        *run = match (*run, b) {
+            (Run::Selecting, SELECT) => Run::SelectingTwo,
+            (Run::Selecting, set) => Run::OneSet(set),
+            (Run::SelectingTwo, _) => Run::TwoBytes,
+            (Run::Second(set), _) => {
+                *run = Run::TwoBytes;
+                return Some(u16::from_be_bytes([set, b]));
             }
-            set => Run::OneSet(set),
+            (Run::OneSet(_) | Run::TwoBytes, SELECT) => Run::Selecting,
+            (Run::OneSet(set), _) => return Some(u16::from_be_bytes([set, b])),
+            (Run::TwoBytes, set) => Run::Second(set),
         };
     }
 }

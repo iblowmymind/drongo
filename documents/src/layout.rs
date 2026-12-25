@@ -121,6 +121,11 @@ fn shown(code: u16) -> u16 {
     }
 }
 
+/// The characters a word is made of.
+fn letter(code: u16) -> bool {
+    matches!(code, 0x27 | 0x41..=0x5A | 0x61..=0x7A | 0xC0..=0xFF)
+}
+
 impl<'a> Layout<'a> {
     pub fn new(text: &'a Text, resources: &'a Resources, number: String) -> Layout<'a> {
         Layout { text, resources, number }
@@ -136,9 +141,14 @@ impl<'a> Layout<'a> {
             let first = text[at].code == NEW_PARAGRAPH;
             let right = block.size.width - paragraph.right - block.right;
             let (mut line, next, mut end) = self.line(&text, at, paragraph, block.left, right)?;
-            let runs_on = next == text.len() && self.text.runs_on(block.at);
+            // A block counts one line more than its text fills when only an
+            // anchor is left for its last line.
+            let anchors_follow = lines.len() + 2 == block.lines;
+            let runs_on = next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
-                (line, end) = (Self::trimmed(line), End::Full);
+                end = End::Full;
+                self.hyphened(&mut line, text.last());
+                line = Self::trimmed(line);
             }
             let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
             Self::align(&mut line, paragraph, right, if last { End::Ended } else { end });
@@ -308,6 +318,15 @@ impl<'a> Layout<'a> {
         Ok((line, at, End::Ended))
     }
 
+    /// A word divided between two blocks is stored without its hyphen.
+    fn hyphened(&self, line: &mut Vec<Placed<'a>>, last: Option<&Character>) {
+        let (Some(end), Some(last)) = (line.last(), last.filter(|c| letter(c.code))) else { return };
+        let Some(style) = self.text.styles.get(usize::from(last.style)) else { return };
+        let (glyph, raised) = self.glyph(style, HYPHEN);
+        let width = glyph.map_or(0, |g| g.width);
+        line.push(Placed { x: end.x + end.width, width, glyph, style: *style, raised, role: Role::Text });
+    }
+
     /// The width of a hyphen on paper.
     fn hyphen(&self, style: &Style) -> i32 {
         self.glyph(style, HYPHEN).0.map_or(0, |g| g.mica)
@@ -320,18 +339,14 @@ impl<'a> Layout<'a> {
             (true, Language::English) => self.resources.dictionaries.iter().find(|d| d.language() == Lexicon::US_ENGLISH)?,
             (true, Language::Other(_)) | (false, _) => return None,
         };
-        let letter = |c: &Character| match c.code {
-            0x27 | 0x41..=0x5A | 0x61..=0x7A => true,
-            code => (0xC0..0x100).contains(&code),
-        };
         let from = fold.map_or(begin, |f| f.next);
-        let first = from + text[from..].iter().position(letter)?;
+        let first = from + text[from..].iter().position(|c| letter(c.code))?;
         let rest = text[first..].iter().take_while(|c| !matches!(c.code, SPACE | NEW_LINE | NEW_PARAGRAPH | TAB));
         // A word with a hyphen of its own is divided nowhere else.
         if rest.clone().any(|c| matches!(c.code, HYPHEN | SOFT_HYPHEN)) {
             return None;
         }
-        let word: Vec<u16> = rest.take_while(|c| letter(c)).map(|c| c.code).collect();
+        let word: Vec<u16> = rest.take_while(|c| letter(c.code)).map(|c| c.code).collect();
         let fits = |&&(at, end): &&(usize, i32)| {
             let style = self.text.styles.get(usize::from(text[at].style));
             style.is_some_and(|s| end + self.hyphen(s) <= limit)

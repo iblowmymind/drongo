@@ -723,7 +723,8 @@ impl Tracer<'_> {
     fn ellipse(&mut self, area: Area, line: Option<Line>, fill: Option<Fill>) {
         let Area { x, y, width, height } = area;
         if width <= 1 || height <= 1 {
-            return self.rectangle(area, line, fill);
+            // An outline of one row or column of pixels is not drawn.
+            return self.rectangle(area, None, fill);
         }
         let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed);
         let top = point(x + width / 2, y);

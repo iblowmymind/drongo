@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: text pages, tables, footnotes and basic graphics of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
+**Today: text pages, tables, footnotes, charts and basic graphics of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
 
 ## How to read a cell
 
@@ -71,6 +71,7 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 | A report's outlook, page 1 | headings, justified text, a table with a heading row, aligned columns and rows, a caption | 0 of 484,704 |
 | The same, page 2 | hyphenated and justified text, headings in color, a page number | 0 of 484,704 |
 | A report's summary, pages 1 to 3 | a table with money, a line chart, a footnote and its number, a paragraph going on in a second block | 0 of 484,704 on each |
+| Chapters 2 to 6 of the report, 17 pages | bar, line and pie charts, sketches, tables, footnotes, text that runs on from page to page, words divided between pages | 0 of 484,704 on 13 pages, 1 to 3 on three, 319 on one: its equation is not drawn yet |
 | Text 1 | 35 mixes of raised, lowered, underlined, struck and slanted text | 0 of 484,704 |
 | Small 1, Small 2 | raised and lowered text in every size | 0 of 484,704 |
 | Align 1, Lines 9, Hyphens 1 | alignment, justifying, margins, spaces and line heights of paragraphs, hyphenation | 0 of 484,704 on each |
@@ -94,7 +95,7 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 
 The pages from Text 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
 
-Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: charts other than line charts, bitmaps, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: equations, bitmaps, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
 
 ## Where the versions come from
 
