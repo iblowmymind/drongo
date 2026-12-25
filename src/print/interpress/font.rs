@@ -38,8 +38,9 @@ pub enum Face {
     /// Character operators that move the position themselves, a font as
     /// Interpress 2.1 has it (XSIS 048404 §4.9.1).
     Operators(Rc<Vector>),
-    /// A built-in stroke face.
-    Stroke(Builtin),
+    /// A built-in stroke face, and how the codes a master shows become its
+    /// own, those of `Version::Xc111`.
+    Stroke(Builtin, CodeMap),
     /// A printer font's bitmaps, the size nearest the one shown, and how
     /// the codes a master shows become the font's codes.
     Printer { font: Rc<PrinterFont>, map: CodeMap },
@@ -130,7 +131,7 @@ impl Face {
             Face::Masks { masks, metrics, alternates, t, substitute, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), alternates: alternates.clone(), t: *t, substitute: *substitute, map },
             Face::Empty => Face::Empty,
             Face::Operators(v) => Face::Operators(v.clone()),
-            Face::Stroke(b) => Face::Stroke(*b),
+            Face::Stroke(b, _) => Face::Stroke(*b, map),
             Face::Printer { font, .. } => Face::Printer { font: font.clone(), map },
             Face::Joined { face, japanese } => Face::Joined { face: Rc::new(face.mapped(map)), japanese: japanese.clone() },
         }
@@ -145,7 +146,7 @@ impl Face {
                 Some(m) => matches!(m.get(map.code(c)), Some(Value::Vec(_))),
                 None => matches!(masks.get(map.code(c)), Some(Value::Op(_))),
             },
-            Face::Stroke(b) => stroke(*b, c).is_some(),
+            Face::Stroke(b, map) => stroke(*b, map.code(c)).is_some(),
             Face::Printer { font, map } => u16::try_from(map.code(c)).is_ok_and(|c| font.glyph(c, 1.0).is_some()),
             Face::Joined { face, .. } => face.has(c),
         }
@@ -205,12 +206,13 @@ impl Face {
                 None => match font.glyph(PRINTER_SUBSTITUTE, em) {
                     Some(found) => {
                         substituted(me);
-                        dots(found)
+                        let (to_master, mark, _) = dots(found);
+                        (to_master, mark, Metrics::missing(Correction::None))
                     }
-                    None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
+                    None => (f.m, missing(me, 0.05), Metrics::missing(Correction::None)),
                 },
             },
-            Face::Stroke(b) => match stroke(*b, c) {
+            Face::Stroke(b, map) => match stroke(*b, map.code(c)) {
                 Some(g) => (f.m, Mark::Strokes(*b, g), Metrics::plain(c, (g.advance, 0.0))),
                 None => (f.m, missing(me, 0.05), Metrics::missing(Correction::Mask)),
             },
@@ -369,11 +371,22 @@ impl Metrics {
         Metrics { escapement: (0.5, 0.0), amplified: false, correction }
     }
 
-    /// For a face with widths alone: the space is its one amplifying
-    /// character.
+    /// For a face with widths alone.  The space is its one amplifying
+    /// character; Japanese and Chinese ones take up a line's correction as
+    /// a space does (`ImagerCDTypefaceImpl.CDAmplified`, `CDCorrection`).
     fn plain(c: i64, escapement: (f64, f64)) -> Metrics {
         let space = c == 0x20;
-        Metrics { escapement, amplified: space, correction: if space { Correction::Space } else { Correction::Mask } }
+        Metrics { escapement, amplified: space, correction: if space || is_ideographic(c) { Correction::Space } else { Correction::Mask } }
+    }
+}
+
+/// Whether a character stands in a square of its own, by its character set:
+/// kana, kanji, Chinese, and some of the punctuation between them.
+fn is_ideographic(c: i64) -> bool {
+    match (c >> 8, c & 0xff) {
+        (0x24 | 0x25 | 0x30..=0x7e | 0xa1..=0xd4, _) => true,
+        (0x21, c) => matches!(c, 0x21..=0x3c | 0x56..=0x59),
+        _ => false,
     }
 }
 
@@ -480,41 +493,90 @@ fn parse_hershey(src: &str) -> Vec<Glyph> {
 /// when the font is of another version of the Xerox Character Code
 /// Standard than the name asked for (SDS 14 Imaging Basics,
 /// ImagerTypefaceImpl.GetCharMappingProc and ImagerTypefaceJDExtras
-/// MapXC111ToXC133, MapXC133ToXC111: the one code they change is the
-/// hyphen, 55B in XC1-1-1 and 167055B in XC1-3-3).
+/// SetMappingProc).  Between XC1-1-1 and XC1-3-3 one code changes, the
+/// hyphen's, 55B in the first and 167055B in the second.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CodeMap {
     Same,
     Xc111ToXc133,
     Xc133ToXc111,
+    /// From the standard of 1982, by `FROM_XC82`.
+    Xc82ToXc1,
 }
 
 const XC111_HYPHEN: i64 = 0x2D;
 const XC133_HYPHEN: i64 = 0xEE2D;
+
+/// The characters the standard of 1982 has at other codes: the first and
+/// last code of a run, and the first's code since (SDS 14 Imaging Basics,
+/// XC82ToStandardImpl): Greek, the telephone, and the letters that carry
+/// an accent.
+const FROM_XC82: [(i64, i64, i64); 37] = [
+    (0x2621, 0x2622, 0x2641),
+    (0x2623, 0x2625, 0x2644),
+    (0x2626, 0x2630, 0x2649),
+    (0x2631, 0x2632, 0x2655),
+    (0x2633, 0x2638, 0x2658),
+    (0x2641, 0x2642, 0x2661),
+    (0x2643, 0x2645, 0x2664),
+    (0x2646, 0x2650, 0x2669),
+    (0x2651, 0x2652, 0x2675),
+    (0x2653, 0x2658, 0x2678),
+    (0x2660, 0x2660, 0x2626),
+    (0x2661, 0x2661, 0x2625),
+    (0x2662, 0x2662, 0x2627),
+    (0xF07E, 0xF07E, 0x2677),
+    (0xF128, 0xF129, 0xF127),
+    (0xF131, 0xF134, 0xF1A1),
+    (0xF138, 0xF139, 0xF1A7),
+    (0xF141, 0xF143, 0xF130),
+    (0xF148, 0xF148, 0xF135),
+    (0xF151, 0xF153, 0xF1B0),
+    (0xF158, 0xF158, 0xF1B5),
+    (0xF161, 0xF163, 0xF13E),
+    (0xF168, 0xF168, 0xF144),
+    (0xF171, 0xF173, 0xF1BE),
+    (0xF178, 0xF178, 0xF1C4),
+    (0xF1A1, 0xF1A4, 0xF14F),
+    (0xF1A8, 0xF1A8, 0xF154),
+    (0xF1B1, 0xF1B4, 0xF1CF),
+    (0xF1B8, 0xF1B8, 0xF1D4),
+    (0xF1C1, 0xF1C3, 0xF15F),
+    (0xF1C8, 0xF1C8, 0xF165),
+    (0xF1D1, 0xF1D3, 0xF1DF),
+    (0xF1D8, 0xF1D8, 0xF1E5),
+    (0xF24A, 0xF24A, 0xF12D),
+    (0xF25A, 0xF25A, 0xF1AD),
+    (0xF3C4, 0xF3C4, 0xF14C),
+    (0xF3D4, 0xF3D4, 0xF1CC),
+];
 
 impl CodeMap {
     pub fn code(self, c: i64) -> i64 {
         match self {
             CodeMap::Xc111ToXc133 if c == XC111_HYPHEN => XC133_HYPHEN,
             CodeMap::Xc133ToXc111 if c == XC133_HYPHEN => XC111_HYPHEN,
+            CodeMap::Xc82ToXc1 => FROM_XC82.iter().find(|(first, last, _)| (*first..=*last).contains(&c)).map_or(c, |(first, _, since)| since + c - first),
             _ => c,
         }
     }
 
     /// From the version a name asks for to the version of the font found.
-    fn between(asked: &str, found: &str) -> CodeMap {
-        match (Version::of(asked), Version::of(found)) {
+    fn between(asked: Version, found: Version) -> CodeMap {
+        match (asked, found) {
             (Version::Xc111, Version::Xc133) => CodeMap::Xc111ToXc133,
             (Version::Xc133, Version::Xc111) => CodeMap::Xc133ToXc111,
+            (Version::Xc82, Version::Xc111 | Version::Xc133) => CodeMap::Xc82ToXc1,
             _ => CodeMap::Same,
         }
     }
 }
 
 /// The character code versions GetCharMappingProc tells apart: XC1-1-1,
-/// and XC1-3-3 with XC1-2-2, XC1 and XC2 (the same codes).
+/// XC1-3-3 with XC1-2-2, XC1 and XC2 (the same codes), and XC82-0-0.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Version {
+    Xc82,
     Xc111,
     Xc133,
     Other,
@@ -523,6 +585,7 @@ enum Version {
 impl Version {
     fn of(name: &str) -> Version {
         match name.split('/').nth(1).unwrap_or("") {
+            v if v.eq_ignore_ascii_case("xc82-0-0") => Version::Xc82,
             v if v.eq_ignore_ascii_case("xc1-1-1") => Version::Xc111,
             v if ["xc1-3-3", "xc1-2-2", "xc1", "xc2"].iter().any(|x| v.eq_ignore_ascii_case(x)) => Version::Xc133,
             _ => Version::Other,
@@ -745,7 +808,7 @@ pub fn characters(file: &[u8]) -> Option<Vec<u16>> {
         Face::Masks { masks, .. } => Some(masks.codes().into_iter().filter(|c| matches!(masks.get(*c), Some(Value::Op(_)))).filter_map(|c| u16::try_from(c).ok()).collect()),
         Face::Operators(v) => Some((v.lower..).zip(&v.items).filter(|(_, x)| matches!(x, Value::Op(_))).filter_map(|(c, _)| u16::try_from(c).ok()).collect()),
         Face::Printer { font, .. } => Some(font.codes()),
-        Face::Empty | Face::Stroke(_) | Face::Joined { .. } => None,
+        Face::Empty | Face::Stroke(..) | Face::Joined { .. } => None,
     }
 }
 
@@ -784,7 +847,7 @@ impl Cache {
                 undrawable.push(found.name().to_string());
                 continue;
             };
-            let face = face.mapped(CodeMap::between(&key, found.name()));
+            let face = face.mapped(CodeMap::between(Version::of(&key), Version::of(found.name())));
             let f = Rc::new(self.joined(lib, face, found.name()));
             self.faces.insert(key, f.clone());
             let why = not_drawn(name, undrawable.first().map(String::as_str));
@@ -796,7 +859,7 @@ impl Cache {
             return (f, warning);
         }
         let b = Builtin::for_name(name, lib.substitution.unwrap_or(Builtin::Sans));
-        let f = Rc::new(self.joined(lib, Face::Stroke(b), &key));
+        let f = Rc::new(self.joined(lib, Face::Stroke(b, CodeMap::between(Version::of(&key), Version::Xc111)), &key));
         self.faces.insert(key, f.clone());
         let why = not_drawn(name, undrawable.first().map(String::as_str));
         (f, Some(format!("{why}: drawn with a built-in face")))

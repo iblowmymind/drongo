@@ -160,6 +160,39 @@ fn the_character_code_versions_differ_in_the_hyphen() {
     assert_eq!(CodeMap::Same.code(0x2D), 0x2D);
 }
 
+/// A master of a Star from before 1985 asks for XC82-0-0, which has Greek
+/// and the letters with accents at other codes.
+#[test]
+fn a_master_in_the_character_codes_of_1982_prints_its_own_letters() {
+    let shown = |name: &str, code: u16| {
+        use op::*;
+        let mut lib = FontLibrary::default();
+        assert!(lib.add("Xerox/XC1-3-3/Optima", printer_font_of(0xF1B0, &[(423, 4)])));
+        let master = page(|m| {
+            let m = m.id("Xerox").id(name).id("Optima").n(3).op(MAKEVEC).op(FINDFONT);
+            m.n(50).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT).n(100).n(100).op(SETXY).codes(&[code]).op(SHOW)
+        });
+        ink(&render(&master, &lib, Medium::LETTER).unwrap().pages[0], 102, 100, 4, 4)
+    };
+    assert_eq!(shown("XC82-0-0", 0xF151), 16, "e grave");
+    assert_eq!(shown("XC1-1-1", 0xF1B0), 16);
+    use font::CodeMap::Xc82ToXc1;
+    assert_eq!([0x2621, 0x2638, 0x2650, 0xF1D3, 0xF3D4, 0x41, 0x2121].map(|c| Xc82ToXc1.code(c)), [0x2641, 0x265D, 0x2673, 0xF1E1, 0xF1CC, 0x41, 0x2121]);
+}
+
+/// A built-in face's hyphen is the one hyphen of every version.
+#[test]
+fn a_built_in_face_shows_the_hyphen_of_every_character_code_version() {
+    for (name, code) in [("XC1-1-1", 0x2D), ("XC1-3-3", 0xEE2D)] {
+        use op::*;
+        let (r, warnings) = said(|m| {
+            let m = m.id("Xerox").id(name).id("Optima").n(3).op(MAKEVEC).op(FINDFONT);
+            m.n(50).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT).n(100).n(100).op(SETXY).codes(&[code]).op(SHOW)
+        });
+        assert!(ink(&r, 100, 100, 50, 50) > 0, "{name}");
+        assert!(!warnings.iter().any(|w| w.contains("boxes")), "{name}: {warnings:?}");
+    }
+}
 
 /// The GlobalView CD names its font files three ways (Xerox.XC1-3-3.Modern-
 /// Bold-Italic, Xerox.XC1-3-3.Optima.Bold.Italic, Xerox.XC2.LT-Univers-55);
@@ -332,6 +365,17 @@ fn a_faces_japanese_characters_come_from_its_xc1k_fonts() {
     assert!(shown(0x2422, true).1[0].contains("printed as boxes"), "Classic's are not Modern's");
 }
 
+/// Half an em, the width of a character the font has not got, is not the
+/// width of the mark printed for it (`ImagerCDTypefaceImpl.CDEscapement`).
+#[test]
+fn a_character_a_printer_font_has_not_got_moves_half_an_em() {
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Optima", printer_font_of(0xF0CA, &[(423, 4)])));
+    let p = render(&optima_at(12), &lib, Medium::LETTER).unwrap().pages.remove(0);
+    // The mark is 20 dots wide, half an em 25.
+    assert_eq!((black(&p, 302, 2996, 306, 3000), black(&p, 327, 2996, 331, 3000), black(&p, 290, 2980, 340, 3010)), (16, 16, 32));
+}
+
 /// A printer font holds several sizes; a character prints with the
 /// bitmap of the size nearest the one shown, scaled to it.
 #[test]
@@ -501,6 +545,35 @@ fn a_line_is_corrected_to_end_where_the_master_says() {
         let r = corrected(gap);
         assert_eq!(row(&r, 105), (100..110).chain(190..200).collect::<Vec<_>>(), "gap {gap}");
         assert_eq!(row(&r, 122), (200..205).collect::<Vec<_>>(), "what follows starts at the measure");
+    }
+}
+
+/// Two characters `code` of a printer font 20 dots wide with a space 20
+/// wide between them, on a line corrected to 100 dots: the columns their
+/// 4-dot squares start in.
+fn filled_line(code: u16) -> Vec<usize> {
+    use op::*;
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Optima", printer_font_of(code, &[(423, 4)])));
+    let master = page(|m| {
+        let m = m.id("Xerox").id("XC1-3-3").id("Optima").n(3).op(MAKEVEC).op(FINDFONT);
+        let m = m.n(50).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT).n(98).n(100).op(SETXY).op(CORRECT).op(LBRACE);
+        m.codes(&[code]).op(SHOW).n(20).op(SPACE).codes(&[code]).op(SHOW).n(100).n(0).op(SETCORRECTMEASURE).op(RBRACE)
+    });
+    let r = render(&master, &lib, Medium::LETTER).unwrap().pages.remove(0);
+    let inked: Vec<usize> = (0..400).filter(|&x| r.get(x, r.height - 1 - 101)).collect();
+    inked.iter().copied().filter(|x| !inked.contains(&(x - 1))).collect()
+}
+
+/// The 40 dots a line is short go to its one space between letters, but
+/// to every character as well where a line is Japanese.
+#[test]
+fn kana_and_kanji_take_their_share_of_what_fills_a_line() {
+    assert_eq!(filled_line(u16::from(b'A')), [100, 180]);
+    for japanese in [0x2421, 0x3021, 0x2156] {
+        let at = filled_line(japanese);
+        assert_eq!(at[0], 100);
+        assert!((160..175).contains(&at[1]), "{japanese:#x}: {at:?}");
     }
 }
 
