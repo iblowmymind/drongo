@@ -1480,6 +1480,12 @@ fn the_long_lists_are_searched_and_counted_on_the_server() {
     assert!(quarry["kinds"].as_array().unwrap().contains(&json!({"kind": "User", "count": 2})), "{quarry}");
     assert!(read("chs.domains", json!({})).as_array().unwrap().iter().any(|d| d["domain"] == "Quarry" && d["objects"].as_u64() >= Some(3)));
 
+    // The Clearinghouse's own objects are in neither count.
+    let everything = read("chs.search", json!({}));
+    let held: u64 = read("chs.domains", json!({})).as_array().unwrap().iter().filter_map(|d| d["objects"].as_u64()).sum();
+    assert_eq!(everything["total"].as_u64(), Some(held), "{everything}");
+    assert!(read("chs.search", json!({"organization": "CHServers"}))["total"].as_u64() > Some(0));
+
     let reach = read("chs.reach", json!({"name": "Ada:Quarry:Xerox"}));
     assert_eq!(reach["groups"], json!([{"group": "Masons:Quarry:Xerox", "through": "Ada:Quarry:Xerox"}]));
     let orders = reach["drawers"].as_array().unwrap().iter().find(|d| d["drawer"] == "Orders").unwrap();

@@ -3,6 +3,7 @@
 //! groups a name belongs to.  The Clearinghouse protocols look in one
 //! domain at a time and return every name.
 
+use super::system::GLUE;
 use super::{covers, item_string, blob_item, property, Database, Name, Result};
 use crate::xns::KINDS;
 use rusqlite::types::Value as Sql;
@@ -78,6 +79,7 @@ fn like(part: &str) -> String {
 }
 
 impl Database {
+    /// The Clearinghouse's own organization is only searched when `q` names it.
     pub fn search(&self, q: &Query) -> Result<Page> {
         // The kinds, in the order that decides which one an object is.
         let kinds = KINDS.iter().enumerate().map(|(i, (p, _))| format!("({p},{i})")).collect::<Vec<_>>().join(",");
@@ -91,7 +93,7 @@ impl Database {
                     (SELECT MIN(k.rank) FROM properties p JOIN kinds k ON k.property = p.property WHERE p.object = o.id) AS rank
                 FROM objects o
                 WHERE o.alias_of IS NULL
-                    AND (?4 = '' OR o.organization = ?4 COLLATE XEROX) AND (?5 = '' OR o.domain = ?5 COLLATE XEROX)
+                    AND CASE ?4 WHEN '' THEN o.organization <> '{GLUE}' COLLATE XEROX ELSE o.organization = ?4 COLLATE XEROX END AND (?5 = '' OR o.domain = ?5 COLLATE XEROX)
                     AND ((o.name LIKE ?1 ESCAPE '\\' AND o.domain LIKE ?2 ESCAPE '\\' AND o.organization LIKE ?3 ESCAPE '\\')
                         OR EXISTS (SELECT 1 FROM objects a WHERE a.alias_of = o.id AND a.name LIKE ?1 ESCAPE '\\' AND a.domain LIKE ?2 ESCAPE '\\' AND a.organization LIKE ?3 ESCAPE '\\'))
              )"
