@@ -121,7 +121,7 @@ are copied.
 
 `MSQueueReaderImpl.ForwardMessage` sends one entry of the forward queue: it finds the server's address and calls
 `MSInterserver.ForwardMsg`, which opens a session with this server's own AuthPair and calls version 3. When that is
-rejected with noSuchVersion and the versions named end below 3 and start above 1 (`DoesRemoteWantOldVersion`), it calls
+rejected with noSuchVersion and 2 is among the versions named, as in Services 11.0's 1 to 2 (`DoesRemoteWantOldVersion`), it calls
 version 2. The answer decides what comes next: 0 takes the entry off the queue; 3 leaves it there a minute; any other
 answer, or none, moves it to the pending queue. A message that the old form can't hold goes back with reason 8
 (`GenerateReportForTooComplex`).

@@ -294,11 +294,11 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     }
 }
 
-/// `DoesRemoteWantOldVersion`: the versions a noSuchVersion names end
-/// below 3 and start above 1.
+/// `DoesRemoteWantOldVersion`: 2 is among the versions a noSuchVersion
+/// names.  Services 11.0 offers 1 to 2.
 fn wants_old_version(range: &[u8]) -> bool {
     let r = &mut Reader::new(range);
-    matches!((r.word(), r.word()), (Ok(low), Ok(high)) if low > 1 && high < 3)
+    matches!((r.word(), r.word()), (Ok(low), Ok(high)) if (low..=high).contains(&2))
 }
 
 /// A message's postmark and ID, as its envelope gives them.

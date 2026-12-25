@@ -187,12 +187,13 @@ fn a_recipient_only_another_clearinghouse_knows_is_found_there() {
     assert_eq!((got.len(), got[0].message.contents_type), (1, 6), "the ghost is reported");
 }
 
-/// Only a range that has 2 and not 3 gets version 2
-/// (`DoesRemoteWantOldVersion`).
+/// Any range with 2 in it gets version 2 (`DoesRemoteWantOldVersion`);
+/// Services 11.0 offers 1 to 2.
 #[test]
-fn a_mail_service_with_only_version_2_wants_the_old_version() {
+fn a_mail_service_with_version_2_and_not_3_wants_the_old_version() {
     let range = |low: u16, high: u16| Writer::default().word(low).word(high).done();
     assert!(wants_old_version(&range(2, 2)));
+    assert!(wants_old_version(&range(1, 2)));
     assert!(!wants_old_version(&range(1, 1)));
     assert!(!wants_old_version(&range(4, 5)));
     assert!(!wants_old_version(&[]));
