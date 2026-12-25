@@ -224,7 +224,6 @@ fn serial_two(attrs: &[(u32, Vec<u16>)], data: &[u8], within: &[Vec<u8>]) -> Vec
 #[test]
 fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     let s = server("one-file-desktop");
-    s.fs.ensure_desktops(VOLUME).unwrap();
     let named = |n: &str, t: u32, dir: bool| vec![(fa::NAME, fa::string_value(n.as_bytes())), (fa::TYPE, fa::long_value(t)), (fa::IS_DIRECTORY, fa::bool_value(dir))];
     let at = |mut a: Vec<(u32, Vec<u16>)>, x: u16, y: u16| {
         a.push((4403, vec![x, y]));
@@ -233,14 +232,7 @@ fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     let note = [at(named("Re: Fence", files::MAIL_NOTE, false), 96, 81), vec![(4687, fa::string_value(b"Paint it."))]].concat();
     let kit = serial_two(&at(named("Kit", 1, true), 240, 153), b"", &[serial_two(&named("Brush", T_TEXT, false), b"thin", &[])]);
     let book = serial_two(&[named("Fences", 4534, true), vec![(fa::CREATED_ON, fa::long_value(2_177_452_800 + 86_400))]].concat(), b"", &[serial_two(&named("One", T_TEXT, false), b"", &[])]);
-    let all = serial_two(&named("Tom:Drongo:Xerox", 4352, true), b"", &[serial_two(&note, b"", &[]), kit, book]);
-    let service = crate::exec::remote::filing_over(&s, Tree::new(Vec::new())).with_activity(s.filing_activity.clone());
-    let tree = service.tree();
-    let desktops = tree.child_node(&tree.roots().next().unwrap(), DESKTOPS).unwrap();
-    let local = Local::new(service, As::User(["Xerox", "Drongo", "Tom"].map(String::from)), 0);
-    let mut spool = local.receive(&desktops).unwrap();
-    spool.write(&[&[0, 0, 0, 2][..], &all].concat()).unwrap();
-    local.store(&desktops, &[Attribute { kind: fa::NAME, value: fa::string_value(b"Tom:Drongo:Xerox") }, Attribute { kind: fa::TYPE, value: fa::long_value(4352) }], Some(spool)).unwrap();
+    store_icons(&s, &[serial_two(&note, b"", &[]), kit, book]);
 
     let tom = client(&s, "Tom");
     let desktop = tom.files().desktop().unwrap();
@@ -435,6 +427,40 @@ fn the_small_picture_of_a_book_is_its_first_page() {
     assert!(tom.page(&whole, 1, true).is_err(), "a folder has none");
     f.change(&fence().child(&key), &Change { file_type: Some(4534), ..Change::default() }).unwrap();
     assert_eq!(tom.page(&whole, 1, true).unwrap().png, tom.page(&cover, 1, true).unwrap().png);
+}
+
+/// Tom's desktop as one file in the Desktops folder, holding these icons.
+fn store_icons(s: &Arc<Server>, icons: &[Vec<u8>]) {
+    s.fs.ensure_desktops(VOLUME).unwrap();
+    let all = serial_two(&[(fa::NAME, fa::string_value(b"Tom:Drongo:Xerox")), (fa::TYPE, fa::long_value(4352)), (fa::IS_DIRECTORY, fa::bool_value(true))], b"", icons);
+    let service = crate::exec::remote::filing_over(s, Tree::new(Vec::new())).with_activity(s.filing_activity.clone());
+    let tree = service.tree();
+    let desktops = tree.child_node(&tree.roots().next().unwrap(), DESKTOPS).unwrap();
+    let local = Local::new(service, As::User(["Xerox", "Drongo", "Tom"].map(String::from)), 0);
+    let mut spool = local.receive(&desktops).unwrap();
+    spool.write(&[&[0, 0, 0, 2][..], &all].concat()).unwrap();
+    local.store(&desktops, &[Attribute { kind: fa::NAME, value: fa::string_value(b"Tom:Drongo:Xerox") }, Attribute { kind: fa::TYPE, value: fa::long_value(4352) }], Some(spool)).unwrap();
+}
+
+#[test]
+fn icons_stand_where_the_last_workstation_put_them_globalview_for_x_or_another() {
+    let icon = |name: &[u8], places: &[(u32, u16)]| {
+        let mut a = vec![(fa::NAME, fa::string_value(name)), (fa::TYPE, fa::long_value(T_TEXT))];
+        a.extend(places.iter().map(|(kind, column)| (*kind, vec![column * 72 + 32, 5 * 72 + 5])));
+        a
+    };
+    for (tag, icons, columns) in [
+        // From GlobalView for X, one of them once on another's desktop.
+        ("gvx-places", vec![icon(b"Caf\xC2e", &[(4415, 3)]), icon(b"Two", &[(4403, 9), (4415, 4)])], [3, 4]),
+        ("other-places", vec![icon(b"Caf\xC2e", &[(4403, 1)]), icon(b"Two", &[(4403, 9), (4415, 4)])], [1, 9]),
+    ] {
+        let s = server(tag);
+        store_icons(&s, &icons.iter().map(|a| serial_two(a, b"", &[])).collect::<Vec<_>>());
+        let f = client(&s, "Tom");
+        let all = f.files().list(&f.files().desktop().unwrap()).unwrap();
+        assert_eq!(all.iter().map(|e| e.at).collect::<Vec<_>>(), columns.map(|c| Some((c, 5))));
+        assert_eq!(all[0].name, "Café");
+    }
 }
 
 /// A server with the Mail Service started, and mailboxes for these.

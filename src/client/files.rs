@@ -20,6 +20,10 @@ use std::collections::HashMap;
 /// from the right of the desktop and its top from the bottom, in pixels,
 /// two words.
 const ICON_PLACE: u32 = 4403;
+/// Where GlobalView for X keeps it, in a workspace's window.  It leaves
+/// what another workstation put in the first as it was, as they do with
+/// this one, so it counts only where the first is not on every icon.
+const ICON_PLACE_IN_WORKSPACE: u32 = 4415;
 /// The width and the height an icon has there.
 const ICON_CELL: u16 = 72;
 
@@ -332,7 +336,14 @@ impl Files<'_> {
     /// What is in the drawer or folder at `place`.
     pub fn list(&self, place: &Place) -> Result<Vec<Entry>> {
         if let Some(h) = self.held(place)? {
-            return h.within()?.iter().map(|h| self.held_entry(h)).collect();
+            let within = h.within()?;
+            let mut all = within.iter().map(|h| self.held_entry(h)).collect::<Result<Vec<_>>>()?;
+            if all.iter().any(|e| e.at.is_none()) {
+                for (e, h) in all.iter_mut().zip(&within) {
+                    e.at = desktop::value(&h.attributes()?, ICON_PLACE_IN_WORKSPACE).and_then(icon_place).or(e.at);
+                }
+            }
+            return Ok(all);
         }
         let (dir, _) = self.find(place)?;
         self.local.may_read(&dir)?;

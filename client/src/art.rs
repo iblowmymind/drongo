@@ -60,13 +60,23 @@ pub enum Xerox {
     FileServer,
     Directory,
     Printer,
+    /// An emulated terminal.
+    Terminal,
+    Terminal3270,
+    /// A host that terminals reach.
+    Host,
+    Floppy,
+    /// What takes in applications.
+    Loader,
+    Converter,
+    Wastebasket,
 }
 
 impl Xerox {
     /// The icon of a file by its type (`drongo_manager::file_types`).
     pub fn of(file_type: u32, folder: bool) -> Xerox {
         match file_type {
-            4098 => Xerox::Drawer,
+            4098 | 4363 => Xerox::Drawer,
             4353 => Xerox::Document,
             4365 | 4388 => Xerox::RecordFile,
             4381 => Xerox::Spreadsheet,
@@ -84,6 +94,13 @@ impl Xerox {
             4396 => Xerox::FileServer,
             4356 => Xerox::Directory,
             4371 | 4443 | 6572..=6574 => Xerox::Printer,
+            4368 | 4382 | 4473 => Xerox::Terminal,
+            4369 => Xerox::Terminal3270,
+            4461 => Xerox::Host,
+            4224 | 4370 => Xerox::Floppy,
+            4386 => Xerox::Loader,
+            4380 => Xerox::Converter,
+            4407 => Xerox::Wastebasket,
             _ if folder => Xerox::Folder,
             _ => Xerox::Document,
         }
@@ -110,14 +127,21 @@ impl Xerox {
             Xerox::FileServer => include_str!("../icons/server.svg"),
             Xerox::Directory => include_str!("../icons/directory.svg"),
             Xerox::Printer => include_str!("../icons/printer.svg"),
+            Xerox::Terminal => include_str!("../icons/terminal.svg"),
+            Xerox::Terminal3270 => include_str!("../icons/terminal-3270.svg"),
+            Xerox::Host => include_str!("../icons/host.svg"),
+            Xerox::Floppy => include_str!("../icons/floppy.svg"),
+            Xerox::Loader => include_str!("../icons/loader.svg"),
+            Xerox::Converter => include_str!("../icons/converter.svg"),
+            Xerox::Wastebasket => include_str!("../icons/wastebasket.svg"),
         }
     }
 
     /// The same shape simplified for a row of a list.
     fn small(self) -> &'static str {
         match self {
-            Xerox::Folder | Xerox::FileServer | Xerox::Directory => include_str!("../icons/small-folder.svg"),
-            Xerox::Document => include_str!("../icons/small-file.svg"),
+            Xerox::Folder | Xerox::FileServer | Xerox::Directory | Xerox::Terminal | Xerox::Terminal3270 => include_str!("../icons/small-folder.svg"),
+            Xerox::Document | Xerox::Host | Xerox::Loader => include_str!("../icons/small-file.svg"),
             Xerox::Spreadsheet => include_str!("../icons/small-sheet.svg"),
             Xerox::RecordFile => include_str!("../icons/small-table.svg"),
             Xerox::Book => include_str!("../icons/small-book.svg"),
@@ -126,7 +150,7 @@ impl Xerox {
             Xerox::Interpress | Xerox::PostScript | Xerox::Printer => include_str!("../icons/small-print.svg"),
             Xerox::MailNote | Xerox::InBasket | Xerox::NewMail | Xerox::OutBasket => include_str!("../icons/small-note.svg"),
             Xerox::Text | Xerox::Dictionary => include_str!("../icons/small-text.svg"),
-            Xerox::Drawer => include_str!("../icons/small-drawer.svg"),
+            Xerox::Drawer | Xerox::Floppy | Xerox::Converter | Xerox::Wastebasket => include_str!("../icons/small-drawer.svg"),
         }
     }
 
@@ -143,9 +167,11 @@ impl Xerox {
             Xerox::Text => (5., 32., 54., 29.),
             Xerox::Dictionary => (5., 24., 54., 36.),
             Xerox::Drawer => (9., 29., 46., 28.),
-            Xerox::InBasket | Xerox::NewMail | Xerox::OutBasket => (5., 48., 54., 13.),
+            Xerox::InBasket | Xerox::NewMail | Xerox::OutBasket | Xerox::Terminal | Xerox::Terminal3270 | Xerox::Host => (5., 48., 54., 13.),
             Xerox::FileServer | Xerox::Directory => (5., 38., 54., 22.),
             Xerox::Printer => (5., 45., 54., 16.),
+            Xerox::Converter | Xerox::Wastebasket => (6., 26., 52., 34.),
+            Xerox::Floppy | Xerox::Loader => (5., 42., 54., 19.),
         };
         Rect::from_min_size(egui::pos2(x, y - 1.), egui::vec2(w, h))
     }
