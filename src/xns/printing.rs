@@ -190,9 +190,7 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
     for _ in 0..attrs {
         match r.word()? {
             0 => q.name = r.string()?,
-            1 => {
-                r.long()?;
-            }
+            1 => q.options.created = Some(r.long()?),
             2 => q.sender = r.string()?,
             _ => return Ok(None),
         }

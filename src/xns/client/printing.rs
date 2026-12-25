@@ -162,7 +162,11 @@ pub fn print_args(d: &Document) -> Vec<u8> {
     }
     let mut w = Writer::default();
     w.word(1);
-    w.word(2).word(0).string(&d.name).word(2).string(&d.sender);
+    w.word(2 + u16::from(o.created.is_some())).word(0).string(&d.name);
+    if let Some(created) = o.created {
+        w.word(1).long(created);
+    }
+    w.word(2).string(&d.sender);
     w.word(n);
     let mut args = w.done();
     args.extend(options.done());

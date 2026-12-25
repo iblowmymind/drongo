@@ -172,13 +172,14 @@ fn a_held_request_reads_held_with_no_message() {
 
 /// A Formatting Print Service sends a document on with what its request
 /// asked, not the copies alone: its target prints the same pages, at the
-/// same priority, for the same sender.
+/// same priority, for the same sender, and its banner says when the
+/// document was made.
 #[test]
 fn a_document_sent_on_to_a_target_keeps_what_its_request_asked() {
     let s = service("forwarded");
     let mut w = Writer::default();
     w.word(1);
-    w.word(2).word(0).string("Memo").word(2).string("Tom Sawyer");
+    w.word(3).word(0).string("Memo").word(1).long(3_000_000_000).word(2).string("Tom Sawyer");
     w.word(7).word(1).string("Becky Thatcher").word(2).string("Read this first").word(3).word(4);
     w.word(4).word(2).word(5).word(6).word(2).word(8).bool(true).word(9).bool(true);
     let taking = s.call(CanvasPixels::AsSent, 3, 0, &w.done());
@@ -191,6 +192,7 @@ fn a_document_sent_on_to_a_target_keeps_what_its_request_asked() {
     assert_eq!((q.name.as_str(), q.sender.as_str(), q.copies), ("Memo", "Tom Sawyer", Some(4)));
     assert_eq!(q.options, d.options);
     let o = q.options;
+    assert_eq!(o.created, Some(3_000_000_000));
     assert_eq!((o.recipient.as_str(), o.message.as_str(), o.pages, o.priority, o.staple, o.two_sided), ("Becky Thatcher", "Read this first", Some((2, 5)), Priority::High, true, Some(true)));
 }
 

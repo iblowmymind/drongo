@@ -238,6 +238,9 @@ pub struct Options {
     /// a key other than 177777B on the job; the PS Executive's Release Job
     /// asks for the password).  None for 177777B, the default.
     pub release_key: Option<u16>,
+    /// When the document was made, in Courier's time (Printing's
+    /// printObjectCreateDate); a Xerox Print Service puts it on the banner.
+    pub created: Option<u32>,
     /// What the sender says to go on the banner page (Printing's message;
     /// SDS 14 `NSPrintImpl.Print` makes it the job's comment).
     pub message: String,
@@ -386,7 +389,7 @@ impl Target {
 }
 
 /// The columns added since the tables were first made.
-const ADDED: [(&str, &str, &str); 26] = [
+const ADDED: [(&str, &str, &str); 27] = [
     ("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"),
     ("printers", "number", "INTEGER NOT NULL DEFAULT 0"),
     ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"),
@@ -410,6 +413,7 @@ const ADDED: [(&str, &str, &str); 26] = [
     ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"),
     ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"),
     ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0"),
+    ("documents", "created", "INTEGER"),
     ("documents", "comment", "TEXT NOT NULL DEFAULT ''"),
     ("documents", "staple", "INTEGER NOT NULL DEFAULT 0"),
     ("documents", "two_sided", "INTEGER NOT NULL DEFAULT 0"),
@@ -769,6 +773,7 @@ impl Spooler {
                     0xffff => None,
                     k => Some(k.clamp(0, 0xfffe) as u16),
                 },
+                created: r.get(20)?,
                 message: r.get(16)?,
                 staple: r.get(17)?,
                 two_sided: match r.get::<_, i64>(18)? {
@@ -782,7 +787,7 @@ impl Spooler {
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, created";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -837,7 +842,7 @@ impl Spooler {
             let mut c = self.db.lock();
             let t = c.transaction()?;
             t.execute(
-                &format!("INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, place) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16, {LAST_PLACE})"),
+                &format!("INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, created, place) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16, ?17, {LAST_PLACE})"),
                 params![
                     printer,
                     name,
@@ -858,7 +863,8 @@ impl Spooler {
                         Some(true) => 1,
                         Some(false) => 2,
                     },
-                    o.paper.map_or(String::new(), |p| p.code())
+                    o.paper.map_or(String::new(), |p| p.code()),
+                    o.created
                 ],
             )?;
             let id = t.last_insert_rowid();
