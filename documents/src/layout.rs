@@ -206,7 +206,7 @@ impl<'a> Layout<'a> {
         let mut lines = self.lay(block)?.lines;
         // A line of marks alone has a place on paper.
         let own = self.text.block(block.at);
-        let marks = lines.is_empty() && matches!(own, [Item::Mark, ..]);
+        let marks = lines.is_empty() && matches!(own, [Item::Mark(_), ..]);
         if let Some(Item::Character { style, paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
             let mut line = Self::empty(block, paragraph, block.y + block.top, None, if own.len() == 1 { End::Full } else { End::Ended });
@@ -245,13 +245,14 @@ impl<'a> Layout<'a> {
             let limits = block.limits(paragraph);
             let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
             let (mut line, next, mut end) = self.line(&text, at, paragraph, limits, &mut hung)?;
+            let bare = first && next == at + 1;
             // A block counts one line more than its text fills when only an
             // anchor is left for its last line, after a space.
             let anchors_follow = lines.len() + 2 == block.lines && self.text.ends_with_anchor(block.at) && text.last().is_some_and(|c| c.code == SPACE);
             let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
-                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) { End::Ended } else { End::Full };
+                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || bare { End::Ended } else { End::Full };
                 self.hyphened(&mut line, text.last(), self.text.after(block.at));
                 if end == End::Full {
                     line = Self::trimmed(line, 2);
@@ -263,8 +264,8 @@ impl<'a> Layout<'a> {
             let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
             let end = if last { End::Ended } else { end };
             // Only what comes after the block tells that its paragraph has ended.
-            let marked = matches!(self.text.block(block.at), [.., Item::Mark]);
-            let open = last && !(block.turns && marked) && next == text.len() && text[next - 1].code != NEW_LINE;
+            let ends = last && next == text.len() || runs_on && self.text.after(block.at) == Some(NEW_LINE);
+            let open = ends && !block.breaks && text[next - 1].code != NEW_LINE;
             // A new line at the end of a paragraph leaves an empty one, which
             // has the new line's look.
             let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
@@ -281,7 +282,7 @@ impl<'a> Layout<'a> {
             lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), paper });
             y += height;
             if leaves {
-                let open = !block.turns && next == text.len();
+                let open = !block.breaks && next == text.len();
                 let mut empty = Self::empty(block, paragraph, y, hung, if open { End::Open } else { End::Ended });
                 empty.paper.looks = self.looks(&[], &text, shown..next);
                 lines.push(empty);
@@ -434,7 +435,7 @@ impl<'a> Layout<'a> {
             match item {
                 Item::Character { code: PAGE_NUMBER, style, paragraph, .. } => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
                 Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh),
-                Item::Block | Item::End | Item::Mark => {}
+                Item::Block | Item::End | Item::Mark(_) => {}
             }
         }
         characters

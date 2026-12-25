@@ -17,13 +17,13 @@ fn alike(a: Face, b: Face) -> bool {
 
 /// What the braces around a line keep.
 #[derive(Clone, Copy, Default)]
-struct Set {
+pub(super) struct Set {
     /// A font by its number and size.
     font: Option<(usize, u8)>,
     /// How many fonts there are.
     fonts: usize,
     /// The pattern kept to be used again.
-    dots: Option<Dots>,
+    pub dots: Option<Dots>,
 }
 
 /// A pattern of black pixels, 16 by 16.
@@ -53,7 +53,7 @@ pub(super) struct Press {
     fonts: Vec<Face>,
     /// How many of them all pages have.
     shared: usize,
-    set: Set,
+    pub(super) set: Set,
     /// What was set before the braces.
     outer: Set,
     /// Where the next thing goes, once there is one.
@@ -324,13 +324,13 @@ impl Press {
         self.out.op(op::DOSAVESIMPLEBODY);
         self.out.op(op::LBRACE);
         let fonts = self.fonts.len();
-        let outer = self.set.font;
+        let font = self.set.font;
         inside(self);
         self.show();
         self.at = None;
         self.fonts.truncate(fonts);
         self.out.op(op::RBRACE);
-        self.set = Set { font: outer, ..Set::default() };
+        self.set = Set { font, ..Set::default() };
     }
 
     /// Makes one unit a 300th of an inch.

@@ -28,8 +28,8 @@ pub(super) struct Block {
     pub top: i32,
     /// If its text can go on in the next block.
     pub flows: bool,
-    /// If the text after it is on another page or in another column.
-    pub turns: bool,
+    /// If a new page or column begins after it.
+    pub breaks: bool,
     /// Whether its first lines keep the indent of a paragraph tab in the
     /// block before.
     pub hung: bool,
@@ -50,7 +50,7 @@ impl Block {
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, turns: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
     }
 }
 
@@ -234,18 +234,32 @@ impl<'a> Placing<'a> {
         Ok(())
     }
 
-    /// If a block is the last of its column, but not of the document's text.
-    fn turns(&self, node: Node<'_>) -> bool {
-        let column = |node: Node<'_>| {
-            let above = node.link(0).ok().flatten()?;
-            self.zone.node(above).ok().filter(|above| above.kind == Kind::List).map(|above| above.at)
-        };
-        let next = self.layout.text.following(node.at).and_then(|next| self.zone.node(next).ok());
-        next.and_then(column).zip(column(node)).is_some_and(|(next, own)| next != own)
+    /// If a new page or column begins after a block: it is the last of its
+    /// column and ends with an anchor more than frames follow it.
+    fn breaks(&self, node: Node<'_>) -> Result<bool> {
+        let above = node.link(0)?.map(|above| self.zone.node(above)).transpose()?;
+        if above.is_none_or(|above| above.kind != Kind::List) {
+            return Ok(false);
+        }
+        // One without a word begins a page only if text is on it.
+        let on_page = |at| self.zone.node(at).ok()?.link(0).ok()?.and_then(|above| self.zone.node(above).ok()).filter(|above| above.kind == Kind::List);
+        if self.layout.text.is_empty(node.at) && self.layout.text.following(node.at).and_then(on_page).is_none() {
+            return Ok(false);
+        }
+        let mut frames = 0;
+        let mut next = node.link(1)?;
+        while let Some(after) = next.map(|next| self.zone.node(next)).transpose()? {
+            if after.kind != Kind::Anchored {
+                return Ok(false);
+            }
+            frames += 1;
+            next = after.link(1)?;
+        }
+        Ok(self.layout.text.anchors(node.at) > frames)
     }
 
     fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
-        let block = Block { turns: self.turns(node), ..self.layout.fitted(Block::read(node, x, y)?)? };
+        let block = Block { breaks: self.breaks(node)?, ..self.layout.fitted(Block::read(node, x, y)?)? };
         let area = Area { x: block.x, width: block.size.width, ..self.clip };
         self.within(area, |placing| {
             placing.add(Item::Text(block));
@@ -266,11 +280,16 @@ impl<'a> Placing<'a> {
                 const OWN: u16 = 0x2000;
                 let looks = node.word(15)?;
                 let margin = if looks & OWN == 0 { USUAL } else { i32::from(looks >> 10 & 7) };
+                let unfilled = Looks::read(node, 20)?.unfilled;
                 self.within(area, |placing| {
                     let mut y = area.y + margin;
                     for block in children {
+                        let Size { width, height } = block.size()?;
+                        if unfilled {
+                            placing.add(Item::Caption(Area { x: area.x + margin, y, width, height }));
+                        }
                         placing.text(block, area.x + margin, y)?;
-                        y += block.size()?.height;
+                        y += height;
                     }
                     Ok(())
                 })?;

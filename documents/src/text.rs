@@ -207,7 +207,14 @@ pub(super) enum Item {
     /// The document's end.
     End,
     /// A mark that shows only with the document's structure.
-    Mark,
+    Mark(Mark),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Mark {
+    /// A frame hangs on it, or a new page begins after it.
+    Anchor,
+    Other,
 }
 
 /// Beginning of a paragraph.
@@ -365,6 +372,7 @@ impl Text {
             begin = end;
             const CHARACTERS: u16 = 0;
             const END: u16 = 2;
+            const ANCHOR: u16 = 3;
             const BLOCK: u16 = 7;
             match kind & 0x7FFF {
                 // A run without a style is the record of the mark before it.
@@ -381,7 +389,7 @@ impl Text {
                 }
                 _ => {
                     mark = (style != 0).then_some((style, paragraph));
-                    self.items.push(Item::Mark);
+                    self.items.push(Item::Mark(if kind & 0x7FFF == ANCHOR { Mark::Anchor } else { Mark::Other }));
                 }
             }
         }
@@ -446,13 +454,13 @@ impl Text {
     pub fn after(&self, block: Ref) -> Option<u16> {
         self.divided(block).1.iter().find_map(|i| match i {
             Item::Character { code, .. } => Some(*code),
-            Item::Block | Item::End | Item::Mark => None,
+            Item::Block | Item::End | Item::Mark(_) => None,
         })
     }
 
     /// If the last paragraph of a block goes on in the next one.
     pub fn runs_on(&self, block: Ref) -> bool {
-        let next = self.divided(block).1.iter().find(|i| !matches!(i, Item::Block | Item::Mark));
+        let next = self.divided(block).1.iter().find(|i| !matches!(i, Item::Block | Item::Mark(_)));
         matches!(next, Some(&Item::Character { code, .. }) if code != NEW_PARAGRAPH)
     }
 
@@ -462,9 +470,19 @@ impl Text {
         self.blocks.iter().find(|(_, &at)| at == begin).map(|(&next, _)| next)
     }
 
+    /// If a block has no more than marks and the beginning of a paragraph.
+    pub fn is_empty(&self, block: Ref) -> bool {
+        self.block(block).iter().all(|i| matches!(i, Item::Mark(_) | Item::Character { code: NEW_PARAGRAPH, .. }))
+    }
+
+    /// How many anchors a block ends with.
+    pub fn anchors(&self, block: Ref) -> usize {
+        self.block(block).iter().rev().take_while(|i| matches!(i, Item::Mark(Mark::Anchor))).count()
+    }
+
     /// If the last thing in a block is what an anchored frame hangs on.
     pub fn ends_with_anchor(&self, block: Ref) -> bool {
-        matches!(self.divided(block).0, [.., Item::Mark])
+        matches!(self.divided(block).0, [.., Item::Mark(_)])
     }
 
     /// A block's text, and all that comes after it.

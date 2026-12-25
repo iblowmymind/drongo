@@ -66,6 +66,8 @@ impl Border {
 pub(super) struct Looks {
     /// `None` lets what is below show through.
     pub background: Option<u16>,
+    /// Its background has no color at all, which printers are told.
+    pub unfilled: bool,
     /// Its thickness is stored, which a double line shares with the space
     /// between.
     pub border: Option<Stroke>,
@@ -85,12 +87,13 @@ impl Looks {
             _ => None,
         };
         let color = node.word(at + 2)?;
-        let background = Some(node.word(at + 3)?).filter(|&color| looks & TRANSPARENT == 0 && color != NO_COLOR);
+        let fill = node.word(at + 3)?;
+        let background = Some(fill).filter(|&color| looks & TRANSPARENT == 0 && color != NO_COLOR);
         let border = pattern.filter(|_| thickness > 0).map(|pattern| {
             let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
             Stroke { width, pattern, color }
         });
-        Ok(Looks { background, border })
+        Ok(Looks { background, unfilled: fill == NO_COLOR, border })
     }
 
     /// Whether what is below shows, even without a background's color.

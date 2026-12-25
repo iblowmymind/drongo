@@ -34,6 +34,8 @@ impl Press {
         if gray.0 != gray.1 {
             self.gray(gray);
         }
+        // Only a picture leaves the kept pattern as it was.
+        let kept = self.set.dots;
         self.aside(|press| {
             for n in [height, width.into(), 1, 1, 1] {
                 press.out.number(n);
@@ -58,5 +60,6 @@ impl Press {
             press.out.op(op::CONCATT);
             press.out.op(op::MASKPIXEL);
         });
+        self.set.dots = kept;
     }
 }
