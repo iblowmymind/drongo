@@ -107,7 +107,7 @@ pub(super) fn incomplete_files(c: &Call, dir: &std::path::Path) -> Vec<Value> {
     let row = |(number, h): (u32, crate::floppy::parts::Head)| {
         json!({
             "name": String::from_utf8_lossy(&h.file.name), "isDirectory": false, "size": u64::from(h.pages()) * crate::floppy::PAGE as u64,
-            "type": h.file.ns_type(h.file.contents()), "createdOn": since_1970(c, h.file.created), "modifiedOn": since_1970(c, h.written),
+            "type": h.file.file_type, "createdOn": since_1970(c, h.file.created), "modifiedOn": since_1970(c, h.written),
             "incomplete": {"number": number, "runs": h.runs, "pages": h.size.pages, "lastPart": h.size.last_part},
         })
     };
@@ -305,7 +305,7 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Va
             over.extend(version.map(|v| Attribute { kind: fa::VERSION, value: vec![v] }));
             store_serialized(c, d, &dir, &over, &all.whole().unwrap_or_default())?
         }
-        Contents::Text | Contents::Plain => store(c, d, parts, &item, version).map(|(_, version, size)| (version, size))?,
+        Contents::Plain => store(c, d, parts, &item, version).map(|(_, version, size)| (version, size))?,
     };
     if let Some(n) = number {
         std::fs::remove_file(incomplete::path(&host, n)).map_err(|e| refused(format!("Cannot delete the incomplete {name}: {e}")))?;

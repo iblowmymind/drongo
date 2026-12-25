@@ -11,7 +11,7 @@
 use super::{be16, MAX_NAME, PAGE};
 use crate::pcfa::Item;
 use crate::xns::courier::{Malformed, Reader, Writer};
-use crate::xns::filing::{attributes as fa, serial};
+use crate::xns::filing::serial;
 use std::collections::BTreeMap;
 
 /// What a kept file starts with.
@@ -21,8 +21,6 @@ const VERSION: u16 = 1;
 const MAX_CLIENT: usize = 187;
 /// The largest file put together, in pages (32 MB).
 const MAX_PAGES: u32 = 0x1_0000;
-/// The first of the Pilot types that are no NS type.
-const PILOT_TYPES: u16 = 0xfffe;
 /// The first word of the client data XDE and ViewPoint write.
 const CLIENT_VERSION: u16 = 2222;
 
@@ -30,7 +28,8 @@ const CLIENT_VERSION: u16 = 2222;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Identity {
     pub name: Vec<u8>,
-    /// The Pilot or NS file type.
+    /// The NS file type.  XDE's files have Pilot's 65535, which GVWin
+    /// keeps when it copies one to a file drawer.
     pub file_type: u16,
     /// Seconds since 1901, as in Filing.
     pub created: u32,
@@ -41,8 +40,6 @@ pub struct Identity {
 /// What the pages of a file hold.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Contents {
-    /// The file's bytes, which XDE called text.
-    Text,
     /// The file's bytes.
     Plain,
     /// A serialized NS file: its attributes, contents and children.
@@ -53,18 +50,7 @@ impl Identity {
     pub fn contents(&self) -> Contents {
         match self.client[..] {
             [CLIENT_VERSION, _, _, 1] => Contents::Serialized,
-            [CLIENT_VERSION, 1] => Contents::Text,
             _ => Contents::Plain,
-        }
-    }
-
-    /// The NS file type.  XDE gave its files Pilot types from the end of
-    /// the range, which mean nothing to a workstation's desktop.
-    pub fn ns_type(&self, contents: Contents) -> u32 {
-        match (self.file_type, contents) {
-            (0 | PILOT_TYPES.., Contents::Text) => fa::T_TEXT,
-            (PILOT_TYPES.., Contents::Plain) => fa::T_UNSPECIFIED,
-            (t, _) => u32::from(t),
         }
     }
 }
@@ -128,9 +114,9 @@ impl Parts {
         let data = self.whole()?;
         Some(match self.file.contents() {
             Contents::Serialized => serial::read(&data).ok_or(NotWhole),
-            kind @ (Contents::Text | Contents::Plain) => Ok(Item {
+            Contents::Plain => Ok(Item {
                 name: self.file.name.clone(),
-                file_type: self.file.ns_type(kind),
+                file_type: self.file.file_type.into(),
                 created: self.file.created,
                 modified: self.written,
                 data,

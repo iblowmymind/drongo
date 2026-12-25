@@ -36,7 +36,7 @@ pub(crate) fn part(name: &str, client: &[u16], offset: u32, held: &[Vec<u8>], to
     Parts { file: Identity { name: name.into(), file_type: 4353, created: CREATED, client: client.to_vec() }, written: WRITTEN, size: Size { pages: total, bytes, last_part }, held }
 }
 
-/// The client data of a plain file, a text and a serialized file.
+/// The client data of a binary, a text and a serialized file.
 pub(crate) const BINARY: [u16; 2] = [2222, 2];
 const TEXT: [u16; 2] = [2222, 1];
 pub(crate) const SERIALIZED: [u16; 4] = [2222, 0, 0, 1];
@@ -355,12 +355,10 @@ fn a_file_from_viewpoint_unpacks_into_the_folder_and_documents_it_was() {
     assert_eq!(short.item(), Some(Err(NotWhole)));
 }
 
+/// Seen in GVWin: a script of XDE's copied from a floppy to a drawer.
 #[test]
-fn xdes_text_and_binary_files_get_the_types_a_workstation_opens_them_by() {
-    let typed = |file_type: u16, client: &[u16]| {
-        let mut p = part("F", client, 0, &pages(1), 1, 512);
-        p.file.file_type = file_type;
-        p.item().unwrap().unwrap().file_type
-    };
-    assert_eq!((typed(0xffff, &TEXT), typed(0xffff, &BINARY), typed(0, &TEXT), typed(4353, &BINARY), typed(6, &[])), (2, 0, 2, 4353, 6));
+fn a_file_of_xdes_keeps_the_type_it_has_on_the_floppy() {
+    let mut p = part("Install.script", &TEXT, 0, &pages(1), 1, 512);
+    p.file.file_type = 0xffff;
+    assert_eq!(p.item().unwrap().unwrap().file_type, 0xffff);
 }
