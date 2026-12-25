@@ -4,7 +4,7 @@
 //! - `link`: the calls to the server and their answers; a [`link::Wire`]
 //!   carries them (`http`).
 //! - `model`: what the server answers, as types.
-//! - `theme`: the name and the colors the server's managers chose.
+//! - `theme` (the manager's): the name and the colors its page chose.
 //! - `art`: the icons, and pictures the server sends.
 //! - `transfers`: files on their way up, down and across.
 //! - `app`: the window, from log on to log off; `ui`: its pages.
@@ -27,7 +27,8 @@ pub mod art;
 pub mod http;
 pub mod link;
 pub mod model;
-pub mod theme;
 pub mod transfers;
 mod ui;
 pub mod words;
+
+pub use drongo_manager::ui::theme;

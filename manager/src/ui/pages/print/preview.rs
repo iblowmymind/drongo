@@ -2,7 +2,7 @@
 //! one chosen, drawn by the server and always whole in the pane.
 
 use super::super::super::kit::{Fetch, Here};
-use super::super::super::{frame, style};
+use super::super::super::{frame, picture, style};
 use crate::model::Picture;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
@@ -96,9 +96,9 @@ impl Preview {
         }
         if self.fetch.poll(here.conn) {
             self.shown = self.fetch.value.take().map(|answer| {
-                let picture = answer?;
-                self.pages = picture.pages;
-                let image = image(&picture.png).ok_or_else(|| t!("print-preview-unreadable"))?;
+                let answer = answer?;
+                self.pages = answer.pages;
+                let image = crate::base64::decode(&answer.png).and_then(|b| picture::pixels(&b)).ok_or_else(|| t!("print-preview-unreadable"))?;
                 let options = egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear));
                 Ok(ui.ctx().load_texture("print-preview", image, options))
             });
@@ -153,27 +153,6 @@ fn request(subject: &Subject, page: usize, sheet: Option<Sheet>) -> (&'static st
     }
 }
 
-/// The largest picture taken from a server.
-const MOST_BYTES: usize = 64 << 20;
-
-/// The dots of a PNG in base64.
-fn image(png: &str) -> Option<egui::ColorImage> {
-    let bytes = crate::base64::decode(png)?;
-    let mut decoder = png::Decoder::new_with_limits(std::io::Cursor::new(bytes), png::Limits { bytes: MOST_BYTES });
-    decoder.set_transformations(png::Transformations::normalize_to_color8());
-    let mut reader = decoder.read_info().ok()?;
-    let mut dots = vec![0; reader.output_buffer_size().filter(|n| *n <= MOST_BYTES)?];
-    let info = reader.next_frame(&mut dots).ok()?;
-    let size = [usize::try_from(info.width).ok()?, usize::try_from(info.height).ok()?];
-    let dots = dots.get(..info.buffer_size())?;
-    match info.color_type {
-        png::ColorType::Grayscale => Some(egui::ColorImage::from_gray(size, dots)),
-        png::ColorType::Rgb => Some(egui::ColorImage::from_rgb(size, dots)),
-        png::ColorType::Rgba => Some(egui::ColorImage::from_rgba_unmultiplied(size, dots)),
-        png::ColorType::Indexed | png::ColorType::GrayscaleAlpha => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -193,10 +172,5 @@ mod tests {
         assert_eq!(sheet_for(&file("FNT"), room), Some((260, 72)));
         assert_eq!((sheet_for(&file("LGO"), room), sheet_for(&Subject::Document(1), room)), (None, None));
         assert_eq!(request(&Subject::Document(4), 2, None).1, json!({"id": 4, "page": 3}));
-    }
-
-    #[test]
-    fn what_is_not_a_picture_is_refused() {
-        assert!(image("").is_none() && image("not base64!").is_none() && image("aGVsbG8=").is_none());
     }
 }

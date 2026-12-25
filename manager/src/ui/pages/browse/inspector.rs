@@ -21,7 +21,7 @@ fn files(chosen: &[Item]) -> Vec<(&Item, Option<u64>)> {
 impl Types {
     /// Give the files among `chosen`, in `folder` of a volume, one type.
     pub fn set(&mut self, volume: &str, folder: &str, chosen: &[Item], file_type: u64) {
-        let job = |(item, _): &(&Item, Option<u64>)| kit::Job { label: item.name.clone(), method: "fs.file.attributes.set", params: json!({"volume": volume, "path": format!("{folder}/{}", item.key), "type": file_type}), file: None };
+        let job = |(item, _): &(&Item, Option<u64>)| kit::Job { label: item.name.clone(), method: "fs.file.attributes.set", params: json!({"volume": volume, "path": format!("{folder}/{}", item.key), "type": file_type}), file: None, parts: false };
         self.batch = kit::Batch::new(&t!("browse-setting-types"), files(chosen).iter().map(job).collect());
     }
 

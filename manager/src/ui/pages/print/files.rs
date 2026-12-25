@@ -96,7 +96,7 @@ impl Files {
             .into_iter()
             .map(|f| {
                 let name = kit::file_name(&f);
-                kit::Job { label: name.clone(), method: "print.file.add", params: json!({"printer": p.name, "folder": self.folder, "name": name}), file: Some(f) }
+                kit::Job { label: name.clone(), method: "print.file.add", params: json!({"printer": p.name, "folder": self.folder, "name": name}), file: Some(f), parts: false }
             })
             .collect();
         self.adding = kit::Batch::new(&t!("print-adding-files"), jobs);

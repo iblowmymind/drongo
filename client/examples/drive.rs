@@ -1,7 +1,7 @@
-//! Drives the client with no screen, by commands on standard input, and
+//! Drives the client, or the manager, with no screen, by commands on standard input, and
 //! takes pictures of it: to look at a page after changing it.
 //!
-//! `cargo run --example drive -- <host:port>`, then one command a line:
+//! `cargo run --example drive -- [manager] <host:port>`, then one command a line:
 //! `size W H [SCALE]`, `light`, `dark`, `click LABEL`, `double LABEL`,
 //! `right LABEL`, `at X Y` (click there), `rightat X Y`, `drag X Y X Y`,
 //! `scroll X Y DY`, `type TEXT`, `key NAME`, `chord NAME` (with Ctrl or
@@ -39,9 +39,36 @@ fn halved(size: [usize; 2], pixels: &[Color32]) -> Option<Box<Texture>> {
     Some(Box::new(Texture { size: [w, h], pixels: out, smaller }))
 }
 
+/// What is driven.
+trait Driven {
+    fn show(&mut self, ui: &mut egui::Ui);
+    fn settled(&self) -> bool;
+}
+
+impl Driven for App {
+    fn show(&mut self, ui: &mut egui::Ui) {
+        App::show(self, ui);
+    }
+
+    fn settled(&self) -> bool {
+        App::settled(self)
+    }
+}
+
+/// The manager asks on its own all the time: it is given a moment.
+impl Driven for drongo_manager::ui::App {
+    fn show(&mut self, ui: &mut egui::Ui) {
+        drongo_manager::ui::App::show(self, ui);
+    }
+
+    fn settled(&self) -> bool {
+        true
+    }
+}
+
 struct Window {
     ctx: egui::Context,
-    app: App,
+    app: Box<dyn Driven>,
     size: egui::Vec2,
     scale: f32,
     time: f64,
@@ -96,7 +123,7 @@ impl Window {
         for _ in 0..600 {
             self.frame(Vec::new());
             calm = if self.app.settled() { calm + 1 } else { 0 };
-            if calm > 6 {
+            if calm > 30 {
                 return;
             }
             std::thread::sleep(Duration::from_millis(15));
@@ -233,10 +260,14 @@ fn sample(t: &Texture, uv: egui::Vec2) -> [f32; 4] {
 }
 
 fn main() {
-    let Some(address) = std::env::args().nth(1) else { return println!("usage: drive <host:port>") };
+    let args: Vec<String> = std::env::args().skip(1).collect();
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
-    let app = App::new(&ctx, Launch { connect: Box::new(|ctx, to| Box::new(Http::new(ctx, to))), address, server: Server::Fixed });
+    let app: Box<dyn Driven> = match args.as_slice() {
+        [address] => Box::new(App::new(&ctx, Launch { connect: Box::new(|ctx, to| Box::new(Http::new(ctx, to))), address: address.clone(), server: Server::Fixed })),
+        [_, address] => Box::new(drongo_manager::ui::App::new(&ctx, drongo_manager::ui::Launch { connect: Some((address.clone(), drongo_manager::client::Endpoint::new(address.clone()))), settings: None })),
+        _ => return println!("usage: drive [manager] <host:port>"),
+    };
     let mut w = Window { ctx, app, size: egui::vec2(1280., 800.), scale: 1., time: 0., textures: HashMap::new(), labels: Vec::new(), shapes: Vec::new(), theme: egui::Theme::Light };
     w.settle();
     for line in std::io::stdin().lock().lines().map_while(Result::ok) {

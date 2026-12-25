@@ -1,10 +1,12 @@
-//! The client's name and colors, as the server's managers chose them
-//! (`src/client/store.rs` in Drongo keeps the choice).  Four colors are
+//! The web client's name and colors, as the server's managers chose them
+//! (`src/client/store.rs` in Drongo keeps the choice).  The client is drawn
+//! with them, and the Web Client page shows them; the manager's own look
+//! never changes.  Four colors are
 //! chosen for each of light and dark: the bar, the background, the accent
 //! and the icons.  Everything else follows from them, the color of text on
 //! them too, so that no choice makes a word unreadable.
 
-use drongo_manager::ui::style::{self, Tint, Tints};
+use super::style::{self, Tint, Tints};
 use eframe::egui::{self, Color32};
 use serde::Deserialize;
 
@@ -36,7 +38,30 @@ const fn colors(bar: u32, background: u32, accent: u32, icons: u32) -> Colors {
     Colors { bar: rgb(bar), background: rgb(background), accent: rgb(accent), icons: rgb(icons) }
 }
 
+impl Colors {
+    /// The four in the order they are listed.
+    pub fn all(self) -> [Color32; 4] {
+        [self.bar, self.background, self.accent, self.icons]
+    }
+
+    pub fn of([bar, background, accent, icons]: [Color32; 4]) -> Colors {
+        Colors { bar, background, accent, icons }
+    }
+}
+
+/// `#1A56A8`.
+pub fn hex(c: Color32) -> String {
+    format!("#{:02X}{:02X}{:02X}", c.r(), c.g(), c.b())
+}
+
+pub fn parse_hex(text: &str) -> Option<Color32> {
+    let digits = text.trim().trim_start_matches('#');
+    (digits.len() == 6 && digits.bytes().all(|b| b.is_ascii_hexdigit())).then(|| u32::from_str_radix(digits, 16).ok().map(rgb))?
+}
+
 impl Theme {
+    pub const READY: [Theme; 6] = [Theme::Default, Theme::Gray, Theme::Teal, Theme::Green, Theme::Plum, Theme::Brick];
+
     pub fn colors(self, dark: bool) -> Colors {
         let (l, d) = match self {
             Theme::Default => (colors(0xE9EBEE, 0x3F6FAE, 0x1A56A8, 0xFFFFFF), colors(0x26292E, 0x16202E, 0x2F67B5, 0xE6E9ED)),
@@ -50,9 +75,23 @@ impl Theme {
         if dark { d } else { l }
     }
 
-    fn parse(v: &serde_json::Value) -> Option<Theme> {
+    /// As the server takes it.
+    pub fn json(self) -> serde_json::Value {
+        let own = |c: Colors| serde_json::json!({"bar": hex(c.bar), "background": hex(c.background), "accent": hex(c.accent), "icons": hex(c.icons)});
+        match self {
+            Theme::Default => "default".into(),
+            Theme::Gray => "gray".into(),
+            Theme::Teal => "teal".into(),
+            Theme::Green => "green".into(),
+            Theme::Plum => "plum".into(),
+            Theme::Brick => "brick".into(),
+            Theme::Own { light, dark } => serde_json::json!({"light": own(light), "dark": own(dark)}),
+        }
+    }
+
+    pub fn parse(v: &serde_json::Value) -> Option<Theme> {
         let own = |key: &str| -> Option<Colors> {
-            let color = |k: &str| u32::from_str_radix(v.get(key)?.get(k)?.as_str()?.strip_prefix('#')?, 16).ok().map(rgb);
+            let color = |k: &str| parse_hex(v.get(key)?.get(k)?.as_str()?);
             Some(Colors { bar: color("bar")?, background: color("background")?, accent: color("accent")?, icons: color("icons")? })
         };
         match v.as_str() {
@@ -136,6 +175,8 @@ pub struct Look {
     pub bar_line: Color32,
     /// Behind the home and the log on page: from one corner to the other.
     pub ground: [Color32; 2],
+    /// The words on the home page's.
+    pub on_ground: Color32,
     pub accent: Color32,
     /// The tile of the client's own icons.
     pub tile: Color32,
@@ -162,11 +203,45 @@ impl Look {
             on_bar: if plain { visuals.strong_text_color() } else { text_on(bar) },
             bar_line: if plain { style::line(visuals).color } else { bar },
             ground,
+            on_ground: text_on(c.background),
             accent: c.accent,
             tile: c.icons,
             paper: c.icons,
             desk: if dark { rgb(0x15171A) } else { rgb(0xE1E4E9) },
         }
+    }
+}
+
+/// The ground of the log on and the home page: its colors from the top left
+/// out.
+pub fn ground(painter: &egui::Painter, look: &Look, rect: egui::Rect) {
+    const COLUMNS: u32 = 32;
+    const ROWS: u32 = 20;
+    let [from, to] = look.ground;
+    let mut mesh = egui::Mesh::default();
+    for r in 0..=ROWS {
+        for c in 0..=COLUMNS {
+            let (x, y) = (c as f32 / COLUMNS as f32, r as f32 / ROWS as f32);
+            let t = ((x - 0.12) / 1.2).hypot(y / 1.3).min(1.);
+            mesh.colored_vertex(rect.min + egui::vec2(x * rect.width(), y * rect.height()), mix(from, to, t));
+        }
+    }
+    let wide = COLUMNS + 1;
+    for at in (0..ROWS).flat_map(|r| (0..COLUMNS).map(move |c| r * wide + c)) {
+        mesh.add_triangle(at, at + 1, at + wide);
+        mesh.add_triangle(at + 1, at + wide, at + wide + 1);
+    }
+    painter.add(egui::Shape::mesh(mesh));
+}
+
+/// The brand's picture over all of `rect`; what does not fit is cut evenly.
+pub fn cover(painter: &egui::Painter, look: &Look, picture: &egui::TextureHandle, rect: egui::Rect) {
+    let size = picture.size_vec2();
+    let k = (rect.width() / size.x).max(rect.height() / size.y);
+    let part = egui::vec2(rect.width() / (size.x * k), rect.height() / (size.y * k));
+    painter.image(picture.id(), rect, egui::Rect::from_center_size(egui::pos2(0.5, 0.5), part), Color32::WHITE);
+    if look.dark {
+        painter.rect_filled(rect, 0., Color32::from_rgba_unmultiplied(8, 10, 20, 115));
     }
 }
 
@@ -193,12 +268,10 @@ pub fn tints(theme: Theme) -> Tints {
 mod tests {
     use super::*;
 
-    const READY: [Theme; 6] = [Theme::Default, Theme::Gray, Theme::Teal, Theme::Green, Theme::Plum, Theme::Brick];
-
     /// Every ready theme and the worst colors anyone can choose.
     fn all() -> Vec<Theme> {
         let own = |c: Color32| Theme::Own { light: Colors { bar: c, background: c, accent: c, icons: c }, dark: Colors { bar: c, background: c, accent: c, icons: c } };
-        READY.into_iter().chain([0x000000, 0xFFFFFF, 0xFFFF00, 0x00FF00, 0x808080, 0x0000FF].map(|h| own(rgb(h)))).collect()
+        Theme::READY.into_iter().chain([0x000000, 0xFFFFFF, 0xFFFF00, 0x00FF00, 0x808080, 0x0000FF].map(|h| own(rgb(h)))).collect()
     }
 
     #[test]
@@ -206,6 +279,7 @@ mod tests {
         for theme in all() {
             for (visuals, tint) in [(egui::Visuals::light(), tints(theme).light), (egui::Visuals::dark(), tints(theme).dark)] {
                 let look = Look::new(theme, &visuals);
+                assert!(contrast(look.on_ground, theme.colors(visuals.dark_mode).background) >= 4.5, "{theme:?}: the home page");
                 if theme != Theme::Default {
                     assert!(contrast(look.bar, look.on_bar) >= 4.5, "{theme:?}: the bar");
                 }
@@ -219,10 +293,20 @@ mod tests {
     }
 
     #[test]
+    fn every_ready_theme_has_white_words_on_its_home_page() {
+        for theme in Theme::READY {
+            for v in [egui::Visuals::light(), egui::Visuals::dark()] {
+                assert_eq!(Look::new(theme, &v).on_ground, Color32::WHITE, "{theme:?}");
+            }
+        }
+    }
+
+    #[test]
     fn the_server_and_the_client_have_the_same_ready_themes() {
-        for t in ["default", "gray", "teal", "green", "plum", "brick"] {
-            let v = serde_json::json!({"name": "", "theme": t});
-            assert!(drongo::client::store::Appearance::parse(&v).is_ok() && Theme::parse(&v["theme"]).is_some(), "{t}");
+        for t in all() {
+            let v = serde_json::json!({"name": "", "theme": t.json()});
+            assert!(drongo::client::store::Appearance::parse(&v).is_ok(), "{v}");
+            assert_eq!(Theme::parse(&v["theme"]), Some(t));
         }
         assert_eq!(serde_json::from_value::<Brand>(serde_json::json!({"name": "A", "theme": "tartan", "logo": null, "background": null})).unwrap().theme, Theme::Default);
     }

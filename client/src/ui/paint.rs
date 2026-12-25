@@ -2,7 +2,7 @@
 
 use crate::art::{self, Gallery, Sent, Shown};
 use crate::link::{BrandPicture, Link};
-use crate::theme::{Brand, Look};
+use crate::theme::{self, Brand, Look};
 use drongo_manager::ui::{icons, style};
 use eframe::egui::{self, epaint, Align2, Color32, FontId, Pos2, Rect, Stroke, TextureHandle, Vec2};
 
@@ -44,33 +44,10 @@ pub fn shadow(ui: &egui::Ui, rect: Rect, radius: u8, down: i8, blur: u8, dark: u
 pub fn wallpaper(ui: &egui::Ui, link: &mut Link, gallery: &mut Gallery, look: &Look, brand: &Brand, rect: Rect) {
     let picture = brand.background.as_ref().map(|s| gallery.get(link, &Sent::Brand(BrandPicture::Background, s.clone())));
     if let Some(Shown::Here { texture, .. }) = picture {
-        // It covers the ground; what does not fit is cut evenly.
-        let size = texture.size_vec2();
-        let k = (rect.width() / size.x).max(rect.height() / size.y);
-        let part = Vec2::new(rect.width() / (size.x * k), rect.height() / (size.y * k));
-        ui.painter().image(texture.id(), rect, Rect::from_center_size(egui::pos2(0.5, 0.5), part), Color32::WHITE);
-        if look.dark {
-            ui.painter().rect_filled(rect, 0., Color32::from_rgba_unmultiplied(8, 10, 20, 115));
-        }
-        return;
+        theme::cover(ui.painter(), look, &texture, rect);
+    } else {
+        theme::ground(ui.painter(), look, rect);
     }
-    const COLUMNS: u32 = 32;
-    const ROWS: u32 = 20;
-    let [from, to] = look.ground;
-    let mut mesh = egui::Mesh::default();
-    for r in 0..=ROWS {
-        for c in 0..=COLUMNS {
-            let (x, y) = (c as f32 / COLUMNS as f32, r as f32 / ROWS as f32);
-            let t = ((x - 0.12) / 1.2).hypot(y / 1.3).min(1.);
-            mesh.colored_vertex(rect.min + egui::vec2(x * rect.width(), y * rect.height()), crate::theme::mix(from, to, t));
-        }
-    }
-    let wide = COLUMNS + 1;
-    for at in (0..ROWS).flat_map(|r| (0..COLUMNS).map(move |c| r * wide + c)) {
-        mesh.add_triangle(at, at + 1, at + wide);
-        mesh.add_triangle(at + 1, at + wide, at + wide + 1);
-    }
-    ui.painter().add(egui::Shape::mesh(mesh));
 }
 
 /// A card over the ground.

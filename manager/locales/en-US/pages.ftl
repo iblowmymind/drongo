@@ -7,6 +7,7 @@ pages-clearinghouse = Clearinghouse
 pages-files = File Service
 pages-print = Print Service
 pages-mail = Mail Service
+pages-web-client = Web Client
 pages-communication = External Communication
 pages-routing = Internetwork Routing
 pages-boot = Boot Service

@@ -26,7 +26,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The pictures of pages the server draws, and the brand's own.
 png = "0.18"
-jpeg-decoder = { version = "0.3", default-features = false }
 # The icons are SVG files, drawn at the size they are shown.
 resvg = { version = "0.51", default-features = false }
 

@@ -4,7 +4,7 @@ use super::document::Subject;
 use super::{narrow, paint, Here, Page, APPS};
 use crate::art::{self, Sent, Shown};
 use crate::model::{Job, JobStatus, Recent};
-use crate::theme::{text_on, Brand};
+use crate::theme::Brand;
 use crate::transfers::What;
 use drongo_manager::ui::{kit, style};
 use eframe::egui::{self, Align2, Color32, Rect, Sense, Vec2};
@@ -77,7 +77,7 @@ fn phone(ui: &mut egui::Ui, here: &mut Here) {
 
 /// What is read on the ground.
 fn on_ground(here: &Here) -> Color32 {
-    text_on(here.look.ground[0])
+    here.look.on_ground
 }
 
 fn heading(ui: &egui::Ui, here: &Here, at: egui::Pos2) {

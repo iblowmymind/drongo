@@ -56,6 +56,7 @@ kit-unavailable-scope = { $subject ->
     [gateway] You can't see the 850/860 Gateway Service. It needs { $scope } access.
     [monitoring] You can't see the Communications Monitoring Service. It needs { $scope } access.
     [ar-systems] You can't see AR systems. It needs { $scope } access.
+    [web-client] You can't see the web client's settings. It needs { $scope } access.
    *[other] You can't see this. It needs { $scope } access.
 }
 kit-unavailable-old = { $subject ->
@@ -79,6 +80,7 @@ kit-unavailable-old = { $subject ->
     [gateway] This server's Drongo is too old to show the 850/860 Gateway Service.
     [monitoring] This server's Drongo is too old to show the Communications Monitoring Service.
     [ar-systems] This server's Drongo is too old to show AR systems.
+    [web-client] This server's Drongo is too old to have a web client.
    *[other] This server's Drongo is too old to show this.
 }
 kit-unavailable-none = { $subject ->
@@ -102,6 +104,7 @@ kit-unavailable-none = { $subject ->
     [gateway] Nothing reported yet about the 850/860 Gateway Service.
     [monitoring] Nothing reported yet about the Communications Monitoring Service.
     [ar-systems] No AR systems reported yet.
+    [web-client] Nothing reported about the web client yet.
    *[other] Nothing reported yet.
 }
 

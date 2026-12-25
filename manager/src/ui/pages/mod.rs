@@ -36,6 +36,7 @@ pub mod services;
 pub mod sms;
 pub mod terminal;
 pub mod trends;
+pub mod web_client;
 
 use super::icons::Icon;
 use super::kit::Here;
@@ -52,6 +53,7 @@ pub enum Page {
     Files,
     Print,
     Mail,
+    WebClient,
     Communication,
     Routing,
     Boot,
@@ -70,13 +72,14 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 21] = [
+    pub const ALL: [Page; 22] = [
         Page::Overview,
         Page::Services,
         Page::Clearinghouse,
         Page::Files,
         Page::Print,
         Page::Mail,
+        Page::WebClient,
         Page::Communication,
         Page::Routing,
         Page::Boot,
@@ -102,6 +105,7 @@ impl Page {
             Page::Files => t!("pages-files"),
             Page::Print => t!("pages-print"),
             Page::Mail => t!("pages-mail"),
+            Page::WebClient => t!("pages-web-client"),
             Page::Communication => t!("pages-communication"),
             Page::Routing => t!("pages-routing"),
             Page::Boot => t!("pages-boot"),
@@ -128,6 +132,7 @@ impl Page {
             Page::Files => Icon::Folder,
             Page::Print => Icon::File,
             Page::Mail => Icon::Mail,
+            Page::WebClient => Icon::Desktop,
             Page::Communication => Icon::Transfer,
             Page::Routing => Icon::Network,
             Page::Boot => Icon::Disk,
@@ -163,7 +168,7 @@ impl Page {
             Page::Gateway => Some("GWS"),
             Page::CommsMonitoring => Some("CMS"),
             Page::Adobe => Some("Adobe"),
-            Page::Overview | Page::Services | Page::Network | Page::Configuration | Page::Executive | Page::Log | Page::Security => None,
+            Page::Overview | Page::Services | Page::WebClient | Page::Network | Page::Configuration | Page::Executive | Page::Log | Page::Security => None,
         }
     }
 
@@ -193,6 +198,7 @@ pub struct ServerPages {
     pub files: files::State,
     pub print: print::State,
     pub mail: mail::State,
+    pub web_client: web_client::State,
     pub ecs: ecs::State,
     pub irs: irs::State,
     pub boot: boot::State,
@@ -233,6 +239,7 @@ fn draw(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
         Page::Files => files::show(ui, here, &mut s.files),
         Page::Print => print::show(ui, here, &mut s.print),
         Page::Mail => mail::show(ui, here, &mut s.mail),
+        Page::WebClient => web_client::show(ui, here, &mut s.web_client),
         Page::Communication => ecs::show(ui, here, &mut s.ecs),
         Page::Routing => irs::show(ui, here, &mut s.irs),
         Page::Boot => boot::show(ui, here, &mut s.boot),

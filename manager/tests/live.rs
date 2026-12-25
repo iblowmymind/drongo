@@ -551,7 +551,7 @@ fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
         }
     }
     let wrong = files.iter().filter(|p| p.ends_with("Notes.txt")).count();
-    let jobs = files.iter().map(|f| Job { label: drongo_manager::ui::kit::file_name(f), method: "print.file.add", params: json!({"printer": "Drongo:Drongo:Xerox", "folder": "FNT", "name": drongo_manager::ui::kit::file_name(f)}), file: Some(f.clone()) }).collect();
+    let jobs = files.iter().map(|f| Job { label: drongo_manager::ui::kit::file_name(f), method: "print.file.add", params: json!({"printer": "Drongo:Drongo:Xerox", "folder": "FNT", "name": drongo_manager::ui::kit::file_name(f)}), file: Some(f.clone()), parts: false }).collect();
     let mut b = Batch::new("Installing fonts", jobs);
     let t = Instant::now();
     while !b.pump(&mut c) {
@@ -562,6 +562,27 @@ fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
     let q = c.ask("print.files", json!({"printer": "Drongo:Drongo:Xerox", "folder": "FNT"}));
     let fonts = model::parse::<Vec<model::PrintFile>>("print.files", answer(&c, q).unwrap()).unwrap();
     assert_eq!(fonts.len(), files.len() - wrong);
+}
+
+#[test]
+fn a_disc_of_screen_fonts_goes_to_the_server_in_parts_and_arrives_whole() {
+    use drongo_manager::ui::kit::{Batch, Job};
+    let (_s, ep) = server("screen-fonts", Scope::Admin);
+    let mut c = open(ep);
+    let disc = std::env::temp_dir().join(format!("drongo-manager-disc-{}", std::process::id()));
+    // More than one call takes, and nothing on it.
+    std::fs::write(&disc, vec![0; 17 << 20]).unwrap();
+    let job = Job { label: "disc".into(), method: "webClient.font.add", params: json!({}), file: Some(disc.clone()), parts: true };
+    let mut b = Batch::new("Adding screen fonts", vec![job]);
+    let t = Instant::now();
+    while !b.pump(&mut c) {
+        assert!(t.elapsed() < Duration::from_secs(120), "timed out");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    std::fs::remove_file(disc).unwrap();
+    let said = c.activity().iter().filter_map(|a| a.outcome.clone().err()).collect::<Vec<_>>();
+    assert_eq!((b.succeeded(), said.len()), (0, 1), "one change, not one for each part");
+    assert!(said[0].contains("There are no screen fonts in it."), "it was looked through whole: {said:?}");
 }
 
 #[test]

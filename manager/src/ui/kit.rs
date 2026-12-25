@@ -946,6 +946,7 @@ pub enum Subject {
     Gateway,
     Monitoring,
     ArSystems,
+    WebClient,
 }
 
 impl Subject {
@@ -973,6 +974,7 @@ impl Subject {
             Subject::Gateway => "gateway",
             Subject::Monitoring => "monitoring",
             Subject::ArSystems => "ar-systems",
+            Subject::WebClient => "web-client",
         }
     }
 }
@@ -1035,7 +1037,13 @@ pub struct Job {
     pub method: &'static str,
     pub params: Value,
     pub file: Option<std::path::PathBuf>,
+    /// The file goes in parts, each saying where it is (`at`) in the whole
+    /// (`size`): it may be larger than one call takes.
+    pub parts: bool,
 }
+
+/// The size of a part.
+const PART: usize = 8 << 20;
 
 /// Calls made one after another (files sent to a server), with progress
 /// shown on the page and one summary at the end instead of a note each.
@@ -1046,6 +1054,9 @@ pub struct Batch {
     title: String,
     waiting: std::collections::VecDeque<Job>,
     out: Option<(u64, Job)>,
+    /// What is left to send of a file that goes in parts, and how much of it
+    /// went.
+    rest: Option<(Vec<u8>, usize)>,
     total: usize,
     done: Vec<(Job, Value)>,
     failed: Vec<(String, String)>,
@@ -1074,15 +1085,26 @@ impl Batch {
         if let Some((id, _)) = &self.out {
             let Some(r) = conn.answer(*id) else { return false };
             if let Some((_, job)) = self.out.take() {
+                let more = self.rest.as_ref().is_some_and(|(bytes, sent)| *sent < bytes.len());
                 match r {
+                    Ok(_) if more => {
+                        self.part(conn, job);
+                        return false;
+                    }
                     Ok(v) => self.done.push((job, v)),
                     Err(e) => self.failed.push((job.label, e.to_string())),
                 }
+                self.rest = None;
             }
         }
         while let Some(mut job) = self.waiting.pop_front() {
             if let Some(path) = &job.file {
-                match read_file(path) {
+                match if job.parts { read_whole(path) } else { read_file(path) } {
+                    Ok(b) if job.parts => {
+                        self.rest = Some((b, 0));
+                        self.part(conn, job);
+                        return false;
+                    }
                     Ok(b) => {
                         if let Some(o) = job.params.as_object_mut() {
                             o.insert("data".into(), Value::String(crate::base64::encode(&b)));
@@ -1104,6 +1126,19 @@ impl Batch {
         }
         self.finished = true;
         true
+    }
+
+    /// Send the next part of a file; the last one is the change.
+    fn part(&mut self, conn: &mut Connection, job: Job) {
+        let Some((bytes, sent)) = &mut self.rest else { return };
+        let part = bytes.get(*sent..).map(|b| b.get(..PART).unwrap_or(b)).unwrap_or_default();
+        let mut params = job.params.clone();
+        if let Some(o) = params.as_object_mut() {
+            o.extend([("at".into(), (*sent).into()), ("size".into(), bytes.len().into()), ("data".into(), crate::base64::encode(part).into())]);
+        }
+        *sent += part.len();
+        let id = if *sent < bytes.len() { conn.ask(job.method, params) } else { conn.change(t!("kit-batch-change", batch = &self.title, item = &job.label), job.method, params) };
+        self.out = Some((id, job));
     }
 
     /// The answers of the calls that went through, with their jobs.
@@ -1206,6 +1241,11 @@ pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
         return Err(t!("kit-file-too-big", file = shown.to_string(), size = bytes(meta.len() as f64), most = bytes(MAX_PAYLOAD as f64)));
     }
     host::fs::read(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))
+}
+
+/// A file that goes to a server in parts.
+fn read_whole(path: &std::path::Path) -> Result<Vec<u8>, String> {
+    host::fs::read(path).map_err(|e| t!("kit-cannot-read", file = path.display().to_string(), error = e.to_string()))
 }
 
 /// Save a base64 PDF where the user picks in the system's Save As
