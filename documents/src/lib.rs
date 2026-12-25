@@ -9,6 +9,7 @@
 mod draw;
 mod extract;
 mod family;
+pub mod icon;
 mod layout;
 mod lexicon;
 mod place;
@@ -120,6 +121,7 @@ pub struct Resources {
     pub fonts: ScreenFonts,
     /// To hyphenate by, one for a language.
     pub dictionaries: Vec<Lexicon>,
+    pub icons: icon::Icons,
 }
 
 impl Resources {
@@ -128,6 +130,7 @@ impl Resources {
             // A damaged file adds nothing.
             extract::Kind::Font => drop(self.fonts.add(file)),
             extract::Kind::Dictionary => self.dictionaries.extend(Lexicon::open(file).ok()),
+            extract::Kind::Icons => drop(self.icons.add(file)),
         }
     }
 
@@ -139,6 +142,10 @@ impl Resources {
                 fonts.add(file).is_ok() && self.fonts.cover(&fonts)
             }
             extract::Kind::Dictionary => Lexicon::open(file).is_ok_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
+            extract::Kind::Icons => {
+                let mut icons = icon::Icons::default();
+                icons.add(file).is_ok() && self.icons.cover(&icons)
+            }
         }
     }
 }

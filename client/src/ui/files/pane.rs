@@ -397,7 +397,7 @@ impl Pane {
             if c == 0 {
                 let color = if gone { style::field_stroke(ui.visuals()).color } else { text };
                 let (at, _) = ui.allocate_exact_size(Vec2::splat(18.), Sense::hover());
-                art::small(ui, i.icon(), at.center(), 18., color, here.look.paper);
+                art::small(ui, i.picture(), at.center(), 18., color, here.look.paper);
                 ui.add(egui::Label::new(egui::RichText::new(&i.entry.name).color(if gone { second } else { text })).selectable(false));
                 return;
             }
@@ -421,7 +421,8 @@ impl Pane {
 
     fn icons(&mut self, ui: &mut egui::Ui, here: &Here, around: &Around, items: &[Item]) -> Option<(usize, Click)> {
         let phone = narrow(ui.ctx());
-        let (size, gap, edge) = if phone { (108., egui::vec2(14., 16.), egui::vec2(16., 16.)) } else { (120., egui::vec2(38., 24.), egui::vec2(27., 24.)) };
+        let size = crate::icons::side(ui.ctx(), phone);
+        let (gap, edge) = if phone { (egui::vec2(16., 14.), egui::vec2(16., 14.)) } else { (egui::vec2(24., 18.), egui::vec2(20., 18.)) };
         let place = self.place.clone().unwrap_or_default();
         let mut hit = None;
         egui::ScrollArea::vertical().id_salt(("icons", around.n)).auto_shrink(false).show_viewport(ui, |ui, view| {
@@ -441,7 +442,7 @@ impl Pane {
                 let rect = Rect::from_min_size(from + egui::vec2(c as f32 * step.x, y), Vec2::splat(size));
                 let on = self.selected.contains(&i.entry.key);
                 let state = if on { Stand::Chosen } else if !i.open() || around.cut.contains(&place.child(&i.entry.key)) { Stand::Faint } else { Stand::Resting };
-                art::xerox(ui, here.look, i.icon(), &i.entry.name, rect, state);
+                art::xerox(ui, here.look, i.picture(), &i.entry.name, rect, state);
                 let resp = ui.interact(rect, ui.scope_id().with(("icon", &i.entry.key)), Sense::click());
                 resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListItem, true, on, &i.entry.name));
                 if resp.clicked() || resp.secondary_clicked() {

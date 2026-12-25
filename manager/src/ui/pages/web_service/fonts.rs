@@ -1,5 +1,5 @@
 //! The Screen Fonts tab: the families installed, the hyphenation
-//! dictionaries, and what documents asked for in vain.
+//! dictionaries, the files of icons, and what documents asked for in vain.
 
 use super::super::super::grid::{Col, Grid};
 use super::super::super::kit::{self, Fetch, Here, Sort, SortKey};
@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
-/// An installed file: a font, or a dictionary for a language.
+/// An installed file: a font, a dictionary for a language, or icons.
 #[derive(Clone, Debug, Deserialize)]
 struct File {
     name: String,
@@ -22,6 +22,8 @@ struct File {
     #[serde(default)]
     styles: Vec<String>,
     language: Option<String>,
+    /// How many it has.
+    icons: Option<usize>,
     bytes: u64,
     added: i64,
 }
@@ -39,7 +41,15 @@ struct Installed {
     missing: Vec<Missing>,
 }
 
-/// A family, of all the files that have it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+enum Kind {
+    #[default]
+    Family,
+    Dictionary,
+    Icons,
+}
+
+/// A family, of all the files that have it, or all the icons.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Row {
     name: String,
@@ -47,7 +57,8 @@ struct Row {
     files: Vec<String>,
     sizes: BTreeSet<u16>,
     styles: Vec<String>,
-    dictionary: bool,
+    kind: Kind,
+    icons: usize,
     /// The sizes asked for that are not here.
     missing: BTreeSet<u16>,
     bytes: u64,
@@ -55,10 +66,14 @@ struct Row {
 }
 
 fn rows(all: &Installed) -> Vec<Row> {
-    let mut rows: BTreeMap<(String, bool), Row> = BTreeMap::new();
+    let mut rows: BTreeMap<(String, Kind), Row> = BTreeMap::new();
     for f in &all.installed {
-        let name = f.language.clone().unwrap_or_else(|| f.families.join(", "));
-        let row = rows.entry((name.clone(), f.language.is_some())).or_insert_with(|| Row { name, dictionary: f.language.is_some(), ..Row::default() });
+        let (name, kind) = match (&f.language, f.icons) {
+            (Some(l), _) => (l.clone(), Kind::Dictionary),
+            (None, Some(_)) => (t!("web-service-icons-row"), Kind::Icons),
+            (None, None) => (f.families.join(", "), Kind::Family),
+        };
+        let row = rows.entry((name.clone(), kind)).or_insert_with(|| Row { name, kind, ..Row::default() });
         row.files.push(f.name.clone());
         row.sizes.extend(&f.sizes);
         for s in &f.styles {
@@ -66,11 +81,12 @@ fn rows(all: &Installed) -> Vec<Row> {
                 row.styles.push(s.clone());
             }
         }
+        row.icons += f.icons.unwrap_or(0);
         row.bytes += f.bytes;
         row.added = row.added.max(f.added);
     }
     for m in &all.missing {
-        rows.entry((m.family.clone(), false)).or_insert_with(|| Row { name: m.family.clone(), ..Row::default() }).missing.insert(m.size);
+        rows.entry((m.family.clone(), Kind::Family)).or_insert_with(|| Row { name: m.family.clone(), ..Row::default() }).missing.insert(m.size);
     }
     rows.into_values().collect()
 }
@@ -84,6 +100,7 @@ fn listed(sizes: &BTreeSet<u16>) -> String {
 struct Added {
     fonts: usize,
     dictionaries: usize,
+    icons: usize,
     known: usize,
 }
 
@@ -91,7 +108,7 @@ struct Added {
 pub(super) struct Fonts {
     list: Fetch<Installed>,
     filter: String,
-    selected: Option<(String, bool)>,
+    selected: Option<(String, Kind)>,
     sort: Sort,
     picking: Option<(Pick, Picking)>,
     adding: kit::Batch,
@@ -104,7 +121,7 @@ impl Fonts {
 
     fn chosen(&self) -> Option<Row> {
         let all = rows(self.list.ok()?);
-        all.into_iter().find(|r| Some((&r.name, r.dictionary)) == self.selected.as_ref().map(|(n, d)| (n, *d)) && !r.files.is_empty())
+        all.into_iter().find(|r| self.selected.as_ref().is_some_and(|(n, k)| *n == r.name && *k == r.kind) && !r.files.is_empty())
     }
 
     /// Right to left.
@@ -116,7 +133,7 @@ impl Fonts {
         if here.button_when(ui, chosen.is_some(), "webClient.font.delete", &t!("web-service-delete-font-ask")) {
             if let Some(r) = chosen {
                 let calls = r.files.iter().map(|f| ("webClient.font.delete", json!({ "name": f }))).collect();
-                here.confirm(&t!("web-service-delete-font-title"), t!("web-service-delete-font-text", name = &r.name), &t!("web-service-delete-font-button"), true, t!("web-service-deleted-font", name = &r.name), calls);
+                here.confirm(&t!("web-service-delete-font-title"), if let Kind::Icons = r.kind { t!("web-service-delete-icons-text") } else { t!("web-service-delete-font-text", name = &r.name) }, &t!("web-service-delete-font-button"), true, t!("web-service-deleted-font", name = &r.name), calls);
             }
         }
         if files {
@@ -142,8 +159,8 @@ impl Fonts {
         }
         self.list.keep_fresh(here.conn, "webClient.fonts", json!({}), Duration::from_secs(10));
         if self.adding.running() || self.adding.finished() {
-            let sum = self.adding.answers().iter().filter_map(|(_, v): &(kit::Job, Value)| serde_json::from_value::<Added>(v.clone()).ok()).fold(Added::default(), |a, b| Added { fonts: a.fonts + b.fonts, dictionaries: a.dictionaries + b.dictionaries, known: a.known + b.known });
-            let words = t!("web-service-added", fonts = sum.fonts, dictionaries = sum.dictionaries, known = sum.known);
+            let sum = self.adding.answers().iter().filter_map(|(_, v): &(kit::Job, Value)| serde_json::from_value::<Added>(v.clone()).ok()).fold(Added::default(), |a, b| Added { fonts: a.fonts + b.fonts, dictionaries: a.dictionaries + b.dictionaries, icons: a.icons + b.icons, known: a.known + b.known });
+            let words = t!("web-service-added", fonts = sum.fonts, dictionaries = sum.dictionaries, icons = sum.icons, known = sum.known);
             if frame::padded(ui, |ui| self.adding.show(ui, &words)) {
                 self.adding = kit::Batch::default();
             }
@@ -159,7 +176,7 @@ impl Fonts {
         });
         // What is missing is why most come here.
         shown.sort_by_key(|r| r.missing.is_empty());
-        let selected = shown.iter().position(|r| self.selected.as_ref().is_some_and(|(n, d)| *n == r.name && *d == r.dictionary));
+        let selected = shown.iter().position(|r| self.selected.as_ref().is_some_and(|(n, k)| *n == r.name && *k == r.kind));
         let columns = [
             Col::rest(t!("web-service-col-font")),
             Col::new(t!("web-service-col-sizes"), 280.),
@@ -176,8 +193,11 @@ impl Fonts {
                 0 => drop(ui.label(widgets::strong(ui, &r.name)).on_hover_text(r.files.join("\n"))),
                 1 if !r.missing.is_empty() => drop(ui.colored_label(red(ui), t!("web-service-missing", sizes = listed(&r.missing))).on_hover_text(listed(&r.sizes))),
                 1 => drop(ui.colored_label(quiet, listed(&r.sizes))),
-                2 if r.dictionary => drop(ui.colored_label(quiet, t!("web-service-hyphenation"))),
-                2 => drop(ui.colored_label(quiet, r.styles.join(", "))),
+                2 => drop(ui.colored_label(quiet, match r.kind {
+                    Kind::Family => r.styles.join(", "),
+                    Kind::Dictionary => t!("web-service-hyphenation"),
+                    Kind::Icons => t!("web-service-icon-count", count = r.icons),
+                })),
                 _ if r.files.is_empty() => {}
                 3 => drop(ui.label(kit::bytes(r.bytes as f64))),
                 _ => drop(ui.label(kit::when(r.added)).on_hover_text(kit::stamp(r.added))),
@@ -187,7 +207,7 @@ impl Fonts {
             frame::padded(ui, |ui| kit::nothing(ui, &t!("web-service-no-fonts")));
         }
         if let Some(r) = clicked.row.and_then(|n| shown.get(n)) {
-            self.selected = Some((r.name.clone(), r.dictionary));
+            self.selected = Some((r.name.clone(), r.kind));
         }
     }
 }
@@ -200,7 +220,7 @@ mod tests {
     fn the_files_of_a_family_are_one_row_that_says_which_sizes_are_missing() {
         let font = |name: &str, family: &str, size: u16, style: &str| json!({"name": name, "families": [family], "sizes": [size], "styles": [style], "bytes": 100, "added": size});
         let all: Installed = serde_json::from_value(json!({
-            "installed": [font("Classic 12", "Classic", 12, "Regular"), font("Classic 10", "Classic", 10, "Bold"), {"name": "English", "language": "English", "bytes": 5, "added": 1}],
+            "installed": [font("Classic 12", "Classic", 12, "Regular"), font("Classic 10", "Classic", 10, "Bold"), {"name": "English", "language": "English", "bytes": 5, "added": 1}, {"name": "Icons", "icons": 212, "bytes": 5, "added": 1}, {"name": "Icons (2)", "icons": 14, "bytes": 5, "added": 1}],
             "missing": [{"family": "Bodoni", "size": 12, "style": "Bold"}, {"family": "Classic", "size": 18, "style": "Regular"}],
         }))
         .unwrap();
@@ -209,7 +229,8 @@ mod tests {
             ("Bodoni", String::new(), "12".into(), 0),
             ("Classic", "10, 12".into(), "18".into(), 2),
             ("English", String::new(), String::new(), 1),
+            ("Icons", String::new(), String::new(), 2),
         ]);
-        assert_eq!((rows[1].bytes, rows[1].added, rows[2].dictionary), (200, 12, true));
+        assert_eq!((rows[1].bytes, rows[1].added, rows[2].kind, rows[3].kind, rows[3].icons), (200, 12, Kind::Dictionary, Kind::Icons, 226));
     }
 }

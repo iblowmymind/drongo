@@ -5,7 +5,8 @@
 //!   carries them (`http`).
 //! - `model`: what the server answers, as types.
 //! - `theme` (the manager's): the name and the colors its page chose.
-//! - `art`: the icons, and pictures the server sends.
+//! - `art`: the icons, and pictures the server sends; `icons`: the Xerox
+//!   icons as the workstation has them, once they are installed.
 //! - `transfers`: files on their way up, down and across.
 //! - `app`: the window, from log on to log off; `ui`: its pages.
 //!
@@ -25,6 +26,7 @@ extern crate drongo_manager;
 pub mod app;
 pub mod art;
 pub mod http;
+mod icons;
 pub mod link;
 pub mod model;
 pub mod transfers;

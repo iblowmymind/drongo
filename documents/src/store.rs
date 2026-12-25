@@ -1,6 +1,7 @@
-//! The fonts and dictionaries kept in a folder, one file for each as the
+//! The fonts, dictionaries and icons kept in a folder, a file for each as the
 //! software had it. Whoever draws documents takes them all from here.
 use super::extract::{extract, Kind};
+use super::icon::Icons;
 use super::{Lexicon, Resources, ScreenFonts};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
@@ -69,6 +70,8 @@ pub enum Content {
     Fonts(Fonts),
     /// A hyphenation dictionary, and its language.
     Dictionary(&'static str),
+    /// Icons, and how many.
+    Icons(usize),
 }
 
 /// A file in the store.
@@ -84,13 +87,15 @@ pub struct Installed {
 pub struct Added {
     pub fonts: usize,
     pub dictionaries: usize,
-    /// Files whose fonts or language the store had already.
+    /// Files of icons.
+    pub icons: usize,
+    /// Files whose fonts, language or icons the store had already.
     pub known: usize,
 }
 
 #[derive(Debug)]
 pub enum StoreError {
-    /// The file has no screen font and no dictionary.
+    /// The file has no screen font, no dictionary and no icons.
     NothingFound,
     /// The store has no file of that name.
     NoSuchFile,
@@ -100,7 +105,7 @@ pub enum StoreError {
 impl std::fmt::Display for StoreError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            StoreError::NothingFound => write!(f, "The file has no screen fonts or dictionaries."),
+            StoreError::NothingFound => write!(f, "The file has no screen fonts, dictionaries or icons."),
             StoreError::NoSuchFile => write!(f, "The font is not installed."),
             StoreError::Io(e) => write!(f, "The fonts cannot be saved: {e}."),
         }
@@ -130,6 +135,10 @@ fn read(bytes: &[u8]) -> Option<(Kind, Content)> {
     if fonts.add(bytes).is_ok_and(|count| count > 0) {
         return Some((Kind::Font, Content::Fonts(fonts.describe())));
     }
+    let mut icons = Icons::default();
+    if icons.add(bytes).is_ok_and(|count| count > 0) {
+        return Some((Kind::Icons, Content::Icons(icons.len())));
+    }
     Lexicon::open(bytes).ok().map(|lexicon| (Kind::Dictionary, Content::Dictionary(lexicon.language())))
 }
 
@@ -137,6 +146,7 @@ fn read(bytes: &[u8]) -> Option<(Kind, Content)> {
 fn name(content: &Content) -> String {
     match content {
         Content::Dictionary(language) => format!("{language} Dictionary"),
+        Content::Icons(_) => "Icons".to_string(),
         Content::Fonts(Fonts { families, sizes, styles, script, pictures }) => {
             let mut name = match &families[..] {
                 [] => "Font".to_string(),
@@ -174,8 +184,8 @@ impl Store {
         self.held.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Reads the folder again. A file that is no font or dictionary stays
-    /// there and is left out.
+    /// Reads the folder again. A file that is none of these stays there and
+    /// is left out.
     fn load(&self, held: &mut Held) -> io::Result<()> {
         let mut names = Vec::new();
         match std::fs::read_dir(&self.folder) {
@@ -204,8 +214,8 @@ impl Store {
         Ok(())
     }
 
-    /// Adds every font and dictionary in a file: one of them, or anything
-    /// they shipped in.
+    /// Adds every font, dictionary and icon file in a file: one of them, or
+    /// anything they shipped in.
     pub fn install(&self, bytes: &[u8]) -> Result<Added, StoreError> {
         let found = extract(bytes);
         if found.is_empty() {
@@ -238,6 +248,7 @@ impl Store {
             match kind {
                 Kind::Font => added.fonts += 1,
                 Kind::Dictionary => added.dictionaries += 1,
+                Kind::Icons => added.icons += 1,
             }
         }
         Ok(added)

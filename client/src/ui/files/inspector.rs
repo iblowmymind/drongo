@@ -109,7 +109,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, into: Option<&Pl
         ui.spacing_mut().item_spacing.y = 8.;
         ui.horizontal(|ui| {
             let (at, _) = ui.allocate_exact_size(Vec2::splat(18.), Sense::hover());
-            art::small(ui, one.icon(), at.center(), 18., ui.visuals().text_color(), here.look.paper);
+            art::small(ui, one.picture(), at.center(), 18., ui.visuals().text_color(), here.look.paper);
             ui.add(egui::Label::new(widgets::strong(ui, &one.entry.name)).wrap());
         });
         if let Some((owner, pages, rights)) = &one.drawer {
@@ -223,5 +223,5 @@ fn picture(ui: &mut egui::Ui, here: &mut Here, one: &Item, place: &Place) {
             Shown::None(_) => {}
         }
     }
-    art::xerox(ui, here.look, one.icon(), &one.entry.name, Rect::from_center_size(band.center(), Vec2::splat(120.)), art::State::Resting);
+    art::xerox(ui, here.look, one.picture(), &one.entry.name, Rect::from_center_size(band.center(), Vec2::splat(120.)), art::State::Resting);
 }

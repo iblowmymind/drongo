@@ -7,7 +7,7 @@ use super::document::{self, Subject};
 use super::files::question;
 use super::home::person;
 use super::{narrow, paint, Here, Page};
-use crate::art::{self, App, Sent, Xerox};
+use crate::art::{self, App, Sent};
 use crate::link::Ask;
 use crate::model::{Attachment, Letter, Summary};
 use crate::transfers::What;
@@ -369,7 +369,7 @@ fn written(ui: &mut egui::Ui, l: &Letter) {
 
 fn attachment(ui: &mut egui::Ui, here: &mut Here, l: &Letter, a: &Attachment, phone: bool) {
     let index = l.summary.index;
-    let icon = Xerox::of(a.file_type, a.folder);
+    let icon = art::FileIcon::of(a.file_type, a.folder);
     let opens = a.name.is_some() && !a.folder;
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 10.;

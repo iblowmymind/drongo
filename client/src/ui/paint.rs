@@ -65,7 +65,7 @@ pub fn progress(ui: &egui::Ui, rect: Rect, done: f32) {
 /// What stands above the words where there is nothing else.
 #[derive(Clone, Copy)]
 pub enum Mark {
-    File(art::Xerox),
+    File(art::FileIcon),
     App(art::App),
 }
 

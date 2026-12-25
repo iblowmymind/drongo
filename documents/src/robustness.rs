@@ -44,15 +44,15 @@ fn a_damaged_disc_gives_up_what_is_whole_on_it_and_never_a_panic() {
     let mut random = Random(0x1f83_d9ab_fb41_bd6b);
     let mut packed = b"SZDD\x88\xF0'3A\0\0\x10\0\0".to_vec();
     packed.extend((0..2000).map(|_| random.next() as u8));
-    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), packed, made::widths(2, 300)].concat();
-    assert_eq!(extract(&whole).len(), 3);
+    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), packed, made::widths(2, 300), made::icons(&[1, 2])].concat();
+    assert_eq!(extract(&whole).len(), 4);
     for _ in 0..300 {
         let mut disc = whole.clone();
         for _ in 0..random.next() % 20 {
             let at = random.next() as usize % disc.len();
             disc[at] = random.next() as u8;
         }
-        assert!(extract(&disc).len() <= 3);
+        assert!(extract(&disc).len() <= 4);
     }
 }
 
@@ -68,5 +68,7 @@ fn a_file_of_nothing_but_beginnings_is_searched_in_a_moment() {
     }
     assert!(extract(&heads).is_empty());
     assert!(extract(&b"SZDD\x88\xF0'3A\0\xFF\xFF\xFF\xFF".repeat(100_000)).is_empty());
+    let icons = made::icons(&[1; 200]);
+    assert!(extract(&icons[..1024].repeat(2000)).is_empty());
     assert!(begun.elapsed().as_secs() < 20);
 }

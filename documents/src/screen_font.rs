@@ -274,6 +274,12 @@ impl ScreenFonts {
         sizes.iter().rev().find(|&&s| s < face.size).map_or(face, |&s| face.of_size(s))
     }
 
+    /// The font the workstation has for its own words: Modern, 12 points.
+    pub(super) fn system(&self) -> Option<Face> {
+        let face = Face { size: 12, look: 0x40, family: 0x4002, width: 0 };
+        self.sets.contains_key(&(face, 0)).then_some(face)
+    }
+
     pub(super) fn glyph(&self, face: Face, code: u16) -> Option<Glyph<'_>> {
         let [set, c] = code.to_be_bytes();
         let &CharacterSet { file, at, kind } = self.sets.get(&(face, set))?;

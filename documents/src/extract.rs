@@ -1,8 +1,8 @@
-//! Finds the screen fonts and dictionaries inside the files they shipped
+//! Finds the screen fonts, dictionaries and icons inside the files they shipped
 //! in: GlobalView's application files, images of discs and floppies, and
 //! the compressed files of GlobalView for Windows. A font begins with a
 //! mark and tells its length, so it is found wherever it is stored whole.
-use super::{Lexicon, ScreenFonts};
+use super::{icon, Lexicon, ScreenFonts};
 
 /// More than the largest compressed file of any version unpacks to.
 const LARGEST: usize = 64 << 20;
@@ -14,9 +14,10 @@ const COMPRESSED: [u8; 10] = [b'S', b'Z', b'D', b'D', 0x88, 0xF0, b'\'', b'3', b
 pub(super) enum Kind {
     Font,
     Dictionary,
+    Icons,
 }
 
-/// Every font and dictionary in a file.
+/// Every font, dictionary and icon file in a file.
 pub(super) fn extract(bytes: &[u8]) -> Vec<(Kind, Vec<u8>)> {
     let mut found = Vec::new();
     scan(bytes, &mut found);
@@ -40,7 +41,7 @@ fn scan(bytes: &[u8], found: &mut Vec<(Kind, Vec<u8>)>) {
     let mut left = 8 * bytes.len();
     while at + 64 <= bytes.len() {
         let rest = &bytes[at..];
-        match font(rest, &mut left).or_else(|| dictionary(rest)) {
+        match font(rest, &mut left).or_else(|| dictionary(rest)).or_else(|| Some((Kind::Icons, &rest[..icon::length(rest)?]))) {
             Some((kind, file)) => {
                 at += file.len();
                 found.push((kind, file.to_vec()));

@@ -105,6 +105,24 @@ impl From<Refused> for Fault {
     }
 }
 
+/// The most icons drawn in one call.
+const MAX_ICONS: usize = 500;
+
+/// For each `{type, name}` the icon with that name in it, for each
+/// `{type}` its small picture; null for one that is not installed.
+fn icons(c: &Client, p: &Params) -> Result<Value, Fault> {
+    let of = p.list("of", |v| Some((u32::try_from(v.get("type")?.as_u64()?).ok()?, v.get("name").and_then(Value::as_str).map(str::to_string))))?;
+    if of.len() > MAX_ICONS {
+        return Err(bad("\"of\" is too long"));
+    }
+    Ok(of.iter()
+        .map(|(file_type, name)| match name {
+            Some(name) => c.icon(*file_type, name).map_or(Value::Null, |i| json!({"ink": base64(&i.ink), "mask": base64(&i.mask)})),
+            None => json!(c.small_icon(*file_type)),
+        })
+        .collect())
+}
+
 fn no_preview(p: &NoPreview) -> Fault {
     refused(match p {
         NoPreview::Held => "held",
@@ -260,6 +278,7 @@ const METHODS: &[Method] = &[
     Method { name: "files.drawers", run: |c, p| Ok(c.files().drawers(p.text("volume")?)?.iter().map(|d| json!({"entry": entry(&d.entry), "owner": d.owner, "pages": d.pages, "rights": d.rights})).collect()) },
     Method { name: "files.list", run: |c, p| Ok(entries(&c.files().list(&p.place("place")?)?)) },
     Method { name: "files.details", run: |c, p| Ok(details(&c.files().details(&p.place("place")?)?)) },
+    Method { name: "files.icons", run: icons },
     Method { name: "files.download", run: download_file },
     Method { name: "files.upload", run: upload },
     Method { name: "files.addFolder", run: |c, p| Ok(entry(&c.files().add_folder(&p.place("place")?, p.text("name")?)?)) },

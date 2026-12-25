@@ -52,6 +52,26 @@ pub fn text(codes: impl IntoIterator<Item = u16>) -> String {
     out
 }
 
+/// The capital letters with an accent, from code 361 41 (octal) on, and the
+/// accent of each: the last digit of its code from 300 on.
+const ACCENTED: &[u8; 80] = b"AAAAAAAAACCCCCDEEEEEEEEGGGGGHIIIIIIIIJKLLLNNNNOOOOOOORRRSSSSTTUUUUUUUUUUWYYYYZZZ";
+const ACCENT: &[u8; 80] = b"1234568ae237bff123578ef2367b31234578e3b2bf24bf123458d2bf23bfbf1234568ade3123827f";
+
+/// If the character is drawn over the one that follows it.
+pub fn stands_over(code: u16) -> bool {
+    matches!(code, 0xC1..=0xC8 | 0xCA..=0xCF)
+}
+
+/// The one character that an accent and the letter after it make.
+pub fn accented(accent: u16, letter: u16) -> Option<u16> {
+    let letter = u8::try_from(letter).ok().filter(u8::is_ascii_alphabetic)?;
+    let accent = stands_over(accent).then(|| b"0123456789abcdef"[usize::from(accent & 15)])?;
+    let at = ACCENTED.iter().zip(ACCENT).position(|pair| pair == (&letter.to_ascii_uppercase(), &accent))?;
+    let small = if letter.is_ascii_lowercase() { 0x80 } else { 0 };
+    // A small i has its dot already.
+    (letter != b'i' || accent != b'7').then_some(0xF121 + at as u16 + small)
+}
+
 /// The codes of a string of bytes, a to z for A to Z.
 pub fn letters(s: &[u8]) -> Vec<u16> {
     let text: String = s.iter().map(|&b| char::from(b)).collect();

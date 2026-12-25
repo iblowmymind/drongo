@@ -339,8 +339,14 @@ impl Files<'_> {
             let within = h.within()?;
             let mut all = within.iter().map(|h| self.held_entry(h)).collect::<Result<Vec<_>>>()?;
             if all.iter().any(|e| e.at.is_none()) {
-                for (e, h) in all.iter_mut().zip(&within) {
-                    e.at = desktop::value(&h.attributes()?, ICON_PLACE_IN_WORKSPACE).and_then(icon_place).or(e.at);
+                let mut places = Vec::new();
+                for h in &within {
+                    places.push(desktop::value(&h.attributes()?, ICON_PLACE_IN_WORKSPACE).and_then(icon_place));
+                }
+                // Its window's edges are not the desktop's.
+                let edge = places.iter().flatten().copied().reduce(|a, b| (a.0.min(b.0), a.1.min(b.1))).unwrap_or_default();
+                for (e, p) in all.iter_mut().zip(places) {
+                    e.at = p.map(|(c, r)| (c - edge.0, r - edge.1)).or(e.at);
                 }
             }
             return Ok(all);
@@ -565,8 +571,10 @@ fn note(v: &[u16]) -> Option<Vec<u8>> {
     fa::read_string(v).ok().filter(|n| !n.is_empty())
 }
 
+/// The attribute has the left and the upper edge of an icon's field, so the
+/// bottom row is the second in pixels.
 fn icon_place(v: &[u16]) -> Option<(u16, u16)> {
-    Some((v.first()? / ICON_CELL, v.get(1)? / ICON_CELL))
+    Some((v.first()? / ICON_CELL, (v.get(1)? / ICON_CELL).saturating_sub(1)))
 }
 
 fn in_desktops(place: &Place) -> bool {

@@ -1,10 +1,12 @@
 //! The icons and the server's pictures, as textures.
 //!
-//! The Xerox icons were drawn anew after the pictures in ViewPoint's icon
-//! files; they stand for files only.  Everything else has the client's own
+//! The Xerox icons stand for files only.  They are the workstation's own
+//! (`crate::icons`); until the administrator has installed them, ones drawn
+//! anew after those take their place.  Everything else has the client's own
 //! icons: one shape in two tones of the accent on a tile.  Both are SVG
 //! files in `icons/`, drawn for the size they are shown at.
 
+use crate::icons::{self, Stands};
 use crate::link::{Ask, BrandPicture, Call, Link};
 use crate::model::{PagePicture, Place};
 use crate::theme::{mix, Look};
@@ -70,6 +72,20 @@ pub enum Xerox {
     Loader,
     Converter,
     Wastebasket,
+}
+
+/// The icon of a file: the type is the workstation's icon, the shape the
+/// one drawn here in its place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct FileIcon {
+    file_type: u32,
+    shape: Xerox,
+}
+
+impl FileIcon {
+    pub fn of(file_type: u32, folder: bool) -> FileIcon {
+        FileIcon { file_type, shape: Xerox::of(file_type, folder) }
+    }
 }
 
 impl Xerox {
@@ -232,12 +248,28 @@ pub fn app(ui: &egui::Ui, look: &Look, icon: App, rect: Rect) {
 }
 
 /// The shape a file has in a list.
-pub fn small(ui: &egui::Ui, icon: Xerox, center: Pos2, size: f32, color: Color32, paper: Color32) {
-    paint_svg(ui, icon.small(), Rect::from_center_size(center, Vec2::splat(size)), &[(INK, color), (PAPER, paper)]);
+pub fn small(ui: &egui::Ui, icon: FileIcon, center: Pos2, size: f32, color: Color32, paper: Color32) {
+    let rect = Rect::from_center_size(center, Vec2::splat(size));
+    if let Stands::NotInstalled = icons::small(ui, icon.file_type, rect, color) {
+        paint_svg(ui, icon.shape.small(), rect, &[(INK, color), (PAPER, paper)]);
+    }
 }
 
 /// A Xerox icon with its name in it, as the desktop shows it.
-pub fn xerox(ui: &egui::Ui, look: &Look, icon: Xerox, name: &str, rect: Rect, state: State) {
+pub fn xerox(ui: &egui::Ui, look: &Look, icon: FileIcon, name: &str, rect: Rect, state: State) {
+    let (line, paper) = match state {
+        State::Resting => (Color32::BLACK, Color32::WHITE),
+        State::Chosen => (Color32::WHITE, Color32::BLACK),
+        State::Faint => (Color32::from_gray(0x8C), Color32::WHITE),
+    };
+    if let Stands::NotInstalled = icons::large(ui, icon.file_type, name, rect, line, paper) {
+        drawn_anew(ui, look, icon.shape, name, rect, state);
+    }
+}
+
+fn drawn_anew(ui: &egui::Ui, look: &Look, icon: Xerox, name: &str, field: Rect, state: State) {
+    // The picture leaves a margin in its field.
+    let rect = Rect::from_center_size(field.center(), field.size() * 64. / icons::FIELD as f32);
     let ink = Color32::from_rgb(0x15, 0x18, 0x1C);
     let (line, paper, text) = match state {
         State::Resting => (ink, look.paper, ink),
@@ -248,15 +280,18 @@ pub fn xerox(ui: &egui::Ui, look: &Look, icon: Xerox, name: &str, rect: Rect, st
     let k = rect.width() / 64.;
     let field = icon.name_box();
     let field = Rect::from_min_size(rect.min + field.min.to_vec2() * k, field.size() * k).shrink2(egui::vec2(1., 0.));
-    let font = drongo_manager::ui::style::strong_font(ui);
+    let mut font = drongo_manager::ui::style::strong_font(ui);
+    let small = (k / 1.6).clamp(0.75, 1.);
+    font.size *= small;
+    let high = 17. * small;
     // A basket is named for a person or a list: the object alone, as it is
     // seen on the workstation.
     let basket = matches!(icon, Xerox::InBasket | Xerox::NewMail);
     let name = name.split(':').next().filter(|_| basket).unwrap_or(name);
     let mut job = egui::text::LayoutJob::simple(name.to_string(), font, text, field.width());
-    job.wrap.max_rows = ((field.height() + 2.) / 17.).max(1.) as usize;
+    job.wrap.max_rows = ((field.height() + 2.) / high).max(1.) as usize;
     job.halign = egui::Align::Center;
-    job.sections.iter_mut().for_each(|s| s.format.line_height = Some(17.));
+    job.sections.iter_mut().for_each(|s| s.format.line_height = Some(high));
     let galley = ui.painter().layout_job(job);
     ui.painter().with_clip_rect(field.intersect(ui.clip_rect())).galley(field.center_top(), galley, text);
 }
@@ -295,6 +330,7 @@ impl Shown {
 /// The pictures fetched lately.
 #[derive(Default)]
 pub struct Gallery {
+    icons: icons::Fetch,
     all: HashMap<Sent, (Ask<Value>, Shown, u64)>,
     frame: u64,
 }
@@ -308,6 +344,7 @@ impl Gallery {
     /// Take the pictures that came; call at the start of a frame.
     pub fn collect(&mut self, ctx: &egui::Context, link: &mut Link) {
         self.frame += 1;
+        self.icons.collect(ctx, link);
         for (which, (ask, shown, _)) in &mut self.all {
             if !ask.poll(link) {
                 continue;

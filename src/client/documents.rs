@@ -9,6 +9,8 @@ use super::files::{self, Entry, Kind, Place};
 use super::{letters, mail, print, Client};
 use crate::print::spooler::{picture, NoPreview};
 use crate::xns::filing::attributes::T_TEXT;
+use crate::xns::xchar;
+use xerox_documents::icon::Dot;
 use xerox_documents::{Document, DocumentError, View};
 
 /// The file types a document has.
@@ -17,6 +19,8 @@ pub(super) const INTERPRESS: u32 = 4361;
 /// Books and shared books of ViewPoint and of GlobalView, and the shared
 /// ones as they stand in a drawer.
 const BOOKS: [u32; 5] = [4444, 4534, 4531, 5152, 5640];
+/// In baskets, without new mail and with it.
+const IN_BASKETS: [u32; 3] = [4225, 4355, 4416];
 /// The most text shown, in bytes.
 const MAX_TEXT: usize = 1 << 20;
 /// The width of a small picture, in pixels at least.
@@ -97,7 +101,31 @@ pub struct Page {
     pub png: Vec<u8>,
 }
 
+/// An icon as the workstation shows it, 72 by 72 pixels with the name in
+/// it: a bit for each pixel that is ink, and for each that is not desktop.
+pub struct Icon {
+    pub ink: Vec<u8>,
+    pub mask: Vec<u8>,
+}
+
 impl Client {
+    /// The icon of a file; none before icons are installed.
+    pub fn icon(&self, file_type: u32, name: &str) -> Option<Icon> {
+        // An in basket is named for a person or a list, and shows the
+        // object alone.
+        let name = if IN_BASKETS.contains(&file_type) { name.split(':').next().unwrap_or(name) } else { name };
+        let codes: Vec<u16> = xchar::codes(&letters::typed_name(name).into_iter().map(char::from).collect::<String>()).collect();
+        let dots = self.server.web.fonts.resources().icon(file_type, &codes)?;
+        let bits = |on: fn(&Dot) -> bool| dots.chunks(8).map(|eight| eight.iter().enumerate().fold(0, |byte, (n, d)| byte | u8::from(on(d)) << (7 - n))).collect();
+        Some(Icon { ink: bits(|d| *d == Dot::Ink), mask: bits(|d| *d != Dot::Clear) })
+    }
+
+    /// Its small picture for a list: 13 rows, the first column in the
+    /// highest bit.
+    pub fn small_icon(&self, file_type: u32) -> Option<Vec<u16>> {
+        self.server.web.fonts.resources().icons.small(file_type).map(<[u16]>::to_vec)
+    }
+
     /// The content of what is opened, and its type.
     pub(super) fn content(&self, which: &Which) -> Result<(u32, Vec<u8>)> {
         match which {

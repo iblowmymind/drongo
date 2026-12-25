@@ -23,11 +23,11 @@ pub struct Subject {
 
 impl Subject {
     fn is_book(&self) -> bool {
-        matches!(self.icon(), Xerox::Book | Xerox::SharedBook)
+        matches!(Xerox::of(self.file_type, false), Xerox::Book | Xerox::SharedBook)
     }
 
-    fn icon(&self) -> Xerox {
-        Xerox::of(self.file_type, false)
+    fn picture(&self) -> art::FileIcon {
+        art::FileIcon::of(self.file_type, false)
     }
 
     fn params(&self) -> Value {
@@ -231,7 +231,7 @@ fn status(here: &mut Here, st: &State, subject: &Subject, phone: bool) {
 fn cannot(ui: &mut egui::Ui, here: &mut Here, subject: &Subject, words: &str) {
     let room = ui.available_rect_before_wrap();
     ui.painter().rect_filled(room, 0., here.look.desk);
-    let below = paint::nothing(ui, here.look, paint::Mark::File(subject.icon()), words, room);
+    let below = paint::nothing(ui, here.look, paint::Mark::File(subject.picture()), words, room);
     let at = Rect::from_center_size(egui::pos2(room.center().x, below + 28.), egui::vec2(room.width(), 28.));
     ui.scope_builder(egui::UiBuilder::new().max_rect(at).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)), |ui| {
         ui.set_max_width(110.);
@@ -256,7 +256,7 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, 
         }
         ui.add_space(4.);
         let (at, _) = ui.allocate_exact_size(Vec2::splat(18.), Sense::hover());
-        art::small(ui, subject.icon(), at.center(), 18., ui.visuals().text_color(), here.look.paper);
+        art::small(ui, subject.picture(), at.center(), 18., ui.visuals().text_color(), here.look.paper);
         let title = widgets::strong(ui, &subject.name);
         frame::right(ui, |ui| {
             if phone {
@@ -417,7 +417,7 @@ fn entries(ui: &mut egui::Ui, here: &mut Here, st: &mut State, names: &[(String,
                     ui.painter().rect_filled(row, 0., v.selection.bg_fill.gamma_multiply(0.35));
                 }
                 let color = if *shown { v.text_color() } else { style::secondary(v) };
-                art::small(ui, Xerox::of(*kind, false), egui::pos2(row.left() + 19., row.center().y), 18., color, here.look.paper);
+                art::small(ui, art::FileIcon::of(*kind, false), egui::pos2(row.left() + 19., row.center().y), 18., color, here.look.paper);
                 paint::text(ui, egui::pos2(row.left() + 35., row.center().y), Align2::LEFT_CENTER, name, style::text_font(style::BODY, false), color, row.width() - 45.);
                 if r.clicked() {
                     if let Some(page) = st.leaves.iter().position(|l| l.chapter == n) {

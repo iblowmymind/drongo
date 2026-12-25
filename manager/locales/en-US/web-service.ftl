@@ -5,7 +5,7 @@ web-service-open = Open in Browser
 web-service-only-there = Only reachable on the server's own computer
 web-service-tab-addresses = Addresses
 web-service-tab-appearance = Appearance
-web-service-tab-fonts = Screen Fonts
+web-service-tab-fonts = Fonts and Icons
 
 ## Appearance
 
@@ -63,24 +63,33 @@ web-service-col-added = Added
 # A document asked for a font in $sizes that is not installed.
 web-service-missing = Missing: { $sizes }
 web-service-hyphenation = Hyphenation
-web-service-no-fonts = No screen fonts
+web-service-icons-row = Icons
+web-service-icon-count = { $count ->
+    [one] { $count } icon
+   *[other] { $count } icons
+}
+web-service-no-fonts = No fonts or icons
 web-service-filter = Filter
 web-service-delete-font-ask = Delete Font…
 web-service-delete-font-title = Delete Font
 # $name is a family of fonts, or a hyphenation dictionary's language.
 web-service-delete-font-text = Delete { $name } from this server? Documents that use it will show boxes for its characters.
+web-service-delete-icons-text = Delete the icons from this server? Files in the web client will show Drongo's own icons.
 web-service-delete-font-button = Delete
 web-service-deleted-font = Deleted { $name }
 web-service-add-files = Add Files…
 web-service-add-folder = Add Folder…
-web-service-add-files-title = Add Screen Fonts
-web-service-add-folder-title = Add Screen Fonts from a Folder
-web-service-adding = Adding screen fonts
-# $fonts and $dictionaries were added; $known were there already.
+web-service-add-files-title = Add Fonts and Icons
+web-service-add-folder-title = Add Fonts and Icons from a Folder
+web-service-adding = Adding fonts and icons
+# $fonts, $dictionaries and $icons were added; $known were there already.
 web-service-added = { $fonts ->
     [one] { $fonts } font
    *[other] { $fonts } fonts
 }, { $dictionaries ->
     [one] { $dictionaries } dictionary
    *[other] { $dictionaries } dictionaries
+}, { $icons ->
+    [one] { $icons } icon
+   *[other] { $icons } icons
 } added; { $known } already here

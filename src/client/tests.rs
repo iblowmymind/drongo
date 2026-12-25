@@ -237,7 +237,7 @@ fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     let tom = client(&s, "Tom");
     let desktop = tom.files().desktop().unwrap();
     let icons = tom.files().list(&desktop).unwrap();
-    assert_eq!(icons.iter().map(|e| (e.name.as_str(), e.kind, e.at)).collect::<Vec<_>>(), [("Re: Fence", files::Kind::File, Some((1, 1))), ("Kit", files::Kind::Folder, Some((3, 2))), ("Fences", files::Kind::Folder, None)]);
+    assert_eq!(icons.iter().map(|e| (e.name.as_str(), e.kind, e.at)).collect::<Vec<_>>(), [("Re: Fence", files::Kind::File, Some((1, 0))), ("Kit", files::Kind::Folder, Some((3, 1))), ("Fences", files::Kind::Folder, None)]);
     assert_eq!(icons[2].modified, tom.unix(2_177_452_800 + 86_400), "the only date a serialized file has");
     assert!(tom.files().details(&desktop).unwrap().entry.modified > 0, "when it was stored");
     let documents::Opened::Book(chapters) = tom.open(&documents::Which::File(desktop.child("2"))).unwrap() else { panic!() };
@@ -389,7 +389,7 @@ fn a_desktops_icons_tell_where_the_workstation_left_them() {
     let tom = client(&s, "Tom");
     let mut at: Vec<_> = tom.files().list(&tom.files().desktop().unwrap()).unwrap().into_iter().map(|e| (e.name, e.at)).collect();
     at.sort();
-    assert_eq!(at, [("Memo".to_string(), Some((5, 2))), ("Report".to_string(), None)]);
+    assert_eq!(at, [("Memo".to_string(), Some((5, 1))), ("Report".to_string(), None)]);
 }
 
 #[test]
@@ -449,18 +449,33 @@ fn icons_stand_where_the_last_workstation_put_them_globalview_for_x_or_another()
         a.extend(places.iter().map(|(kind, column)| (*kind, vec![column * 72 + 32, 5 * 72 + 5])));
         a
     };
-    for (tag, icons, columns) in [
+    for (tag, icons, places) in [
         // From GlobalView for X, one of them once on another's desktop.
-        ("gvx-places", vec![icon(b"Caf\xC2e", &[(4415, 3)]), icon(b"Two", &[(4403, 9), (4415, 4)])], [3, 4]),
-        ("other-places", vec![icon(b"Caf\xC2e", &[(4403, 1)]), icon(b"Two", &[(4403, 9), (4415, 4)])], [1, 9]),
+        ("gvx-places", vec![icon(b"Caf\xC2e", &[(4415, 3)]), icon(b"Two", &[(4403, 9), (4415, 4)])], [(0, 0), (1, 0)]),
+        ("other-places", vec![icon(b"Caf\xC2e", &[(4403, 1)]), icon(b"Two", &[(4403, 9), (4415, 4)])], [(1, 4), (9, 4)]),
     ] {
         let s = server(tag);
         store_icons(&s, &icons.iter().map(|a| serial_two(a, b"", &[])).collect::<Vec<_>>());
         let f = client(&s, "Tom");
         let all = f.files().list(&f.files().desktop().unwrap()).unwrap();
-        assert_eq!(all.iter().map(|e| e.at).collect::<Vec<_>>(), columns.map(|c| Some((c, 5))));
+        assert_eq!(all.iter().map(|e| e.at).collect::<Vec<_>>(), places.map(Some));
         assert_eq!(all[0].name, "Café");
     }
+}
+
+#[test]
+fn a_file_has_the_workstations_icon_once_icons_and_the_font_of_their_names_are_installed() {
+    let s = server("icons");
+    let c = client(&s, "Tom");
+    assert!(c.small_icon(T_TEXT).is_none());
+    let mut file = [&xerox_documents::icon::MARK[..], &[0, T_TEXT as u8, 0, 0]].concat();
+    file.resize(1024 + 2560, 0);
+    file[1025] = T_TEXT as u8;
+    file[1024 + 12] = 0x80;
+    file[1024 + 70] = 0xFF;
+    s.web.install_fonts(&file).unwrap();
+    assert_eq!(c.small_icon(T_TEXT).unwrap()[..2], [0x8000, 0]);
+    assert!(c.icon(T_TEXT, "Notes").is_none(), "its name could not be read");
 }
 
 /// A server with the Mail Service started, and mailboxes for these.

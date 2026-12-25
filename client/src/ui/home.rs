@@ -115,7 +115,7 @@ fn recent(ui: &mut egui::Ui, here: &mut Here, r: &Recent, at: egui::Pos2, wide: 
     let which = Sent::Page { place: r.place.clone(), version: 0, page: 1, small: true };
     paint::shadow(ui, page, 2, 8, 20, 87);
     if let Shown::None(_) = paint::sheet(ui, here.link, here.gallery, &which, page) {
-        art::xerox(ui, here.look, art::Xerox::of(r.file_type, false), "", Rect::from_center_size(page.center(), Vec2::splat(64.)), art::State::Resting);
+        art::xerox(ui, here.look, art::FileIcon::of(r.file_type, false), "", Rect::from_center_size(page.center(), Vec2::splat(64.)), art::State::Resting);
     }
     let on = on_ground(here);
     paint::text(ui, egui::pos2(at.x, page.bottom() + 12.), Align2::LEFT_TOP, &r.name, style::text_font(style::BODY, true), on, wide);

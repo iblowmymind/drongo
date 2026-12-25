@@ -581,7 +581,7 @@ fn a_disc_of_screen_fonts_goes_to_the_server_in_parts_and_arrives_whole() {
     std::fs::remove_file(disc).unwrap();
     let said = c.activity().iter().filter_map(|a| a.outcome.clone().err()).collect::<Vec<_>>();
     assert_eq!((b.succeeded(), said.len()), (0, 1), "one change, not one for each part");
-    assert!(said[0].contains("There are no screen fonts in it."), "it was looked through whole: {said:?}");
+    assert!(said[0].contains("There are no screen fonts or icons in it."), "it was looked through whole: {said:?}");
 }
 
 #[test]

@@ -1,3 +1,4 @@
+use super::icon::Dot;
 use super::store::{Added, Content, FontStyle, Fonts, Pictures, Script, Store, StoreError};
 use super::*;
 
@@ -219,6 +220,38 @@ pub(crate) mod made {
         font(family, &set)
     }
 
+    /// The font the workstation writes names in, `width` pixels a letter.
+    pub fn system(width: u8) -> Vec<u8> {
+        let mut font = pictures(1, width, 300);
+        let face = face(1).map(u16::to_be_bytes);
+        let at = font.windows(8).position(|w| w == face.as_flattened()).unwrap();
+        font[at..at + 4].copy_from_slice(&[12, 0x40, 0x40, 0x02]);
+        font
+    }
+
+    /// A file of icons for these types: a frame of one pixel round the
+    /// whole field, and two lines of three letters for the name.
+    pub fn icons(types: &[u32]) -> Vec<u8> {
+        let mut out = super::super::icon::MARK.to_vec();
+        let stored = |t: &u32| t.rotate_right(16).to_be_bytes();
+        out.extend(types.iter().flat_map(stored));
+        out.resize(1024, 0);
+        for t in types {
+            let full = [0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF00];
+            let sides = [0x8000, 0, 0, 0, 0x0100];
+            let mut words: Vec<u16> = vec![10, 20, 30, 26];
+            words.extend([0x8008; 13]);
+            words.resize(33, 0);
+            words.extend((0..72).flat_map(|y| if matches!(y, 0 | 71) { full } else { sides }));
+            words.resize(782, 0);
+            words.extend(full.repeat(72));
+            words.resize(1278, 0);
+            out.extend(stored(t));
+            out.extend(words.into_iter().flat_map(u16::to_be_bytes));
+        }
+        out
+    }
+
     /// A lexicon with one word of small letters. `-` in it is a good
     /// place to hyphenate, `=` a bad one.
     pub fn lexicon(word: &str) -> Vec<u8> {
@@ -281,7 +314,7 @@ fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
 }
 
 fn drawn_with(document: &[u8], fonts: &[Vec<u8>], english: Option<Lexicon>) -> Vec<Vec<i32>> {
-    let mut resources = Resources { fonts: ScreenFonts::default(), dictionaries: english.into_iter().collect() };
+    let mut resources = Resources { fonts: ScreenFonts::default(), dictionaries: english.into_iter().collect(), ..Resources::default() };
     for font in fonts {
         resources.fonts.add(font).unwrap();
     }
@@ -516,7 +549,7 @@ fn the_store_finds_fonts_and_dictionaries_anywhere_in_a_file_and_keeps_them() {
     let folder = Folder::new("finds");
     let store = Store::open(&folder.0).unwrap();
     let disc = [&b"odd"[..], &pictures(1, 10, TEN), b"between", &widths(208, 300), &compressed(&lexicon("fg-hi")), b"end"].concat();
-    assert_eq!(store.install(&disc).unwrap(), Added { fonts: 2, dictionaries: 1, known: 0 });
+    assert_eq!(store.install(&disc).unwrap(), Added { fonts: 2, dictionaries: 1, ..Added::default() });
     let expected = ["CG Times Widths", "Modern 10", "US English Dictionary"];
     assert_eq!(names(&store), expected);
     assert_eq!(names(&Store::open(&folder.0).unwrap()), expected);
@@ -528,6 +561,50 @@ fn the_store_finds_fonts_and_dictionaries_anywhere_in_a_file_and_keeps_them() {
         pictures: Pictures::Own,
     }));
     assert_eq!(std::fs::read(folder.0.join("Modern 10")).unwrap(), pictures(1, 10, TEN));
+}
+
+#[test]
+fn icons_are_found_on_a_disc_and_drawn_with_the_name_in_lines() {
+    let folder = Folder::new("icons");
+    let store = Store::open(&folder.0).unwrap();
+    let disc = [&b"odd"[..], &made::system(10), &compressed(&made::icons(&[4353, 0x25_2A67])), b"end"].concat();
+    assert_eq!(store.install(&disc).unwrap(), Added { fonts: 1, icons: 1, ..Added::default() });
+    assert_eq!(names(&store), ["Icons", "Modern 12"]);
+    assert_eq!(store.list()[0].content, Content::Icons(2));
+    assert_eq!(store.install(&made::icons(&[4353])).unwrap(), Added { known: 1, ..Added::default() });
+
+    let resources = store.resources();
+    assert_eq!(resources.icons.small(4353).unwrap(), [0x8008; 13]);
+    let name: Vec<u16> = "ab cdefgh".bytes().map(u16::from).collect();
+    let dots = resources.icon(0x25_2A67, &name).unwrap();
+    let ink = |y: usize| (1..71).filter(|x| dots[y * 72 + x] == Dot::Ink).collect::<Vec<_>>();
+    // A line is 13 pixels below the last. A word that does not fit goes
+    // to the next line, and one that fits on none is cut.
+    let letters = |n: usize| (0..n).flat_map(|n| (0..6).map(move |x| 10 + 10 * n + x)).collect::<Vec<_>>();
+    assert_eq!((ink(29), ink(42), ink(55)), (letters(2), letters(3), vec![]));
+    assert_eq!((dots[0], dots[73]), (Dot::Ink, Dot::Paper));
+}
+
+#[test]
+fn an_accent_in_an_icons_name_is_one_character_with_its_letter() {
+    // Code 0xF1B1 is the small e with an acute accent.
+    assert_eq!(crate::xchar::accented(0xC2, 0x65), Some(0xF1B1));
+    assert_eq!(super::icon::composed(&[0x63, 0xC2, 0x65, 0xC2, 0x31]), [0x63, 0xF1B1, 0xC2, 0x31]);
+}
+
+#[test]
+fn a_type_without_an_icon_is_a_box_with_its_number() {
+    let mut resources = Resources::default();
+    resources.fonts.add(&made::system(8)).unwrap();
+    assert_eq!(resources.icon(77, &[]), None, "no icons are installed");
+    resources.icons.add(&made::icons(&[4353])).unwrap();
+    let dots = resources.icon(77, &[0x61]).unwrap();
+    let row = |y: usize| (0..72).map(|x| match dots[y * 72 + x] { Dot::Clear => ' ', Dot::Paper => '.', Dot::Ink => '#' }).collect::<String>();
+    assert_eq!(row(4), format!("    {}       ", "#".repeat(61)));
+    assert_eq!(row(18).trim(), format!("##...{}{}##", "####....####", ".".repeat(46)));
+    assert_eq!(row(21).trim(), "#".repeat(65));
+    assert_eq!(row(34).trim(), format!("##...####{}##", ".".repeat(54)));
+    assert!(resources.icons.small(77).is_some());
 }
 
 #[test]

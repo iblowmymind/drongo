@@ -4,6 +4,7 @@
 use super::files::Item;
 use super::{narrow, paint, Here, Page};
 use crate::art::{self, App};
+use crate::icons;
 use crate::link::Ask;
 use crate::model::{Details, Entry, EntryKind, Place};
 use drongo_manager::ui::grid::{Col, Grid};
@@ -40,10 +41,9 @@ enum Do {
     Open(Place, Entry),
 }
 
-/// An icon, and how far it is to the next.
-const ICON: f32 = 118.;
-const CELL: Vec2 = egui::vec2(126., 130.);
-const EDGE: Vec2 = egui::vec2(16., 18.);
+/// Round the desktop's icons.  They stand as close as on the workstation:
+/// an icon's field is as large as its place.
+const EDGE: f32 = 8.;
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let phone = narrow(ui.ctx());
@@ -147,55 +147,40 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, phone: bool) -> Opt
     asked
 }
 
-/// Where each icon stands, in columns and rows from the left and the top;
-/// they come counted from the right and the bottom.  Those the workstation
-/// gave no place, and those whose place is taken, follow in what is free.
-/// A column or a row nobody stands in is left out when there are more than
-/// `columns` that fit.
-fn places(all: &[Option<(u16, u16)>], columns: usize) -> Vec<(usize, usize)> {
+/// Where each icon stands, in columns from the right and rows from the
+/// bottom, as the workstation left it.  Those it gave no place, and those
+/// whose place is taken, follow from the top left in what is free of a
+/// desktop at least `room` large.
+fn places(all: &[Option<(u16, u16)>], room: (usize, usize)) -> Vec<(usize, usize)> {
     let mut taken = BTreeSet::new();
-    let mut at: Vec<Option<(usize, usize)>> = all.iter().map(|p| p.map(|(c, r)| (usize::from(c), usize::from(r))).filter(|p| taken.insert(*p))).collect();
-    let left = at.iter().flatten().map(|p| p.0).max().unwrap_or(0);
-    let top = at.iter().flatten().map(|p| p.1).max().unwrap_or(0);
-    at.iter_mut().flatten().for_each(|p| *p = (left - p.0, top - p.1));
-    let mut wide = at.iter().flatten().map(|p| p.0 + 1).max().unwrap_or(0);
-    while wide > columns.max(1) {
-        let used: BTreeSet<usize> = at.iter().flatten().map(|p| p.0).collect();
-        // From the right: what stands together at the left stays so.
-        let Some(free) = (0..wide).rev().find(|c| !used.contains(c)) else { break };
-        at.iter_mut().flatten().filter(|p| p.0 > free).for_each(|p| p.0 -= 1);
-        wide -= 1;
-    }
-    let mut taken: BTreeSet<(usize, usize)> = at.iter().flatten().copied().collect();
-    let across = wide.max(columns).max(1);
-    let mut next = 0;
-    at.into_iter()
-        .map(|p| {
-            p.unwrap_or_else(|| {
-                while !taken.insert((next % across, next / across)) {
-                    next += 1;
-                }
-                (next % across, next / across)
-            })
-        })
-        .collect()
+    let at: Vec<Option<(usize, usize)>> = all.iter().map(|p| p.map(|(c, r)| (usize::from(c), usize::from(r))).filter(|p| taken.insert(*p))).collect();
+    let (across, down) = extent(taken.iter().copied(), room);
+    let mut free = (0..).flat_map(|n| (0..across).rev().map(move |c| (c, n))).map(|(c, n)| (c, if n < down { down - 1 - n } else { n })).filter(|p| !taken.contains(p));
+    at.into_iter().map(|p| p.or_else(|| free.next()).unwrap_or_default()).collect()
+}
+
+/// The columns and rows of a desktop that has these places.
+fn extent(at: impl Iterator<Item = (usize, usize)>, room: (usize, usize)) -> (usize, usize) {
+    at.fold((room.0.max(1), room.1.max(1)), |(c, r), p| (c.max(p.0 + 1), r.max(p.1 + 1)))
 }
 
 fn icons(ui: &mut egui::Ui, here: &mut Here, st: &mut State, place: &Place, shown: &[Entry], phone: bool) -> Option<Do> {
     let room = ui.available_rect_before_wrap();
     let mut asked = None;
-    let (cell, size, edge) = if phone { (egui::vec2((room.width() - 24. - 116.) / 2., 128.), 116., egui::vec2(12., 18.)) } else { (CELL, ICON, EDGE) };
-    let at = if phone { (0..shown.len()).map(|n| (n % 3, n / 3)).collect() } else { places(&shown.iter().map(|e| e.at).collect::<Vec<_>>(), ((room.width() - edge.x) / cell.x) as usize) };
-    let across = at.iter().map(|p| p.0 + 1).max().unwrap_or(0) as f32;
-    let down = at.iter().map(|p| p.1 + 1).max().unwrap_or(0) as f32;
-    egui::ScrollArea::both().id_salt("desktop").auto_shrink(false).show(ui, |ui| {
-        let full = if phone { egui::vec2(room.width(), edge.y + down * cell.y) } else { edge + egui::vec2(across * cell.x, down * cell.y) };
+    let cell = icons::side(ui.ctx(), phone);
+    let fits = |length: f32| ((length - 2. * EDGE) / cell) as usize;
+    let at = places(&shown.iter().map(|e| e.at).collect::<Vec<_>>(), (fits(room.width()), fits(room.height())));
+    let (across, down) = extent(at.iter().copied(), (0, 0));
+    // The right is where a workstation has most of its icons.
+    egui::ScrollArea::both().id_salt("desktop").auto_shrink(false).stick_to_right(true).show(ui, |ui| {
+        let full = egui::vec2(across as f32, down as f32) * cell + Vec2::splat(2. * EDGE);
         let (field, ground) = ui.allocate_exact_size(full.max(ui.available_size()), Sense::click());
         if ground.clicked() {
             st.chosen = None;
         }
         for (e, (c, r)) in shown.iter().zip(at) {
-            let rect = Rect::from_min_size(field.min + edge + egui::vec2(c as f32 * cell.x, r as f32 * cell.y), Vec2::splat(size));
+            let corner = field.max - Vec2::splat(EDGE) - egui::vec2((c + 1) as f32, (r + 1) as f32) * cell;
+            let rect = Rect::from_min_size(corner, Vec2::splat(cell));
             if !ui.is_rect_visible(rect) {
                 continue;
             }
@@ -203,7 +188,7 @@ fn icons(ui: &mut egui::Ui, here: &mut Here, st: &mut State, place: &Place, show
             let on = st.chosen.as_ref().is_some_and(|(p, _)| *p == mine);
             let hit = ui.interact(rect, ui.scope_id().with(&e.key), Sense::click());
             hit.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &e.name));
-            art::xerox(ui, here.look, Item::from(e.clone()).icon(), &e.name, rect, if on { art::State::Chosen } else { art::State::Resting });
+            art::xerox(ui, here.look, Item::from(e.clone()).picture(), &e.name, rect, if on { art::State::Chosen } else { art::State::Resting });
             if hit.double_clicked() || phone && hit.clicked() && on {
                 asked = Some(Do::Open(mine, e.clone()));
             } else if hit.clicked() {
@@ -248,7 +233,7 @@ impl Window {
             let (text, second) = (ui.visuals().text_color(), style::secondary(ui.visuals()));
             if c == 0 {
                 let (at, _) = ui.allocate_exact_size(Vec2::splat(18.), Sense::hover());
-                art::small(ui, Item::from(e.clone()).icon(), at.center(), 18., text, here.look.paper);
+                art::small(ui, Item::from(e.clone()).picture(), at.center(), 18., text, here.look.paper);
             }
             let words = match c {
                 0 => e.name.clone(),
@@ -282,7 +267,7 @@ fn windows(ui: &mut egui::Ui, here: &mut Here, st: &mut State, room: Rect) -> Op
             let round = egui::CornerRadius { nw: 8, ne: 8, sw: 0, se: 0 };
             ui.painter().rect_filled(head, round, style::head_fill(ui.visuals()));
             ui.painter().hline(head.x_range(), head.bottom() - 0.5, style::line(ui.visuals()));
-            art::small(ui, art::Xerox::Folder, egui::pos2(head.left() + 21., head.center().y), 16., ui.visuals().text_color(), here.look.paper);
+            art::small(ui, art::FileIcon::of(1, true), egui::pos2(head.left() + 21., head.center().y), 16., ui.visuals().text_color(), here.look.paper);
             paint::text(ui, egui::pos2(head.left() + 36., head.center().y), egui::Align2::LEFT_CENTER, &w.name, style::title_font(style::BODY), ui.visuals().strong_text_color(), head.width() - 80.);
             let cross = Rect::from_center_size(egui::pos2(head.right() - 20., head.center().y), Vec2::splat(28.));
             if widgets::icon_button(&mut ui.new_child(egui::UiBuilder::new().max_rect(cross)), Icon::Cross, false, &t!("desktop-close")).clicked() {
@@ -312,16 +297,16 @@ mod tests {
     use super::places;
 
     #[test]
-    fn icons_stand_where_the_workstation_left_them() {
-        let at = [Some((3, 2)), Some((5, 2)), None, Some((3, 4)), Some((3, 2))];
-        assert_eq!(places(&at, 10), [(2, 2), (0, 2), (0, 0), (2, 0), (1, 0)]);
+    fn icons_stand_where_the_workstation_left_them_however_small_the_window() {
+        let at = [Some((3, 2)), Some((15, 9)), Some((0, 0))];
+        for room in [(20, 12), (4, 3)] {
+            assert_eq!(places(&at, room), [(3, 2), (15, 9), (0, 0)]);
+        }
     }
 
     #[test]
-    fn empty_columns_go_when_the_window_is_too_narrow_and_no_icon_ever_does() {
-        let at = [Some((9, 1)), Some((8, 1)), Some((1, 1)), Some((0, 0))];
-        assert_eq!(places(&at, 10), [(0, 0), (1, 0), (8, 0), (9, 1)]);
-        assert_eq!(places(&at, 5), [(0, 0), (1, 0), (3, 0), (4, 1)]);
-        assert_eq!(places(&at, 2), [(0, 0), (1, 0), (2, 0), (3, 1)], "then it scrolls");
+    fn icons_without_a_place_of_their_own_follow_from_the_top_left() {
+        let at = [Some((1, 1)), None, Some((1, 1)), None, None];
+        assert_eq!(places(&at, (2, 2)), [(1, 1), (0, 1), (1, 0), (0, 0), (1, 2)]);
     }
 }

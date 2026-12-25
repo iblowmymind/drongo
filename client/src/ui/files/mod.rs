@@ -6,7 +6,7 @@ mod inspector;
 mod pane;
 
 use super::{narrow, Here};
-use crate::art::Xerox;
+use crate::art::{FileIcon, Xerox};
 use crate::model::{Drawer, Entry, EntryKind, Form, Place, Rights};
 use crate::transfers::{Stage, Work};
 use crate::ui::paint;
@@ -38,6 +38,16 @@ impl Item {
         }
     }
 
+    /// The icon it is shown by.
+    pub fn picture(&self) -> FileIcon {
+        match self.entry.kind {
+            EntryKind::Drawer => FileIcon::of(4098, true),
+            EntryKind::Folder => FileIcon::of(self.entry.file_type, true),
+            EntryKind::File => FileIcon::of(self.entry.file_type, false),
+        }
+    }
+
+    /// What it is, by its icon.
     pub fn icon(&self) -> Xerox {
         match self.entry.kind {
             EntryKind::Drawer => Xerox::Drawer,

@@ -66,6 +66,7 @@ pub fn fonts(c: &Call) -> Answer {
                     json!({"families": x.families, "sizes": x.sizes, "styles": x.styles.iter().map(ToString::to_string).collect::<Vec<_>>(), "borrowed": x.pictures == Pictures::Borrowed})
                 }
                 Content::Dictionary(language) => json!({ "language": language }),
+                Content::Icons(count) => json!({ "icons": count }),
             };
             if let Some(o) = v.as_object_mut() {
                 o.extend([("name".into(), json!(f.name)), ("bytes".into(), json!(bytes)), ("added".into(), json!(added))]);
@@ -86,10 +87,10 @@ pub fn font_add(c: &Call) -> Answer {
     }
     let Some(whole) = c.server.web.take_part(&c.caller.name, at, size, &data).map_err(said)? else { return Ok(Value::Null) };
     let added = c.server.web.install_fonts(&whole).map_err(|e| match e {
-        StoreError::NothingFound => refused("There are no screen fonts in it."),
+        StoreError::NothingFound => refused("There are no screen fonts or icons in it."),
         e @ (StoreError::NoSuchFile | StoreError::Io(_)) => refused(e.to_string()),
     })?;
-    Ok(json!({"fonts": added.fonts, "dictionaries": added.dictionaries, "known": added.known}))
+    Ok(json!({"fonts": added.fonts, "dictionaries": added.dictionaries, "icons": added.icons, "known": added.known}))
 }
 
 pub fn font_delete(c: &Call) -> Answer {
