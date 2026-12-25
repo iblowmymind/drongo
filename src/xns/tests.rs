@@ -310,7 +310,7 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     assert!(send(0, 1, &data[500..1000]).is_empty());
     let reply = send(0x10, 1, &data[1000..]);
     assert_eq!(&reply[..4], &[0, 2, 0, 3], "Store returns its handle");
-    assert_eq!(std::fs::read(dir.join("Big")).unwrap(), data);
+    assert_eq!(std::fs::read(dir.join("Big!1")).unwrap(), data);
     let _ = std::fs::remove_dir_all(dir);
 }
 

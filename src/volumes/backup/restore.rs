@@ -5,7 +5,7 @@ use super::super::{Added, Volumes};
 use super::store::{self, each, Entry, Manifest, Next, Place};
 use super::{Progress, Stopped};
 use crate::store::Share;
-use crate::xns::filing::tree::{change_sidecar, host_name, name_of_host, parse_sidecar, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
+use crate::xns::filing::tree::{change_sidecar, host_name, name_of_host, parse_sidecar, split_version, twin, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -43,12 +43,21 @@ pub fn wanted(container: &str) -> Vec<String> {
             (_, None) => {}
         }
     }
-    parts.iter().map(|p| p.strip_suffix("!1").unwrap_or(p)).filter(|p| !p.is_empty()).map(|p| host_name(p.as_bytes())).collect()
+    parts.iter().filter(|p| !p.is_empty()).map(|p| host_name(p.as_bytes())).collect()
 }
 
-/// Whether `path` is `container` or in it.
+/// Whether `path` is `container` or in it; a part of `container` with no
+/// version is any version of it.
 pub fn inside(path: &[String], container: &[String]) -> bool {
-    path.len() >= container.len() && path.iter().zip(container).all(|(a, b)| a.eq_ignore_ascii_case(b))
+    path.len() >= container.len() && on_the_way(path, container)
+}
+
+/// Whether `path` is `container`, in it or a directory it is in.
+pub fn on_the_way(path: &[String], container: &[String]) -> bool {
+    path.iter().zip(container).all(|(host, wanted)| {
+        let ((name, version), (wanted, w)) = (split_version(host), split_version(wanted));
+        name.eq_ignore_ascii_case(wanted) && w.is_none_or(|w| version.unwrap_or(1) == w)
+    })
 }
 
 /// A restore onto a volume, from one backup or several, newest first.
@@ -135,7 +144,12 @@ impl<'a> Restore<'a> {
         let Some((host, dir)) = e.path.split_last().filter(|(_, d)| !d.is_empty()) else { return Ok(Next::Go) };
         // Where it goes is only looked at: nothing is made for a file that
         // is then skipped.
-        let target = self.look(m, dir).map(|d| d.join(host)).filter(|p| p.exists());
+        // Version 1 may be there with its version in the host name or not.
+        let there = self.look(m, dir).and_then(|d| [Some(host.clone()), twin(host)].into_iter().flatten().find(|h| d.join(h).exists()).map(|h| (d.join(&h), h)));
+        let (target, host) = match there {
+            Some((path, own)) => (Some(path), own),
+            None => (None, host.clone()),
+        };
         let now = target.as_deref().map(|p| {
             let md = std::fs::metadata(p);
             (md.as_ref().map_or(0, std::fs::Metadata::len), md.and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64))
@@ -155,17 +169,17 @@ impl<'a> Restore<'a> {
         }
         let parent = self.directory(m, dir)?;
         let mut meta = e.meta.clone().unwrap_or_default();
-        let mut host = host.clone();
+        let mut host = host;
         if target.is_none() {
             // Its file ID may have gone to the file's new place.
             meta.id = meta.id.filter(|id| self.ids.insert(*id));
         } else if self.existing == Existing::NewVersion {
             self.write_attributes()?;
-            let name = meta.name.clone().unwrap_or_else(|| name_of_host(&host));
+            let name = meta.name.clone().unwrap_or_else(|| name_of_host(split_version(&host).0));
             let (tree, node) = self.tree(dir, &parent);
             let version = tree.children(&node).iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(crate::xns::filing::tree::Child::version).max().unwrap_or(0).saturating_add(1);
-            host = tree.new_host_name(&node, &name, version).ok_or_else(|| Stopped::Failed(format!("{key}: there are too many versions of it")))?;
-            meta = Meta { id: None, version: Some(version), name: Some(name), ..meta };
+            host = tree.new_host_name(&node, &name, version, false, None).ok_or_else(|| Stopped::Failed(format!("{key}: there are too many versions of it")))?;
+            meta = Meta { id: None, name: Tree::name_beside(&host, name), ..meta };
         } else {
             let old = std::fs::read_to_string(parent.join(SIDECAR)).map(|t| parse_sidecar(&t)).unwrap_or_default().remove(&host);
             meta.id = old.and_then(|m| m.id).or(meta.id);

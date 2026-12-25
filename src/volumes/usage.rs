@@ -222,12 +222,15 @@ impl Volumes {
     /// unspecified named `name`, holding `text`, made at `now`.
     pub fn write_report(&self, volume: &str, container: &str, name: &str, text: &str, now: u32) -> Option<()> {
         let (t, node, _) = self.container(volume, container)?;
-        let host = crate::xns::filing::tree::host_name(name.as_bytes());
-        let path = t.path(&node)?.join(&host);
         let _held = t.hold(&[&node]);
+        let host = match t.children(&node).into_iter().find(|c| !c.is_dir && c.version() == 1 && c.name().eq_ignore_ascii_case(name.as_bytes())) {
+            Some(old) => old.host,
+            None => t.new_host_name(&node, name.as_bytes(), 1, false, None)?,
+        };
+        let path = t.path(&node)?.join(&host);
         crate::fs::write_atomic(&path, text.replace('\n', "\r").as_bytes()).ok()?;
         let child = t.child_node(&node, &host)?;
-        t.set_meta(&child, Meta { name: Some(name.as_bytes().to_vec()), version: Some(1), created_on: Some(now), modified_on: Some(now), ..Meta::default() }).ok()
+        t.set_meta(&child, Meta { name: Tree::name_beside(&host, name.as_bytes().to_vec()), created_on: Some(now), modified_on: Some(now), ..Meta::default() }).ok()
     }
 }
 
@@ -251,11 +254,7 @@ mod tests {
         for host in ["Memo", "Memo!2", "Memo!3", "Plan"] {
             std::fs::write(dir.join(host), vec![0; 600]).unwrap();
         }
-        let mut side = crate::xns::filing::tree::Sidecar::new();
-        for (host, n) in [("Memo", 1u16), ("Memo!2", 2), ("Memo!3", 3)] {
-            side.insert(host.into(), Meta { name: Some(b"Memo".to_vec()), version: Some(n), ..Meta::default() });
-        }
-        std::fs::write(dir.join(crate::xns::filing::tree::SIDECAR), crate::xns::filing::tree::format_sidecar(&side)).unwrap();
+        std::fs::write(dir.join(crate::xns::filing::tree::SIDECAR), "Memo\ttype=2\nMemo!2\ttype=2\nMemo!3\ttype=2\n").unwrap();
         dir
     }
 

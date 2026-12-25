@@ -1533,3 +1533,62 @@ fn a_refused_store_leaves_no_file_and_the_other_attributes_as_they_were() {
     let left: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(left, [".xns-attributes"]);
 }
+
+#[test]
+fn a_files_version_is_changed_through_the_api_but_never_to_one_that_is_taken() {
+    use crate::api::methods::more::base64;
+    let s = server("set-version");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    for text in ["one", "two"] {
+        call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Memo", "data": base64(text.as_bytes()), "modifiedOn": 447_000_000}));
+    }
+    call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Plan", "data": base64(b"plan")}));
+    let set = |path: &str, what: Value| {
+        let mut p = json!({"volume": "Vol", "path": path});
+        p.as_object_mut().unwrap().extend(what.as_object().unwrap().clone());
+        call(&s, &admin, "fs.file.attributes.set", p)["error"]["message"].as_str().map(str::to_string)
+    };
+    assert_eq!(set("Ada/Memo!1", json!({"version": 2})).as_deref(), Some("Memo, version 2, already exists in that folder."));
+    assert_eq!(set("Ada/Plan!1", json!({"name": "memo"})).as_deref(), Some("memo, version 1, already exists in that folder."));
+    for bad in [0, 65535] {
+        assert_eq!(set("Ada/Memo!1", json!({"version": bad})).as_deref(), Some("\"version\" must be 1 to 65534"));
+    }
+    assert_eq!((set("Ada/Memo!1", json!({"version": 7, "type": 2})), set("Ada/Plan!1", json!({"name": "memo", "version": 1}))), (None, None));
+    let all = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"}))["result"].clone();
+    let files: Vec<_> = all.as_array().unwrap().iter().map(|f| (f["name"].as_str().unwrap(), f["version"].as_u64().unwrap(), f["type"].as_u64().unwrap())).collect();
+    assert_eq!(files, [("Memo", 2, 0), ("Memo", 7, 2), ("memo", 1, 0)]);
+    assert_eq!(all[1]["modifiedOn"], 447_000_000, "its last change is still its own");
+}
+
+#[test]
+fn a_file_or_folder_copied_on_the_server_keeps_every_attribute_and_the_original() {
+    use crate::api::methods::more::base64;
+    use crate::xns::filing::tree::parse_sidecar;
+    let s = server("copy");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |r: Value| -> Value {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    ok(call(&s, &admin, "fs.volume.create", json!({"name": "Vol"})));
+    for d in ["Ada", "Bea"] {
+        ok(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": d, "owner": "Ada"})));
+    }
+    ok(call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": "Plans"})));
+    ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada/Plans", "name": "Mill", "version": 4, "type": 4353, "createdOn": 446_000_000, "modifiedOn": 447_000_000, "data": base64(b"mill")})));
+    // An attribute the API does not know, as ViewPoint keeps.
+    let side = |d: &str| s.fs.drawer_dir("Vol:Drongo:Xerox", d).join("Plans/.xns-attributes");
+    let text = std::fs::read_to_string(side("Ada")).unwrap();
+    std::fs::write(side("Ada"), format!("{}\tattr.4938=0001ffff\n", text.trim_end())).unwrap();
+    let copy = || call(&s, &admin, "fs.file.copy", json!({"volume": "Vol", "path": "Ada/Plans", "toPath": "Bea"}));
+    assert_eq!(ok(copy()), json!({"name": "Plans", "version": 1}));
+    let line = |d: &str| parse_sidecar(&std::fs::read_to_string(side(d)).unwrap())["Mill!4"].clone();
+    let (was, is) = (line("Ada"), line("Bea"));
+    assert_eq!(is.extra.get(&4938), Some(&vec![1, 0xffff]));
+    assert_ne!(is.id, was.id, "a copy is another file");
+    assert_eq!(crate::xns::filing::tree::Meta { id: was.id, ..is }, was);
+    assert_eq!(ok(copy())["version"], 2);
+    assert!(call(&s, &admin, "fs.file.copy", json!({"volume": "Vol", "path": "Ada/Plans", "toPath": "Ada/Plans"}))["error"].is_object(), "not into itself");
+}

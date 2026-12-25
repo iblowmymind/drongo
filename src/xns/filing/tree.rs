@@ -2,9 +2,10 @@
 //! drawer in the service's root, their subfolders directories and their
 //! files files.
 //!
-//! A file's content is the host file, as it is.  What the host cannot hold
-//! (the Xerox name with any character, the version, the file type, the
-//! dates and users, and every attribute a client stores that the service
+//! A file's content is the host file, as it is, and its version is the end
+//! of the host name: `Memo!3` ([`split_version`]).  What the host cannot
+//! hold (the Xerox name with any character, the file type, the dates and
+//! users, and every attribute a client stores that the service
 //! does not interpret, such as ViewPoint's) is kept beside it, in the
 //! directory's `.xns-attributes`: one line a child, its host name and then
 //! `key=value` fields separated by tabs, with `%XX` escapes.  A file put in
@@ -70,9 +71,8 @@ impl Node {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Meta {
     pub id: Option<FileId>,
-    /// The Xerox name, when it is not the host name.
+    /// The Xerox name, when the host name does not say it.
     pub name: Option<Vec<u8>>,
-    pub version: Option<u16>,
     pub file_type: Option<u32>,
     pub created_on: Option<u32>,
     pub modified_on: Option<u32>,
@@ -166,7 +166,6 @@ pub fn parse_sidecar(text: &str) -> Sidecar {
             match k {
                 "id" => m.id = parse_words(v).and_then(|w| <FileId>::try_from(w).ok()),
                 "name" => m.name = unescape(v).filter(|n| n.len() <= 100),
-                "version" => m.version = v.parse().ok(),
                 "type" => m.file_type = num(),
                 "createdOn" => m.created_on = num(),
                 "modifiedOn" => m.modified_on = num(),
@@ -202,9 +201,6 @@ pub fn format_sidecar(s: &Sidecar) -> String {
         }
         if let Some(n) = &m.name {
             f("name", escape(n));
-        }
-        if let Some(v) = m.version {
-            f("version", v.to_string());
         }
         for (k, v) in [("type", m.file_type), ("createdOn", m.created_on), ("modifiedOn", m.modified_on), ("readOn", m.read_on)] {
             if let Some(v) = v {
@@ -271,8 +267,41 @@ pub fn name_of_host(host: &str) -> Vec<u8> {
     unescape(host).filter(|name| host_name(name) == host).unwrap_or_else(|| host.as_bytes().to_vec())
 }
 
+/// A host name without the version it ends in, and that version: `Memo!3`
+/// is version 3 of `Memo`.  Rule: this is the only place a version is kept,
+/// for Filing and Pup alike.  Only the last `!` counts, before a number
+/// from 1 to 65534 (0 and 65535 stand for the lowest and the highest) as
+/// Drongo writes it, with no zeros before it.  A name with no such end is
+/// version 1 of itself, as one copied in on the host is.  Every file
+/// Drongo makes has its version in its name, the first too, so a Xerox
+/// name `Memo!3` is `Memo!3!1` and is never misread.
+pub fn split_version(host: &str) -> (&str, Option<u16>) {
+    match host.rsplit_once('!') {
+        Some((name, v)) if !name.is_empty() && v.starts_with(|c| matches!(c, '1'..='9')) && v.bytes().all(|b| b.is_ascii_digit()) => match v.parse() {
+            Ok(v @ 1..=65534) => (name, Some(v)),
+            Ok(_) | Err(_) => (host, None),
+        },
+        Some(_) | None => (host, None),
+    }
+}
+
+/// The version a file with this host name is.
+pub fn version_of(host: &str) -> u16 {
+    split_version(host).1.unwrap_or(1)
+}
+
+/// The other host name that is the same version of the same name: version 1
+/// has two, with its version and, from the host, without.
+pub fn twin(host: &str) -> Option<String> {
+    match split_version(host) {
+        (name, Some(1)) => (split_version(name).1.is_none()).then(|| name.to_string()),
+        (_, Some(_)) => None,
+        (name, None) => Some(format!("{name}!1")),
+    }
+}
+
 /// The longest host name given to a file: the 255 bytes hosts take, less
-/// room for a version (`!65535`) and a suffix while it is written.
+/// room for a version (`!65534`) and a suffix while it is written.
 const MAX_HOST_NAME: usize = 240;
 
 /// A host name for a Xerox name: characters a host file system may not
@@ -282,12 +311,15 @@ const MAX_HOST_NAME: usize = 240;
 /// the UNIX name to what the disk takes).
 pub fn host_name(name: &[u8]) -> String {
     let s = escaped(name);
-    if s.len() <= MAX_HOST_NAME {
-        return s;
-    }
-    let mut end = MAX_HOST_NAME - 9;
+    if s.len() <= MAX_HOST_NAME { s } else { numbered(name) }
+}
+
+/// The start of a Xerox name's host name and a number made from the whole.
+fn numbered(name: &[u8]) -> String {
+    let s = escaped(name);
+    let mut end = s.len().min(MAX_HOST_NAME - 9);
     // Not in the middle of a `%XX`.
-    while s.as_bytes()[end - 2..end].contains(&b'%') {
+    while end < s.len() && s.as_bytes()[end - 2..end].contains(&b'%') {
         end -= 1;
     }
     let whole = name.iter().fold(0x811c_9dc5_u32, |h, &c| (h ^ u32::from(c)).wrapping_mul(0x0100_0193));
@@ -329,10 +361,10 @@ pub struct Child {
 
 impl Child {
     pub fn name(&self) -> Vec<u8> {
-        self.meta.name.clone().unwrap_or_else(|| name_of_host(&self.host))
+        self.meta.name.clone().unwrap_or_else(|| name_of_host(split_version(&self.host).0))
     }
     pub fn version(&self) -> u16 {
-        self.meta.version.unwrap_or(1)
+        version_of(&self.host)
     }
     /// Its position's words, once it has one.
     pub fn position(&self) -> Option<&[u16]> {
@@ -697,15 +729,21 @@ impl Tree {
         }
     }
 
-    /// A host name for a new child named `name`, not yet used in `dir`.
-    pub fn new_host_name(&self, dir: &Node, name: &[u8], version: u16) -> Option<String> {
+    /// The host name for `version` of `name` in `dir`, a new child's or
+    /// that of `moving`, one of the tree's; None if another file has it.
+    /// Two names a host cannot tell apart (`Memo` and `Memo.`) are kept
+    /// apart by a number.  A directory's first version goes without its
+    /// version, unless its name would be misread.
+    pub fn new_host_name(&self, dir: &Node, name: &[u8], version: u16, is_dir: bool, moving: Option<&Node>) -> Option<String> {
         let p = self.path(dir)?;
-        let base = host_name(name);
-        let free = |h: &str| !p.join(h).exists() && h != SIDECAR;
-        if version <= 1 && free(&base) {
-            return Some(base);
-        }
-        (version.max(2)..=u16::MAX).map(|v| format!("{base}!{v}")).find(|h| free(h))
+        let own = moving.and_then(|n| self.path(n)?.canonicalize().ok());
+        let free = |h: &str| p.join(h).canonicalize().map_or_else(|_| std::fs::symlink_metadata(p.join(h)).is_err(), |at| Some(at) == own);
+        [host_name(name), numbered(name)].into_iter().map(|base| if is_dir && version == 1 && split_version(&base).1.is_none() { base } else { format!("{base}!{version}") }).find(|h| free(h))
+    }
+
+    /// `name` as [`Meta::name`] keeps it for the file `host`.
+    pub fn name_beside(host: &str, name: Vec<u8>) -> Option<Vec<u8>> {
+        (name_of_host(split_version(host).0) != name).then_some(name)
     }
 
     pub fn volume(&self, n: &Node) -> Option<&str> {
@@ -731,7 +769,7 @@ mod tests {
     #[test]
     fn a_sidecar_line_keeps_every_field_through_a_round_trip() {
         let mut s = Sidecar::new();
-        let mut m = Meta { id: Some([0, 0, 1, 2, 3]), name: Some(b"Letters: 1986\t%".to_vec()), version: Some(3), file_type: Some(4353), ..Meta::default() };
+        let mut m = Meta { id: Some([0, 0, 1, 2, 3]), name: Some(b"Letters: 1986\t%".to_vec()), file_type: Some(4353), ..Meta::default() };
         m.created_by = Some(["Xerox".into(), "Dunnock".into(), "John Smith".into()]);
         m.created_on = Some(2_700_000_000);
         m.temporary = true;
@@ -742,9 +780,9 @@ mod tests {
 
     #[test]
     fn a_damaged_sidecar_line_is_skipped_and_bad_fields_dropped() {
-        let s = parse_sidecar("ok\tversion=2\tid=zz\n../x\tversion=1\n\tversion=1\nbad%G\n");
+        let s = parse_sidecar("ok\ttype=2\tversion=2\tid=zz\n../x\ttype=1\n\ttype=1\nbad%G\n");
         assert_eq!(s.len(), 1);
-        assert_eq!(s["ok"].version, Some(2));
+        assert_eq!(s["ok"].file_type, Some(2));
         assert_eq!(s["ok"].id, None);
     }
 
@@ -758,6 +796,36 @@ mod tests {
         assert_eq!(host_name(b"Thumbs.db"), "%54humbs.db", "a Xerox file named like host clutter is still listed");
         assert_eq!(host_name(b"desktop.ini"), "%64esktop.ini");
         assert!(!is_clutter(&host_name(b"Thumbs.db")));
+    }
+
+    #[test]
+    fn the_version_is_the_end_of_the_host_name() {
+        for (host, name, version) in [("Memo", "Memo", None), ("Memo!1", "Memo", Some(1)), ("Memo!65534", "Memo", Some(65534)), ("Memo!3!1", "Memo!3", Some(1)), ("Yes!No!2", "Yes!No", Some(2))] {
+            assert_eq!(split_version(host), (name, version));
+        }
+        for whole in ["Memo!", "!3", "Memo!0", "Memo!65535", "Memo!99999999999", "Memo!03", "Memo!+3", "Memo!1_", "Memo!x", ""] {
+            assert_eq!(split_version(whole), (whole, None));
+        }
+        assert_eq!(["Memo", "Memo!1", "Memo!2", "Memo!3!1"].map(twin), [Some("Memo!1".to_string()), Some("Memo".to_string()), None, None]);
+    }
+
+    #[test]
+    fn names_the_host_cannot_tell_apart_and_names_ending_in_a_version_stay_their_own() {
+        let dir = std::env::temp_dir().join(format!("drongo-host-names-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("Plans")).unwrap();
+        std::fs::write(dir.join("Memo!1"), b"x").unwrap();
+        let tree = Tree::new(vec![Share { server: String::new(), volume: "Drawer".into(), dir: dir.clone() }]);
+        let top = Node::In { share: 0, rel: PathBuf::new() };
+        let new = |name: &[u8], version, is_dir| tree.new_host_name(&top, name, version, is_dir, None);
+        assert_eq!(new(b"Plan", 1, false).as_deref(), Some("Plan!1"));
+        assert_eq!(new(b"Plan!7", 1, false).as_deref(), Some("Plan!7!1"));
+        assert_eq!((new(b"Folder", 1, true).as_deref(), new(b"Folder", 2, true).as_deref(), new(b"Folder!7", 1, true).as_deref()), (Some("Folder"), Some("Folder!2"), Some("Folder!7!1")));
+        let dotted = new(b"Memo.", 1, false).unwrap();
+        assert!(dotted.starts_with("Memo~") && dotted.ends_with("!1"), "{dotted}");
+        let memo = Node::In { share: 0, rel: "Memo!1".into() };
+        assert_eq!(tree.new_host_name(&top, b"Memo", 1, false, Some(&memo)).as_deref(), Some("Memo!1"), "a file may keep its own");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

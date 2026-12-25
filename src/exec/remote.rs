@@ -297,11 +297,11 @@ impl Place {
                 if child(&tree, &f.dir, name.as_bytes()).is_some() {
                     return Err("A file by that name already exists in the directory.".into());
                 }
-                let host = tree.new_host_name(&f.dir, name.as_bytes(), 1).ok_or("A file by that name already exists in the directory.")?;
+                let host = tree.new_host_name(&f.dir, name.as_bytes(), 1, true, None).ok_or("A file by that name already exists in the directory.")?;
                 let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
                 std::fs::create_dir(dir.join(&host)).map_err(|e| e.to_string())?;
                 let now = f.files.now();
-                let meta = Meta { name: (host != name).then(|| name.as_bytes().to_vec()), version: Some(1), file_type: Some(T_DIRECTORY), created_on: Some(now), modified_on: Some(now), created_by: who.clone(), modified_by: who, ..Meta::default() };
+                let meta = Meta { name: Tree::name_beside(&host, name.as_bytes().to_vec()), file_type: Some(T_DIRECTORY), created_on: Some(now), modified_on: Some(now), created_by: who.clone(), modified_by: who, ..Meta::default() };
                 let node = tree.child_node(&f.dir, &host).ok_or("File not found.")?;
                 tree.set_meta(&node, meta).map_err(|e| e.to_string())
             }
@@ -374,12 +374,11 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
     let tree = f.files.tree();
     let _held = tree.hold(&[&f.dir]);
     let version = child(&tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
-    let host = tree.new_host_name(&f.dir, name.as_bytes(), version).ok_or("A file by that name already exists in the directory.")?;
+    let host = tree.new_host_name(&f.dir, name.as_bytes(), version, false, None).ok_or("A file by that name already exists in the directory.")?;
     let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
     crate::fs::write_atomic(&dir.join(&host), data).map_err(|e| e.to_string())?;
     let meta = Meta {
-        name: (host != name).then(|| name.as_bytes().to_vec()),
-        version: Some(version),
+        name: Tree::name_beside(&host, name.as_bytes().to_vec()),
         file_type,
         created_on: Some(created),
         modified_on: Some(f.files.now()),

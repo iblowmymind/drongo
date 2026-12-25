@@ -295,7 +295,7 @@ pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterato
     let t = Tree::new(vec![crate::store::Share { server: String::new(), volume: String::new(), dir: c.server.fs.drawer_dir(volume, &d.name) }]);
     let mut node = Node::In { share: 0, rel: std::path::PathBuf::new() };
     for p in folders {
-        let child = t.children(&node).into_iter().filter(|x| x.is_dir && x.name().eq_ignore_ascii_case(p.as_bytes())).max_by_key(|x| x.version()).ok_or_else(|| refused(format!("No folder {p}.")))?;
+        let child = super::files::find(&t, &node, p).filter(|x| x.is_dir).ok_or_else(|| refused(format!("No folder {p}.")))?;
         node = t.child_node(&node, &child.host).ok_or_else(|| refused(format!("No folder {p}.")))?;
     }
     Ok((t, node))

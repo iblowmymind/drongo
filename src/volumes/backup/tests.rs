@@ -16,8 +16,8 @@ impl Drop for Disk {
 }
 
 impl Disk {
-    /// A volume with a file drawer, Tom's, of a file `Memo` with
-    /// attributes and a folder `Notes` with `Fence` in it.
+    /// A volume with a file drawer, Tom's, of a file `Memo`, version
+    /// 3, with attributes and a folder `Notes` with `Fence` in it.
     fn new(name: &str) -> Disk {
         let dir = std::env::temp_dir().join(format!("drongo-backup-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -26,8 +26,8 @@ impl Disk {
         v.add_drawer(V, "Tom", "Tom:D:O", 50).unwrap();
         v.set_access(V, "Tom", "Becky:D:O", 1).unwrap();
         let d = Disk { dir, v };
-        d.put("Memo", b"first", 1_000);
-        std::fs::write(d.tom().join(SIDECAR), "Memo\tname=Memo\ttype=4353\tversion=3\n").unwrap();
+        d.put("Memo!3", b"first", 1_000);
+        std::fs::write(d.tom().join(SIDECAR), "Memo!3\ttype=4353\n").unwrap();
         std::fs::create_dir(d.tom().join("Notes")).unwrap();
         d.put("Notes/Fence", b"whitewash", 1_000);
         d
@@ -79,10 +79,10 @@ fn a_deleted_file_drawer_comes_back_from_an_archive_with_its_owner_access_and_at
     let drawer = d.v.drawer(V, "Tom").unwrap().unwrap();
     assert_eq!((drawer.owner.as_str(), drawer.page_limit), ("Tom:D:O", 50));
     assert!(drawer.access.contains(&("Becky:D:O".to_string(), 1)), "{:?}", drawer.access);
-    assert_eq!((d.get("Memo").as_deref(), d.get("Notes/Fence").as_deref()), (Some("first"), Some("whitewash")));
-    let meta = parse_sidecar(&d.get(SIDECAR).unwrap()).remove("Memo").unwrap();
-    assert_eq!(meta.version, Some(3));
-    let made = std::fs::metadata(d.tom().join("Memo")).unwrap().modified().unwrap();
+    assert_eq!((d.get("Memo!3").as_deref(), d.get("Notes/Fence").as_deref()), (Some("first"), Some("whitewash")));
+    let meta = parse_sidecar(&d.get(SIDECAR).unwrap()).remove("Memo!3").unwrap();
+    assert_eq!(meta.file_type, Some(4353));
+    let made = std::fs::metadata(d.tom().join("Memo!3")).unwrap().modified().unwrap();
     assert_eq!(made.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(), 1_000);
 }
 
@@ -90,14 +90,14 @@ fn a_deleted_file_drawer_comes_back_from_an_archive_with_its_owner_access_and_at
 fn an_increment_holds_only_what_changed_and_every_file_again_once_one_before_it_is_gone() {
     let d = Disk::new("chain");
     assert_eq!(d.back_up("1.tar.gz", 7).files, 2);
-    d.put("Memo", b"second", crate::store::now_unix() + 1);
+    d.put("Memo!3", b"second", crate::store::now_unix() + 1);
     let two = d.back_up("2.tar.gz", 7);
     assert!(!two.full && two.files == 1, "{two:?}");
     // Newest first, each file comes back once, as it last was.
     std::fs::remove_dir_all(d.tom().join("Notes")).unwrap();
-    std::fs::remove_file(d.tom().join("Memo")).unwrap();
+    std::fs::remove_file(d.tom().join("Memo!3")).unwrap();
     assert_eq!(d.restore(&["2.tar.gz", "1.tar.gz"], "", Existing::KeepNewer).len(), 2);
-    assert_eq!((d.get("Memo").as_deref(), d.get("Notes/Fence").as_deref()), (Some("second"), Some("whitewash")));
+    assert_eq!((d.get("Memo!3").as_deref(), d.get("Notes/Fence").as_deref()), (Some("second"), Some("whitewash")));
     std::fs::remove_file(d.dir.join("1.tar.gz")).unwrap();
     let three = d.back_up("3.tar.gz", 7);
     assert!(three.full && three.files == 2, "{three:?}");
@@ -120,15 +120,34 @@ fn a_stopped_backup_leaves_no_archive_and_its_files_stay_due() {
 fn a_file_on_the_volume_is_kept_replaced_or_joined_by_a_new_version_as_asked() {
     let d = Disk::new("existing");
     d.back_up("a.tar.gz", 0);
-    d.put("Memo", b"newer", 2_000);
+    d.put("Memo!3", b"newer", 2_000);
     assert!(d.restore(&["a.tar.gz"], "", Existing::KeepNewer).is_empty());
-    assert_eq!(d.get("Memo").as_deref(), Some("newer"));
+    assert_eq!(d.get("Memo!3").as_deref(), Some("newer"));
     assert_eq!(d.restore(&["a.tar.gz"], "", Existing::NewVersion), ["Tom!1/Memo!3"], "a file that is the same is not doubled");
-    let s = parse_sidecar(&d.get(SIDECAR).unwrap());
-    let (host, _) = s.iter().find(|(_, m)| m.version == Some(4)).unwrap();
-    assert_eq!((d.get("Memo").as_deref(), d.get(host).as_deref()), (Some("newer"), Some("first")));
+    assert_eq!(parse_sidecar(&d.get(SIDECAR).unwrap())["Memo!4"].file_type, Some(4353));
+    assert_eq!((d.get("Memo!3").as_deref(), d.get("Memo!4").as_deref()), (Some("newer"), Some("first")));
     d.restore(&["a.tar.gz"], "Tom/Memo", Existing::Overwrite);
-    assert_eq!(d.get("Memo").as_deref(), Some("first"));
+    assert_eq!(d.get("Memo!3").as_deref(), Some("first"));
+}
+
+/// Version 1 is found on the volume whether its host name says so, as
+/// Drongo and archives write it, or not, as one copied in on the host.
+#[test]
+fn version_one_comes_back_onto_itself_however_the_host_has_it_named() {
+    let d = Disk::new("twins");
+    d.put("Plan!5!1", b"plan", 1_000);
+    d.put("Letter!1", b"archived", 1_000);
+    d.back_up("a.tar.gz", 0);
+    std::fs::rename(d.tom().join("Letter!1"), d.tom().join("Letter")).unwrap();
+    d.put("Letter", b"newer", 2_000);
+    std::fs::remove_file(d.tom().join("Plan!5!1")).unwrap();
+    assert_eq!(d.restore(&["a.tar.gz"], "", Existing::KeepNewer), ["Tom!1/Plan!5!1"]);
+    assert_eq!((d.get("Letter").as_deref(), d.get("Letter!1")), (Some("newer"), None));
+    d.restore(&["a.tar.gz"], "Tom/Letter!1", Existing::Overwrite);
+    assert_eq!((d.get("Letter").as_deref(), d.get("Letter!1")), (Some("archived"), None));
+    d.put("Letter", b"newer", 2_000);
+    d.restore(&["a.tar.gz"], "Tom/Letter", Existing::NewVersion);
+    assert_eq!((d.get("Letter").as_deref(), d.get("Letter!2").as_deref()), (Some("newer"), Some("archived")));
 }
 
 #[test]
@@ -234,10 +253,10 @@ fn a_damaged_archive_is_an_error_and_what_it_gave_is_whole() {
     let place = Place::Archive(bad.clone());
     for cut in (0..whole.len()).step_by(7) {
         std::fs::write(&bad, &whole[..cut]).unwrap();
-        d.put("Memo", b"mine", 1);
+        d.put("Memo!3", b"mine", 1);
         let mut r = Restore::new(&d.v, V, "Tom/Memo", Existing::Overwrite);
         let _ = r.from(&place, &Progress::default(), &mut |_| Verdict::Restore);
-        assert!(matches!(d.get("Memo").as_deref(), Some("mine" | "first")), "{:?}", d.get("Memo"));
+        assert!(matches!(d.get("Memo!3").as_deref(), Some("mine" | "first")), "{:?}", d.get("Memo!3"));
     }
     for at in (0..whole.len()).step_by(5) {
         let mut b = whole.clone();

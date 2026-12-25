@@ -514,7 +514,7 @@ impl Volumes {
         if !items.iter().any(|i| restore::inside(&path(i), &want)) {
             return Ok(None);
         }
-        items.retain(|i| restore::inside(&path(i), &want) || (i.is_dir && restore::inside(&want, &path(i))));
+        items.retain(|i| if i.is_dir { restore::on_the_way(&path(i), &want) } else { restore::inside(&path(i), &want) });
         let files = items.iter().filter(|i| !i.is_dir).count() as u64;
         let mut sink = store::Sink::create(&Place::Archive(to.to_path_buf()))?;
         sink.manifest(&Manifest { volume: volume.into(), container: container.trim().trim_matches('/').into(), started: crate::store::now_unix(), full: true, files, drawers: vec![d] })?;

@@ -549,6 +549,12 @@ fn quote_path_part(name: &[u8], out: &mut Vec<u8>) {
     }
 }
 
+/// The version a client gives a new file or a changed one, if it is one:
+/// not the highest or the lowest.
+fn wanted_version(attrs: &[Attribute]) -> Option<u16> {
+    attrs.iter().find(|a| a.kind == VERSION).and_then(|a| read_word(&a.value).ok()).filter(|v| !matches!(*v, VERSION_HIGHEST | VERSION_LOWEST))
+}
+
 /// The version that `wanted` picks among `versions` (lowest, highest, or
 /// that one).
 fn pick(children: Vec<Child>, name: &[u8], wanted: u16) -> Option<Child> {
@@ -1216,8 +1222,12 @@ impl Service {
                 Node::In { rel, .. } => rel.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(),
                 Node::Root(_) => break,
             };
-            let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree().meta(&at) };
-            parts.push((meta.name.clone().unwrap_or_else(|| tree::name_of_host(&host)), meta.version.unwrap_or(1)));
+            parts.push(if matches!(p, Node::Root(_)) {
+                (tree::name_of_host(&host), 1)
+            } else {
+                let (name, version) = tree::split_version(&host);
+                (self.tree().meta(&at).name.unwrap_or_else(|| tree::name_of_host(name)), version.unwrap_or(1))
+            });
             at = p;
         }
         parts.reverse();
@@ -1444,7 +1454,8 @@ impl Service {
                     }
                     meta.name = Some(n);
                 }
-                VERSION => meta.version = Some(read_word(&a.value).map_err(|_| bad())?),
+                // In the host name (tree::split_version).
+                VERSION => drop(read_word(&a.value).map_err(|_| bad())?),
                 TYPE => meta.file_type = Some(read_long(&a.value).map_err(|_| bad())?),
                 CREATED_ON => meta.created_on = Some(read_long(&a.value).map_err(|_| bad())?),
                 MODIFIED_ON => meta.modified_on = Some(read_long(&a.value).map_err(|_| bad())?),
@@ -1577,23 +1588,18 @@ impl Service {
         if unique && !same.is_empty() {
             return Err(Fail::Insertion(InsertionProblem::FileNotUnique));
         }
-        let version = match meta.version {
-            None | Some(VERSION_HIGHEST) => same.iter().max().map_or(1, |v| v.saturating_add(1)),
+        // Highest and lowest are no versions a file can have.
+        let version = match wanted_version(attrs) {
+            None => same.iter().max().map_or(1, |v| v.saturating_add(1)),
             Some(v) if same.contains(&v) => return Err(Fail::Insertion(InsertionProblem::FileNotUnique)),
             Some(v) => v,
         };
-        meta.version = Some(version);
         let place = self.place(dir, meta.extra.get(&POSITION).map(Vec::as_slice), None);
         meta.stand(place);
-        let host = self.tree().new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
+        let host = self.tree().new_host_name(dir, &name, version, is_dir, None).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
         let node = self.tree().child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let path = self.tree().path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-        if meta.name.as_deref() == Some(host.as_bytes()) {
-            meta.name = None;
-        }
-        if version == 1 {
-            meta.version = None;
-        }
+        meta.name = Tree::name_beside(&host, name);
         if is_dir && meta.file_type == Some(T_DIRECTORY) {
             meta.file_type = None;
         }
@@ -1887,9 +1893,9 @@ impl Service {
         let _held = self.tree().hold(&[dir, &self.tree().parent(n).unwrap_or_else(|| dir.clone())]);
         let mut meta = self.tree().meta(n);
         let host_now = self.tree().rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
-        let old_name = meta.name.clone().unwrap_or_else(|| tree::name_of_host(&host_now));
+        let old_name = meta.name.clone().unwrap_or_else(|| tree::name_of_host(tree::split_version(&host_now).0));
         meta.name = Some(old_name.clone());
-        let old_version = *meta.version.get_or_insert(1);
+        let old_version = tree::version_of(&host_now);
         // Move and ChangeAttributes make the file modified now by the
         // caller, under what the client gives.
         meta.modified_on = Some(self.now());
@@ -1897,7 +1903,6 @@ impl Service {
         if copy {
             // A copy is modified now by the caller, unread, not temporary,
             // and takes neither the version nor the position (SDS FS_Copy).
-            meta.version = None;
             meta.modified_on = Some(self.now());
             meta.modified_by = Some(self.user(session));
             meta.read_on = None;
@@ -1924,27 +1929,20 @@ impl Service {
         // A version the client gives must be free; else a rename keeping
         // the name (case ignored) keeps the version, and anything else
         // takes the next version of the name there (SDS GetVersion).
-        let given = attrs.iter().find(|a| a.kind == VERSION).and_then(|a| read_word(&a.value).ok()).filter(|v| *v != VERSION_HIGHEST);
-        let version = match given {
+        let version = match wanted_version(attrs) {
             Some(v) if same.contains(&v) => return Err(Fail::Insertion(InsertionProblem::FileNotUnique)),
             Some(v) => v,
             None if how == Relocation::Rename && name.eq_ignore_ascii_case(&old_name) => old_version,
             None => same.iter().max().map_or(1, |v| v.saturating_add(1)),
         };
-        meta.version = Some(version);
-        let host = self.tree().new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
+        let host = self.tree().new_host_name(dir, &name, version, self.tree().is_dir(n), (!copy).then_some(n)).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
         let to = self.tree().child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let (from_path, to_path) = (self.tree().path(n).unwrap_or_default(), self.tree().path(&to).unwrap_or_default());
         if how != Relocation::Rename {
             let size = if from_path.is_dir() { subtree_bytes(&from_path) } else { from_path.metadata()?.len() };
             self.room(dir, size, (!copy).then_some(n))?;
         }
-        if meta.name.as_deref() == Some(host.as_bytes()) {
-            meta.name = None;
-        }
-        if meta.version == Some(1) {
-            meta.version = None;
-        }
+        meta.name = Tree::name_beside(&host, name);
         meta.id = Some(if copy { tree::new_id() } else { self.tree().file_id(n) });
         self.tree().set_meta(&to, meta)?;
         let done = if copy {
@@ -1963,7 +1961,7 @@ impl Service {
             }
             return Err(e.into());
         }
-        if !copy {
+        if !copy && to != *n {
             self.tree().set_meta(n, Meta::default())?;
             self.moved(n, Some(&to));
         }

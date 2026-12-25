@@ -12,7 +12,7 @@
 
 use super::super::Drawer;
 use super::Stopped;
-use crate::xns::filing::tree::{host_name, is_clutter, name_of_host, parse_sidecar, Meta, Sidecar, DIR_CONTENT, SIDECAR};
+use crate::xns::filing::tree::{host_name, is_clutter, name_of_host, parse_sidecar, split_version, Meta, Sidecar, DIR_CONTENT, SIDECAR};
 use flate2::{read::MultiGzDecoder, write::GzEncoder, Compression};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -295,11 +295,13 @@ impl Entry<'_> {
         let mut out = String::new();
         for (n, host) in self.path.iter().enumerate() {
             let meta = (n > 0).then(|| self.attributes.get(&self.path[..n].join("/")).and_then(|s| s.get(host))).flatten();
-            let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| name_of_host(host));
+            // A drawer has no versions.
+            let (base, version) = if n > 0 { split_version(host) } else { (host.as_str(), None) };
+            let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| name_of_host(base));
             if n > 0 {
                 out.push('/');
             }
-            out.push_str(&format!("{}!{}", String::from_utf8_lossy(&name), meta.and_then(|m| m.version).unwrap_or(1)));
+            out.push_str(&format!("{}!{}", String::from_utf8_lossy(&name), version.unwrap_or(1)));
         }
         out
     }

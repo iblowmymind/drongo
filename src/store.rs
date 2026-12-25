@@ -2,7 +2,7 @@
 //! volume (top-level directory) on a named server.
 //!
 //! A folder is served as it is on disk: names keep their case, `name!3` is
-//! version 3 of `name` (a name without `!n` is version 1), and the creation
+//! version 3 of `name` (the File Service's rule, `tree::split_version`), and the creation
 //! date is the file's modification time.  Files can be stored (as the next
 //! version, `name!n`) and deleted.
 //!
@@ -11,6 +11,8 @@
 //! `MANIFEST.tsv` and `dircase.tsv`; the Manager applies them when the files
 //! are imported, and here they are files like any other.
 
+use crate::xns::filing::hold::hold;
+use crate::xns::filing::tree::{change_sidecar, split_version, SIDECAR};
 use crate::xns::spool::Spool;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -219,15 +221,6 @@ pub fn parse_date(s: &str) -> Option<i64> {
     Some(days_from_civil(y, m, d) * 86_400 + hh * 3600 + mm * 60 + ss - off * 3600)
 }
 
-fn split_version(leaf: &str) -> (String, u32) {
-    if let Some((n, v)) = leaf.rsplit_once('!') {
-        if !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()) {
-            return (n.to_string(), v.parse().unwrap_or(1));
-        }
-    }
-    (leaf.to_string(), 1)
-}
-
 fn mtime(p: &Path) -> i64 {
     std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64)
 }
@@ -258,6 +251,7 @@ impl Loaded {
                     stack.push((p, d));
                 } else if p.is_file() {
                     let (name, version) = split_version(&n);
+                    let (name, version) = (name.to_string(), version.unwrap_or(1).into());
                     let size = e.metadata().map_or(0, |m| m.len());
                     self.entries.push(Entry { server: server.clone(), dirs: dirs.clone(), name, version, date: ftp_date(mtime(&p)), path: p, size, author: String::new(), ftype: None, share: k });
                 }
@@ -467,6 +461,7 @@ impl FileStore {
     /// file was in transit (another connection storing the same name), so
     /// it is settled here, under the lock: the first one still free.
     pub fn store_spool(&self, mut e: Entry, data: Spool, date: &str) -> std::io::Result<Entry> {
+        let _held = hold(e.path.parent());
         let mut sh = self.shares.lock().unwrap();
         let known = |e: &Entry| sh.get(e.share).is_some_and(|l| l.entries.iter().any(|x| x.path == e.path));
         while known(&e) || e.path.exists() {
@@ -490,7 +485,13 @@ impl FileStore {
     }
 
     pub fn delete(&self, e: &Entry) -> std::io::Result<()> {
+        let dir = e.path.parent().unwrap_or(Path::new("."));
+        let _held = hold([dir]);
         std::fs::remove_file(&e.path)?;
+        // The attributes the File Service kept for it go with it.
+        if let (true, Some(host)) = (dir.join(SIDECAR).exists(), e.path.file_name().and_then(|n| n.to_str())) {
+            change_sidecar(dir, |side| drop(side.remove(host)))?;
+        }
         let mut sh = self.shares.lock().unwrap();
         if let Some(l) = sh.get_mut(e.share) {
             l.entries.retain(|x| x.path != e.path);

@@ -42,13 +42,10 @@ fn open_at(c: &Call, volume: &str, path: &str, key: &str) -> Result<(Drawer, Vec
 
 /// A name and the version asked for, from `Name!N`.
 fn versioned(part: &str) -> (&str, Option<u16>) {
-    match part.rsplit_once('!') {
-        Some((n, v)) if !n.is_empty() => v.parse().map_or((part, None), |v| (n, Some(v))),
-        _ => (part, None),
-    }
+    crate::xns::filing::tree::split_version(part)
 }
 
-fn find(t: &Tree, dir: &Node, part: &str) -> Option<Child> {
+pub(super) fn find(t: &Tree, dir: &Node, part: &str) -> Option<Child> {
     let (name, version) = versioned(part);
     let same = t.children(dir).into_iter().filter(|c| c.name().eq_ignore_ascii_case(name.as_bytes()));
     match version {
@@ -212,9 +209,16 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>
     let filing = crate::exec::remote::filing_over(c.server, Tree::new(d.tree.shares.clone()));
     let over: Vec<Attribute> = version.into_iter().map(|v| Attribute { kind: fa::VERSION, value: vec![v] }).collect();
     let node = serial::deserialize(&filing, &dir, &over, &w.done(), 0).map_err(|e| refused(store_failure(&e)))?;
-    let made = d.tree.meta(&node);
     let size = d.tree.path(&node).and_then(|p| p.metadata().ok()).filter(|m| m.is_file()).map_or(0, |m| m.len());
-    Ok((String::from_utf8_lossy(&it.name).into_owned(), made.version.unwrap_or(1), size))
+    Ok((String::from_utf8_lossy(&it.name).into_owned(), version_of(&node), size))
+}
+
+/// The version of the file at `node`.
+fn version_of(node: &Node) -> u16 {
+    match node {
+        Node::In { rel, .. } => rel.file_name().map_or(1, |h| crate::xns::filing::tree::version_of(&h.to_string_lossy())),
+        Node::Root(_) => 1,
+    }
 }
 
 fn store_failure(e: &Fail) -> String {
@@ -255,10 +259,7 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     }
     it.created = xerox(c, "createdOn")?.unwrap_or(it.created);
     it.modified = xerox(c, "modifiedOn")?.unwrap_or(it.modified);
-    let version = match c.number("version")? {
-        None => None,
-        Some(v) => Some(u16::try_from(v).ok().filter(|&v| (1..=65534).contains(&v)).ok_or_else(|| bad("\"version\" must be 1 to 65534"))?),
-    };
+    let version = version(c)?;
     let (items, documents) = count(&it);
     let (name, version, size) = store(c, &d, &parts, &it, version)?;
     c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
@@ -280,35 +281,56 @@ pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
 
 // --- changing ---
 
-/// fs.file.attributes.set {volume, path, name?, type?, createdOn?,
-/// modifiedOn?}: times in seconds since 1970, as fs.browse gives them.
+/// A number that may be a file's version.
+fn version(c: &Call) -> Result<Option<u16>, Fault> {
+    let Some(v) = c.number("version")? else { return Ok(None) };
+    u16::try_from(v).ok().filter(|v| (1..=65534).contains(v)).map(Some).ok_or_else(|| bad("\"version\" must be 1 to 65534"))
+}
+
+/// The attributes that keep a file's last change as it was, which Filing
+/// would make now and the caller's.
+fn unchanged(f: &Child) -> Vec<Attribute> {
+    let mut keep = vec![Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(f.meta.modified_on.unwrap_or(f.mtime)) }];
+    keep.extend(f.meta.modified_by.as_ref().map(|u| Attribute { kind: fa::MODIFIED_BY, value: fa::user_value(u) }));
+    keep
+}
+
+/// fs.file.attributes.set {volume, path, name?, version?, type?,
+/// createdOn?, modifiedOn?}: times in seconds since 1970, as fs.browse
+/// gives them.  A name and version another file of the folder has are
+/// refused.
 pub fn fs_file_attributes_set(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
-    let (node, entry) = walk(&d, &parts)?;
+    let (mut node, entry) = walk(&d, &parts)?;
     let entry = entry.ok_or_else(|| refused("A drawer is changed with fs.drawer.set."))?;
-    let mut m = entry.meta.clone();
-    if let Some(name) = c.params.get("name") {
-        let name = name.as_str().ok_or_else(|| bad("\"name\" must be a string"))?.as_bytes();
-        if name.is_empty() || name.len() > pcfa::MAX_NAME {
-            return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
-        }
-        let parent = d.tree.parent(&node).ok_or_else(|| refused("There is no such file."))?;
-        let clash = d.tree.children(&parent).iter().any(|k| k.host != entry.host && k.version() == entry.version() && k.name().eq_ignore_ascii_case(name));
-        if clash {
-            return Err(refused(format!("{} already exists in that folder.", String::from_utf8_lossy(name))));
-        }
-        m.name = (name != entry.host.as_bytes()).then(|| name.to_vec());
+    let name = match c.params.get("name") {
+        None | Some(Value::Null) => entry.name(),
+        Some(name) => name.as_str().ok_or_else(|| bad("\"name\" must be a string"))?.as_bytes().to_vec(),
+    };
+    if name.is_empty() || name.len() > pcfa::MAX_NAME {
+        return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
     }
-    if let Some(t) = c.number("type")? {
-        m.file_type = Some(u32::try_from(t).map_err(|_| bad("\"type\" is a file type number"))?);
+    let version = version(c)?.unwrap_or(entry.version());
+    let file_type = c.number("type")?.map(|t| u32::try_from(t).map_err(|_| bad("\"type\" is a file type number"))).transpose()?;
+    let (created, modified) = (xerox(c, "createdOn")?, xerox(c, "modifiedOn")?);
+    let parent = d.tree.parent(&node).ok_or_else(|| refused("There is no such file."))?;
+    let _held = d.tree.hold(&[&parent]);
+    if (&name, version) != (&entry.name(), entry.version()) {
+        let mut attrs = unchanged(&entry);
+        attrs.push(Attribute { kind: fa::NAME, value: fa::string_value(&name) });
+        attrs.push(Attribute { kind: fa::VERSION, value: vec![version] });
+        node = crate::exec::remote::filing_over(c.server, d.tree.clone()).relocate(&node, &parent, &attrs, Relocation::Rename, 0).map_err(|e| match e {
+            Fail::Insertion(_) => refused(format!("{}, version {version}, already exists in that folder.", String::from_utf8_lossy(&name))),
+            other => refused(store_failure(&other)),
+        })?;
     }
-    if let Some(t) = xerox(c, "createdOn")? {
-        m.created_on = Some(t);
-    }
-    if let Some(t) = xerox(c, "modifiedOn")? {
-        m.modified_on = Some(t);
-    }
-    d.tree.set_meta(&node, m).map_err(|e| refused(e.to_string()))?;
+    d.tree
+        .change_meta(&node, |m| {
+            m.file_type = file_type.or(m.file_type);
+            m.created_on = created.or(m.created_on);
+            m.modified_on = modified.or(m.modified_on);
+        })
+        .map_err(|e| refused(e.to_string()))?;
     Ok(Value::Null)
 }
 
@@ -330,8 +352,20 @@ pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
 /// ID and everything in it.  Its version stays if that is free there, else
 /// it takes the next, and its dates stay as they were.
 pub fn fs_file_move(c: &Call) -> Result<Value, Fault> {
+    relocate(c, Relocation::Move)
+}
+
+/// fs.file.copy {volume, path, toVolume?, toPath}: copy a file or folder
+/// into another folder or drawer, as Filing's Copy does, of any size and
+/// with every attribute; its version and dates as fs.file.move's.
+pub fn fs_file_copy(c: &Call) -> Result<Value, Fault> {
+    relocate(c, Relocation::Copy)
+}
+
+fn relocate(c: &Call, how: Relocation) -> Result<Value, Fault> {
+    let done = if how == Relocation::Copy { "copied" } else { "moved" };
     let (src, parts) = open(c)?;
-    let entry = walk(&src, &parts)?.1.ok_or_else(|| refused("A file drawer cannot be moved."))?;
+    let entry = walk(&src, &parts)?.1.ok_or_else(|| refused(format!("A file drawer cannot be {done}.")))?;
     let to_volume = if c.params.get("toVolume").is_none_or(Value::is_null) { src.volume.clone() } else { c.name("toVolume")?.to_string() };
     let (dst, to_parts) = open_at(c, &to_volume, c.text("toPath")?, "toPath")?;
     // Both drawers in one tree (one drawer once, so that a folder is
@@ -347,26 +381,20 @@ pub fn fs_file_move(c: &Call) -> Result<Value, Fault> {
     let name = entry.name();
     let shown = String::from_utf8_lossy(&name).into_owned();
     if !tree.is_dir(&into) {
-        return Err(refused("Files can only be moved into a drawer or a folder."));
+        return Err(refused(format!("Files can only be {done} into a drawer or a folder.")));
     }
-    if tree.parent(&node).as_ref() == Some(&into) {
+    if how == Relocation::Move && tree.parent(&node).as_ref() == Some(&into) {
         return Ok(json!({"name": shown, "version": entry.version()}));
     }
-    let mut keep = Vec::new();
-    if let Some(t) = entry.meta.modified_on.or(Some(entry.mtime)) {
-        keep.push(Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(t) });
-    }
-    if let Some(u) = &entry.meta.modified_by {
-        keep.push(Attribute { kind: fa::MODIFIED_BY, value: fa::user_value(u) });
-    }
+    let _held = tree.hold(&[&into, &tree.parent(&node).unwrap_or_else(|| into.clone())]);
+    let mut keep = unchanged(&entry);
     if !tree.children(&into).iter().any(|k| k.name().eq_ignore_ascii_case(&name) && k.version() == entry.version()) {
         keep.push(Attribute { kind: fa::VERSION, value: vec![entry.version()] });
     }
-    let moved = crate::exec::remote::filing_over(c.server, Tree::new(tree.shares.clone())).relocate(&node, &into, &keep, Relocation::Move, 0).map_err(|e| match e {
-        Fail::Insertion(InsertionProblem::LoopInHierarchy) => refused("A folder cannot be moved into itself."),
+    let made = crate::exec::remote::filing_over(c.server, tree).relocate(&node, &into, &keep, how, 0).map_err(|e| match e {
+        Fail::Insertion(InsertionProblem::LoopInHierarchy) => refused(format!("A folder cannot be {done} into itself.")),
         other => refused(store_failure(&other)),
     })?;
-    let version = tree.meta(&moved).version.unwrap_or(1);
-    c.server.log("File Service", &format!("{shown} moved from {} on {} to {} on {} from the manager", src.drawer, src.volume, dst.drawer, dst.volume));
-    Ok(json!({"name": shown, "version": version}))
+    c.server.log("File Service", &format!("{shown} {done} from {} on {} to {} on {} from the manager", src.drawer, src.volume, dst.drawer, dst.volume));
+    Ok(json!({"name": shown, "version": version_of(&made)}))
 }

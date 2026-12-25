@@ -127,7 +127,7 @@ fn a_scavenge_deletes_temporary_files_and_nothing_outside_the_directory() {
     }
     let mut side = tree::Sidecar::default();
     for (host, temporary) in [("Draft", true), ("Kept", false), ("../Beside", true)] {
-        side.insert(host.to_string(), tree::Meta { temporary, version: Some(1), ..tree::Meta::default() });
+        side.insert(host.to_string(), tree::Meta { temporary, ..tree::Meta::default() });
     }
     std::fs::write(dir.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
     v.scavenge("Vol", false, false, &|_| "today".to_string()).unwrap();
@@ -147,21 +147,22 @@ fn a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own() {
     let dir = v.drawer_dir("Vol", "Memos");
     std::fs::write(dir.join("Plan"), b"one").unwrap();
     std::fs::write(dir.join("Plan copy"), b"two").unwrap();
-    let side = tree::parse_sidecar("Plan copy\tname=plan\tversion=1");
+    let side = tree::parse_sidecar("Plan copy\tname=plan");
     std::fs::write(dir.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
     let date = |_: i64| "today".to_string();
     let faults = |r: scavenge::Report| r.problems.into_iter().map(|p| (p.name, p.faults)).collect::<Vec<_>>();
-    assert_eq!(faults(v.scavenge("Vol", false, false, &date).unwrap()), [("Memos/Plan copy".to_string(), vec![scavenge::Fault::VersionTaken])]);
+    assert_eq!(faults(v.scavenge("Vol", false, false, &date).unwrap()), [("Memos/Plan copy!2".to_string(), vec![scavenge::Fault::VersionTaken])]);
     let side = tree::parse_sidecar(&std::fs::read_to_string(dir.join(tree::SIDECAR)).unwrap());
-    assert_eq!(side.get("Plan copy").and_then(|m| m.version), Some(2));
+    assert_eq!(side["Plan copy!2"].name.as_deref(), Some(&b"plan"[..]));
+    assert_eq!(std::fs::read(dir.join("Plan copy!2")).unwrap(), b"two");
     assert_eq!(faults(v.scavenge("Vol", false, false, &date).unwrap()), []);
     // `Re%3A` was copied in on the host: it is Re:, as the other one is.
     std::fs::write(dir.join("Re%3A"), b"one").unwrap();
     std::fs::write(dir.join("Zeta"), b"two").unwrap();
-    let side = tree::parse_sidecar("Zeta\tname=re:\tversion=1");
+    let side = tree::parse_sidecar("Zeta\tname=re:");
     std::fs::write(dir.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
     let faults = faults(v.scavenge("Vol", false, false, &date).unwrap());
-    assert!(faults.contains(&("Memos/Zeta".to_string(), vec![scavenge::Fault::VersionTaken])), "{faults:?}");
+    assert!(faults.contains(&("Memos/Zeta!2".to_string(), vec![scavenge::Fault::VersionTaken])), "{faults:?}");
 }
 
 #[cfg(unix)]
@@ -174,7 +175,7 @@ fn a_scavenge_does_not_follow_a_link_out_of_the_volume() {
     std::fs::create_dir_all(&outside).unwrap();
     std::fs::write(outside.join("Draft"), b"one").unwrap();
     let mut side = tree::Sidecar::default();
-    side.insert("Draft".to_string(), tree::Meta { temporary: true, version: Some(1), ..tree::Meta::default() });
+    side.insert("Draft".to_string(), tree::Meta { temporary: true, ..tree::Meta::default() });
     std::fs::write(outside.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
     std::os::unix::fs::symlink(&outside, v.drawer_dir("Vol", "Memos").join("Link")).unwrap();
     v.scavenge("Vol", false, false, &|_| "today".to_string()).unwrap();

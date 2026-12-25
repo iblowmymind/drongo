@@ -234,7 +234,7 @@ fn the_profile_goes_in_the_its_user_profiles_drawer_of_the_home_file_service() {
     data.extend(crate::chs::name_item(&Name::parse(&fs, &Name::default())));
     srv.chs.set_item(&user, crate::chs::property::USER_DATA, &data).unwrap();
     run(&srv, "logon\rJohn Smith\rsecret\rset height\r\x0840\rlogoff\rquit\r");
-    let file = srv.fs.drawer_dir(&volume, super::profile::DRAWER).join("John Smith");
+    let file = srv.fs.drawer_dir(&volume, super::profile::DRAWER).join("John Smith!1");
     let text = std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
     assert!(text.contains("height=40"), "{text}");
     assert!(srv.its.profile("John Smith:Drongo:Xerox").get("height").is_none(), "not kept in the prefix as well");

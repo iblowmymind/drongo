@@ -179,7 +179,7 @@ fn a_stored_file_lands_in_the_host_folder_and_lists_and_retrieves_with_its_attri
     let d = drawer(&s, 6, &sess);
     let star_attr = 4938;
     let f = store(&s, 6, &sess, d, &[attr(NAME, string_value(b"Letter")), attr(TYPE, long_value(4353)), attr(star_attr, vec![1, 2, 3])], b"Dear Sir");
-    assert_eq!(std::fs::read(dir.join("Letter")).unwrap(), b"Dear Sir");
+    assert_eq!(std::fs::read(dir.join("Letter!1")).unwrap(), b"Dear Sir");
     let a = get_attributes(&s, 6, &sess, f, &[NAME, TYPE, DATA_SIZE, VERSION, star_attr, IS_DIRECTORY]);
     assert_eq!(value(&a, TYPE), long_value(4353));
     assert_eq!(value(&a, DATA_SIZE), long_value(8));
@@ -199,7 +199,7 @@ fn a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_versio
     let d = drawer(&s, 5, &sess);
     store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Q1/Q2: plans"))], b"one");
     store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Q1/Q2: plans"))], b"two");
-    assert_eq!(std::fs::read(dir.join("Q1%2FQ2%3A plans")).unwrap(), b"one");
+    assert_eq!(std::fs::read(dir.join("Q1%2FQ2%3A plans!1")).unwrap(), b"one");
     assert_eq!(std::fs::read(dir.join("Q1%2FQ2%3A plans!2")).unwrap(), b"two");
     let listing = list(&s, 5, &sess, d, &[NAME, VERSION]);
     assert_eq!(listing.len(), 2);
@@ -229,7 +229,7 @@ fn folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id() {
     let mut w = Writer::default();
     w.long(f).long(folder).word(0).bytes(&sess);
     returned(s.call(6, 11, &w.done()));
-    assert!(dir.join("Folder/Doc").is_file() && !dir.join("Doc").exists());
+    assert!(dir.join("Folder/Doc!1").is_file() && !dir.join("Doc!1").exists());
     assert_eq!(value(&get_attributes(&s, 6, &sess, f, &[FILE_ID]), FILE_ID), id, "the handle follows the file");
     let by_id = handle(open(&s, 6, &sess, 0, &[attr(FILE_ID, id.clone())]));
     assert_eq!(retrieve(&s, 6, &sess, by_id), b"text");
@@ -239,7 +239,7 @@ fn folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id() {
     write_sequence(&mut w, &[attr(NAME, string_value(b"Folder Copy"))]);
     w.word(0).bytes(&sess);
     handle(s.call(6, 10, &w.done()));
-    assert_eq!(std::fs::read(dir.join("Folder Copy/Doc")).unwrap(), b"text");
+    assert_eq!(std::fs::read(dir.join("Folder Copy/Doc!1")).unwrap(), b"text");
     // A folder cannot go inside itself.
     let mut w = Writer::default();
     w.long(d).long(folder).word(0).bytes(&sess);
@@ -276,8 +276,8 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
     let args = w.done();
     let f = s.call(6, 16, &args);
     handle(give_bulk(f, &bulk));
-    assert_eq!(std::fs::read(dir.join("Proj Again/odd")).unwrap(), b"abc", "an odd length keeps its last byte out");
-    assert_eq!(std::fs::read(dir.join("Proj Again/even")).unwrap(), b"abcd");
+    assert_eq!(std::fs::read(dir.join("Proj Again/odd!1")).unwrap(), b"abc", "an odd length keeps its last byte out");
+    assert_eq!(std::fs::read(dir.join("Proj Again/even!1")).unwrap(), b"abcd");
     let f = s.call(6, 16, &args);
     assert!(matches!(give_bulk(f, &[0, 0, 0, 3, 0xff]), Outcome::Abort { error: 14, args } if args == [0, 2]), "formatIncorrect");
 }
@@ -340,7 +340,7 @@ fn filing_four_serializes_in_version_two_with_sizes_in_pages_and_reads_it_back()
         write_sequence(&mut w, &[attr(NAME, string_value(again.as_bytes()))]);
         w.word(0).word(1).bytes(&sess);
         handle(give_bulk(s.call(v, 16, &w.done()), &bulk));
-        assert_eq!(std::fs::read(dir.join(&again)).unwrap(), [7u8; 1000]);
+        assert_eq!(std::fs::read(dir.join(format!("{again}!1"))).unwrap(), [7u8; 1000]);
     }
 }
 
@@ -445,7 +445,7 @@ fn byte_ranges_read_and_write_in_filing_four_and_five_with_each_ones_end_of_file
         w.long(f).long(eof).long(1).word(1).bytes(&sess);
         let fin = s.call(v, 23, &w.done());
         returned(give_bulk(fin, b"!"));
-        assert_eq!(std::fs::read(dir.join(&name)).unwrap(), b"01234567ABCD!");
+        assert_eq!(std::fs::read(dir.join(format!("{name}!1"))).unwrap(), b"01234567ABCD!");
     }
 }
 
@@ -478,7 +478,7 @@ fn find_and_list_follow_the_scope_and_a_drawer_is_never_deleted() {
     let mut w = Writer::default();
     w.long(f).bytes(&sess);
     returned(s.call(6, 5, &w.done()));
-    assert!(!dir.join("banana").exists());
+    assert!(!dir.join("banana!1").exists());
 }
 
 /// A passive or active source carries ten words after its designator
@@ -734,13 +734,13 @@ fn closing_the_handle_that_made_a_temporary_file_deletes_it_and_closing_another_
     let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch")), attr(IS_TEMPORARY, bool_value(true))], b"x");
     let other = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch"))]));
     returned(close(&s, 5, &sess, other));
-    assert!(dir.join("Scratch").exists());
+    assert!(dir.join("Scratch!1").exists());
     returned(close(&s, 5, &sess, h));
-    assert!(!dir.join("Scratch").exists());
+    assert!(!dir.join("Scratch!1").exists());
     let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch")), attr(IS_TEMPORARY, bool_value(true))], b"x");
     let _still_open = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch"))]));
     returned(close(&s, 5, &sess, h));
-    assert!(!dir.join("Scratch").exists(), "the session's own other handle does not keep it");
+    assert!(!dir.join("Scratch!1").exists(), "the session's own other handle does not keep it");
 }
 
 #[test]
@@ -755,7 +755,7 @@ fn a_session_that_ends_takes_its_temporary_files_with_it_unless_another_has_them
     let od = drawer(&s, 5, &other);
     handle(open(&s, 5, &other, od, &[attr(NAME, string_value(b"Read"))]));
     returned(s.call(5, 1, &sess));
-    assert_eq!(["Scratch", "Read", "Kept"].map(|n| dir.join(n).exists()), [false, true, true]);
+    assert_eq!(["Scratch!1", "Read!1", "Kept!1"].map(|n| dir.join(n).exists()), [false, true, true]);
 }
 
 /// SDS FS_Delete and FS_Move refuse a file another handle has open, and
@@ -787,7 +787,7 @@ fn a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but
     let mut w = Writer::default();
     w.long(h).bytes(&sess);
     returned(s.call(5, 5, &w.done()));
-    assert!(!dir.join("Shared").exists());
+    assert!(!dir.join("Shared!1").exists());
 }
 
 /// A file's own access list rules it; one without takes its directory's
@@ -889,13 +889,13 @@ fn a_null_sink_or_source_moves_nothing_and_the_call_returns() {
     let mut w = Writer::default();
     w.long(f).word(0).word(0).bytes(&sess);
     returned(s.call(5, 14, &w.done()));
-    assert_eq!(std::fs::read(dir.join("F")).unwrap(), b"f", "Replace leaves the content");
+    assert_eq!(std::fs::read(dir.join("F!1")).unwrap(), b"f", "Replace leaves the content");
     let mut w = Writer::default();
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"G"))]);
     w.word(0).word(0).bytes(&sess);
     assert_eq!(returned(s.call(5, 12, &w.done())), [0, 0, 0, 0], "Store gives the null handle");
-    assert!(!dir.join("G").exists());
+    assert!(!dir.join("G!1").exists());
 }
 
 /// SDS FS_Replace: new content is created and modified now by the
@@ -1397,7 +1397,7 @@ fn a_byte_range_starts_inside_the_file_marks_it_read_and_a_write_takes_every_byt
     w.long(f).long(1).long(1).word(1).bytes(&sess);
     let fin = s.call(5, 23, &w.done());
     returned(give_bulk(fin, b"abc"));
-    assert_eq!(std::fs::read(dir.join("Digits")).unwrap(), b"0abc");
+    assert_eq!(std::fs::read(dir.join("Digits!1")).unwrap(), b"0abc");
 }
 
 #[test]
@@ -1418,7 +1418,7 @@ fn replace_keeps_a_created_date_the_client_gives_and_a_type_of_directory_makes_n
     write_sequence(&mut w, &[attr(NAME, string_value(b"Typed")), attr(TYPE, long_value(T_DIRECTORY))]);
     w.word(0).bytes(&sess);
     handle(s.call(5, 4, &w.done()));
-    assert!(dir.join("Typed").is_file(), "only isDirectory makes a directory");
+    assert!(dir.join("Typed!1").is_file(), "only isDirectory makes a directory");
 }
 
 #[test]
@@ -1811,13 +1811,13 @@ fn a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_
     }
     let out = c.data(SST_BULK, &chunk, true, &f);
     assert_eq!(out[0].data[..2], [0, 2], "a return: {:?}", &out[0].data[..4.min(out[0].data.len())]);
-    assert_eq!(std::fs::metadata(dir.join("Big")).unwrap().len(), total as u64);
+    assert_eq!(std::fs::metadata(dir.join("Big!1")).unwrap().len(), total as u64);
     // A transfer given up mid-way leaves no file and no spool behind.
     assert!(c.data(0, &message(2, b"Gone"), true, &f).is_empty());
     c.data(SST_BULK, &chunk, false, &f);
     let out = c.attention(1);
     assert_eq!(out[0].data[..2], [0, 3], "an abort");
-    let left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n != "Big" && !n.starts_with(".xns")).collect();
+    let left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n != "Big!1" && !n.starts_with(".xns")).collect();
     assert!(left.is_empty(), "{left:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1840,7 +1840,7 @@ fn a_file_over_the_memory_bound_is_retrieved_whole_a_piece_at_a_time() {
     let d = drawer(&s, 5, &sess);
     let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Workspace"))], &[7, 8, 9]);
     let total = MAX_BULK as u64 + (3 << 20) + 5;
-    std::fs::OpenOptions::new().write(true).open(dir.join("Workspace")).unwrap().set_len(total).unwrap();
+    std::fs::OpenOptions::new().write(true).open(dir.join("Workspace!1")).unwrap().set_len(total).unwrap();
     let f = Filing(s.clone());
     let mut c = Session::default();
     c.data(0, &[0, 3, 0, 3], false, &f);
@@ -1902,7 +1902,7 @@ fn a_file_past_the_memory_bound_serializes_and_reads_and_writes_by_range() {
     w.word(0).word(1).bytes(&sess);
     handle(give_bulk(s.call(5, 16, &w.done()), &bulk));
     drop(bulk);
-    let again = dir.join("Desk Again/Workspace");
+    let again = dir.join("Desk Again/Workspace!1");
     assert_eq!(std::fs::metadata(&again).unwrap().len(), total, "an odd length keeps its last byte out");
     let ws = handle(open(&s, 5, &sess, desk, &[attr(NAME, string_value(b"Workspace"))]));
     let mut w = Writer::default();
@@ -2433,4 +2433,41 @@ fn a_file_is_dated_by_the_clock_workstations_take_from_the_server() {
         let on = value(&a, kind);
         assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now(offset)) < 60, "attribute {kind}");
     }
+}
+
+/// Every version is in its file's host name, the first too, and nowhere
+/// else; a file with none is version 1, and an old attributes file's own
+/// word on it is not asked.
+#[test]
+fn versions_are_kept_in_the_host_name_alone_and_never_shown_in_a_files_name() {
+    let (s, dir) = service("host-versions");
+    std::fs::write(dir.join("Memo"), b"by hand").unwrap();
+    std::fs::write(dir.join("Memo!3"), b"third").unwrap();
+    std::fs::write(dir.join(".xns-attributes"), "Memo\ttype=2\nMemo!3\tname=Memo\tversion=9\n").unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let versions = |name: &[u8]| -> Vec<u16> {
+        let all = list(&s, 5, &sess, d, &[NAME, VERSION]);
+        all.iter().filter(|a| read_string(&value(a, NAME)).unwrap() == name).map(|a| value(a, VERSION)[0]).collect()
+    };
+    assert_eq!(versions(b"Memo"), [1, 3]);
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"next");
+    let odd = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo!7"))], b"odd");
+    assert_eq!((versions(b"Memo"), versions(b"Memo!7")), (vec![1, 3, 4], vec![1]));
+    let mut hosts: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).filter(|n| !n.starts_with('.')).collect();
+    hosts.sort();
+    assert_eq!(hosts, ["Memo", "Memo!3", "Memo!4", "Memo!7!1"]);
+    assert!(!std::fs::read_to_string(dir.join(".xns-attributes")).unwrap().contains("version="));
+    // A version changed is the host file renamed; one that is taken is refused.
+    let change = |v: u16| {
+        let mut w = Writer::default();
+        w.long(odd);
+        write_sequence(&mut w, &[attr(NAME, string_value(b"Memo")), attr(VERSION, vec![v])]);
+        w.bytes(&sess);
+        s.call(5, 9, &w.done())
+    };
+    assert!(matches!(change(4), Outcome::Abort { .. }));
+    returned(change(8));
+    assert_eq!(std::fs::read(dir.join("Memo!8")).unwrap(), b"odd");
+    assert!(!dir.join("Memo!7!1").exists());
 }

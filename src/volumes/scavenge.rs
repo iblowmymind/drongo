@@ -228,7 +228,7 @@ pub fn read_log(path: &Path) -> std::io::Result<String> {
 }
 
 /// Give each file whose name and version another of its directory has the
-/// next version nobody has, and return their host names (the Services 11.2
+/// next version nobody has, renamed so, and return their new host names (the Services 11.2
 /// scavenger, NSScavIndexImpl; on a host, `Memo` and `memo` are two files
 /// but one name).
 fn part_versions(dir: &Path, side: &mut tree::Sidecar) -> Vec<String> {
@@ -237,10 +237,9 @@ fn part_versions(dir: &Path, side: &mut tree::Sidecar) -> Vec<String> {
     hosts.sort();
     let mut names: std::collections::HashMap<Vec<u8>, Vec<(u16, String)>> = std::collections::HashMap::new();
     for host in hosts {
-        let meta = side.get(&host);
-        let name = meta.and_then(|m| m.name.clone()).unwrap_or_else(|| tree::name_of_host(&host)).to_ascii_lowercase();
-        let version = meta.and_then(|m| m.version).unwrap_or(1);
-        names.entry(name).or_default().push((version, host));
+        let (base, version) = tree::split_version(&host);
+        let name = side.get(&host).and_then(|m| m.name.clone()).unwrap_or_else(|| tree::name_of_host(base)).to_ascii_lowercase();
+        names.entry(name).or_default().push((version.unwrap_or(1), host));
     }
     let mut parted = Vec::new();
     for files in names.into_values() {
@@ -250,11 +249,17 @@ fn part_versions(dir: &Path, side: &mut tree::Sidecar) -> Vec<String> {
             if seen.insert(version) {
                 continue;
             }
-            // 0 and 177777B are no versions but "lowest" and "highest".
-            let Some(free) = (version.max(1)..u16::MAX).find(|v| !taken.contains(v)) else { continue };
+            let base = tree::split_version(&host).0;
+            let Some(free) = (version..u16::MAX).find(|v| !taken.contains(v) && !dir.join(format!("{base}!{v}")).exists()) else { continue };
+            let new = format!("{base}!{free}");
+            if std::fs::rename(dir.join(&host), dir.join(&new)).is_err() {
+                continue;
+            }
             taken.insert(free);
-            side.entry(host.clone()).or_default().version = Some(free);
-            parted.push(host);
+            if let Some(meta) = side.remove(&host) {
+                side.insert(new.clone(), meta);
+            }
+            parted.push(new);
         }
     }
     parted.sort();
