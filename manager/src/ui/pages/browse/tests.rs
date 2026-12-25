@@ -592,10 +592,12 @@ fn download(dir: &Path) {
     std::fs::write(dir.join("dircase.tsv"), "\t[Cyan]<Cedar6.1>\ntop\t[Cyan]<Cedar6.1>Top>\ntop/sub\t[Cyan]<Cedar6.1>Top>SubDir>\n").unwrap();
 }
 
-/// What a server holds of the download, under `folder`: each file's path,
-/// version, type and the date it was created, but not that of the two
+/// A file's path, version, type and the date it was created.
+type Recorded = (String, Option<u32>, Option<u64>, Option<i64>);
+
+/// What a server holds of the download, under `folder`, without the dates of the two
 /// files nothing is recorded of.
-fn seen(live: &Live, folder: &str) -> Vec<(String, Option<u32>, Option<u64>, Option<i64>)> {
+fn seen(live: &Live, folder: &str) -> Vec<Recorded> {
     live.tree(folder).into_iter().map(|s| (s.path.clone(), s.version, s.file_type, s.created.filter(|_| !["Unlisted.txt", "Read.me"].iter().any(|n| s.path.ends_with(n))))).collect()
 }
 
