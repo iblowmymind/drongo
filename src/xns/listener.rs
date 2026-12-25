@@ -1,38 +1,40 @@
 //! A server socket that takes Sequenced Packet Protocol connections (the
 //! Courier listener, the echo server): who opens one, whose packet is
-//! whose, what is refused, and how each one ends in the server log
+//! whose, what is refused, and which transfers broke off
 //! (Services 11.2 Pilot `NetworkStreamMgr`).
 
 use super::error;
 use super::idp::{self, Addr, Packet};
 use super::spp::{self, Connection};
+use crate::services::LogLine;
 use crate::{PupNet, ET_XNS};
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use std::sync::Mutex;
-use std::time::Duration;
 
 /// The most connections open at once.
 const MAX_CONNECTIONS: usize = 1024;
 
 pub struct Listener<C: spp::Client> {
-    /// What its connections are, for the server log.
-    name: &'static str,
+    /// The server log's source for its connections.
+    source: &'static str,
     /// Open connections, by the other end's address and connection ID.
     conns: Mutex<HashMap<(Addr, u16), Connection<C>>>,
     next_id: Mutex<u16>,
 }
 
 impl<C: spp::Client> Listener<C> {
-    pub fn new(name: &'static str) -> Listener<C> {
-        Listener { name, conns: Mutex::default(), next_id: Mutex::new((crate::store::now_unix() as u16) | 1) }
+    pub fn new(source: &'static str) -> Listener<C> {
+        Listener { source, conns: Mutex::default(), next_id: Mutex::new((crate::store::now_unix() as u16) | 1) }
     }
 
-    /// The server log's line for a connection that ended: how, after how
-    /// long, its packet counts, and what it left unfinished.
-    fn ended(&self, c: &Connection<C>, how: &str, now: Duration) -> String {
-        let unfinished = c.client.unfinished().map_or(String::new(), |u| format!("; {u}"));
-        format!("xns: {} connection from {:02x?} socket {} {how} after {}{unfinished}", self.name, c.remote.host, c.remote.socket, c.summary(now))
+    /// A connection ended without being closed: the server log is told of
+    /// the transfer it broke off, if there was one.
+    fn broken_off(&self, net: &PupNet, c: &Connection<C>) {
+        if let Some(bytes) = c.client.unfinished() {
+            let from = crate::exec::format::processor(c.remote.host);
+            net.log(self.source, LogLine::Failure(format!("A transfer from {from} broke off after {bytes} bytes.")));
+        }
     }
 
     /// A packet to the socket at `here` (`raw` is the whole of it): the packets to
@@ -52,7 +54,7 @@ impl<C: spp::Client> Listener<C> {
         // connection ID: its old connection would swallow the open.
         if spp::opens(p) && conns.get(&key).is_some_and(Connection::established) {
             if let Some(c) = conns.remove(&key) {
-                net.log(self.ended(&c, "opened again by the workstation", now));
+                self.broken_off(net, &c);
             }
         }
         let full = conns.len() >= MAX_CONNECTIONS;
@@ -69,15 +71,12 @@ impl<C: spp::Client> Listener<C> {
                     *n
                 };
                 let Some(c) = Connection::open(p, here, id, client(from), now) else { return Vec::new() };
-                net.log(format!("xns: {} connection from {:02x?} socket {}", self.name, p.src.host, p.src.socket));
                 e.insert(c)
             }
         };
         let out = c.receive(p, now);
         if c.closed() {
-            if let Some(c) = conns.remove(&key) {
-                net.log(self.ended(&c, "closed", now));
-            }
+            conns.remove(&key);
         }
         out
     }
@@ -91,7 +90,7 @@ impl<C: spp::Client> Listener<C> {
         let key = (about.dst, theirs);
         if conns.get(&key).is_some_and(|c| c.mine() == mine) {
             if let Some(c) = conns.remove(&key) {
-                net.log(self.ended(&c, "gone at the workstation", net.clock.now()));
+                self.broken_off(net, &c);
             }
         }
     }
@@ -101,11 +100,11 @@ impl<C: spp::Client> Listener<C> {
         let now = net.clock.now();
         let mut conns = self.conns.lock().unwrap();
         conns.retain(|_, c| {
-            let gone = if c.closed() { Some("closed") } else { c.silent().then_some("gone quiet") };
-            if let Some(how) = gone {
-                net.log(self.ended(c, how, now));
+            let quiet = !c.closed() && c.silent();
+            if quiet {
+                self.broken_off(net, c);
             }
-            gone.is_none()
+            !c.closed() && !quiet
         });
         for c in conns.values_mut() {
             for pkt in c.tick(now) {

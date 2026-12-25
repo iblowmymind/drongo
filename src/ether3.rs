@@ -13,6 +13,8 @@
 //! `PupNet::frame` sends what they answer back here.
 
 use crate::boot_service::requests::{Asker, Outcome};
+use crate::catalog::Service;
+use crate::services::LogLine;
 use crate::{services, words, Pup3, PupNet, ET_XNS};
 use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -205,8 +207,8 @@ impl Ether3 {
     fn unanswered(&self, net: &PupNet, from: u8, packet: &[u16]) {
         let Some(number) = crate::boot3::requested(packet) else { return };
         let who = Asker::Pup { net: net.pup_net, host: from };
-        if let Some(line) = self.services.boot_stats.requests.refuse(who, false, number.into(), None, Outcome::ServiceOff) {
-            net.log(line);
+        if let Some(line) = self.services.boot_stats.requests.settle(who, false, number.into(), None, Outcome::ServiceOff) {
+            net.log(Service::Boot.name(), line);
         }
     }
 
@@ -216,7 +218,7 @@ impl Ether3 {
         self.pup = self.pup_services();
         self.place(net);
         let hosts: Vec<String> = self.hosts().iter().map(|h| format!("{h:o}")).collect();
-        net.log(format!("pup: host {host:o} is a workstation: the servers are now hosts {}", hosts.join(", ")));
+        net.log(Service::Pup.name(), LogLine::Event(format!("Pup host {host:o} is a workstation.  This server now has Pup host numbers {}.", hosts.join(", "))));
     }
 
     fn xns(&self, net: &PupNet, packet: &[u16]) -> Option<Vec<u8>> {

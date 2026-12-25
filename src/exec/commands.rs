@@ -83,8 +83,8 @@ fn logon(s: &mut Session) -> Outcome {
     match s.server.logon(&name, &password) {
         Ok(u) => {
             s.info.set_user(Some(u.clone()), false);
-            s.server.log("Executive", &format!("{} logged on", u.name));
             s.logon = Logon::On(u);
+            s.did("logged on");
             Ok(())
         }
         Err(why) => s.indented(why).map_err(Stop::from),
@@ -94,7 +94,7 @@ fn logon(s: &mut Session) -> Outcome {
 fn logoff(s: &mut Session) -> Outcome {
     if let Some(u) = s.user().cloned() {
         s.indented(&format!("{} logged off", u.name)).map_err(Stop::from)?;
-        s.server.log("Executive", &format!("{} logged off", u.name));
+        s.did("logged off");
     }
     s.logon = Logon::Off;
     s.info.set_user(None, false);
@@ -432,7 +432,7 @@ fn stop_server(s: &mut Session) -> Outcome {
         return Ok(());
     }
     s.say("Stopping server.")?;
-    s.server.log("Server", "Stopped from the Executive.");
+    s.did("stopped the server");
     s.server.request_stop();
     Ok(())
 }
@@ -495,6 +495,7 @@ fn activate(s: &mut Session) -> Outcome {
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !active.contains(x) && s.server.prefix.installed(*x)).collect();
     for svc in pick(s, v, "No services are available for activation.")? {
         if s.server.prefix.set_active(svc, true).is_ok() {
+            s.did(&format!("added {} to the active list", svc.name()));
             s.say(&format!("{} activated.", svc.name()))?;
         }
     }
@@ -505,6 +506,7 @@ fn deactivate(s: &mut Session) -> Outcome {
     let v = s.server.prefix.active();
     for svc in pick(s, v, "No services are available for deactivation.")? {
         if s.server.prefix.set_active(svc, false).is_ok() {
+            s.did(&format!("removed {} from the active list", svc.name()));
             s.say(&format!("{} deactivated.", svc.name()))?;
         }
     }
@@ -521,7 +523,10 @@ fn run_service(s: &mut Session) -> Outcome {
         let startup = if s.confirm_default(&format!("{}: Normal startup?", svc.acronym()), true)? { ServiceStartup::Normal } else { ServiceStartup::NonNormal };
         s.say(&format!("Running {}.", svc.name()))?;
         match s.server.run_service_as(svc, startup) {
-            Ok(()) => was_run(s, svc, startup)?,
+            Ok(()) => {
+                s.did(&format!("ran {}", svc.name()));
+                was_run(s, svc, startup)?;
+            }
             Err(_) => s.say(&format!("{} not run.\n", svc.name()))?,
         }
     }
@@ -581,7 +586,7 @@ fn start_service(s: &mut Session) -> Outcome {
     let v: Vec<Service> = s.server.contexts().into_iter().filter(|x| s.server.state(*x) == Some(Run::Stopped)).collect();
     for svc in pick(s, v, "No services are available to start.")? {
         s.say(&format!("Starting {}.", svc.name()))?;
-        match s.server.start_service(svc) {
+        match s.start_service(svc) {
             Ok(()) if svc == Service::Clearinghouse => s.say(super::chs::AVAILABLE)?,
             Ok(()) => begin(s, svc)?,
             Err(e) => s.say(refusal(e))?,
@@ -608,7 +613,7 @@ fn stop_service(s: &mut Session) -> Outcome {
         if svc == Service::File {
             super::fs::before_stop(s)?;
         }
-        match s.server.stop_service(svc) {
+        match s.stop_service(svc) {
             Ok(()) if svc == Service::Clearinghouse => s.say(super::chs::UNAVAILABLE)?,
             Ok(()) if svc == Service::File => s.say("File Service is stopped.")?,
             Ok(()) => {}
@@ -631,7 +636,10 @@ fn unload_service(s: &mut Session) -> Outcome {
             continue;
         }
         match s.server.disable_service(svc) {
-            Ok(()) => s.say(&format!("{} unloaded.", svc.name()))?,
+            Ok(()) => {
+                s.did(&format!("unloaded {}", svc.name()));
+                s.say(&format!("{} unloaded.", svc.name()))?;
+            }
             Err(_) => s.say(&format!("{} not unloaded.", svc.name()))?,
         }
     }

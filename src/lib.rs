@@ -266,8 +266,8 @@ pub struct PupNet {
     /// Host numbers answered here; the first answers broadcasts.
     pub ours: Vec<u8>,
     st: Mutex<NetState>,
-    /// Where network service events are logged: `(source, message)`.
-    logger: Option<Arc<dyn Fn(&str, &str) + Send + Sync>>,
+    /// Where what the services log goes.
+    logger: Option<services::Logger>,
     /// Where XNS packets for other networks go.
     router: Option<Arc<dyn services::Router>>,
     /// The zone time answers give.
@@ -290,37 +290,12 @@ impl PupNet {
         self.st.lock().unwrap().handlers.clear();
     }
 
-    fn log_source(msg: &str) -> &'static str {
-        if msg.starts_with("xns boot:")
-            || msg.starts_with("eftp boot:")
-            || msg.starts_with("boot ")
-            || msg.starts_with("microcode ")
-        {
-            "Boot Service"
-        } else if msg.starts_with("xns: time ")
-            || msg.starts_with("string time ")
-            || msg.starts_with("old alto time ")
-            || msg.starts_with("time to ")
-        {
-            "Time Service"
-        } else if msg.starts_with("xns: routing ") {
-            "Internetwork Routing Service"
-        } else if msg.starts_with("ftp:") || msg.starts_with("leaf:") {
-            "File Service"
-        } else if msg.starts_with("pup:")
-            || msg.starts_with("misc:")
-            || msg.starts_with("name lookup ")
-            || msg.starts_with("gv:")
-        {
-            "Pup Service"
-        } else {
-            "Network"
-        }
-    }
-
-    pub fn log(&self, s: String) {
+    /// Say something in the server log, as `source`.  The log tells an
+    /// administrator what was done and what failed; an answer to a packet
+    /// is neither.
+    pub fn log(&self, source: &str, line: services::LogLine) {
         if let Some(logger) = &self.logger {
-            logger(Self::log_source(&s), &s);
+            logger(source, line);
         }
     }
 
@@ -393,10 +368,7 @@ impl PupNet {
             return;
         }
         let mac = if dst.host == 0 { Some([0xff; 6]) } else { self.st.lock().unwrap().macs.get(&dst.host).copied() };
-        let Some(mac) = mac else {
-            self.log(format!("pup: no route to {:o}#{:o}#", dst.net, dst.host));
-            return;
-        };
+        let Some(mac) = mac else { return };
         self.frame(mac, ET_PUP, &make_pup(&p));
     }
 
@@ -409,8 +381,6 @@ impl PupNet {
         let h = (CLIENT_BASE..=u8::MAX).find(|h| !self.ours.contains(h) && !st.macs.contains_key(h)).unwrap_or(CLIENT_BASE);
         st.hosts.insert(mac, h);
         st.macs.insert(h, mac);
-        drop(st);
-        self.log(format!("pup: {:o}#{h:o}# is {}", self.pup_net, hex(&mac)));
         h
     }
 
@@ -423,7 +393,6 @@ impl PupNet {
         match [f[12], f[13]] {
             ET_XNS => {
                 if !xns_checksum_ok(&f[14..]) {
-                    self.log(format!("xns: bad checksum or length from {}: dropped", hex(&src_mac)));
                     return;
                 }
                 if !self.xns_translation(f) {
@@ -443,10 +412,7 @@ impl PupNet {
                 }
             }
             ET_PUP => {
-                let Some(p) = parse_pup(&f[14..]) else {
-                    self.log("pup: bad checksum".into());
-                    return;
-                };
+                let Some(p) = parse_pup(&f[14..]) else { return };
                 if p.src.host != 0 {
                     let mut st = self.st.lock().unwrap();
                     st.macs.insert(p.src.host, src_mac);
@@ -456,12 +422,8 @@ impl PupNet {
                     return;
                 }
                 let h = self.st.lock().unwrap().handlers.get(&(host, p.dst.socket)).cloned();
-                match h {
-                    Some(h) => h(&p),
-                    None => self.log(format!(
-                        "pup: type {:o} to {:o}#{:o}#{:o} from {:o}#{:o}#{:o}: no listener",
-                        p.ptype, p.dst.net, p.dst.host, p.dst.socket, p.src.net, p.src.host, p.src.socket
-                    )),
+                if let Some(h) = h {
+                    h(&p);
                 }
             }
             _ => {}
@@ -490,10 +452,6 @@ impl PupNet {
         self.frame(f[6..12].try_into().unwrap(), ET_XNS, &xns::idp::build(req.ptype, req.src, src, &body));
         true
     }
-}
-
-fn hex(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
 /// Where a boot file comes from: a file of a shared folder
@@ -648,7 +606,6 @@ fn start_pup_services(
     s: services::Services,
     clock_offset: i64,
     time_clock_offset: i64,
-    log_store: bool,
     workstations: &BTreeSet<u8>,
 ) -> (Arc<PupNet>, Arc<Boot>) {
     // Boot3 serves the 3 Mb Ethernet's.
@@ -661,13 +618,6 @@ fn start_pup_services(
     };
     let named_dunnock = s.shares.iter().any(|sh| sh.server.split(':').next().unwrap_or(&sh.server).trim().eq_ignore_ascii_case("Dunnock"));
     let store = Arc::new(store::FileStore::new(if s.file_server || !files.is_empty() { s.shares } else { Vec::new() }));
-    if log_store {
-        if let Some(log) = &logger {
-            for l in &store.log {
-                log("File Service", l);
-            }
-        }
-    }
     // One Pup host per server name; the first (or "Dunnock") answers broadcasts.
     // Also expose "Dunnock" when file_server is on so callers addressing
     // {DUNNOCK} continue to work alongside named servers (eris, phylum, ...).
@@ -721,7 +671,7 @@ fn start_pup_services(
                 clock_offset,
             });
             let net2 = net.clone();
-            bsp::listen(&net, h, 3, Arc::new(move |c| ftp.serve(c, &|l| net2.log(l))));
+            bsp::listen(&net, h, 3, Arc::new(move |c| ftp.serve(c, &|l| net2.log(catalog::Service::File.name(), l))));
             leaf::listen(&net, h, Arc::new(leaf::Leaf::new(store.clone(), server.clone(), clock_offset)));
             ftp::lookup_file(&net, h, store.clone(), server);
         }
@@ -811,7 +761,7 @@ const WEDGED_BEFORE: u32 = 0x7e05_9280;
 /// Answer an XNS Echo Protocol (socket 2) or XNS Time Protocol v1/v2 (socket
 /// 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
 /// local networks.
-pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool, clock_offset: i64, zone: Option<time::Zone>, log: &dyn Fn(String)) -> Option<Vec<u8>> {
+pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool, clock_offset: i64, zone: Option<time::Zone>) -> Option<Vec<u8>> {
     if idp.len() < 32 {
         return None;
     }
@@ -857,7 +807,6 @@ pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool,
     // only requests sent to it, not broadcasts (SDS 14 GVDS
     // TimeServerImpl.ReadValidTime and HandleTimeRequest).
     if t < WEDGED_BEFORE && idp[18..24] == [0xff; 6] {
-        log("xns: time request broadcast while the clock is before 1968: no answer".into());
         return None;
     }
     let z = zone.unwrap_or(time::Zone { east_minutes: 0, dst_start: 0, dst_end: 0 });
@@ -888,7 +837,6 @@ pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool,
         }
     }
     let req = xns::idp::Packet::parse(idp)?;
-    log("xns: time response".into());
     Some(xns::idp::reply(&req, here, ptype, true, &body))
 }
 
@@ -939,20 +887,20 @@ impl Pup3 {
     }
 
     pub fn with_time_clock(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
-        Self::start(if pup_net == 0 { PUP_NET } else { pup_net }, s, clock_offset, time_clock_offset, true, &BTreeSet::new())
+        Self::start(if pup_net == 0 { PUP_NET } else { pup_net }, s, clock_offset, time_clock_offset, &BTreeSet::new())
     }
 
     /// The Pup services on a network with these `workstations`.  Its 10 Mb
     /// side has logged the volumes.
     fn beside(workstations: &BTreeSet<u8>, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
-        Self::start(pup_net(&s), s, clock_offset, time_clock_offset, false, workstations)
+        Self::start(pup_net(&s), s, clock_offset, time_clock_offset, workstations)
     }
 
-    fn start(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64, log_store: bool, workstations: &BTreeSet<u8>) -> Self {
+    fn start(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64, workstations: &BTreeSet<u8>) -> Self {
         let started = s.pup_boot;
         let (dir, files, shares, stats) = (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone());
         let (tx, replies) = channel();
-        let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, log_store, workstations);
+        let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, workstations);
         let boot = boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
             .with_hosts(net.ours.clone())
             .with_net(pup_net)
@@ -963,7 +911,7 @@ impl Pup3 {
 
     fn drain_boot_log(&mut self) {
         for line in self.boot.log.drain(..) {
-            self.net.log(line);
+            self.net.log(catalog::Service::Boot.name(), line);
         }
     }
 
@@ -980,10 +928,7 @@ impl Pup3 {
         }
         self.drain_boot_log();
         let bytes: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
-        let Some(mut p) = parse_pup(&bytes) else {
-            self.net.log("pup: bad checksum".into());
-            return false;
-        };
+        let Some(mut p) = parse_pup(&bytes) else { return false };
         if p.src.host == 0 {
             p.src.host = (frame[0] & 0xff) as u8;
         }
@@ -1006,10 +951,6 @@ impl Pup3 {
             h(&p);
             true
         } else {
-            self.net.log(format!(
-                "pup: type {:o} to {:o}#{:o}#{:o} from {:o}#{:o}#{:o}: no listener",
-                p.ptype, p.dst.net, p.dst.host, p.dst.socket, p.src.net, p.src.host, p.src.socket
-            ));
             false
         }
     }
@@ -1078,7 +1019,7 @@ impl LocalLink {
         let client = s.client.clone();
         let wire = tx_out.clone();
         let ether3 = Arc::new(Mutex::new(ether3::Ether3::new(s.clone(), clock_offset, time_clock_offset)));
-        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), pup_net(&s), s, clock_offset, time_clock_offset, true, &BTreeSet::new());
+        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), pup_net(&s), s, clock_offset, time_clock_offset, &BTreeSet::new());
         ether3.lock().unwrap().place(&net);
         if let Some(r) = &router {
             // Packets from other networks: onto the Ethernet, and to these
@@ -1147,13 +1088,12 @@ impl LocalLink {
                     if f[0..6] == net.here.host && net.routed(&f[14..]) {
                         // For another network, through the router.
                     } else if let Some(replies) = xns::rip::answer(&f[14..], here, &router.as_ref().map(|r| r.routes()).unwrap_or_default()) {
-                        net.log("xns: routing response".into());
                         for r in replies {
                             net.frame(f[6..12].try_into().unwrap(), ET_XNS, &r);
                         }
                     } else if echo.receive(&net, here, f) {
                         // One of the echo server's connections.
-                    } else if let Some(reply) = xns_echo_or_time(&f[14..], here, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
+                    } else if let Some(reply) = xns_echo_or_time(&f[14..], here, xns_time, time_clock_offset, net.zone) {
                         if reply.get(5) == Some(&IDP_ECHO) {
                             if let Some(st) = &net.stats {
                                 st.echo(reply.len());
@@ -1164,7 +1104,6 @@ impl LocalLink {
                         boot.xns(&net, f);
                         let served = |s: u16| unclaimed_served(s, xns.is_some(), xns_time) || client.as_ref().is_some_and(|c| c.owns(s));
                         if let Some(e) = no_socket(&f[14..], here, &served) {
-                            net.log(format!("xns: no socket {} here: error to {}", u16::from_be_bytes([f[30], f[31]]), hex(&f[36..42])));
                             net.frame(f[6..12].try_into().unwrap(), ET_XNS, &e);
                         }
                     }
@@ -1242,13 +1181,11 @@ fn misc(
             // without a zone.
             let local = net.zone.unwrap_or(time::Zone::PACIFIC).local(store::now_unix() + clock);
             net.send(0o201, p.id, dst, h, 4, store::pup_date(local).as_bytes());
-            net.log(format!("string time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o204 if pup_time => {
             // Old Alto time: 32-bit seconds since 1901 GMT (Alto OS / NetExec).
             let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
             net.send(0o205, p.id, dst, h, 4, &t.to_be_bytes());
-            net.log(format!("old alto time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o206 if pup_time => {
             // New Alto time: seconds since 1901 GMT, then the zone (a sign bit
@@ -1263,7 +1200,6 @@ fn misc(
             d.extend_from_slice(&dst_start.to_be_bytes());
             d.extend_from_slice(&dst_end.to_be_bytes());
             net.send(0o207, p.id, dst, h, 4, &d);
-            net.log(format!("time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o210 | 0o214 => {
             // Mail check (Msg 210b, Laurel 214b): check shared Mail Service if active.
@@ -1302,12 +1238,8 @@ fn misc(
                     let mut d = vec![net.pup_net, hh];
                     d.extend_from_slice(&s.to_be_bytes());
                     net.send(0o221, p.id, dst, h, 4, &d);
-                    net.log(format!("name lookup {name} -> {:o}#{hh:o}#{s:o}", net.pup_net));
                 }
-                None => {
-                    net.send(0o222, p.id, dst, h, 4, b"Name not found");
-                    net.log(format!("name lookup {name}: not found"));
-                }
+                None => net.send(0o222, p.id, dst, h, 4, b"Name not found"),
             }
         }
         0o223 if p.data.len() >= 2 => {
@@ -1331,7 +1263,7 @@ fn misc(
                 net.send(0o252, p.id, dst, h, 4, b"Invalid username or password.");
             }
         }
-        t => net.log(format!("misc: type {t:o} not answered")),
+        _ => {}
     }
 }
 

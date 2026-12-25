@@ -482,8 +482,8 @@ fn serve(server: &Arc<Server>, line: Line, services: &[Service], jobs: Receiver<
             Ask::Logon { user, password } => match server.logon(&user.to_string(), &password) {
                 Ok(u) => {
                     s.info.set_user(Some(u.clone()), false);
-                    server.log("Executive", &format!("{} logged on", u.name));
                     s.logon = Logon::On(u);
+                    s.did("logged on");
                     Told::Done(Code::Normal)
                 }
                 Err(_) => Told::Done(Code::BadCredentials),
@@ -578,9 +578,7 @@ fn serve(server: &Arc<Server>, line: Line, services: &[Service], jobs: Receiver<
         };
         let _ = reply.send(told);
     }
-    if let Some(u) = s.user() {
-        server.log("Executive", &format!("{} logged off", u.name));
-    }
+    s.did("logged off");
 }
 
 fn page(form: &Form, items: Vec<Item>) -> Told {

@@ -64,8 +64,9 @@ pub trait Client {
     fn poll(&mut self) -> Vec<Out> {
         Vec::new()
     }
-    /// What a connection ending now leaves unfinished, for the server log.
-    fn unfinished(&self) -> Option<String> {
+    /// How much came of a transfer that a connection ending now leaves
+    /// unfinished, for the server log.
+    fn unfinished(&self) -> Option<u64> {
         None
     }
 }
@@ -78,19 +79,6 @@ enum State {
     /// end reply.
     Closing,
     Closed,
-}
-
-/// What a connection has seen, for the server log when it ends: a
-/// transfer that stalls or breaks shows here as packets out of order or
-/// resent.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Counts {
-    /// Data packets taken in order.
-    pub taken: u64,
-    /// Data packets ahead of one not yet come, dropped.
-    pub ahead: u64,
-    /// Data packets that came again.
-    pub duplicates: u64,
 }
 
 pub struct Connection<C: Client> {
@@ -108,8 +96,6 @@ pub struct Connection<C: Client> {
     /// Probes the other end has not answered, and when the last went.
     probes: u8,
     probed: Duration,
-    opened: Duration,
-    pub counts: Counts,
     pub client: C,
 }
 
@@ -145,8 +131,6 @@ impl<C: Client> Connection<C> {
             last_heard: now,
             probes: 0,
             probed: now,
-            opened: now,
-            counts: Counts::default(),
             client,
         })
     }
@@ -169,20 +153,6 @@ impl<C: Client> Connection<C> {
     /// The other end has answered none of the probes.
     pub fn silent(&self) -> bool {
         self.probes > PROBES
-    }
-
-    /// How the connection went, for the server log: how long it was
-    /// open and its counts.
-    pub fn summary(&self, now: Duration) -> String {
-        let c = self.counts;
-        format!(
-            "{} s, {} packets taken, {} ahead of a lost one, {} again, {} of ours resent",
-            now.saturating_sub(self.opened).as_secs(),
-            c.taken,
-            c.ahead,
-            c.duplicates,
-            self.out.resent
-        )
     }
 
     fn packet(&self, cc: u8, sst: u8, seq: u16, data: &[u8]) -> Vec<u8> {
@@ -243,7 +213,6 @@ impl<C: Client> Connection<C> {
             }
         } else if seq == self.next_in {
             self.next_in = self.next_in.wrapping_add(1);
-            self.counts.taken += 1;
             need_ack = true;
             let data = &pkt.data[HEADER..];
             match sst {
@@ -263,11 +232,6 @@ impl<C: Client> Connection<C> {
             }
         } else {
             // A duplicate, or one ahead of a lost packet: say what we have.
-            if before(seq, self.next_in) {
-                self.counts.duplicates += 1;
-            } else {
-                self.counts.ahead += 1;
-            }
             need_ack = true;
         }
         // Acknowledgements make room: fill it before sending.

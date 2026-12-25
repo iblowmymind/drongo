@@ -182,6 +182,5 @@ pub fn adobe_system_destroy(c: &Call) -> Result<Value, Fault> {
     }
     let x = system(c)?;
     c.server.adobe.destroy(&x.name).map_err(|e| failed(&e))?;
-    c.server.log("Adobe Service", &format!("System {} destroyed.", x.name));
     Ok(Value::Null)
 }

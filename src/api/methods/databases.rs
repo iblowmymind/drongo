@@ -13,9 +13,6 @@ pub(super) fn status(c: &Call) -> Result<Value, Fault> {
 }
 
 pub(super) fn restore(c: &Call) -> Result<Value, Fault> {
-    let r = request(&c.server.prefix.root, c.text("database")?, crate::store::now_unix()).map_err(refused)?;
-    for i in &r.items {
-        c.server.log("Management", &format!("{} asked for the {} database to be put back when the server next starts.", c.caller.name, i.database.title));
-    }
+    request(&c.server.prefix.root, c.text("database")?, crate::store::now_unix()).map_err(refused)?;
     Ok(Value::Null)
 }

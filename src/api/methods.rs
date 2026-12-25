@@ -29,6 +29,7 @@ mod pcfs;
 mod print;
 mod rbs;
 mod sms;
+pub(super) mod told;
 mod web_client;
 pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
 
@@ -127,12 +128,25 @@ impl Call<'_> {
 pub struct Method {
     pub name: &'static str,
     pub scope: Scope,
+    /// What the server log says of its calls.
+    pub told: told::Told,
     pub summary: &'static str,
     pub run: fn(&Call) -> Result<Value, Fault>,
 }
 
+/// A method that changes nothing: its calls are not logged.
 const fn m(name: &'static str, scope: Scope, summary: &'static str, run: fn(&Call) -> Result<Value, Fault>) -> Method {
-    Method { name, scope, summary, run }
+    Method { name, scope, told: told::Told::Nothing, summary, run }
+}
+
+/// A method that changes something: the log says the caller did `what`.
+const fn did(name: &'static str, scope: Scope, verb: told::Verb, what: &'static str, summary: &'static str, run: fn(&Call) -> Result<Value, Fault>) -> Method {
+    Method { name, scope, told: told::Told::Did(verb, what), summary, run }
+}
+
+/// A method that changes something which what carries it out logs.
+const fn by_service(name: &'static str, scope: Scope, summary: &'static str, run: fn(&Call) -> Result<Value, Fault>) -> Method {
+    Method { name, scope, told: told::Told::ByService, summary, run }
 }
 
 pub static METHODS: &[Method] = &[
@@ -142,196 +156,196 @@ pub static METHODS: &[Method] = &[
     m("server.log", Scope::Read, "Server log lines, newest last {limit, before}, with whether each says something failed, or, for a live tail, the lines after an id {after}.", server_log),
     m("genesis.status", Scope::Read, "Whether genesis has set the prefix up {done, server}.", more::genesis_status),
     m("genesis.parseNetwork", Scope::Read, "A network number as typed {text} → {network, text}.", more::genesis_parse_network),
-    m("genesis.run", Scope::Admin, "Set up a new prefix; refused once it is set up.", more::genesis_run),
+    by_service("genesis.run", Scope::Admin, "Set up a new prefix; refused once it is set up.", more::genesis_run),
     m("system.version", Scope::Read, "Drongo's version and the API's {drongo, api}.", more::system_version),
     m("server.metrics", Scope::Read, "Counters for every service, grouped by service.", more::server_metrics),
     m("server.sessions", Scope::Read, "Open File Service, Mail Service and Executive sessions.", more::server_sessions),
     m("server.executives", Scope::Read, "The Executives open on the server.", executives),
     m("server.stations", Scope::Read, "Stations on the server's hosted NetHub: what each speaks, its processor number or Pup address, its registered name, and its last boot request.", stations),
-    m("server.stop", Scope::Admin, "Stop the server and end every session on it, as the Executive's Stop Server.", server_stop),
+    did("server.stop", Scope::Admin, told::STOP, "the server", "Stop the server and end every session on it, as the Executive's Stop Server.", server_stop),
     m("services.list", Scope::Read, "Every service: active, run, started.", services_list),
-    m("services.run", Scope::Operate, "Run a service {service}.", services_run),
-    m("services.start", Scope::Operate, "Start a run service {service}.", services_start),
-    m("services.stop", Scope::Operate, "Stop a run service {service}.", services_stop),
-    m("services.activate", Scope::Admin, "Put a service on the active list {service}.", services_activate),
-    m("services.deactivate", Scope::Admin, "Take a service off the active list {service}.", services_deactivate),
-    m("services.enable", Scope::Admin, "Turn a service on {service}: activate, run and start it.", services_enable),
-    m("services.disable", Scope::Admin, "Turn a service off {service}: stop it, close its context and deactivate it.", services_disable),
+    did("services.run", Scope::Operate, told::RUN, "{service}", "Run a service {service}.", services_run),
+    did("services.start", Scope::Operate, told::START, "{service}", "Start a run service {service}.", services_start),
+    did("services.stop", Scope::Operate, told::STOP, "{service}", "Stop a run service {service}.", services_stop),
+    did("services.activate", Scope::Admin, told::ADD, "{service} to the active list", "Put a service on the active list {service}.", services_activate),
+    did("services.deactivate", Scope::Admin, told::REMOVE, "{service} from the active list", "Take a service off the active list {service}.", services_deactivate),
+    did("services.enable", Scope::Admin, told::ENABLE, "{service}", "Turn a service on {service}: activate, run and start it.", services_enable),
+    did("services.disable", Scope::Admin, told::DISABLE, "{service}", "Turn a service off {service}: stop it, close its context and deactivate it.", services_disable),
     m("services.addresses", Scope::Read, "Where a service people reach over HTTP answers {service} -> [{entry, addresses: [{address, at (where it is reached), error (why it is not); neither while it is stopped}]}].", addresses::list),
-    m("services.addresses.set", Scope::Admin, "Move a service people reach over HTTP {service, entry? (Addresses), addresses: [host:port]}: at once, if every address can be had, else nothing changes.", addresses::set),
+    did("services.addresses.set", Scope::Admin, told::MOVE, "{service} to {addresses}", "Move a service people reach over HTTP {service, entry? (Addresses), addresses: [host:port]}: at once, if every address can be had, else nothing changes.", addresses::set),
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
     m("databases.status", Scope::Read, "What is wrong with the server's own databases, for an alarm: {damaged: [{title, path, copy: when the last good copy was made, waits: whether it is put back when the server next starts}], unsaved: null, or why no backup can be made and when the last was {why, last}, mended: [{title, path, copy}], those found damaged when the server started and put back}.", databases::status),
-    m("databases.restore", Scope::Admin, "Put the last good copy of a database back when the server next starts {database (its path)}.", databases::restore),
-    m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
+    did("databases.restore", Scope::Admin, told::SCHEDULE, "the restore of {database}", "Put the last good copy of a database back when the server next starts {database (its path)}.", databases::restore),
+    did("profile.set", Scope::Admin, told::SET, "{section} {entry}[ to {value}]", "Change a profile entry {section, entry, value}.", profile_set),
     m("chs.domains", Scope::Read, "Every organization and domain, with how many objects each holds and the servers that keep it, {organization, domain, objects, servers: [{name, up}]}.", lists::chs_domains),
     m("chs.search", Scope::Read, "Objects in every domain, or one, a page at a time {text? (part of a name or alias), organization?, domain?, kinds? ([\"User\", …], every one when left out), order? (name, domain, organization, kind), descending?, offset?, limit? (100)} → {total, kinds: [{kind, count}], objects}.", lists::chs_search),
     m("chs.reach", Scope::Read, "The groups a name is in and the file drawers it can reach, with its rights and through which member {name}.", lists::chs_reach),
-    m("chs.domain.add", Scope::Admin, "Add a domain {domain: \"domain:organization\"}: a new one, or a copy of one other servers keep.", more::chs_domain_add),
-    m("chs.domain.delete", Scope::Admin, "Delete this server's copy of a domain {domain}; with the last copy go its objects.", more::chs_domain_delete),
-    m("chs.join", Scope::Admin, "Join the other servers of this server's network {name, password}, an administrator's there -> {server}, the one that let it in.", more::chs_join),
+    did("chs.domain.add", Scope::Admin, told::ADD, "domain {domain}", "Add a domain {domain: \"domain:organization\"}: a new one, or a copy of one other servers keep.", more::chs_domain_add),
+    did("chs.domain.delete", Scope::Admin, told::DELETE, "domain {domain}", "Delete this server's copy of a domain {domain}; with the last copy go its objects.", more::chs_domain_delete),
+    by_service("chs.join", Scope::Admin, "Join the other servers of this server's network {name, password}, an administrator's there -> {server}, the one that let it in.", more::chs_join),
     m("chs.objects", Scope::Read, "Object names matching {pattern?, property?}; with detail: true, each with its property numbers.", chs_objects),
     m("chs.object", Scope::Read, "An object's aliases and properties {name}.", chs_object),
-    m("chs.create", Scope::Admin, "Create an object {name}.", chs_create),
-    m("chs.delete", Scope::Admin, "Delete an object {name}.", chs_delete),
-    m("chs.alias.add", Scope::Admin, "Add an alias {alias, name}.", chs_alias_add),
-    m("chs.alias.delete", Scope::Admin, "Delete an alias {alias}.", chs_alias_delete),
-    m("chs.item.set", Scope::Admin, "Set an item property {name, property, text | words}.", chs_item_set),
-    m("chs.property.delete", Scope::Admin, "Delete a property {name, property}.", chs_property_delete),
-    m("chs.member.add", Scope::Admin, "Add a group member {name, property, member}.", chs_member_add),
-    m("chs.member.delete", Scope::Admin, "Delete a group member {name, property, member}.", chs_member_delete),
-    m("chs.password.set", Scope::Admin, "Set a user's password (simple and strong keys) {name, password}.", chs_password_set),
-    m("chs.user.add", Scope::Admin, "Add a user as Add User does {name, password, fileService?, description?, aliases?}.", chs_user_add),
-    m("chs.group.add", Scope::Admin, "Add a group as Add Group does {name, description?}.", chs_group_add),
-    m("chs.workstation.add", Scope::Admin, "Add a workstation as Add Workstation does {name, description?, processor?}.", chs_workstation_add),
-    m("chs.printService.add", Scope::Admin, "Register a print service that cannot register itself {name, description?, network, processor}.", chs_print_service_add),
-    m("chs.description.set", Scope::Admin, "Change an object's description {name, description}.", chs_description_set),
-    m("chs.home.set", Scope::Admin, "Change a user's home File Service {name, fileService?}; none clears it.", chs_home_set),
+    did("chs.create", Scope::Admin, told::CREATE, "{name}", "Create an object {name}.", chs_create),
+    did("chs.delete", Scope::Admin, told::DELETE, "{name}", "Delete an object {name}.", chs_delete),
+    did("chs.alias.add", Scope::Admin, told::ADD, "alias {alias} for {name}", "Add an alias {alias, name}.", chs_alias_add),
+    did("chs.alias.delete", Scope::Admin, told::DELETE, "alias {alias}", "Delete an alias {alias}.", chs_alias_delete),
+    did("chs.item.set", Scope::Admin, told::CHANGE, "property {property} of {name}", "Set an item property {name, property, text | words}.", chs_item_set),
+    did("chs.property.delete", Scope::Admin, told::DELETE, "property {property} of {name}", "Delete a property {name, property}.", chs_property_delete),
+    did("chs.member.add", Scope::Admin, told::ADD, "member {member} to {name}", "Add a group member {name, property, member}.", chs_member_add),
+    did("chs.member.delete", Scope::Admin, told::DELETE, "member {member} from {name}", "Delete a group member {name, property, member}.", chs_member_delete),
+    did("chs.password.set", Scope::Admin, told::CHANGE, "the password of {name}", "Set a user's password (simple and strong keys) {name, password}.", chs_password_set),
+    did("chs.user.add", Scope::Admin, told::ADD, "user {name}", "Add a user as Add User does {name, password, fileService?, description?, aliases?}.", chs_user_add),
+    did("chs.group.add", Scope::Admin, told::ADD, "group {name}", "Add a group as Add Group does {name, description?}.", chs_group_add),
+    did("chs.workstation.add", Scope::Admin, told::ADD, "workstation {name}", "Add a workstation as Add Workstation does {name, description?, processor?}.", chs_workstation_add),
+    did("chs.printService.add", Scope::Admin, told::ADD, "print service {name}", "Register a print service that cannot register itself {name, description?, network, processor}.", chs_print_service_add),
+    did("chs.description.set", Scope::Admin, told::CHANGE, "the description of {name}", "Change an object's description {name, description}.", chs_description_set),
+    did("chs.home.set", Scope::Admin, told::CHANGE, "the home File Service of {name}[ to {fileService}]", "Change a user's home File Service {name, fileService?}; none clears it.", chs_home_set),
     m("fs.volumes", Scope::Read, "File Service volumes: state, description, how many drawers, and the drawers at least half way to their page limits.", lists::fs_volumes),
     m("fs.drawers", Scope::Read, "A volume's drawers {volume}: owner, pages, how many access list entries and the rights of everyone.", lists::fs_drawers),
     m("fs.drawer", Scope::Read, "One drawer with its access list {volume, drawer}.", lists::fs_drawer),
     m("fs.access", Scope::Read, "Access list entries on every volume, a page at a time {member? (part of a name) | everyone?, rights? (bits), volume?, offset?, limit? (100)} → {total, entries}.", lists::fs_access),
-    m("fs.volume.create", Scope::Admin, "Create a volume {name}.", fs_volume_create),
-    m("fs.volume.state", Scope::Admin, "Set a volume closed, open or online {name, state}.", fs_volume_state),
-    m("fs.drawer.add", Scope::Admin, "Add a file drawer {volume, name, owner, pageLimit?, path?}; with path, the drawer serves that host folder in place.", fs_drawer_add),
-    m("fs.drawer.delete", Scope::Admin, "Delete a file drawer {volume, name}.", fs_drawer_delete),
-    m("fs.volume.delete", Scope::Admin, "Delete a volume that is not online {name, force?}.", more::fs_volume_delete),
-    m("fs.drawer.set", Scope::Admin, "Change a file drawer {volume, drawer, name?, owner?, pageLimit?}.", more::fs_drawer_set),
-    m("fs.drawer.access.set", Scope::Admin, "Set a member's rights on a drawer {volume, drawer, member, rights: [read, write, add, remove, owner]}.", more::fs_drawer_access_set),
+    did("fs.volume.create", Scope::Admin, told::CREATE, "volume {name}", "Create a volume {name}.", fs_volume_create),
+    did("fs.volume.state", Scope::Admin, told::SET, "volume {name} {state}", "Set a volume closed, open or online {name, state}.", fs_volume_state),
+    did("fs.drawer.add", Scope::Admin, told::ADD, "drawer {name} on {volume}", "Add a file drawer {volume, name, owner, pageLimit?, path?}; with path, the drawer serves that host folder in place.", fs_drawer_add),
+    did("fs.drawer.delete", Scope::Admin, told::DELETE, "drawer {name} on {volume}", "Delete a file drawer {volume, name}.", fs_drawer_delete),
+    did("fs.volume.delete", Scope::Admin, told::DELETE, "volume {name}", "Delete a volume that is not online {name, force?}.", more::fs_volume_delete),
+    did("fs.drawer.set", Scope::Admin, told::CHANGE, "drawer {drawer} on {volume}", "Change a file drawer {volume, drawer, name?, owner?, pageLimit?}.", more::fs_drawer_set),
+    did("fs.drawer.access.set", Scope::Admin, told::CHANGE, "the access of {member} to {drawer} on {volume}[ to {rights}]", "Set a member's rights on a drawer {volume, drawer, member, rights: [read, write, add, remove, owner]}.", more::fs_drawer_access_set),
     m("fs.browse", Scope::Read, "Files in a volume's drawer {volume, path?, incomplete?}, with their attributes; with incomplete, also those only partly copied from floppies, as {incomplete: {number, runs, pages, lastPart}}.", more::fs_browse),
     m("fs.file.get", Scope::Read, "A file's content, or a file or folder as a PC File Access file {volume, path, format?: raw|pcfa, incomplete? (its number)} → {name, version, format, createdOn?, modifiedOn?, data (base64)}.", files::fs_file_get),
-    m("fs.file.put", Scope::Admin, "Store a file in a drawer or folder {volume, path, data (base64), format?: raw|pcfa|parts, name?, type?, version?, createdOn?, modifiedOn?, createdBy?} → {name, version, items, size}, or {name, incomplete} while parts are missing.", files::fs_file_put),
-    m("fs.file.attributes.set", Scope::Admin, "Change a file's name, version, type or times {volume, path, name?, version?, type?, createdOn?, modifiedOn?}.", files::fs_file_attributes_set),
-    m("fs.file.delete", Scope::Admin, "Delete a file, or a folder and everything in it {volume, path, incomplete?}.", files::fs_file_delete),
-    m("fs.file.move", Scope::Admin, "Move a file or folder to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_move),
-    m("fs.file.copy", Scope::Admin, "Copy a file or folder, with every attribute, to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_copy),
-    m("fs.folder.add", Scope::Admin, "Make a folder in a drawer or folder {volume, path, name}.", files::fs_folder_add),
+    did("fs.file.put", Scope::Admin, told::STORE, "{name} in {path} on {volume}", "Store a file in a drawer or folder {volume, path, data (base64), format?: raw|pcfa|parts, name?, type?, version?, createdOn?, modifiedOn?, createdBy?} → {name, version, items, size}, or {name, incomplete} while parts are missing.", files::fs_file_put),
+    did("fs.file.attributes.set", Scope::Admin, told::CHANGE, "the attributes of {path} on {volume}", "Change a file's name, version, type or times {volume, path, name?, version?, type?, createdOn?, modifiedOn?}.", files::fs_file_attributes_set),
+    did("fs.file.delete", Scope::Admin, told::DELETE, "{path} on {volume}", "Delete a file, or a folder and everything in it {volume, path, incomplete?}.", files::fs_file_delete),
+    did("fs.file.move", Scope::Admin, told::MOVE, "{path} on {volume} to {toPath}[ on {toVolume}]", "Move a file or folder to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_move),
+    did("fs.file.copy", Scope::Admin, told::COPY, "{path} on {volume} to {toPath}[ on {toVolume}]", "Copy a file or folder, with every attribute, to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_copy),
+    did("fs.folder.add", Scope::Admin, told::CREATE, "folder {name} in {path} on {volume}", "Make a folder in a drawer or folder {volume, path, name}.", files::fs_folder_add),
     m("fs.backup.list", Scope::Read, "The File Service's backup schedules, backups made, what is running and how the last restore went.", backups::fs_backup_list),
-    m("fs.backup.start", Scope::Admin, "Back up a volume, or one file drawer, to an archive on the server {volume, drawer?, path (.tar.gz; {date} is the day), full}; without full, only what changed.", backups::fs_backup_start),
-    m("fs.backup.stop", Scope::Admin, "Stop the backup or restore of a volume {volume}.", backups::fs_backup_stop),
-    m("fs.backup.schedule.set", Scope::Admin, "Back a volume or file drawer up on a schedule {volume, drawer?, path, cycle (days in which every file goes again; 0: every time), hours, start?, stop?, automatic?}, or change what is given of one.", backups::fs_backup_schedule_set),
-    m("fs.backup.schedule.delete", Scope::Admin, "Delete a backup schedule {volume, drawer?}.", backups::fs_backup_schedule_delete),
-    m("fs.backup.schedule.run", Scope::Admin, "Run a scheduled backup now {volume, drawer?}.", backups::fs_backup_schedule_run),
-    m("fs.backup.increment.delete", Scope::Admin, "Delete a backup and its archive {id}.", backups::fs_backup_increment_delete),
+    did("fs.backup.start", Scope::Admin, told::START, "a backup of [{drawer} on ]{volume}", "Back up a volume, or one file drawer, to an archive on the server {volume, drawer?, path (.tar.gz; {date} is the day), full}; without full, only what changed.", backups::fs_backup_start),
+    did("fs.backup.stop", Scope::Admin, told::STOP, "the backup or restore of {volume}", "Stop the backup or restore of a volume {volume}.", backups::fs_backup_stop),
+    did("fs.backup.schedule.set", Scope::Admin, told::CHANGE, "the backup schedule of [{drawer} on ]{volume}", "Back a volume or file drawer up on a schedule {volume, drawer?, path, cycle (days in which every file goes again; 0: every time), hours, start?, stop?, automatic?}, or change what is given of one.", backups::fs_backup_schedule_set),
+    did("fs.backup.schedule.delete", Scope::Admin, told::DELETE, "the backup schedule of [{drawer} on ]{volume}", "Delete a backup schedule {volume, drawer?}.", backups::fs_backup_schedule_delete),
+    did("fs.backup.schedule.run", Scope::Admin, told::START, "the scheduled backup of [{drawer} on ]{volume}", "Run a scheduled backup now {volume, drawer?}.", backups::fs_backup_schedule_run),
+    did("fs.backup.increment.delete", Scope::Admin, told::DELETE, "backup {id}", "Delete a backup and its archive {id}.", backups::fs_backup_increment_delete),
     m("fs.backup.inspect", Scope::Read, "What a backup holds {path | id}, how many backups before it are restored with it, and which of those are missing.", backups::fs_backup_inspect),
-    m("fs.restore", Scope::Admin, "Restore a backup onto a volume {path | id, volume, container? (drawer/folder/file), existing: newer | overwrite | version}.", backups::fs_restore),
+    did("fs.restore", Scope::Admin, told::START, "a restore of [{container} on ]{volume}", "Restore a backup onto a volume {path | id, volume, container? (drawer/folder/file), existing: newer | overwrite | version}.", backups::fs_restore),
     m("print.printers", Scope::Read, "Printers: their state, queue, settings, and the papers and substitution fonts each can have.", print::printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print::jobs),
-    m("print.cancel", Scope::Operate, "Cancel a document {id}, or every one waiting {printer}.", print::cancel),
-    m("print.job.delete", Scope::Operate, "Take a finished document and its printed copy out of the history {id}, or every one {printer}.", print::job_delete),
-    m("print.job.priority", Scope::Operate, "Change a waiting document's priority {id, priority (SALow, Low, Normal, High, SAHigh)}.", print::job_priority),
-    m("print.job.release", Scope::Operate, "Release a held document {id, password}.", print::job_release),
-    m("print.printer.set", Scope::Operate, "Change a printer; what is left out stays {name, queuing? (start, stop), printing? (start, stop, stopNow: the document in hand goes back in the queue), reason?, paper?, papers? (the others it holds), substitution?, banner? (copy: for every copy, set: for every set of copies, none), bannerDetail? (terse, verbose), bannerMaster? (a file of the BP folder, or empty), bannerPaper? (empty: the document's), errorPage? (terse, verbose, none), errorPaper?, plex? (simplex, duplex, tumble), onRun? (start, wait), model? (4045, color), power? (full, low)}. A paper is a name or width x length in millimeters.", print::printer_set),
-    m("print.printer.rename", Scope::Admin, "Rename a printer while the Print Service is stopped, its description kept {name, newName}.", print::printer_rename),
-    m("print.printer.directory", Scope::Admin, "Where a printer looks for files it lacks {name, path? (a File Service directory; empty: nowhere), user?, password? (left out: the one it has)}.", print::printer_directory),
-    m("print.printer.target", Scope::Admin, "Make a printer send its documents to another Print Service {name, target (a Clearinghouse name or network address; empty: print them itself)} -> {reached}.", print::printer_target),
-    m("print.printer.diagnostic", Scope::Operate, "Test a printer's interface {name}.", print::printer_diagnostic),
-    m("print.printer.add", Scope::Admin, "Add a printer {name}.", print::printer_add),
-    m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", print::printer_delete),
+    did("print.cancel", Scope::Operate, told::CANCEL, "[document {id}][every document waiting for {printer}]", "Cancel a document {id}, or every one waiting {printer}.", print::cancel),
+    did("print.job.delete", Scope::Operate, told::DELETE, "[document {id}][every finished document of {printer}]", "Take a finished document and its printed copy out of the history {id}, or every one {printer}.", print::job_delete),
+    did("print.job.priority", Scope::Operate, told::CHANGE, "the priority of document {id} to {priority}", "Change a waiting document's priority {id, priority (SALow, Low, Normal, High, SAHigh)}.", print::job_priority),
+    did("print.job.release", Scope::Operate, told::RELEASE, "document {id}", "Release a held document {id, password}.", print::job_release),
+    did("print.printer.set", Scope::Operate, told::CHANGE, "printer {name}", "Change a printer; what is left out stays {name, queuing? (start, stop), printing? (start, stop, stopNow: the document in hand goes back in the queue), reason?, paper?, papers? (the others it holds), substitution?, banner? (copy: for every copy, set: for every set of copies, none), bannerDetail? (terse, verbose), bannerMaster? (a file of the BP folder, or empty), bannerPaper? (empty: the document's), errorPage? (terse, verbose, none), errorPaper?, plex? (simplex, duplex, tumble), onRun? (start, wait), model? (4045, color), power? (full, low)}. A paper is a name or width x length in millimeters.", print::printer_set),
+    did("print.printer.rename", Scope::Admin, told::RENAME, "printer {name} to {newName}", "Rename a printer while the Print Service is stopped, its description kept {name, newName}.", print::printer_rename),
+    did("print.printer.directory", Scope::Admin, told::CHANGE, "the directory of printer {name}[ to {path}]", "Where a printer looks for files it lacks {name, path? (a File Service directory; empty: nowhere), user?, password? (left out: the one it has)}.", print::printer_directory),
+    did("print.printer.target", Scope::Admin, told::CHANGE, "the target of printer {name}[ to {target}]", "Make a printer send its documents to another Print Service {name, target (a Clearinghouse name or network address; empty: print them itself)} -> {reached}.", print::printer_target),
+    did("print.printer.diagnostic", Scope::Operate, told::TEST, "printer {name}", "Test a printer's interface {name}.", print::printer_diagnostic),
+    did("print.printer.add", Scope::Admin, told::ADD, "printer {name}", "Add a printer {name}.", print::printer_add),
+    did("print.printer.delete", Scope::Admin, told::DELETE, "printer {name}", "Delete a printer and its spool {name}.", print::printer_delete),
     m("print.statistics", Scope::Read, "A printer's counts since the last reset, since the server started and in all {printer}.", print::statistics),
-    m("print.statistics.reset", Scope::Operate, "Set a printer's counts back to zero, the totals kept {printer}.", print::statistics_reset),
+    did("print.statistics.reset", Scope::Operate, told::RESET, "the statistics of printer {printer}", "Set a printer's counts back to zero, the totals kept {printer}.", print::statistics_reset),
     m("print.files", Scope::Read, "The files in a printer's folder {printer, folder (BP, FNT, FRM, IMG, LIB, LGO, SEQ, SPL, TP, XCS)}; encrypted is true of a font whose characters are.", print::files),
-    m("print.file.add", Scope::Admin, "Put a file in a printer's folder, raw or NSInterop-wrapped {printer, folder, name, data (base64)} -> {name it has there}.", print::file_add),
-    m("print.file.delete", Scope::Admin, "Delete a file from a printer's folder {printer, folder, name}.", print::file_delete),
-    m("print.testPattern", Scope::Operate, "Print a test pattern {printer, name (a file of the TP folder), copies? (1 to 100)} -> {id}.", print::test_pattern),
+    did("print.file.add", Scope::Admin, told::ADD, "{name} to {folder} of printer {printer}", "Put a file in a printer's folder, raw or NSInterop-wrapped {printer, folder, name, data (base64)} -> {name it has there}.", print::file_add),
+    did("print.file.delete", Scope::Admin, told::DELETE, "{name} from {folder} of printer {printer}", "Delete a file from a printer's folder {printer, folder, name}.", print::file_delete),
+    did("print.testPattern", Scope::Operate, told::PRINT, "test pattern {name} on {printer}", "Print a test pattern {printer, name (a file of the TP folder), copies? (1 to 100)} -> {id}.", print::test_pattern),
     m("print.document.preview", Scope::Read, "A picture of a document's page, waiting or printed {id, page? (from 1)} -> {page, pages, png (base64)}.", print::document_preview),
     m("print.file.preview", Scope::Read, "A picture of a file in a printer's folder: its page, a form, logo or image filling the sheet, or a sheet of a font's characters {printer, folder, name, page?, width?, height? (of a font's sheet, in points)} -> {page, pages, png (base64)}.", print::file_preview),
     m("print.document.pdf", Scope::Read, "A printed document as PDF {id}; pdf is base64.", print::document_pdf),
     m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
-    m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
-    m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
+    did("mail.mailbox.add", Scope::Admin, told::ADD, "mailbox {name}", "Add a mailbox {name}.", mail_mailbox_add),
+    did("mail.mailbox.delete", Scope::Admin, told::DELETE, "mailbox {name}", "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
     m("mail.internet", Scope::Admin, "Whether internet mail is allowed, the linked accounts, and how many recipients wait {allowed, accounts, waiting}.", internet::status),
-    m("mail.internet.allow", Scope::Admin, "Allow internet mail or not {allowed}.", internet::allow),
-    m("mail.internet.link", Scope::Admin, "Try an internet account and link it to a mailbox {mailbox, address, password, login?, read?, send?, days?}.", internet::link),
-    m("mail.internet.unlink", Scope::Admin, "Unlink a mailbox's internet account {mailbox}.", internet::unlink),
+    did("mail.internet.allow", Scope::Admin, told::TURN, "internet mail {allowed}", "Allow internet mail or not {allowed}.", internet::allow),
+    did("mail.internet.link", Scope::Admin, told::LINK, "{address} to mailbox {mailbox}", "Try an internet account and link it to a mailbox {mailbox, address, password, login?, read?, send?, days?}.", internet::link),
+    did("mail.internet.unlink", Scope::Admin, told::UNLINK, "the internet account of {mailbox}", "Unlink a mailbox's internet account {mailbox}.", internet::unlink),
     m("mail.messages", Scope::Read, "A mailbox's message envelopes {mailbox}.", more::mail_messages),
     m("webClient.status", Scope::Read, "How the web client looks {name (shown in place of the server's), theme (default, gray, teal, green, plum, brick, or {light, dark}: {bar, background, accent, icons}), logo, background (stamps that change with the pictures, or null)}.", web_client::status),
-    m("webClient.appearance.set", Scope::Admin, "Set the name and the colors everyone sees in the web client {name?, theme?}; one left out goes back to the server's own.", web_client::appearance_set),
+    did("webClient.appearance.set", Scope::Admin, told::CHANGE, "the appearance of the web client", "Set the name and the colors everyone sees in the web client {name?, theme?}; one left out goes back to the server's own.", web_client::appearance_set),
     m("webClient.picture", Scope::Read, "The web client's logo or the picture behind its home page {which: logo | background} -> {data (base64) or null}.", web_client::picture),
-    m("webClient.picture.set", Scope::Admin, "Set the web client's logo or background, a PNG or JPEG picture {which: logo | background, data (base64), or null for none}.", web_client::picture_set),
+    did("webClient.picture.set", Scope::Admin, told::CHANGE, "the web client's {which}", "Set the web client's logo or background, a PNG or JPEG picture {which: logo | background, data (base64), or null for none}.", web_client::picture_set),
     m("webClient.fonts", Scope::Read, "The screen fonts and hyphenation dictionaries documents are drawn with in the web client, and the icons of its files -> {installed: [{name, families, sizes, styles, borrowed | language | icons (how many), bytes, added}], missing: [{family, size, style}]}; missing are those a document asked for since the fonts last changed.", web_client::fonts),
-    m("webClient.font.add", Scope::Admin, "Install every screen font, dictionary and icon in a file: one of them, or a floppy, disc or archive they shipped on {data (base64), at?, size? (of the whole, when it comes in parts, each after the one before)} -> {fonts, dictionaries, icons, known}, or null while parts are missing.", web_client::font_add),
-    m("webClient.font.delete", Scope::Admin, "Delete a screen font, a dictionary or a file of icons {name}.", web_client::font_delete),
+    did("webClient.font.add", Scope::Admin, told::INSTALL, "web client fonts: {fonts} fonts, {dictionaries} dictionaries, {icons} icons", "Install every screen font, dictionary and icon in a file: one of them, or a floppy, disc or archive they shipped on {data (base64), at?, size? (of the whole, when it comes in parts, each after the one before)} -> {fonts, dictionaries, icons, known}, or null while parts are missing.", web_client::font_add),
+    did("webClient.font.delete", Scope::Admin, told::DELETE, "web client font {name}", "Delete a screen font, a dictionary or a file of icons {name}.", web_client::font_delete),
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
-    m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
-    m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),
+    did("ecs.port.put", Scope::Admin, told::CHANGE, "port {port.name}", "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
+    did("ecs.port.delete", Scope::Admin, told::DELETE, "port {name}", "Delete a port while the service is stopped {name}.", ecs_port_delete),
     m("ecs.tcp", Scope::Read, "The TCP-IP Services entry {name, description}, or null.", ecs_tcp),
-    m("ecs.tcp.put", Scope::Admin, "Set the TCP-IP Services entry while the service is stopped {name, description}.", ecs_tcp_put),
-    m("ecs.tcp.delete", Scope::Admin, "Delete the TCP-IP Services entry while the service is stopped.", ecs_tcp_delete),
+    did("ecs.tcp.put", Scope::Admin, told::CHANGE, "TCP-IP Services {name}", "Set the TCP-IP Services entry while the service is stopped {name, description}.", ecs_tcp_put),
+    did("ecs.tcp.delete", Scope::Admin, told::DELETE, "TCP-IP Services", "Delete the TCP-IP Services entry while the service is stopped.", ecs_tcp_delete),
     m("ecs.hosts", Scope::Read, "The emulated hosts of every family, with their controllers, default ports and whether each family's emulation runs.", ecs_hosts),
     m("irs.circuits", Scope::Read, "Internetwork Routing Service circuits, their state and traffic.", irs_circuits),
     m("irs.routes", Scope::Read, "Networks reached through circuits.", irs_routes),
-    m("irs.circuit.put", Scope::Admin, "Add or change a stopped circuit {circuit: {id?, description, kind, autostart, speed, fullDuplex, line, phones, clusternet}}.", irs_circuit_put),
-    m("irs.circuit.delete", Scope::Admin, "Delete a stopped circuit {id}.", irs_circuit_delete),
-    m("irs.circuit.start", Scope::Operate, "Start a circuit {id}.", irs_circuit_start),
-    m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
+    did("irs.circuit.put", Scope::Admin, told::CHANGE, "circuit {circuit.description}", "Add or change a stopped circuit {circuit: {id?, description, kind, autostart, speed, fullDuplex, line, phones, clusternet}}.", irs_circuit_put),
+    did("irs.circuit.delete", Scope::Admin, told::DELETE, "circuit {id}", "Delete a stopped circuit {id}.", irs_circuit_delete),
+    did("irs.circuit.start", Scope::Operate, told::START, "circuit {id}", "Start a circuit {id}.", irs_circuit_start),
+    did("irs.circuit.stop", Scope::Operate, told::STOP, "circuit {id}", "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot mappings from the profile, resolved against the File Service.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
     m("boot.requests", Scope::Read, "The boot requests heard, newest first {number?, xns?, limit? (500)}: who asked, for which number and file, and the result (sent, noMapping, fileMissing, fileEmpty, serviceOff, failed).", boot_requests),
     m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
     m("boot.preset.files", Scope::Read, "A preset's mappings {id, place?} (its files in that [Volume]<Drawer>Folder>, in their own drawers on a [Volume] alone, or where its own paths say): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
-    m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, place?}, replacing those with the same numbers.", boot_preset_add),
+    did("boot.preset.add", Scope::Admin, told::ADD, "the boot mappings of preset {id}", "Add a preset's mappings {id, place?}, replacing those with the same numbers.", boot_preset_add),
     m("boot.profile.files", Scope::Read, "What a Boot Service profile maps {text, place?} (its files in that [Volume]<Drawer>Folder> or on that [Volume], a plain name wherever the file is there, or where its own paths say) → {files (as for a preset), problems: [message of each line left out]}.", boot_profile_files),
-    m("boot.profile.add", Scope::Admin, "Add a Boot Service profile's mappings {text, place?}, replacing those with the same numbers; a plain name whose file is not there is left out.", boot_profile_add),
-    m("boot.numbers.add", Scope::Admin, "Map several File Service files at once {mappings: [{hardware, type, number, file}]}, replacing mappings with the same numbers: all of them, or none if one is wrong.", more::boot_numbers_add),
-    m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>Folder>File, with any number of folders) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
-    m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
+    did("boot.profile.add", Scope::Admin, told::ADD, "the boot mappings of a profile", "Add a Boot Service profile's mappings {text, place?}, replacing those with the same numbers; a plain name whose file is not there is left out.", boot_profile_add),
+    did("boot.numbers.add", Scope::Admin, told::ADD, "boot mappings", "Map several File Service files at once {mappings: [{hardware, type, number, file}]}, replacing mappings with the same numbers: all of them, or none if one is wrong.", more::boot_numbers_add),
+    did("boot.number.set", Scope::Admin, told::MAP, "boot file {number} to {file}", "Map a File Service path ([Volume]<Drawer>Folder>File, with any number of folders) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
+    did("boot.number.delete", Scope::Admin, told::DELETE, "the mapping of boot file {number}", "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
-    m("sms.server.add", Scope::Admin, "Monitor a server found in the Clearinghouse, as Add Monitored Server {name, rate? (minutes, 1-1440; 5)} -> {name, warning}.", sms::sms_server_add),
-    m("sms.server.remove", Scope::Admin, "Stop monitoring a server, as Remove Monitored Server {name} -> {warning}.", sms::sms_server_remove),
-    m("sms.server.rate", Scope::Admin, "Change a monitored server's sampling rate {name, rate (minutes, 1-1440)}.", sms::sms_server_rate),
-    m("sms.server.verify", Scope::Operate, "Poll a monitored server now and register with it again, or every one with no name, while the Server Monitor is started {name?} -> [{name, result}].", sms::sms_server_verify),
+    did("sms.server.add", Scope::Admin, told::ADD, "monitored server {name}", "Monitor a server found in the Clearinghouse, as Add Monitored Server {name, rate? (minutes, 1-1440; 5)} -> {name, warning}.", sms::sms_server_add),
+    did("sms.server.remove", Scope::Admin, told::REMOVE, "monitored server {name}", "Stop monitoring a server, as Remove Monitored Server {name} -> {warning}.", sms::sms_server_remove),
+    did("sms.server.rate", Scope::Admin, told::CHANGE, "the sampling rate of {name} to {rate} minutes", "Change a monitored server's sampling rate {name, rate (minutes, 1-1440)}.", sms::sms_server_rate),
+    did("sms.server.verify", Scope::Operate, told::CHECK, "the monitored servers[: {name}]", "Poll a monitored server now and register with it again, or every one with no name, while the Server Monitor is started {name?} -> [{name, result}].", sms::sms_server_verify),
     m("chs.workstation", Scope::Read, "A workstation's processor number and workarounds {name}.", chs_workstation),
-    m("chs.workstation.set", Scope::Admin, "Set a workstation's processor number and workarounds {name, processor?, workarounds?: [name]}; one left out stays, a null processor removes it.", chs_workstation_set),
+    did("chs.workstation.set", Scope::Admin, told::CHANGE, "workstation {name}", "Set a workstation's processor number and workarounds {name, processor?, workarounds?: [name]}; one left out stays, a null processor removes it.", chs_workstation_set),
     m("chs.workarounds", Scope::Read, "The names of the workarounds a workstation can have.", chs_workarounds),
-    m("sms.notification.add", Scope::Admin, "Tell a user when a monitored server goes up or down {server, user, workstation?}.", sms::sms_notification_add),
-    m("sms.notification.remove", Scope::Admin, "Stop telling a user about a monitored server {server, user}.", sms::sms_notification_remove),
+    did("sms.notification.add", Scope::Admin, told::ADD, "{user} to those told about {server}", "Tell a user when a monitored server goes up or down {server, user, workstation?}.", sms::sms_notification_add),
+    did("sms.notification.remove", Scope::Admin, told::REMOVE, "{user} from those told about {server}", "Stop telling a user about a monitored server {server, user}.", sms::sms_notification_remove),
     m("esr.recipients", Scope::Read, "The event recipients this server's Event Site Registration keeps, by client entity.", sms::esr_recipients),
     m("its.status", Scope::Read, "The Interactive Terminal Service's name, address, resources and sessions.", its::its_status),
-    m("its.resources.set", Scope::Admin, "Set how many users may be on and the file pages each has {users (1-8), pages (0-1250)}.", its::its_resources_set),
-    m("its.rename", Scope::Admin, "Register the Interactive Terminal Service under a new name while it is started {name, description?}.", its::its_rename),
+    did("its.resources.set", Scope::Admin, told::SET, "the Interactive Terminal Service to {users} users and {pages} file pages", "Set how many users may be on and the file pages each has {users (1-8), pages (0-1250)}.", its::its_resources_set),
+    did("its.rename", Scope::Admin, told::RENAME, "the Interactive Terminal Service to {name}", "Register the Interactive Terminal Service under a new name while it is started {name, description?}.", its::its_rename),
     m("librarian.databases", Scope::Read, "The Librarian's databases: readers, writers, authentication level, backup path and whether each is registered.", librarian::librarian_databases),
-    m("librarian.database.create", Scope::Admin, "Create a database {name}.", librarian::librarian_database_create),
-    m("librarian.database.destroy", Scope::Admin, "Destroy a database and its libjects while the Librarian is stopped {name}.", librarian::librarian_database_destroy),
-    m("librarian.database.set", Scope::Admin, "Change a database's settings {name, readers?, writers?, authentication? (strong, simple), backupPath?, versions? (1-100)}.", librarian::librarian_database_set),
-    m("librarian.database.register", Scope::Admin, "Register a database in the Clearinghouse {name}.", librarian::librarian_database_register),
-    m("librarian.database.unregister", Scope::Admin, "Take a database out of the Clearinghouse {name}.", librarian::librarian_database_unregister),
+    did("librarian.database.create", Scope::Admin, told::CREATE, "database {name}", "Create a database {name}.", librarian::librarian_database_create),
+    did("librarian.database.destroy", Scope::Admin, told::DELETE, "database {name}", "Destroy a database and its libjects while the Librarian is stopped {name}.", librarian::librarian_database_destroy),
+    did("librarian.database.set", Scope::Admin, told::CHANGE, "database {name}", "Change a database's settings {name, readers?, writers?, authentication? (strong, simple), backupPath?, versions? (1-100)}.", librarian::librarian_database_set),
+    did("librarian.database.register", Scope::Admin, told::REGISTER, "database {name}", "Register a database in the Clearinghouse {name}.", librarian::librarian_database_register),
+    did("librarian.database.unregister", Scope::Admin, told::UNREGISTER, "database {name}", "Take a database out of the Clearinghouse {name}.", librarian::librarian_database_unregister),
     m("librarian.libjects", Scope::Read, "A database's libjects by name, who has each checked out and when each last changed {database, match?, checkedOut?, offset?, limit? (100)} -> {libjects, total}.", librarian::librarian_libjects),
-    m("librarian.libject.checkin", Scope::Operate, "Check a libject in without new contents {database, name}.", librarian::librarian_libject_checkin),
-    m("librarian.backup", Scope::Operate, "Back up every database that has a backup path now -> [{database, ok, error?}].", librarian::librarian_backup),
+    did("librarian.libject.checkin", Scope::Operate, told::CHECK, "{name} in to database {database}", "Check a libject in without new contents {database, name}.", librarian::librarian_libject_checkin),
+    did("librarian.backup", Scope::Operate, told::BACK_UP, "the Librarian's databases", "Back up every database that has a backup path now -> [{database, ok, error?}].", librarian::librarian_backup),
     m("rbs.status", Scope::Read, "The Remote Batch Service's name, port, the partner it runs with and how received data is taken now.", rbs::rbs_status),
     m("rbs.partners", Scope::Read, "Communication partners, as Show Partner shows them (the SIGNON statement to administrators only).", rbs::rbs_partners),
     m("rbs.statistics", Scope::Read, "Show Statistics {sinceReset?} -> {counts, text, started, since, now}.", rbs::rbs_statistics),
-    m("rbs.statistics.reset", Scope::Operate, "Reset the incremental statistics, while the service is started.", rbs::rbs_statistics_reset),
-    m("rbs.partner.delete", Scope::Admin, "Delete a communication partner while the service is started {name}.", rbs::rbs_partner_delete),
-    m("rbs.port.put", Scope::Admin, "Add or change the RS-232-C port while the service is started {port: {name, description?, duplex (full, half), speed, autodialer, autostart, address}}.", rbs::rbs_port_put),
-    m("rbs.port.delete", Scope::Admin, "Delete the RS-232-C port while the service is started.", rbs::rbs_port_delete),
-    m("rbs.interpretation.set", Scope::Admin, "Set Interpretation until the service stops {interpretation: {default, fileType?, dcn? ({print, punch} or null), etx?}}; each interpretation is dp, wp, xns or uninterpreted.", rbs::rbs_interpretation_set),
+    did("rbs.statistics.reset", Scope::Operate, told::RESET, "the Remote Batch Service's statistics", "Reset the incremental statistics, while the service is started.", rbs::rbs_statistics_reset),
+    did("rbs.partner.delete", Scope::Admin, told::DELETE, "communication partner {name}", "Delete a communication partner while the service is started {name}.", rbs::rbs_partner_delete),
+    did("rbs.port.put", Scope::Admin, told::CHANGE, "the Remote Batch Service's port {port.name}", "Add or change the RS-232-C port while the service is started {port: {name, description?, duplex (full, half), speed, autodialer, autostart, address}}.", rbs::rbs_port_put),
+    did("rbs.port.delete", Scope::Admin, told::DELETE, "the Remote Batch Service's port", "Delete the RS-232-C port while the service is started.", rbs::rbs_port_delete),
+    did("rbs.interpretation.set", Scope::Admin, told::CHANGE, "the Remote Batch Service's interpretation", "Set Interpretation until the service stops {interpretation: {default, fileType?, dcn? ({print, punch} or null), etx?}}; each interpretation is dp, wp, xns or uninterpreted.", rbs::rbs_interpretation_set),
     m("pcfs.status", Scope::Read, "The PC File Service's name, session limit, net shares, sessions, open files and statistics.", pcfs::pcfs_status),
-    m("pcfs.set", Scope::Admin, "Change the name PCs call the service by and how many may use it at once {name?, sessionLimit? (1 to 20)}; a started service starts again.", pcfs::pcfs_set),
-    m("pcfs.share.add", Scope::Admin, "Offer a directory to PCs {volume, pathname, name? (its pathname if PCs can use that), password? (8 characters), rights? (read, write, readWrite, writeCreate, readWriteCreate)} -> {name}.", pcfs::pcfs_share_add),
-    m("pcfs.share.change", Scope::Admin, "Change a net share for PCs that connect from now on {name, password?, rights?}.", pcfs::pcfs_share_change),
-    m("pcfs.share.remove", Scope::Admin, "Take a net share off the list and away from the PCs that use it {name}.", pcfs::pcfs_share_remove),
-    m("pcfs.file.close", Scope::Operate, "Close a file PCs have open {volume, pathname}.", pcfs::pcfs_file_close),
-    m("pcfs.statistics.reset", Scope::Operate, "Reset the statistics {volume?}.", pcfs::pcfs_statistics_reset),
+    did("pcfs.set", Scope::Admin, told::CHANGE, "the PC File Service's name or session limit", "Change the name PCs call the service by and how many may use it at once {name?, sessionLimit? (1 to 20)}; a started service starts again.", pcfs::pcfs_set),
+    did("pcfs.share.add", Scope::Admin, told::ADD, "net share {name}", "Offer a directory to PCs {volume, pathname, name? (its pathname if PCs can use that), password? (8 characters), rights? (read, write, readWrite, writeCreate, readWriteCreate)} -> {name}.", pcfs::pcfs_share_add),
+    did("pcfs.share.change", Scope::Admin, told::CHANGE, "net share {name}", "Change a net share for PCs that connect from now on {name, password?, rights?}.", pcfs::pcfs_share_change),
+    did("pcfs.share.remove", Scope::Admin, told::REMOVE, "net share {name}", "Take a net share off the list and away from the PCs that use it {name}.", pcfs::pcfs_share_remove),
+    did("pcfs.file.close", Scope::Operate, told::CLOSE, "{pathname} on {volume}", "Close a file PCs have open {volume, pathname}.", pcfs::pcfs_file_close),
+    did("pcfs.statistics.reset", Scope::Operate, told::RESET, "the PC File Service's statistics[ for {volume}]", "Reset the statistics {volume?}.", pcfs::pcfs_statistics_reset),
     m("gws.status", Scope::Read, "The 850/860 Gateway Service's configuration, line state and statistics.", gws::gws_status),
-    m("gws.config.put", Scope::Admin, "Add or change the configuration while the service is started {clerk, duplex? (full, half), speed?, address}.", gws::gws_config_put),
-    m("gws.config.delete", Scope::Admin, "Delete the configuration while the service is started.", gws::gws_config_delete),
+    did("gws.config.put", Scope::Admin, told::CHANGE, "the 850/860 Gateway Service's configuration", "Add or change the configuration while the service is started {clerk, duplex? (full, half), speed?, address}.", gws::gws_config_put),
+    did("gws.config.delete", Scope::Admin, told::DELETE, "the 850/860 Gateway Service's configuration", "Delete the configuration while the service is started.", gws::gws_config_delete),
     m("cms.status", Scope::Read, "The Communications Monitoring Service's profile, the ports it can watch, the working logs and whether logging.", cms::cms_status),
-    m("cms.profile.set", Scope::Admin, "Change the monitoring profile while the service is started; logging stops {profile: {protocol?, level?, bytes?, entries?, comment?, statistics?, format?, line?, logName?, remote? ({dir, maxLogs, every} or null)}}.", cms::cms_profile_set),
-    m("cms.logging.start", Scope::Operate, "Start Logging into the next working log -> {log, lineReset}.", cms::cms_logging_start),
-    m("cms.logging.stop", Scope::Operate, "Stop Logging.", cms::cms_logging_stop),
+    did("cms.profile.set", Scope::Admin, told::CHANGE, "the monitoring profile", "Change the monitoring profile while the service is started; logging stops {profile: {protocol?, level?, bytes?, entries?, comment?, statistics?, format?, line?, logName?, remote? ({dir, maxLogs, every} or null)}}.", cms::cms_profile_set),
+    did("cms.logging.start", Scope::Operate, told::START, "communications logging", "Start Logging into the next working log -> {log, lineReset}.", cms::cms_logging_start),
+    did("cms.logging.stop", Scope::Operate, told::STOP, "communications logging", "Stop Logging.", cms::cms_logging_stop),
     m("cms.log", Scope::Read, "A working log as Show Log shows it {log: 1 or 2, format? (hex, octal, ascii, ebcdic)} -> {text, entries}.", cms::cms_log),
     m("adobe.systems", Scope::Read, "The Adobe Service's clients in a call and its AR systems, with their parameters, fields and update lists.", adobe::adobe_systems),
-    m("adobe.system.set", Scope::Admin, "Change an AR system's location, next submit number or update times while the service is started {name, host?, directory?, nextSubmit?, start?, stop? (hh:mm:ss)}.", adobe::adobe_system_set),
-    m("adobe.system.register", Scope::Admin, "Register an AR system in the Clearinghouse {name (fully qualified)}.", adobe::adobe_system_register),
-    m("adobe.system.unregister", Scope::Admin, "Unregister an AR system {name (fully qualified)}.", adobe::adobe_system_unregister),
-    m("adobe.system.update", Scope::Operate, "Put an AR system's ARs on its update list: all, or {first, last}.", adobe::adobe_system_update),
+    did("adobe.system.set", Scope::Admin, told::CHANGE, "AR system {name}", "Change an AR system's location, next submit number or update times while the service is started {name, host?, directory?, nextSubmit?, start?, stop? (hh:mm:ss)}.", adobe::adobe_system_set),
+    did("adobe.system.register", Scope::Admin, told::REGISTER, "AR system {name}", "Register an AR system in the Clearinghouse {name (fully qualified)}.", adobe::adobe_system_register),
+    did("adobe.system.unregister", Scope::Admin, told::UNREGISTER, "AR system {name}", "Unregister an AR system {name (fully qualified)}.", adobe::adobe_system_unregister),
+    did("adobe.system.update", Scope::Operate, told::SCHEDULE, "updates of AR system {name}", "Put an AR system's ARs on its update list {name, first?, last?}: all with neither number.", adobe::adobe_system_update),
     m("adobe.system.description", Scope::Read, "An AR system's description file {name} -> {text}.", adobe::adobe_system_description),
-    m("adobe.system.destroy", Scope::Admin, "Destroy an AR system while the service is not started {name}.", adobe::adobe_system_destroy),
+    did("adobe.system.destroy", Scope::Admin, told::DELETE, "AR system {name}", "Destroy an AR system while the service is not started {name}.", adobe::adobe_system_destroy),
     m("sessions.list", Scope::Admin, "Who is logged on to the management API, from where and as what.", sessions_list),
-    m("sessions.end", Scope::Admin, "Log somebody off the management API {id}.", sessions_end),
-    m("executive.run", Scope::Admin, "Type into an enabled Executive and return what it shows {input}.", executive_run),
-    m("executive.open", Scope::Admin, "Open an enabled Executive that stays between calls; returns {id, output}.", executive_open),
+    did("sessions.end", Scope::Admin, told::LOG_OFF, "{name}", "Log somebody off the management API {id} -> {name}.", sessions_end),
+    by_service("executive.run", Scope::Admin, "Type into an enabled Executive and return what it shows {input}.", executive_run),
+    by_service("executive.open", Scope::Admin, "Open an enabled Executive that stays between calls; returns {id, output}.", executive_open),
     m("executive.send", Scope::Admin, "Type keys into an open Executive (RETURN ends a line) and return what it shows {id, keys, wait? (ms)} -> {output, open}.", executive_send),
     m("executive.read", Scope::Admin, "What an open Executive has shown since the last call, waiting up to wait ms (default 250) {id, wait?} -> {output, open}.", executive_read),
     m("executive.close", Scope::Admin, "Log off an open Executive {id}.", executive_close),
@@ -347,16 +361,7 @@ pub fn dispatch(server: &Arc<Server>, caller: &Caller, method: &str, params: &Va
         return Err(bad("params must be an object"));
     }
     let r = (m.run)(&Call { server, caller, params });
-    // An open Executive's keys and screens are not logged one by one:
-    // its opening and closing are, and its commands as at any Executive.
-    // Nor is looking at who is logged on, which changes nothing.
-    if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read" | "sessions.list") {
-        let what = in_words(m, params, &caller.name);
-        match &r {
-            Ok(_) => server.log("Management", &what),
-            Err(f) => server.log_failure("Management", &format!("{what} refused: {}", f.message)),
-        }
-    }
+    told::tell(server, m, &caller.name, params, &r);
     r
 }
 
@@ -364,22 +369,6 @@ pub fn dispatch(server: &Arc<Server>, caller: &Caller, method: &str, params: &Va
 fn named_service(text: &str) -> Option<Service> {
     let text = text.trim();
     Service::ALL.into_iter().find(|s| s.name().eq_ignore_ascii_case(text) || s.acronym().eq_ignore_ascii_case(text))
-}
-
-/// A call as the log tells it: what the method does, to what, and who
-/// asked: "Stop a run service: Mail Service (Alice Ames:PARC:Xerox)".
-pub(super) fn in_words(m: &Method, params: &Value, caller: &str) -> String {
-    let does = m.summary.split(['{', ';', ':', '(', '.']).next().unwrap_or(m.name);
-    let does = does.split(", as ").next().unwrap_or(does).split(" -> ").next().unwrap_or(does).trim();
-    let text = |k: &str| params.get(k).and_then(Value::as_str);
-    let object = match text("service") {
-        Some(a) => Some(named_service(a).map_or(a, |s| s.name())),
-        None => ["drawer", "name", "printer", "server", "system", "domain", "entry", "volume"].iter().find_map(|k| text(k)),
-    };
-    match object {
-        Some(o) => format!("{does}: {o} ({caller})"),
-        None => format!("{does} ({caller})"),
-    }
 }
 
 // --- System and server ---
@@ -397,7 +386,6 @@ fn server_stop(c: &Call) -> Result<Value, Fault> {
     if !c.server.request_stop_allowed() {
         return Err(refused("This server is stopped from the program that runs it."));
     }
-    c.server.log("Server", "Stopped from the manager.");
     c.server.request_stop();
     Ok(Value::Null)
 }
@@ -1339,10 +1327,12 @@ fn sessions_list(c: &Call) -> Result<Value, Fault> {
 
 fn sessions_end(c: &Call) -> Result<Value, Fault> {
     let id = c.params.get("id").and_then(Value::as_u64).ok_or_else(|| bad("\"id\" (a number) is required"))?;
-    if !c.server.management.sessions.end(id) {
+    let open = &c.server.management.sessions;
+    let name = open.list().iter().find(|s| s.id == id).and_then(|s| super::caller(c.server, s)).map(|p| p.name);
+    if !open.end(id) {
         return Err(refused("They are not logged on any more."));
     }
-    Ok(Value::Null)
+    Ok(json!({ "name": name }))
 }
 
 // --- The Executive ---
@@ -1409,6 +1399,7 @@ fn executive_run(c: &Call) -> Result<Value, Fault> {
         let user = crate::exec::User { name: c.caller.name.clone(), admin: true, key: None };
         s.info.set_user(Some(user.clone()), true);
         s.logon = crate::exec::Logon::Enabled(user);
+        s.did("logged on");
         s.run();
     }
     Ok(json!({"output": t.out}))

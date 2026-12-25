@@ -56,8 +56,6 @@ pub struct Outgoing {
     /// The other end's last acknowledge and allocation numbers.
     acked: u16,
     alloc: u16,
-    /// How many packets went again.
-    pub resent: u64,
 }
 
 impl Outgoing {
@@ -110,7 +108,6 @@ impl Outgoing {
         if let Some(oldest) = self.queue.front_mut() {
             if oldest.sent.is_some_and(|at| why == Why::Probed || now.saturating_sub(at) >= RESEND) {
                 oldest.sent = Some(now);
-                self.resent += 1;
                 go.push(Piece { cc: oldest.piece.cc | SEND_ACK, ..oldest.piece.clone() });
             }
         }
@@ -165,7 +162,6 @@ mod tests {
         // the acknowledgement makes room for.
         o.heard(3, 20);
         assert_eq!(seqs(&o.take(Why::Turn, RESEND)), [(3, true), (5, true), (6, false), (7, true)]);
-        assert_eq!(o.resent, 2);
         // A probe need not wait.
         assert_eq!(seqs(&o.take(Why::Probed, RESEND)), [(3, true)]);
     }

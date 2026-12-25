@@ -267,7 +267,6 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Va
     })?;
     let Some(whole) = all.item() else {
         let number = incomplete::keep(&host, &all, number).map_err(|e| refused(format!("Cannot store {name}: {e}")))?;
-        c.server.log("File Service", &format!("Part of {name} stored in {} on {} from the manager", d.drawer, d.volume));
         return Ok(json!({"name": name, "incomplete": number}));
     };
     let item = whole.map_err(|_| refused(format!("The parts of {name} do not fit together; one is of another edition of the file.")))?;
@@ -282,7 +281,6 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Va
     if let Some(n) = number {
         std::fs::remove_file(incomplete::path(&host, n)).map_err(|e| refused(format!("Cannot delete the incomplete {name}: {e}")))?;
     }
-    c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
     Ok(json!({"name": name, "version": version, "items": count(&item), "size": size}))
 }
 
@@ -344,7 +342,6 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     let version = version(c)?;
     let items = count(&it);
     let (name, version, size) = store(c, &d, &parts, &it, version)?;
-    c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
     Ok(json!({"name": name, "version": version, "items": items, "size": size}))
 }
 
@@ -426,7 +423,6 @@ pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
     let gone = if entry.is_dir { std::fs::remove_dir_all(&entry.path) } else { std::fs::remove_file(&entry.path) };
     gone.map_err(|e| refused(format!("Cannot delete {}: {e}", String::from_utf8_lossy(&entry.name()))))?;
     d.tree.set_meta(&node, Meta::default()).map_err(|e| refused(e.to_string()))?;
-    c.server.log("File Service", &format!("{} deleted from {} on {} from the manager", String::from_utf8_lossy(&entry.name()), d.drawer, d.volume));
     Ok(Value::Null)
 }
 
@@ -478,6 +474,5 @@ fn relocate(c: &Call, how: Relocation) -> Result<Value, Fault> {
         Fail::Insertion(InsertionProblem::LoopInHierarchy) => refused(format!("A folder cannot be {done} into itself.")),
         other => refused(store_failure(&other)),
     })?;
-    c.server.log("File Service", &format!("{shown} {done} from {} on {} to {} on {} from the manager", src.drawer, src.volume, dst.drawer, dst.volume));
     Ok(json!({"name": shown, "version": version_of(&made)}))
 }

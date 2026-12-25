@@ -213,6 +213,18 @@ pub fn set_boot_rows(m: &mut Options, rows: &[String]) {
     m.insert(format!("{PREFIX}.boot_files_set"), "true".into());
 }
 
+/// What a network service says in the server log.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LogLine {
+    /// Something was done.
+    Event(String),
+    /// Something failed: the line is marked so.
+    Failure(String),
+}
+
+/// Takes a line of the server log and its source, by which it is shown.
+pub type Logger = std::sync::Arc<dyn Fn(&str, LogLine) + Send + Sync>;
+
 /// The services a machine sees.
 #[derive(Clone, Default)]
 pub struct Services {
@@ -307,8 +319,8 @@ pub struct Services {
     pub pup_net: u8,
     /// Whether the Pup Service itself is started (gateway info, name lookup, echo).
     pub pup: bool,
-    /// Where network service events are logged: `(source, message)`.
-    pub logger: Option<std::sync::Arc<dyn Fn(&str, &str) + Send + Sync>>,
+    /// Where what the network services log goes.
+    pub logger: Option<Logger>,
     /// Where boot requests are counted (List Boot Statistics) and kept.
     pub boot_stats: std::sync::Arc<crate::boot_service::Stats>,
     /// When the server started (Unix seconds): the boot time Network

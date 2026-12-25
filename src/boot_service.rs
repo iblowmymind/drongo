@@ -290,9 +290,8 @@ impl BootService {
     }
 
     /// Read the profile and set up the database, as at Boot Service
-    /// startup; each message goes to `log`.
+    /// startup; what is wrong goes to `log`.
     pub fn activate(&self, profile: &str, log: &dyn Fn(&str)) {
-        log("Activating Files In Database.");
         let text = match self.find(profile).map(std::fs::read) {
             Some(Ok(b)) => String::from_utf8_lossy(&b).into_owned(),
             _ => {

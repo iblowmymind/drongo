@@ -50,7 +50,7 @@ impl Refused {
         }
         drop(l);
         if left_out > 0 {
-            self.log.tell(&format!("{left_out} more refused requests, repeated or too many to list, came after those above."));
+            self.log.tell(&format!("{left_out} more refused requests not listed."));
         }
         if new {
             self.log.tell(&line);
@@ -228,7 +228,7 @@ mod tests {
         assert_eq!(lines.lock().unwrap().len(), LINES);
         lines.lock().unwrap().clear();
         r.tell("the same".into(), start + AGAIN);
-        assert_eq!(*lines.lock().unwrap(), ["1980 more refused requests, repeated or too many to list, came after those above.", "the same"]);
+        assert_eq!(*lines.lock().unwrap(), ["1980 more refused requests not listed.", "the same"]);
     }
 
     #[test]

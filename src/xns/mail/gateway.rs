@@ -304,8 +304,8 @@ impl Client for Incoming {
         }
     }
 
-    fn unfinished(&self) -> Option<String> {
-        (!self.got.is_empty()).then(|| format!("{} bytes of a message came", self.got.len()))
+    fn unfinished(&self) -> Option<u64> {
+        (!self.got.is_empty()).then_some(self.got.len() as u64)
     }
 }
 

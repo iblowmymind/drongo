@@ -483,7 +483,7 @@ fn rename_service(s: &mut Session) -> Outcome {
 }
 
 fn start(s: &mut Session) -> Outcome {
-    if let Err(e) = s.server.start_service(Service::CommunicationsMonitoring) {
+    if let Err(e) = s.start_service(Service::CommunicationsMonitoring) {
         return say(s, super::commands::refusal(e));
     }
     on_start(s)
@@ -496,7 +496,7 @@ fn stop(s: &mut Session) -> Outcome {
         s.server.cms.complete_filing();
         say(s, "Done.")?;
     }
-    if let Err(e) = s.server.stop_service(Service::CommunicationsMonitoring) {
+    if let Err(e) = s.stop_service(Service::CommunicationsMonitoring) {
         return say(s, super::commands::refusal(e));
     }
     say(s, "Communications Monitoring Service is stopped.")

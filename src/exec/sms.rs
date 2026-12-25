@@ -483,7 +483,7 @@ fn backup(s: &mut Session) -> Outcome {
 /// start with its own.
 fn start(s: &mut Session) -> Outcome {
     let restored = s.confirm_default("Restore configuration from backup?", false)? && restore(s)?;
-    let _ = s.server.start_service(Service::ServerMonitor);
+    let _ = s.start_service(Service::ServerMonitor);
     s.say(if restored { "Starting Server Monitor with backup configuration." } else { "Starting Server Monitor with local configuration." })?;
     if s.server.sms.servers().unwrap_or_default().is_empty() {
         s.say(NO_SERVERS)?;
@@ -512,7 +512,7 @@ fn restore(s: &mut Session) -> Result<bool, Stop> {
 }
 
 fn stop(s: &mut Session) -> Outcome {
-    let _ = s.server.stop_service(Service::ServerMonitor);
+    let _ = s.stop_service(Service::ServerMonitor);
     say(s, "This Server Monitor is now stopped.")
 }
 

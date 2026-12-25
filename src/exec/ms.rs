@@ -609,7 +609,7 @@ pub(super) fn close_down(s: &mut Session, immediately: bool) -> Result<bool, Sto
     if mail.is_gateway() {
         s.say("Stopping the Mail Gateway")?;
     }
-    let _ = s.server.stop_service(Service::Mail);
+    let _ = s.stop_service(Service::Mail);
     Ok(true)
 }
 

@@ -131,7 +131,7 @@ pub fn on_start(s: &mut Session) -> Outcome {
 }
 
 fn start(s: &mut Session) -> Outcome {
-    if let Err(e) = s.server.start_service(Service::Gateway) {
+    if let Err(e) = s.start_service(Service::Gateway) {
         return say(s, super::commands::refusal(e));
     }
     on_start(s)
@@ -141,7 +141,7 @@ fn stop(s: &mut Session) -> Outcome {
     // Either answer stops it now: Drongo has no activity to wait for but
     // the call in progress, which ends.
     let _ = s.confirm("Disconnect active users?")?;
-    if let Err(e) = s.server.stop_service(Service::Gateway) {
+    if let Err(e) = s.stop_service(Service::Gateway) {
         return say(s, super::commands::refusal(e));
     }
     s.server.gws.stop(true);

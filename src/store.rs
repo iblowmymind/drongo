@@ -111,7 +111,6 @@ struct Loaded {
 
 pub struct FileStore {
     shares: Mutex<Vec<Loaded>>,
-    pub log: Vec<String>,
 }
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -329,22 +328,12 @@ pub fn pattern(pat: &str, name: &str) -> bool {
 
 impl FileStore {
     pub fn new(shares: Vec<Share>) -> FileStore {
-        let mut log = Vec::new();
         let loaded: Vec<Loaded> = shares.into_iter().enumerate().map(|(k, share)| {
             let mut l = Loaded { share, entries: Vec::new(), scanned: None };
             l.scan(k);
             l
         }).collect();
-        for l in &loaded {
-            log.push(format!(
-                "ftp: [{}]<{}> = {} ({} files)",
-                l.share.server,
-                l.share.volume,
-                l.share.dir.display(),
-                l.entries.len(),
-            ));
-        }
-        FileStore { shares: Mutex::new(loaded), log }
+        FileStore { shares: Mutex::new(loaded) }
     }
 
     /// The servers named by the shares, in order, without repeats (as given).

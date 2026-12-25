@@ -49,10 +49,7 @@ pub fn librarian_database_create(c: &Call) -> Result<Value, Fault> {
         return Err(bad("Illegal database name.  Special characters not allowed."));
     }
     match c.server.librarian.create(name) {
-        Ok(true) => {
-            c.server.log("Librarian Service", &format!("Database {name} created."));
-            Ok(Value::String(name.to_string()))
-        }
+        Ok(true) => Ok(Value::String(name.to_string())),
         Ok(false) => Err(refused(format!("{name} already exists."))),
         Err(e) => Err(refused(e.to_string())),
     }

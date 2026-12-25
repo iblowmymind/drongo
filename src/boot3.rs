@@ -106,7 +106,7 @@ pub struct Boot3 {
     eftp: BTreeMap<u8, Eftp>,
     bol: Vec<u16>,
     bol_next: u64,
-    pub log: Vec<String>,
+    pub log: Vec<crate::services::LogLine>,
 }
 
 /// The Alto Ethernet boot loader (`bootLoaderProgram` from
@@ -265,11 +265,7 @@ impl Boot3 {
     fn settle(&mut self, who: Asker, bfn: u16, outcome: Outcome) {
         let file = self.files.get(&bfn).map(|f| f.file.as_str());
         let requests = &self.stats.requests;
-        if outcome == Outcome::Sent {
-            requests.note(who, false, u64::from(bfn), file, outcome);
-        } else if let Some(line) = requests.refuse(who, false, u64::from(bfn), file, outcome) {
-            self.log.push(line);
-        }
+        self.log.extend(requests.settle(who, false, u64::from(bfn), file, outcome));
     }
 
     /// The boot directory, as the replies' data: for each boot file, its
@@ -361,7 +357,6 @@ impl Boot3 {
                 // replies, 5 ms apart; the NetExec takes every reply that
                 // comes while it listens.
                 let packets = self.directory();
-                self.log.push(format!("boot directory request from {from:o}: {} packets", packets.len()));
                 for (k, data) in packets.into_iter().enumerate() {
                     let f = self.pup(src_host, dst_net, from, socket, MISC_SOCKET, BOOT_DIRECTORY_REPLY, [frame[4], frame[5]], &data);
                     self.pending.push(Due { at: now + 2_000_000 + k as u64 * 5_000_000, frame: f, eftp: false });
@@ -374,7 +369,6 @@ impl Boot3 {
                 let Some(words) = self.find(who, bfn) else { return true };
                 // Nothing acknowledges it, so sent is all that is known.
                 self.settle(who, bfn, Outcome::Sent);
-                self.log.push(format!("microcode request for {bfn:o} from {from:o}: {} words", words.len()));
                 // Its earlier transfers are over; other machines' go on.
                 self.eftp.remove(&from);
                 self.pending.retain(|p| p.to() != from);
@@ -394,7 +388,6 @@ impl Boot3 {
                 let bfn = frame[5];
                 let Some(words) = self.find(who, bfn) else { return true };
                 // A repeated request restarts a transfer to the same requester.
-                self.log.push(format!("boot file request for {bfn:o} from {from:o}: {} words", words.len()));
                 self.eftp.insert(from, Eftp { bfn, dst_net, src_host, socket, data: words, seq: 0, ending: false, tries: 0 });
                 self.eftp_send(from, now);
                 true
@@ -405,7 +398,6 @@ impl Boot3 {
                     return true;
                 }
                 if e.ending {
-                    self.log.push(format!("boot file sent to {from:o}"));
                     let bfn = e.bfn;
                     self.settle(who, bfn, Outcome::Sent);
                     self.eftp.remove(&from);

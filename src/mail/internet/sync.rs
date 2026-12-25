@@ -76,9 +76,7 @@ pub fn link(server: &Server, mailbox: &str, l: Link) -> Result<(), String> {
     }
     let l = l.tidy().map_err(|w| w.text().to_string())?;
     let tried = attempt(&l, now_unix()).map_err(|e| e.to_string())?;
-    m.keep_account(&server.prefix.sealer, mailbox, &l, tried.inbox, tried.start, &tried.found).map_err(|e| e.to_string())?;
-    server.log(SOURCE, &format!("{mailbox} linked an internet mail account."));
-    Ok(())
+    m.keep_account(&server.prefix.sealer, mailbox, &l, tried.inbox, tried.start, &tried.found).map_err(|e| e.to_string())
 }
 
 /// Look at every account whose turn it is, each on its own thread, and send

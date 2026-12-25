@@ -555,13 +555,6 @@ impl Leaf {
         let allocate = (p.id >> 24) as u8;
         let control = ((p.id >> 8) & 0xff) as u8;
         let send_seq = p.id as u8;
-        net.log(format!(
-            "leaf: control {control} seq {send_seq}, {} bytes from {:o}#{:o}#{:o}",
-            p.data.len(),
-            p.src.net,
-            p.src.host,
-            p.src.socket
-        ));
         let _ = allocate;
         let mut conns = self.conns.lock().unwrap();
         // An Open that is neither the next packet nor the last one again
@@ -724,7 +717,7 @@ mod tests {
         let share = super::super::store::Share { server: "phylum".into(), volume: "LISP".into(), dir: base.clone() };
         let leaf = Leaf::new(Arc::new(FileStore::new(vec![share])), Some("phylum".into()), 0);
         let (tx, sent) = std::sync::mpsc::channel();
-        let (net, _) = super::super::start_pup_services(super::super::Output::Ethernet3(tx), 0, Default::default(), 0, 0, true, &std::collections::BTreeSet::new());
+        let (net, _) = super::super::start_pup_services(super::super::Output::Ethernet3(tx), 0, Default::default(), 0, 0, &std::collections::BTreeSet::new());
         let me = PupAddr { net: 0, host: 0o100, socket: 0o4321 };
         let packet = |control: u8, seq: u8, data: Vec<u8>| {
             let id = (control as u32) << 8 | seq as u32;

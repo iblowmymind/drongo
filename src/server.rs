@@ -727,7 +727,7 @@ impl Server {
         v.retain(|x| !before.contains(x));
         self.put_on_network(&mut st);
         drop(st);
-        self.log("Server", "Proceeded from the interrupt before running services.");
+        self.log("Server", "Proceeded from the interrupt.");
         v
     }
 
@@ -919,8 +919,8 @@ impl Server {
     fn starting(&self, s: Service, startup: ServiceStartup) {
         match s {
             Service::Boot => {
-                let profile = crate::boot_service::PROFILE_FILE;
-                self.boot.activate(profile, &|m| self.log("Boot Service", m));
+                self.log("Boot Service", "Activating Files In Database.");
+                self.activate_boot_files();
             }
             Service::InternetworkRouting => {
                 self.irs.set_here(self.here(), &self.name());
@@ -991,7 +991,13 @@ impl Server {
                 self.answer_at(s, &self.management.door, "management", crate::api::app(&me));
             }
             Service::PcFile => self.pcfs_starting(),
-            Service::Clearinghouse | Service::File | Service::Time | Service::Pup => {}
+            Service::Time => {
+                // SDS 14 GVDS TimeServerImpl.
+                if crate::store::now_unix() + self.clock_offset() + crate::SECONDS_1901_TO_1970 < i64::from(crate::WEDGED_BEFORE) {
+                    self.log_failure(s.name(), "Local System Time is invalid.  Local System Time must be fixed to enable full Time Service functionality.");
+                }
+            }
+            Service::Clearinghouse | Service::File | Service::Pup => {}
         }
     }
 
@@ -1141,8 +1147,6 @@ impl Server {
             self.stopping(s);
         }
         self.put_on_network(&mut st);
-        drop(st);
-        self.log("Server", &format!("{} disabled.", s.name()));
         Ok(())
     }
 
@@ -1151,7 +1155,6 @@ impl Server {
         self.prefix.set_active(s, true)?;
         let _ = self.run_service(s);
         let _ = self.start_service(s);
-        self.log("Server", &format!("{} enabled.", s.name()));
         Ok(())
     }
 
@@ -1176,8 +1179,6 @@ impl Server {
         }
         st.run.insert(s, to);
         self.put_on_network(&mut st);
-        drop(st);
-        self.log("Server", &format!("{} {}.", s.name(), if to == Run::Started { "started" } else { "stopped" }));
         Ok(())
     }
 
@@ -1185,10 +1186,13 @@ impl Server {
     /// changed profile or new boot file is served at once.
     pub fn reload_boot_profile(&self) {
         if self.state(Service::Boot) == Some(Run::Started) {
-            let profile = crate::boot_service::PROFILE_FILE;
-            self.boot.activate(profile, &|m| self.log("Boot Service", m));
+            self.activate_boot_files();
             self.refresh_services();
         }
+    }
+
+    fn activate_boot_files(&self) {
+        self.boot.activate(crate::boot_service::PROFILE_FILE, &|m| self.log("Boot Service", m));
     }
 
     /// Put the services back on the network as they are configured now
@@ -1359,9 +1363,11 @@ impl Server {
             pup,
             logger: Some({
                 let me = self.me.clone();
-                Arc::new(move |source: &str, message: &str| {
-                    if let Some(s) = me.upgrade() {
-                        s.log(source, message);
+                Arc::new(move |source: &str, line: crate::services::LogLine| {
+                    let Some(s) = me.upgrade() else { return };
+                    match line {
+                        crate::services::LogLine::Event(m) => s.log(source, &m),
+                        crate::services::LogLine::Failure(m) => s.log_failure(source, &m),
                     }
                 })
             }),

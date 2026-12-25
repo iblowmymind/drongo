@@ -16,11 +16,10 @@ const TIMING_MARK: u8 = 5;
 const TIMING_MARK_REPLY: u8 = 6;
 
 pub(super) fn listen(net: &Arc<PupNet>, host: u8, gateway: Arc<dyn Gateway>) {
-    let log = net.clone();
-    bsp::listen(net, host, SOCKET, Arc::new(move |c| serve(c, gateway.as_ref(), &|l| log.log(l))));
+    bsp::listen(net, host, SOCKET, Arc::new(move |c| serve(c, gateway.as_ref())));
 }
 
-fn serve(c: &Conn, gateway: &dyn Gateway, log: &dyn Fn(String)) -> Result<(), Closed> {
+fn serve(c: &Conn, gateway: &dyn Gateway) -> Result<(), Closed> {
     let from = format!("Pup {:o}#{:o}#", c.remote.net, c.remote.host);
     let (keys, output) = match gateway.open(Gate::Executive, Caller::Unnamed(&from)) {
         Ok(Terminal { keys: Keys::Bytes(keys), output }) => (keys, output),
@@ -33,7 +32,6 @@ fn serve(c: &Conn, gateway: &dyn Gateway, log: &dyn Fn(String)) -> Result<(), Cl
             return c.flush();
         }
     };
-    log(format!("telnet: {from} opened an Executive"));
     let done = AtomicBool::new(false);
     std::thread::scope(|s| {
         let done = &done;

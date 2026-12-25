@@ -131,7 +131,9 @@ fn a_caller_calls_only_what_their_scope_allows_and_changes_are_logged_under_thei
     let r = call(&s, &admin, "services.stop", json!({"service": "chs"}));
     assert_eq!(r["error"]["message"], "Clearinghouse Service is already stopped.");
     let log = call(&s, &read, "server.log", json!({"limit": 5}));
-    assert!(log["result"].as_array().unwrap().iter().any(|l| l["source"] == "Management" && l["message"] == "Stop a run service: Clearinghouse Service (Operator)"), "{log}");
+    assert!(log["result"].as_array().unwrap().iter().any(|l| l["source"] == "Management" && l["message"] == "Operator stopped Clearinghouse Service."), "{log}");
+    let lines = log["result"].as_array().unwrap().iter().filter(|l| l["message"].as_str().unwrap().contains("Clearinghouse Service")).count();
+    assert_eq!(lines, 2, "one for the stop and one for the refusal: {log}");
 }
 
 #[test]
@@ -426,7 +428,9 @@ fn an_administrator_sees_who_is_logged_on_and_logs_them_off() {
     assert_eq!(all, [("Dunnock", false), ("Ada:Drongo:Xerox", true)]);
     assert_eq!(there.call("server.info", Value::Null).0, 200);
     let id = r["result"][0]["id"].clone();
-    assert_eq!(here.call("sessions.end", json!({ "id": id })).1["result"], Value::Null);
+    assert_eq!(here.call("sessions.end", json!({ "id": id })).1["result"], json!({"name": "Dunnock"}));
+    let log = answered(call(&s, &caller("Ada", Scope::Admin), "server.log", json!({"limit": 1}))).unwrap();
+    assert_eq!(log[0]["message"], "Ada:Drongo:Xerox logged off Dunnock.", "{log}");
     assert_eq!(there.call("server.info", Value::Null).0, 401);
 }
 
@@ -690,6 +694,25 @@ fn internet_accounts_are_an_administrators_and_one_that_does_not_answer_is_not_l
     assert_eq!(call(&s, &admin, "mail.internet", Value::Null)["result"], json!({"allowed": true, "accounts": [], "waiting": 0}));
     let r = call(&s, &admin, "mail.internet.unlink", json!({"mailbox": "Ada"}));
     assert_eq!(r["error"]["message"], "Ada:Drongo:Xerox has no linked account.", "{r}");
+}
+
+/// The Manager asks for these again and again while a page is open: the
+/// log once had a line for each time ("Whether internet mail is allowed,
+/// the linked accounts, and how many recipients wait").
+#[test]
+fn looking_at_a_page_of_the_manager_logs_nothing_and_a_change_logs_one_line() {
+    let s = server("quiet");
+    let admin = caller("Ada:Drongo:Xerox", Scope::Admin);
+    let last = || answered(call(&s, &admin, "server.log", json!({"limit": 1}))).unwrap()[0]["id"].as_i64().unwrap();
+    let from = last();
+    for method in methods::METHODS.iter().filter(|m| matches!(m.told, methods::told::Told::Nothing) && !m.name.starts_with("executive.")) {
+        call(&s, &admin, method.name, Value::Null);
+    }
+    assert_eq!(last(), from, "{}", call(&s, &admin, "server.log", json!({"after": from})));
+    call(&s, &admin, "mail.internet.allow", json!({"allowed": true}));
+    let lines = answered(call(&s, &admin, "server.log", json!({"after": from}))).unwrap();
+    let lines: Vec<&str> = lines.as_array().unwrap().iter().map(|l| l["message"].as_str().unwrap()).collect();
+    assert_eq!(lines, ["Ada:Drongo:Xerox turned internet mail on."]);
 }
 
 /// GlobalView shows a user's Inbasket only when MailTransport GetLocations
@@ -1575,14 +1598,6 @@ fn a_log_line_that_says_something_failed_is_marked() {
     let lines = call(&s, &admin, "server.log", json!({"after": from}));
     let marks: Vec<bool> = lines["result"].as_array().unwrap().iter().filter(|l| l["source"] == "Management").map(|l| l["failed"].as_bool().unwrap()).collect();
     assert_eq!(marks, [false, true], "the second is refused: {lines}");
-}
-
-#[test]
-fn what_the_log_tells_of_a_call_is_words_and_never_how_the_method_answers() {
-    for m in methods::METHODS {
-        let told = methods::in_words(m, &Value::Null, "Operator");
-        assert!(!told.contains("->") && !told.contains('{'), "{}: {told}", m.name);
-    }
 }
 
 /// Rule: what a printer can be set to is checked before anything is

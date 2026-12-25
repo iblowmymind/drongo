@@ -63,7 +63,10 @@ fn set(s: &mut Session) -> Outcome {
     let was = on(s);
     let now = s.confirm_default("Allow internet mail", was)?;
     match s.server.mail.allow_internet(now) {
-        Ok(()) => s.say("Done.").map_err(Stop::from),
+        Ok(()) => {
+            s.did(if now { "turned internet mail on" } else { "turned internet mail off" });
+            s.say("Done.").map_err(Stop::from)
+        }
         Err(e) => problem(s, &e.to_string()),
     }
 }
@@ -83,8 +86,12 @@ fn link(s: &mut Session) -> Outcome {
     let password = s.ask_with("Password", Echo::Hidden)?;
     let days = s.ask_until("Days of earlier mail to bring in", "0", |t| t.parse::<u32>().map_err(|_| "Invalid number"))?;
     s.say("Trying the account...")?;
+    let what = format!("linked {address} to mailbox {mailbox}");
     match sync::link(&s.server, &mailbox, Link { address, login, password, at, days }) {
-        Ok(()) => s.say("Done.").map_err(Stop::from),
+        Ok(()) => {
+            s.did(&what);
+            s.say("Done.").map_err(Stop::from)
+        }
         Err(why) => problem(s, &why),
     }
 }
@@ -96,7 +103,10 @@ fn unlink(s: &mut Session) -> Outcome {
         return Ok(());
     }
     match s.server.mail.unlink(&mailbox) {
-        Ok(_) => s.say("Done.").map_err(Stop::from),
+        Ok(_) => {
+            s.did(&format!("unlinked {} from mailbox {mailbox}", a.address));
+            s.say("Done.").map_err(Stop::from)
+        }
         Err(e) => problem(s, &e.to_string()),
     }
 }

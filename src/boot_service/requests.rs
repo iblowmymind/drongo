@@ -5,6 +5,7 @@
 //! A machine asks again and again, often by broadcast, until it is
 //! answered; those repeats are counted on one entry.
 
+use crate::services::LogLine;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
@@ -84,19 +85,23 @@ impl Requests {
         self.note_at(crate::store::now_unix(), from, xns, number, file, outcome)
     }
 
-    /// A request that gets no file: the line for the log, once for all its
-    /// repeats.
-    pub(crate) fn refuse(&self, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) -> Option<String> {
+    /// Record what became of a request: the line for the server log, once
+    /// for all its repeats.
+    pub(crate) fn settle(&self, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) -> Option<LogLine> {
+        if !self.note(from, xns, number, file, outcome) {
+            return None;
+        }
         let shown = file.unwrap_or("its file");
-        let why = match outcome {
-            Outcome::NoMapping => "no mapping has that number".into(),
-            Outcome::FileMissing => format!("{shown} is not on the File Service"),
-            Outcome::FileEmpty => format!("{shown} is empty"),
-            Outcome::ServiceOff if xns => "the Boot Service is not started".into(),
-            Outcome::ServiceOff => "the Boot and Pup Services are not both started".into(),
-            Outcome::Failed | Outcome::Sent => format!("the machine stopped answering while {shown} was sent"),
-        };
-        self.note(from, xns, number, file, outcome).then(|| format!("boot file {number:o} asked for by {from}: {why}"))
+        let asked = format!("{from} asked for boot file {number:o}");
+        Some(match outcome {
+            Outcome::Sent => LogLine::Event(format!("{shown} sent to {from}.")),
+            Outcome::NoMapping => LogLine::Event(format!("{asked}: no mapping.")),
+            Outcome::ServiceOff if xns => LogLine::Event(format!("{asked}: the Boot Service is not started.")),
+            Outcome::ServiceOff => LogLine::Event(format!("{asked}: the Boot and Pup Services are not both started.")),
+            Outcome::FileMissing => LogLine::Failure(format!("{asked}: {shown} is not on the File Service.")),
+            Outcome::FileEmpty => LogLine::Failure(format!("{asked}: {shown} is empty.")),
+            Outcome::Failed => LogLine::Failure(format!("{from} stopped answering while {shown} was sent.")),
+        })
     }
 
     fn note_at(&self, now: i64, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) -> bool {

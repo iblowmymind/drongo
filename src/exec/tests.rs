@@ -468,6 +468,18 @@ fn an_unloaded_service_is_not_run_and_stays_off_the_active_list() {
 
 
 #[test]
+fn what_a_user_does_to_a_service_is_one_line_of_the_log_under_their_name() {
+    let srv = server("told");
+    tom_administers(&srv);
+    let from: i64 = srv.prefix.config.lock().query_row("SELECT max(id) FROM log", [], |r| r.get(0)).unwrap();
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rstop service\r1\ry\r", false);
+    let c = srv.prefix.config.lock();
+    let mut q = c.prepare("SELECT message FROM log WHERE id > ? ORDER BY id").unwrap();
+    let log: Vec<String> = q.query_map([from], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+    assert_eq!(log, ["logged on.", "stopped Clearinghouse Service.", "logged off."].map(|did| format!("Tom Sawyer:Drongo:Xerox {did}")), "{out}");
+}
+
+#[test]
 fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back() {
     let d = std::env::temp_dir().join(format!("drongo-exec-expunge-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

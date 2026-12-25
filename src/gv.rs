@@ -17,7 +17,8 @@
 //! members.
 
 use super::bsp::{Closed, Conn, Reader};
-use super::services::Account;
+use super::catalog::Service;
+use super::services::{Account, LogLine};
 use super::{bsp, PupNet};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -35,7 +36,7 @@ pub(super) fn listen<'a>(net: &Arc<PupNet>, accounts: &[Account], directory: Opt
     let connects = sites.map(|(name, host)| (format!("{}.pa", name.to_ascii_lowercase()), format!("{network:o}#{host:o}#"))).collect();
     let registry = Grapevine { individuals, groups: HashMap::new(), connects, stamp: [network, primary, 0x7f, 0, 0, 0], directory };
     let logger = net.clone();
-    bsp::listen(net, primary, ENQUIRY, Arc::new(move |c| registry.serve(c, &|l| logger.log(l))));
+    bsp::listen(net, primary, ENQUIRY, Arc::new(move |c| registry.serve(c, &|l| logger.log(Service::Pup.name(), l))));
     let reply = net.clone();
     net.listen(primary, POLL, Arc::new(move |p| {
         if p.ptype == 1 {
@@ -140,7 +141,7 @@ impl Grapevine {
         }
     }
 
-    pub fn serve(&self, c: &Conn, log: &dyn Fn(String)) -> Result<(), Closed> {
+    pub fn serve(&self, c: &Conn, log: &dyn Fn(LogLine)) -> Result<(), Closed> {
         let mut r = Reader::new(c);
         loop {
             let op = r.word()?;
@@ -156,7 +157,9 @@ impl Grapevine {
                         Some(want) if want != key => vec![BAD_PASSWORD, INDIVIDUAL],
                         Some(_) => vec![DONE, INDIVIDUAL],
                     };
-                    log(format!("gv: authenticate {name} -> {}", if out[0] == DONE { "ok" } else { "refused" }));
+                    if out[0] != DONE {
+                        log(LogLine::Failure(format!("Grapevine credentials of {name} were refused.")));
+                    }
                     out
                 }
                 OP_EXPAND | OP_READ_MEMBERS | OP_READ_OWNERS | OP_READ_FRIENDS | OP_CHECK_STAMP => {
@@ -207,13 +210,9 @@ impl Grapevine {
                     }
                 }
                 _ => {
-                    log(format!("gv: unhandled operation {op} {name}"));
                     vec![BAD_OPERATION, NOT_FOUND]
                 }
             };
-            if op != OP_AUTHENTICATE {
-                log(format!("gv: operation {op} {name} -> {}", out[0]));
-            }
             c.write(&out)?;
             c.flush()?;
         }

@@ -2,6 +2,7 @@
 //! written to answer Cedar 6.1's STP (STPImpl.mesa) as an IFS did.
 
 use super::bsp::{Closed, Conn, Token};
+use super::services::LogLine;
 use super::store::{now_unix, ftp_date, pup_time, Entry, FileStore, Request};
 use super::xns::courier::FileSource;
 use super::xns::spool::Spool;
@@ -153,6 +154,11 @@ fn send_cmd(c: &Conn, mark: u8, code: u8, text: &str, eoc: bool) -> Result<(), C
     Ok(())
 }
 
+/// Who asks, for the server log.
+fn who(pl: &[(String, String)]) -> &str {
+    prop(pl, "user-name").filter(|u| !u.is_empty()).unwrap_or("A Pup FTP user")
+}
+
 impl Ftp {
     fn request(&self, pl: &[(String, String)]) -> Option<Request> {
         let default_dir = prop(pl, "connect-name").or_else(|| prop(pl, "user-name")).map(|u| u.split('.').next().unwrap_or(u).to_string());
@@ -160,14 +166,12 @@ impl Ftp {
         Request::parse(prop(pl, "directory"), body, prop(pl, "version"), default_dir.as_deref())
     }
 
-    pub fn serve(&self, c: &Conn, log: &dyn Fn(String)) -> Result<(), Closed> {
-        log(format!("ftp: connection from {:?}", c.remote));
+    pub fn serve(&self, c: &Conn, log: &dyn Fn(LogLine)) -> Result<(), Closed> {
         loop {
             let mark = read_mark(c)?;
             let (body, _) = if mark == M_EOC { (Vec::new(), M_EOC) } else { read_until_mark(c)? };
             match mark {
                 M_VERSION => {
-                    log(format!("ftp: version {}", String::from_utf8_lossy(body.get(1..).unwrap_or(&[]))));
                     send_cmd(c, M_VERSION, 1, &self.herald, true)?;
                     c.flush()?;
                 }
@@ -175,7 +179,6 @@ impl Ftp {
                 M_RETRIEVE | M_NEW_ENUMERATE | M_ENUMERATE | M_DELETE => self.lookup_command(c, mark, &parse_plist(&body), log)?,
                 M_NEW_STORE | M_STORE => self.store_command(c, mark, &parse_plist(&body), log)?,
                 _ => {
-                    log(format!("ftp: unhandled command mark {mark:o}"));
                     send_cmd(c, M_NO, R_BAD_COMMAND, "Unimplemented command", true)?;
                     c.flush()?;
                 }
@@ -183,11 +186,10 @@ impl Ftp {
         }
     }
 
-    fn lookup_command(&self, c: &Conn, mark: u8, pl: &[(String, String)], log: &dyn Fn(String)) -> Result<(), Closed> {
+    fn lookup_command(&self, c: &Conn, mark: u8, pl: &[(String, String)], log: &dyn Fn(LogLine)) -> Result<(), Closed> {
         let desired: Vec<String> = pl.iter().filter(|(k, _)| k == "desired-property").map(|(_, v)| v.clone()).collect();
         let req = self.request(pl);
         let files = req.as_ref().map(|r| self.store.lookup(self.server.as_deref(), r)).unwrap_or_default();
-        log(format!("ftp: {} {:?} -> {} file(s)", match mark { M_RETRIEVE => "retrieve", M_DELETE => "delete", M_ENUMERATE => "enumerate", _ => "directory" }, req, files.len()));
         if files.is_empty() {
             match &req {
                 Some(r) if !self.store.volume_exists(self.server.as_deref(), &r.comps[0]) => {
@@ -225,7 +227,7 @@ impl Ftp {
                     if m == M_YES {
                         match self.store.delete(f) {
                             Ok(()) => {
-                                log(format!("ftp: deleted {}", f.full()));
+                                log(LogLine::Event(format!("{} deleted {}.", who(pl), f.full())));
                                 send_cmd(c, M_YES, 0, "Deleted", false)?
                             }
                             Err(_) => send_cmd(c, M_NO, R_ACCESS_DENIED, "Access denied", false)?,
@@ -246,7 +248,6 @@ impl Ftp {
                     if m == M_YES {
                         match FileSource::open(&f.path, false) {
                             Ok(mut file) => {
-                                log(format!("ftp:   sending {} ({} bytes)", f.full(), file.len()));
                                 c.mark(M_HERE_IS_FILE)?;
                                 let sent = loop {
                                     match file.read_piece(SEND_PIECE) {
@@ -274,11 +275,12 @@ impl Ftp {
         }
     }
 
-    fn store_command(&self, c: &Conn, mark: u8, pl: &[(String, String)], log: &dyn Fn(String)) -> Result<(), Closed> {
+    fn store_command(&self, c: &Conn, mark: u8, pl: &[(String, String)], log: &dyn Fn(LogLine)) -> Result<(), Closed> {
         let req = self.request(pl);
         let target = req.as_ref().and_then(|r| self.store.store_target(self.server.as_deref(), r));
         let Some((_, mut entry)) = target else {
-            log(format!("ftp: store {req:?} refused"));
+            let name = prop(pl, "name-body").or_else(|| prop(pl, "server-filename")).unwrap_or("a file");
+            log(LogLine::Failure(format!("{} was refused storing {name}.", who(pl))));
             send_cmd(c, M_NO, R_ACCESS_DENIED, "Access denied", true)?;
             return c.flush();
         };
@@ -306,7 +308,7 @@ impl Ftp {
             let date = entry.date.clone();
             match data.and_then(|d| self.store.store_spool(entry, d, &date)) {
                 Ok(e) => {
-                    log(format!("ftp: stored {} ({} bytes)", e.full(), e.size));
+                    log(LogLine::Event(format!("{} stored {}.", who(pl), e.full())));
                     send_cmd(c, M_YES, 0, "Transfer complete", true)?;
                 }
                 Err(e) => send_cmd(c, M_NO, R_NOT_COMPLETED, &e.to_string(), true)?,
@@ -336,12 +338,10 @@ pub fn lookup_file(net: &Arc<PupNet>, host: u8, store: Arc<FileStore>, server: O
             d.extend_from_slice(&pup_time(&f.date).to_be_bytes());
             d.extend_from_slice(&(f.size as u32).to_be_bytes());
             net2.send(0o201, p.id, p.src, host, 0o61, &d);
-            net2.log(format!("lookupfile: {name} -> {}", f.full()));
         } else {
             let mut d = vec![0, 0];
             d.extend_from_slice(b"File not found");
             net2.send(0o202, p.id, p.src, host, 0o61, &d);
-            net2.log(format!("lookupfile: {name} -> not found"));
         }
     }));
 }

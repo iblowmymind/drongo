@@ -477,7 +477,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show RS232C Port Statistics | yes | yes |  | checked (Services 11.2 ECSOperatorCommandImpl4 11; ECS: Services 11.2 ECServiceConfig read: asynchronous and host ports with "All ports", a host port's controller and devices) |
 | Show Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 6: the log chosen under "Select Scavenger Log", the latest offered; entries 9 and 13 give the order of its lines; entry 18 ends with "No problems found." or "End of log.") |
 | Show Server |  |  | yes | checked, done (SDS 14 scsx ShowServer and Register -s; the Network Number grouping follows Services, not read from Register) |
-| Show Server Log |  |  |  | checked (SDS 14 SCImpl.ShowLog) |
+| Show Server Log |  |  |  | checked (SDS 14 SCImpl.ShowLog); a line says who did what, the user first and in the past tense, as SDS 14 wrote "Changed Password for User" and "Started Service" after the user's name (`TextIOImpl`, the Clearinghouse's texts). One action is one line of the user's; the service's own Xerox texts stand beside it. Not logged: what only looks, and single packets, calls and connections (tests `looking_at_a_page_of_the_manager_logs_nothing_and_a_change_logs_one_line`, `every_method_that_changes_something_is_told_in_the_log_and_none_that_looks`) |
 | Show Server Monitor Configuration | yes | yes |  | checked (Services 11.2 SMOperatorImpl 33) |
 | Show Service Profile |  |  | yes | checked (SDS 14 PSExecSvcProfileImpl.ShowProfile; GVDS PS Executive, see Print Service) |
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |

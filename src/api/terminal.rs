@@ -127,6 +127,7 @@ impl Terminals {
                     let user = crate::exec::User { name: name.clone(), admin: true, key: None };
                     s.info.set_user(Some(user.clone()), true);
                     s.logon = crate::exec::Logon::Enabled(user);
+                    s.did("logged on");
                     s.run();
                 }
                 let (lock, ready) = &*ended;

@@ -34,7 +34,7 @@ fn network() -> (crate::PupNet, std::sync::mpsc::Receiver<Vec<u8>>) {
         router: None,
         zone: None,
         stats: None,
-        wire3: Mutex::default(),
+        wire3: std::sync::Mutex::default(),
     };
     (net, rx)
 }
@@ -138,7 +138,7 @@ fn a_volume_named_as_another_object_does_not_take_its_entry_over_at_start() {
     db.create_domain("Xerox", "Dunnock").unwrap();
     add_user(&db, &ada, "secret", None, "Ada").unwrap();
     let share = |server: &str| crate::store::Share { server: server.into(), volume: "Drawer".into(), dir: dir.clone() };
-    let told = Arc::new(Mutex::new(Vec::new()));
+    let told = Arc::new(std::sync::Mutex::new(Vec::new()));
     let counters = Arc::new(Counters::default());
     let t = told.clone();
     counters.refusals.set(Arc::new(move |w: &str| t.lock().unwrap().push(w.to_string())));
@@ -162,7 +162,7 @@ fn a_server_and_its_volumes_do_not_register_over_an_alias_or_another_machines_se
     let dir = std::env::temp_dir().join(format!("drongo-xns-in-use-{}", std::process::id()));
     let name = |o: &str| Name::new(o, "Dunnock", "Xerox");
     let run = |db: &Arc<chs::Database>, server: &str, volumes: &[&str]| {
-        let told = Arc::new(Mutex::new(Vec::new()));
+        let told = Arc::new(std::sync::Mutex::new(Vec::new()));
         let counters = Arc::new(Counters::default());
         let t = told.clone();
         counters.refusals.set(Arc::new(move |w: &str| t.lock().unwrap().push(w.to_string())));

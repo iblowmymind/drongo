@@ -58,6 +58,7 @@ pub use input::{ask_helped, ask_on, ask_plain, choice_list, parse_choices, Echo,
 use input::{Keys, Typed};
 
 use crate::catalog::Service;
+use crate::server::Refused;
 use crate::server::{ExecInfo, Server};
 use std::io;
 use std::sync::Arc;
@@ -398,6 +399,28 @@ impl<'a> Session<'a> {
         self.server.genesis()
     }
 
+    /// Log what the user did, in the past tense: "Tom Sawyer:Hill:Xerox
+    /// stopped Mail Service."
+    pub fn did(&self, what: &str) {
+        if let Some(u) = self.user() {
+            self.server.log("Executive", &format!("{} {what}.", u.name));
+        }
+    }
+
+    /// Start a run service for the user.
+    fn start_service(&self, svc: Service) -> Result<(), Refused> {
+        self.server.start_service(svc)?;
+        self.did(&format!("started {}", svc.name()));
+        Ok(())
+    }
+
+    /// Stop a run service for the user.
+    fn stop_service(&self, svc: Service) -> Result<(), Refused> {
+        self.server.stop_service(svc)?;
+        self.did(&format!("stopped {}", svc.name()));
+        Ok(())
+    }
+
     pub fn user(&self) -> Option<&User> {
         match &self.logon {
             Logon::Off => None,
@@ -501,10 +524,7 @@ impl<'a> Session<'a> {
             }
             self.info.touch();
         }
-        if let Some(u) = self.user() {
-            let line = format!("{} logged off", u.name);
-            self.server.log("Executive", &line);
-        }
+        self.did("logged off");
     }
 
     /// Read and run one command line.

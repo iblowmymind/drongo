@@ -45,7 +45,7 @@ pub struct Server(Listener<Echoed>);
 
 impl Default for Server {
     fn default() -> Self {
-        Server(Listener::new("Echo"))
+        Server(Listener::new("Network"))
     }
 }
 

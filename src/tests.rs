@@ -125,7 +125,7 @@ fn xns_boot_over_spp() {
 #[test]
 fn servers_stop_with_the_machine() {
     let (tx, _rx) = channel();
-    let (net, _) = start_pup_services(Output::Ethernet3(tx), PUP_NET, services::Services::default(), 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, _) = start_pup_services(Output::Ethernet3(tx), PUP_NET, services::Services::default(), 0, 0, &std::collections::BTreeSet::new());
     let (done_tx, done) = channel();
     let done_tx = Mutex::new(done_tx);
     bsp::listen(&net, 1, 0o777, Arc::new(move |c: &bsp::Conn| {
@@ -152,7 +152,7 @@ fn an_abandoned_spp_boot_is_forgotten_when_the_requester_starts_another() {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, _rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, &std::collections::BTreeSet::new());
     let request = |connection: u16| {
         let mut f = vec![0xff; 6];
         f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 3]);
@@ -202,6 +202,9 @@ fn names_and_time() {
 fn pup_time_uses_the_time_servers_own_offset() {
     let s = services::Services { pup_time: true, ..Default::default() };
     let me = [0, 0, 0xaa, 1, 2, 3];
+    let told = Arc::new(Mutex::new(Vec::new()));
+    let t = told.clone();
+    let s = services::Services { logger: Some(Arc::new(move |_: &str, l| t.lock().unwrap().push(l))), ..s };
     let mut link = LocalLink::start_with_time_clock(s, -40 * 365 * 86_400, 3600, me);
     let p = Pup { ptype: 0o206, id: 10, dst: PupAddr { net: 0, host: 0, socket: 4 }, src: PupAddr { net: 0, host: 0o100, socket: 0o777 }, data: Vec::new() };
     let mut f = vec![0xff; 6];
@@ -222,6 +225,7 @@ fn pup_time_uses_the_time_servers_own_offset() {
     let served = u32::from_be_bytes(reply.data[0..4].try_into().unwrap()) as i64;
     let expected = store::now_unix() + 3600 + SECONDS_1901_TO_1970;
     assert!((served - expected).abs() < 5, "served {served}, expected about {expected}");
+    assert!(told.lock().unwrap().is_empty(), "an answer is no event of the log: {told:?}");
 }
 
 /// Multi-host Pup FTP over the 3 Mb/s Ethernet bridge: two servers sharing
@@ -432,7 +436,7 @@ fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
     echo[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
     echo[30..32].copy_from_slice(&ECHO_REQUEST.to_be_bytes());
     echo[32..36].copy_from_slice(b"ping");
-    let reply = xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).expect("an echo reply");
+    let reply = xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None).expect("an echo reply");
     assert_eq!(reply[5], IDP_ECHO);
     assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), ECHO_REPLY);
     assert_eq!(&reply[32..36], b"ping");
@@ -442,15 +446,15 @@ fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
     // violation (6) from the echo socket (Services 11.2 Pilot
     // EchoServerImpl.1), as does another packet type there.
     echo[30..32].copy_from_slice(&ECHO_REPLY.to_be_bytes());
-    let e = xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).expect("an error packet");
+    let e = xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None).expect("an error packet");
     let p = xns::idp::Packet::parse(&e).unwrap();
     assert_eq!((p.ptype, p.src.socket, &p.data[..4]), (xns::error::ERROR, XNS_ECHO_SOCKET, &[0u8, 6, 0, 0][..]));
     assert_eq!(&p.data[4..], &echo[..]);
     echo[5] = xns::idp::PEX;
-    assert_eq!(xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).map(|e| e[5]), Some(xns::error::ERROR));
+    assert_eq!(xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None).map(|e| e[5]), Some(xns::error::ERROR));
     // None to a broadcast.
     echo[10..16].copy_from_slice(&[0xff; 6]);
-    assert!(xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None, &|_| {}).is_none());
+    assert!(xns_echo_or_time(&echo, xns::idp::Here::default(), false, 0, None).is_none());
 }
 
 #[test]
@@ -484,8 +488,8 @@ fn xns_time_v1_v2_responses() {
     t2[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
     t2[36..38].copy_from_slice(&2u16.to_be_bytes());
     t2[38..40].copy_from_slice(&1u16.to_be_bytes());
-    assert!(xns_echo_or_time(&t2, xns::idp::Here::default(), false, 0, None, &|_| {}).is_none());
-    let reply = xns_echo_or_time(&t2, xns::idp::Here::default(), true, 0, None, &|_| {}).expect("XNS Time v2 should reply");
+    assert!(xns_echo_or_time(&t2, xns::idp::Here::default(), false, 0, None).is_none());
+    let reply = xns_echo_or_time(&t2, xns::idp::Here::default(), true, 0, None).expect("XNS Time v2 should reply");
     assert_eq!(reply.len(), 30 + 6 + 24);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), PEX_CLIENT_TIME);
     assert_eq!(u16::from_be_bytes([reply[36], reply[37]]), 2);
@@ -493,7 +497,7 @@ fn xns_time_v1_v2_responses() {
     assert_eq!(u16::from_be_bytes([reply[0], reply[1]]), xns_checksum(&reply[2..]));
     // The profile's zone: east 1:30, daylight time from day 90 to 300.
     let zone = time::Zone { east_minutes: 90, dst_start: 90, dst_end: 300 };
-    let reply = xns_echo_or_time(&t2, xns::idp::Here::default(), true, 0, Some(zone), &|_| {}).unwrap();
+    let reply = xns_echo_or_time(&t2, xns::idp::Here::default(), true, 0, Some(zone)).unwrap();
     let w = |i: usize| u16::from_be_bytes([reply[i], reply[i + 1]]);
     assert_eq!([w(44), w(46), w(48), w(50), w(52)], [1, 1, 30, 90, 300]);
     assert_eq!(time::Zone::parse("-8:00"), Some(-480));
@@ -506,7 +510,7 @@ fn xns_time_v1_v2_responses() {
     t1[5] = IDP_OLD_PEX;
     t1[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
     t1[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
-    let reply = xns_echo_or_time(&t1, xns::idp::Here::default(), true, 0, None, &|_| {}).expect("XNS Time v1 should reply");
+    let reply = xns_echo_or_time(&t1, xns::idp::Here::default(), true, 0, None).expect("XNS Time v1 should reply");
     assert_eq!(reply.len(), 30 + 6 + 16);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), 2);
 }
@@ -523,7 +527,7 @@ fn the_old_time_answer_gives_the_zone_and_goes_to_whoever_asks_without_a_version
         p[5] = ptype;
         p[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
         p[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
-        let reply = xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, Some(zone), &|_| {}).expect("an answer in the old form");
+        let reply = xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, Some(zone)).expect("an answer in the old form");
         let w = |i: usize| u16::from_be_bytes([reply[i], reply[i + 1]]);
         assert_eq!((reply.len(), reply[5], w(34)), (30 + 6 + 16, ptype, 2));
         assert_eq!([w(40), w(42), w(44)], [0x8000 | 1 << 8 | 30, 90, 300]);
@@ -545,7 +549,7 @@ fn a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it() {
     t2[36..38].copy_from_slice(&2u16.to_be_bytes());
     t2[38..40].copy_from_slice(&1u16.to_be_bytes());
     let before_1968 = i64::from(WEDGED_BEFORE) - SECONDS_1901_TO_1970 - store::now_unix() - 1;
-    let ask = |p: &[u8], offset| xns_echo_or_time(p, xns::idp::Here::default(), true, offset, None, &|_| {});
+    let ask = |p: &[u8], offset| xns_echo_or_time(p, xns::idp::Here::default(), true, offset, None);
     assert!(ask(&t2, before_1968).is_some());
     let mut broadcast = t2.clone();
     broadcast[18..24].copy_from_slice(&[0xff; 6]);
@@ -567,13 +571,13 @@ fn another_time_server_can_set_its_clock_by_this_one() {
     p[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
     p[36..38].copy_from_slice(&2u16.to_be_bytes());
     p[38..40].copy_from_slice(&INTERNAL_TIME_REQUEST.to_be_bytes());
-    let reply = xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, None, &|_| {}).expect("a time server answers another");
+    let reply = xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, None).expect("a time server answers another");
     let long = |i: usize| i64::from(u32::from_be_bytes([reply[i], reply[i + 1], reply[i + 2], reply[i + 3]]));
     assert_eq!((reply.len(), long(36)), (30 + 6 + 16, 0x0002_000c), "version 2, type 12");
     assert!((long(40) - SECONDS_1901_TO_1970 - store::now_unix()).abs() <= 1);
     assert_eq!((long(44), long(48)), (10, 1), "10 ms off at most, and set once");
     p[39] = 5;
-    assert!(xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, None, &|_| {}).is_none(), "nobody resets it without credentials");
+    assert!(xns_echo_or_time(&p, xns::idp::Here::default(), true, 0, None).is_none(), "nobody resets it without credentials");
 }
 
 /// Whatever a guest puts on the wire, the servers stay up: a frame that
@@ -644,7 +648,7 @@ fn an_spp_boot_closes_right_after_its_last_page_without_being_asked() {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, &std::collections::BTreeSet::new());
     let me = [0, 0, 0xaa, 1, 2, 3];
     let theirs = 0x4321u16;
     let frame = |idp: Vec<u8>| {
@@ -705,7 +709,7 @@ fn germ_boot(lose: Option<u16>, repeat: bool) -> (Vec<u32>, bool) {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, &std::collections::BTreeSet::new());
     let theirs = 0x4321u16;
     let frame = |idp: Vec<u8>| [&[0xff; 6][..], &[0, 0, 0xaa, 1, 2, 3], &ET_XNS, &idp].concat();
     let mut request = vec![0u8; 30];
@@ -785,7 +789,7 @@ fn an_spp_boot_sends_no_page_until_the_requester_acknowledges_the_connection() {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, &std::collections::BTreeSet::new());
     let mut f = vec![0xff; 6];
     f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 3]);
     f.extend_from_slice(&ET_XNS);
@@ -815,7 +819,7 @@ fn an_spp_boot_sends_page_0_unasked_when_the_system_packet_goes_unacknowledged()
     let bf = BootFile::parse(&format!("xns AA000E21 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, &std::collections::BTreeSet::new());
     let mut f = vec![0xff; 6];
     f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 4]);
     f.extend_from_slice(&ET_XNS);
@@ -880,7 +884,7 @@ fn an_spp_boot_retransmits_an_unacknowledged_page_and_isolates_repeated_requests
     let bf = BootFile::parse(&format!("xns AA000E22 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, &std::collections::BTreeSet::new());
     let me = [0, 0, 0xaa, 1, 2, 5];
     let theirs = 0x5555u16;
     let frame = |idp: Vec<u8>| {

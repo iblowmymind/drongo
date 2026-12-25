@@ -3,8 +3,9 @@
 //! and over SPP (each page pulled by an acknowledgement), and Pup EFTP.
 
 use super::xns::idp;
+use crate::catalog::Service;
 use crate::boot_service::requests::{Asker, Outcome};
-use super::{hex, smash_checksum, store, BootFile, Pup, PupNet, ET_XNS};
+use super::{smash_checksum, store, BootFile, Pup, PupNet, ET_XNS};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 use std::sync::mpsc::{channel, RecvTimeoutError};
@@ -98,37 +99,33 @@ impl Boot {
     /// server is on.
     pub(super) fn read(&self, net: &PupNet, from: Asker, xns: bool, number: u64) -> Option<(String, Vec<u8>)> {
         if !(if xns { self.xns_on } else { self.pup_on }) {
-            self.refuse(net, from, xns, number, None, Outcome::ServiceOff);
+            self.settle(net, from, xns, number, None, Outcome::ServiceOff);
             return None;
         }
         let bf = self.files.iter().find(|b| b.xns == xns && b.number == number);
         let data = bf.and_then(|b| std::fs::read(b.path(&self.store)?).ok());
         self.stats.count(xns, number, data.as_ref().is_some_and(|d| !d.is_empty()));
         let Some(bf) = bf else {
-            self.refuse(net, from, xns, number, None, Outcome::NoMapping);
+            self.settle(net, from, xns, number, None, Outcome::NoMapping);
             return None;
         };
         let Some(data) = data else {
-            self.refuse(net, from, xns, number, Some(&bf.file), Outcome::FileMissing);
+            self.settle(net, from, xns, number, Some(&bf.file), Outcome::FileMissing);
             return None;
         };
         if data.is_empty() {
-            self.refuse(net, from, xns, number, Some(&bf.file), Outcome::FileEmpty);
+            self.settle(net, from, xns, number, Some(&bf.file), Outcome::FileEmpty);
             return None;
         }
         let germ = bf.file.to_ascii_lowercase().split('!').next().is_some_and(|n| n.ends_with(".germ"));
         Some((bf.file.clone(), if germ && xns { smash_checksum(&data) } else { data }))
     }
 
-    /// Record and log a request that gets no file.
-    fn refuse(&self, net: &PupNet, from: Asker, xns: bool, number: u64, file: Option<&str>, why: Outcome) {
-        if let Some(line) = self.stats.requests.refuse(from, xns, number, file, why) {
-            net.log(line);
+    /// Record and log what became of a request.
+    fn settle(&self, net: &PupNet, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) {
+        if let Some(line) = self.stats.requests.settle(from, xns, number, file, outcome) {
+            net.log(Service::Boot.name(), line);
         }
-    }
-
-    fn sent(&self, from: Asker, xns: bool, number: u64, file: &str) {
-        self.stats.requests.note(from, xns, number, Some(file), Outcome::Sent);
     }
 
     /// XNS Boot SimpleRequest (packet type 9): send the file in SimpleData
@@ -155,10 +152,7 @@ impl Boot {
                 self.spp_request(net, f, bfn, theirs);
                 return;
             }
-            t => {
-                net.log(format!("xns boot: request type {t} from {} not answered", hex(&src_mac)));
-                return;
-            }
+            _ => return,
         }
         let Some((name, data)) = self.read(net, Asker::Xns(src_mac), true, bfn) else { return };
         {
@@ -170,7 +164,6 @@ impl Boot {
         }
         let (me, net, idp) = (self.clone(), net.clone(), idp.to_vec());
         std::thread::spawn(move || {
-            net.log(format!("xns boot: sending {name} ({} bytes) to {}", data.len(), Asker::Xns(src_mac)));
             let mut offs: Vec<usize> = (0..data.len()).step_by(512).collect();
             offs.push(data.len());
             for (k, off) in offs.into_iter().enumerate() {
@@ -185,8 +178,7 @@ impl Boot {
                 net.frame(src_mac, ET_XNS, &idp::reply(&req, net.here, BOOT_PACKET, false, &body));
                 std::thread::sleep(Duration::from_millis(40));
             }
-            net.log(format!("xns boot: sent {name}"));
-            me.sent(Asker::Xns(src_mac), true, bfn, &name);
+            me.settle(&net, Asker::Xns(src_mac), true, bfn, Some(&name), Outcome::Sent);
             std::thread::sleep(Duration::from_secs(2));
             me.busy.lock().unwrap().retain(|x| *x != (src_mac, bfn));
         });
@@ -200,7 +192,6 @@ impl Boot {
         let idp = &f[14..];
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
         let Some((name, mut data)) = self.read(net, Asker::Xns(src_mac), true, bfn) else { return };
-        net.log(format!("xns boot: sending {name} ({} bytes) over SPP to {}", data.len(), Asker::Xns(src_mac)));
         // The germ takes only whole pages (BootChannelSPP: a data
         // packet of any other size is cGermFunnyPacket).
         data.resize(data.len().div_ceil(512).max(1) * 512, 0);
@@ -266,7 +257,6 @@ impl Boot {
                 let mut spp = me.spp.lock().unwrap();
                 match spp.get_mut(&(src_mac, theirs)).filter(|s| s.attempt == attempt) {
                     Some(s) if s.sent == 0 => {
-                        net.log(format!("xns boot: no acknowledgement of the system packet; sending page 0 of {}", s.name));
                         s.sent = 1;
                         s.last_page = Some(0);
                         s.last_tx = Instant::now();
@@ -295,7 +285,7 @@ impl Boot {
                         continue;
                     }
                     if s.retries >= SPP_MAX_RETRIES {
-                        me.refuse(&net, Asker::Xns(src_mac), true, s.number, Some(&s.name), Outcome::Failed);
+                        me.settle(&net, Asker::Xns(src_mac), true, s.number, Some(&s.name), Outcome::Failed);
                         spp.remove(&(src_mac, theirs));
                         return;
                     }
@@ -397,8 +387,7 @@ impl Boot {
                 };
                 if let Some(s) = removed {
                     net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_CONFIRM, ids, ack, 0, &[]));
-                    net.log(format!("xns boot: sent {} over SPP", s.name));
-                    self.sent(Asker::Xns(src_mac), true, s.number, &s.name);
+                    self.settle(net, Asker::Xns(src_mac), true, s.number, Some(&s.name), Outcome::Sent);
                 }
             }
             _ => {}
@@ -425,11 +414,7 @@ impl Boot {
             let mysock = 0o40000 + (him.socket & 0o7777);
             let (tx, rx) = channel::<(u8, u32)>();
             let tx = Mutex::new(tx);
-            let net3 = net.clone();
             net.listen(h, mysock, Arc::new(move |p: &Pup| {
-                if p.ptype != 0o31 {
-                    net3.log(format!("eftp boot: type {:o} id {} from {:o}#{:o}#{:o}", p.ptype, p.id, p.src.net, p.src.host, p.src.socket));
-                }
                 if p.src.host == him.host && p.src.socket == him.socket {
                     let _ = tx.lock().unwrap().send((p.ptype, p.id));
                 }
@@ -456,10 +441,8 @@ impl Boot {
                         }
                     }
                 }
-                net.log(format!("eftp boot: no acknowledgement for {seq}"));
                 false
             };
-            net.log(format!("eftp boot: sending {name} ({} bytes) to {from}", data.len()));
             let pages: Vec<&[u8]> = data.chunks(512).collect();
             let mut ok = true;
             for (seq, chunk) in pages.iter().enumerate() {
@@ -471,10 +454,9 @@ impl Boot {
             if ok {
                 xfer(0o32, pages.len() as u32, &[]);
                 net.send(0o32, pages.len() as u32, him, h, mysock, &[]);
-                net.log(format!("eftp boot: sent {name}"));
-                me.sent(from, false, bfn, &name);
+                me.settle(&net, from, false, bfn, Some(&name), Outcome::Sent);
             } else {
-                me.refuse(&net, from, false, bfn, Some(&name), Outcome::Failed);
+                me.settle(&net, from, false, bfn, Some(&name), Outcome::Failed);
             }
             net.unlisten(h, mysock);
             std::thread::sleep(Duration::from_secs(2));
