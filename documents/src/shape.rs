@@ -48,6 +48,9 @@ pub(super) struct Fill {
     /// Whether there is a gray in the pattern, not only a texture.
     pub gray: bool,
     pub ground: Option<u16>,
+    /// The gray and the textures the pattern is of, for paper.
+    pub shade: u8,
+    pub textures: [bool; 5],
 }
 
 /// The mark drawn at a point.
@@ -67,7 +70,8 @@ pub(super) enum Shape {
     /// sharpness, of 65536, says how near.
     Curve { from: Point, control: Point, to: Point, sharpness: u16, line: Line, ends: [End; 2] },
     Rectangle { area: Area, line: Option<Line>, fill: Option<Fill> },
-    Ellipse { area: Area, line: Option<Line>, fill: Option<Fill> },
+    /// `width` is its line's, also of one that is not drawn.
+    Ellipse { area: Area, width: i32, line: Option<Line>, fill: Option<Fill> },
     /// Its corners are in eighths of a point.
     Triangle { corners: [Point; 3], line: Option<Line>, fill: Option<Fill> },
     /// A slice of a pie: its center, and where its arc begins, has its
@@ -126,7 +130,9 @@ fn fill(node: Node<'_>) -> Result<Option<Fill>> {
         }
     }
     let ground = if gray == SOLID { Some(node.word(19)?) } else { None };
-    Ok(Some(Fill { pattern, gray: (1..SOLID).contains(&gray), color: node.word(18)?, ground }).filter(|f| f.ground.is_some() || f.pattern != [0; 4]))
+    let shade = if gray < SOLID { gray as u8 } else { 0 };
+    let textures = TEXTURES.map(|(bit, _)| shading & bit != 0);
+    Ok(Some(Fill { pattern, shade, textures, gray: (1..SOLID).contains(&gray), color: node.word(18)?, ground }).filter(|f| f.ground.is_some() || f.pattern != [0; 4]))
 }
 
 impl Shape {
@@ -157,7 +163,7 @@ impl Shape {
                 // grays, and all textures, let it show through.
                 const WHITE: u16 = 0;
                 let fill = fill(node)?.map(|f| Fill { ground: f.ground.or(f.gray.then_some(WHITE)), ..f });
-                Shape::Ellipse { area, line: line(node, 17)?, fill }
+                Shape::Ellipse { area, width: node.points(14)?, line: line(node, 17)?, fill }
             }
             Figure::Triangle => {
                 // Each number has a word of 65536ths before it, which the screen leaves out.

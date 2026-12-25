@@ -11,10 +11,12 @@ mod breaks;
 mod draw;
 mod extract;
 mod family;
+mod frame;
 mod grid;
 pub mod icon;
 mod illustration;
 mod image;
+mod interpress;
 mod layout;
 mod lexicon;
 mod older;
@@ -41,6 +43,7 @@ mod robustness;
 mod tests;
 
 pub use draw::{Picture, View};
+pub use interpress::Printing;
 pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 pub use symbols::Points;
@@ -268,7 +271,11 @@ impl Document {
                         picture.line(&line, view);
                     }
                 }
-                Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
+                Item::Begins | Item::Ends | Item::Caption(_) => {}
+                Item::Background { area, color, .. } => picture.fill(area, self.text.color(color)),
+                Item::Border(border) => picture.areas(border.areas(), self.text.color(border.stroke.color)),
+                Item::Rule(rule) => picture.areas(rule.areas(), self.text.color(rule.stroke.color)),
+                Item::Corner(Point { x, y }, color) => picture.set(x, y, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
                 Item::Illustration { area, drawn } => self.illustrations.draw(&mut picture, area, drawn, &resources.points, &mut |picture, held| {
                     // What is not there leaves its place empty.

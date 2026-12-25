@@ -1,6 +1,7 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
 
+use super::frame::{Border, Edge, Inside, Looks, Rule};
 use super::layout::Layout;
 use super::grid::Grid;
 use super::illustration::Artist;
@@ -13,9 +14,6 @@ use std::collections::HashSet;
 
 /// Deeper than this no editor nests a page.
 const DEEPEST: usize = 64;
-
-/// Among the looks of a frame.
-const TRANSPARENT: u16 = 0x100;
 
 /// A block of text on a page: where its window is and what it shows.
 #[derive(Debug, Clone, Copy)]
@@ -30,6 +28,8 @@ pub(super) struct Block {
     pub top: i32,
     /// If its text can go on in the next block.
     pub flows: bool,
+    /// If the text after it is on another page or in another column.
+    pub turns: bool,
     /// Whether its first lines keep the indent of a paragraph tab in the
     /// block before.
     pub hung: bool,
@@ -50,7 +50,7 @@ impl Block {
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, turns: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading) })
     }
 }
 
@@ -58,12 +58,23 @@ impl Block {
 #[derive(Debug, Clone)]
 pub(super) enum Item {
     Text(Block),
-    /// An area filled with a color of the document's table.
-    Fill(Area, u16),
+    /// A frame in the text begins or ends; what is in it prints above the
+    /// rest.
+    Begins,
+    Ends,
+    /// The background of a frame with this border, in a color of the
+    /// document's table.
+    Background { area: Area, border: Option<Border>, color: u16 },
+    /// The area of a caption in graphics. Only printers show it.
+    Caption(Area),
+    Border(Border),
+    /// A line of a table.
+    Rule(Rule),
+    /// A pixel the screen has where a dotted table and its frame meet.
+    Corner(Point, u16),
     /// A drawn shape with its box's corner.
     Shape { shape: Shape, x: i32, y: i32 },
     Image(Framed),
-    /// A drawing of Pro Illustrator, by its number.
     /// A drawing with its number.
     Illustration { area: Area, drawn: (Artist, u16) },
     /// The grid of a frame with this corner, and the area it is shown in.
@@ -75,14 +86,6 @@ pub(super) enum Item {
 enum Flow {
     Down,
     Across,
-}
-
-/// Whether a frame stands in the text or in another frame. The border of
-/// the first is inside its area, that of the second around its edge.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Inside {
-    Text,
-    Frame,
 }
 
 /// The space on each side of a frame, for captions, and the captions.
@@ -102,12 +105,32 @@ struct Column {
     margin: i32,
 }
 
+/// The lines of a table, in the order they are drawn.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Layer {
+    /// Under a heading that is divided.
+    Headings,
+    Rows,
+    /// Under all headings.
+    Header,
+    Columns,
+}
+
 /// What the lines of a table have in common.
 struct Table {
     columns: Vec<Column>,
     /// Where the lines between columns end.
     bottom: i32,
     color: u16,
+    /// Whether its frame has a border and stands in text.
+    framed: bool,
+    lines: Vec<(Layer, Rule)>,
+}
+
+impl Table {
+    fn line(&mut self, layer: Layer, stroke: Option<Stroke>, (x, y): (i32, i32), direction: Direction, len: i32) {
+        self.lines.extend(stroke.map(|stroke| (layer, Rule { stroke, x, y, direction, len, framed: self.framed })));
+    }
 }
 
 pub(super) struct Placing<'a> {
@@ -184,7 +207,9 @@ impl<'a> Placing<'a> {
                     let [left, right] = [child.points(10)?, child.points(11)?];
                     self.within(Area { x: x + left, y, width: width - left - right, height }, |placing| {
                         for frame in placing.children(child)? {
+                            placing.add(Item::Begins);
                             placing.shape(frame, x, y, Inside::Text, deeper)?;
+                            placing.add(Item::Ends);
                         }
                         Ok(())
                     })?;
@@ -209,8 +234,18 @@ impl<'a> Placing<'a> {
         Ok(())
     }
 
+    /// If a block is the last of its column, but not of the document's text.
+    fn turns(&self, node: Node<'_>) -> bool {
+        let column = |node: Node<'_>| {
+            let above = node.link(0).ok().flatten()?;
+            self.zone.node(above).ok().filter(|above| above.kind == Kind::List).map(|above| above.at)
+        };
+        let next = self.layout.text.following(node.at).and_then(|next| self.zone.node(next).ok());
+        next.and_then(column).zip(column(node)).is_some_and(|(next, own)| next != own)
+    }
+
     fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
-        let block = self.layout.fitted(Block::read(node, x, y)?)?;
+        let block = Block { turns: self.turns(node), ..self.layout.fitted(Block::read(node, x, y)?)? };
         let area = Area { x: block.x, width: block.size.width, ..self.clip };
         self.within(area, |placing| {
             placing.add(Item::Text(block));
@@ -239,7 +274,7 @@ impl<'a> Placing<'a> {
                     }
                     Ok(())
                 })?;
-                self.fill(border);
+                self.border(border);
             }
             Kind::GraphicsFrame | Kind::Button => {
                 let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
@@ -251,7 +286,7 @@ impl<'a> Placing<'a> {
                     }
                     Ok(())
                 })?;
-                self.fill(border);
+                self.border(border);
                 if let Some(mut grid) = Grid::read(node)? {
                     grid.hidden = children.into_iter().filter_map(|child| self.covered(child, x, y).transpose()).collect::<Result<_>>()?;
                     self.add(Item::Grid(Point { x, y }, area, grid));
@@ -278,23 +313,33 @@ impl<'a> Placing<'a> {
                         // A dotted border goes around the table's.
                         let aside = i32::from(look & (WITH_FRAME | SIDES) == DOTTED);
                         let edge = Area { x: x + aside, y: y + aside, width: size.width - 3 * aside, height: size.height - 3 * aside };
-                        placing.within(edge, |placing| placing.table(table, x, y, color, deeper))?;
-                        if look & WITH_FRAME == 0 {
+                        let own = if look & WITH_FRAME == 0 {
                             // Without lines of its own a table has thin ones.
-                            let width = if look & SIDES != 0 && border.is_empty() { node.points(20)? } else { 1 };
-                            let own = Stroke { width, pattern: Pattern::Solid, color };
-                            placing.fill(own.around_table(edge).into_iter().map(|area| Item::Fill(area, color)).collect());
-                        }
+                            let width = if look & SIDES != 0 && border.is_none() { node.points(20)? } else { 1 };
+                            let stroke = Stroke { width, pattern: Pattern::Solid, color };
+                            Some(Border { stroke, edge: Edge::Table, inside: Inside::Frame, area: edge, whole: edge })
+                        } else {
+                            None
+                        };
+                        let begin = placing.items.len();
+                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed: border.is_some() && inside == Inside::Text, lines: Vec::new() };
+                        placing.within(edge, |placing| placing.table(table, x, y, &mut lines, deeper))?;
+                        // Its lines are drawn before its text.
+                        lines.lines.sort_by_key(|(layer, _)| *layer);
+                        let after = lines.lines.partition_point(|(layer, _)| *layer < Layer::Columns);
+                        let (outer, within) = (placing.clip, edge.within(placing.clip));
+                        let mut lines: Vec<_> = lines.lines.into_iter().map(|(_, rule)| (Item::Rule(rule), within)).collect();
+                        lines.splice(after..after, own.map(|own| (Item::Border(own), outer)));
+                        placing.items.splice(begin..begin, lines);
                         // Within a dotted border both last corners are there.
-                        let corners = if border.is_empty() { 0 } else { 2 * aside };
-                        placing.fill((0..corners).map(|out| {
-                            let corner = Area { x: edge.x + edge.width + out, y: edge.y + edge.height + out, width: 1, height: 1 };
-                            Item::Fill(corner, color)
-                        }).collect());
+                        let corners = if border.is_none() { 0 } else { 2 * aside };
+                        for out in 0..corners {
+                            placing.add(Item::Corner(Point { x: edge.x + edge.width + out, y: edge.y + edge.height + out }, color));
+                        }
                     }
                     Ok(())
                 })?;
-                self.fill(border);
+                self.border(border);
             }
             Kind::Framed(content) => {
                 let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
@@ -310,7 +355,7 @@ impl<'a> Placing<'a> {
                     }
                     Ok(())
                 })?;
-                self.fill(border);
+                self.border(border);
             }
             Kind::Chart => {
                 for part in self.children(node)? {
@@ -332,9 +377,8 @@ impl<'a> Placing<'a> {
         self.items.push((item, self.clip));
     }
 
-    fn fill(&mut self, areas: Vec<Item>) {
-        let clip = self.clip;
-        self.items.extend(areas.into_iter().map(|item| (item, clip)));
+    fn border(&mut self, border: Option<Border>) {
+        self.items.extend(border.map(|border| (Item::Border(border), self.clip)));
     }
 
     /// Places what is in a frame, none of which leaves its area.
@@ -349,7 +393,7 @@ impl<'a> Placing<'a> {
     /// The area a frame in another frame hides, unless it is transparent.
     fn covered(&self, node: Node<'a>, x: i32, y: i32) -> Result<Option<Area>> {
         let Some((_, looks)) = node.frame() else { return Ok(None) };
-        if node.word(looks + 1)? & TRANSPARENT != 0 {
+        if Looks::is_transparent(node, looks)? {
             return Ok(None);
         }
         let size = if node.kind == Kind::TextFrame { self.grown_text(node, &self.beside(node)?)? } else { node.size()? };
@@ -377,16 +421,14 @@ impl<'a> Placing<'a> {
 
     /// Fills a frame's background and puts out its captions. What is left
     /// is the area between the captions, and the border to draw last.
-    fn frame(&mut self, node: Node<'_>, Size { width, height }: Size, x: i32, y: i32, inside: Inside) -> Result<(Area, Vec<Item>)> {
+    fn frame(&mut self, node: Node<'_>, Size { width, height }: Size, x: i32, y: i32, inside: Inside) -> Result<(Area, Option<Border>)> {
         let (captions, looks) = node.frame().ok_or_else(damaged)?;
         let captions = self.captions(node.link(captions)?)?;
         let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
-        const NO_COLOR: u16 = 0x7FFF;
-        let thickness = node.points(looks)?;
-        let [color, background] = [node.word(looks + 2)?, node.word(looks + 3)?];
-        let looks = node.word(looks + 1)?;
-        if looks & TRANSPARENT == 0 && background != NO_COLOR {
-            self.add(Item::Fill(area, background));
+        let looks = Looks::read(node, looks)?;
+        let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole: Area { x, y, width, height } });
+        if let Some(color) = looks.background {
+            self.add(Item::Background { area, border, color });
         }
         for (text, x, y) in [
             (captions.texts[0], x, area.y),
@@ -396,31 +438,13 @@ impl<'a> Placing<'a> {
         ] {
             if let Some(text) = text {
                 let block = self.node(text)?;
+                if inside == Inside::Frame {
+                    let Size { width, height } = block.size()?;
+                    self.add(Item::Caption(Area { x, y, width, height }));
+                }
                 self.text(block, x, y)?;
             }
         }
-        let pattern = match looks >> 12 {
-            1 => Some(Pattern::Solid),
-            2 => Some(Pattern::Dashed),
-            3 => Some(Pattern::Dotted),
-            4 => Some(Pattern::Double),
-            5 => Some(Pattern::Broken),
-            _ => None,
-        };
-        let border = pattern.filter(|_| thickness > 0).map(|pattern| {
-            let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
-            let line = match inside {
-                _ if node.kind == Kind::Button => area,
-                Inside::Frame => area,
-                Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
-            };
-            (Stroke { width, pattern, color }, line)
-        });
-        let border = border.map_or(Vec::new(), |(stroke, line)| (match node.kind {
-            Kind::Button => stroke.button(line),
-            Kind::TableFrame => stroke.around_table(line),
-            _ => stroke.around(line),
-        }).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
         Ok((area, border))
     }
 
@@ -453,15 +477,8 @@ impl<'a> Placing<'a> {
         Ok(Some(Stroke { width: i32::from(look >> 10 & 7) + 1, pattern, color }))
     }
 
-    fn line(&mut self, stroke: Option<Stroke>, x: i32, y: i32, direction: Direction, len: i32) {
-        if let Some(stroke) = stroke {
-            self.fill(stroke.line(x, y, direction, len).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
-        }
-    }
-
-    fn table(&mut self, node: Node<'a>, x: i32, y: i32, color: u16, depth: usize) -> Result<()> {
-        let Size { width, height } = node.size()?;
-        let mut table = Table { columns: Vec::new(), bottom: y + height + self.grown(node)?, color };
+    fn table(&mut self, node: Node<'a>, x: i32, y: i32, table: &mut Table, depth: usize) -> Result<()> {
+        let Size { width, .. } = node.size()?;
         let mut y = y;
         for part in self.children(node)? {
             match part.kind {
@@ -469,12 +486,12 @@ impl<'a> Placing<'a> {
                     // The column all others are divided from shows no heading,
                     // only the room for it.
                     for columns in self.children(part)?.into_iter().filter(|c| c.kind == Kind::Columns) {
-                        self.columns(columns, x, y + part.size()?.height - Self::high(columns)?, &mut table, depth)?;
+                        self.columns(columns, x, y + part.size()?.height - Self::high(columns)?, table, depth)?;
                     }
                     y += part.size()?.height;
-                    self.line(Self::stroke(node, 10, color)?, x, y, Direction::Across, width);
+                    table.line(Layer::Header, Self::stroke(node, 10, table.color)?, (x, y), Direction::Across, width);
                 }
-                Kind::Rows => self.rows(part, x, y, width, &table, depth)?,
+                Kind::Rows => self.rows(part, x, y, width, table, depth)?,
                 _ => return Err(damaged()),
             }
         }
@@ -500,25 +517,25 @@ impl<'a> Placing<'a> {
             let divided = parts.iter().find(|p| p.kind == Kind::Columns).copied();
             let width = if divided.is_some() { width } else { before + width + after };
             table.columns.push(Column { at: column.at, x, margin: before });
+            if i + 1 < count {
+                table.line(Layer::Columns, Self::stroke(column, 20, table.color)?, (x + width, y), Direction::Down, table.bottom - y);
+            }
             for heading in parts.iter().filter(|p| p.kind == Kind::Heading) {
                 let [above, _] = heading.bytes(18)?;
                 self.text(*heading, x + before, y + room + above + heading.points(16)?)?;
                 if let Some(columns) = divided {
                     let y = y + height - Self::high(columns)?;
-                    self.line(Self::stroke(*heading, 18, table.color)?, x, y, Direction::Across, width);
+                    table.line(Layer::Headings, Self::stroke(*heading, 18, table.color)?, (x, y), Direction::Across, width);
                     self.columns(columns, x, y, table, deeper)?;
                 }
             }
             x += width;
-            if i + 1 < count {
-                self.line(Self::stroke(column, 20, table.color)?, x, y, Direction::Down, table.bottom - y);
-            }
         }
         Ok(())
     }
 
     /// The rows of a table, or of a divided column within a row.
-    fn rows(&mut self, node: Node<'a>, x: i32, y: i32, width: i32, table: &Table, depth: usize) -> Result<()> {
+    fn rows(&mut self, node: Node<'a>, x: i32, y: i32, width: i32, table: &mut Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         let rows = self.children(node)?;
         let count = rows.len();
@@ -526,11 +543,12 @@ impl<'a> Placing<'a> {
         for (i, row) in rows.into_iter().enumerate() {
             let [above, below] = row.bytes(8)?;
             let height = self.row_height(row)?;
-            self.row(row, y + above, table, deeper)?;
-            y += above + height + below;
+            let next = y + above + height + below;
             if i + 1 < count {
-                self.line(Self::stroke(row, 8, table.color)?, x, y, Direction::Across, width);
+                table.line(Layer::Rows, Self::stroke(row, 8, table.color)?, (x, next), Direction::Across, width);
             }
+            self.row(row, y + above, table, deeper)?;
+            y = next;
         }
         Ok(())
     }
@@ -578,7 +596,7 @@ impl<'a> Placing<'a> {
     }
 
     /// What one row has in each column; `y` is below its margin.
-    fn row(&mut self, row: Node<'a>, y: i32, table: &Table, depth: usize) -> Result<()> {
+    fn row(&mut self, row: Node<'a>, y: i32, table: &mut Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         let height = self.row_height(row)?;
         let lead = |part: i32| Ok(match row.word(9)? >> 6 & 3 {

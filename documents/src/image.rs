@@ -88,15 +88,32 @@ impl Framed {
 }
 
 /// Meters between dots, as two numbers.
-type Pitch = [usize; 2];
+pub(super) type Pitch = [usize; 2];
 
 const POINTS_TO_THE_METER: usize = 720_000;
 /// A point is 254 of 720,000 parts of a meter.
 const POINT: usize = 254;
+pub(super) const POINTS: Pitch = [POINT, POINTS_TO_THE_METER];
 
-struct Dots<'a> {
-    width: usize,
-    height: usize,
+/// How many dots of one pitch are as long as so many of another.
+pub(super) fn measured(len: usize, [part, whole]: Pitch, other: Pitch) -> usize {
+    (len * part * other[1]).checked_div(whole * other[0] / 2).unwrap_or(0).div_ceil(2)
+}
+
+/// A picture with the size it is shown at.
+pub(super) struct Standing<'a> {
+    pub area: Area,
+    pub dots: Dots<'a>,
+    pub pitch: [Pitch; 2],
+    /// In points.
+    size: [usize; 2],
+    /// Where its first dot is, from the frame's corner.
+    pub begin: (i32, i32),
+}
+
+pub(super) struct Dots<'a> {
+    pub width: usize,
+    pub height: usize,
     pitch: [Pitch; 2],
     /// Bits from row to row.
     row: usize,
@@ -140,7 +157,7 @@ impl<'a> Dots<'a> {
         Ok(dots)
     }
 
-    fn black(&self, x: usize, y: usize) -> bool {
+    pub fn black(&self, x: usize, y: usize) -> bool {
         let at = y * self.row + x;
         self.dots[at / 8] << (at % 8) & 0x80 != 0
     }
@@ -156,15 +173,15 @@ impl Images {
         Images(segments.iter().filter(|s| s.0 >= FIRST).map(|&(id, bytes)| (id, bytes.to_vec())).collect())
     }
 
-    /// Draws a picture in its frame. One that is damaged stays away, as in
-    /// the real software.
-    pub fn draw(&self, picture: &mut Picture, framed: Framed, color: Color) {
-        let Some((_, segment)) = self.0.iter().find(|s| s.0 == framed.segment) else { return };
-        let Ok(dots) = Dots::read(segment, framed.number) else { return };
-        let Area { x, y, width, height } = framed.area;
-        let (Ok(room_across), Ok(room_down)) = (usize::try_from(width), usize::try_from(height)) else { return };
+    /// A picture as it stands in its frame. One that is damaged stays away,
+    /// as in the real software.
+    pub fn find(&self, framed: Framed) -> Option<Standing<'_>> {
+        let (_, segment) = self.0.iter().find(|s| s.0 == framed.segment)?;
+        let dots = Dots::read(segment, framed.number).ok()?;
+        let Area { width, height, .. } = framed.area;
+        let (room_across, room_down) = (usize::try_from(width).ok()?, usize::try_from(height).ok()?);
         if room_across == 0 || room_down == 0 {
-            return;
+            return None;
         }
         let [mut across, mut down] = dots.pitch;
         match framed.fit {
@@ -180,14 +197,21 @@ impl Images {
             }
             Fit::Stretched => (across, down) = ([POINT, dots.width * POINTS_TO_THE_METER / room_across], [POINT, dots.height * POINTS_TO_THE_METER / room_down]),
         }
-        let shown = |len: usize, [part, whole]: Pitch| (len * part * POINTS_TO_THE_METER).checked_div(whole * POINT / 2).unwrap_or(0).div_ceil(2);
-        let [wide, high] = [shown(dots.width, across), shown(dots.height, down)];
-        let len = |n: usize| i32::try_from(n).unwrap_or(i32::MAX / 2);
-        let (left, top) = match framed.fit {
-            Fit::Percent { across, down, .. } => (across.place(width, len(wide)), down.place(height, len(high))),
-            Fit::Whole => (Side::Center.place(width, len(wide)), Side::Center.place(height, len(high))),
+        let pitch = [across, down];
+        let size = [measured(dots.width, across, POINTS), measured(dots.height, down, POINTS)];
+        let [wide, high] = size.map(|n| i32::try_from(n).unwrap_or(i32::MAX / 2));
+        let begin = match framed.fit {
+            Fit::Percent { across, down, .. } => (across.place(width, wide), down.place(height, high)),
+            Fit::Whole => (Side::Center.place(width, wide), Side::Center.place(height, high)),
             Fit::Resolution(_) | Fit::Stretched => (0, 0),
         };
+        Some(Standing { area: framed.area, dots, pitch, size, begin })
+    }
+
+    /// Draws a picture in its frame.
+    pub fn draw(&self, picture: &mut Picture, framed: Framed, color: Color) {
+        let Some(Standing { area, dots, size: [wide, high], begin: (left, top), .. }) = self.find(framed) else { return };
+        let Area { x, y, width, height } = area;
         let place = |room: i32, begin: i32, size: usize| {
             (begin.max(0)..room).filter_map(move |at| Some((at, usize::try_from(at - begin).ok().filter(|&n| n < size)?)))
         };

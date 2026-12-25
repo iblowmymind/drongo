@@ -39,7 +39,7 @@ impl Face {
         (self.size, self.look, self.width, self.family & SERIFS) == (other.size, other.look, other.width, other.family & SERIFS)
     }
 
-    fn style(self) -> FontStyle {
+    pub(super) fn style(self) -> FontStyle {
         match (self.look >> 6, self.look & 0x20 != 0) {
             (0, false) => FontStyle::Light,
             (0, true) => FontStyle::LightItalic,
@@ -55,8 +55,14 @@ impl Face {
     }
 
     /// The family alone.
-    fn number(self) -> u16 {
+    pub(super) fn number(self) -> u16 {
         self.family >> 1 & 0xFFF
+    }
+
+    /// Whether printers have a font of its own for each size: of Classic and
+    /// Modern.
+    pub(super) fn is_sized(self) -> bool {
+        matches!(self.number(), 0 | 1)
     }
 
     /// Brackets and other pieces of equations never replace a font.

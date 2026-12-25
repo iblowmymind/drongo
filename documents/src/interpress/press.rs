@@ -1,0 +1,395 @@
+//! What a page being written has set so far, so that nothing is set twice.
+use super::super::screen_font::Face;
+use super::super::text::Underline;
+use super::master::{op, variable, Master};
+use super::typeface;
+
+/// More fonts than this are not known to a page from its beginning.
+const MOST_FONTS: usize = 37;
+/// The longest string.
+const LONGEST: usize = 255;
+
+/// How a font is asked for. Every size of Classic and Modern is a font of
+/// its own; others are made as large as they are needed.
+fn alike(a: Face, b: Face) -> bool {
+    a.of_size(0) == b.of_size(0) && (!a.is_sized() || a.size == b.size)
+}
+
+/// What the braces around a line keep.
+#[derive(Clone, Copy, Default)]
+struct Set {
+    /// A font by its number and size.
+    font: Option<(usize, u8)>,
+    /// The pattern kept to be used again.
+    dots: Option<Dots>,
+}
+
+/// A pattern of black pixels, 16 by 16.
+pub(super) type Dots = [u16; 16];
+
+/// How the lines drawn next end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Ends {
+    Square = 1,
+    Round = 2,
+}
+
+/// How a line is made to fit its width.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) struct Correct {
+    /// Micas the line is wide.
+    pub width: i32,
+    /// How much wider than usual its spaces are, as a ratio.
+    pub spaces: (i32, i32),
+}
+
+pub(super) struct Press {
+    pub out: Master,
+    fonts: Vec<Face>,
+    set: Set,
+    /// What was set before the braces.
+    outer: Set,
+    /// Where the next thing goes, once there is one.
+    at: Option<(i32, i32)>,
+    /// The line that is begun when it has something in it.
+    correct: Option<Correct>,
+    /// The width set last.
+    width: Option<i32>,
+    text: Vec<u8>,
+    /// The character set the text is in.
+    character_set: u8,
+}
+
+impl Press {
+    /// Begins a master with the fonts of its text.
+    pub fn new(name: &str, sender: &str, fonts: impl Iterator<Item = Face>) -> Press {
+        let mut out = Master::new();
+        out.op(op::LBRACE);
+        out.identifier("docName");
+        out.string(name.as_bytes());
+        out.identifier("standard");
+        out.identifier("jobAttributes");
+        out.put(&[2], op::MAKEVEC);
+        out.identifier("jobName");
+        out.string(name.as_bytes());
+        out.identifier("jobSender");
+        out.string(sender.as_bytes());
+        out.identifier("jobDisposition");
+        out.number(0);
+        out.identifier("jobPolicy");
+        out.identifier("standard");
+        out.identifier("primarySets");
+        out.put(&[2], op::MAKEVEC);
+        out.put(&[2, 2], op::MAKEVEC);
+        out.put(&[8], op::MAKEVEC);
+        out.put(&[4], op::MAKEVEC);
+        out.op(op::RBRACE);
+        out.op(op::BEGIN);
+        out.op(op::LBRACE);
+        let mut press = Press { out, fonts: Vec::new(), set: Set::default(), outer: Set::default(), at: None, correct: None, width: None, text: Vec::new(), character_set: 0 };
+        for face in fonts {
+            if press.fonts.len() < MOST_FONTS {
+                press.font(face);
+            }
+        }
+        press.out.op(op::RBRACE);
+        press
+    }
+
+    pub fn finish(mut self) -> Vec<u8> {
+        self.out.op(op::END);
+        self.out.finish()
+    }
+
+    /// The number of a font, which is made if it is new.
+    fn font(&mut self, face: Face) -> usize {
+        if let Some(known) = self.fonts.iter().position(|&f| alike(f, face)) {
+            return known;
+        }
+        let number = self.fonts.len();
+        self.out.name(&["Xerox", "XC1-1-1", &typeface::name(face)]);
+        self.out.op(op::FINDFONT);
+        if face.is_sized() {
+            self.scale(face.size);
+        }
+        self.out.put(&[number as i32], op::FSET);
+        self.fonts.push(face);
+        number
+    }
+
+    fn scale(&mut self, size: u8) {
+        const MICAS: i32 = 635;
+        const POINTS: i32 = 18;
+        let size = i32::from(size) * MICAS;
+        self.out.ratio(size, POINTS);
+        self.out.ratio(-size, POINTS);
+        self.out.op(op::SCALE2);
+        self.out.op(op::MODIFYFONT);
+    }
+
+    /// Begins a page of a size in points; what is on it counts in micas from
+    /// its upper left corner.
+    pub fn page(&mut self, width: i32, height: i32) {
+        const INCH: i32 = 2540;
+        const POINTS: i32 = 72;
+        self.out.op(op::LBRACE);
+        self.out.ratio(1, 100_000);
+        self.out.op(op::SCALE);
+        self.out.op(op::CONCATT);
+        if width > height {
+            self.out.put(&[90], op::ROTATE);
+        } else {
+            self.out.put(&[0, height * INCH / POINTS], op::TRANSLATE);
+        }
+        self.out.op(op::CONCATT);
+        self.out.ratio(1, 1);
+        self.out.ratio(-1, 1);
+        self.out.op(op::SCALE2);
+        self.out.op(op::CONCATT);
+        self.out.put(&[25, 0], op::SETCORRECTTOLERANCE);
+        self.set = Set::default();
+        self.width = None;
+        self.at = None;
+    }
+
+    pub fn end_page(&mut self) {
+        self.show();
+        self.out.op(op::RBRACE);
+    }
+
+    /// The next text goes here.
+    pub fn place(&mut self, x: i32, y: i32) {
+        self.show();
+        self.at = Some((x, y));
+    }
+
+    /// Whether what follows prints above the rest of the page.
+    pub fn above(&mut self, above: bool) {
+        self.show();
+        self.out.put(&[above.into(), variable::PRIORITY], op::ISET);
+    }
+
+    fn figure(&mut self) {
+        self.show();
+        self.go();
+    }
+
+    /// How dark areas are, from white to black.
+    pub fn gray(&mut self, (above, below): (i32, i32)) {
+        self.figure();
+        self.out.ratio(above, below);
+        self.out.op(op::SETGRAY);
+    }
+
+    /// Areas are filled with black dots that repeat.
+    pub fn dots(&mut self, dots: Dots) {
+        const KEPT: i32 = 49;
+        const PIXELS: i32 = 16;
+        self.figure();
+        if self.set.dots == Some(dots) {
+            self.out.put(&[KEPT], op::FGET);
+            self.out.put(&[variable::COLOR], op::ISET);
+            return;
+        }
+        for n in [PIXELS, PIXELS, 1, 1, 1] {
+            self.out.number(n);
+        }
+        self.out.ratio(1, PIXELS);
+        self.out.op(op::SCALE);
+        self.out.put(&[-90], op::ROTATE);
+        self.out.op(op::CONCAT);
+        self.out.put(&[0, 1], op::TRANSLATE);
+        self.out.op(op::CONCAT);
+        self.out.pixels(PIXELS as u16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
+        self.out.op(op::MAKEPIXELARRAY);
+        self.out.ratio(-4064, 30);
+        self.out.ratio(4064, 30);
+        self.out.op(op::SCALE2);
+        self.out.put(&[variable::TRANSFORMATION], op::IGET);
+        self.out.op(op::CONCAT);
+        self.out.put(&[1], op::MAKESAMPLEDBLACK);
+        self.out.op(op::DUP);
+        self.out.put(&[variable::COLOR], op::ISET);
+        self.out.put(&[KEPT], op::FSET);
+        self.set.dots = Some(dots);
+    }
+
+    /// Fills the area between two corners.
+    pub fn rectangle(&mut self, (left, top): (i32, i32), (right, bottom): (i32, i32)) {
+        self.figure();
+        self.out.put(&[right, bottom, left - right, top - bottom], op::MASKRECTANGLE);
+    }
+
+    pub fn width(&mut self, width: i32) {
+        self.show();
+        self.out.put(&[width, variable::STROKE_WIDTH], op::ISET);
+    }
+
+    pub fn ends(&mut self, ends: Ends) {
+        self.show();
+        self.out.put(&[ends as i32, variable::STROKE_END], op::ISET);
+    }
+
+    pub fn move_to(&mut self, (x, y): (i32, i32)) {
+        self.figure();
+        self.out.put(&[x, y], op::MOVETO);
+    }
+
+    pub fn line_to(&mut self, (x, y): (i32, i32)) {
+        self.out.put(&[x, y], op::LINETO);
+    }
+
+    /// Draws the line since `move_to`.
+    pub fn stroke(&mut self) {
+        self.out.op(op::MASKSTROKE);
+    }
+
+    /// Makes the lines since the first `move_to` one outline.
+    pub fn outline(&mut self, parts: i32) {
+        self.out.put(&[parts], op::MAKEOUTLINE);
+    }
+
+    pub fn fill(&mut self) {
+        self.out.op(op::MASKFILL);
+    }
+
+    /// Puts out a second of what was made last.
+    pub fn twice(&mut self) {
+        self.out.put(&[1], op::COPY);
+    }
+
+    /// What is done here changes nothing after it.
+    pub fn aside(&mut self, inside: impl FnOnce(&mut Press)) {
+        self.figure();
+        self.out.op(op::DOSAVESIMPLEBODY);
+        self.out.op(op::LBRACE);
+        inside(self);
+        self.out.op(op::RBRACE);
+        self.set.dots = None;
+    }
+
+    /// Makes one unit a 300th of an inch.
+    pub fn fine(&mut self) {
+        self.out.ratio(2540, 300);
+        self.out.op(op::SCALE);
+        self.out.op(op::CONCATT);
+    }
+
+    pub fn shift(&mut self, (x, y): (i32, i32)) {
+        self.out.put(&[x, y], op::TRANSLATE);
+        self.out.op(op::CONCATT);
+    }
+
+    /// Does something with the shape made last in all four quarters.
+    pub fn quarters(&mut self, done: impl Fn(&mut Press)) {
+        self.aside(|press| {
+            for mirror in [[1, -1], [-1, 1], [1, -1]] {
+                press.twice();
+                done(press);
+                press.out.put(&mirror, op::SCALE2);
+                press.out.op(op::CONCATT);
+            }
+            done(press);
+        });
+    }
+
+    fn go(&mut self) {
+        if let Some((x, y)) = self.at.take() {
+            self.out.put(&[x, y], op::SETXY);
+        }
+    }
+
+    /// Characters of this look come next.
+    pub fn look(&mut self, face: Face) {
+        let number = self.font(face);
+        if self.set.font != Some((number, face.size)) {
+            self.show();
+            if face.is_sized() {
+                self.out.put(&[number as i32], op::SETFONT);
+            } else {
+                self.out.put(&[number as i32], op::FGET);
+                self.scale(face.size);
+                self.out.put(&[variable::FONT], op::ISET);
+            }
+            self.set.font = Some((number, face.size));
+        }
+    }
+
+    /// What `line` puts out is made as wide as it should be.
+    pub fn correct(&mut self, correct: Correct, line: impl FnOnce(&mut Press)) {
+        if self.width != Some(correct.width) {
+            self.out.put(&[correct.width, 0], op::SETCORRECTMEASURE);
+            self.width = Some(correct.width);
+        }
+        self.correct = Some(correct);
+        line(self);
+        self.show();
+        if self.correct.take().is_none() {
+            self.set = self.outer;
+            self.out.op(op::RBRACE);
+        }
+    }
+
+    /// Before anything is put out.
+    fn begin(&mut self) {
+        self.go();
+        if let Some(Correct { spaces: (above, below), .. }) = self.correct.take() {
+            self.outer = self.set;
+            self.out.op(op::CORRECT);
+            self.out.op(op::LBRACE);
+            if above != below {
+                self.out.ratio(above, below);
+                self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
+            }
+        }
+    }
+
+    pub fn character(&mut self, code: u16) {
+        /// Changes the character set.
+        const SELECT: u8 = 0xFF;
+        const MOST: usize = 3;
+        if self.text.is_empty() {
+            self.begin();
+        } else if self.text.len() + MOST > LONGEST {
+            self.show();
+        }
+        let [set, code] = code.to_be_bytes();
+        if set != self.character_set {
+            self.text.extend([SELECT, set]);
+            self.character_set = set;
+        }
+        self.text.push(code);
+    }
+
+    /// Puts out the characters so far.
+    pub fn show(&mut self) {
+        if !self.text.is_empty() {
+            self.out.string(&std::mem::take(&mut self.text));
+            self.out.op(op::SHOW);
+            self.character_set = 0;
+        }
+    }
+
+    /// Before what is to be underlined or struck out.
+    pub fn begin_rule(&mut self) {
+        self.show();
+        self.begin();
+        self.out.op(op::STARTUNDERLINE);
+    }
+
+    /// Draws the lines under and through the text since `begin_rule`.
+    pub fn end_rule(&mut self, size: u8, underline: Underline, strikeout: bool) {
+        self.show();
+        self.go();
+        let size = i32::from(size);
+        let second = if size < 10 { -14 } else { -13 };
+        let lines: &[i32] = match underline {
+            Underline::None => &[],
+            Underline::Single => &[-8],
+            Underline::Double => &[-8, second],
+        };
+        for line in lines.iter().chain(strikeout.then_some(&10)) {
+            self.out.put(&[line * size, 3 * size], op::MASKUNDERLINE);
+        }
+    }
+}

@@ -27,11 +27,16 @@ const POINT: u16 = 0x2E;
 const SHOWN_HYPHEN: u16 = 0x213E;
 
 /// A character at its place.
+#[derive(Clone)]
 pub(super) struct Placed<'a> {
+    pub code: u16,
+    /// Its place among the block's characters, unless the line added it.
+    at: Option<usize>,
     /// Pixels from the page's left edge to the character's origin.
     pub x: i32,
     pub width: i32,
-    /// Micas from the line's left edge to the character's end on paper.
+    /// Micas from the line's left edge to the character's two ends on paper.
+    pub from: i32,
     pub paper: i32,
     /// None where the fonts at hand do not have it.
     pub glyph: Option<Glyph<'a>>,
@@ -67,6 +72,21 @@ pub(super) struct Line<'a> {
     pub baseline: i32,
     /// The rows the line has to itself; what is higher or lower is cut off.
     pub rows: std::ops::Range<i32>,
+    pub paper: Paper,
+}
+
+/// A line as it is printed.
+#[derive(Clone, Default)]
+pub(super) struct Paper {
+    /// Micas from the block's left edge to where the line begins.
+    pub begin: i32,
+    /// Micas the line is wide, if the printer is to fit it.
+    pub width: Option<i32>,
+    /// How much wider than usual its spaces are, as a ratio.
+    pub spaces: (i32, i32),
+    /// The looks of the characters the line went over, also of those that do
+    /// not show, each with how many of the line's characters come before.
+    pub looks: Vec<(usize, Style)>,
 }
 
 /// How a line came to its end.
@@ -74,12 +94,14 @@ pub(super) struct Line<'a> {
 enum End {
     /// Full.
     Full,
-    /// By a new line, a new paragraph or the end of the block.
+    /// By a new line or a new paragraph.
     Ended,
+    /// By the end of the block.
+    Open,
 }
 
 pub(super) struct Layout<'a> {
-    text: &'a Text,
+    pub text: &'a Text,
     resources: &'a Resources,
     /// What stands for the page number character.
     number: String,
@@ -142,7 +164,7 @@ fn missing(style: &Style) -> i32 {
 
 /// The keyboard's hyphen and dollar are shown by other characters, and so is
 /// the hyphen no line ends at.
-fn shown(code: u16) -> u16 {
+pub(super) fn shown(code: u16) -> u16 {
     match code {
         HYPHEN | FAST_HYPHEN => SHOWN_HYPHEN,
         0x24 => 0xA4,
@@ -161,7 +183,16 @@ impl<'a> Layout<'a> {
     }
 
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
-        Ok(self.lay(block)?.lines)
+        let mut lines = self.lay(block)?.lines;
+        // A line of marks alone has a place on paper.
+        let marks = lines.is_empty() && matches!(self.text.block(block.at), [Item::Mark, ..]);
+        if let Some(Item::Character { style, paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
+            let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
+            let mut line = Self::empty(block, paragraph, block.y + block.top, None, End::Ended);
+            line.paper.looks.extend(self.text.styles.get(usize::from(*style)).map(|&style| (0, style)));
+            lines.push(line);
+        }
+        Ok(lines)
     }
 
     fn lay(&self, block: &Block) -> Result<Laid<'a>> {
@@ -169,25 +200,27 @@ impl<'a> Layout<'a> {
         let mut lines = Vec::new();
         let before = self.characters(self.text.before(block.at));
         // The new line that ended the last line of the block before.
-        let mut at = usize::from(!before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE));
+        let skipped = !before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE);
+        let mut at = usize::from(skipped);
         let mut y = block.y + block.top;
         let mut hung = if block.hung { self.hung(block, &before)? } else { None };
         // It leaves an empty line if its paragraph ends with it.
         if at == 1 && text.get(1).is_some_and(|c| c.code == NEW_PARAGRAPH) {
-            lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
             let paragraph = self.paragraph(&text[0])?;
+            lines.push(Self::empty(block, paragraph, y, hung, End::Ended));
             y += paragraph.line_height + paragraph.after;
             hung = None;
         }
         if let Some(&Item::Character { paragraph, .. }) = self.text.left_over(block.at) {
             let paragraph = self.text.paragraphs.get(usize::from(paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
-            lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
+            lines.push(Self::empty(block, paragraph, y, None, End::Ended));
             y += paragraph.line_height + paragraph.after;
         }
         while at < text.len() && lines.len() < block.lines {
             let paragraph = self.paragraph(&text[at])?;
             let first = text[at].code == NEW_PARAGRAPH;
             let limits = block.limits(paragraph);
+            let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
             let (mut line, next, mut end) = self.line(&text, at, paragraph, limits, &mut hung)?;
             // A block counts one line more than its text fills when only an
             // anchor is left for its last line, after a space.
@@ -205,7 +238,16 @@ impl<'a> Layout<'a> {
                 hung = None;
             }
             let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
-            Self::align(&mut line, paragraph, limits.right, if last { End::Ended } else { end });
+            let end = if last { End::Ended } else { end };
+            // Only what comes after the block tells that its paragraph has ended.
+            let marked = matches!(self.text.block(block.at), [.., Item::Mark]);
+            let open = last && !(block.turns && marked) && next == text.len() && text[next - 1].code != NEW_LINE;
+            // A new line at the end of a paragraph leaves an empty one, which
+            // has the new line's look.
+            let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
+            let shown = if leaves { next - 1 } else { next };
+            let paper = Paper { looks: self.looks(&line, &text, at..shown), ..Self::printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
+            Self::align(&mut line, paragraph, limits.right, end);
             let dots = self.dots(&line);
             line.extend(dots);
             if first {
@@ -213,11 +255,13 @@ impl<'a> Layout<'a> {
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height) });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), paper });
             y += height;
-            // A new line at the end of a paragraph leaves an empty one.
-            if last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE) {
-                lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
+            if leaves {
+                let open = !block.turns && next == text.len();
+                let mut empty = Self::empty(block, paragraph, y, hung, if open { End::Open } else { End::Ended });
+                empty.paper.looks = self.looks(&[], &text, shown..next);
+                lines.push(empty);
                 y += height;
             }
             if last {
@@ -225,7 +269,58 @@ impl<'a> Layout<'a> {
             }
             at = next;
         }
-        Ok(Laid { lines, height: y - block.y - block.top })
+        let height = y - block.y - block.top;
+        // Its look goes out on paper too.
+        if let Some(passed) = text.first().filter(|_| skipped) {
+            let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
+            match lines.first_mut() {
+                Some(line) => line.paper.looks.splice(0..0, looks).for_each(drop),
+                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, paper: Paper { looks, ..Paper::default() } }),
+            }
+        }
+        Ok(Laid { lines, height })
+    }
+
+    /// A line with nothing in it.
+    fn empty(block: &Block, paragraph: &Paragraph, y: i32, hung: Option<Along>, end: End) -> Line<'a> {
+        let limits = block.limits(paragraph);
+        let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
+        let height = paragraph.line_height;
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
+    }
+
+    /// The looks of the characters a line goes over.
+    fn looks(&self, line: &[Placed<'a>], text: &[Character], passed: std::ops::Range<usize>) -> Vec<(usize, Style)> {
+        let mut before = 0;
+        passed.filter_map(|at| {
+            before += line[before..].iter().take_while(|c| c.at.is_none_or(|own| own < at)).count();
+            self.text.styles.get(usize::from(text[at].style)).map(|&style| (before, style))
+        }).collect()
+    }
+
+    /// A line as it is printed, from how it was laid out before `align`.
+    /// Its text can begin at `start`.
+    fn printed(line: &[Placed<'a>], start: i32, paragraph: &Paragraph, right: i32, end: End) -> Paper {
+        let first = line.first().map_or(start, |c| c.from);
+        let last = line.last().map_or(start, |c| c.paper);
+        let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
+        let extra = micas(right) - last;
+        let after = line.get(begin).map_or(last, |c| c.from);
+        let spaces: i32 = line[begin..].iter().filter(|c| c.role == Role::Pad).map(|c| c.paper - c.from).sum();
+        let spread = paragraph.justified && end == End::Full && spaces > 0;
+        let wide = last - after + if spread { extra } else { 0 };
+        Paper {
+            begin: first + if begin > 0 { 0 } else {
+                match paragraph.alignment {
+                    Alignment::Left => 0,
+                    Alignment::Center => (extra.max(0) / 2 - 1).max(0),
+                    Alignment::Right => (extra - 1).max(0),
+                }
+            },
+            width: (paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right).then_some(wide),
+            spaces: if spread { (spaces + extra, spaces) } else { (1, 1) },
+            looks: Vec::new(),
+        }
     }
 
     /// The dots in a line's tabs. They stand in cells counted from the
@@ -239,7 +334,7 @@ impl<'a> Layout<'a> {
             let end = tab.x + tab.width;
             let first = (tab.x.div_euclid(CELL) + 2) * CELL;
             let last = (end.div_euclid(CELL) - 1) * CELL;
-            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { x, width: CELL, paper: micas(x + CELL), glyph, style, raised, role: Role::Text }));
+            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: micas(x), paper: micas(x + CELL), glyph, style, raised, role: Role::Text }));
         }
         dots
     }
@@ -397,7 +492,7 @@ impl<'a> Layout<'a> {
                         Along { mica: now.mica + micas(SHOWN), pixel: now.pixel + SHOWN }
                     };
                     let (glyph, raised) = self.glyph(&style, SPACE);
-                    line.push(Placed { x: now.pixel, width: next.pixel - now.pixel, paper: next.mica, glyph, style, raised, role: Role::Tab { dots } });
+                    line.push(Placed { code, at: Some(at), x: now.pixel, width: next.pixel - now.pixel, from: now.mica, paper: next.mica, glyph, style, raised, role: Role::Tab { dots } });
                     ends.push((at, now.mica));
                     now = next;
                     at += 1;
@@ -438,7 +533,7 @@ impl<'a> Layout<'a> {
                     if let (Some(style), Some(last)) = (hyphen, line.last()) {
                         let (glyph, raised) = self.glyph(&style, HYPHEN);
                         let width = glyph.map_or(0, |g| g.width);
-                        line.push(Placed { x: last.x + last.width, width, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, style, raised, role: Role::Text });
+                        line.push(Placed { code: HYPHEN, at: None, x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, style, raised, role: Role::Text });
                     }
                     return Ok((Self::trimmed(line, 2), next, End::Full));
                 }
@@ -452,7 +547,7 @@ impl<'a> Layout<'a> {
                 accent.x += (width - accent.glyph.map_or(0, |g| g.width)) / 2;
             }
             accents = if over { accents + 1 } else { 0 };
-            line.push(Placed { x: now.pixel, width, paper: now.mica + mica, glyph, style, raised, role });
+            line.push(Placed { code, at: Some(at), x: now.pixel, width, from: now.mica, paper: now.mica + mica, glyph, style, raised, role });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
             at += 1;
@@ -481,7 +576,7 @@ impl<'a> Layout<'a> {
         let Some(style) = self.text.styles.get(usize::from(last.style)) else { return };
         let (glyph, raised) = self.glyph(style, HYPHEN);
         let width = glyph.map_or(0, |g| g.width);
-        line.push(Placed { x: end.x + end.width, width, paper: end.paper + glyph.map_or(0, |g| g.mica), glyph, style: *style, raised, role: Role::Text });
+        line.push(Placed { code: HYPHEN, at: None, x: end.x + end.width, width, from: end.paper, paper: end.paper + glyph.map_or(0, |g| g.mica), glyph, style: *style, raised, role: Role::Text });
     }
 
     /// The width of a hyphen on paper.

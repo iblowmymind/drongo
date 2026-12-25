@@ -83,14 +83,14 @@ fn aside(direction: Point) -> Point {
 }
 
 /// A product with a number of 65536ths.
-fn times(a: i64, b: i64) -> i64 {
+pub(super) fn times(a: i64, b: i64) -> i64 {
     let product = (i128::from(a.abs()) * i128::from(b.abs())) >> 16;
     let product = i64::try_from(product).unwrap_or(i64::MAX >> 16);
     if (a < 0) == (b < 0) { product } else { -product }
 }
 
 /// `a / b` in 65536ths. A large rest loses its last bits.
-fn ratio(a: i64, b: i64) -> i64 {
+pub(super) fn ratio(a: i64, b: i64) -> i64 {
     let rest = a % b;
     let shift = [(0x8000, 16), (0x8_0000, 12), (0x80_0000, 8), (0x800_0000, 4)].iter().find(|(limit, _)| rest < *limit).map_or(0, |(_, shift)| *shift);
     let below = b >> (16 - shift);
@@ -238,14 +238,25 @@ impl Edge {
 
 /// A conic followed pixel by pixel, after Pitteway: `a` and `b` say when to
 /// turn into the next eighth of a circle, `d` which of two pixels is nearer.
-struct Conic {
+#[derive(Clone)]
+pub(super) struct Conic {
     /// Its equation, as sums that change by `k` with each step.
     a: i64,
     b: i64,
     d: i64,
     k: [i64; 3],
     octant: usize,
-    turns: usize,
+    pub turns: usize,
+    /// How it divides: down on the screen, toward 0 in print.
+    divide: fn(i64, i64) -> i64,
+}
+
+/// How a conic goes into another octant: into the one with the same straight
+/// or slanting step.
+#[derive(Clone, Copy)]
+pub(super) enum Turn {
+    Straight,
+    Slanting,
 }
 
 /// The steps in each octant: straight and slanting.
@@ -262,12 +273,12 @@ const DOWN_RIGHT: Point = Point { x: 1, y: 1 };
 
 /// `A x² + 2B xy + C y²` with the slope `u`, `v` at its start.
 #[derive(Clone, Copy)]
-struct Equation {
-    a: i64,
-    b: i64,
-    c: i64,
-    u: i64,
-    v: i64,
+pub(super) struct Equation {
+    pub a: i64,
+    pub b: i64,
+    pub c: i64,
+    pub u: i64,
+    pub v: i64,
 }
 
 /// The area that three points span.
@@ -345,12 +356,18 @@ struct Step {
 }
 
 impl Conic {
-    fn new(e: Equation) -> Conic {
+    /// At its start, whatever its direction.
+    pub fn start(e: Equation, divide: fn(i64, i64) -> i64) -> Conic {
         let k1 = e.a * 2;
         let k2 = e.b * 2 + k1;
         let k3 = e.c * 2 + k2 + e.b * 2;
         let b = e.v * 2 - e.a - e.b;
-        let mut conic = Conic { b, d: b - e.u - (e.c >> 2), a: e.u * 2 - b, k: [k1, k2, k3], octant: 2, turns: 0 };
+        Conic { b, d: b - e.u - divide(e.c, 4), a: e.u * 2 - b, k: [k1, k2, k3], octant: 2, turns: 0, divide }
+    }
+
+    /// At its start, turned into the octant it goes to.
+    pub fn new(e: Equation, divide: fn(i64, i64) -> i64) -> Conic {
+        let mut conic = Conic::start(e, divide);
         let (mut u, mut v) = (e.u, e.v);
         let inside = |u: i64, v: i64| u >= 0 && u >= v && v >= 0;
         // Eight turns are a full circle.
@@ -362,18 +379,20 @@ impl Conic {
                 v = -v;
             }
         }
+        conic.turns = 0;
         conic
     }
 
     /// Turns into the octant that has the same slanting step.
     fn slanting(&mut self) {
+        let divide = self.divide;
         let [k1, k2, k3] = self.k;
         let w = k2 * 2 - k3;
         self.k = [w - k1, k2 - k3, -k3];
         let [_, k2, k3] = self.k;
-        self.b += self.a - (k2 >> 1);
-        self.d = self.b - (self.a >> 1) - self.d + (k3 >> 3);
-        self.a = (w >> 1) - self.a;
+        self.b += self.a - k2 / 2;
+        self.d = self.b - divide(self.a, 2) - self.d + divide(k3, 8);
+        self.a = w / 2 - self.a;
         self.octant = [1, 0, 3, 2, 5, 4, 7, 6][self.octant];
         self.turns += 1;
     }
@@ -390,16 +409,27 @@ impl Conic {
         self.turns += 1;
     }
 
-    /// Whether the next step belongs to another octant.
-    fn past(&self) -> bool {
-        self.a < 0 || self.b < 0
+    /// The turn that is due before the next step.
+    pub fn due(&self) -> Option<Turn> {
+        if self.b < 0 {
+            Some(Turn::Straight)
+        } else {
+            (self.a < 0).then_some(Turn::Slanting)
+        }
     }
 
-    fn next(&self) -> Point {
+    pub fn turn(&mut self, turn: Turn) {
+        match turn {
+            Turn::Straight => self.straight(),
+            Turn::Slanting => self.slanting(),
+        }
+    }
+
+    pub fn next(&self) -> Point {
         if self.d >= 0 { SLANTING[self.octant] } else { STRAIGHT[self.octant] }
     }
 
-    fn step(&mut self) {
+    pub fn step(&mut self) {
         let [k1, k2, k3] = self.k;
         if self.d < 0 {
             self.a += k2;
@@ -415,8 +445,7 @@ impl Conic {
     /// The steps of a curve.
     fn steps(e: Equation, finish: Finish, bounds: Area, width: i32) -> Vec<Step> {
         const TURNS: usize = 100;
-        let mut conic = Conic::new(e);
-        conic.turns = 0;
+        let mut conic = Conic::new(e, i64::div_euclid);
         let mut steps = Vec::new();
         let (mut left, near) = match finish {
             Finish::Closed => (point(0, 0), 0),
@@ -432,7 +461,7 @@ impl Conic {
             // It looks at three steps at a time; an ellipse takes back the
             // first when the turn was due before it.
             for step in 0.. {
-                let turn_due = conic.past();
+                let turn_due = conic.due().is_some();
                 let before = (conic.a, conic.b, conic.d, left, distance);
                 let next = conic.next();
                 left = minus(left, next);
@@ -444,7 +473,7 @@ impl Conic {
                 (distance, away) = (now, leaving);
                 conic.step();
                 steps.push(Step { by: next, octant: conic.octant, undone: false });
-                if conic.past() {
+                if conic.due().is_some() {
                     if finish == Finish::Closed && step % 3 == 0 && turn_due {
                         (conic.a, conic.b, conic.d, left, distance) = before;
                         if let Some(step) = steps.last_mut() {
@@ -470,10 +499,8 @@ impl Conic {
                     }
                 }
             }
-            if conic.b < 0 {
-                conic.straight();
-            } else if conic.a < 0 {
-                conic.slanting();
+            if let Some(turn) = conic.due() {
+                conic.turn(turn);
             }
         }
         steps
@@ -645,7 +672,7 @@ impl Tracer<'_> {
                 self.stretch(minus(from, side), minus(to, side), side, width, WHOLE, paint);
             }
             Pattern::Dotted if line.width == 1 && level => {
-                let dots = Fill { pattern: [0xAAAA, 0x5555, 0xAAAA, 0x5555], gray: false, color: line.color, ground: None };
+                let dots = Fill { pattern: [0xAAAA, 0x5555, 0xAAAA, 0x5555], gray: false, color: line.color, ground: None, shade: 0, textures: [false; 5] };
                 self.stretch(from, to, side, width, DASH, self.paint(dots));
             }
             Pattern::Dashed | Pattern::Dotted | Pattern::Broken => {
@@ -892,7 +919,7 @@ impl Tracer<'_> {
             Shape::Line { from, to, line, ends } => self.line(from, to, line, ends),
             Shape::Curve { from, control, to, sharpness, line, ends } => self.curve([from, control, to], sharpness, line, ends),
             Shape::Rectangle { area, line, fill } => self.rectangle(area, line, fill),
-            Shape::Ellipse { area, line, fill } => self.ellipse(area, line, fill),
+            Shape::Ellipse { area, line, fill, .. } => self.ellipse(area, line, fill),
             Shape::Triangle { corners, line, fill } => {
                 self.triangle(corners.map(eighths), corners, line, fill);
             }

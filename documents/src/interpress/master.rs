@@ -1,0 +1,142 @@
+//! Interpress tokens in the Xerox encoding, each in the form GlobalView
+//! gives it.
+
+/// Operators, by their numbers in the standard.
+pub(super) mod op {
+    pub const SETXY: u16 = 10;
+    pub const IGET: u16 = 18;
+    pub const ISET: u16 = 19;
+    pub const FGET: u16 = 20;
+    pub const FSET: u16 = 21;
+    pub const SHOW: u16 = 22;
+    pub const LINETO: u16 = 23;
+    pub const MASKSTROKE: u16 = 24;
+    pub const MOVETO: u16 = 25;
+    pub const BEGIN: u16 = 102;
+    pub const END: u16 = 103;
+    pub const LBRACE: u16 = 106;
+    pub const RBRACE: u16 = 107;
+    pub const CORRECT: u16 = 110;
+    pub const DOSAVESIMPLEBODY: u16 = 120;
+    pub const FINDFONT: u16 = 147;
+    pub const MODIFYFONT: u16 = 148;
+    pub const SETFONT: u16 = 151;
+    pub const SETCORRECTMEASURE: u16 = 154;
+    pub const SETCORRECTTOLERANCE: u16 = 155;
+    pub const CONCAT: u16 = 165;
+    pub const TRANSLATE: u16 = 162;
+    pub const ROTATE: u16 = 163;
+    pub const SCALE: u16 = 164;
+    pub const SCALE2: u16 = 166;
+    pub const CONCATT: u16 = 168;
+    pub const DUP: u16 = 181;
+    pub const MAKEVEC: u16 = 283;
+    pub const MASKRECTANGLE: u16 = 410;
+    pub const STARTUNDERLINE: u16 = 413;
+    pub const MASKUNDERLINE: u16 = 414;
+    pub const SETGRAY: u16 = 424;
+    pub const MASKFILL: u16 = 409;
+    pub const MAKEOUTLINE: u16 = 417;
+    pub const COPY: u16 = 183;
+    pub const MAKESAMPLEDBLACK: u16 = 426;
+    pub const MAKEPIXELARRAY: u16 = 450;
+    pub const MASKPIXEL: u16 = 452;
+}
+
+/// The imager's variables, by their numbers.
+pub(super) mod variable {
+    pub const TRANSFORMATION: i32 = 4;
+    pub const PRIORITY: i32 = 5;
+    pub const FONT: i32 = 12;
+    pub const COLOR: i32 = 13;
+    pub const STROKE_WIDTH: i32 = 15;
+    pub const STROKE_END: i32 = 16;
+    pub const AMPLIFY_SPACE: i32 = 18;
+}
+
+const STRING: u8 = 1;
+const INTEGER: u8 = 2;
+const RATIONAL: u8 = 4;
+const IDENTIFIER: u8 = 5;
+const PACKED_PIXELS: u8 = 9;
+
+/// A master being written.
+pub(super) struct Master(Vec<u8>);
+
+impl Master {
+    pub fn new() -> Master {
+        Master(b"Interpress/Xerox/3.0 ".to_vec())
+    }
+
+    pub fn finish(self) -> Vec<u8> {
+        self.0
+    }
+
+    pub fn op(&mut self, operator: u16) {
+        const LONG: u16 = 32;
+        if operator < LONG {
+            self.0.push(0x80 | operator as u8);
+        } else {
+            self.0.extend((0xA000 | operator).to_be_bytes());
+        }
+    }
+
+    fn sequence(&mut self, kind: u8, bytes: &[u8]) {
+        match u8::try_from(bytes.len()) {
+            Ok(len) => self.0.extend([0xC0 | kind, len]),
+            Err(_) => self.0.extend((u32::from(0xE0 | kind) << 24 | bytes.len() as u32 & 0xFF_FFFF).to_be_bytes()),
+        }
+        self.0.extend(bytes);
+    }
+
+    pub fn number(&mut self, n: i32) {
+        const ZERO: i32 = 4000;
+        const MOST: i32 = 0x7FFF - ZERO;
+        match i16::try_from(n) {
+            _ if (-ZERO..=MOST).contains(&n) => self.0.extend(((n + ZERO) as u16).to_be_bytes()),
+            Ok(n) => self.sequence(INTEGER, &n.to_be_bytes()),
+            Err(_) => self.sequence(INTEGER, &n.to_be_bytes()),
+        }
+    }
+
+    pub fn ratio(&mut self, above: i32, below: i32) {
+        if below == 1 {
+            return self.number(above);
+        }
+        match (i16::try_from(above), i16::try_from(below)) {
+            (Ok(above), Ok(below)) => self.sequence(RATIONAL, &[above.to_be_bytes(), below.to_be_bytes()].concat()),
+            _ => self.sequence(RATIONAL, &[above.to_be_bytes(), below.to_be_bytes()].concat()),
+        }
+    }
+
+    pub fn identifier(&mut self, name: &str) {
+        self.sequence(IDENTIFIER, name.as_bytes());
+    }
+
+    pub fn string(&mut self, bytes: &[u8]) {
+        self.sequence(STRING, bytes);
+    }
+
+    /// Rows of pixels, one a bit, each filled up to 32.
+    pub fn pixels(&mut self, width: u16, rows: impl Iterator<Item = u8>) {
+        const BITS: u16 = 1;
+        let vector: Vec<u8> = BITS.to_be_bytes().into_iter().chain(width.to_be_bytes()).chain(rows).collect();
+        self.sequence(PACKED_PIXELS, &vector);
+    }
+
+    /// Numbers and what is done with them.
+    pub fn put(&mut self, numbers: &[i32], operator: u16) {
+        for &n in numbers {
+            self.number(n);
+        }
+        self.op(operator);
+    }
+
+    /// A vector of an identifier's parts.
+    pub fn name(&mut self, parts: &[&str]) {
+        for part in parts {
+            self.identifier(part);
+        }
+        self.put(&[parts.len() as i32], op::MAKEVEC);
+    }
+}

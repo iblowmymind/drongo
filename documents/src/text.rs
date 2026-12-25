@@ -129,6 +129,9 @@ pub(super) type Color = [u8; 3];
 
 pub(super) const BLACK: Color = [0; 3];
 
+/// Of what the parts of a color are counted.
+const WHOLE: i32 = 10_000;
+
 /// A color as stored: Y, E and S in ten thousandths, as the screen shows it.
 fn color(&[y, e, s, _]: &[u16; 4]) -> Color {
     palette::shown([y, e, s].map(u16::cast_signed))
@@ -141,6 +144,9 @@ pub(super) struct Style {
     pub color: Color,
     /// What shows behind the character, unless the paper does.
     pub highlight: Option<Color>,
+    /// The numbers of both in the document's table of colors.
+    pub ink: u16,
+    pub ground: u16,
     pub placement: Placement,
     pub underline: Underline,
     pub strikeout: bool,
@@ -168,6 +174,8 @@ impl Style {
             face: Face::read(words)?,
             color: color(4)?,
             highlight: if word(words, 5)? & TRANSPARENT != 0 { None } else { Some(color(5)?) },
+            ink: word(words, 4)? & 0x7FFF,
+            ground: word(words, 5)? & 0x7FFF,
             placement: match look & 7 {
                 1 => Placement::Sub,
                 2 => Placement::SubSub,
@@ -215,6 +223,8 @@ pub(super) struct Text {
     pub styles: Vec<Style>,
     pub paragraphs: Vec<Paragraph>,
     colors: Vec<Color>,
+    /// How dark each color prints, in ten thousandths.
+    grays: Vec<i32>,
     blocks: HashMap<Ref, usize>,
 }
 
@@ -276,6 +286,8 @@ struct Tables {
     paragraphs: Vec<Paragraph>,
     styles: Vec<Style>,
     colors: Vec<Color>,
+    /// How dark each color prints, in ten thousandths.
+    grays: Vec<i32>,
     /// The pages the text is on, in its order.
     order: Vec<usize>,
 }
@@ -297,6 +309,7 @@ impl Tables {
                 paragraphs: paragraphs.collect::<Result<_>>()?,
                 styles: table(19)?.as_chunks::<5>().0.iter().map(|&[a, b, c, d, _]| Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000], &colors)).collect::<Result<_>>()?,
                 colors,
+                grays: vec![0, WHOLE],
                 order: table(22)?.as_chunks::<2>().0.iter().map(|&[page, _]| page.into()).collect(),
             });
         }
@@ -308,6 +321,7 @@ impl Tables {
             paragraphs: table(8)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(form.step(at[0].into())..).unwrap_or(&[]))).collect::<Result<_>>()?,
             styles: table(14)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?,
             colors,
+            grays: table(12)?.as_chunks::<4>().0.iter().map(|&[y, ..]| WHOLE - i32::from(y.cast_signed())).collect(),
             order: table(20)?.as_chunks::<4>().0.iter().map(|page| form.number(page, 0)).collect::<Result<_>>()?,
         })
     }
@@ -329,7 +343,7 @@ impl Text {
             return Err(DocumentError::NotADocument);
         }
         let tables = Tables::read(&words)?;
-        let mut text = Text { items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, blocks: HashMap::new() };
+        let mut text = Text { items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, grays: tables.grays, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);
@@ -385,6 +399,15 @@ impl Text {
         self.colors.get(usize::from(number)).copied().unwrap_or(BLACK)
     }
 
+    /// How dark a color prints where there is only black: a ratio.
+    pub fn gray(&self, number: u16) -> (i32, i32) {
+        match self.grays.get(usize::from(number)) {
+            Some(0) => (0, 1),
+            Some(&gray) => (gray, WHOLE),
+            None => (1, 1),
+        }
+    }
+
     /// The text of a block, up to where the next one begins.
     pub fn block(&self, block: Ref) -> &[Item] {
         self.divided(block).0
@@ -403,11 +426,16 @@ impl Text {
     /// The last character of the block before, if a block begins with marks
     /// that belong to its paragraph: they have a line of their own.
     pub fn left_over(&self, block: Ref) -> Option<&Item> {
-        let end = self.blocks.get(&block).copied()?;
         let own = self.block(block);
         let first = own.iter().position(|i| matches!(i, Item::Character { .. }))?;
         let alone = first > 0 && matches!(own.get(first), Some(Item::Character { code: NEW_PARAGRAPH, .. }));
-        self.items.get(..end).filter(|_| alone)?.iter().rfind(|i| matches!(i, Item::Character { .. }))
+        self.last_before(block).filter(|_| alone)
+    }
+
+    /// The last character before a block.
+    pub fn last_before(&self, block: Ref) -> Option<&Item> {
+        let end = self.blocks.get(&block).copied()?;
+        self.items.get(..end)?.iter().rfind(|i| matches!(i, Item::Character { .. }))
     }
 
     /// The first character after a block's text.
@@ -422,6 +450,12 @@ impl Text {
     pub fn runs_on(&self, block: Ref) -> bool {
         let next = self.divided(block).1.iter().find(|i| !matches!(i, Item::Block | Item::Mark));
         matches!(next, Some(&Item::Character { code, .. }) if code != NEW_PARAGRAPH)
+    }
+
+    /// The block whose text comes after a block's own.
+    pub fn following(&self, block: Ref) -> Option<Ref> {
+        let begin = self.blocks.get(&block)? + self.divided(block).0.len() + 1;
+        self.blocks.iter().find(|(_, &at)| at == begin).map(|(&next, _)| next)
     }
 
     /// If the last thing in a block is what an anchored frame hangs on.

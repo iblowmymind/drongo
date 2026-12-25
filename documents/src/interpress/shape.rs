@@ -1,0 +1,211 @@
+//! Drawn shapes as they are printed.
+use super::super::shape::{End, Fill, Line, Mark, Point, Shape};
+use super::super::stroke::{Area, Pattern};
+use super::conic::{Curve, Ellipse};
+use super::figure::{micas, Pen};
+use super::press::{Dots, Ends, Press};
+
+type Place = (i32, i32);
+
+/// How dark a color of the document's table is.
+type Gray<'a> = &'a dyn Fn(u16) -> (i32, i32);
+
+impl Fill {
+    /// The dots that are printed for it, if any.
+    fn dots(&self) -> Option<Dots> {
+        const GRAYS: [Dots; 4] = [
+            [0; 16],
+            [0x0202, 0x0707, 0x0707, 0x0202, 0x2020, 0x7070, 0x7070, 0x2020, 0x0202, 0x0707, 0x0707, 0x0202, 0x2020, 0x7070, 0x7070, 0x2020],
+            [0x0F0F, 0x0F0F, 0x0F0F, 0x0F0F, 0xF0F0, 0xF0F0, 0xF0F0, 0xF0F0, 0x0F0F, 0x0F0F, 0x0F0F, 0x0F0F, 0xF0F0, 0xF0F0, 0xF0F0, 0xF0F0],
+            [0xDFDF, 0x8F8F, 0x8F8F, 0xDFDF, 0xFDFD, 0xF8F8, 0xF8F8, 0xFDFD, 0xDFDF, 0x8F8F, 0x8F8F, 0xDFDF, 0xFDFD, 0xF8F8, 0xF8F8, 0xFDFD],
+        ];
+        /// Lines up, across, down and up to the right, and dots.
+        const TEXTURES: [Dots; 5] = [
+            [0x000F; 16],
+            [0, 0, 0, 0, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0xE001, 0xF000, 0x7800, 0x3C00, 0x1E00, 0x0F00, 0x0780, 0x03C0, 0x01E0, 0x00F0, 0x0078, 0x003C, 0x001E, 0x000F, 0x8007, 0xC003],
+            [0x003C, 0x0078, 0x00F0, 0x01E0, 0x03C0, 0x0780, 0x0F00, 0x1E00, 0x3C00, 0x7800, 0xF000, 0xE001, 0xC003, 0x8007, 0x000F, 0x001E],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF],
+        ];
+        if self.shade == 0 && self.textures == [false; 5] {
+            return None;
+        }
+        let mut dots = GRAYS[usize::from(self.shade)];
+        for (_, texture) in self.textures.iter().zip(TEXTURES).filter(|(on, _)| **on) {
+            for (row, more) in dots.iter_mut().zip(texture) {
+                *row |= more;
+            }
+        }
+        Some(dots)
+    }
+}
+
+/// What an outline is filled with.
+#[derive(Clone, Copy)]
+pub(super) struct Paint {
+    pub ground: Option<(i32, i32)>,
+    pub dots: Option<Dots>,
+}
+
+impl Paint {
+    fn new(fill: Option<Fill>, gray: Gray<'_>) -> Option<Paint> {
+        fill.map(|fill| Paint { ground: fill.ground.map(gray), dots: fill.dots() })
+    }
+}
+
+fn pen(line: Line, clip: Area) -> Pen {
+    let width = if line.pattern == Pattern::Double { line.width / 3 } else { line.width };
+    Pen::new(width, line.pattern, clip)
+}
+
+impl Shape {
+    /// The area its points span.
+    fn area(&self) -> Area {
+        let span = |points: &[Point]| {
+            let range = |v: fn(&Point) -> i32| (points.iter().map(v).min().unwrap_or(0), points.iter().map(v).max().unwrap_or(0));
+            let ((left, right), (top, bottom)) = (range(|p| p.x), range(|p| p.y));
+            Area { x: left, y: top, width: right - left, height: bottom - top }
+        };
+        let around = |Point { x, y }: Point, far: i32| Area { x: x - far, y: y - far, width: 2 * far, height: 2 * far };
+        match *self {
+            Shape::Line { from, to, .. } => span(&[from, to]),
+            Shape::Curve { from, control, to, .. } => span(&[from, control, to]),
+            Shape::Rectangle { area, .. } | Shape::Ellipse { area, .. } => area,
+            Shape::Triangle { corners, .. } => span(&corners),
+            Shape::Slice { center, radius, .. } => around(center, radius),
+            Shape::Mark { at, size, .. } => around(at, size),
+        }
+    }
+}
+
+impl Press {
+    pub fn shape(&mut self, shape: &Shape, (x, y): Place, clip: Area, gray: Gray<'_>) {
+        let on = |p: Point| Point { x: p.x + x, y: p.y + y };
+        let area = shape.area();
+        let beside = |at: i32, len: i32, first: i32, all: i32| at > first + all || at + len < first;
+        if beside(area.x + x, area.width, clip.x, clip.width) || beside(area.y + y, area.height, clip.y, clip.height) {
+            return;
+        }
+        match *shape {
+            Shape::Line { from, to, line, ends } => pen(line, clip).draw(self, on(from), on(to), ends),
+            Shape::Rectangle { area, line, fill } => {
+                let area = Area { x: area.x + x, y: area.y + y, ..area };
+                self.painted(area, clip, Paint::new(fill, gray));
+                if let Some(line) = line {
+                    self.rectangle_line(area, line, clip);
+                }
+            }
+            Shape::Triangle { corners, line, fill } => self.triangle(corners.map(on), clip, line, Paint::new(fill, gray)),
+            Shape::Mark { at, size, mark, hollow, color } => self.mark(on(at), size, mark, hollow, gray(color), clip),
+            Shape::Ellipse { area, width, line, fill } => {
+                let ellipse = Ellipse { area: Area { x: area.x + x, y: area.y + y, ..area }, width, line };
+                self.ellipse(ellipse, clip, Paint::new(fill, gray));
+            }
+            Shape::Curve { from, control, to, sharpness, line, ends } => {
+                let curve = Curve { offset: (x, y), points: [from, control, to], sharpness, line, ends };
+                self.curve(&curve, clip);
+            }
+            Shape::Slice { .. } => {}
+        }
+    }
+
+    fn mark(&mut self, Point { x, y }: Point, size: i32, mark: Mark, hollow: bool, gray: (i32, i32), clip: Area) {
+        let paint = Some(Paint { ground: (!hollow).then_some(gray), dots: None });
+        let line = Line { width: 1, pattern: Pattern::Solid, color: 0 };
+        let less = size - 1;
+        let (left, top) = (x - size / 2, y - size / 2);
+        match mark {
+            Mark::Round if !hollow => {
+                let pen = Pen::new(size, Pattern::Solid, clip);
+                self.width(pen.width);
+                self.ends(Ends::Round);
+                pen.dot(self, (micas(x), micas(y)));
+            }
+            Mark::Round => {}
+            Mark::Square => {
+                let area = Area { x: left, y: top, width: less, height: less };
+                self.painted(area, clip, paint);
+                self.rectangle_line(area, line, clip);
+            }
+            Mark::Triangle => {
+                let corners = [Point { x: left, y: top + less }, Point { x: left + less, y: top + less }, Point { x: left + less / 2, y: top }];
+                self.triangle(corners, clip, Some(line), paint);
+            }
+            Mark::Cross => {
+                let pen = Pen::new(1, Pattern::Solid, clip);
+                for (from, to) in [((left, top), (left + less, top + less)), ((left, top + less), (left + less, top))] {
+                    pen.draw(self, Point { x: from.0, y: from.1 }, Point { x: to.0, y: to.1 }, [End::Round; 2]);
+                }
+            }
+        }
+    }
+
+    /// Fills an area with a color, then with the dots over it.
+    fn painted(&mut self, area: Area, clip: Area, paint: Option<Paint>) {
+        let Some((first, last)) = Pen::new(1, Pattern::Solid, clip).window.part(area) else { return };
+        let Paint { ground, dots } = paint.unwrap_or(Paint { ground: None, dots: None });
+        if let Some(gray) = ground {
+            self.gray(gray);
+            self.rectangle(first, last);
+        }
+        if let Some(dots) = dots {
+            self.dots(dots);
+            self.rectangle(first, last);
+        }
+        self.gray((1, 1));
+    }
+
+    fn rectangle_line(&mut self, area: Area, line: Line, clip: Area) {
+        // What is cut off leaves half the thinnest line.
+        const LESS: i32 = 17;
+        self.around(area, pen(line, clip), LESS);
+    }
+
+    fn triangle(&mut self, corners: [Point; 3], clip: Area, line: Option<Line>, paint: Option<Paint>) {
+        let [a, b, c] = corners.map(|p| (micas(p.x), micas(p.y)));
+        if let Some(paint) = paint.filter(|p| p.ground.is_some() || p.dots.is_some()) {
+            self.prepare(paint);
+            self.move_to(a);
+            self.line_to(b);
+            self.line_to(c);
+            self.outline(1);
+            self.finish_fill(paint);
+        }
+        let Some(line) = line else { return };
+        let pen = pen(line, clip);
+        self.width(pen.width);
+        self.ends(Ends::Round);
+        let sides = [(a, b), (b, c), (c, a)];
+        if line.pattern == Pattern::Solid {
+            sides.into_iter().for_each(|(from, to)| pen.segment(self, from, to));
+        } else {
+            [a, b, c].into_iter().for_each(|at| pen.dot(self, at));
+            self.ends(Ends::Square);
+            sides.into_iter().for_each(|(from, to)| pen.line(self, from, to));
+        }
+    }
+
+    /// Sets the color an outline is filled with first.
+    pub fn prepare(&mut self, paint: Paint) {
+        if let Some(dots) = paint.dots {
+            self.dots(dots);
+        }
+        if let Some(gray) = paint.ground {
+            self.gray(gray);
+        }
+    }
+
+    /// Fills the outline made last.
+    fn finish_fill(&mut self, paint: Paint) {
+        match paint {
+            Paint { ground: Some(_), dots: Some(dots) } => {
+                self.twice();
+                self.fill();
+                self.dots(dots);
+                self.fill();
+            }
+            _ => self.fill(),
+        }
+        self.gray((1, 1));
+    }
+}

@@ -1,0 +1,135 @@
+//! The background and the border of a frame.
+use super::stroke::{Area, Direction, Pattern, Stroke};
+use super::zone::{Kind, Node};
+use super::Result;
+
+/// Among the looks of a frame.
+const TRANSPARENT: u16 = 0x100;
+
+/// Whether a frame stands in the text or in another frame. The border of
+/// the first is inside its area, that of the second around its edge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Inside {
+    Text,
+    Frame,
+}
+
+/// What a border goes around.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Edge {
+    Frame,
+    Button,
+    TableFrame,
+    /// A table whose frame leaves the border to it.
+    Table,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Border {
+    pub stroke: Stroke,
+    pub edge: Edge,
+    pub inside: Inside,
+    /// What it goes around.
+    pub area: Area,
+    /// The frame with its captions.
+    pub whole: Area,
+}
+
+impl Border {
+    /// How thick it is altogether.
+    pub fn thickness(&self) -> i32 {
+        if self.stroke.pattern == Pattern::Double { 3 * self.stroke.width } else { self.stroke.width }
+    }
+
+    /// The rectangles it is on the screen.
+    pub fn areas(&self) -> Vec<Area> {
+        let line = match (self.inside, self.edge) {
+            (Inside::Text, Edge::Frame | Edge::TableFrame) => self.middle(),
+            (Inside::Frame, _) | (_, Edge::Button | Edge::Table) => self.area,
+        };
+        match self.edge {
+            Edge::Button => self.stroke.button(line),
+            Edge::TableFrame | Edge::Table => self.stroke.around_table(line),
+            Edge::Frame => self.stroke.around(line),
+        }
+    }
+
+    /// The middle of its line if none of it leaves the area.
+    pub fn middle(&self) -> Area {
+        let thickness = self.thickness();
+        let Area { x, y, width, height } = self.area;
+        Area { x: x + thickness / 2, y: y + thickness / 2, width: width - thickness, height: height - thickness }
+    }
+}
+
+/// What a frame looks like, by the words from `at` on.
+pub(super) struct Looks {
+    /// `None` lets what is below show through.
+    pub background: Option<u16>,
+    /// Its thickness is stored, which a double line shares with the space
+    /// between.
+    pub border: Option<Stroke>,
+}
+
+impl Looks {
+    pub fn read(node: Node<'_>, at: usize) -> Result<Looks> {
+        const NO_COLOR: u16 = 0x7FFF;
+        let thickness = node.points(at)?;
+        let looks = node.word(at + 1)?;
+        let pattern = match looks >> 12 {
+            1 => Some(Pattern::Solid),
+            2 => Some(Pattern::Dashed),
+            3 => Some(Pattern::Dotted),
+            4 => Some(Pattern::Double),
+            5 => Some(Pattern::Broken),
+            _ => None,
+        };
+        let color = node.word(at + 2)?;
+        let background = Some(node.word(at + 3)?).filter(|&color| looks & TRANSPARENT == 0 && color != NO_COLOR);
+        let border = pattern.filter(|_| thickness > 0).map(|pattern| {
+            let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
+            Stroke { width, pattern, color }
+        });
+        Ok(Looks { background, border })
+    }
+
+    /// Whether what is below shows, even without a background's color.
+    pub fn is_transparent(node: Node<'_>, at: usize) -> Result<bool> {
+        Ok(node.word(at + 1)? & TRANSPARENT != 0)
+    }
+}
+
+/// A line of a table.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Rule {
+    pub stroke: Stroke,
+    pub x: i32,
+    pub y: i32,
+    pub direction: Direction,
+    pub len: i32,
+    /// Whether it is in a frame with a border that stands in text.
+    pub framed: bool,
+}
+
+impl Rule {
+    pub fn areas(&self) -> Vec<Area> {
+        self.stroke.line(self.x, self.y, self.direction, self.len)
+    }
+
+    pub fn end(&self) -> (i32, i32) {
+        match self.direction {
+            Direction::Across => (self.x + self.len, self.y),
+            Direction::Down => (self.x, self.y + self.len),
+        }
+    }
+}
+
+impl Edge {
+    pub fn of(kind: Kind) -> Edge {
+        match kind {
+            Kind::Button => Edge::Button,
+            Kind::TableFrame => Edge::TableFrame,
+            _ => Edge::Frame,
+        }
+    }
+}

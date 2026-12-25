@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: text pages, tables, footnotes, charts, basic graphics and illustrations of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
+**Today: text pages, tables, footnotes, charts, basic graphics and illustrations of GVWin 2.2 documents are drawn. Their Interpress masters are being compared with GVWin's.** The renderer is a crate of its own, `documents/`.
 
 ## How to read a cell
 
@@ -114,6 +114,16 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
 GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. An organization chart made there for this comparison is identical in its main drawing area, its bar chart and its pie chart. Its line chart had axes but no line, and those are identical too. Not compared yet: a Gantt chart, and a line chart with a line.
+
+### The same documents printed
+
+GVWin 2.2 prints each document to Drongo as black and white, and its master is compared with ours: every operator and every number has to be the same. What still differs is mostly drawings of Pro Illustrator, which are left out of ours, tables longer than their page, pie charts, raised and lowered characters and fonts that GVWin prints under another name. ViewPoint, XWS and GVX have not been compared yet.
+
+| Came with | Masters compared | Identical |
+|---|---|---|
+| XWS 3.x | 333 | 181 |
+| GVWin 1.x | 217 | 132 |
+| GVWin 2.x | 172 | 129 |
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
 

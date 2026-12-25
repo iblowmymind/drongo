@@ -1,6 +1,6 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{extract::extract, tests::made, Document, Lexicon, Resources, View};
+use super::{extract::extract, tests::made, Document, Lexicon, Printing, Resources, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -15,7 +15,7 @@ impl Random {
 }
 
 #[test]
-fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
+fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_panic() {
     let mut random = Random(0x3c6e_f372_fe94_f82b);
     let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(0x6DB0), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c"), made::every_form()];
     for _ in 0..3000 {
@@ -34,6 +34,7 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
         for document in documents {
             if let Ok(document) = Document::open(&document) {
                 let _ = document.draw(0, &resources, View::Printed);
+                let _ = document.interpress(&resources, Printing { name: "", sender: "" });
             }
         }
     }

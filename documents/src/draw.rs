@@ -73,6 +73,12 @@ impl Picture {
         }
     }
 
+    pub(super) fn areas(&mut self, areas: Vec<Area>, color: Color) {
+        for area in areas {
+            self.fill(area, color);
+        }
+    }
+
     pub(super) fn paint(&mut self, area: Area, paint: Paint) {
         let (bits, color, ground, origin) = match paint {
             Paint::Solid(color) => return self.fill(area, color),
