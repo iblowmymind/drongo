@@ -1372,10 +1372,10 @@ pub struct FileData {
 }
 
 impl FileData {
-    /// The name to save it under: PCFA files get ".pcfa", so they are not
+    /// The name to save it under: PCFA files get an ending, so they are not
     /// taken for the file itself.
     pub fn file_name(&self) -> String {
-        if self.format == FileFormat::Pcfa.api() { format!("{}.pcfa", self.name) } else { self.name.clone() }
+        if self.format == FileFormat::Pcfa.api() { drongo::pcfa::file_name(&self.name) } else { self.name.clone() }
     }
 }
 

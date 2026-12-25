@@ -224,7 +224,7 @@ impl Transfers {
                 }
                 let name = match (&what, form) {
                     (What::Printed(_), _) => format!("{}.pdf", part.name),
-                    (_, Form::Pcfa) => format!("{}.pcfa", part.name),
+                    (_, Form::Pcfa) => drongo::pcfa::file_name(&part.name),
                     (_, Form::Raw) => part.name,
                 };
                 self.saved = true;

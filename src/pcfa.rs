@@ -14,6 +14,15 @@
 use crate::xns::filing::tree::User;
 use std::collections::BTreeMap;
 
+/// How the names of such files end on a PC.  They are read whatever their
+/// name.
+const ENDING: &str = ".VP";
+
+/// What the file of `name` is called on a PC.
+pub fn file_name(name: &str) -> String {
+    if name.to_ascii_lowercase().ends_with(&ENDING.to_ascii_lowercase()) { name.to_string() } else { format!("{name}{ENDING}") }
+}
+
 pub const SEAL: u16 = 0x17EE;
 /// The seal GlobalView's header writer uses for NSFile type 0x1100.
 const SEAL_1100: u16 = 0x0A65;

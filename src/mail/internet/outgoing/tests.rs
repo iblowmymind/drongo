@@ -38,7 +38,7 @@ fn files_go_as_attachments_that_come_back_the_same() {
     let m = mail_parser::MessageParser::new().parse(s.as_bytes()).unwrap();
     let got: Vec<(String, Vec<u8>)> = m.root().attachments().map(|p| (p.attachment_name().unwrap_or_default().to_string(), p.decoded_checked().0.into_owned())).collect();
     assert_eq!(got[0], ("Plan".to_string(), b"\0\xff\r\n.".to_vec()));
-    assert_eq!(got[1].0, "Report.pcfa");
+    assert_eq!(got[1].0, "Report.VP");
     let back = pcfa::parse(&got[1].1).unwrap();
     assert_eq!((back.name.as_slice(), back.file_type, back.data.as_slice()), (b"Report".as_slice(), 4353, [1, 2, 3, 0].as_slice()));
     assert_eq!(got[2].0, "Read me.txt");

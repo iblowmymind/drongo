@@ -471,7 +471,7 @@ fn files_go_in_and_out_plain_and_as_pcfa_with_their_attributes() {
 
     // Out as PCFA and back in elsewhere: name, type and contents survive.
     let pcfa = model::parse::<model::FileData>("fs.file.get", call(&mut c, "fs.file.get", json!({"volume": vol, "path": "Plans/Notes on Interpress", "format": "pcfa"}))).unwrap();
-    assert_eq!(pcfa.file_name(), "Notes on Interpress.pcfa");
+    assert_eq!(pcfa.file_name(), "Notes on Interpress.VP");
     let bytes = base64::decode(&pcfa.data).unwrap();
     assert_eq!(model::FileFormat::sniff(&bytes), model::FileFormat::Pcfa, "the export is a PC File Access file");
     call(&mut c, "fs.file.put", json!({"volume": vol, "path": "Plans/Old", "format": "pcfa", "data": pcfa.data}));

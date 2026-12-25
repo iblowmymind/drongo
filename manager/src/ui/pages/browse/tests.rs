@@ -816,11 +816,11 @@ fn files_leave_as_pcfa_until_the_settings_say_plain() {
     live.st.left.go(Place::on_server(VOLUME, "IO"));
     live.run("the drawer", |l| !l.st.visible(Side::Left).is_empty());
     let key = live.st.visible(Side::Left).remove(0).key;
-    live.copy_one(&key, &Place::Host(out.clone()), &["Memo.pcfa"]);
-    let memo = drongo::pcfa::parse(&std::fs::read(out.join("Memo.pcfa")).unwrap()).unwrap();
+    live.copy_one(&key, &Place::Host(out.clone()), &["Memo.VP"]);
+    let memo = drongo::pcfa::parse(&std::fs::read(out.join("Memo.VP")).unwrap()).unwrap();
     assert_eq!((memo.name.as_slice(), memo.data.as_slice()), (b"Memo".as_slice(), b"hello".as_slice()));
     live.save_as = FileFormat::Raw;
-    live.copy_one(&key, &Place::Host(out.clone()), &["Memo", "Memo.pcfa"]);
+    live.copy_one(&key, &Place::Host(out.clone()), &["Memo", "Memo.VP"]);
     assert_eq!(std::fs::read(out.join("Memo")).unwrap(), b"hello");
     std::fs::remove_dir_all(&out).unwrap();
 }
@@ -834,9 +834,9 @@ fn a_file_from_a_floppy_is_saved_plain_or_as_pcfa_as_the_toolbar_says() {
     live.copy_one("Memo", &out, &["Memo"]);
     assert_eq!(std::fs::read(root.join("Out/Memo")).unwrap().len(), 300);
     live.save_as = FileFormat::Pcfa;
-    live.copy_one("Memo", &out, &["Memo", "Memo.pcfa"]);
-    let memo = drongo::pcfa::parse(&std::fs::read(root.join("Out/Memo.pcfa")).unwrap()).unwrap();
+    live.copy_one("Memo", &out, &["Memo", "Memo.VP"]);
+    let memo = drongo::pcfa::parse(&std::fs::read(root.join("Out/Memo.VP")).unwrap()).unwrap();
     assert_eq!((memo.name.as_slice(), memo.data.len()), (b"Memo".as_slice(), 300));
-    live.copy_one("Germ", &out, &["Germ.pcfa", "Memo", "Memo.pcfa"]);
+    live.copy_one("Germ", &out, &["Germ.VP", "Memo", "Memo.VP"]);
     std::fs::remove_dir_all(&root).unwrap();
 }

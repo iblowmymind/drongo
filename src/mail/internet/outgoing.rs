@@ -20,7 +20,7 @@ const INTERPRESS: u32 = 4361;
 
 /// What the text of a message that carries GlobalView files ends with, as
 /// `gvxsend` writes it at the beginning.
-const HOW_TO_READ: &str = "Files whose names end in .pcfa are GlobalView documents.  Import them with GlobalView's PC File Access.";
+const HOW_TO_READ: &str = "Files whose names end in .VP are GlobalView documents.  Import them with GlobalView's PC File Access.";
 
 /// A user as their mail shows them.
 pub struct Sender<'a> {
@@ -113,7 +113,7 @@ fn attachment(it: &Item, m: &Message, globalview: &mut bool) -> MimePart<'static
         _ => {}
     }
     *globalview = true;
-    MimePart::new("application/x-nsformat", pcfa::write(it, m.xerox_time(m.posted))).attachment(with(".pcfa"))
+    MimePart::new("application/x-nsformat", pcfa::write(it, m.xerox_time(m.posted))).attachment(pcfa::file_name(&name))
 }
 
 #[cfg(test)]

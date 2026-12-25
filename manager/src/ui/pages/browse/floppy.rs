@@ -340,7 +340,7 @@ fn write(into: &Path, item: &Contents, format: FileFormat) -> Result<PathBuf, St
     match (format, item.is_dir) {
         (FileFormat::Raw, true) if application => write_folder(into, item),
         (FileFormat::Raw, false) => kit::save_bytes(into, &name, &item.data, since_1970(item.created)),
-        (FileFormat::Pcfa, _) | (FileFormat::Raw, true) => kit::save_bytes(into, &format!("{name}.pcfa"), &pcfa::write(item, now()), since_1970(item.created)),
+        (FileFormat::Pcfa, _) | (FileFormat::Raw, true) => kit::save_bytes(into, &pcfa::file_name(&name), &pcfa::write(item, now()), since_1970(item.created)),
     }
 }
 
