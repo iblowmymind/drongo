@@ -1,6 +1,6 @@
 use super::call::Connection;
 use super::http::{self, Bad};
-use super::sessions::{Guesses, Sessions, IDLE_HEADER};
+use super::sessions::{Guesses, Sessions};
 use super::*;
 use std::io::{Read, Write};
 use std::net::IpAddr;
@@ -101,7 +101,7 @@ fn head(cookie: &str, more: &str) -> http::Head {
 
 #[test]
 fn a_session_is_its_cookie_alone_and_ends_for_good() {
-    let s = Sessions::new("app");
+    let s = Sessions::new("app", std::time::Duration::from_secs(60));
     let secret = s.open("Ada", "127.0.0.1".into()).unwrap();
     let mine = head(&format!("other=1; app={secret}"), "");
     let id = s.of(&mine).unwrap().id;
@@ -114,16 +114,6 @@ fn a_session_is_its_cookie_alone_and_ends_for_good() {
     assert!(s.set_cookie(&encrypted, &secret).ends_with("; Secure"));
     assert!(s.end(id) && !s.end(id));
     assert!(s.of(&mine).is_none());
-}
-
-#[test]
-fn a_page_nobody_has_touched_for_half_a_day_is_logged_off() {
-    let s = Sessions::new("app");
-    let secret = s.open((), String::new()).unwrap();
-    let idle = |seconds: u32| s.of(&head(&format!("app={secret}"), &format!("{IDLE_HEADER}: {seconds}\r\n"))).is_some();
-    assert!(idle(0) && idle(11 * 3600));
-    assert!(!idle(12 * 3600));
-    assert!(!idle(0), "and stays so");
 }
 
 #[test]

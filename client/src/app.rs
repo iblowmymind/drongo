@@ -106,7 +106,13 @@ impl Session {
         me.method(link, "me", Value::Null);
         let mut prefs = Ask::default();
         prefs.method(link, "preferences.get", Value::Null);
-        Session { me, prefs, set: Preferences::default(), saved: Preferences::default(), saving: Ask::default(), feeds: Feeds::default(), transfers: Transfers::default(), page: Page::Home, pages: ui::Pages::default() }
+        Session { me, prefs, set: Preferences::default(), saved: Preferences::default(), saving: Ask::default(), feeds: Feeds::default(), transfers: Transfers::default(), page: Page::kept(&host::shown()), pages: ui::Pages::default() }
+    }
+
+    /// What `Page::kept` finds the page again by.
+    fn kept(&self) -> &'static str {
+        let page = if let Page::Document(_) = &self.page { self.pages.opened_on() } else { &self.page };
+        page.slug()
     }
 
     fn follow(&mut self, link: &mut Link) {
@@ -131,6 +137,8 @@ impl Session {
 }
 
 enum Phase {
+    /// The server is asked whether this browser is logged on already.
+    Asking(Ask<Me>),
     LogOn(ui::logon::State),
     In(Box<Session>),
 }
@@ -152,15 +160,23 @@ impl App {
     pub fn new(ctx: &egui::Context, launch: Launch) -> App {
         crate::words::install();
         style::install(ctx);
-        let link = Link::new((launch.connect)(ctx, &launch.address));
-        let state = ui::logon::State::new(launch.asked());
-        App { launch, link, brand: Ask::default(), gallery: Gallery::default(), phase: Phase::LogOn(state), tinted: Theme::Default, toasts: Vec::new(), told_down: false }
+        let mut link = Link::new((launch.connect)(ctx, &launch.address));
+        // A program's log on ends with it; a browser keeps the last.
+        let phase = match launch.server {
+            Server::Fixed => {
+                let mut me = Ask::default();
+                me.method(&mut link, "me", Value::Null);
+                Phase::Asking(me)
+            }
+            Server::Asked { .. } => Phase::LogOn(ui::logon::State::new(launch.asked())),
+        };
+        App { launch, link, brand: Ask::default(), gallery: Gallery::default(), phase, tinted: Theme::Default, toasts: Vec::new(), told_down: false }
     }
 
     /// The page shown.
     pub fn page(&self) -> Option<&Page> {
         match &self.phase {
-            Phase::LogOn(_) => None,
+            Phase::Asking(_) | Phase::LogOn(_) => None,
             Phase::In(s) => Some(&s.page),
         }
     }
@@ -168,7 +184,7 @@ impl App {
     /// Whether nothing is on its way.
     pub fn settled(&self) -> bool {
         let moving = match &self.phase {
-            Phase::LogOn(_) => false,
+            Phase::Asking(_) | Phase::LogOn(_) => false,
             Phase::In(s) => s.transfers.busy(),
         };
         !self.link.busy() && !moving
@@ -203,7 +219,13 @@ impl App {
                 self.gallery = Gallery::default();
             }
         }
+        if let Phase::Asking(me) = &mut self.phase {
+            if me.poll(&mut self.link) {
+                self.phase = if me.ok().is_some() { Phase::In(Box::new(Session::new(&mut self.link))) } else { Phase::LogOn(ui::logon::State::new(self.launch.asked())) };
+            }
+        }
         match &mut self.phase {
+            Phase::Asking(_) => ui::logon::waiting(root, &mut self.link, &mut self.gallery, &look, &brand),
             Phase::LogOn(state) => match ui::logon::show(root, &mut self.link, &mut self.gallery, &look, &brand, state) {
                 Some(ui::logon::Did::LoggedOn) => {
                     if let Server::Asked { kept: Some(file) } = &self.launch.server {
@@ -231,6 +253,7 @@ impl App {
                 };
                 style::set_appearance(&ctx, light);
                 let off = ui::show(root, &mut self.link, &mut self.gallery, &mut self.toasts, &look, &brand, s);
+                host::show(if off { "" } else { s.kept() });
                 if off {
                     Ask::<Value>::default().send(&mut self.link, Call::LogOff);
                     self.phase = Phase::LogOn(ui::logon::State::new(self.launch.asked()));

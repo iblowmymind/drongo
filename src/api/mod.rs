@@ -38,6 +38,8 @@ const MAX_BATCH: usize = 64;
 pub(crate) const MAX_BODY: usize = methods::MAX_PAYLOAD.div_ceil(3) * 4 + 64 * 1024;
 /// The cookie of a management session.
 pub const COOKIE: &str = "drongo-manager";
+/// How long a log on lasts after the person last used it.
+const KEEP: Duration = Duration::from_secs(12 * 60 * 60);
 /// The header that names another server.
 const SERVER_HEADER: &str = "x-drongo-server";
 /// How long another server has to answer: as long as storing files takes.
@@ -52,7 +54,7 @@ pub struct Management {
 
 impl Default for Management {
     fn default() -> Management {
-        Management { sessions: Sessions::new(COOKIE), guesses: Guesses::default(), door: Door::default() }
+        Management { sessions: Sessions::new(COOKIE, KEEP), guesses: Guesses::default(), door: Door::default() }
     }
 }
 
@@ -106,7 +108,7 @@ impl Api {
                     Err(bad) => Answer::json(bad.status(), &error(Value::Null, &Fault::new(methods::INVALID_REQUEST, bad.status().1))),
                 }
             }
-            ("GET" | "HEAD", _) => page::manager(&req.head),
+            ("GET" | "HEAD", _) => self.server.management.sessions.renewed(&req.head, page::manager(&req.head)),
             (_, "/rpc" | "/logon" | "/logoff") => Answer::refusal(Status::NOT_ALLOWED, "Method not allowed."),
             _ => Answer::refusal(Status::NOT_FOUND, "Not found."),
         })
@@ -120,7 +122,8 @@ impl Api {
     }
 
     /// Whose request it is, and what they may do now.  The session of a
-    /// user who has no part in running the server any more ends.
+    /// user who has no part in running the server any more, or another
+    /// password, ends.
     fn caller(&self, req: &Request) -> Option<(Arc<Session<Person>>, Caller)> {
         let sessions = &self.server.management.sessions;
         let session = sessions.of(&req.head)?;
@@ -164,7 +167,8 @@ impl Api {
             self.server.management.sessions.end(old.id);
         }
         let name = user.to_string();
-        match self.server.management.sessions.open(Person::new(Who::User(user)), req.from.to_string()) {
+        let keys = self.server.chs.keys(&user);
+        match self.server.management.sessions.open(Person::new(Who::User(user, keys)), req.from.to_string()) {
             Ok(secret) => {
                 self.server.log("Management", &format!("{name} logged on ({}).", req.from));
                 Answer::json(Status::OK, &json!({ "name": name })).with("Set-Cookie", self.server.management.sessions.set_cookie(&req.head, &secret))
@@ -220,10 +224,11 @@ impl Api {
 }
 
 /// Who a session is now; None for a user who has no part in running the
-/// server any more.
+/// server any more, or another password.
 fn caller(server: &Server, s: &Session<Person>) -> Option<Caller> {
     let (name, scope) = match &s.person.who {
-        Who::User(n) => (n.to_string(), server.management_scope(n)?),
+        Who::User(n, keys) if server.chs.keys(n) == *keys => (n.to_string(), server.management_scope(n)?),
+        Who::User(..) => return None,
         Who::Program(name, scope) => (name.clone(), *scope),
     };
     Some(Caller { name, scope, session: s.id })

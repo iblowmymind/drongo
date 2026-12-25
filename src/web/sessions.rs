@@ -9,12 +9,6 @@ use std::net::IpAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-/// A session nothing is asked with for this long is over, as after its
-/// page is closed.
-const UNUSED: Duration = Duration::from_secs(30 * 60);
-/// So is one whose page is open and asks by itself, once the person has
-/// not touched it for this long (`IDLE_HEADER`).
-const UNTOUCHED: Duration = Duration::from_secs(12 * 60 * 60);
 /// The most sessions at once: the one unused longest makes room.
 const MAX_SESSIONS: usize = 256;
 
@@ -25,8 +19,9 @@ pub const IDLE_HEADER: &str = "x-drongo-idle";
 /// How long a session does.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Lasts {
-    /// Until nobody has used it for a while.
-    WhileUsed,
+    /// Until the person has not touched it for this long, whether its page
+    /// is closed or open and asks by itself (`IDLE_HEADER`).
+    WhileUsed(Duration),
     /// Until it is ended, or the same program opens another.
     UntilEnded,
 }
@@ -40,6 +35,7 @@ pub struct Session<P> {
     pub from: String,
     /// Unix seconds.
     pub since: i64,
+    /// When the person last did something with it.
     used: Mutex<Instant>,
     lasts: Lasts,
 }
@@ -51,7 +47,10 @@ impl<P> Session<P> {
     }
 
     fn lapsed(&self) -> bool {
-        self.lasts == Lasts::WhileUsed && self.unused() >= UNUSED
+        match self.lasts {
+            Lasts::WhileUsed(keep) => self.unused() >= keep,
+            Lasts::UntilEnded => false,
+        }
     }
 }
 
@@ -62,6 +61,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// An app's sessions, found by the hash of what the cookie holds.
 pub struct Sessions<P> {
     cookie: &'static str,
+    /// How long an unused one is kept.
+    keep: Duration,
     open: Mutex<Open<P>>,
 }
 
@@ -75,19 +76,20 @@ fn hash(secret: &str) -> [u8; 32] {
 }
 
 impl<P> Sessions<P> {
-    /// With a cookie name no other app has.
-    pub fn new(cookie: &'static str) -> Sessions<P> {
-        Sessions { cookie, open: Mutex::new(Open { last: 0, by: HashMap::new() }) }
+    /// With a cookie name no other app has, each kept for `keep` after the
+    /// person last used it.
+    pub fn new(cookie: &'static str, keep: Duration) -> Sessions<P> {
+        Sessions { cookie, keep, open: Mutex::new(Open { last: 0, by: HashMap::new() }) }
     }
 
     /// Open a session, and what its cookie holds.
     pub fn open(&self, person: P, from: String) -> io::Result<String> {
-        self.add(person, from, Lasts::WhileUsed)
+        self.add(person, from, Lasts::WhileUsed(self.keep))
     }
 
     /// Open one for the program that runs the server, in place of its last.
     pub fn open_for_program(&self, person: P, program: &str) -> io::Result<String> {
-        lock(&self.open).by.retain(|_, s| s.lasts == Lasts::WhileUsed || s.from != program);
+        lock(&self.open).by.retain(|_, s| s.lasts != Lasts::UntilEnded || s.from != program);
         self.add(person, program.into(), Lasts::UntilEnded)
     }
 
@@ -106,9 +108,18 @@ impl<P> Sessions<P> {
     }
 
     /// The `Set-Cookie` that keeps a session, for the browser that sent
-    /// `head`.
+    /// `head`, also when it is closed in between.
     pub fn set_cookie(&self, head: &Head, secret: &str) -> String {
-        format!("{}={secret}; Path=/; HttpOnly; SameSite=Strict{}", self.cookie, if head.is_encrypted() { "; Secure" } else { "" })
+        format!("{}={secret}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}{}", self.cookie, self.keep.as_secs(), if head.is_encrypted() { "; Secure" } else { "" })
+    }
+
+    /// The answer to a request for a page's file, which keeps the cookie of
+    /// who is logged on for as long again.
+    pub fn renewed(&self, head: &Head, page: Answer) -> Answer {
+        match head.cookie(self.cookie) {
+            Some(secret) if head.path == "/" && self.of(head).is_some() => page.with("Set-Cookie", self.set_cookie(head, secret)),
+            _ => page,
+        }
     }
 
     /// The one that takes it away.
@@ -121,12 +132,16 @@ impl<P> Sessions<P> {
         let key = hash(head.cookie(self.cookie)?);
         let mut open = lock(&self.open);
         let s = open.by.get(&key)?.clone();
-        let idle = head.header(IDLE_HEADER).and_then(|v| v.parse().ok()).map_or(Duration::ZERO, Duration::from_secs);
-        if s.lapsed() || (s.lasts == Lasts::WhileUsed && idle >= UNTOUCHED) {
+        if s.lapsed() {
             open.by.remove(&key);
             return None;
         }
-        *lock(&s.used) = Instant::now();
+        let idle = head.header(IDLE_HEADER).and_then(|v| v.parse().ok()).map_or(Duration::ZERO, Duration::from_secs);
+        // Another page of the same browser may have been touched later.
+        if let Some(touched) = Instant::now().checked_sub(idle) {
+            let mut used = lock(&s.used);
+            *used = touched.max(*used);
+        }
         Some(s)
     }
 
@@ -220,17 +235,39 @@ mod tests {
         Head { method: "GET".into(), path: "/".into(), headers: vec![("cookie".into(), format!("app={secret}"))], length: 0 }
     }
 
+    const KEEP: Duration = Duration::from_secs(60);
+
+    fn untouched_for(sessions: &Sessions<&str>, d: Duration) {
+        for s in sessions.list() {
+            *lock(&s.used) = Instant::now().checked_sub(d).expect("up that long");
+        }
+    }
+
     #[test]
     fn a_persons_session_lapses_unused_and_the_running_programs_lasts_until_its_next() {
-        let sessions = Sessions::new("app");
+        let sessions = Sessions::new("app", KEEP);
         let (person, program) = (sessions.open("Ada", "127.0.0.1".into()).unwrap(), sessions.open_for_program("admin", "Dunnock").unwrap());
-        for s in sessions.list() {
-            *lock(&s.used) = Instant::now().checked_sub(UNUSED).expect("up that long");
-        }
+        untouched_for(&sessions, KEEP);
         assert!(sessions.of(&asked_with(&person)).is_none());
         assert!(sessions.of(&asked_with(&program)).is_some());
         let next = sessions.open_for_program("admin", "Dunnock").unwrap();
         assert!(sessions.of(&asked_with(&program)).is_none(), "one for each program");
         assert!(sessions.of(&asked_with(&next)).is_some());
+    }
+
+    #[test]
+    fn a_page_left_open_does_not_keep_a_session_and_loading_it_again_does() {
+        let sessions = Sessions::new("app", KEEP);
+        let secret = sessions.open("Ada", "127.0.0.1".into()).unwrap();
+        untouched_for(&sessions, KEEP / 2);
+        let mut asks_by_itself = asked_with(&secret);
+        asks_by_itself.headers.push((IDLE_HEADER.into(), "30".into()));
+        assert!(sessions.of(&asks_by_itself).is_some_and(|s| s.unused() >= KEEP / 2));
+        let again = sessions.renewed(&asked_with(&secret), Answer::empty(Status::OK));
+        assert!(again.headers.iter().any(|(k, v)| *k == "Set-Cookie" && v.contains(&secret) && v.contains("Max-Age=60")));
+        assert!(sessions.list()[0].unused() < KEEP / 2);
+        sessions.end(1);
+        let after = sessions.renewed(&asked_with(&secret), Answer::empty(Status::OK));
+        assert!(after.headers.iter().all(|(k, _)| *k != "Set-Cookie"), "ended for good");
     }
 }

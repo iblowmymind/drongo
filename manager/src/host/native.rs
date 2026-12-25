@@ -41,6 +41,14 @@ pub mod fs {
     pub fn give_out(_kept_back: impl Fn(&Path) -> bool) {}
 }
 
+/// A program opens on its first page.
+pub fn shown() -> String {
+    String::new()
+}
+
+/// Only a browser loads a page again.
+pub fn show(_name: &str) {}
+
 /// Do `work` beside the window: on a thread of its own, where what it
 /// waits for simply blocks.
 pub fn spawn(name: String, work: impl FnOnce() -> Work + Send + 'static) -> io::Result<()> {

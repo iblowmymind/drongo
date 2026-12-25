@@ -156,3 +156,15 @@ export function watchTyping() {
 export function pasteText() {
   return navigator.clipboard?.readText ? navigator.clipboard.readText() : Promise.reject(new Error("not over plain HTTP"));
 }
+
+// Which page of the program is shown, kept in the address after a #, so
+// that loading it again comes back there.
+export function shown() {
+  return location.hash.slice(1);
+}
+
+export function show(name) {
+  if (name !== shown()) {
+    history.replaceState(null, "", name ? "#" + name : location.pathname);
+  }
+}

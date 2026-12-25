@@ -45,6 +45,11 @@ impl State {
 const FIELD: f32 = 40.;
 const PADDING: f32 = 30.;
 
+/// Only what is behind the card, until it is known whether to log on.
+pub fn waiting(root: &mut egui::Ui, link: &mut Link, gallery: &mut Gallery, look: &Look, brand: &Brand) {
+    egui::CentralPanel::default().frame(egui::Frame::new()).show(root, |ui| paint::wallpaper(ui, link, gallery, look, brand, ui.max_rect()));
+}
+
 pub fn show(root: &mut egui::Ui, link: &mut Link, gallery: &mut Gallery, look: &Look, brand: &Brand, st: &mut State) -> Option<Did> {
     if st.answer.poll(link) {
         if st.answer.ok().is_some() {

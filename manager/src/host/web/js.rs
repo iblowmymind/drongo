@@ -34,6 +34,10 @@ extern "C" {
 
     pub fn copy(text: &str);
 
+    pub fn shown() -> String;
+
+    pub fn show(name: &str);
+
     #[wasm_bindgen(js_name = pasteText, catch)]
     pub async fn paste_text() -> Result<JsValue, JsValue>;
 }

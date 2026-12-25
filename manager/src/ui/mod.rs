@@ -74,6 +74,23 @@ pub enum View {
     Server(usize, Page),
 }
 
+impl View {
+    /// The page of a browser's address, by its `slug`.
+    fn kept(slug: &str) -> View {
+        let all = [View::Alarms, View::Activity, View::Console, View::Settings];
+        all.into_iter().chain(Page::ALL.map(|p| View::Server(0, p))).find(|v| v.slug() == slug).unwrap_or(View::Dashboard)
+    }
+
+    /// Its name in the address: only the page's own server is there again.
+    fn slug(self) -> String {
+        match self {
+            View::Dashboard | View::Server(1.., _) => String::new(),
+            View::Alarms | View::Activity | View::Console | View::Settings => format!("{self:?}").to_lowercase(),
+            View::Server(0, page) => format!("server-{page:?}").to_lowercase(),
+        }
+    }
+}
+
 /// One managed server: its connection and its pages' state.
 pub struct Managed {
     pub conn: Connection,
@@ -223,6 +240,7 @@ impl App {
         if let Some((label, endpoint)) = launch.connect {
             if bar == menu::Bar::Page {
                 app.insert(0, label, endpoint, String::new(), String::new());
+                app.view = View::kept(&crate::host::shown());
             } else if !app.settings.servers.iter().any(|x| x.address == endpoint.address) {
                 let at = app.servers.len();
                 app.insert(at, label, endpoint, String::new(), String::new());
@@ -955,6 +973,9 @@ impl App {
             self.servers.iter().for_each(|m| m.conn.endpoint.touch());
         }
         self.collect();
+        if self.bar == menu::Bar::Page {
+            crate::host::show(&self.view.slug());
+        }
         // A page belongs to whoever logs on to its server.
         let page = egui::Frame::new().fill(style::page_fill(root.visuals()));
         if self.bar == menu::Bar::Page {
@@ -1004,6 +1025,15 @@ mod tests {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))), ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| app.show(ui));
         out.textures_delta.clear();
+    }
+
+    #[test]
+    fn a_page_loaded_again_comes_back_to_where_it_was() {
+        let all = [View::Dashboard, View::Alarms, View::Activity, View::Console, View::Settings];
+        for v in all.into_iter().chain(Page::ALL.map(|p| View::Server(0, p))) {
+            assert_eq!(View::kept(&v.slug()), v);
+        }
+        assert_eq!(View::kept(&View::Server(1, Page::Log).slug()), View::Dashboard, "another server is not there yet");
     }
 
     #[test]

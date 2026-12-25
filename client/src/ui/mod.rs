@@ -52,6 +52,24 @@ const APPS: [(Page, art::App, Icon); 4] = [
 ];
 
 impl Page {
+    /// The page of a browser's address, by its `slug`.
+    pub fn kept(slug: &str) -> Page {
+        let all = [Page::Files, Page::Mail, Page::Print, Page::Desktop, Page::Settings];
+        all.into_iter().find(|p| p.slug() == slug).unwrap_or(Page::Home)
+    }
+
+    /// Its name in the address, none for one that is not kept.
+    pub fn slug(&self) -> &'static str {
+        match self {
+            Page::Files => "files",
+            Page::Mail => "mail",
+            Page::Print => "print",
+            Page::Desktop => "desktop",
+            Page::Settings => "settings",
+            Page::Home | Page::Document(_) => "",
+        }
+    }
+
     pub fn name(&self) -> String {
         match self {
             Page::Home => t!("page-home"),
@@ -86,6 +104,13 @@ pub struct Pages {
     print: print::State,
     desktop: desktop::State,
     document: document::State,
+}
+
+impl Pages {
+    /// The page the document shown was opened on.
+    pub fn opened_on(&self) -> &Page {
+        &self.document.from
+    }
 }
 
 /// What a page works with.
@@ -293,5 +318,19 @@ impl BarButton {
             ui.painter().galley(pill.center() - n.size() / 2., n, Color32::WHITE);
         }
         r
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_loaded_again_comes_back_to_where_it_was() {
+        for (page, _, _) in APPS {
+            assert_eq!(Page::kept(page.slug()), page);
+        }
+        assert_eq!(Page::kept(Page::Settings.slug()), Page::Settings);
+        assert_eq!(Page::kept("no-such-page"), Page::Home);
     }
 }

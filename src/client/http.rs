@@ -8,7 +8,7 @@ use super::api::{self, OPEN};
 use super::Client;
 use crate::api::methods::Fault;
 use crate::api::{calls, MAX_BODY};
-use crate::chs::Name;
+use crate::chs::{Keys, Name};
 use crate::server::Server;
 use crate::web::http::{Answer, Request, Status};
 use crate::web::sessions::{credentials, Guesses, Sessions, MAX_LOGON};
@@ -16,22 +16,25 @@ use crate::web::{page, App};
 use serde_json::{json, Value};
 use std::io;
 use std::sync::{Arc, Weak};
+use std::time::Duration;
 
 /// The cookie of a client's session.
 pub const COOKIE: &str = "drongo-client";
+/// How long a log on lasts after the person last used it.
+const KEEP: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// The largest body from nobody who is logged on.
 const MAX_OPEN: usize = 4 * 1024;
 
 struct People {
     server: Arc<Server>,
-    sessions: Arc<Sessions<Name>>,
+    sessions: Arc<Sessions<(Name, Keys)>>,
     guesses: Arc<Guesses>,
 }
 
 /// What the server's door has.  It doesn't keep the server.
 struct Behind {
     server: Weak<Server>,
-    sessions: Arc<Sessions<Name>>,
+    sessions: Arc<Sessions<(Name, Keys)>>,
     guesses: Arc<Guesses>,
 }
 
@@ -44,7 +47,7 @@ impl App for Behind {
 
 /// What the Web Service serves, with nobody logged on.
 pub fn app(server: &Arc<Server>) -> Arc<dyn App> {
-    Arc::new(Behind { server: Arc::downgrade(server), sessions: Arc::new(Sessions::new(COOKIE)), guesses: Arc::default() })
+    Arc::new(Behind { server: Arc::downgrade(server), sessions: Arc::new(Sessions::new(COOKIE, KEEP)), guesses: Arc::default() })
 }
 
 impl People {
@@ -64,7 +67,7 @@ impl People {
                     Err(bad) => Answer::refusal(bad.status(), bad.status().1),
                 }
             }
-            ("GET" | "HEAD", _) => page::client(&req.head),
+            ("GET" | "HEAD", _) => self.sessions.renewed(&req.head, page::client(&req.head)),
             (_, "/rpc" | "/logon" | "/logoff") => Answer::refusal(Status::NOT_ALLOWED, "Method not allowed."),
             _ => Answer::refusal(Status::NOT_FOUND, "Not found."),
         })
@@ -73,11 +76,13 @@ impl People {
 
 impl People {
     /// Who a request is from; the session of a user the Clearinghouse no
-    /// longer has ends.
+    /// longer has, or has another password for, ends.
     fn client(&self, req: &Request) -> Option<Client> {
         let session = self.sessions.of(&req.head)?;
-        if self.server.chs.distinguished(&session.person).is_some_and(|n| n.same(&session.person)) {
-            return Some(Client::new(self.server.clone(), session.person.clone()));
+        let (name, keys) = &session.person;
+        let chs = &self.server.chs;
+        if chs.distinguished(name).is_some_and(|n| n.same(name)) && chs.keys(name) == *keys {
+            return Some(Client::new(self.server.clone(), name.clone()));
         }
         self.sessions.end(session.id);
         None
@@ -118,7 +123,8 @@ impl People {
             self.sessions.end(old.id);
         }
         let name = user.to_string();
-        match self.sessions.open(user, req.from.to_string()) {
+        let keys = self.server.chs.keys(&user);
+        match self.sessions.open((user, keys), req.from.to_string()) {
             Ok(secret) => {
                 self.server.log("Client", &format!("{name} logged on ({}).", req.from));
                 Answer::json(Status::OK, &json!({ "name": name })).with("Set-Cookie", self.sessions.set_cookie(&req.head, &secret))
@@ -184,12 +190,17 @@ mod tests {
     }
 
     #[test]
-    fn the_session_of_a_user_who_was_deleted_ends() {
+    fn the_session_of_a_user_who_was_deleted_or_got_another_password_ends() {
         let s = server("http-gone");
         let at = reached(&s);
         let cookie = post(at, "", "/logon", &json!({"name": "Huck", "password": "secret"})).cookie(COOKIE).unwrap().to_string();
+        let huck = Name::new("Huck", "Drongo", "Xerox");
         assert_eq!(call(at, &cookie, "me").0, 200);
-        s.chs.delete_object(&Name::new("Huck", "Drongo", "Xerox")).unwrap();
+        s.chs.set_password(&huck, "another").unwrap();
+        assert_eq!(call(at, &cookie, "me").0, 401);
+        let cookie = post(at, "", "/logon", &json!({"name": "Huck", "password": "another"})).cookie(COOKIE).unwrap().to_string();
+        assert_eq!(call(at, &cookie, "me").0, 200);
+        s.chs.delete_object(&huck).unwrap();
         assert_eq!(call(at, &cookie, "me").0, 401);
     }
 }

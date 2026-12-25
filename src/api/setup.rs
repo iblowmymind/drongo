@@ -134,7 +134,7 @@ pub fn serve(root: &Path) -> io::Result<Setup> {
     let prefix = Prefix::open(root).map_err(io::Error::other)?;
     let open = first_free(&prefix)?;
     let password = make_password()?;
-    let setting = Arc::new(Setting { prefix, password: password.clone(), sessions: Sessions::new(COOKIE), guesses: Guesses::default(), done: AtomicBool::new(false), lock: std::sync::Mutex::new(()) });
+    let setting = Arc::new(Setting { prefix, password: password.clone(), sessions: Sessions::new(COOKIE, super::KEEP), guesses: Guesses::default(), done: AtomicBool::new(false), lock: std::sync::Mutex::new(()) });
     let listening = open.into_iter().map(|l| web::serve("setup", l, Arc::new(Api(setting.clone())))).collect::<io::Result<Vec<_>>>()?;
     let at = |l: Option<&Listening>| l.map(|l| l.addr).ok_or(io::ErrorKind::AddrNotAvailable);
     Ok(Setup { addr: at(listening.first())?, web: at(listening.last())?, password, setting, _listening: listening })

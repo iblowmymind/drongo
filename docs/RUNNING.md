@@ -21,7 +21,8 @@ server's domain can do everything. `Management Operators` and
 can also start and stop services and cancel print jobs, viewers only look.
 
 The Security page shows who is logged on and logs them off.
-A log on ends after 30 minutes with the Manager closed, or 12 hours untouched.
+A log on ends 12 hours after it was last used, when the password changes, or when
+the server starts again. One to the web client lasts 7 days.
 
 ## The Manager from another computer
 

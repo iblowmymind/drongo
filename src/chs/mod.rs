@@ -1260,6 +1260,11 @@ impl Database {
         self.sealer.open(&strong?)?.try_into().ok()
     }
 
+    /// The keys of a user's password, which are others once it changes.
+    pub fn keys(&self, name: &Name) -> Keys {
+        Keys(self.simple_key(name), self.strong_key(name))
+    }
+
     /// Whether `password` is the user's: it gives the strong key if there
     /// is one, else the simple key.
     pub fn check_password(&self, name: &Name, password: &str) -> bool {
@@ -1275,6 +1280,10 @@ impl Database {
         self.exact(name, Which::First).ok().map(|f| f.name)
     }
 }
+
+/// What `Database::keys` gives, only to be compared.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Keys(Option<u16>, Option<crypto::Block>);
 
 #[cfg(test)]
 mod tests;

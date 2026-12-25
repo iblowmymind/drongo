@@ -123,6 +123,17 @@ pub fn address() -> String {
     web_sys::window().and_then(|w| w.location().host().ok()).unwrap_or_default()
 }
 
+/// The name of the program's page this one was last left on, empty for
+/// its first.
+pub fn shown() -> String {
+    js::shown()
+}
+
+/// Come back to this one when the browser loads the page again.
+pub fn show(name: &str) {
+    js::show(name);
+}
+
 /// One request to the server this page is from, or through it to `server`:
 /// the status and body of its answer.
 pub async fn post(path: &str, server: &str, idle: u64, body: &str, wait: Duration) -> Result<(u16, Vec<u8>), String> {

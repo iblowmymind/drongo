@@ -1,6 +1,6 @@
 //! Who calls the management API, and how far they may go.
 
-use crate::chs::Name;
+use crate::chs::{Keys, Name};
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -38,8 +38,9 @@ pub struct Caller {
 
 /// Who a session is of.
 pub(super) enum Who {
-    /// What they may do is asked of the server at each request.
-    User(Name),
+    /// What they may do is asked of the server at each request; with the
+    /// keys of the password they logged on with.
+    User(Name, Keys),
     /// The program that runs the server, which may do as much as it likes
     /// with it anyway.
     Program(String, Scope),
