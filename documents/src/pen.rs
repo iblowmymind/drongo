@@ -1,0 +1,452 @@
+//! Lines, curves and filled outlines the way the workstation's imager draws
+//! them: places are kept to 1/65536 of a pixel, curves become short lines,
+//! and what is filled is every pixel whose middle is inside.
+use super::draw::{Paint, Picture};
+use super::stroke::Area;
+
+/// A pixel.
+const ONE: i64 = 1 << 16;
+/// No drawing on a page reaches farther than this many pixels.
+const FARTHEST: f32 = 30_000.0;
+/// How far a line may stay away from the curve it stands for.
+const CLOSE: i64 = 5 * ONE;
+/// The most often a curve is halved.
+const HALVINGS: usize = 12;
+/// The sharpness of a quarter of a circle.
+pub(super) const CIRCLE: f32 = std::f32::consts::SQRT_2 - 1.0;
+/// The most dashes in one line.
+const DASHES: usize = 20_000;
+
+/// A place, or the way from one to another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Spot {
+    x: i64,
+    y: i64,
+}
+
+pub(super) fn fixed(v: f32) -> i64 {
+    (f64::from(v.clamp(-FARTHEST, FARTHEST)) * ONE as f64) as i64
+}
+
+fn times(a: i64, b: i64) -> i64 {
+    a * b / ONE
+}
+
+fn ratio(a: i64, b: i64) -> i64 {
+    (a * ONE).checked_div(b).unwrap_or(0)
+}
+
+/// The nearest whole pixel.
+fn round(v: i64) -> i32 {
+    ((v + ONE / 2) >> 16) as i32
+}
+
+fn middle(a: Spot, b: Spot) -> Spot {
+    Spot { x: a.x / 2 + b.x / 2, y: a.y / 2 + b.y / 2 }
+}
+
+/// How far apart two places are, across and down together.
+fn apart(a: Spot, b: Spot) -> i64 {
+    (a.x - b.x).abs() + (a.y - b.y).abs()
+}
+
+impl Spot {
+    pub fn new(x: f32, y: f32) -> Spot {
+        Spot { x: fixed(x), y: fixed(y) }
+    }
+
+    pub fn plus(self, way: Spot) -> Spot {
+        Spot { x: self.x + way.x, y: self.y + way.y }
+    }
+
+    pub fn minus(self, way: Spot) -> Spot {
+        Spot { x: self.x - way.x, y: self.y - way.y }
+    }
+
+    fn len(self) -> i64 {
+        (self.x as f64).hypot(self.y as f64) as i64
+    }
+
+    /// The same direction, a pixel long.
+    pub fn unit(self) -> Spot {
+        let len = self.len();
+        Spot { x: ratio(self.x, len), y: ratio(self.y, len) }
+    }
+
+    fn scaled(self, by: i64) -> Spot {
+        Spot { x: times(self.x, by), y: times(self.y, by) }
+    }
+
+    /// So many pixels on in a direction, and so many to its left.
+    pub fn on(self, direction: Spot, ahead: f32, left: f32) -> Spot {
+        self.plus(direction.scaled(fixed(ahead))).minus(direction.across().scaled(fixed(left)))
+    }
+
+    fn across(self) -> Spot {
+        Spot { x: -self.y, y: self.x }
+    }
+}
+
+/// A part of an outline, from where the part before it ends.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Step {
+    Line(Spot),
+    /// A conic section by its control point, its end and its sharpness.
+    Conic(Spot, Spot, f32),
+    Bezier(Spot, Spot, Spot),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Path {
+    pub start: Spot,
+    pub steps: Vec<Step>,
+    pub closed: bool,
+}
+
+/// How a line ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Cap {
+    /// Half its width past its end.
+    Square,
+    Flat,
+    Round,
+}
+
+/// How a line of some width is drawn.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Line<'a> {
+    pub width: f32,
+    pub cap: Cap,
+    /// The lengths of its dashes, each followed by its gap.
+    pub dashes: &'a [f32],
+}
+
+/// How finely curves are cut into lines.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Grain {
+    Fine,
+    /// For lines a pixel wide.
+    Thin,
+}
+
+impl Step {
+    pub fn end(self) -> Spot {
+        match self {
+            Step::Line(end) | Step::Conic(_, end, _) | Step::Bezier(_, _, end) => end,
+        }
+    }
+
+    fn flatten(self, from: Spot, grain: Grain, out: &mut Vec<Spot>) {
+        match self {
+            Step::Line(end) => out.push(end),
+            Step::Conic(control, end, sharpness) => conic(from, control, end, fixed(sharpness), grain, HALVINGS, out),
+            Step::Bezier(first, second, end) => bezier([from, first, second, end], HALVINGS, out),
+        }
+    }
+}
+
+fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, halvings: usize, out: &mut Vec<Spot>) {
+    let half = middle(from, end);
+    let near = match grain {
+        Grain::Fine => apart(half, control) < CLOSE,
+        Grain::Thin => ((control.x >> 16) - (half.x >> 16)).abs() + ((control.y >> 16) - (half.y >> 16)).abs() <= 2,
+    };
+    if near || halvings == 0 {
+        if grain == Grain::Fine {
+            out.push(middle(half, control));
+        }
+        return out.push(end);
+    }
+    let between = |a: i64, b: i64| times(a, ONE - sharpness) + times(b, sharpness);
+    let toward = |p: Spot| Spot { x: between(p.x, control.x), y: between(p.y, control.y) };
+    let (first, second) = (toward(from), toward(end));
+    let next = ratio(ONE, (((2 * (ONE - sharpness)) as f64 * ONE as f64).sqrt()) as i64 + ONE);
+    let at = middle(first, second);
+    conic(from, first, at, next, grain, halvings - 1, out);
+    conic(at, second, end, next, grain, halvings - 1, out);
+}
+
+fn bezier([a, b, c, d]: [Spot; 4], halvings: usize, out: &mut Vec<Spot>) {
+    let [ab, bc, cd] = [middle(a, b), middle(b, c), middle(c, d)];
+    let [abc, bcd] = [middle(ab, bc), middle(bc, cd)];
+    let at = middle(abc, bcd);
+    if halvings == 0 || (apart(middle(a, c), b) < CLOSE && apart(middle(b, d), c) < CLOSE) {
+        return out.extend([at, d]);
+    }
+    bezier([a, ab, abc, at], halvings - 1, out);
+    bezier([at, bcd, cd, d], halvings - 1, out);
+}
+
+impl Path {
+    /// Moves its two ends.
+    pub fn reach(&mut self, start: Spot, end: Spot) {
+        self.start = start;
+        if let Some(Step::Line(last) | Step::Conic(_, last, _) | Step::Bezier(.., last)) = self.steps.last_mut() {
+            *last = end;
+        }
+    }
+
+    pub fn closed(corners: &[Spot]) -> Path {
+        let start = corners.first().copied().unwrap_or(Spot { x: 0, y: 0 });
+        Path { start, steps: corners.iter().skip(1).copied().chain([start]).map(Step::Line).collect(), closed: true }
+    }
+
+    /// The corners of the path once its curves are lines, and which of them
+    /// are the ends of its steps.
+    fn corners(&self, grain: Grain) -> Vec<Spot> {
+        let mut corners = vec![self.start];
+        let mut from = self.start;
+        for &step in &self.steps {
+            step.flatten(from, grain, &mut corners);
+            from = step.end();
+        }
+        corners.dedup();
+        corners
+    }
+}
+
+/// Draws in an area whose corner is `origin`.
+pub(super) struct Pen<'a> {
+    pub picture: &'a mut Picture,
+    pub origin: (i32, i32),
+}
+
+impl Pen<'_> {
+    /// Pixels side by side.
+    fn run(&mut self, from: i32, to: i32, y: i32, paint: Paint) {
+        if to > from {
+            self.picture.paint(Area { x: self.origin.0 + from, y: self.origin.1 + y, width: to - from, height: 1 }, paint);
+        }
+    }
+
+    /// An upright rectangle by its corner and size.
+    pub fn rectangle(&mut self, x: f32, y: f32, width: f32, height: f32, paint: Paint) {
+        let [left, top] = [round(fixed(x)), round(fixed(y))];
+        let [right, bottom] = [round(fixed(x) + fixed(width)), round(fixed(y) + fixed(height))];
+        self.picture.paint(Area { x: self.origin.0 + left, y: self.origin.1 + top, width: right - left, height: bottom - top }, paint);
+    }
+
+    /// A small picture by its corner, the leftmost pixel in the highest bit.
+    pub fn picture(&mut self, x: f32, y: f32, rows: &[u16], paint: Paint) {
+        let (left, top) = self.pixel(x, y);
+        for (y, row) in (top..).zip(rows) {
+            for x in (0..16).filter(|x| row >> (15 - x) & 1 != 0) {
+                self.picture.paint(Area { x: left + x, y, width: 1, height: 1 }, paint);
+            }
+        }
+    }
+
+    /// The pixel of the page nearest to a place. Halves go to the even
+    /// pixels of the screen, where the page begins at odd ones.
+    pub fn pixel(&self, x: f32, y: f32) -> (i32, i32) {
+        let nearest = |corner: i32, v: f32| (corner as f32 + v.clamp(-FARTHEST, FARTHEST) + 1.0).round_ties_even() as i32 - 1;
+        (nearest(self.origin.0, x), nearest(self.origin.1, y))
+    }
+
+    /// Fills everything the outlines go around.
+    pub fn fill(&mut self, paths: &[Path], paint: Paint) {
+        let outlines: Vec<_> = paths.iter().map(|p| p.corners(Grain::Fine)).collect();
+        self.outlines(&outlines, paint);
+    }
+
+    fn outlines(&mut self, outlines: &[Vec<Spot>], paint: Paint) {
+        struct Edge {
+            top: i32,
+            bottom: i32,
+            x: i64,
+            slope: i64,
+            winds: i32,
+        }
+        let mut edges = Vec::new();
+        for outline in outlines {
+            for (i, &from) in outline.iter().enumerate() {
+                let to = outline[(i + 1) % outline.len()];
+                let (upper, lower, winds) = if from.y <= to.y { (from, to, 1) } else { (to, from, -1) };
+                let (top, bottom) = (round(upper.y), round(lower.y));
+                if top < bottom {
+                    let slope = ratio(lower.x - upper.x, lower.y - upper.y);
+                    let x = upper.x + times(slope, i64::from(top) * ONE + ONE / 2 - upper.y);
+                    edges.push(Edge { top, bottom, x, slope, winds });
+                }
+            }
+        }
+        let shown = self.picture.shown();
+        let first = edges.iter().map(|e| e.top).min().unwrap_or(0).max(shown.y - self.origin.1);
+        let last = edges.iter().map(|e| e.bottom).max().unwrap_or(0).min(shown.y + shown.height - self.origin.1);
+        edges.sort_by_key(|e| e.top);
+        let mut waiting = edges.into_iter().peekable();
+        let mut active: Vec<Edge> = Vec::new();
+        for y in first..last {
+            while let Some(edge) = waiting.next_if(|e| e.top <= y) {
+                active.push(edge);
+            }
+            active.retain(|e| e.bottom > y);
+            let mut crossings: Vec<_> = active.iter().map(|e| (round(e.x + e.slope * i64::from(y - e.top)), e.winds)).collect();
+            crossings.sort_unstable();
+            let mut winding = 0;
+            let mut from = 0;
+            for (x, winds) in crossings {
+                if winding == 0 {
+                    from = x;
+                }
+                winding += winds;
+                if winding == 0 {
+                    self.run(from, x, y, paint);
+                }
+            }
+        }
+    }
+
+    /// Draws along a path.
+    pub fn stroke(&mut self, path: &Path, line: Line<'_>, paint: Paint) {
+        /// A line up to this width is one pixel wide.
+        const THIN: i64 = ONE + ONE / 4;
+        let width = fixed(line.width);
+        if width <= THIN && line.dashes.is_empty() && matches!(paint, Paint::Solid(_)) {
+            for ends in path.corners(Grain::Thin).windows(2) {
+                self.thin(ends[0], ends[1], paint);
+            }
+            return;
+        }
+        let corners = path.corners(Grain::Fine);
+        if line.dashes.is_empty() {
+            return self.wide(&corners, path.closed, width, line.cap, paint);
+        }
+        for dash in dashes(&corners, line.dashes) {
+            self.wide(&dash, false, width, Cap::Flat, paint);
+        }
+    }
+
+    /// A round dot.
+    pub fn dot(&mut self, at: Spot, width: f32, paint: Paint) {
+        let half = fixed(width) / 2;
+        let place = |x: i64, y: i64| Spot { x: at.x + x * half, y: at.y + y * half };
+        let steps = [(1, 1, 1, 0), (1, -1, 0, -1), (-1, -1, -1, 0), (-1, 1, 0, 1)].map(|(a, b, x, y)| Step::Conic(place(a, b), place(x, y), CIRCLE));
+        self.fill(&[Path { start: place(0, 1), steps: steps.to_vec(), closed: true }], paint);
+    }
+
+    /// A straight line of one pixel.
+    fn thin(&mut self, from: Spot, to: Spot, paint: Paint) {
+        let (p, q) = if from.y > to.y { (to, from) } else { (from, to) };
+        let y = (p.y >> 16) as i32;
+        let rows = ((q.y - p.y) >> 16) as i32;
+        if rows == 0 {
+            let [a, b] = [round(p.x), round(q.x)];
+            return self.run(a.min(b), a.max(b), y, paint);
+        }
+        let slope = ratio(q.x - p.x, q.y - p.y);
+        let last = ((i64::from(rows) * slope + p.x) >> 16) as i32;
+        let start = if slope >= 0 { p.x } else { p.x + slope };
+        let steep = slope.abs() <= ONE;
+        let width = if steep { ONE } else { slope.abs() };
+        for row in 0..rows + i32::from(steep) {
+            let x = start + i64::from(row) * slope;
+            self.run((x >> 16) as i32, ((x + width) >> 16) as i32, y + row, paint);
+        }
+        if !steep {
+            let end = round(q.x);
+            self.run(last.min(end), last.max(end), y + rows, paint);
+        }
+    }
+
+    /// Lines of some width through corners, one after another.
+    fn wide(&mut self, corners: &[Spot], closed: bool, width: i64, cap: Cap, paint: Paint) {
+        /// Below this a line's width is a whole number of pixels.
+        const NARROW: i64 = 3 * ONE;
+        /// Below this it is counted along the rows or the columns.
+        const SQUARED: i64 = 4 * ONE;
+        let width = if width < NARROW { (i64::from(round(width)) * ONE).max(ONE) } else { width };
+        let half = |way: Spot| Spot { x: times(way.x, width) / 2, y: times(way.y, width) / 2 };
+        let beside = |direction: Spot| {
+            let side = direction.across().scaled(width);
+            let side = if width < SQUARED {
+                let most = side.x.abs().max(side.y.abs());
+                Spot { x: ratio(times(most, side.x), width), y: ratio(times(most, side.y), width) }
+            } else {
+                side
+            };
+            Spot { x: side.x / 2, y: side.y / 2 }
+        };
+        let count = corners.len();
+        if count < 2 {
+            return;
+        }
+        for (i, ends) in corners.windows(2).enumerate() {
+            let (mut from, mut to) = (ends[0], ends[1]);
+            let direction = to.minus(from).unit();
+            // One that leans by next to nothing stays where it begins.
+            if direction.x == 0 {
+                to.x = from.x;
+            }
+            if direction.y == 0 {
+                to.y = from.y;
+            }
+            let side = beside(direction);
+            if !closed && cap == Cap::Square {
+                if i == 0 {
+                    from = from.minus(half(direction));
+                }
+                if i + 2 == count {
+                    to = to.plus(half(direction));
+                }
+            }
+            self.outlines(&[vec![from.plus(side), to.plus(side), to.minus(side), from.minus(side)]], paint);
+            // Two lines leave a notch where they meet, on the outside.
+            let next = match corners.get(i + 2) {
+                Some(&next) => next,
+                None if closed => corners[1],
+                None => continue,
+            };
+            let after = next.minus(to).unit();
+            let other = beside(after);
+            let turns = times(direction.x, after.y) - times(direction.y, after.x);
+            let notch = if turns > 0 { [to.minus(side), to.minus(other)] } else { [to.plus(side), to.plus(other)] };
+            self.outlines(&[vec![to, notch[0], notch[1]]], paint);
+        }
+        if !closed && cap == Cap::Round {
+            for end in [corners[0], corners[count - 1]] {
+                self.dot(end, width as f32 / ONE as f32, paint);
+            }
+        }
+    }
+}
+
+/// The pieces of a line that dashes leave.
+fn dashes(corners: &[Spot], lengths: &[f32]) -> Vec<Vec<Spot>> {
+    let lengths: Vec<i64> = lengths.iter().map(|&len| fixed(len)).collect();
+    if lengths.iter().any(|&len| len < 0) || lengths.iter().sum::<i64>() < ONE / 8 {
+        return vec![corners.to_vec()];
+    }
+    let mut pieces = Vec::new();
+    let mut piece = Vec::from_iter(corners.first().copied());
+    let (mut which, mut left) = (0, lengths[0]);
+    for ends in corners.windows(2) {
+        let way = ends[1].minus(ends[0]);
+        let len = way.len();
+        let direction = way.unit();
+        let mut done = 0;
+        while len - done > left {
+            done += left;
+            let at = ends[0].plus(direction.scaled(done));
+            if which % 2 == 0 {
+                piece.push(at);
+                pieces.push(std::mem::take(&mut piece));
+                if pieces.len() > DASHES {
+                    return pieces;
+                }
+            } else {
+                piece = vec![at];
+            }
+            which = (which + 1) % lengths.len();
+            left = lengths[which];
+        }
+        left -= len - done;
+        if which % 2 == 0 {
+            piece.push(ends[1]);
+        }
+    }
+    if piece.len() > 1 {
+        pieces.push(piece);
+    }
+    pieces
+}

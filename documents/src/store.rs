@@ -1,8 +1,8 @@
-//! The fonts, dictionaries and icons kept in a folder, a file for each as the
-//! software had it. Whoever draws documents takes them all from here.
+//! The fonts, dictionaries, icons and points kept in a folder, a file for each
+//! as the software had it. Whoever draws documents takes them all from here.
 use super::extract::{extract, Kind};
 use super::icon::Icons;
-use super::{Lexicon, Resources, ScreenFonts};
+use super::{Lexicon, Points, Resources, ScreenFonts};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -72,6 +72,8 @@ pub enum Content {
     Dictionary(&'static str),
     /// Icons, and how many.
     Icons(usize),
+    /// The small points of illustrations.
+    Points,
 }
 
 /// A file in the store.
@@ -89,6 +91,8 @@ pub struct Added {
     pub dictionaries: usize,
     /// Files of icons.
     pub icons: usize,
+    /// Tables of the small points of illustrations.
+    pub points: usize,
     /// Files whose fonts, language or icons the store had already.
     pub known: usize,
 }
@@ -139,6 +143,9 @@ fn read(bytes: &[u8]) -> Option<(Kind, Content)> {
     if icons.add(bytes).is_ok_and(|count| count > 0) {
         return Some((Kind::Icons, Content::Icons(icons.len())));
     }
+    if Points::table(bytes).is_some() {
+        return Some((Kind::Points, Content::Points));
+    }
     Lexicon::open(bytes).ok().map(|lexicon| (Kind::Dictionary, Content::Dictionary(lexicon.language())))
 }
 
@@ -147,6 +154,7 @@ fn name(content: &Content) -> String {
     match content {
         Content::Dictionary(language) => format!("{language} Dictionary"),
         Content::Icons(_) => "Icons".to_string(),
+        Content::Points => "Illustration Points".to_string(),
         Content::Fonts(Fonts { families, sizes, styles, script, pictures }) => {
             let mut name = match &families[..] {
                 [] => "Font".to_string(),
@@ -249,6 +257,7 @@ impl Store {
                 Kind::Font => added.fonts += 1,
                 Kind::Dictionary => added.dictionaries += 1,
                 Kind::Icons => added.icons += 1,
+                Kind::Points => added.points += 1,
             }
         }
         Ok(added)

@@ -220,6 +220,105 @@ pub(crate) mod made {
         drawing(&real_shapes().into_iter().map(|(_, class, record, _)| (class, record)).collect::<Vec<_>>())
     }
 
+    /// The numbers of a drawing as it keeps them, low word first.
+    fn reals(values: &[f32]) -> Vec<u16> {
+        values.iter().flat_map(|v| long(v.to_bits() as usize)).collect()
+    }
+
+    /// How a drawing's shapes look from one of them on: black areas, or gray
+    /// ones, without an outline.
+    pub const BLACK: u16 = 0xFFFE;
+    pub const GRAY: u16 = 0x7FFF;
+
+    /// A shape of a drawing, by the corners it touches in points from the
+    /// lower left of a frame of 100 by 59.
+    #[derive(Clone)]
+    pub enum Form {
+        Area { dark: u16, corners: [f32; 6] },
+        /// A point of any color, as wide as this.
+        Point { dark: u16, at: [f32; 2], width: f32 },
+        /// A closed outline of a line and of half of an ellipse.
+        Half { corners: [f32; 6], from: [f32; 2], to: [f32; 2], turned: bool },
+        /// Where the text "ab" stands.
+        Text([f32; 4]),
+    }
+
+    /// A drawing of Pro Illustrator, in a segment of any number.
+    pub fn illustration(segment: u16, forms: &[Form], grid: bool) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(56, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 40, 20, 0, 0, 0, 0]);
+        let label = tree.node(57, &[0, 0, 0, 0, block]);
+        let frame = tree.node(55, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 1, label, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        let holder = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
+        let zone = tree.page(anchor);
+
+        const MICAS_IN_A_POINT: f32 = 2540.0 / 72.0;
+        let mut words = vec![0; 42];
+        words[24..26].copy_from_slice(&reals(&[MICAS_IN_A_POINT]));
+        words[28..40].copy_from_slice(&reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0]));
+        words[40] = if grid { 1 } else { 4 };
+        let mut last = 0;
+        for form in forms {
+            // Its looks first: the inside, no outline, and the point's.
+            let (dark, width) = match form {
+                Form::Area { dark, .. } => (*dark, 1.0),
+                Form::Point { dark, width, .. } => (*dark, *width),
+                Form::Half { .. } => (BLACK, 1.0),
+                Form::Text(_) => (0, 1.0),
+            };
+            let looks = [
+                [vec![0x4000, dark, 0, 0], vec![0x5555; 2]].concat(),
+                [vec![0x2001], reals(&[1.0]), vec![0; 5]].concat(),
+                [vec![0x1000, 0x0100], reals(&[width]), vec![dark, 0, 0]].concat(),
+            ];
+            let mut next = 0;
+            for look in looks {
+                let at = words.len();
+                words.extend([&long(next)[..], &look].concat());
+                next = at;
+            }
+            let (class, record) = match form {
+                Form::Area { corners, .. } => (3, reals(corners)),
+                Form::Point { at, .. } => (0, reals(at)),
+                Form::Text(corners) => (10, [reals(corners), vec![label]].concat()),
+                Form::Half { corners, from, to, turned } => {
+                    let line = words.len();
+                    words.extend([&[0; 2][..], &reals(from), &[0]].concat());
+                    let arc = words.len();
+                    words.extend([&long(line)[..], &reals(to), &[3], &reals(corners), &[u16::from(*turned) << 15]].concat());
+                    (5, long(arc).to_vec())
+                }
+            };
+            let at = words.len();
+            words[last..last + 2].copy_from_slice(&long(at));
+            words.extend([&[0; 2][..], &long(next), &[0, 0, class], &record].concat());
+            last = at;
+        }
+        let pages = words.len().div_ceil(256);
+        let mut all = vec![0x042A, 3, 1, 0];
+        all.resize(256, 0);
+        all.extend([1, 1, 2, 0, pages as u16, 0]);
+        all.resize(512, 0);
+        all.extend(words);
+        all.resize((2 + pages) * 256, 0);
+        let runs = [(BLOCK, holder, Vec::new()), (BLOCK, block, Vec::new()), (CHARACTERS, 1, text("ab"))];
+        stored(&[(0, &zone), (1, &text_of(&runs, 1, (LEFT, RIGHT_TAB), [0; 4])), (segment, &all)])
+    }
+
+    /// The pictures of small points, each a line down its left side.
+    pub fn points() -> Vec<u8> {
+        [0x80, 0].repeat(27 * 16 * 17 / 2)
+    }
+
+    /// A drawing of one shape of every kind.
+    pub fn every_form() -> Vec<u8> {
+        let corners = [10.0, 40.0, 30.0, 42.0, 32.0, 20.0];
+        let half = Form::Half { corners, from: [10.0, 30.0], to: [31.0, 31.0], turned: true };
+        let forms = [Form::Area { dark: GRAY, corners }, Form::Point { dark: BLACK, at: [50.0, 30.0], width: 9.0 }, half, Form::Text([30.0, 40.0, 70.0, 20.0])];
+        illustration(4, &forms, true)
+    }
+
     /// Joins the page tree with the text of one of its blocks.
     fn with_text(zone: Vec<u16>, block: u16, content: &str, look: u8, family: u16) -> Vec<u8> {
         with_runs(zone, &[(BLOCK, block, Vec::new()), (CHARACTERS, 1, text(content))], family, (look, RIGHT_TAB), [0; 4])
@@ -1053,4 +1152,74 @@ fn an_ellipse_a_point_high_has_no_outline() {
     let ellipse = |height| (34, vec![8, 8, 40, height, 2, 0x1000, 0, 1, 1, 1, 0, 0]);
     assert_eq!(shape(&made::drawing(&[ellipse(1)])), shape(&made::drawing(&[])));
     assert_ne!(shape(&made::drawing(&[ellipse(2)])), shape(&made::drawing(&[])));
+}
+
+fn square(dark: u16) -> made::Form {
+    made::Form::Area { dark, corners: [10.0, 40.0, 30.0, 40.0, 30.0, 20.0] }
+}
+
+#[test]
+fn a_drawing_is_found_whatever_the_number_of_its_segment() {
+    let drawn = shape(&made::illustration(4, &[square(made::BLACK)], false));
+    // The frame is 10 points from the page's left and 11 from its top.
+    assert_eq!(drawn, [(30, vec![20, 40]), (50, vec![])]);
+    assert_eq!(shape(&made::illustration(3, &[square(made::BLACK)], false)), drawn);
+    assert_eq!(shape(&made::illustration(5, &[square(made::BLACK)], false)), drawn);
+}
+
+#[test]
+fn the_pin_of_a_drawing_shows_only_where_it_has_a_grid() {
+    assert_eq!(shape(&made::illustration(4, &[], false)), []);
+    assert_ne!(shape(&made::illustration(4, &[], true)), []);
+}
+
+#[test]
+fn a_gray_area_moved_by_a_point_keeps_its_pattern_on_the_page() {
+    let gray = |by: f32| {
+        let corners = [10.0 + by, 40.0, 30.0 + by, 40.0, 30.0 + by, 20.0];
+        Document::open(&made::illustration(4, &[made::Form::Area { dark: made::GRAY, corners }], false)).unwrap().draw(0, &Resources::default(), View::Printed).unwrap()
+    };
+    let (here, there) = (gray(0.0), gray(1.0));
+    let row = |picture: &Picture| (21..40).map(|x| picture.pixels[(35 * picture.size.width + x) as usize]).collect::<Vec<_>>();
+    assert_eq!(row(&here), row(&there));
+    assert!(row(&here).contains(&[0; 3]) && row(&here).contains(&[0xFF; 3]));
+}
+
+#[test]
+fn a_small_point_is_black_whatever_its_color() {
+    let point = |dark| shape(&made::illustration(4, &[made::Form::Point { dark, at: [20.0, 30.0], width: 5.0 }], false));
+    assert_ne!(point(made::BLACK), []);
+    assert_eq!(point(made::GRAY), point(made::BLACK));
+}
+
+#[test]
+fn the_pictures_of_small_points_are_found_in_a_file_and_drawn() {
+    let folder = Folder::new("points");
+    let store = Store::open(&folder.0).unwrap();
+    let software = [vec![7; 99], made::points(), vec![7; 99]].concat();
+    assert_eq!(store.install(&software).unwrap(), Added { points: 1, ..Added::default() });
+    assert_eq!(store.install(&software).unwrap(), Added { known: 1, ..Added::default() });
+    let document = Document::open(&made::illustration(4, &[made::Form::Point { dark: made::BLACK, at: [20.0, 30.0], width: 6.0 }], false)).unwrap();
+    let picture = document.draw(0, &store.resources(), View::Printed).unwrap();
+    // The picture made for this test is a line down its left side.
+    assert_eq!(picture.pixels.iter().filter(|p| **p == [0; 3]).count(), 6);
+}
+
+#[test]
+fn an_arc_goes_the_way_of_its_corners_unless_it_is_turned() {
+    let half = |turned| {
+        let corners = [20.0, 50.0, 60.0, 50.0, 60.0, 10.0];
+        shape(&made::illustration(4, &[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned }], false))
+    };
+    // The upper half ends at the middle, 40 pixels down, and the lower one
+    // begins there.
+    assert_eq!((half(false)[0].0, half(false).last().unwrap().0), (20, 40));
+    assert_eq!((half(true)[0].0, half(true).last().unwrap().0), (40, 60));
+}
+
+#[test]
+fn a_text_in_a_drawing_stands_inside_its_margins() {
+    let drawn = inked(&made::illustration(4, &[made::Form::Text([30.0, 40.0, 70.0, 20.0])], false));
+    // The frame is at 10, the text's box at 30 in it, and a margin is 4.
+    assert_eq!(drawn.iter().map(|at| at.1).min(), Some(44));
 }

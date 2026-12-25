@@ -1,8 +1,8 @@
-//! Finds the screen fonts, dictionaries and icons inside the files they shipped
-//! in: GlobalView's application files, images of discs and floppies, and
-//! the compressed files of GlobalView for Windows. A font begins with a
-//! mark and tells its length, so it is found wherever it is stored whole.
-use super::{icon, Lexicon, ScreenFonts};
+//! Finds the screen fonts, dictionaries, icons and pictures of points inside the
+//! files they shipped in: GlobalView's application files, images of discs and
+//! floppies, and the compressed files of GlobalView for Windows. A font begins
+//! with a mark and tells its length, so it is found wherever it is stored whole.
+use super::{icon, Lexicon, Points, ScreenFonts};
 
 /// More than the largest compressed file of any version unpacks to.
 const LARGEST: usize = 64 << 20;
@@ -15,9 +15,11 @@ pub(super) enum Kind {
     Font,
     Dictionary,
     Icons,
+    /// The small points of illustrations.
+    Points,
 }
 
-/// Every font, dictionary and icon file in a file.
+/// All of these in a file.
 pub(super) fn extract(bytes: &[u8]) -> Vec<(Kind, Vec<u8>)> {
     let mut found = Vec::new();
     scan(bytes, &mut found);
@@ -41,7 +43,9 @@ fn scan(bytes: &[u8], found: &mut Vec<(Kind, Vec<u8>)>) {
     let mut left = 8 * bytes.len();
     while at + 64 <= bytes.len() {
         let rest = &bytes[at..];
-        match font(rest, &mut left).or_else(|| dictionary(rest)).or_else(|| Some((Kind::Icons, &rest[..icon::length(rest)?]))) {
+        let icons = || Some((Kind::Icons, &rest[..icon::length(rest)?]));
+        let points = || Points::table(rest).map(|table| (Kind::Points, table));
+        match font(rest, &mut left).or_else(|| dictionary(rest)).or_else(icons).or_else(points) {
             Some((kind, file)) => {
                 at += file.len();
                 found.push((kind, file.to_vec()));

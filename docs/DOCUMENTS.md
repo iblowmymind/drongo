@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: text pages, tables, footnotes, charts and basic graphics of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
+**Today: text pages, tables, footnotes, charts, basic graphics and illustrations of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
 
 ## How to read a cell
 
@@ -40,8 +40,8 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) R | S | S M | S M |
 | Advanced Business Graph and its extension | - | - | - | - | - | - | - | S | - | - |
 | Equations | S | M | S M | S | S | S | (S) | S | S | S |
-| Pro Illustrator | - | - | S M | S M | S | S | (S) | S | n | S |
-| Chemical Illustrator | - | - | - | S | S | S | (S) | - | - | S |
+| Pro Illustrator | - | - | S M | S M | S | S | (S) R | S | n | S |
+| Chemical Illustrator | - | - | - | S | S | S | (S) R | - | - | S |
 | Data Capture tables | S | M | S M | S | S | S | (S) | - | S | S |
 | CUSP Buttons | S | - | S M | S | S | S | (S) | S | S | S |
 | Footnotes, table of contents, index (Long Document Options) | - | - | S M | S | S | S | (S) R | S | S | S |
@@ -95,7 +95,7 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 
 The pages from Text 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
 
-Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: equations, bitmaps, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. In illustrations: wavy lines and bitmaps are missing, and slanted wide lines still differ by a few pixels. Not done yet: equations, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
 
 ## The sample documents that ship with the software
 
@@ -104,12 +104,12 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 147 | 68 | 895 | 725 |
-| XWS 3.x | 333 | 333 | 208 | 68 | 638 | 373 |
-| GVWin 1.x | 217 | 217 | 78 | 30 | 210 | 70 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 147 | 67 | 895 | 723 |
+| XWS 3.x | 333 | 333 | 254 | 89 | 734 | 448 |
+| GVWin 1.x | 217 | 217 | 217 | 140 | 510 | 384 |
 | GVWin 2.x | 172 | 172 | 172 | 123 | 417 | 330 |
-| GVX 1.x | 197 | 197 | 0 | 0 | 0 | 0 |
-| GVX 2.x | 88 | 88 | 0 | 0 | 0 | 0 |
+| GVX 1.x | 197 | 197 | 181 | 31 | 364 | 122 |
+| GVX 2.x | 88 | 88 | 82 | 5 | 218 | 34 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them. Star 5's documents are of another kind of file, which Drongo does not read yet.
 

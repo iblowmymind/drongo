@@ -42,6 +42,11 @@ impl Picture {
         self.clip = area.within(Area { x: 0, y: 0, width: self.size.width, height: self.size.height });
     }
 
+    /// The area nothing is drawn outside of.
+    pub(super) fn shown(&self) -> Area {
+        self.clip
+    }
+
     pub(super) fn bottom(&self) -> i32 {
         self.clip.y + self.clip.height
     }

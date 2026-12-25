@@ -10,17 +10,20 @@ mod draw;
 mod extract;
 mod family;
 pub mod icon;
+mod illustration;
 mod image;
 mod layout;
 mod lexicon;
 mod older;
 mod palette;
+mod pen;
 mod place;
 pub mod reading;
 mod screen_font;
 mod shape;
 pub mod store;
 mod stroke;
+mod symbols;
 mod text;
 mod trace;
 pub mod unicode;
@@ -37,9 +40,11 @@ pub use draw::{Picture, View};
 pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 
+pub use symbols::Points;
+use illustration::{Illustrations, Label};
 use image::Images;
 use layout::Layout;
-use place::{Item, Placing};
+use place::{Block, Item, Placing};
 use shape::Point;
 use text::Text;
 use trace::Tracer;
@@ -129,6 +134,8 @@ pub struct Resources {
     /// To hyphenate by, one for a language.
     pub dictionaries: Vec<Lexicon>,
     pub icons: icon::Icons,
+    /// The small points of illustrations.
+    pub points: Points,
 }
 
 impl Resources {
@@ -138,6 +145,7 @@ impl Resources {
             extract::Kind::Font => drop(self.fonts.add(file)),
             extract::Kind::Dictionary => self.dictionaries.extend(Lexicon::open(file).ok()),
             extract::Kind::Icons => drop(self.icons.add(file)),
+            extract::Kind::Points => self.points.add(file),
         }
     }
 
@@ -148,6 +156,7 @@ impl Resources {
                 let mut fonts = ScreenFonts::default();
                 fonts.add(file).is_ok() && self.fonts.cover(&fonts)
             }
+            extract::Kind::Points => !self.points.is_empty(),
             extract::Kind::Dictionary => Lexicon::open(file).is_ok_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
             extract::Kind::Icons => {
                 let mut icons = icon::Icons::default();
@@ -170,6 +179,7 @@ pub struct Document {
     zone: Zone,
     text: Text,
     images: Images,
+    illustrations: Illustrations,
     pages: Vec<Page>,
 }
 
@@ -179,7 +189,7 @@ impl Document {
         let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
         let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
-        Ok(Document { zone, text, images: Images::new(&segments), pages })
+        Ok(Document { zone, text, images: Images::new(&segments), illustrations: Illustrations::new(&segments), pages })
     }
 
     pub fn pages(&self) -> usize {
@@ -206,6 +216,17 @@ impl Document {
         missing
     }
 
+    /// Writes a text of an illustration.
+    fn label(&self, picture: &mut Picture, layout: &Layout<'_>, label: Label, view: View) -> Result<()> {
+        if let Some(block) = self.zone.node(label.node)?.child()? {
+            let block = Block { flows: false, ..Block::read(self.zone.node(block)?, label.x, label.y)? };
+            for line in layout.block(&block)? {
+                picture.line(&line, view);
+            }
+        }
+        Ok(())
+    }
+
     /// Page `n`, from 0, as the workstation's screen shows it.
     pub fn draw(&self, n: usize, resources: &Resources, view: View) -> Result<Picture> {
         let size = self.page_size(n)?;
@@ -221,6 +242,10 @@ impl Document {
                 }
                 Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
+                Item::Illustration { area, number } => self.illustrations.draw(&mut picture, area, number, &resources.points, &mut |picture, label| {
+                    // A text that is not there leaves its place empty.
+                    let _ = self.label(picture, &layout, label, view);
+                }),
                 Item::Shape { shape, x, y } => {
                     Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n) }.draw(&shape);
                 }

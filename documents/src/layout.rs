@@ -184,7 +184,7 @@ impl<'a> Layout<'a> {
             // A block counts one line more than its text fills when only an
             // anchor is left for its last line.
             let anchors_follow = lines.len() + 2 == block.lines;
-            let runs_on = next == text.len() && (anchors_follow || self.text.runs_on(block.at));
+            let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
                 end = if self.text.after(block.at) == Some(NEW_LINE) { End::Ended } else { End::Full };

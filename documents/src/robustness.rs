@@ -17,7 +17,7 @@ impl Random {
 #[test]
 fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
     let mut random = Random(0x3c6e_f372_fe94_f82b);
-    let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c")];
+    let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c"), made::every_form()];
     for _ in 0..3000 {
         let [pictures, widths, lexicon, documents @ ..] = whole.clone().map(|mut file| {
             for _ in 0..random.next() % 6 {
@@ -39,13 +39,31 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_never_a_panic() {
     }
 }
 
+/// Its numbers place lines anywhere at any width, so it is damaged more often.
+#[test]
+fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
+    let mut random = Random(0x510e_527f_ade6_82d1);
+    let whole = made::every_form();
+    let begins = whole.windows(4).position(|w| w == [0x04, 0x2A, 0, 3]).unwrap();
+    for _ in 0..3000 {
+        let mut file = whole.clone();
+        for _ in 0..1 + random.next() % 6 {
+            let at = begins + random.next() as usize % (file.len() - begins);
+            file[at] = random.next() as u8;
+        }
+        if let Ok(document) = Document::open(&file) {
+            let _ = document.draw(0, &Resources::default(), View::Printed);
+        }
+    }
+}
+
 #[test]
 fn a_damaged_disc_gives_up_what_is_whole_on_it_and_never_a_panic() {
     let mut random = Random(0x1f83_d9ab_fb41_bd6b);
     let mut packed = b"SZDD\x88\xF0'3A\0\0\x10\0\0".to_vec();
     packed.extend((0..2000).map(|_| random.next() as u8));
-    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), packed, made::widths(2, 300), made::icons(&[1, 2])].concat();
-    assert_eq!(extract(&whole).len(), 4);
+    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), packed, made::points(), made::widths(2, 300), made::icons(&[1, 2])].concat();
+    assert_eq!(extract(&whole).len(), 5);
     for _ in 0..300 {
         let mut disc = whole.clone();
         for _ in 0..random.next() % 20 {

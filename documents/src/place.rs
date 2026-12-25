@@ -21,6 +21,17 @@ pub(super) struct Block {
     pub left: i32,
     pub right: i32,
     pub top: i32,
+    /// If its text can go on in the next block.
+    pub flows: bool,
+}
+
+impl Block {
+    /// The block a node is, at a place.
+    pub fn read(node: Node<'_>, x: i32, y: i32) -> Result<Block> {
+        let [left, right] = node.bytes(11)?;
+        let [top, _] = node.bytes(12)?;
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true })
+    }
 }
 
 /// Something on a page, in the order it is drawn.
@@ -32,6 +43,8 @@ pub(super) enum Item {
     /// A drawn shape with its box's corner.
     Shape { shape: Shape, x: i32, y: i32 },
     Image(Framed),
+    /// A drawing of Pro Illustrator, by its number.
+    Illustration { area: Area, number: u16 },
 }
 
 /// How the nodes under a node follow each other.
@@ -154,7 +167,7 @@ impl<'a> Placing<'a> {
                 }
                 Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
                 Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Table | Kind::TableColumn
-                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Other(_) => {}
+                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Label | Kind::Other(_) => {}
             }
             let size = match (child.kind, inside) {
                 (Kind::List, Flow::Across) => {
@@ -172,9 +185,7 @@ impl<'a> Placing<'a> {
     }
 
     fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
-        let [left, right] = node.bytes(11)?;
-        let [top, _] = node.bytes(12)?;
-        self.add(Item::Text(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top }));
+        self.add(Item::Text(Block::read(node, x, y)?));
         Ok(())
     }
 
@@ -234,14 +245,18 @@ impl<'a> Placing<'a> {
             }
             Kind::Framed(content) => {
                 let (area, border) = self.frame(node, x, y, inside)?;
-                if content == Content::Image {
-                    self.within(area, |placing| {
-                        if let Some(framed) = Framed::read(node, area)? {
-                            placing.add(Item::Image(framed));
+                self.within(area, |placing| {
+                    match content {
+                        Content::Image => {
+                            if let Some(framed) = Framed::read(node, area)? {
+                                placing.add(Item::Image(framed));
+                            }
                         }
-                        Ok(())
-                    })?;
-                }
+                        Content::Illustration => placing.add(Item::Illustration { area, number: node.word(14)? }),
+                        Content::Referred | Content::Equation => {}
+                    }
+                    Ok(())
+                })?;
                 self.fill(border);
             }
             Kind::Chart => {
@@ -255,7 +270,7 @@ impl<'a> Placing<'a> {
                 }
             }
             Kind::Column | Kind::Filler | Kind::List | Kind::Page | Kind::Text | Kind::Anchored | Kind::Table | Kind::TableColumn
-            | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Other(_) => {}
+            | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Label | Kind::Other(_) => {}
         }
         Ok(())
     }
