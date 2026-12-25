@@ -1,7 +1,7 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
 use super::shape::Shape;
-use super::stroke::{Area, Direction, Pattern, Stroke, BLACK};
+use super::stroke::{Area, Direction, Pattern, Stroke};
 use super::zone::{Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
 use std::collections::HashSet;
@@ -131,7 +131,7 @@ impl<'a> Placing<'a> {
                 }
                 Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
                 Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Table | Kind::TableColumn
-                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Chart | Kind::Other(_) => {}
+                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Other(_) => {}
             }
             let size = match (child.kind, inside) {
                 (Kind::List, Flow::Across) => {
@@ -191,6 +191,10 @@ impl<'a> Placing<'a> {
                 }
                 self.fill(border);
             }
+            Kind::Framed(_) => {
+                let (_, border) = self.frame(node, x, y, inside)?;
+                self.fill(border);
+            }
             Kind::Chart => {
                 for part in self.children(node)? {
                     self.shape(part, x, y, inside, deeper)?;
@@ -215,11 +219,14 @@ impl<'a> Placing<'a> {
     /// is the area between the captions, and the border to draw last.
     fn frame(&mut self, node: Node<'_>, x: i32, y: i32, inside: Inside) -> Result<(Area, Vec<Item>)> {
         let Size { width, height } = node.size()?;
-        let captions = self.captions(node)?;
+        let (captions, looks) = node.frame().ok_or_else(damaged)?;
+        let captions = self.captions(node.link(captions)?)?;
         let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
         const TRANSPARENT: u16 = 0x100;
         const NO_COLOR: u16 = 0x7FFF;
-        let [looks, background] = [node.word(21)?, node.word(23)?];
+        let thickness = node.points(looks)?;
+        let [color, background] = [node.word(looks + 2)?, node.word(looks + 3)?];
+        let looks = node.word(looks + 1)?;
         if looks & TRANSPARENT == 0 && background != NO_COLOR {
             self.items.push(Item::Fill(area, background));
         }
@@ -234,7 +241,6 @@ impl<'a> Placing<'a> {
                 self.text(block, x, y)?;
             }
         }
-        let thickness = node.points(20)?;
         let pattern = match looks >> 12 {
             1 => Some(Pattern::Solid),
             2 => Some(Pattern::Dashed),
@@ -249,14 +255,14 @@ impl<'a> Placing<'a> {
                 Inside::Frame(_) => area,
                 Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
             };
-            (Stroke { width, pattern, color: node.word(22).unwrap_or(BLACK) }, line)
+            (Stroke { width, pattern, color }, line)
         });
         let border = border.map_or(Vec::new(), |(stroke, line)| stroke.around(line).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
         Ok((area, border))
     }
 
-    fn captions(&mut self, frame: Node<'_>) -> Result<Captions> {
-        let Some(at) = frame.link(18)? else {
+    fn captions(&mut self, record: Option<Ref>) -> Result<Captions> {
+        let Some(at) = record else {
             return Ok(Captions::default());
         };
         let record = self.node(at)?;

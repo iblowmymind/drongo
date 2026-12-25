@@ -1,6 +1,6 @@
 //! The tree of a document's pages, columns and blocks: nodes in 8192-word
 //! segments, each a length, a kind and the kind's own words.
-use super::{word, DocumentError, Result, Size};
+use super::{older, word, DocumentError, Result, Size};
 
 const SEAL: u16 = 0xA72E;
 const SEGMENT: usize = 8192;
@@ -19,6 +19,20 @@ pub(super) enum Figure {
     Triangle,
     Slice,
     Point,
+}
+
+/// What other frames hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Content {
+    /// A scanned or painted picture.
+    Image,
+    /// A CUSP button.
+    Button,
+    /// A drawing of Pro Illustrator or its relatives.
+    Illustration,
+    /// A picture the document only refers to.
+    Referred,
+    Equation,
 }
 
 /// What a node is, of those that take part in the layout of a page.
@@ -46,6 +60,8 @@ pub(super) enum Kind {
     /// The rows of a table, or those a row has in a divided column.
     Rows,
     Drawn(Figure),
+    /// A frame with something of another program in it.
+    Framed(Content),
     /// A chart, with the shapes and text it is drawn with.
     Chart,
     Other(u16),
@@ -59,6 +75,8 @@ impl From<u16> for Kind {
             4 => Kind::List,
             6 => Kind::Page,
             27 | 30 | 32 | 37 => Kind::Chart,
+            28 => Kind::Framed(Content::Image),
+            29 => Kind::Framed(Content::Button),
             33 => Kind::Drawn(Figure::Curve),
             34 => Kind::Drawn(Figure::Ellipse),
             35 => Kind::GraphicsFrame,
@@ -78,6 +96,9 @@ impl From<u16> for Kind {
             51 => Kind::Rows,
             53 => Kind::Text,
             54 => Kind::Anchored,
+            55 => Kind::Framed(Content::Illustration),
+            58 => Kind::Framed(Content::Referred),
+            61 => Kind::Framed(Content::Equation),
             other => Kind::Other(other),
         }
     }
@@ -87,7 +108,7 @@ impl From<u16> for Kind {
 pub(super) struct Node<'a> {
     pub at: Ref,
     pub kind: Kind,
-    data: &'a [u16],
+    pub data: &'a [u16],
 }
 
 impl Node<'_> {
@@ -111,7 +132,7 @@ impl Node<'_> {
     }
 
     /// The bytes of a stored string.
-    pub fn string(&self) -> Result<Vec<u8>> {
+    fn string(&self) -> Result<Vec<u8>> {
         const BYTES: usize = 7;
         let [end, begin] = [usize::from(self.word(2)?), usize::from(self.word(3)?)];
         let bytes: Vec<u8> = self.data.get(BYTES..).unwrap_or(&[]).iter().flat_map(|w| w.to_be_bytes()).collect();
@@ -124,7 +145,17 @@ impl Node<'_> {
             Kind::Page | Kind::Column | Kind::List | Kind::Table | Kind::TableColumn | Kind::Columns | Kind::Row | Kind::Rows => self.link(6),
             Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Chart => self.link(14),
             Kind::Anchored => self.link(18),
-            Kind::Filler | Kind::Text | Kind::Heading | Kind::Cell | Kind::Drawn(_) | Kind::Other(_) => Ok(None),
+            Kind::Filler | Kind::Text | Kind::Heading | Kind::Cell | Kind::Drawn(_) | Kind::Framed(_) | Kind::Other(_) => Ok(None),
+        }
+    }
+
+    /// Where the record of a frame's captions is named, and where the words
+    /// about its border and background begin.
+    pub fn frame(&self) -> Option<(usize, usize)> {
+        match self.kind {
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Framed(Content::Button | Content::Illustration | Content::Referred) => Some((18, 20)),
+            Kind::Framed(Content::Image | Content::Equation) => Some((24, 26)),
+            _ => None,
         }
     }
 
@@ -135,20 +166,50 @@ impl Node<'_> {
             // These run across, so their height comes first.
             Kind::Columns | Kind::Row => Ok(Size { width: self.points(5)?, height: self.points(4)? }),
             Kind::Text | Kind::Heading | Kind::Cell => across(9),
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Chart | Kind::Drawn(_) => across(6),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Framed(_) | Kind::Chart | Kind::Drawn(_) => across(6),
             Kind::Anchored => across(7),
             Kind::Other(_) => Ok(Size { width: 0, height: 0 }),
         }
     }
 }
 
-pub(super) struct Zone {
+/// The tree of one of the versions.
+pub(super) enum Zone {
+    /// Of the software since ViewPoint 3.
+    Later(Segments),
+    /// Of ViewPoint 1 and 2.
+    Older(older::Tree),
+}
+
+pub(super) struct Segments {
     words: Vec<u16>,
     segments: u16,
 }
 
+/// A page of the page table: where it is and its number.
+#[derive(Clone, Copy)]
+pub(super) struct Page {
+    pub at: Ref,
+    pub number: u16,
+}
+
+/// The pages of a page table: their number, stored twice, then each.
+fn pages(table: &[u16]) -> Result<Vec<Page>> {
+    let count = usize::from(word(table, 0)?);
+    let pages = table.get(2..2 + 2 * count).ok_or(DocumentError::Damaged("the page table"))?;
+    Ok(pages.as_chunks::<2>().0.iter().map(|&[at, number]| Page { at: Ref(at), number }).collect())
+}
+
 impl Zone {
-    pub fn open(words: Vec<u16>) -> Result<Zone> {
+    /// The tree, and the pages in it.
+    pub fn open(words: Vec<u16>) -> Result<(Zone, Vec<Page>)> {
+        const OLDER_SEAL: usize = 2;
+        if word(&words, OLDER_SEAL)? == older::SEAL && word(&words, 0)? != SEAL {
+            let root = usize::from(word(&words, 1)?);
+            const TABLE: usize = 5;
+            let pages = pages(words.get(root + TABLE..).unwrap_or(&[]))?;
+            return Ok((Zone::Older(older::Tree::open(words, pages.iter().map(|p| p.at))?), pages));
+        }
         if word(&words, 0)? != SEAL {
             return Err(DocumentError::NotADocument);
         }
@@ -156,14 +217,31 @@ impl Zone {
         if !segments.is_power_of_two() {
             return Err(DocumentError::Damaged("the page tree"));
         }
-        Ok(Zone { words, segments })
-    }
-
-    pub fn root(&self) -> Ref {
-        Ref(self.words[5])
+        let root = Ref(word(&words, 5)?);
+        let zone = Segments { words, segments };
+        const TABLE: usize = 6;
+        let pages = pages(zone.node(root)?.data.get(TABLE..).unwrap_or(&[]))?;
+        Ok((Zone::Later(zone), pages))
     }
 
     pub fn node(&self, at: Ref) -> Result<Node<'_>> {
+        match self {
+            Zone::Later(zone) => zone.node(at),
+            Zone::Older(tree) => tree.node(at),
+        }
+    }
+
+    /// The bytes of a stored string.
+    pub fn string(&self, at: Ref) -> Result<Vec<u8>> {
+        match self {
+            Zone::Later(zone) => zone.node(at)?.string(),
+            Zone::Older(tree) => tree.string(at),
+        }
+    }
+}
+
+impl Segments {
+    fn node(&self, at: Ref) -> Result<Node<'_>> {
         /// A node's length and kind.
         const HEAD: usize = 2;
         let segment = at.0 & (self.segments - 1);

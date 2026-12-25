@@ -250,6 +250,7 @@ pub(crate) mod made {
         table(14, &[plain, changed].concat());
         table(20, &[1, 0, 0, 0]);
         words[0] = 0x4475;
+        words[1] = 9;
         words[2] = 1;
         let (mut content, mut entry) = (Vec::new(), 256 + 250);
         for (kind, what, bytes) in runs.iter().chain([&(END, 0, Vec::new())]) {
@@ -281,6 +282,55 @@ pub(crate) mod made {
         text[256 + 254] *= 2;
         text.swap(256 + 254, 256 + 255);
         words.into_iter().flat_map(u16::to_be_bytes).collect()
+    }
+
+    /// What `document` makes with this content, looks `LEFT` and family 1,
+    /// as ViewPoint 2 writes it.
+    pub fn older(content: &str) -> Vec<u8> {
+        const ROOT: u16 = 100;
+        let mut zone = vec![0, ROOT, 0xA57E];
+        let mut node = |class: u16, data: &[u16]| {
+            let at = zone.len() as u16 + 1;
+            zone.extend([(data.len() as u16 + 2) * 2, class]);
+            zone.extend(data);
+            at
+        };
+        let block = node(53, &[0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        let column = node(2, &[0, 0, 0, 100, 60, block]);
+        let side = node(3, &[0, column, 0, 10, 60, 0]);
+        let body = node(4, &[0, 0, 0, 60, 120, side]);
+        let top = node(3, &[0, body, 0, 120, 10, 0]);
+        let page = node(6, &[0, 0, 0, 120, 80, top]);
+        zone.resize(ROOT.into(), 0);
+        zone.extend([120, 0, 80, 0, 0, 1, 1, page, 7]);
+
+        let mut words = vec![0; 512];
+        let [f0, f1, f2, f3] = face(1);
+        let tables: [&[u16]; 7] = [
+            &[0],
+            &[0, 9],
+            &[17 << 8 | 0xFE, 0, 0, 0, 0, u16::from(LEFT), 0, 160 << 8 | 1, 0x92 << 8],
+            &[f0, f1 | 0x8001, f2 | 1, f3, 0xFE],
+            &[],
+            &[],
+            &[1, 0],
+        ];
+        words[..4].copy_from_slice(&[0x4475, 5, 1, 1]);
+        let mut at = 24;
+        for (i, table) in tables.iter().enumerate() {
+            words[16 + i] = at as u16;
+            words[at..at + table.len()].copy_from_slice(table);
+            at += table.len();
+        }
+        words[16 + tables.len()] = at as u16;
+        let content = text(content);
+        let end = content.len() as u16;
+        // A run is its end and kind, its look or block, and its paragraph.
+        words[256 + 246..].copy_from_slice(&[END << 10 | end, 0, 0, end, 1, 1, BLOCK << 10, block, 0, 246]);
+        for (word, b) in words[256..].iter_mut().zip(content.chunks(2)) {
+            *word = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
+        }
+        stored(&[(0, &zone), (1, &words)])
     }
 
     fn stored(segments: &[(u16, &[u16])]) -> Vec<u8> {
@@ -590,6 +640,13 @@ fn a_document_of_globalview_for_x_reads_as_one_of_windows() {
     let fonts = [pictures(1, 10, TEN)];
     let windows = made::document("|ab c#|d/e fghijklm", made::LEFT, 1);
     assert_eq!(drawn(&made::in_bytes(&windows), &fonts), drawn(&windows, &fonts));
+}
+
+#[test]
+fn a_document_of_viewpoint_2_reads_as_a_later_one() {
+    let fonts = [pictures(1, 10, TEN)];
+    let content = "|ab c#|d/e fghijklm";
+    assert_eq!(drawn(&made::older(content), &fonts), drawn(&made::document(content, made::LEFT, 1), &fonts));
 }
 
 #[test]

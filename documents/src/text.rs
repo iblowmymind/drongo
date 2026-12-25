@@ -8,11 +8,6 @@ use std::collections::HashMap;
 const SEAL: u16 = 0x4475;
 /// The words of a page of text.
 const PAGE: usize = 256;
-/// Where on a page the first run is told; the others go down from it.
-const FIRST_RUN: usize = 250;
-/// The word that tells where the last one is.
-const LAST_RUN: usize = 254;
-const RUN: usize = 4;
 
 /// Where a line's text goes between its limits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -219,6 +214,8 @@ pub(super) struct Text {
 /// How the tables tell where something is.
 #[derive(Debug, Clone, Copy)]
 enum Form {
+    /// ViewPoint 1 and 2: one word is a number, and a run takes three.
+    Short,
     /// The low word of a number first, counting words.
     Words,
     /// The high word first, counting bytes: GlobalView for X writes this.
@@ -227,29 +224,94 @@ enum Form {
 
 impl Form {
     fn of(version: u16) -> Form {
-        if version < 10 { Form::Words } else { Form::Bytes }
+        match version {
+            ..=5 => Form::Short,
+            6..10 => Form::Words,
+            _ => Form::Bytes,
+        }
     }
 
-    /// A number of two words.
-    fn number(self, [first, second]: [u16; 2]) -> usize {
-        let [first, second] = [first, second].map(usize::from);
-        match self {
-            Form::Words => second << 16 | first,
-            Form::Bytes => first << 16 | second,
-        }
+    /// The number that begins here.
+    fn number(self, words: &[u16], at: usize) -> Result<usize> {
+        let word = |at| word(words, at).map(usize::from);
+        Ok(match self {
+            Form::Short => word(at)?,
+            Form::Words => word(at + 1)? << 16 | word(at)?,
+            Form::Bytes => word(at)? << 16 | word(at + 1)?,
+        })
     }
 
     /// The word a place is at.
     fn step(self, place: usize) -> usize {
         match self {
-            Form::Words => place,
+            Form::Short | Form::Words => place,
             Form::Bytes => place / 2,
         }
     }
 
-    fn place(self, words: [u16; 2]) -> usize {
-        self.step(self.number(words))
+    /// The runs of a page: each its end, kind, look and paragraph. They are
+    /// stored from the end of the page backwards.
+    fn runs(self, page: &[u16]) -> Vec<[u16; 4]> {
+        /// The word that tells where the last one is.
+        const LAST: usize = 254;
+        const LAST_SHORT: usize = 255;
+        let last = |at| self.number(page, at).map_or(PAGE, |n| self.step(n));
+        match self {
+            Form::Short => page.get(last(LAST_SHORT)..LAST_SHORT).unwrap_or(&[]).as_rchunks::<3>().1.iter().rev().map(|&[end, look, paragraph]| [end & 0x3FF, end >> 10 & 31, look, paragraph]).collect(),
+            Form::Words | Form::Bytes => page.get(last(LAST)..LAST).unwrap_or(&[]).as_rchunks::<4>().1.iter().rev().copied().collect(),
+        }
     }
+}
+
+/// The tables before the text.
+struct Tables {
+    form: Form,
+    paragraphs: Vec<Paragraph>,
+    styles: Vec<Style>,
+    colors: Vec<Color>,
+    /// The pages the text is on, in its order.
+    order: Vec<usize>,
+}
+
+impl Tables {
+    fn read(words: &[u16]) -> Result<Tables> {
+        let form = Form::of(word(words, 1)?);
+        let damaged = || DocumentError::Damaged("the text's tables");
+        if matches!(form, Form::Short) {
+            let table = |at: usize| words.get(word(words, at)?.into()..word(words, at + 1)?.into()).ok_or_else(damaged);
+            let shapes = table(18)?;
+            // Where each paragraph begins, and where the last one ends.
+            let begins = table(17)?;
+            let paragraphs = begins.iter().take(begins.len().saturating_sub(1)).map(|&at| Paragraph::read(&later_paragraph(shapes.get(at.into()..).unwrap_or(&[]))));
+            // Documents were black on white.
+            let colors = vec![[0xFF; 3], BLACK];
+            return Ok(Tables {
+                form,
+                paragraphs: paragraphs.collect::<Result<_>>()?,
+                styles: table(19)?.as_chunks::<5>().0.iter().map(|&[a, b, c, d, _]| Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000], &colors)).collect::<Result<_>>()?,
+                colors,
+                order: table(22)?.as_chunks::<2>().0.iter().map(|&[page, _]| page.into()).collect(),
+            });
+        }
+        let table = |at: usize| words.get(form.step(form.number(words, at)?)..form.step(form.number(words, at + 2)?)).ok_or_else(damaged);
+        let shapes = table(10)?;
+        let colors: Vec<Color> = table(12)?.as_chunks::<4>().0.iter().map(color).collect();
+        Ok(Tables {
+            form,
+            paragraphs: table(8)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(form.step(at[0].into())..).unwrap_or(&[]))).collect::<Result<_>>()?,
+            styles: table(14)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?,
+            colors,
+            order: table(20)?.as_chunks::<4>().0.iter().map(|page| form.number(page, 0)).collect::<Result<_>>()?,
+        })
+    }
+}
+
+/// A paragraph of ViewPoint 1 and 2: later ones have two bytes more at the
+/// beginning.
+fn later_paragraph(words: &[u16]) -> Vec<u16> {
+    const LONGER: u16 = 2 << 8;
+    let (first, rest) = words.split_first().unwrap_or((&0, &[]));
+    [first.wrapping_add(LONGER), 0].into_iter().chain(rest.iter().take(0x80).copied()).collect()
 }
 
 impl Text {
@@ -259,35 +321,23 @@ impl Text {
         if word(&words, 0)? != SEAL {
             return Err(DocumentError::NotADocument);
         }
-        let form = Form::of(word(&words, 1)?);
-        let pair = |at| Ok([word(&words, at)?, word(&words, at + 1)?]);
-        let table = |from: usize, to: usize| {
-            let range = form.place(pair(from)?)..form.place(pair(to)?);
-            words.get(range).ok_or(DocumentError::Damaged("the text's tables"))
-        };
-        let shapes = table(10, 12)?;
-        let paragraphs = table(8, 10)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(form.step(at[0].into())..).unwrap_or(&[]))).collect::<Result<_>>()?;
-        let colors: Vec<Color> = table(12, 14)?.as_chunks::<4>().0.iter().map(color).collect();
-        let styles = table(14, 16)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?;
-        let mut text = Text { items: Vec::new(), styles, paragraphs, colors, blocks: HashMap::new() };
+        let tables = Tables::read(&words)?;
+        let mut text = Text { items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
-        let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| form.number([page[0], page[1]]));
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);
-        for page in order.take(last) {
-            text.page(&mut run, form, words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?, zone)?;
+        for page in tables.order.into_iter().take(last) {
+            text.page(&mut run, tables.form, words.get(page * PAGE..(page + 1) * PAGE).ok_or(DocumentError::Damaged("a page of text"))?, zone)?;
         }
         Ok(text)
     }
 
     fn page(&mut self, set: &mut Run, form: Form, page: &[u16], zone: &Zone) -> Result<()> {
         let bytes: Vec<u8> = page.iter().flat_map(|w| w.to_be_bytes()).collect();
-        let last = form.place([page[LAST_RUN], page[LAST_RUN + 1]]);
         let mut begin = 0;
         // The look of a mark whose record comes next.
         let mut mark = None;
-        for at in (last..=FIRST_RUN).rev().step_by(RUN) {
-            let [end, kind, style, paragraph] = [page[at], page[at + 1], page[at + 2], page[at + 3]];
+        for [end, kind, style, paragraph] in form.runs(page) {
             let end = usize::from(end);
             let run = bytes.get(begin..end).ok_or(DocumentError::Damaged("a run of text"))?;
             begin = end;
@@ -298,7 +348,7 @@ impl Text {
                 // A run without a style is the record of the mark before it.
                 CHARACTERS if style == 0 => {
                     if let (Some((style, paragraph)), Some(string)) = (mark.take(), shown_by(run)) {
-                        self.characters(&mut Run::OneSet(0), &zone.node(string)?.string()?, style, paragraph);
+                        self.characters(&mut Run::OneSet(0), &zone.string(string)?, style, paragraph);
                     }
                 }
                 CHARACTERS => self.characters(set, run, style, paragraph),

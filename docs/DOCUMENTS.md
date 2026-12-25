@@ -97,6 +97,22 @@ The pages from Text 1 on are test documents made for this check. The pixels that
 
 Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: equations, bitmaps, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
 
+## The sample documents that ship with the software
+
+Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error, not yet that it looks as it should. "Identical" means no pixel differs from the version the document came with.
+
+| Came with | Different documents | Opened | Compared | Identical |
+|---|---|---|---|---|
+| VP 1.0.2 (training floppies) | 169 | 169 | 0 | 0 |
+| VP 2.0, with Pro Illustrator 2.0 | 209 | 209 | 0 | 0 |
+| XWS 3.x | 333 | 333 | 0 | 0 |
+| GVWin 1.x | 217 | 217 | 0 | 0 |
+| GVWin 2.x | 172 | 172 | 0 | 0 |
+| GVX 1.x | 197 | 197 | 0 | 0 |
+| GVX 2.x | 88 | 88 | 0 | 0 |
+
+Star 5's documents are of another kind of file, which Drongo does not read yet.
+
 ## Where the versions come from
 
 All paths are under `bits/Xerox` on bitsavers unless it says otherwise.

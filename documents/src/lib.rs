@@ -12,6 +12,7 @@ mod family;
 pub mod icon;
 mod layout;
 mod lexicon;
+mod older;
 mod palette;
 mod place;
 pub mod reading;
@@ -40,7 +41,7 @@ use place::{Item, Placing};
 use shape::Point;
 use text::Text;
 use trace::Tracer;
-use zone::{Node, Ref, Zone};
+use zone::{Node, Page, Zone};
 
 /// Why a document cannot be shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -169,24 +170,12 @@ pub struct Document {
     pages: Vec<Page>,
 }
 
-/// A page of the page table: where it is and its number.
-#[derive(Clone, Copy)]
-struct Page {
-    at: Ref,
-    number: u16,
-}
-
 impl Document {
     pub fn open(bytes: &[u8]) -> Result<Document> {
         let segments = segments(bytes)?;
         let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
-        let zone = Zone::open(segment(0)?)?;
+        let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
-        let root = zone.node(zone.root())?;
-        // The page table: size, a count, then a reference and a number for each page.
-        const TABLE: usize = 8;
-        let count = usize::from(root.word(6)?);
-        let pages = (0..count).map(|n| Ok(Page { at: Ref(root.word(TABLE + 2 * n)?), number: root.word(TABLE + 2 * n + 1)? })).collect::<Result<_>>()?;
         Ok(Document { zone, text, pages })
     }
 
