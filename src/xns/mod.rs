@@ -498,7 +498,7 @@ impl Dispatch for NameCalls<'_> {
 /// The calls a Mail Service answers on the mail socket, as SDS 14's
 /// `MailTransportServerImpl.ExpeditedCheck` and
 /// `InbasketServerImpl.ExpeditedCheck` allow them: MailTransport ServerPoll
-/// (0) and version 4's MailPoll (7), Inbasket 1's MailCheck (6) and
+/// (0) and the older versions' MailPoll (7), Inbasket 1's MailCheck (6) and
 /// Inbasket 2's MailPoll (7).  Any other procedure is told to use
 /// Courier.
 struct MailPolls<'a>(&'a Programs);
@@ -508,7 +508,7 @@ impl Dispatch for MailPolls<'_> {
         match (call.program, call.procedure) {
             (mail::TRANSPORT, 0 | 7) | (mail::INBASKET, 6 | 7) => self.0.call(call),
             (mail::interserver::PROGRAM, p) if mail::interserver::expedited(call.version, p) => self.0.call(call),
-            (mail::TRANSPORT, _) if (4..=5).contains(&call.version) => mail::transport_needs_courier(),
+            (mail::TRANSPORT, _) if (1..=5).contains(&call.version) => mail::transport_needs_courier(),
             (mail::INBASKET, _) if (1..=2).contains(&call.version) => mail::inbasket_needs_courier(),
             (mail::TRANSPORT | mail::INBASKET, _) => self.0.call(call),
             (mail::interserver::PROGRAM, _) => Outcome::Reject(Reject::NoSuchProcedure),
@@ -646,7 +646,7 @@ impl Programs {
             v.push(e(filing::SUBSET_PROGRAM, filing::SUBSET_VERSIONS, "FilingSubset"));
         }
         if self.mail.is_some() {
-            v.push(e(mail::TRANSPORT, (4, 5), "MailTransport"));
+            v.push(e(mail::TRANSPORT, (1, 5), "MailTransport"));
             v.push(e(mail::INBASKET, (1, 2), "Inbasket"));
             v.push(e(mail::interserver::PROGRAM, (2, 3), "MailInterserver"));
             v.push(e(mail::netmgt::PROGRAM, (mail::netmgt::VERSION, mail::netmgt::VERSION), "MSNetMgt"));

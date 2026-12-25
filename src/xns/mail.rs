@@ -407,9 +407,9 @@ impl Service {
     pub fn call_transport(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
         let r = &mut Reader::new(args);
         match version {
-            4 => self.transport4(procedure, r),
+            1..=4 => self.transport4(version, procedure, r),
             5 => self.transport(procedure, r),
-            _ => return Outcome::Reject(Reject::NoSuchVersion { low: 4, high: 5 }),
+            _ => return Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 5 }),
         }
         .unwrap_or(Outcome::Reject(Reject::InvalidArguments))
     }

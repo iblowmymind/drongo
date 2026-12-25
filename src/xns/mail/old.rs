@@ -1,7 +1,8 @@
-//! MailTransport version 4 and Inbasket version 1: the mail protocols of
-//! clients before Services 10 (Interlisp's Lafite, ViewPoint 1).  SDS 14
-//! GVDS serves them beside 5 and 2 (`MTBCImpl`, `InbasketOldCourierImpl`,
-//! `InbasketOldServerImpl`); so does Drongo, converting messages with
+//! MailTransport versions 1 to 4 and Inbasket version 1: the mail protocols
+//! of clients before Services 10 (Interlisp's Lafite, ViewPoint 1).  SDS 14
+//! GVDS serves 4 and 1 beside 5 and 2 (`MTBCImpl`, `InbasketOldCourierImpl`,
+//! `InbasketOldServerImpl`), and Services 11.0 MailTransport 1 to 4; so does
+//! Drongo, converting messages with
 //! `crate::mail::old`.  Layouts: Lafite's COURIERPROGRAM definitions and
 //! the SDS describers.
 
@@ -218,27 +219,38 @@ impl Service {
         }
     }
 
-    pub(super) fn transport4(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    /// MailTransport before version 5.  1 to 3 are version 4 with less in
+    /// ServerPoll and Post (Services 11.0's `MailCourierImpl`).
+    pub(super) fn transport4(self: &Arc<Self>, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         use transport::*;
         Ok(match procedure {
             // ServerPoll [credentials, verifier] -> [willingness, addresses,
             // verifier, name]: version 4's one willingness is 11 less the
             // fourth of version 5's, 10 when there are fewer than three
-            // (`ConvertToOldRes`).
+            // (`ConvertToOldRes`).  Before version 3 there is no verifier,
+            // neither way, and no name.
             0 => {
-                Self::claim(r)?;
+                if version >= 3 {
+                    Self::claim(r)?;
+                }
                 if !self.takes_posts() {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 }
                 let willingness = 11 - WILLINGNESS.min(10);
                 let mut w = Writer::default();
-                w.word(willingness).word(1).bytes(&self.dir.address.bytes()).word(0);
-                self.dir.server.write(&mut w);
+                w.word(willingness).word(1).bytes(&self.dir.address.bytes());
+                if version >= 3 {
+                    w.word(0);
+                    self.dir.server.write(&mut w);
+                }
                 Outcome::Return(w.done())
             }
             // Post [credentials, verifier, recipients, postIfInvalidNames,
             // allowDLRecipients, contentsType, envelope, content] ->
-            // [invalidNames, messageID].
+            // [invalidNames, messageID].  Before version 3 a name, which
+            // Services 11.0 passes over, stands before postIfInvalidNames,
+            // lists are always allowed and there is no envelope; before
+            // version 4 no message ID comes back.
             1 => {
                 let running = match self.store.policy.begin(Op::ClientInput) {
                     Ok(r) => r,
@@ -247,10 +259,14 @@ impl Service {
                 let who = self.credentials(r)?;
                 let n = r.count(MAX_SEQUENCE)?;
                 let recipients: Vec<Name> = (0..n).map(|_| Name::read(r)).collect::<Result<_, _>>()?;
-                let (post_anyway, lists) = (r.bool()?, r.bool()?);
+                if version < 3 {
+                    Name::read(r)?;
+                }
+                let post_anyway = r.bool()?;
+                let lists = version < 3 || r.bool()?;
                 let contents_type = old::new_contents_type(r.long()?);
                 let mut optional = Writer::default();
-                let k = r.count(MAX_SEQUENCE)?;
+                let k = if version < 3 { 0 } else { r.count(MAX_SEQUENCE)? };
                 optional.word(k);
                 for _ in 0..k {
                     optional.long(r.long()?).words(&r.words()?);
@@ -302,8 +318,10 @@ impl Service {
                         Ok(id) => {
                             let mut w = Writer::default();
                             w.bytes(&list);
-                            for x in message_id(&me.dir.server, id) {
-                                w.word(x);
+                            if version >= 4 {
+                                for x in message_id(&me.dir.server, id) {
+                                    w.word(x);
+                                }
                             }
                             Outcome::Return(w.done())
                         }

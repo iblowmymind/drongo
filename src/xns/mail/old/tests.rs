@@ -147,8 +147,35 @@ fn version_4_server_poll_gives_one_willingness_from_version_5s() {
     agent(&mut w, "Tom Sawyer", "fence");
     let b = returned(s.call_transport(4, 0, &w.done()));
     assert_eq!(&b[..4], &[0, 1, 0, 1], "willingness 11 - 10, then one address");
-    assert!(matches!(s.call_transport(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 4, high: 5 })));
+    assert!(matches!(s.call_transport(6, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 5 })));
     assert!(matches!(s.call_inbasket(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 })));
+}
+
+/// Services 11.0's `MailCourierImpl` describes versions 1 to 4: before 3
+/// ServerPoll has credentials alone and Post a name for its envelope,
+/// before 4 Post gives no message ID.
+#[test]
+fn a_client_with_mailtransport_2_or_3_finds_the_service_and_posts() {
+    let s = service("transport-2-3");
+    let mut nobody = Writer::default();
+    nobody.word(0).word(0);
+    let b = returned(s.call_transport(2, 0, &nobody.done()));
+    assert_eq!((&b[..4], b.len()), (&[0u8, 1, 0, 1][..], 16), "willingness and one address, no more");
+    for version in [2, 3] {
+        let mut w = Writer::default();
+        agent(&mut w, "Tom Sawyer", "fence");
+        w.word(1);
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        if version == 2 {
+            Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut w);
+            w.bool(false).long(0).word(1);
+        } else {
+            w.bool(false).bool(true).long(0).word(0).word(1);
+        }
+        let Outcome::ReceiveBulk(f) = s.call_transport(version, 1, &w.done()) else { panic!("version {version} takes the content") };
+        assert_eq!(returned((f.0)(Ok(lafite_note("John Smith:Dunnock:Xerox", "a", "b")))), [0, 0], "no invalid names and no message ID");
+    }
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 2);
 }
 
 /// ViewPoint 2.0 asks by broadcast for a Mail Service to post to, with a

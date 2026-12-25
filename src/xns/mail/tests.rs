@@ -419,11 +419,11 @@ fn mail_poll_says_whether_a_slot_has_mail_without_asking_who_asks() {
         let mut who = Writer::default();
         agent(&mut who, "Tom Sawyer", "not it");
         let who = who.done();
-        s.call_transport(version, procedure, &if version == 4 { [who, slot] } else { [slot, who] }.concat())
+        s.call_transport(version, procedure, &if version < 5 { [who, slot] } else { [slot, who] }.concat())
     };
     assert_eq!(returned(wrong(5, 7)), [0, 0], "a wrong password is not looked at");
     assert_eq!(returned(wrong(4, 7)), [0, 0, 0, 1], "nor in version 4");
-    for version in [4, 5] {
+    for version in 1..=5 {
         aborts(wrong(version, 2), transport::AUTHENTICATION, 1);
     }
 }
