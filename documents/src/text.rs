@@ -1,8 +1,7 @@
 //! A document's text: one stream of characters and marks in which every
 //! block has its beginning, with the styles the characters refer to.
 use super::zone::Ref;
-use super::{long, word, DocumentError, Face, Result};
-use crate::print::interpress::color::rgb_from_yes;
+use super::{long, rgb_from_yes, xchar, word, DocumentError, Face, Result};
 use std::collections::HashMap;
 
 const SEAL: u16 = 0x4475;
@@ -134,7 +133,7 @@ fn color(stored: &[u16; 4]) -> Color {
     const WHOLE: f64 = 10_000.0;
     const GAMMA: f64 = 2.2;
     let [y, e, s, _] = stored.map(|v| f64::from(v.cast_signed()) / WHOLE);
-    rgb_from_yes([y, e, s]).map(|v| (v.powf(1.0 / GAMMA) * 255.0).round() as u8)
+    rgb_from_yes([y, e, s]).map(|v| (v.clamp(0.0, 1.0).powf(1.0 / GAMMA) * 255.0).round() as u8)
 }
 
 /// How characters look.
@@ -219,6 +218,7 @@ pub(super) struct Text {
     pub items: Vec<Item>,
     pub styles: Vec<Style>,
     pub paragraphs: Vec<Paragraph>,
+    colors: Vec<Color>,
     blocks: HashMap<Ref, usize>,
 }
 
@@ -232,7 +232,7 @@ impl Text {
         let paragraphs = table(8, 10)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(at[0].into()..).unwrap_or(&[]))).collect::<Result<_>>()?;
         let colors: Vec<Color> = table(12, 14)?.as_chunks::<4>().0.iter().map(color).collect();
         let styles = table(14, 16)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?;
-        let mut text = Text { items: Vec::new(), styles, paragraphs, blocks: HashMap::new() };
+        let mut text = Text { items: Vec::new(), styles, paragraphs, colors, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let order = table(20, 22)?.as_chunks::<4>().0.iter().map(|page| usize::from(page[0]));
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
@@ -269,6 +269,11 @@ impl Text {
         Ok(())
     }
 
+    /// A color by its number in the document's table.
+    pub fn color(&self, number: u16) -> Color {
+        self.colors.get(usize::from(number)).copied().unwrap_or(BLACK)
+    }
+
     /// The text of a block, up to where the next one begins.
     pub fn block(&self, block: Ref) -> &[Item] {
         let rest = self.blocks.get(&block).map_or(&[][..], |&at| &self.items[at..]);
@@ -279,5 +284,5 @@ impl Text {
 
 /// The character codes of a run, with their character sets.
 fn codes(run: &[u8]) -> impl Iterator<Item = u16> {
-    crate::xns::xchar::codes(&run.iter().map(|&b| char::from(b)).collect::<String>()).collect::<Vec<_>>().into_iter()
+    xchar::codes(&run.iter().map(|&b| char::from(b)).collect::<String>()).collect::<Vec<_>>().into_iter()
 }

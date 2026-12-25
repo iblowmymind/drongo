@@ -33,7 +33,7 @@ pub mod netmgt;
 pub mod peers;
 pub mod rip;
 pub mod wsinfo;
-pub mod xchar;
+pub use xerox_documents::xchar;
 mod outgoing;
 pub mod salient;
 pub mod spp;

@@ -1,0 +1,24 @@
+[package]
+name = "xerox-documents"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Star, ViewPoint and GlobalView documents, opened read only and drawn as the workstation shows them"
+repository = "https://github.com/iblowmymind/drongo"
+
+# No workspace, for the reason manager/Cargo.toml gives. Nothing here
+# knows of Drongo's server: files and fonts come in, pages go out.
+
+[lints.rust]
+unused_must_use = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+# No unfinished or debugging code, and no silent suppressions: a lint is
+# switched off only with `#[expect(.., reason = "..")]`.
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+allow_attributes_without_reason = "deny"
+# A `_` arm that stands for exactly one variant hides the next one added.
+match_wildcard_for_single_variants = "deny"

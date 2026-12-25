@@ -55,7 +55,6 @@ pub mod chs;
 pub mod client;
 pub mod clock;
 pub mod cms;
-pub mod document;
 pub mod ecs;
 pub mod esr;
 mod ether3;

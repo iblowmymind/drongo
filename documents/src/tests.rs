@@ -29,31 +29,90 @@ pub(crate) mod made {
         [0x0A40, 0x6000 | family << 1, 0x4000, 0]
     }
 
-    /// A document with one block of 100 points by 60, 10 points from the
-    /// top and left of a page of 120 by 80 numbered 7.
-    pub fn document(content: &str, look: u8, family: u16) -> Vec<u8> {
-        let node = |words: &mut Vec<u16>, class: u16, data: &[u16]| {
-            let at = words.len() as u16;
-            words.push(data.len() as u16 + 2);
-            words.push(class << 1);
-            words.extend(data);
-            at << 3
-        };
-        let mut zone = vec![0xA72E, 0, 0, 0, 0, 0, 0, 1, 0, 0];
-        let block = node(&mut zone, 53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
-        let column = node(&mut zone, 2, &[0, 0, 0, 0, 100, 60, block]);
-        let side = node(&mut zone, 3, &[0, column, 0, 0, 10, 60, 0]);
-        let body = node(&mut zone, 4, &[0, 0, 0, 0, 60, 120, side]);
-        let top = node(&mut zone, 3, &[0, body, 0, 0, 120, 10, 0]);
-        let page = node(&mut zone, 6, &[0, 0, 0, 0, 120, 80, top]);
-        zone[5] = node(&mut zone, 0, &[0, 0, 0, 0, 0, 0, 1, 0, page, 7]);
+    /// The page tree as it is stored, node by node.
+    struct Tree(Vec<u16>);
 
+    impl Tree {
+        fn new() -> Tree {
+            Tree(vec![0xA72E, 0, 0, 0, 0, 0, 0, 1, 0, 0])
+        }
+
+        fn node(&mut self, class: u16, data: &[u16]) -> u16 {
+            let at = self.0.len() as u16;
+            self.0.push(data.len() as u16 + 2);
+            self.0.push(class << 1);
+            self.0.extend(data);
+            at << 3
+        }
+
+        /// Puts what a column holds on a page of 120 by 80 numbered 7, 10
+        /// points from its top and left.
+        fn page(mut self, held: u16) -> Vec<u16> {
+            let column = self.node(2, &[0, 0, 0, 0, 100, 60, held]);
+            let side = self.node(3, &[0, column, 0, 0, 10, 60, 0]);
+            let body = self.node(4, &[0, 0, 0, 0, 60, 120, side]);
+            let top = self.node(3, &[0, body, 0, 0, 120, 10, 0]);
+            let page = self.node(6, &[0, 0, 0, 0, 120, 80, top]);
+            self.0[5] = self.node(0, &[0, 0, 0, 0, 0, 0, 1, 0, page, 7]);
+            self.0
+        }
+    }
+
+    /// A document with one block of 100 points by 60.
+    pub fn document(content: &str, look: u8, family: u16) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        with_text(tree.page(block), block, content, look, family)
+    }
+
+    /// A line of one point, and none.
+    const THIN: u16 = 0;
+    pub const NONE: u16 = 5 << 13;
+
+    /// A document with a table 80 points wide in a frame with a border of
+    /// two points, 5 points from the column's left. Its columns are 30 and
+    /// 50 wide; the second is divided into 20 and 30 if `divided`. The
+    /// headings take 10 points, the two rows 20 each, and the cell on the
+    /// lower left has the text. `after` is the look of the first column's
+    /// line and the first row's.
+    pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
+        let mut tree = Tree::new();
+        // Each takes four words in front, for links nobody here follows
+        // but the second, to its next neighbor.
+        fn column(tree: &mut Tree, next: u16, width: u16, height: u16, columns: u16, look: u16) -> u16 {
+            let heading = tree.node(47, &[0, columns, 0, 0, 0, 0, 0, 0, 0, width, 0, 0, 0, 0, 0, 0, 0, 0, 0, THIN]);
+            tree.node(46, &[0, next, 0, 0, width, height, heading, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, look])
+        }
+        let columns = if divided {
+            let last = column(&mut tree, 0, 30, 5, 0, THIN);
+            let first = column(&mut tree, last, 20, 5, 0, THIN);
+            tree.node(48, &[0, 0, 0, 0, 5, 50, first])
+        } else {
+            0
+        };
+        let right = column(&mut tree, 0, 50, 10, columns, THIN);
+        let left = column(&mut tree, right, 30, 10, 0, after);
+        let columns = tree.node(48, &[0, 0, 0, 0, 10, 80, left]);
+        let cell = tree.node(50, &[0, 0, 0, 0, 1, 0, 0, 0, 0, 30, 12, 0, 0, 0, 0, 0, left, 0]);
+        let second = tree.node(49, &[0, 0, 0, 0, 20, 80, cell, 0, 0, THIN]);
+        let first = tree.node(49, &[0, second, 0, 0, 20, 80, 0, 0, 0, after]);
+        let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
+        let whole = tree.node(46, &[0, rows, 0, 0, 80, 10, columns]);
+        let table = tree.node(44, &[0, 0, 0, 0, 80, 50, whole, 0, 0, 0, 0, THIN]);
+        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, 80, 50, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, 1 << 12, 1, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        with_text(tree.page(anchor), cell, content, LEFT, 1)
+    }
+
+    /// Joins the page tree with the text of one of its blocks.
+    fn with_text(zone: Vec<u16>, block: u16, content: &str, look: u8, family: u16) -> Vec<u8> {
         // The header and tables take the first page, the text the second.
         let mut words = vec![0; 512];
         let content = text(content);
         let shape: [u8; 20] = [19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, look, 0, 0, 160, 1, 0x92, 0];
         let mut style = [0; 16];
         style[..4].copy_from_slice(&face(family));
+        style[4..8].copy_from_slice(&[1, 0x8000, 1, 1]);
         let mut at = 32;
         let mut table = |header: usize, content: &[u16]| {
             words[header..header + 2].copy_from_slice(&long(at));
@@ -63,6 +122,8 @@ pub(crate) mod made {
         };
         table(8, &[0, 10]);
         table(10, &shape.chunks(2).map(|b| u16::from(b[0]) << 8 | u16::from(b[1])).collect::<Vec<_>>());
+        // White and black.
+        table(12, &[10_000, 0, 0, 0, 0, 0, 0, 0]);
         table(14, &style);
         table(20, &[1, 0, 0, 0]);
         words[0] = 0x4475;
@@ -171,7 +232,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{document, lexicon, pictures, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -306,4 +367,60 @@ fn a_page_that_is_not_there_is_refused() {
     let document = Document::open(&document("|ab", LEFT, 1)).unwrap();
     assert_eq!(document.pages(), 1);
     assert_eq!(document.page_size(1).err(), Some(DocumentError::NoSuchPage));
+}
+
+/// The black areas of a page without text: where each row of pixels
+/// changes, for the rows that differ from the one above.
+fn shape(document: &[u8]) -> Vec<(i32, Vec<i32>)> {
+    let picture = Document::open(document).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+    let black = |x: i32, y: i32| x >= 0 && x < picture.size.width && picture.pixels[(y * picture.size.width + x) as usize] == [0; 3];
+    let mut rows: Vec<(i32, Vec<i32>)> = Vec::new();
+    for y in 0..picture.size.height {
+        let row: Vec<i32> = (0..=picture.size.width).filter(|&x| black(x, y) != black(x - 1, y)).collect();
+        if rows.last().map_or(!row.is_empty(), |last| last.1 != row) {
+            rows.push((y, row));
+        }
+    }
+    rows
+}
+
+#[test]
+fn a_table_has_its_border_inside_and_its_lines_between_columns_and_rows() {
+    let thin = 0;
+    let between = vec![15, 17, 45, 46, 93, 95];
+    assert_eq!(shape(&table("", false, thin)), [
+        (10, vec![15, 95]), (12, between.clone()),
+        (20, vec![15, 95]), (21, between.clone()),
+        (40, vec![15, 95]), (41, between),
+        (58, vec![15, 95]), (60, vec![]),
+    ]);
+}
+
+#[test]
+fn a_part_of_a_table_without_a_line_has_none_after_it() {
+    let sides = vec![15, 17, 93, 95];
+    assert_eq!(shape(&table("", false, made::NONE)), [
+        (10, vec![15, 95]), (12, sides.clone()), (20, vec![15, 95]), (21, sides), (58, vec![15, 95]), (60, vec![]),
+    ]);
+}
+
+#[test]
+fn a_divided_column_has_a_line_under_its_heading_and_between_its_parts() {
+    let rows = shape(&table("", true, 0));
+    assert_eq!(rows[2..5], [
+        (15, vec![15, 17, 45, 95]),
+        (16, vec![15, 17, 45, 46, 65, 66, 93, 95]),
+        (20, vec![15, 95]),
+    ]);
+}
+
+#[test]
+fn a_cell_shows_its_text_in_its_row_and_column() {
+    let mut resources = Resources::default();
+    resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
+    let picture = Document::open(&table("|ab", false, 0)).unwrap().draw(0, &resources, View::Printed).unwrap();
+    let row = |y: i32| (0..120).filter(|x| picture.pixels[(y * 120 + x) as usize] == [0; 3]).collect::<Vec<_>>();
+    // Its one line's baseline is 9 points down, and the font's row just above.
+    assert_eq!(row(47), [15, 16, 45, 93, 94]);
+    assert_eq!(row(48), [15, 16, 17, 18, 19, 20, 25, 26, 27, 28, 29, 30, 45, 93, 94]);
 }

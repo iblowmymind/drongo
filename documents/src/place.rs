@@ -1,0 +1,362 @@
+//! Where everything on a page goes: the tree of its columns, blocks,
+//! frames and tables turned into blocks of text and filled areas.
+use super::stroke::{Area, Direction, Pattern, Stroke, BLACK};
+use super::zone::{Kind, Node, Ref, Zone};
+use super::{DocumentError, Result, Size};
+use std::collections::HashSet;
+
+/// Deeper than this no editor nests a page.
+const DEEPEST: usize = 64;
+
+/// A block of text on a page: where its window is and what it shows.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Block {
+    pub at: Ref,
+    pub x: i32,
+    pub y: i32,
+    pub size: Size,
+    pub lines: usize,
+    pub left: i32,
+    pub right: i32,
+    pub top: i32,
+}
+
+/// Something on a page, in the order it is drawn.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Item {
+    Text(Block),
+    /// An area filled with a color of the document's table.
+    Fill(Area, u16),
+}
+
+/// How the nodes under a node follow each other.
+#[derive(Clone, Copy)]
+enum Flow {
+    Down,
+    Across,
+}
+
+/// Whether a frame stands in the text or in another frame. The border of
+/// the first is inside its area, that of the second around its edge.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Inside {
+    Text,
+    Frame,
+}
+
+/// The space on each side of a frame, for captions, and the captions.
+#[derive(Default)]
+struct Captions {
+    left: i32,
+    right: i32,
+    top: i32,
+    bottom: i32,
+    texts: [Option<Ref>; 4],
+}
+
+/// A column of a table that is not divided further, or one that is.
+struct Column {
+    at: Ref,
+    x: i32,
+    margin: i32,
+}
+
+/// What the lines of a table have in common.
+struct Table {
+    columns: Vec<Column>,
+    /// Where the lines between columns end.
+    bottom: i32,
+    color: u16,
+}
+
+pub(super) struct Placing<'a> {
+    zone: &'a Zone,
+    /// The nodes placed so far: one that comes up again is in a ring of links.
+    seen: HashSet<Ref>,
+    items: Vec<Item>,
+}
+
+fn damaged() -> DocumentError {
+    DocumentError::Damaged("the page tree")
+}
+
+impl<'a> Placing<'a> {
+    /// The things on a page, each at its place.
+    pub fn page(zone: &'a Zone, page: Node<'a>) -> Result<Vec<Item>> {
+        let mut placing = Placing { zone, seen: HashSet::new(), items: Vec::new() };
+        placing.flow(page, 0, 0, Flow::Down, DEEPEST)?;
+        Ok(placing.items)
+    }
+
+    fn node(&mut self, at: Ref) -> Result<Node<'a>> {
+        if !self.seen.insert(at) {
+            return Err(damaged());
+        }
+        self.zone.node(at)
+    }
+
+    /// The nodes under a node, in their order.
+    fn children(&mut self, node: Node<'_>) -> Result<Vec<Node<'a>>> {
+        let mut children = Vec::new();
+        let mut next = node.child()?;
+        while let Some(at) = next {
+            let child = self.node(at)?;
+            next = child.link(1)?;
+            children.push(child);
+        }
+        Ok(children)
+    }
+
+    /// A page, column or list and what follows one another in it.
+    fn flow(&mut self, node: Node<'a>, x: i32, y: i32, flow: Flow, depth: usize) -> Result<()> {
+        let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
+        let (mut x, mut y) = (x, y);
+        for child in self.children(node)? {
+            // A page lists its columns across, a column its blocks down. A
+            // list's size is given across its own direction first.
+            let inside = match (child.kind, node.kind) {
+                (Kind::List, Kind::Page) => Flow::Across,
+                _ => Flow::Down,
+            };
+            match child.kind {
+                Kind::Text => self.text(child, x, y)?,
+                Kind::Anchored => {
+                    for frame in self.children(child)? {
+                        self.shape(frame, x, y, Inside::Text, deeper)?;
+                    }
+                }
+                Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
+                Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Table | Kind::TableColumn
+                | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Other(_) => {}
+            }
+            let size = match (child.kind, inside) {
+                (Kind::List, Flow::Across) => {
+                    let Size { width, height } = child.size()?;
+                    Size { width: height, height: width }
+                }
+                _ => child.size()?,
+            };
+            match flow {
+                Flow::Down => y += size.height,
+                Flow::Across => x += size.width,
+            }
+        }
+        Ok(())
+    }
+
+    fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
+        let [left, right] = node.bytes(11)?;
+        let [top, _] = node.bytes(12)?;
+        self.items.push(Item::Text(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top }));
+        Ok(())
+    }
+
+    /// A frame or drawn shape; its place counts from `x` and `y`.
+    fn shape(&mut self, node: Node<'a>, x: i32, y: i32, inside: Inside, depth: usize) -> Result<()> {
+        let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
+        // The space between a text frame's edge and its text.
+        const MARGIN: i32 = 4;
+        let at = |i: usize| Ok(i32::from(node.word(i)?.cast_signed()));
+        let (x, y) = (x + at(4)?, y + at(5)?);
+        match node.kind {
+            Kind::TextFrame => {
+                let (area, border) = self.frame(node, x, y, inside)?;
+                let mut y = area.y + MARGIN;
+                for block in self.children(node)? {
+                    self.text(block, area.x + MARGIN, y)?;
+                    y += block.size()?.height;
+                }
+                self.fill(border);
+            }
+            Kind::GraphicsFrame => {
+                let (area, border) = self.frame(node, x, y, inside)?;
+                for shape in self.children(node)? {
+                    self.shape(shape, area.x, area.y, Inside::Frame, deeper)?;
+                }
+                self.fill(border);
+            }
+            Kind::TableFrame => {
+                let (area, border) = self.frame(node, x, y, inside)?;
+                let color = node.word(22)?;
+                for table in self.children(node)? {
+                    self.table(table, area.x, area.y, color, deeper)?;
+                }
+                self.fill(border);
+            }
+            Kind::Column | Kind::Filler | Kind::List | Kind::Page | Kind::Text | Kind::Anchored | Kind::Table | Kind::TableColumn
+            | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Other(_) => {}
+        }
+        Ok(())
+    }
+
+    fn fill(&mut self, areas: Vec<Item>) {
+        self.items.extend(areas);
+    }
+
+    /// Fills a frame's background and puts out its captions. What is left
+    /// is the area between the captions, and the border to draw last.
+    fn frame(&mut self, node: Node<'_>, x: i32, y: i32, inside: Inside) -> Result<(Area, Vec<Item>)> {
+        let Size { width, height } = node.size()?;
+        let captions = self.captions(node)?;
+        let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
+        const TRANSPARENT: u16 = 0x100;
+        const NO_COLOR: u16 = 0x7FFF;
+        let [looks, background] = [node.word(21)?, node.word(23)?];
+        if looks & TRANSPARENT == 0 && background != NO_COLOR {
+            self.items.push(Item::Fill(area, background));
+        }
+        for (text, x, y) in [
+            (captions.texts[0], x, area.y),
+            (captions.texts[1], x + width - captions.right, area.y),
+            (captions.texts[2], area.x, y),
+            (captions.texts[3], area.x, y + height - captions.bottom),
+        ] {
+            if let Some(text) = text {
+                let block = self.node(text)?;
+                self.text(block, x, y)?;
+            }
+        }
+        let thickness = node.points(20)?;
+        let pattern = match looks >> 12 {
+            1 => Some(Pattern::Solid),
+            2 => Some(Pattern::Dashed),
+            3 => Some(Pattern::Dotted),
+            4 => Some(Pattern::Double),
+            5 => Some(Pattern::Broken),
+            _ => None,
+        };
+        let border = pattern.filter(|_| thickness > 0).map(|pattern| {
+            let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
+            let line = match inside {
+                Inside::Frame => area,
+                Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
+            };
+            (Stroke { width, pattern, color: node.word(22).unwrap_or(BLACK) }, line)
+        });
+        let border = border.map_or(Vec::new(), |(stroke, line)| stroke.around(line).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
+        Ok((area, border))
+    }
+
+    fn captions(&mut self, frame: Node<'_>) -> Result<Captions> {
+        let Some(at) = frame.link(18)? else {
+            return Ok(Captions::default());
+        };
+        let record = self.node(at)?;
+        Ok(Captions {
+            left: record.points(0)?,
+            right: record.points(1)?,
+            top: record.points(2)?,
+            bottom: record.points(3)?,
+            texts: [record.link(4)?, record.link(5)?, record.link(6)?, record.link(7)?],
+        })
+    }
+
+    /// A line as a part of a table stores it: two margins in one word,
+    /// then the look of the line after the part.
+    fn stroke(part: Node<'_>, at: usize, color: u16) -> Result<Option<Stroke>> {
+        let look = part.word(at + 1)?;
+        let pattern = match look >> 13 {
+            0 => Pattern::Solid,
+            1 => Pattern::Dashed,
+            2 => Pattern::Broken,
+            3 => Pattern::Dotted,
+            4 => Pattern::Double,
+            _ => return Ok(None),
+        };
+        Ok(Some(Stroke { width: i32::from(look >> 10 & 7) + 1, pattern, color }))
+    }
+
+    fn line(&mut self, stroke: Option<Stroke>, x: i32, y: i32, direction: Direction, len: i32) {
+        if let Some(stroke) = stroke {
+            self.items.extend(stroke.line(x, y, direction, len).into_iter().map(|area| Item::Fill(area, stroke.color)));
+        }
+    }
+
+    fn table(&mut self, node: Node<'a>, x: i32, y: i32, color: u16, depth: usize) -> Result<()> {
+        let Size { width, height } = node.size()?;
+        let mut table = Table { columns: Vec::new(), bottom: y + height, color };
+        let mut y = y;
+        for part in self.children(node)? {
+            match part.kind {
+                Kind::TableColumn => {
+                    // The column all others are divided from shows no heading.
+                    for columns in self.children(part)?.into_iter().filter(|c| c.kind == Kind::Columns) {
+                        self.columns(columns, x, y, &mut table, depth)?;
+                    }
+                    y += part.size()?.height;
+                    self.line(Self::stroke(node, 10, color)?, x, y, Direction::Across, width);
+                }
+                Kind::Rows => self.rows(part, x, y, width, &table, depth)?,
+                _ => return Err(damaged()),
+            }
+        }
+        Ok(())
+    }
+
+    /// The columns side by side under a heading, or in the whole table.
+    fn columns(&mut self, node: Node<'a>, x: i32, y: i32, table: &mut Table, depth: usize) -> Result<()> {
+        let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
+        let columns = self.children(node)?;
+        let count = columns.len();
+        let mut x = x;
+        for (i, column) in columns.into_iter().enumerate() {
+            let [before, after] = column.bytes(20)?;
+            let Size { width, height } = column.size()?;
+            let parts = self.children(column)?;
+            let divided = parts.iter().find(|p| p.kind == Kind::Columns).copied();
+            let width = if divided.is_some() { width } else { before + width + after };
+            table.columns.push(Column { at: column.at, x, margin: before });
+            for heading in parts.iter().filter(|p| p.kind == Kind::Heading) {
+                let [above, _] = heading.bytes(18)?;
+                self.text(*heading, x + before, y + above + heading.points(16)?)?;
+                if let Some(columns) = divided {
+                    let y = y + height - columns.size()?.height;
+                    self.line(Self::stroke(*heading, 18, table.color)?, x, y, Direction::Across, width);
+                    self.columns(columns, x, y, table, deeper)?;
+                }
+            }
+            x += width;
+            if i + 1 < count {
+                self.line(Self::stroke(column, 20, table.color)?, x, y, Direction::Down, table.bottom - y);
+            }
+        }
+        Ok(())
+    }
+
+    /// The rows of a table, or of a divided column within a row.
+    fn rows(&mut self, node: Node<'a>, x: i32, y: i32, width: i32, table: &Table, depth: usize) -> Result<()> {
+        let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
+        let rows = self.children(node)?;
+        let count = rows.len();
+        let mut y = y;
+        for (i, row) in rows.into_iter().enumerate() {
+            let [above, below] = row.bytes(8)?;
+            let height = row.size()?.height;
+            for part in self.children(row)? {
+                let named = |at: usize| table.columns.iter().find(|c| Some(c.at) == part.link(at).ok().flatten()).ok_or_else(damaged);
+                match part.kind {
+                    Kind::Cell => {
+                        let column = named(16)?;
+                        let spare = (height - part.size()?.height).max(0);
+                        let lead = match row.word(9)? >> 6 & 3 {
+                            0 => 0,
+                            1 => spare / 2,
+                            _ => spare,
+                        };
+                        self.text(part, column.x + column.margin, y + above + lead)?;
+                    }
+                    Kind::Rows => {
+                        let column = named(8)?;
+                        self.rows(part, column.x, y, part.size()?.width, table, deeper)?;
+                    }
+                    _ => return Err(damaged()),
+                }
+            }
+            y += above + height + below;
+            if i + 1 < count {
+                self.line(Self::stroke(row, 8, table.color)?, x, y, Direction::Across, width);
+            }
+        }
+        Ok(())
+    }
+}

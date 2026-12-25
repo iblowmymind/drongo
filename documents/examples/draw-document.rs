@@ -1,7 +1,8 @@
 //! Draws the pages of a stored document: draw-document DOCUMENT FONTS OUT,
-//! where FONTS is a folder of screen fonts
-//! and perhaps the lexicon `us`, and OUT gets page-1.ppm and on.
-use drongo::document::{Document, Lexicon, Resources, View};
+//! where FONTS is
+//! a folder of screen fonts and perhaps the lexicon `us`, and OUT gets
+//! page-1.ppm and on.
+use xerox_documents::{Document, Lexicon, Resources, View};
 use std::io::Write;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

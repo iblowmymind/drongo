@@ -9,18 +9,24 @@
 mod draw;
 mod layout;
 mod lexicon;
+mod place;
 mod screen_font;
+mod stroke;
 mod text;
+pub mod xchar;
 mod zone;
 
 #[cfg(test)]
-pub(crate) mod tests;
+mod robustness;
+#[cfg(test)]
+mod tests;
 
 pub use draw::{Picture, View};
 pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 
 use layout::Layout;
+use place::{Item, Placing};
 use text::Text;
 use zone::{Node, Ref, Zone};
 
@@ -46,6 +52,13 @@ impl std::fmt::Display for DocumentError {
             DocumentError::NoSuchPage => write!(f, "The document has no such page."),
         }
     }
+}
+
+/// Red, green and blue of a color given by Xerox's Y, E and S, all as
+/// parts of 1 (Cedar's `matRGBFromYES`). A color no screen can show leads
+/// outside of 0 to 1.
+pub fn rgb_from_yes([y, e, s]: [f64; 3]) -> [f64; 3] {
+    [y + 1.431 * e + 0.126 * s, y - 0.569 * e + 0.126 * s, y + 0.431 * e - 1.874 * s]
 }
 
 type Result<T> = std::result::Result<T, DocumentError>;
@@ -151,9 +164,14 @@ impl Document {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
         let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string());
-        for block in self.zone.blocks(self.page(n)?)? {
-            for line in layout.block(&block)? {
-                picture.line(&line, view);
+        for item in Placing::page(&self.zone, self.page(n)?)? {
+            match item {
+                Item::Text(block) => {
+                    for line in layout.block(&block)? {
+                        picture.line(&line, view);
+                    }
+                }
+                Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
             }
         }
         Ok(picture)

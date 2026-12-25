@@ -1,5 +1,6 @@
 //! Pictures of pages.
 use super::layout::{Line, Placed};
+use super::stroke::Area;
 use super::text::{Color, Underline, BLACK};
 use super::Size;
 
@@ -27,6 +28,15 @@ impl Picture {
     fn set(&mut self, x: i32, y: i32, color: Color) {
         if (0..self.size.width).contains(&x) && (0..self.size.height).contains(&y) {
             self.pixels[(y * self.size.width + x) as usize] = color;
+        }
+    }
+
+    pub(super) fn fill(&mut self, area: Area, color: Color) {
+        let Size { width, height } = self.size;
+        for y in area.y.max(0)..(area.y + area.height).min(height) {
+            for x in area.x.max(0)..(area.x + area.width).min(width) {
+                self.set(x, y, color);
+            }
         }
     }
 

@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: nothing in the table is read, drawn or printed yet.**
+**Today: text pages and tables of GVWin 2.2 documents are drawn. Nothing is printed yet.** The renderer is a crate of its own, `documents/`.
 
 ## How to read a cell
 
@@ -11,7 +11,7 @@ Drongo is to open every kind of Star, ViewPoint and GlobalView document, read on
 | S | the software survives and we know where it is |
 | (S) | not on that version's own disc, taken from the version before |
 | M | a manual for it survives |
-| R | Drongo reads it |
+| R | Drongo reads and draws a part of it, listed below |
 | D | Drongo draws it, compared pixel by pixel with that version's screen |
 | P | Drongo prints it, compared with the Interpress that version makes |
 | - | not in that version's product lists |
@@ -24,7 +24,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
-| Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M | S | S M | S M |
+| Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M R | S | S M | S M |
 | Record file (Records, List Manager, List) | S | - | S M | S | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) | S | S M | S M |
@@ -35,7 +35,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Mail note, cover sheet | S | - | S M | S | S | S | S | S | S | S |
 | Interpress master | S | M | S M | S | S | S | S | S | S | S |
 | **What a document can hold** | | | | | | | | | | |
-| Tables, frames, fields and fill-in rules | S | M | S M | S M | S M | S M | S M | S | S M | S M |
+| Tables, frames, fields and fill-in rules | S | M | S M | S M | S M | S M | S M R | S | S M | S M |
 | Basic graphics (Draw) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
 | Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) | S | S M | S M |
 | Advanced Business Graph and its extension | - | - | - | - | - | - | - | S | - | - |
@@ -56,11 +56,22 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Gaiji (characters made by the user) | - | - | - | - | - | - | - | S | - | - |
 | Arabic, Hebrew | - | - | S | - | S | S | (S) | - | S | S |
 | European, Extended Latin and Cyrillic text | n | - | S | - | S | S | (S) | - | S | S |
-| Hyphenation of each language | S | - | S M | S | S | S | (S) | S | S | S |
+| Hyphenation of each language | S | - | S M | S | S | S | (S) R | S | S | S |
 
 Read with the document rather than on their own: styles, headings, page numbers, revision marks and structure (Document Editor, Write), and object links (Object Linker, GVX 2.x; OLE, GVWin).
 
 These modules never change what a stored document shows, so they have no row: spelling checkers, lexicons and thesauruses, keyboards, keyboard accelerators, terminal emulations, file transfer, printer drivers, PC emulation, office tools and remote administration. File conversions (860, WordStar, Wang, DCA, DIF, Lotus, VisiCalc, WordPerfect, RTF, Interleaf, ODA, MDI, XIF, CGM, IGES, HPGL) make ordinary documents, spreadsheets, record files and illustrations: what they make is covered by those rows.
+
+## What was compared with the real screen
+
+GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 4 pixels along the paper's edge are left out.
+
+| Page | What is on it | Pixels that differ |
+|---|---|---|
+| A report's outlook, page 1 | headings, justified text, a table with a heading row, aligned columns and rows, a caption | 0 of 484,704 |
+| The same, page 2 | hyphenated and justified text, headings in color, a page number | 0 of 484,704 |
+
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. Not done yet: decimal tabs, highlighting, revision marks, footnotes, fields, hyphenation of languages other than US English, and every other row of the table.
 
 ## Where the versions come from
 

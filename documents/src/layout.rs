@@ -3,7 +3,7 @@
 //! its width on paper, where it stands by its width on the screen.
 use super::screen_font::Glyph;
 use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, TAB};
-use super::zone::Block;
+use super::place::Block;
 use super::{DocumentError, Face, Resources, Result};
 
 const SPACE: u16 = 0x20;

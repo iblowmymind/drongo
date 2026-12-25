@@ -11,6 +11,7 @@
 
 use super::{Color, Value};
 use std::rc::Rc;
+use xerox_documents::rgb_from_yes;
 
 /// A constant color.
 #[derive(Clone, Debug, PartialEq)]
@@ -279,8 +280,6 @@ fn mul3(m: &[[f64; 3]; 3], u: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|i| m[i][0] * u[0] + m[i][1] * u[1] + m[i][2] * u[2])
 }
 
-/// Cedar's `matRGBFromYES`, the inverse of `matYESFromRGB`.
-const RGB_FROM_YES: [[f64; 3]; 3] = [[1.0, 1.431, 0.126], [1.0, -0.569, 0.126], [1.0, 0.431, -1.874]];
 /// Cedar's `matRGBFromXYZ`, and its white point.
 const RGB_FROM_XYZ: [[f64; 3]; 3] = [[2.944, -1.461, -0.457], [-1.095, 2.026, 0.036], [0.078, -0.272, 1.452]];
 const XN: f64 = 0.964;
@@ -297,11 +296,6 @@ fn cie_g(ft: f64) -> f64 {
 
 fn chromatic(rgb: [f64; 3]) -> Constant {
     Constant::Rgb(rgb.map(clip01))
-}
-
-/// Red, green and blue of a color given by Xerox's Y, E and S.
-pub(crate) fn rgb_from_yes(yes: [f64; 3]) -> [f64; 3] {
-    mul3(&RGB_FROM_YES, yes).map(clip01)
 }
 
 impl ColorOp {
@@ -340,7 +334,7 @@ impl ColorOp {
                 let y = ratio(map.apply(0, at(0)), *black, *white);
                 let e = (map.apply(1, at(1)) - neutral) / range;
                 let sv = (map.apply(2, at(2)) - neutral) / range;
-                chromatic(mul3(&RGB_FROM_YES, [y, e, sv]))
+                chromatic(rgb_from_yes([y, e, sv]))
             }
             ColorOp::Cielab { white, black, neutral, range, map } => {
                 let l = clip01(ratio(map.apply(0, at(0)), *black, *white));
