@@ -3,7 +3,7 @@ name = "drongo-client"
 # No version of its own: what it shows is the manager library's, which is Drongo's.
 edition = "2021"
 license = "MIT"
-description = "Drongo Client: files, documents, mail and printing on a Drongo server, for people without a Xerox workstation"
+description = "Drongo web client"
 repository = "https://github.com/iblowmymind/drongo"
 
 # No workspace, for the manager's reasons (../manager/Cargo.toml).

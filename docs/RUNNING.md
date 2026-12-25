@@ -1,6 +1,5 @@
 # Running a server
 
-What to know about a running Drongo that its Manager and Executive don't say.
 Settings named here are in the Manager's Configuration page and in the
 Executive's Change Profile.
 
@@ -54,9 +53,9 @@ Drongo with `--executive`. Log on, then Enable.
 
 ## Files, mail and printing in a browser
 
-The Web Service is for people on the network without a Xerox workstation. Enable
-it on the Drongo Manager's Web Service page, and they log on at
-`http://localhost:3338` with their Clearinghouse name and password.
+The Web Service serves the web client. Enable it on the Drongo Manager's Web
+Service page, and log on at `http://localhost:3338` with a Clearinghouse name
+and password.
 
 It is reached only from the server's own computer until it is given another
 address, on its page or with Set Addresses. `0.0.0.0:3338` is every address of

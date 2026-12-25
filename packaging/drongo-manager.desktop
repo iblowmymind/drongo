@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Drongo Manager
-Comment=Management console for Drongo servers
+Comment=Drongo management client
 Exec=drongo-manager
 Icon=drongo-manager
 Categories=System;

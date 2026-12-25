@@ -3,7 +3,7 @@ name = "xerox-documents"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Star, ViewPoint and GlobalView documents, opened read only and drawn as the workstation shows them"
+description = "Star, ViewPoint and GlobalView document renderer"
 repository = "https://github.com/iblowmymind/drongo"
 
 # No workspace, for the reason manager/Cargo.toml gives. Nothing here

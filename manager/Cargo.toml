@@ -6,7 +6,7 @@ name = "drongo-manager"
 # Cargo allows no workspace root there.)
 edition = "2021"
 license = "MIT"
-description = "Drongo Manager: a management console for Drongo servers, over their JSON-RPC management API"
+description = "Drongo management client"
 repository = "https://github.com/iblowmymind/drongo"
 
 # No workspace: Drongo declares none either, so built from this folder the

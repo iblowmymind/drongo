@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Drongo Client
-Comment=Files, documents, mail and printing on a Drongo server
+Comment=Drongo web client
 Exec=drongo-client
 Icon=drongo-client
 Categories=Office;Network;

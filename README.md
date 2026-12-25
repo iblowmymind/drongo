@@ -52,7 +52,7 @@ cd ../client
 cargo build --release
 ```
 
-to build the server, Drongo Manager and Drongo Client from source code. The web versions are built first (they need clang), if you want them in the server:
+to build the server, Drongo Manager and Drongo Client from source code. To include the web versions in the server, build them first (needs clang):
 
 ```
 rustup target add wasm32-unknown-unknown
@@ -67,30 +67,41 @@ scripts/build-web.sh client
 drongo <prefix>
 ```
 
-`<prefix>` is the primary data folder, it will hold all the data for this instance of Drongo.
+`<prefix>` is the folder for this server's data.
 
-On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects.
-Open `http://localhost:3337` in a browser, or connect the Drongo Manager to `localhost:3335`, and log on with the temporary user and password Drongo prints. Or start Drongo with `--executive` to answer the questions on the terminal.
-Once that is done, log on as the administrator you made.
-Every service is disabled by default.
+The first run is Genesis, which creates the domain, the server and its administrator:
 
-Remember to create the File Service (Volume!) you named in the Administrator user!
+1. Open `http://localhost:3337`, or connect the Drongo Manager to `localhost:3335`. To use the terminal instead, start Drongo with `--executive`.
+2. Log on with the temporary user and password Drongo prints, and set up the server.
+3. Log on as the new administrator.
+4. Enable the services you want. Only the Manager Service is enabled at first.
+5. Create the File Service (volume) you named for the administrator.
 
-By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`.
+| Address | |
+|---|---|
+| `localhost:3333` | NetHub |
+| `localhost:3334` | Executive (Telnet) |
+| `localhost:3335` | Drongo Manager |
+| `localhost:3337` | Drongo Manager in a browser |
+| `localhost:3338` | Drongo Client, when the Web Service is enabled |
 
 ## Features
 
 ### Drongo Manager
 
-Graphical manager console for Drongo: a program for Windows, macOS and Linux, and the same in a browser at `http://localhost:3337`.
+Drongo management client for Windows, macOS, Linux and the browser.
+
+### Drongo Client
+
+Drongo web client, also a program for Windows, macOS and Linux.
 
 ### Executive
 
-The executive management interface is preserved, simulated and extended for accuracy. Can be used with Remote System Adminstration, telnet to `localhost:3334`, from the Drongo Manager, or via the Salient SE Executive's (form-based adminstration) in GVX. (See "Advertise as Salient" in CHS)
+The Services Executive, from Remote System Administration, Telnet, the Drongo Manager or GVX's form-based SE Executives (see "Advertise as Salient" in the Clearinghouse).
 
 ### Running as a service
 
-The Linux server archive has a sample systemd unit, `drongo.service`. It runs Drongo with the prefix in `/var/lib/drongo`:
+The Linux server archive has a systemd unit, `drongo.service`, with the prefix in `/var/lib/drongo`:
 
 ```
 sudo cp drongo /usr/local/bin/
@@ -100,21 +111,21 @@ sudo systemctl enable --now drongo
 journalctl -u drongo -f
 ```
 
-To put this Drongo service on an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
+For an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
 
 ### Installing workstation software over the network
 
-The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their scripts in one fixed place. Set it up as the Services manuals say:
+For the network Installers (InstallerNSDove, Duke, DLion, TriDLion):
 
 1. In the Clearinghouse Service, Add Alias `Installation Server` for your File Service, in the domain users log on to.
 2. Add the file drawers `Installation Drawer` and `VP Applications`, and make them readable to `*:*:*`.
-3. Grab the floppies from Services 11.2's etherboot files (from [Bitsavers](https://bitsavers.org/bits/Xerox/Services/)), mount them in an emulator and put the boot files somewhere. 
-4. Import the BootService.profile and adjust the server prefix to where you put the files.
-5. Copy over a software's (ie. VP2.0, XWS3.2) network installation scripts and its files into `Installation Drawer` and `VP Applications`. 
+3. Copy the boot files of the Services 11.2 etherboot floppies ([Bitsavers](https://bitsavers.org/bits/Xerox/Services/)) to a volume.
+4. On the Boot Service page, add the mappings from their BootService.profile.
+5. Copy the software's (e.g. VP 2.0, XWS 3.2) installation scripts and files into `Installation Drawer` and `VP Applications`.
 
 ### Files from the Xerox PARC archive
 
-`scripts/parc-mirror.py` (Python 3.9 or later) fetches files of the Computer History Museum's [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/) as archives that the File Service restores, with their types, dates, authors, versions and names:
+`scripts/parc-mirror.py` (Python 3.9 or later) fetches files of the Computer History Museum's [Xerox PARC archive](https://xeroxparcarchive.computerhistory.org/) as File Service backup archives.
 
 ```
 python3 scripts/parc-mirror.py -o archives cyan/cedar6.1    # a file drawer
@@ -122,37 +133,37 @@ python3 scripts/parc-mirror.py -o archives cyan             # a volume
 python3 scripts/parc-mirror.py -o archives --everything     # all 18 volumes
 ```
 
-Restore an archive on the Drongo Manager's Backup page, or with Restore File System. Everything is 203,394 files, 4.7 GB before compression. An interrupted run goes on where it stopped when you repeat the command. `--plain-dir` writes folders instead, and `--help` lists the other choices.
+Restore an archive on the Drongo Manager's Backup page, or with Restore File System. Everything is 203,394 files, 4.7 GB before compression.
 
 ## Supported services
 
 | Service | Purpose |
 |---|---|
-| Clearinghouse | Keeps objects (users, groups, services, workstations, locations...) |
-| Authentication | Provides simple and strong credential authentication. |
-| File Service | Implements Filing 4, 5 and 6. Provides volumes, file drawers, folders, versioning, access control/permissions, serialization, bulk transfers, backup/restore. |
-| Print Service | Implements Printing 3. Prints as a true color printer (the default) or as a Xerox 4045. Requires Interpress printing fonts to be installed and uses them. Prints out to PDFs or a real printer. |
-| Mail Service | Implements Mail Transport 4, 5 and Inbasket 1, 2.|
-| External Communication Service | Implements GAP. Virtual RS232C ports can be created (over Telnet) to use Terminal emulators or Chat. A TCP/IP port can be created for use with VP TCP. Host emulation: IBM 3270 (SNA and BSC), Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50. |
-| Remote System Administration | Implements the Services Executive over GAP. |
+| Clearinghouse | Serves the directory of users, groups, workstations and services. |
+| Authentication | Serves simple and strong authentication. |
+| File Service | Serves volumes, file drawers and folders over Filing 4, 5 and 6, with access control, versions and backup. |
+| Print Service | Serves a true color printer or a Xerox 4045 over Printing 3. Prints to PDF or a real printer. Needs Interpress printer fonts. |
+| Mail Service | Serves mail over Mail Transport 4, 5 and Inbasket 1, 2. |
+| External Communication Service | Serves RS-232-C ports (over Telnet) for terminal emulators and Chat, and a TCP/IP port for VP TCP, over GAP. Emulates IBM 3270 (SNA and BSC), Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts. |
+| Remote System Administration | Serves the Services Executive over GAP. |
 | Boot Service | Serves network boot files and addresses. |
-| Time Service | Serves Time-of-Day information. |
-| Pup | When paired with a service from above, hosts the relevant service's configuration over the Pup protocol suite (FTP/IFS, Leaf, Grapevine, EFTP, Pup boot) for the Alto, Dolphin and Dorado. |
-| Web Service | File Manager, Desktop, Mail Manager and Print Manager in a browser, for people without Xerox software, at `http://localhost:3338`. |
-| Manager Service | Serves the Drongo Manager, as a program and in a browser. |
+| Time Service | Serves the time of day. |
+| Pup | Serves the services above to the Alto, Dolphin and Dorado over Pup (FTP/IFS, Leaf, Grapevine, EFTP, Pup boot). |
+| Web Service | Serves the Drongo Services web client for access to File, Mail and Print from a browser. |
+| Manager Service | Serves the Drongo Manager and its web version. |
 
 ### Untested/less important services
 
 | Service | Purpose |
 |---|---|
-| Internetwork Routing Service | Joins networks, creates circuits between multiple Drongo instances. WIP. |
+| Internetwork Routing Service | Serves circuits between networks. WIP. |
 | Server Monitor Service | Polls other servers and mails their administrators when one goes down or comes back. WIP. |
-| Interactive Terminal Service | Mail, filing (XModem) and printing access over Telnet on port 3336. WIP. |
-| Remote Batch Service | Jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync. WIP. |
-| 850/860 Gateway Service | Dial-in mail for Xerox 850 and 860 word processors over bisync. WIP. |
-| Communications Monitoring Service | Logs what crosses one RS-232-C line (ECS ports, the RBS/GWS local port) in HEX, octal, ASCII or EBCDIC, with auto-logging to a file drawer. WIP. |
-| Librarian Service | XDE librarian service. WIP. |
-| Adobe Service | XDE adobe service. WIP. |
+| Interactive Terminal Service | Serves mail, filing (XModem) and printing over Telnet. WIP. |
+| Remote Batch Service | Sends jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync. WIP. |
+| 850/860 Gateway Service | Serves mail to Xerox 850 and 860 word processors over bisync. WIP. |
+| Communications Monitoring Service | Logs the traffic of an RS-232-C line in hexadecimal, octal, ASCII or EBCDIC. WIP. |
+| Librarian Service | Serves Librarian databases to XDE. WIP. |
+| Adobe Service | Serves Adobe action requests to XDE. WIP. |
 
 ## Behavior
 

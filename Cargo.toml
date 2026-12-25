@@ -3,7 +3,7 @@ name = "drongo"
 version = "1.0.1"
 edition = "2021"
 license = "MIT"
-description = "Xerox Network Services for modern platforms: a complete Services package (Clearinghouse, Authentication, File, Print, Mail, External Communication, Boot, Time and the Pup servers) run from a prefix"
+description = "Xerox Network Services server"
 repository = "https://github.com/iblowmymind/drongo"
 
 [lib]

@@ -41,19 +41,13 @@ const USAGE: &str = "\
 usage: drongo <prefix> [--executive] [--interrupt]
        drongo --help | --version
 
-Runs the Xerox network services kept in the prefix folder and prints the
-server log as it is written. A new prefix waits to be set up (genesis:
-network number, server name, first administrator) from the Drongo Manager
-or a browser, with the temporary user and password it prints. The prefix's
-profile says where the server attaches (by default it hosts a NetHub at
-localhost:3333), where remote Executives connect (drongo-executive
-<host:port>, or Telnet), where the Drongo Manager connects and where the
-web Manager is. Ctrl-C or SIGTERM stops the server.
+Runs the Xerox Network Services server in the prefix folder. Ctrl-C stops it.
+A new prefix is set up in the Drongo Manager or at http://localhost:3337.
 
---executive runs the server's own Executive on this terminal in place of
-the log, and genesis asks here if the prefix is new; Ctrl-\\ stops the server.
---interrupt starts with no service run (Interrupt before running services):
-Expunge Service is available, and Proceed runs the active services.
+  --executive   run the Executive here instead of the log (Ctrl-\\ stops the
+                server); a new prefix is set up here
+  --interrupt   start no services; Expunge Service is available and Proceed
+                starts them
 ";
 
 /// How long an Executive told to end is waited for.
