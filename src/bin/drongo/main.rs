@@ -199,6 +199,7 @@ fn announce(server: &Arc<Server>) {
     at("Interactive Terminal Service", "telnet ", server.serve_its());
     at("Management", "http://", drongo::api::serve(server));
     at("Web Manager", "http://", drongo::api::serve_page(server));
+    at("Web Client", "http://", drongo::client::http::serve(server));
 }
 
 /// The server's own Executive, on the process's terminal.

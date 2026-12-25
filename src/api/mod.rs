@@ -35,7 +35,7 @@ use std::time::Duration;
 const MAX_BATCH: usize = 64;
 /// The largest request body: a call carrying a file of the largest size
 /// the API takes, in base64, and its other parameters.
-const MAX_BODY: usize = methods::MAX_PAYLOAD.div_ceil(3) * 4 + 64 * 1024;
+pub(crate) const MAX_BODY: usize = methods::MAX_PAYLOAD.div_ceil(3) * 4 + 64 * 1024;
 /// The cookie of a management session.
 pub const COOKIE: &str = "drongo-manager";
 /// The header that names another server.
@@ -236,6 +236,11 @@ fn error(id: Value, f: &Fault) -> Value {
 /// Answer a JSON-RPC body: one call or a batch.  None when every call
 /// was a notification.
 pub fn rpc(server: &Arc<Server>, caller: &Caller, body: &[u8]) -> Option<String> {
+    calls(body, |method, params| methods::dispatch(server, caller, method, params))
+}
+
+/// The same with `run` to answer each call.
+pub(crate) fn calls(body: &[u8], run: impl Fn(&str, &Value) -> Result<Value, Fault>) -> Option<String> {
     let v: Value = match serde_json::from_slice(body) {
         Ok(v) => v,
         Err(e) => return Some(error(Value::Null, &Fault::new(methods::PARSE_ERROR, e.to_string())).to_string()),
@@ -245,21 +250,21 @@ pub fn rpc(server: &Arc<Server>, caller: &Caller, body: &[u8]) -> Option<String>
             if calls.is_empty() || calls.len() > MAX_BATCH {
                 return Some(error(Value::Null, &Fault::new(methods::INVALID_REQUEST, format!("a batch holds 1 to {MAX_BATCH} calls"))).to_string());
             }
-            let answers: Vec<Value> = calls.iter().filter_map(|c| one(server, caller, c)).collect();
+            let answers: Vec<Value> = calls.iter().filter_map(|c| one(c, &run)).collect();
             (!answers.is_empty()).then(|| Value::Array(answers).to_string())
         }
-        call => one(server, caller, &call).map(|a| a.to_string()),
+        call => one(&call, &run).map(|a| a.to_string()),
     }
 }
 
 /// Answer one call; None for a notification (no id).
-fn one(server: &Arc<Server>, caller: &Caller, call: &Value) -> Option<Value> {
+fn one(call: &Value, run: impl Fn(&str, &Value) -> Result<Value, Fault>) -> Option<Value> {
     let id = call.get("id").cloned();
     let fault = |f: Fault| error(id.clone().unwrap_or(Value::Null), &f);
     let (Some("2.0"), Some(method)) = (call.get("jsonrpc").and_then(Value::as_str), call.get("method").and_then(Value::as_str)) else {
         return Some(fault(Fault::new(methods::INVALID_REQUEST, "a call has \"jsonrpc\": \"2.0\" and a \"method\"")));
     };
-    let r = methods::dispatch(server, caller, method, call.get("params").unwrap_or(&Value::Null));
+    let r = run(method, call.get("params").unwrap_or(&Value::Null));
     let answer = match r {
         Ok(result) => json!({"jsonrpc": "2.0", "id": id.clone().unwrap_or(Value::Null), "result": result}),
         Err(f) => fault(f),

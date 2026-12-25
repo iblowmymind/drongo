@@ -309,7 +309,7 @@ fn preview(c: &Client, p: &Params) -> Answer {
 
 /// What the log on page shows before anyone is logged on: the name, the
 /// theme and which pictures there are.
-pub fn appearance(s: &Store, server: &str) -> Value {
+fn appearance(s: &Store, server: &str) -> Value {
     let a = s.appearance();
     let mut v = a.json();
     if a.name.is_empty() {
@@ -318,6 +318,21 @@ pub fn appearance(s: &Store, server: &str) -> Value {
     v["logo"] = json!(s.picture_stamp(Picture::Logo));
     v["background"] = json!(s.picture_stamp(Picture::Background));
     v
+}
+
+/// The calls answered before anyone is logged on.
+pub const OPEN: [&str; 2] = ["appearance", "picture"];
+
+/// Answer one of those.
+pub fn open(server: &crate::server::Server, method: &str, params: &Value) -> Answer {
+    match method {
+        "appearance" => Ok(appearance(&server.web, &server.name())),
+        "picture" => {
+            let which = Params(params).text("which").map(Picture::parse)?.ok_or_else(|| bad("\"which\" is logo or background"))?;
+            Ok(server.web.picture(which).map_or(Value::Null, |b| json!(base64(&b))))
+        }
+        _ => Err(Fault::new(NO_METHOD, format!("no method \"{method}\""))),
+    }
 }
 
 /// Answer one of the client's calls.

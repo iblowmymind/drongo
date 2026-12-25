@@ -61,5 +61,6 @@ fn main() {
     println!("cargo:rerun-if-changed=web/dist");
     let mut code = String::new();
     app("manager", &web, &out, &mut code);
+    app("client", &web, &out, &mut code);
     std::fs::write(out.join("pages.rs"), code).unwrap();
 }

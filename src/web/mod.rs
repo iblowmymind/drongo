@@ -4,7 +4,8 @@
 //! - `http`: requests and answers.
 //! - `sessions`: who is logged on, by cookie, and slowing down guesses.
 //! - `call`: requests to another server.
-//! - `page`: the files of the web Manager, built into the program.
+//! - `page`: the files of the web Manager and the web client, built into the
+//!   program.
 //!
 //! Rules for an `App`:
 //! - People log on with a Clearinghouse name and password.  Nothing else

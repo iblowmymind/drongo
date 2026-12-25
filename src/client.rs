@@ -9,6 +9,7 @@
 
 pub mod api;
 pub mod files;
+pub mod http;
 pub mod mail;
 pub mod print;
 pub mod store;

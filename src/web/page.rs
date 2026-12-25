@@ -24,6 +24,11 @@ pub fn manager(head: &Head) -> Answer {
     file(MANAGER, "Manager", head)
 }
 
+/// Answer a GET for one of the client's files.
+pub fn client(head: &Head) -> Answer {
+    file(CLIENT, "Client", head)
+}
+
 fn file(app: &[File], name: &str, head: &Head) -> Answer {
     let path = head.path.split('?').next().unwrap_or_default();
     let path = if path == "/" { "index.html" } else { path.trim_start_matches('/') };
