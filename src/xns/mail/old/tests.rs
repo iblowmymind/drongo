@@ -48,8 +48,8 @@ fn logon1(s: &Arc<Service>) -> Vec<u8> {
     Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
     w.word(0).word(0).word(0).word(0).bool(true);
     let b = returned(s.call_inbasket(1, 5, &w.done()));
-    assert_eq!(&b[6..], &[0, 2], "cacheStatus 2, as SDS answers");
-    b[..6].to_vec()
+    assert_eq!(&b[8..], &[0, 2], "cacheStatus 2, as SDS answers");
+    b[..8].to_vec()
 }
 
 fn call1(s: &Arc<Service>, procedure: u16, session: &[u8], args: &[u8]) -> Outcome {

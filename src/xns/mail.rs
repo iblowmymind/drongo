@@ -77,6 +77,14 @@ enum Invalid {
     ReportNotAllowed = 4,
 }
 
+/// Who opens a session.
+struct Caller {
+    name: Name,
+    /// The verifier to answer theirs with: their own back for simple
+    /// credentials (as Filing), theirs plus one for strong.
+    verifier: Vec<u16>,
+}
+
 pub struct Service {
     pub store: Arc<Store>,
     pub dir: Arc<Directory>,
@@ -284,20 +292,20 @@ impl Service {
     /// BeginRetrieval, in both versions: the mailbox is checked out, so
     /// deliverySlotInUse (2) while another retrieval or Inbasket session
     /// holds it (SDS 14 MailTransportServerImpl.Logon).
-    fn begin_retrieval(&self, slot: &Name, who: Name, running: Running) -> Outcome {
+    fn begin_retrieval(&self, slot: &Name, who: Caller, running: Running) -> Outcome {
         use transport::*;
-        let mailbox = match self.mailbox(slot, &who) {
+        let mailbox = match self.mailbox(slot, &who.name) {
             Ok(m) => m,
             Err(p) => return abort(ACCESS, &[p]),
         };
         if self.store.sessions.holder(&mailbox).is_some() {
             return abort(ACCESS, &[2]);
         }
-        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, held: None, step: Step::Ready }, who, running) else {
+        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, held: None, step: Step::Ready }, who.name, running) else {
             return refused(SERVICE, Refusal::Busy);
         };
         let mut w = Writer::default();
-        Self::write_session(&mut w, t);
+        Self::write_session(&mut w, t, &who.verifier);
         Outcome::Return(w.done())
     }
 
@@ -314,8 +322,11 @@ impl Service {
         Some((mailbox, all.into_iter().filter(|d| !deleted.contains(&d.index)).collect()))
     }
 
-    fn write_session(w: &mut Writer, token: u32) {
-        w.long(token).word(0);
+    /// A Session record: the token, then the verifier the caller is
+    /// answered with (SDS `NewSession`).  The Xerox 860 counts on one: it
+    /// keeps four words whatever the length says, and sends them back.
+    fn write_session(w: &mut Writer, token: u32, verifier: &[u16]) {
+        w.long(token).words(verifier);
     }
 
     /// A Session record: two-word token and a verifier (not compared:
@@ -336,7 +347,17 @@ impl Service {
 
     /// Who makes a claim, if it is a good one.
     fn who(&self, claim: &Credentials) -> Result<Name, authentication::Problem> {
-        authentication::check(&self.dir, claim).map(|a| a.name.unwrap_or_default())
+        self.caller(claim).map(|c| c.name)
+    }
+
+    /// Who opens a session, for the calls that return one.
+    fn caller(&self, claim: &Credentials) -> Result<Caller, authentication::Problem> {
+        let agent = authentication::check(&self.dir, claim)?;
+        let own = match claim {
+            Credentials::Simple { verifier, .. } => verifier.iter().copied().collect(),
+            Credentials::Strong { .. } => Vec::new(),
+        };
+        Ok(Caller { verifier: agent.reply_verifier(&self.dir).unwrap_or(own), name: agent.name.unwrap_or_default() })
     }
 
     fn credentials(&self, r: &mut Reader) -> Result<Result<Name, authentication::Problem>, Malformed> {
@@ -438,7 +459,7 @@ impl Service {
                     r.words()?;
                 }
                 let optional = start[..start.len() - r.rest().len()].to_vec();
-                let who = self.credentials(r)?;
+                let who = self.caller(&Self::claim(r)?);
                 if n == 0 {
                     return Ok(abort(OTHER, &[MALFORMED]));
                 }
@@ -479,11 +500,11 @@ impl Service {
                     return Ok(abort(OTHER, &[MALFORMED]));
                 }
                 let posting = Posting { to, contents_type, size, kinds, optional, parts: Vec::new() };
-                let Some(t) = self.store.sessions.open(Session::Post(posting), who, running) else {
+                let Some(t) = self.store.sessions.open(Session::Post(posting), who.name, running) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 };
                 let mut w = Writer::default();
-                Self::write_session(&mut w, t);
+                Self::write_session(&mut w, t, &who.verifier);
                 w.bytes(&list.done());
                 Outcome::Return(w.done())
             }
@@ -584,7 +605,7 @@ impl Service {
                     };
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
                 }
-                let who = match self.who(&claim) {
+                let who = match self.caller(&claim) {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
@@ -686,11 +707,11 @@ impl Service {
                 let mut w = Writer::default();
                 match procedure {
                     5 => {
-                        let who = match self.who(&claim) {
+                        let who = match self.caller(&claim) {
                             Ok(n) => n,
                             Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                         };
-                        let mailbox = match self.mailbox(&slot, &who) {
+                        let mailbox = match self.mailbox(&slot, &who.name) {
                             Ok(m) => m,
                             Err(3) => return Ok(missing()),
                             Err(p) => return Ok(abort(ACCESS, &[p])),
@@ -700,11 +721,11 @@ impl Service {
                             return Ok(in_use(&holder));
                         }
                         let session = Session::Inbasket { mailbox: mailbox.clone(), deleted: BTreeSet::new() };
-                        let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
+                        let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who.name, r)) else {
                             return Ok(refused(SERVICE, Refusal::Busy));
                         };
                         self.store.log.write(|| log::retrieving(&mailbox));
-                        Self::write_session(&mut w, t);
+                        Self::write_session(&mut w, t, &who.verifier);
                         state(&mut w, self.state(&mailbox));
                         w.bytes(&self.anchor(&mailbox));
                     }

@@ -123,7 +123,7 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
     agent(&mut w, "John Smith", "secret");
     let logon = returned(s.call_inbasket(2, 5, &w.done()));
-    assert_eq!(&logon[6..10], &[0, 1, 0, 1], "state: one new, one in all");
+    assert_eq!(&logon[8..12], &[0, 1, 0, 1], "state: one new, one in all");
     let ib = session_of(&logon);
     let mut w = Writer::default();
     w.long(0).word(1).bytes(&ib);
@@ -340,7 +340,7 @@ fn an_unknown_recipient_is_refused_unless_the_poster_posts_anyway() {
         o => panic!("{o:?}"),
     }
     let b = returned(begin_post(&s, &["John Smith", "Nobody"], true));
-    assert_eq!(&b[6..], &[0, 1, 0, 2, 0, 0]);
+    assert_eq!(&b[8..], &[0, 1, 0, 2, 0, 0]);
 }
 
 #[test]
@@ -379,7 +379,7 @@ fn a_recipient_in_a_foreign_domain_is_accepted_and_put_on_the_gateway_queue() {
     w.bool(false).bool(true).word(0);
     agent(&mut w, "Tom Sawyer", "fence");
     let b = returned(s.call_transport(5, 1, &w.done()));
-    assert_eq!(&b[6..], &[0, 0], "no invalid recipients");
+    assert_eq!(&b[8..], &[0, 0], "no invalid recipients");
     returned(post_part(&s, &session_of(&b), 1, b"Hello"));
     returned(end_post(&s, &session_of(&b), false));
     assert_eq!(s.store.gateway_queue_length(), 1);
@@ -796,6 +796,24 @@ fn logon(s: &Arc<Service>, user: &str, password: &str) -> Outcome {
     Name::new(user, "Dunnock", "Xerox").write(&mut w);
     agent(&mut w, user, password);
     s.call_inbasket(2, 5, &w.done())
+}
+
+/// As SDS (`NewSession` in each of the three servers).  A Xerox 860 takes
+/// four words for its session whatever the verifier's length says, so with
+/// none its next call was garbled, and refused.
+#[test]
+fn a_mail_session_carries_the_callers_simple_verifier() {
+    let s = service("verifier");
+    let verifier = |user, password| {
+        let mut w = Writer::default();
+        agent(&mut w, user, password);
+        let all = w.done();
+        all[all.len() - 4..].to_vec()
+    };
+    let inbasket = returned(logon(&s, "John Smith", "secret"));
+    assert_eq!(inbasket[4..8], verifier("John Smith", "secret"));
+    let post = returned(begin_post(&s, &["John Smith"], false));
+    assert_eq!(post[4..8], verifier("Tom Sawyer", "fence"));
 }
 
 /// MSPolicyImpl's timers: 300 s for Inbasket, 120 s for posting and

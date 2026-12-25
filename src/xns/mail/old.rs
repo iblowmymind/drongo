@@ -336,7 +336,7 @@ impl Service {
                     };
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).bool(true).done()));
                 }
-                let who = match self.who(&claim) {
+                let who = match self.caller(&claim) {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
@@ -465,11 +465,11 @@ impl Service {
                     r.word()?;
                 }
                 r.bool()?;
-                let who = match self.who(&claim) {
+                let who = match self.caller(&claim) {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
-                let mailbox = match self.mailbox(&slot, &who) {
+                let mailbox = match self.mailbox(&slot, &who.name) {
                     Ok(m) => m,
                     Err(3) => return Ok(abort(ACCESS, &[access::NO_SUCH_RECIPIENT])),
                     Err(_) => return Ok(abort(ACCESS, &[access::INSUFFICIENT])),
@@ -480,12 +480,12 @@ impl Service {
                 let mut seen = Seen::default();
                 seen.update(visible(&self.store.deliveries(&mailbox).unwrap_or_default()));
                 let session = Session::OldInbasket { mailbox: mailbox.clone(), seen };
-                let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
+                let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who.name, r)) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 };
                 self.store.log.write(|| log::retrieving(&mailbox));
                 let mut w = Writer::default();
-                Self::write_session(&mut w, t);
+                Self::write_session(&mut w, t, &who.verifier);
                 // cacheStatus: SDS answers 2 whatever the cache verifier.
                 w.word(2);
                 Outcome::Return(w.done())

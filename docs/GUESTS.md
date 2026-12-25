@@ -28,6 +28,11 @@ Drongo running separately. A cell says what was seen on the guest's screen.
 | Drongo commit | 6d60f4b | c004bdc | 6d60f4b | 42965ba | 42965ba, c004bdc for the forms | 6d60f4b and later | b9fb240 | b9fb240 |
 | Logon, files, mail and print once more | 6799705 | 6799705 | 6799705 | 6799705 | 6799705 | not repeated | not repeated | not repeated |
 
+The Xerox 860 with Ethernet Network Services 10.0 (1987, in Dunnock, clock
+1997) logs on, lists drawers, files a document and copies it back, prints it,
+and posts, lists and retrieves mail. It has no desktop, terminals or time
+service of its own.
+
 ViewPoint 1.0 starts, takes the time and logs on. The rest was not tested,
 because its NetCom disks are not at hand.
 
