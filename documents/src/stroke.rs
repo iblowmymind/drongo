@@ -74,6 +74,8 @@ impl Stroke {
         let parts: Vec<(i32, i32, i32)> = match self.pattern {
             Pattern::Solid => vec![(-(width / 2), 0, len)],
             Pattern::Double => [-(width * 3 / 2), -(width * 3 / 2) + 2 * width].map(|side| (side, 0, len)).to_vec(),
+            // Every other pixel of a page, counted from its corner.
+            Pattern::Dotted if width == 1 => (0..len).filter(|at| (x + y + at) % 2 == 0).map(|at| (0, at, at + 1)).collect(),
             Pattern::Dotted => Self::beside(width, dashes(len, width, 2 * width, width)),
             Pattern::Dashed => Self::beside(width, dashes(len, 4 * width, 2 * width, 4 * width)),
             Pattern::Broken => {

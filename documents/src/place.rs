@@ -269,12 +269,20 @@ impl<'a> Placing<'a> {
                         // An older table is a little smaller than its frame,
                         // and what it shows of a border is its own.
                         const WITH_FRAME: u16 = 2;
+                        const SIDES: u16 = 0xFFF0;
+                        const DOTTED: u16 = 0x6DB0;
                         let size = table.size()?;
                         let (x, y) = (area.x + (area.width - size.width).max(0) / 2, area.y + (area.height - size.height).max(0) / 2);
-                        placing.table(table, x, y, color, deeper)?;
-                        if table.word(8)? & WITH_FRAME == 0 && border.is_empty() {
-                            let own = Stroke { width: node.points(20)?, pattern: Pattern::Solid, color };
-                            placing.fill(own.around_table(Area { x, y, width: size.width, height: size.height }).into_iter().map(|area| Item::Fill(area, color)).collect());
+                        let look = table.word(8)?;
+                        // A dotted border goes around the table's.
+                        let aside = i32::from(look & (WITH_FRAME | SIDES) == DOTTED);
+                        let edge = Area { x: x + aside, y: y + aside, width: size.width - 3 * aside, height: size.height - 3 * aside };
+                        placing.within(edge, |placing| placing.table(table, x, y, color, deeper))?;
+                        if look & WITH_FRAME == 0 {
+                            // Without lines of its own a table has thin ones.
+                            let width = if look & SIDES != 0 && border.is_empty() { node.points(20)? } else { 1 };
+                            let own = Stroke { width, pattern: Pattern::Solid, color };
+                            placing.fill(own.around_table(edge).into_iter().map(|area| Item::Fill(area, color)).collect());
                         }
                     }
                     Ok(())

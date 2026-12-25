@@ -146,27 +146,27 @@ pub(crate) mod made {
     /// lower left has the text. `after` is the look of the first column's
     /// line and the first row's.
     pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
-        table_of(content, divided, after, false, (80, 1 << 12))
+        table_of(content, divided, after, false, (80, 1 << 12), THIN)
     }
 
     /// The table with the left cell in a row of its own within the row, as
     /// a divided column has it.
     pub fn row_in_row(content: &str) -> Vec<u8> {
-        table_of(content, false, THIN, true, (80, 1 << 12))
+        table_of(content, false, THIN, true, (80, 1 << 12), THIN)
     }
 
     /// The table as older documents have it, with a border of its own in
     /// place of its frame's.
-    pub fn bordered() -> Vec<u8> {
-        table_of("", false, NONE, false, (80, 0))
+    pub fn bordered(border: u16) -> Vec<u8> {
+        table_of("", false, NONE, false, (80, 0), border)
     }
 
     /// The table in a frame 10 points too narrow for it.
     pub fn cut_table() -> Vec<u8> {
-        table_of("", false, THIN, false, (70, 1 << 12))
+        table_of("", false, THIN, false, (70, 1 << 12), THIN)
     }
 
-    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16)) -> Vec<u8> {
+    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
         // but the second, to its next neighbor.
@@ -190,7 +190,7 @@ pub(crate) mod made {
         let first = tree.node(49, &[0, second, 0, 0, 20, 80, 0, 0, 0, after]);
         let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
         let whole = tree.node(46, &[0, rows, 0, 0, 80, 10, columns]);
-        let table = tree.node(44, &[0, 0, 0, 0, 80, 50, whole, 0, 0, 0, 0, THIN]);
+        let table = tree.node(44, &[0, 0, 0, 0, 80, 50, whole, 0, own, 0, 0, THIN]);
         let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, width, 50, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, border, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         with_text(tree.page(anchor), cell, content, LEFT, 1)
@@ -1113,8 +1113,15 @@ fn a_table_has_its_border_inside_and_its_lines_between_columns_and_rows() {
 #[test]
 fn an_older_table_draws_its_own_border_as_far_as_its_frame_reaches() {
     let sides = vec![15, 16, 94, 95];
-    assert_eq!(shape(&made::bordered()), [
+    assert_eq!(shape(&made::bordered(0x2490)), [
         (10, vec![15, 95]), (11, sides.clone()), (20, vec![15, 95]), (21, sides), (59, vec![15, 95]), (60, vec![]),
+    ]);
+}
+
+#[test]
+fn an_older_table_with_a_dotted_border_draws_a_line_inside_it() {
+    assert_eq!(shape(&made::bordered(0x6DB0)), [
+        (10, vec![15, 94]), (12, vec![15, 17, 92, 94]), (20, vec![15, 94]), (21, vec![15, 17, 92, 94]), (57, vec![15, 94]), (59, vec![]),
     ]);
 }
 

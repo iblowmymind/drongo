@@ -279,6 +279,14 @@ struct Equation {
     v: i64,
 }
 
+/// The area that three points span.
+fn around(points: [Point; 3]) -> Area {
+    let [xs, ys] = [points.map(|p| p.x), points.map(|p| p.y)];
+    let span = |v: [i32; 3]| (v[0].min(v[1]).min(v[2]), v[0].max(v[1]).max(v[2]));
+    let ((left, right), (top, bottom)) = (span(xs), span(ys));
+    Area { x: left, y: top, width: right - left, height: bottom - top }
+}
+
 /// How a traced curve ends.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Finish {
@@ -404,7 +412,7 @@ impl Conic {
     }
 
     /// The steps of a curve, each with the octant it was taken in.
-    fn steps(e: Equation, finish: Finish) -> Vec<(Point, usize)> {
+    fn steps(e: Equation, finish: Finish, bounds: Area) -> Vec<(Point, usize)> {
         const TURNS: usize = 100;
         let mut conic = Conic::new(e);
         conic.turns = 0;
@@ -440,6 +448,17 @@ impl Conic {
                 }
                 if steps.len() >= STEPS {
                     break;
+                }
+                // A curve that misses its end is given up beside its area.
+                if let (2, Finish::At(end)) = (step % 3, finish) {
+                    const BESIDE: i32 = 8;
+                    let at = minus(end, left);
+                    let across = bounds.x - BESIDE..=bounds.x + bounds.width + BESIDE;
+                    let down = bounds.y - BESIDE..=bounds.y + bounds.height + BESIDE;
+                    if !across.contains(&at.x) || !down.contains(&at.y) {
+                        steps.truncate(steps.len() - 3);
+                        return steps;
+                    }
                 }
             }
             if conic.b < 0 {
@@ -736,7 +755,7 @@ impl Tracer<'_> {
             // An outline of one row or column of pixels is not drawn.
             return self.rectangle(area, None, fill);
         }
-        let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed);
+        let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed, area);
         let top = point(x + width / 2, y);
         if let Some(fill) = fill {
             self.inside(top, height, &steps, self.paint(fill));
@@ -787,7 +806,8 @@ impl Tracer<'_> {
             }
             return;
         };
-        let steps = Conic::steps(equation, Finish::At(minus(to, from)));
+        let bounds = around([point(0, 0), minus(control, from), minus(to, from)]);
+        let steps = Conic::steps(equation, Finish::At(minus(to, from)), bounds);
         let paint = self.solid(line.color);
         let width = line.width.min(WIDEST);
         let middle = (width / 2).min(3);
@@ -1164,7 +1184,7 @@ impl Tracer<'_> {
             const MOST: usize = 22;
             let mut corners = vec![eighths(center), eighths(start)];
             let mut passed = 0;
-            let steps = Equation::curve(minus(meeting, start), minus(end, start), sharpness).map(|e| Conic::steps(e, Finish::At(minus(end, start))));
+            let steps = Equation::curve(minus(meeting, start), minus(end, start), sharpness).map(|e| Conic::steps(e, Finish::At(minus(end, start)), around([point(0, 0), minus(meeting, start), minus(end, start)])));
             for at in walk(start, &steps.unwrap_or_default()).skip(1).map(eighths) {
                 passed += 1;
                 if passed >= slice.every() && corners.last().is_some_and(|last| last.y != at.y) {
