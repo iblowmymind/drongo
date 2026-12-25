@@ -214,6 +214,8 @@ pub enum Opened {
     /// Each page's width and height in points.
     Pages { pages: Vec<(f32, f32)>, prints: bool },
     Text { text: String },
+    /// A picture's width and height.
+    Picture { picture: (f32, f32) },
     Book { book: Vec<Chapter> },
 }
 

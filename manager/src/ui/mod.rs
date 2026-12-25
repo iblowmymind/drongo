@@ -13,9 +13,11 @@ pub mod kit;
 pub mod menu;
 pub mod network_number;
 pub mod pages;
+pub mod paint;
 pub mod picture;
 pub mod style;
 pub mod theme;
+pub mod viewer;
 pub mod widgets;
 
 use crate::alarms::{self, Severity};
@@ -30,6 +32,14 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
+
+/// Narrower than this, a window is a phone's.
+const NARROW: f32 = 700.;
+
+/// Whether pages are laid out for a phone.
+pub fn narrow(ctx: &egui::Context) -> bool {
+    ctx.content_rect().width() < NARROW
+}
 
 /// How the window starts.
 #[derive(Default)]

@@ -21,15 +21,8 @@ use drongo_manager::host;
 use drongo_manager::ui::icons::{self, Icon};
 use drongo_manager::ui::kit::{Toast, ToastKind};
 use drongo_manager::ui::{style, widgets};
+pub use drongo_manager::ui::narrow;
 use eframe::egui::{self, Align, Color32, Layout, Rect, Sense};
-
-/// Narrower than this, a window is a phone's.
-const NARROW: f32 = 700.;
-
-/// Whether pages are laid out for a phone.
-pub fn narrow(ctx: &egui::Context) -> bool {
-    ctx.content_rect().width() < NARROW
-}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Page {

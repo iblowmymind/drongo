@@ -207,9 +207,14 @@ impl Look {
             accent: c.accent,
             tile: c.icons,
             paper: c.icons,
-            desk: if dark { rgb(0x15171A) } else { rgb(0xE1E4E9) },
+            desk: desk(visuals),
         }
     }
+}
+
+/// Behind icons and pages.
+pub fn desk(visuals: &egui::Visuals) -> Color32 {
+    if visuals.dark_mode { rgb(0x15171A) } else { rgb(0xE1E4E9) }
 }
 
 /// The ground of the log on and the home page: its colors from the top left

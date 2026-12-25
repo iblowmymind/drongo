@@ -296,13 +296,13 @@ fn preview(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&J
                 r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, may, &name));
                 r.clicked()
             };
-            if turn(ui, "›", t!("document-next"), st.page < pages) {
+            if turn(ui, "›", t!("viewer-next"), st.page < pages) {
                 st.page += 1;
             }
-            if turn(ui, "‹", t!("document-before"), st.page > 1) {
+            if turn(ui, "‹", t!("viewer-before"), st.page > 1) {
                 st.page -= 1;
             }
-            ui.label(t!("document-page", page = st.page, count = pages));
+            ui.label(t!("viewer-page", page = st.page, count = pages));
         });
     });
     let body = ui.available_rect_before_wrap();

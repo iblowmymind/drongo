@@ -191,13 +191,7 @@ files-delete-many = Delete { $count } items? This cannot be undone.
 ## A document, opened
 
 document-back = Back
-document-before = Previous page
-document-next = Next page
-document-page = { $page } of { $count }
 document-damaged = This document is damaged.
-document-fit-width = Fit width
-document-fit-page = Fit page
-document-two-pages = Two pages
 document-entries = Entries
 document-print-title = Print { $name }
 document-print-button = Print

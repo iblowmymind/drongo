@@ -2,11 +2,12 @@
 //! the other, small ones beside them to go by, and printing.
 
 use super::{narrow, paint, Here, Page};
-use crate::art::{self, Sent, Shown, Xerox};
-use crate::link::{add, Ask};
+use crate::art::{self, Gallery, Sent, Shown, Xerox};
+use crate::link::{add, Ask, Link};
 use crate::model::{Opened, Sides};
 use crate::transfers::What;
 use drongo_manager::ui::icons::Icon;
+use drongo_manager::ui::viewer::{self, Kind, Sheets, Viewer};
 use drongo_manager::ui::{frame, kit, style, widgets};
 use drongo_manager::xerox_path;
 use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
@@ -39,39 +40,19 @@ impl Subject {
     }
 }
 
-/// How large pages are shown.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Zoom {
-    /// Of the workstation's own pixels.
-    Percent(f32),
-    Width,
-    Whole,
-    /// Two beside each other, as a book lies open.
-    Two,
-}
-
-const STEPS: [f32; 9] = [25., 50., 75., 100., 125., 150., 200., 300., 400.];
-
 pub struct State {
     subject: Option<Subject>,
     /// The page to go back to.
     pub from: Page,
     opened: Ask<Opened>,
     leaves: Vec<Leaf>,
-    zoom: Option<Zoom>,
-    /// How far down the first row in view is read: its page, and the part
-    /// of its height that is past.
-    at: (usize, f32),
-    /// Go to `at` in this frame: it was chosen, or the size changed.
-    turn: bool,
-    drawn: (f32, Vec2),
-    current: usize,
+    viewer: Viewer,
     printing: Option<Printing>,
 }
 
 impl Default for State {
     fn default() -> State {
-        State { subject: None, from: Page::Files, opened: Ask::default(), leaves: Vec::new(), zoom: None, at: (0, 0.), turn: false, drawn: (0., Vec2::ZERO), current: 0, printing: None }
+        State { subject: None, from: Page::Files, opened: Ask::default(), leaves: Vec::new(), viewer: Viewer::new(Kind::Pages, []), printing: None }
     }
 }
 
@@ -82,7 +63,7 @@ struct Leaf {
     version: u16,
     /// Counted from 1 in its own document.
     page: usize,
-    size: Vec2,
+    size: (f32, f32),
     chapter: usize,
 }
 
@@ -108,13 +89,6 @@ struct Printing {
     sent: Ask<Value>,
 }
 
-const STRIP: f32 = 172.;
-const THUMB: f32 = 118.;
-const ENTRIES: f32 = 236.;
-const GAP: f32 = 20.;
-/// Between two pages lying open.
-const FOLD: f32 = 2.;
-
 impl State {
     fn open(&mut self, here: &mut Here, subject: &Subject) {
         let from = std::mem::replace(&mut self.from, Page::Files);
@@ -126,32 +100,30 @@ impl State {
 
     fn leaves(subject: &Subject, opened: &Opened) -> Vec<Leaf> {
         let of = |what: &What, version, chapter, sizes: &[(f32, f32)]| -> Vec<Leaf> {
-            sizes.iter().enumerate().map(|(n, (w, h))| Leaf { what: what.clone(), version, page: n + 1, size: egui::vec2(w.max(1.), h.max(1.)), chapter }).collect()
+            sizes.iter().enumerate().map(|(n, size)| Leaf { what: what.clone(), version, page: n + 1, size: *size, chapter }).collect()
         };
         match (opened, &subject.what) {
+            (Opened::Picture { picture }, what) => of(what, subject.version, 0, &[*picture]),
             (Opened::Pages { pages, .. }, what) => of(what, subject.version, 0, pages),
             (Opened::Book { book }, What::File(place)) => book.iter().enumerate().flat_map(|(n, c)| of(&What::File(place.child(&c.entry.key)), c.entry.version, n, &c.pages)).collect(),
             (Opened::Book { .. }, What::Attached { .. } | What::Printed(_)) | (Opened::Text { .. }, _) => Vec::new(),
         }
     }
+}
 
-    fn go(&mut self, page: usize) {
-        self.at = (page.min(self.leaves.len().saturating_sub(1)), 0.);
-        self.current = self.at.0;
-        self.turn = true;
-    }
+/// The server's pictures of the pages.
+struct Fetched<'a> {
+    link: &'a mut Link,
+    gallery: &'a mut Gallery,
+    leaves: &'a [Leaf],
+}
 
-    /// The pages that stand beside each other.
-    fn rows(&self, zoom: Zoom, book: bool) -> Vec<std::ops::Range<usize>> {
-        let n = self.leaves.len();
-        if zoom != Zoom::Two {
-            return (0..n).map(|i| i..i + 1).collect();
+impl Sheets for Fetched<'_> {
+    fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String> {
+        match paint::sheet(ui, self.link, self.gallery, &self.leaves.get(n)?.sent(small), rect) {
+            Shown::None(p) => Some(p.words()),
+            Shown::Waiting | Shown::Here { .. } => None,
         }
-        // A book opens on a right-hand page.
-        let first = usize::from(book).min(n);
-        let mut rows: Vec<_> = (first > 0).then_some(0..first).into_iter().collect();
-        rows.extend((first..n).step_by(2).map(|i| i..(i + 2).min(n)));
-        rows
     }
 }
 
@@ -164,11 +136,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subjec
     }
     if st.opened.poll(here.link) {
         st.leaves = st.opened.ok().map(|o| State::leaves(subject, o)).unwrap_or_default();
+        let sizes = st.leaves.iter().map(|l| l.size);
+        st.viewer = match st.opened.ok() {
+            Some(Opened::Book { .. }) => Viewer::book(sizes),
+            Some(Opened::Picture { .. }) => Viewer::new(Kind::Picture, sizes),
+            Some(Opened::Pages { .. } | Opened::Text { .. }) | None => Viewer::new(Kind::Pages, sizes),
+        };
     }
     let phone = narrow(ui.ctx());
-    if st.zoom.is_none() {
-        st.zoom = Some(if phone { Zoom::Width } else { Zoom::Percent(100.) });
-    }
     tools(ui, here, st, subject, phone);
     match st.opened.value.clone() {
         None => {
@@ -180,24 +155,21 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subjec
             let words = if p.is("damaged") { t!("document-damaged") } else { p.words() };
             cannot(ui, here, subject, &words);
         }
-        Some(Ok(Opened::Text { text })) => plain(ui, here, &text),
+        Some(Ok(Opened::Text { text })) => viewer::plain(ui, &text),
         Some(Ok(o)) if st.leaves.is_empty() => {
             let empty = matches!(&o, Opened::Book { book } if book.is_empty());
             cannot(ui, here, subject, &if empty { t!("files-empty") } else { t!("problem-unknown-type") });
         }
         Some(Ok(o)) => {
-            if !phone {
-                match &o {
-                    Opened::Book { book } => {
-                        let names: Vec<(String, u32, bool)> = book.iter().map(|c| (c.entry.name.clone(), c.entry.file_type, !c.pages.is_empty())).collect();
-                        entries(ui, here, st, &names);
-                    }
-                    Opened::Pages { pages, .. } if pages.len() > 1 => strip(ui, here, st),
-                    Opened::Pages { .. } | Opened::Text { .. } => {}
-                }
+            let book = if let Opened::Book { book } = &o { Some(book) } else { None };
+            if let Some(book) = book.filter(|_| !phone) {
+                let names: Vec<(String, u32, bool)> = book.iter().map(|c| (c.entry.name.clone(), c.entry.file_type, !c.pages.is_empty())).collect();
+                entries(ui, here, st, &names);
             }
-            pages(ui, here, st, subject, phone);
-            keys(ui, st);
+            st.viewer.show(ui, &mut Fetched { link: here.link, gallery: here.gallery, leaves: &st.leaves }, !phone && book.is_none());
+            if st.printing.is_none() {
+                st.viewer.keys(ui);
+            }
         }
     }
     dialog(ui.ctx(), here, st, subject);
@@ -207,7 +179,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subjec
 fn status(here: &mut Here, st: &State, subject: &Subject, phone: bool) {
     if phone {
         if !st.leaves.is_empty() {
-            here.status.push((t!("document-page", page = st.current + 1, count = st.leaves.len()), None));
+            here.status.push((t!("viewer-page", page = st.viewer.current() + 1, count = st.leaves.len()), None));
         }
         return;
     }
@@ -221,7 +193,7 @@ fn status(here: &mut Here, st: &State, subject: &Subject, phone: bool) {
         What::Attached { .. } => (t!("page-mail"), None),
         What::Printed(_) => (t!("page-print"), None),
     });
-    if let (Some(Opened::Book { book }), Some(leaf)) = (st.opened.ok(), st.leaves.get(st.current)) {
+    if let (Some(Opened::Book { book }), Some(leaf)) = (st.opened.ok(), st.leaves.get(st.viewer.current())) {
         here.status.extend(book.get(leaf.chapter).map(|c| (c.entry.name.clone(), None)));
     }
 }
@@ -275,11 +247,7 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, 
                 }
                 if many > 0 {
                     frame::separator(ui);
-                    zooms(ui, st, many);
-                    if many > 1 {
-                        frame::separator(ui);
-                        turns(ui, st, subject.is_book());
-                    }
+                    st.viewer.controls(ui);
                 }
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(title).truncate()));
@@ -287,120 +255,12 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, 
     });
 }
 
-fn narrow_button(text: &str) -> egui::Button<'static> {
-    egui::Button::new(text.to_string()).min_size(Vec2::splat(style::CONTROL))
-}
-
-/// Which page, and the ways to the next and the one before; right to left.
-fn turns(ui: &mut egui::Ui, st: &mut State, book: bool) {
-    let rows = st.rows(st.zoom.unwrap_or(Zoom::Whole), book);
-    let row = rows.iter().position(|r| r.contains(&st.current)).unwrap_or(0);
-    let next = rows.get(row + 1).map(|r| r.start);
-    let r = ui.add_enabled(next.is_some(), narrow_button("›"));
-    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, next.is_some(), t!("document-next")));
-    if let Some(to) = next.filter(|_| r.clicked()) {
-        st.go(to);
-    }
-    let before = row.checked_sub(1).and_then(|n| rows.get(n)).map(|r| r.start);
-    let r = ui.add_enabled(before.is_some(), narrow_button("‹"));
-    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, before.is_some(), t!("document-before")));
-    if let Some(to) = before.filter(|_| r.clicked()) {
-        st.go(to);
-    }
-    let shown = rows.get(row).cloned().unwrap_or(0..1);
-    let page = if shown.len() > 1 { format!("{}–{}", shown.start + 1, shown.end) } else { (shown.start + 1).to_string() };
-    ui.label(t!("document-page", page = page, count = st.leaves.len()));
-}
-
-fn zooms(ui: &mut egui::Ui, st: &mut State, many: usize) {
-    let now = (st.drawn.0 * 100.).round();
-    let step = |up: bool| if up { STEPS.iter().find(|s| **s > now + 0.5) } else { STEPS.iter().rev().find(|s| **s < now - 0.5) };
-    let mut to = None;
-    if ui.add_enabled(step(true).is_some(), narrow_button("+")).clicked() {
-        to = step(true).copied().map(Zoom::Percent);
-    }
-    let zoom = st.zoom.unwrap_or(Zoom::Whole);
-    let mut all = vec![(Zoom::Width, t!("document-fit-width")), (Zoom::Whole, t!("document-fit-page"))];
-    if many > 1 {
-        all.push((Zoom::Two, t!("document-two-pages")));
-    }
-    all.extend(STEPS.map(|p| (Zoom::Percent(p), format!("{p}%"))));
-    if let Zoom::Percent(p) = zoom {
-        if !STEPS.contains(&p) {
-            all.push((zoom, format!("{p:.0}%")));
-        }
-    }
-    let mut picked = zoom;
-    if frame::choice(ui, "zoom", 96., &mut picked, &all) {
-        to = Some(picked);
-    }
-    if ui.add_enabled(step(false).is_some(), narrow_button("−")).clicked() {
-        to = step(false).copied().map(Zoom::Percent);
-    }
-    if to.is_some() {
-        st.zoom = to;
-        st.turn = true;
-    }
-}
-
-fn keys(ui: &egui::Ui, st: &mut State) {
-    if st.printing.is_some() || ui.ctx().memory(|m| m.focused().is_some()) {
-        return;
-    }
-    let last = st.leaves.len().saturating_sub(1);
-    let pressed = |k| ui.input(|i| i.key_pressed(k) && i.modifiers.is_none());
-    if pressed(Key::ArrowRight) || pressed(Key::PageDown) || pressed(Key::Space) {
-        st.go((st.current + 1).min(last));
-    } else if pressed(Key::ArrowLeft) || pressed(Key::PageUp) {
-        st.go(st.current.saturating_sub(1));
-    } else if pressed(Key::Home) {
-        st.go(0);
-    } else if pressed(Key::End) {
-        st.go(last);
-    }
-}
-
-/// The pages, small, down the left.
-fn strip(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    let fill = style::chrome_fill(ui.visuals());
-    egui::Panel::left("strip").exact_size(STRIP).resizable(false).frame(egui::Frame::new().fill(fill)).show(ui, |ui| {
-        egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 0.;
-            ui.add_space(14.);
-            let mut to = None;
-            for (n, leaf) in st.leaves.iter().enumerate() {
-                let high = (THUMB * leaf.size.y / leaf.size.x).round();
-                let (slot, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), high + 36.), Sense::click());
-                r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, n == st.current, (n + 1).to_string()));
-                if n == st.current && st.turn && !ui.is_rect_visible(slot) {
-                    ui.scroll_to_rect(slot, None);
-                }
-                if !ui.is_rect_visible(slot) {
-                    continue;
-                }
-                let page = Rect::from_min_size(egui::pos2(slot.center().x - THUMB / 2., slot.top()), egui::vec2(THUMB, high));
-                paint::shadow(ui, page, 0, 1, 5, 89);
-                paint::sheet(ui, here.link, here.gallery, &leaf.sent(true), page);
-                let on = n == st.current;
-                if on {
-                    ui.painter().rect_stroke(page, 0., egui::Stroke::new(3.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Outside);
-                }
-                paint::text(ui, egui::pos2(slot.center().x, page.bottom() + 5.), Align2::CENTER_TOP, &(n + 1).to_string(), style::text_font(style::BODY, on), ui.visuals().text_color(), THUMB);
-                if r.clicked() {
-                    to = Some(n);
-                }
-            }
-            if let Some(n) = to {
-                st.go(n);
-            }
-        });
-    });
-}
+const ENTRIES: f32 = 236.;
 
 /// What a book holds, down the left.
 fn entries(ui: &mut egui::Ui, here: &mut Here, st: &mut State, names: &[(String, u32, bool)]) {
     let fill = style::page_fill(ui.visuals());
-    let now = st.leaves.get(st.current).map(|l| l.chapter);
+    let now = st.leaves.get(st.viewer.current()).map(|l| l.chapter);
     egui::Panel::left("entries").exact_size(ENTRIES).resizable(false).frame(egui::Frame::new().fill(fill)).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.;
         frame::band(ui, &t!("document-entries"), |ui| {
@@ -421,119 +281,11 @@ fn entries(ui: &mut egui::Ui, here: &mut Here, st: &mut State, names: &[(String,
                 paint::text(ui, egui::pos2(row.left() + 35., row.center().y), Align2::LEFT_CENTER, name, style::text_font(style::BODY, false), color, row.width() - 45.);
                 if r.clicked() {
                     if let Some(page) = st.leaves.iter().position(|l| l.chapter == n) {
-                        st.go(page);
+                        st.viewer.go(page);
                     }
                 }
             }
         });
-    });
-}
-
-fn pages(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, phone: bool) {
-    let room = ui.available_rect_before_wrap();
-    ui.painter().rect_filled(room, 0., here.look.desk);
-    let edge = if phone { 8. } else { GAP };
-    let zoom = st.zoom.unwrap_or(Zoom::Whole);
-    let widest = st.leaves.iter().map(|l| l.size.x).fold(1., f32::max);
-    let highest = st.leaves.iter().map(|l| l.size.y).fold(1., f32::max);
-    // The bar at the right takes its room.
-    let free = room.size() - Vec2::new(2. * edge + if phone { 0. } else { 8. }, 2. * edge);
-    let scale = match zoom {
-        Zoom::Percent(p) => p / 100.,
-        Zoom::Width => free.x / widest,
-        Zoom::Whole => (free.x / widest).min(free.y / highest),
-        Zoom::Two => (free.x - FOLD) / (2. * widest),
-    }
-    .clamp(0.1, 8.);
-    if st.drawn != (scale, room.size()) {
-        st.turn |= st.drawn.0 > 0.;
-        st.drawn = (scale, room.size());
-    }
-    let rows = st.rows(zoom, subject.is_book());
-    let mut top = edge;
-    let mut placed = Vec::with_capacity(rows.len());
-    for r in rows {
-        let of = st.leaves.get(r.clone()).unwrap_or_default();
-        let high = of.iter().map(|l| l.size.y).fold(0., f32::max) * scale;
-        let wide = of.iter().map(|l| l.size.x).sum::<f32>() * scale + if zoom == Zoom::Two { FOLD } else { 0. };
-        // The other half of the first opening is the inside of the cover.
-        let lone = zoom == Zoom::Two && r.len() == 1;
-        placed.push((r, top, high, if lone { 2. * wide - FOLD } else { wide }, lone));
-        top += high + edge;
-    }
-    let all = egui::vec2(placed.iter().map(|p| p.3).fold(0., f32::max) + 2. * edge, top);
-    let mut area = egui::ScrollArea::both().id_salt("pages").auto_shrink(false);
-    if std::mem::take(&mut st.turn) {
-        if let Some((_, y, high, ..)) = placed.iter().find(|p| p.0.contains(&st.at.0)) {
-            let past = if st.at.1 > 0. { st.at.1 * high } else { -edge };
-            area = area.vertical_scroll_offset((y + past).max(0.)).horizontal_scroll_offset(((all.x - room.width()) / 2.).max(0.));
-        }
-    }
-    area.show_viewport(ui, |ui, view| {
-        let size = all.max(view.size());
-        let (field, _) = ui.allocate_exact_size(size, Sense::hover());
-        for (r, y, high, wide, lone) in &placed {
-            if y + high < view.top() || *y > view.bottom() {
-                continue;
-            }
-            let mut x = field.left() + (size.x - wide) / 2.;
-            if *lone && r.start == 0 && subject.is_book() {
-                x += wide / 2.;
-            }
-            for leaf in st.leaves.get(r.clone()).unwrap_or_default() {
-                // On whole pixels, or the page's own would blur.
-                let k = ui.ctx().pixels_per_point();
-                let at = egui::pos2((x * k).round() / k, ((field.top() + y) * k).round() / k);
-                let page = Rect::from_min_size(at, leaf.size * scale);
-                paint::shadow(ui, page, 0, 2, 10, 89);
-                if let Shown::None(p) = paint::sheet(ui, here.link, here.gallery, &leaf.sent(false), page) {
-                    paint::text(ui, page.center(), Align2::CENTER_CENTER, &p.words(), style::text_font(15., false), egui::Color32::DARK_GRAY, page.width() - 24.);
-                }
-                x += page.width() + FOLD;
-            }
-        }
-        let read = view.top() + view.height() / 3.;
-        if let Some((r, ..)) = placed.iter().take_while(|p| p.1 <= read).last() {
-            if !st.turn {
-                st.current = if r.contains(&st.current) { st.current } else { r.start };
-            }
-        }
-        if let Some((r, y, high, ..)) = placed.iter().find(|p| p.1 + p.2 > view.top()) {
-            st.at = (r.start, ((view.top() - y) / high).max(0.));
-        }
-    });
-    let pinch = ui.input(|i| i.zoom_delta());
-    if pinch != 1. && ui.rect_contains_pointer(room) {
-        st.zoom = Some(Zoom::Percent((scale * pinch * 100.).clamp(25., 400.)));
-        st.turn = true;
-    }
-}
-
-/// How many lines of a text are laid out together.
-const BLOCK: usize = 60;
-
-/// A text, on a sheet.
-fn plain(ui: &mut egui::Ui, here: &Here, text: &str) {
-    let room = ui.available_rect_before_wrap();
-    ui.painter().rect_filled(room, 0., here.look.desk);
-    let wide = 680_f32.min(room.width() - 16.);
-    let pad = if room.width() < 700. { 18. } else { 48. };
-    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-        ui.add_space(20.);
-        ui.vertical_centered(|ui| {
-            let sheet = egui::Frame::new().fill(style::page_fill(ui.visuals())).inner_margin(egui::Margin::same(pad as i8)).shadow(eframe::egui::epaint::Shadow { offset: [0, 2], blur: 10, spread: 0, color: egui::Color32::from_black_alpha(76) });
-            sheet.show(ui, |ui| {
-                ui.set_width(wide - 2. * pad);
-                ui.set_min_height(room.height() - 40. - 2. * pad);
-                ui.spacing_mut().item_spacing.y = 0.;
-                let lines: Vec<&str> = text.split('\n').collect();
-                for block in lines.chunks(BLOCK) {
-                    let words = egui::RichText::new(block.join("\n")).font(style::text_font(15., false)).line_height(Some(23.));
-                    ui.add(egui::Label::new(words).wrap().selectable(true).halign(egui::Align::Min));
-                }
-            });
-        });
-        ui.add_space(20.);
     });
 }
 
