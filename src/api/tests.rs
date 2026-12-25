@@ -321,7 +321,7 @@ fn executive_commands_run_through_the_api_as_an_enabled_administrator() {
     let r = call(&s, &admin, "executive.run", json!({"input": "list services\n"}));
     let out = r["result"]["output"].as_str().unwrap();
     assert!(out.starts_with('!'), "an enabled prompt: {out}");
-    assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Started"), "{out}");
+    assert!(out.contains("Clearinghouse Service: Drongo Status: Started"), "{out}");
 }
 
 #[test]

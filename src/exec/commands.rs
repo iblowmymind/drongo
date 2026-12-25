@@ -3,8 +3,9 @@
 
 use super::{always, format, INDENT, Access, Command, Echo, Logon, Naming, Outcome, Session, Stop};
 use crate::catalog::Service;
+use crate::chs::Name;
 use crate::prefix::profile::{self, Kind};
-use crate::server::{self, Refused, Registration, Run, ServiceStartup};
+use crate::server::{self, Refused, Registration, Run, Server, ServiceStartup};
 use crate::time::{ClockOffset, DateTime, HostZone};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
@@ -171,6 +172,31 @@ fn show_time(s: &mut Session) -> Outcome {
     s.indented(&line).map_err(Stop::from)
 }
 
+/// The names List Services shows a service by.  Each service gives its
+/// own: the Clearinghouse (ChSvcTop entry 92), External Communication
+/// (ECSOperator entry 29), Print (Services 11.0 PSExecInitBImpl entry 4)
+/// and Internetwork Routing (a Services 10.0 screen) the local name
+/// alone; Mail (MSExtInterfaceImpl entry 43) and the rest the full one.
+fn names_listed(srv: &Server, svc: Service) -> Vec<String> {
+    let local = |n: &str| Name::parse(n, &Name::default()).object;
+    let own = |n: Option<(String, String)>| vec![n.map_or_else(|| srv.name(), |(n, _)| n)];
+    match svc {
+        Service::Clearinghouse | Service::ExternalCommunication | Service::InternetworkRouting => vec![local(&srv.name())],
+        Service::Print => srv.spool.printers().unwrap_or_default().iter().map(|p| local(&p.name)).collect(),
+        // Every volume is a file service (Services 11.0 FSCommandImpl entry 13).
+        Service::File => srv.fs.online(),
+        // SMOperatorImpl entry 51 gives message 1.
+        Service::ServerMonitor => vec![svc.name().into()],
+        Service::InteractiveTerminal => own(srv.its.name()),
+        Service::RemoteBatch => own(srv.rbs.name()),
+        Service::Gateway => own(srv.gws.name()),
+        Service::CommunicationsMonitoring => own(srv.cms.name()),
+        Service::Librarian => own(srv.librarian.name()),
+        Service::Adobe => own(srv.adobe.name()),
+        Service::Mail | Service::Boot | Service::Time | Service::Pup => vec![srv.name()],
+    }
+}
+
 fn list_services(s: &mut Session) -> Outcome {
     let srv = s.server.clone();
     let mut out = format!(
@@ -194,7 +220,7 @@ fn list_services(s: &mut Session) -> Outcome {
             Some(Run::Started) => "Started",
             Some(Run::Stopped) | None => "Stopped",
         };
-        out.push_str(&format!("{}: {} Status: {status}\n", svc.name(), srv.name()));
+        out.push_str(&format!("{}: {} Status: {status}\n", svc.name(), names_listed(&srv, svc).join(" ")));
     }
     s.term.put(&out).map_err(Stop::from)
 }

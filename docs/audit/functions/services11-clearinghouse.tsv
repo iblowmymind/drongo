@@ -94,7 +94,7 @@ ChSvcTop.83	DistSvcConfig	match	The Clearinghouse context may always be entered:
 ChSvcTop.99	DistSvcConfig	glue	Sets the state to stopped
 ChSvcTop.89	DistSvcConfig	fixed	Says "Clearinghouse Service functions are now unavailable to the network." once stopped: commands.rs stop_service, test a_stopped_service_is_started_again_and_list_services_shows_it
 ChSvcTop.94	DistSvcConfig	glue	The Executive's Stop, which calls that one
-ChSvcTop.92	DistSvcConfig	match	Gives the name shown in List Services, "Clearinghouse Service: name": chs.rs service_name
+ChSvcTop.92	DistSvcConfig	fixed	Gives the name shown in List Services, the local name alone (words 8 to 11 of the name); Drongo gave the whole name: `names_listed`; test `list_services_shows_each_service_by_its_own_name`
 ChSvcTop.96	DistSvcConfig	glue	Gives the context's command table
 ChSvcTop.76	DistSvcConfig	glue	Frees a context at logoff
 ChSvcTop.86	DistSvcConfig	glue	Waits for the monitor so nothing is half done

@@ -208,8 +208,7 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
     // the service still stops.
     let out = session(&srv, "start service\r1\rstop service\r1\r\x08n\rlist services\r", false);
     assert!(out.contains("CHS: Stop immediately? (Y/N):  n\nStopping Clearinghouse Service."), "{out}");
-    assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
-    assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
+    assert!(out.contains("Clearinghouse Service: Drongo Status: Stopped"), "{out}");
     let out = session(&srv, "start service\r1\r", false);
     assert!(out.contains("Starting Clearinghouse Service.\nClearinghouse Service functions are now available to network.\n"), "{out}");
     assert_eq!(srv.state(Service::Clearinghouse), Some(crate::server::Run::Started));
@@ -752,4 +751,33 @@ fn list_services_says_after_a_blank_line_that_none_is_running() {
     }
     let out = session(&srv, "list services\r", false);
     assert!(srv.contexts().is_empty() && out.contains("\n\nNo services running\n"), "{out}");
+}
+
+#[test]
+fn list_services_shows_each_service_by_its_own_name() {
+    let srv = server("own-names");
+    for svc in [Service::InteractiveTerminal, Service::ExternalCommunication, Service::Mail, Service::Print, Service::File, Service::ServerMonitor, Service::InternetworkRouting] {
+        if srv.state(svc).is_none() {
+            srv.run_service(svc).unwrap();
+        }
+    }
+    srv.its.set_name("Mercedes:Los Angeles:GemSysCo", "").unwrap();
+    for p in ["Laser:Drongo:Xerox", "Color:Drongo:Xerox"] {
+        srv.spool.add_printer(p).unwrap();
+    }
+    let volumes = srv.fs.online().join(" ");
+    let out = session(&srv, "list services\r", false);
+    for line in [
+        "Clearinghouse Service: Drongo Status: Started",
+        "External Communication Service: Drongo Status: Started",
+        "Interactive Terminal Service: Mercedes:Los Angeles:GemSysCo Status: Started",
+        "Mail Service: Drongo:Drongo:Xerox Status: Started",
+        "Server Monitor Service: Server Monitor Service Status: Started",
+        "Internetwork Routing Service: Drongo Status: Started",
+        &format!("File Service: {volumes} Status: Started"),
+    ] {
+        assert!(out.contains(&format!("\n{line}\n")), "{line} in {out}");
+    }
+    let print = out.lines().find(|l| l.starts_with("Print Service: ")).expect("a print service");
+    assert!(print.contains("Laser") && print.contains("Color") && !print.contains(":Drongo"), "{print}");
 }

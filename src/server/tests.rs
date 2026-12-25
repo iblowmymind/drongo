@@ -90,7 +90,7 @@ fn remote_system_administration_reaches_the_services_executive_within_the_remote
         }
     }
     assert!(seen.starts_with("Drongo Network Services"), "{seen}");
-    assert!(seen.contains("\r\nClearinghouse Service: Drongo:Drongo:Xerox Status: Started\r\n"), "{seen}");
+    assert!(seen.contains("\r\nClearinghouse Service: Drongo Status: Started\r\n"), "{seen}");
     assert_eq!(srv.executives().iter().filter(|e| e.host == "WS").count(), 1);
 
     srv.prefix.set(SERVER, "Number of Remote Execs", "1").unwrap();

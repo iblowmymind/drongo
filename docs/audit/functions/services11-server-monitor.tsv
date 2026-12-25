@@ -158,7 +158,7 @@ SMOperatorImpl.35	SMServiceConfig	glue	the service is activated: its commands ma
 SMOperatorImpl.10	SMServiceConfig	match	the service starts by itself with the server: `Server::start` with its services
 SMOperatorImpl.27	SMServiceConfig	glue	the server's Executive has started
 SMOperatorImpl.52	SMServiceConfig	glue	the server's Executive is ending
-SMOperatorImpl.51	SMServiceConfig	glue	gives the context's name
+SMOperatorImpl.51	SMServiceConfig	fixed	gives message 1, "Server Monitor Service", as the name in List Services; Drongo gave the server's: `names_listed`; test `list_services_shows_each_service_by_its_own_name`
 SMOperatorImpl.49	SMServiceConfig	match	whether it is started or stopped, for the server's list of services: `Server::state`
 SMOperatorImpl.54	SMServiceConfig	glue	stops the service for the server and tells a call of it from others
 SMOperatorImpl.0	SMServiceConfig	glue	module start: the local file's name and the texts

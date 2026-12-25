@@ -618,7 +618,7 @@ ECServiceDataImpl.7	ECServiceConfig	glue	replaces the record after a change
 ECServiceDataImpl.5	ECServiceConfig	glue	deletes it when the service is expunged
 ECSOperatorMonitor.0	ECServiceConfig	glue	Start: the monitor of the operator's commands
 ECSOperator.0	ECServiceConfig	glue	module start: every state stopped, the tables of what is running empty
-ECSOperator.29	ECServiceConfig	differs	gives the service's own name to whoever lists services; Drongo's ECS goes by the server's name and the service's: `Service::name`
+ECSOperator.29	ECServiceConfig	fixed	gives the service's own local name to whoever lists services; Drongo gave the server's whole name: `names_listed`; test `list_services_shows_each_service_by_its_own_name`
 ECSOperator.30	ECServiceConfig	match	tells the Executive its state: started, starting, stopping or stopped: `Server::state`
 ECSOperator.1	ECServiceConfig	match	a line to the terminal that asked, else to the server's log: `Session::say`
 ECSOperator.17	ECServiceConfig	glue	holds the monitor and a heap while Add RS232C Port runs
