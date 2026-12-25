@@ -99,7 +99,7 @@ impl<'a> Packet<'a> {
 
 /// A checksummed IDP packet. It is whole words on the wire: after an odd
 /// number of bytes comes a filler, in the checksum but not in the length
-/// (XSIS 028112, "Length"). An 8010 drops a frame of odd length.
+/// (XSIS 028112, "Length"), so no receiver has to cope with an odd frame.
 pub fn build(ptype: u8, dst: Addr, src: Addr, body: &[u8]) -> Vec<u8> {
     let mut pkt = vec![0u8; HEADER];
     pkt[2..4].copy_from_slice(&((HEADER + body.len()) as u16).to_be_bytes());
@@ -132,8 +132,8 @@ pub fn error<'a>(p: &Packet<'a>) -> Option<(u16, Packet<'a>)> {
 mod tests {
     use super::*;
 
-    /// Star OS 5.2 drops a frame of an odd length, as "Show " (5 bytes)
-    /// from the Executive to its TTY window would be (61 bytes).
+    /// "Show " (5 bytes) from the Executive to a TTY window would be a frame
+    /// of 61 bytes.
     #[test]
     fn a_packet_of_an_odd_length_goes_out_with_a_filler_byte() {
         let at = Addr { net: [0, 0, 0, 1], host: [0, 0, 0xaa, 0, 0x52, 1], socket: 5 };
