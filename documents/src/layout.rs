@@ -182,6 +182,11 @@ impl<'a> Layout<'a> {
             let paragraph = self.paragraph(&text[0])?;
             y += paragraph.line_height + paragraph.after;
         }
+        if let Some(&Item::Character { paragraph, .. }) = self.text.left_over(block.at) {
+            let paragraph = self.text.paragraphs.get(usize::from(paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
+            lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
+            y += paragraph.line_height + paragraph.after;
+        }
         while at < text.len() && lines.len() < block.lines {
             let paragraph = self.paragraph(&text[at])?;
             let first = text[at].code == NEW_PARAGRAPH;

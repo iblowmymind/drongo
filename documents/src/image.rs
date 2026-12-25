@@ -109,6 +109,10 @@ impl<'a> Dots<'a> {
         let index = words(segment.get(..PAGE).ok_or_else(damaged)?);
         // A segment begins with the first page and the pages of each picture.
         let entry = number.checked_mul(4).ok_or_else(damaged)?;
+        // GlobalView for X can have the high half of a long number first. No
+        // picture is on the first page.
+        let high_first = word(&index, entry)? == 0;
+        let long = |words: &[u16], at| if high_first { Ok(usize::from(word(words, at + 1)?) | usize::from(word(words, at)?) << 16) } else { long(words, at) };
         let (page, pages) = (long(&index, entry)?, long(&index, entry + 2)?);
         let bytes = page.checked_mul(PAGE).and_then(|at| segment.get(at..)).ok_or_else(damaged)?;
         let head = words(bytes.get(..2 * HEADER).ok_or_else(damaged)?);

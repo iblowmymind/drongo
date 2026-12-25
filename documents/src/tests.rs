@@ -97,22 +97,27 @@ pub(crate) mod made {
     /// them below. `looks` says how large and where.
     pub fn picture(looks: u16) -> Vec<u8> {
         // One page of black and white dots.
-        picture_with(looks, &[1, 0, 1, 0])
+        picture_with(looks, &[1, 0, 1, 0], [1, 0, 1, 0])
     }
 
     /// The same as XWS writes it.
     pub fn older_picture(looks: u16) -> Vec<u8> {
-        picture_with(looks, &[1, 0])
+        picture_with(looks, &[1, 0], [1, 0, 1, 0])
     }
 
-    fn picture_with(looks: u16, header: &[u16]) -> Vec<u8> {
+    /// The same with the high half of its place and length first.
+    pub fn high_first_picture(looks: u16) -> Vec<u8> {
+        picture_with(looks, &[1, 0, 1, 0], [0, 1, 0, 1])
+    }
+
+    fn picture_with(looks: u16, header: &[u16], index: [u16; 4]) -> Vec<u8> {
         const SEGMENT: u16 = 10;
         let mut tree = Tree::new();
         let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, SEGMENT, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
         let mut image = vec![0; 256];
-        (image[0], image[2]) = (1, 1);
+        image[..4].copy_from_slice(&index);
         let point = [254, 0, 64_640, 10];
         image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16], header, &[0x9000, 0x6000]].concat());
         let page = tree.page(anchor);
@@ -391,15 +396,21 @@ pub(crate) mod made {
     /// A paragraph in a block that counts so many lines, and what the block
     /// below it holds.
     pub fn flowing(content: &str, lines: u16, next: &str) -> Vec<u8> {
+        divided(content, lines, &[], next)
+    }
+
+    /// The same with a mark at the beginning of the block below.
+    pub fn flowing_to_a_mark(content: &str, lines: u16, next: &str) -> Vec<u8> {
+        divided(content, lines, &[(MARK, 1, vec![0x11])], next)
+    }
+
+    fn divided(content: &str, lines: u16, marks: &[(u16, u16, Vec<u8>)], next: &str) -> Vec<u8> {
         let mut tree = Tree::new();
         let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
         let block = tree.node(53, &[0, below, 0, 0, lines, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
-        let runs = [
-            (BLOCK, block, Vec::new()),
-            (CHARACTERS, 1, text(content)),
-            (BLOCK, below, Vec::new()),
-            (CHARACTERS, 1, text(next)),
-        ];
+        let mut runs = vec![(BLOCK, block, Vec::new()), (CHARACTERS, 1, text(content)), (BLOCK, below, Vec::new())];
+        runs.extend_from_slice(marks);
+        runs.push((CHARACTERS, 1, text(next)));
         with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
     }
 
@@ -685,7 +696,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{flowing, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{flowing, flowing_to_a_mark, footnote, styled, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -1056,6 +1067,13 @@ fn a_frame_wider_than_its_column_is_cut_off_at_the_margins() {
 }
 
 #[test]
+fn marks_left_over_from_the_block_before_have_a_line_of_their_own() {
+    // The block below has room for one line, which theirs takes.
+    assert_eq!(inked(&flowing_to_a_mark("|ab", 1, "|cd")), inked(&flowing("|ab", 1, "")));
+    assert_eq!(inked(&flowing_to_a_mark("|ab", 1, "cd")), inked(&flowing("|ab", 1, "cd")));
+}
+
+#[test]
 fn a_picture_stands_in_its_frame_as_large_as_the_frame_says() {
     const PERCENT: u16 = 1 << 2;
     let [own, right, whole, stretched] = [0, (2 << 14) | (2 << 12) | (200 * PERCENT), 1 << 12, 1 << 14].map(|looks| shape(&made::picture(looks)));
@@ -1068,6 +1086,11 @@ fn a_picture_stands_in_its_frame_as_large_as_the_frame_says() {
 #[test]
 fn a_picture_of_xws_reads_as_a_later_one() {
     assert_eq!(shape(&made::older_picture(1 << 12)), shape(&made::picture(1 << 12)));
+}
+
+#[test]
+fn a_picture_with_the_high_half_of_its_numbers_first_reads_the_same() {
+    assert_eq!(shape(&made::high_first_picture(1 << 12)), shape(&made::picture(1 << 12)));
 }
 
 #[test]

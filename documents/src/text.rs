@@ -400,6 +400,16 @@ impl Text {
         &self.items[self.items[..end].iter().rposition(begins).unwrap_or(end)..end]
     }
 
+    /// The last character of the block before, if a block begins with marks
+    /// that belong to its paragraph: they have a line of their own.
+    pub fn left_over(&self, block: Ref) -> Option<&Item> {
+        let end = self.blocks.get(&block).copied()?;
+        let own = self.block(block);
+        let first = own.iter().position(|i| matches!(i, Item::Character { .. }))?;
+        let alone = first > 0 && matches!(own.get(first), Some(Item::Character { code: NEW_PARAGRAPH, .. }));
+        self.items.get(..end).filter(|_| alone)?.iter().rfind(|i| matches!(i, Item::Character { .. }))
+    }
+
     /// The first character after a block's text.
     pub fn after(&self, block: Ref) -> Option<u16> {
         self.divided(block).1.iter().find_map(|i| match i {
