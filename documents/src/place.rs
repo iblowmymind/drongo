@@ -348,7 +348,8 @@ impl<'a> Placing<'a> {
                         let own = if look & WITH_FRAME == 0 {
                             // Without lines of its own a table has thin ones.
                             let width = match border {
-                                _ if aside > 0 || look & SIDES == 0 => 1,
+                                _ if look & SIDES == 0 => 1,
+                                Some(_) if aside > 0 => 1,
                                 Some(_) => i32::from(look >> 13) + 1,
                                 None => node.points(20)?,
                             };

@@ -112,7 +112,7 @@ impl Press {
         let paint = Some(Paint { ground: (!hollow).then_some(gray), dots: None });
         let line = Line { width: 1, pattern: Pattern::Solid, color: 0 };
         let less = size - 1;
-        let (left, top) = (x - size / 2, y - size / 2);
+        let (left, top) = (x - less / 2, y - less / 2);
         match mark {
             Mark::Round if !hollow => {
                 let pen = Pen::new(size, Pattern::Solid, clip);
@@ -120,14 +120,17 @@ impl Press {
                 self.ends(Ends::Round);
                 pen.dot(self, (micas(x), micas(y)));
             }
-            Mark::Round => {}
+            Mark::Round => {
+                let area = Area { x: left, y: top, width: less, height: less };
+                self.ellipse(Ellipse { area, width: line.width, line: Some(line) }, clip, None);
+            }
             Mark::Square => {
                 let area = Area { x: left, y: top, width: less, height: less };
                 self.painted(area, clip, paint);
                 self.rectangle_line(area, line, clip);
             }
             Mark::Triangle => {
-                let corners = [Point { x: left, y: top + less }, Point { x: left + less, y: top + less }, Point { x: left + less / 2, y: top }];
+                let corners = [Point { x: left + less / 2, y: top }, Point { x: left, y: top + less }, Point { x: left + less, y: top + less }];
                 self.triangle(corners, clip, Some(line), paint);
             }
             Mark::Cross => {

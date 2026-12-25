@@ -102,3 +102,37 @@ fn an_outline_begins_after_its_highest_straight_line() {
     let corners = [20.0, 40.0, 60.0, 40.0, 60.0, 20.0];
     assert_eq!(drawn(&[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned: false }])[1..], ["1058 1410 MOVETO", "1058 1057 1764 1057 27145/65536 CONICTO", "2469 1057 2469 1410 27145/65536 CONICTO", "1058 1410 LINETO"]);
 }
+
+/// The lines of one drawn shape, without the frame's background.
+fn shape(class: u16, record: &[u16]) -> Vec<String> {
+    lines(&made::drawing(&[(class, record.to_vec())]), &["MOVETO", "LINETO", "MASKFILL", "TRANSLATE", "MASKSTROKE"])
+}
+
+const MARK: u16 = 39;
+const HOLLOW: u16 = 1 << 8;
+
+#[test]
+fn a_hollow_round_mark_is_a_small_circle() {
+    let circle = shape(MARK, &[8, 8, 1, 1, 6, HOLLOW, 1]);
+    assert_eq!(circle[..3], ["76 80 TRANSLATE", "0 10 MOVETO", "1 10 LINETO"]);
+}
+
+#[test]
+fn a_triangular_mark_begins_at_its_top() {
+    const TRIANGLE: u16 = 2;
+    assert_eq!(shape(MARK, &[8, 10, 1, 1, 6, TRIANGLE, 1])[..4], ["635 670 MOVETO", "564 846 LINETO", "740 846 LINETO", "MASKFILL"]);
+}
+
+#[test]
+fn a_curve_as_good_as_straight_is_printed_as_a_line() {
+    const CURVE: u16 = 33;
+    assert_eq!(shape(CURVE, &[10, 10, 41, 1, 1, 4672, 0, 1, 0, 0, 20, 0, 40, 0, 32767, 0]), ["688 740 MOVETO", "2133 740 LINETO"]);
+}
+
+#[test]
+fn a_tables_own_border_is_as_wide_as_its_look_says() {
+    const THREE_POINTS: u16 = 2 << 13;
+    const WIDTH: &str = "15 ";
+    let widths = |border| lines(&made::bordered_within_a_line(border), &[WIDTH])[1..2].to_vec();
+    assert_eq!([widths(0), widths(THREE_POINTS)], [["35 15 "], ["105 15 "]]);
+}

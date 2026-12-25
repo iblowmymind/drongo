@@ -185,6 +185,11 @@ pub(crate) mod made {
         table_of("", false, NONE, false, (80, DOTS), border, [0; 3])
     }
 
+    /// The same in a frame with a border of one line.
+    pub fn bordered_within_a_line(border: u16) -> Vec<u8> {
+        table_of("", false, NONE, false, (80, 1 << 12), border, [0; 3])
+    }
+
     /// The table in a frame 10 points too narrow for it.
     pub fn cut_table() -> Vec<u8> {
         table_of("", false, THIN, false, (70, 1 << 12), THIN, [0; 3])
