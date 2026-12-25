@@ -104,9 +104,9 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 96 | 41 | 771 | 642 |
-| XWS 3.x | 333 | 333 | 147 | 49 | 484 | 334 |
-| GVWin 1.x | 217 | 217 | 0 | 0 | 0 | 0 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 147 | 68 | 895 | 725 |
+| XWS 3.x | 333 | 333 | 208 | 68 | 638 | 373 |
+| GVWin 1.x | 217 | 217 | 78 | 30 | 210 | 70 |
 | GVWin 2.x | 172 | 172 | 172 | 123 | 417 | 330 |
 | GVX 1.x | 197 | 197 | 0 | 0 | 0 | 0 |
 | GVX 2.x | 88 | 88 | 0 | 0 | 0 | 0 |

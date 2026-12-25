@@ -167,9 +167,15 @@ impl<'a> Layout<'a> {
         let mut lines = Vec::new();
         let before = self.characters(self.text.before(block.at));
         // The new line that ended the last line of the block before.
-        let mut at = usize::from(before.last().is_some_and(|c| c.code != NEW_LINE) && text.first().is_some_and(|c| c.code == NEW_LINE));
+        let mut at = usize::from(!before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE));
         let mut y = block.y + block.top;
         let mut hung = self.hung(block, &before)?;
+        // It leaves an empty line if its paragraph ends with it.
+        if at == 1 && text.get(1).is_some_and(|c| c.code == NEW_PARAGRAPH) {
+            lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
+            let paragraph = self.paragraph(&text[0])?;
+            y += paragraph.line_height + paragraph.after;
+        }
         while at < text.len() && lines.len() < block.lines {
             let paragraph = self.paragraph(&text[at])?;
             let first = text[at].code == NEW_PARAGRAPH;

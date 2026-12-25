@@ -664,6 +664,16 @@ fn a_new_line_at_the_beginning_of_a_block_ends_the_last_line_of_the_one_before()
 }
 
 #[test]
+fn a_new_line_at_the_beginning_of_a_block_leaves_no_line_unless_its_paragraph_ends_there() {
+    let block = |content, next| inked(&flowing(content, 2, next)).into_iter().next_back().map(|(y, ..)| y);
+    let plain = block("|ab", "cd");
+    assert_eq!(block("|ab;", ";cd"), plain);
+    // The block below has room for one line, which the empty one takes.
+    assert_eq!(block("|ab", ";|cd"), block("|ab", ""));
+    assert_ne!(block("|ab", ""), plain);
+}
+
+#[test]
 fn a_paragraph_tab_has_the_further_lines_begin_at_its_stop() {
     let lines = drawn(&document("|a>bcd efg hij", LEFT, 1), &[pictures(1, 10, TEN)]);
     // Its stop is a right one, so the text before it ends there.
