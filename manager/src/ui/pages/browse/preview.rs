@@ -3,8 +3,8 @@
 //! the fonts: a file of a volume is named to it, any other is sent.
 
 use super::*;
-use crate::model::{Preview, Previewed};
-use crate::ui::viewer::{self, Detail, Kind, Served, Viewer};
+use crate::model::{Preview, Previewed, Texts};
+use crate::ui::viewer::{self, Detail, Kind, Plain, Served, Viewer, Worded};
 
 /// The largest file that is sent to be shown.
 const MOST: u64 = 16 << 20;
@@ -20,8 +20,8 @@ pub struct Reading {
 }
 
 enum Open {
-    Text(String),
-    Pages { id: String, viewer: Box<Viewer>, pictures: Served },
+    Text(Box<Plain>),
+    Pages { id: String, viewer: Box<Viewer>, pictures: Served, texts: Fetch<Texts> },
 }
 
 /// Whether `item` can be opened to be read: a whole file.
@@ -75,10 +75,11 @@ pub fn show(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 false
             }
         },
-        Some(Open::Text(text)) => viewer::window(ctx, &r.name, |_| {}, |ui| viewer::plain(ui, text)),
-        Some(Open::Pages { id, viewer, pictures }) => {
+        Some(Open::Text(text)) => viewer::plain_reader(ctx, &r.name, text),
+        Some(Open::Pages { id, viewer, pictures, texts }) => {
             let call = |n: usize, detail| (detail != Detail::Fine).then(|| ("fs.preview.page", json!({"id": id, "page": n + 1, "small": detail == Detail::Small})));
-            let mut sheets = pictures.by(ctx, here.conn, &call);
+            let text = |n: usize| Some(("fs.preview.text", json!({"id": id, "page": n + 1})));
+            let mut sheets = Worded { pages: pictures.by(ctx, here.conn, &call), texts, call: &text };
             viewer::reader(ctx, &r.name, viewer, &mut sheets)
         }
     };
@@ -100,9 +101,9 @@ fn opened(here: &mut Here, r: &mut Reading) -> Result<Option<Open>, String> {
         return Ok(None);
     };
     let Preview { id, shown } = answer.map_err(|why| format!("{}: {why}", r.name))?;
-    let pages = |viewer| Open::Pages { id, viewer: Box::new(viewer), pictures: Served::default() };
+    let pages = |viewer| Open::Pages { id, viewer: Box::new(viewer), pictures: Served::default(), texts: Fetch::default() };
     Ok(Some(match shown {
-        Previewed::Text { text } => Open::Text(text),
+        Previewed::Text { text } => Open::Text(Box::new(Plain::new(text))),
         Previewed::Picture { picture } => pages(Viewer::new(Kind::Picture, [picture])),
         Previewed::Pages { pages: sizes } => pages(Viewer::new(Kind::Pages, sizes)),
     }))

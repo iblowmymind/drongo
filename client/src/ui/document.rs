@@ -7,7 +7,9 @@ use crate::link::{add, Ask, Link};
 use crate::model::{Opened, Service, Sides};
 use crate::transfers::What;
 use drongo_manager::ui::icons::Icon;
-use drongo_manager::ui::viewer::{self, Kind, Sheets, Viewer};
+use drongo_manager::model::Texts;
+use drongo_manager::ui::viewer::text::Said;
+use drongo_manager::ui::viewer::{Kind, Plain, Sheets, Viewer};
 use drongo_manager::ui::{frame, kit, style, widgets};
 use drongo_manager::xerox_path;
 use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
@@ -30,13 +32,14 @@ impl Subject {
     fn picture(&self) -> art::FileIcon {
         art::FileIcon::of(self.file_type, false)
     }
+}
 
-    fn params(&self) -> Value {
-        match &self.what {
-            What::File(place) => json!({"place": place}),
-            What::Attached { letter, part } => json!({"index": letter, "part": part}),
-            What::Printed(id) => json!({"id": id}),
-        }
+/// How a call names it.
+fn params(what: &What) -> Value {
+    match what {
+        What::File(place) => json!({"place": place}),
+        What::Attached { letter, part } => json!({"index": letter, "part": part}),
+        What::Printed(id) => json!({"id": id}),
     }
 }
 
@@ -47,12 +50,16 @@ pub struct State {
     opened: Ask<Opened>,
     leaves: Vec<Leaf>,
     viewer: Viewer,
+    /// The text of the pages from the one asked for on.
+    texts: Ask<Texts>,
+    /// What is shown if it is a plain text.
+    plain: Option<Plain>,
     printing: Option<Printing>,
 }
 
 impl Default for State {
     fn default() -> State {
-        State { subject: None, from: Page::Files, opened: Ask::default(), leaves: Vec::new(), viewer: Viewer::new(Kind::Pages, []), printing: None }
+        State { subject: None, from: Page::Files, opened: Ask::default(), leaves: Vec::new(), viewer: Viewer::new(Kind::Pages, []), texts: Ask::default(), plain: None, printing: None }
     }
 }
 
@@ -95,7 +102,7 @@ impl State {
         // Its pages may have changed since they were last looked at.
         here.gallery.drop_if(|s| matches!((s, &subject.what), (Sent::Page { place, version: 0, .. }, What::File(p)) if place == p));
         *self = State { subject: Some(subject.clone()), from, ..State::default() };
-        self.opened.method(here.link, "document.open", subject.params());
+        self.opened.method(here.link, "document.open", params(&subject.what));
     }
 
     fn leaves(subject: &Subject, opened: &Opened) -> Vec<Leaf> {
@@ -116,6 +123,7 @@ struct Fetched<'a> {
     link: &'a mut Link,
     gallery: &'a mut Gallery,
     leaves: &'a [Leaf],
+    texts: &'a mut Ask<Texts>,
 }
 
 impl Sheets for Fetched<'_> {
@@ -123,6 +131,25 @@ impl Sheets for Fetched<'_> {
         match paint::sheet(ui, self.link, self.gallery, &self.leaves.get(n)?.sent(small), rect) {
             Shown::None(p) => Some(p.words()),
             Shown::Waiting | Shown::Here { .. } => None,
+        }
+    }
+
+    fn text(&mut self, n: usize) -> Said {
+        let Some(leaf) = self.leaves.get(n) else { return Said::Never };
+        self.texts.poll(self.link);
+        // The documents of a book are asked one after the other.
+        let left = self.leaves.iter().skip(n).take_while(|l| l.chapter == leaf.chapter).count();
+        match self.texts.value.take() {
+            Some(Ok(t)) if !t.texts.is_empty() => Said::Pages(t.texts.into_iter().take(left).collect()),
+            Some(_) => Said::Pages(vec![Vec::new(); left]),
+            None => {
+                if !self.texts.waiting() {
+                    let mut call = params(&leaf.what);
+                    add(&mut call, "page", json!(leaf.page));
+                    self.texts.method(self.link, "document.text", call);
+                }
+                Said::Waiting
+            }
         }
     }
 }
@@ -136,6 +163,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subjec
     }
     if st.opened.poll(here.link) {
         st.leaves = st.opened.ok().map(|o| State::leaves(subject, o)).unwrap_or_default();
+        st.plain = if let Some(Opened::Text { text }) = st.opened.ok() { Some(Plain::new(text.clone())) } else { None };
         let sizes = st.leaves.iter().map(|l| l.size);
         st.viewer = match st.opened.ok() {
             Some(Opened::Book { .. }) => Viewer::book(sizes),
@@ -155,7 +183,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subjec
             let words = if p.is("damaged") { t!("document-damaged") } else { p.words() };
             cannot(ui, here, subject, &words);
         }
-        Some(Ok(Opened::Text { text })) => viewer::plain(ui, &text),
+        Some(Ok(Opened::Text { .. })) => {
+            if let Some(plain) = &mut st.plain {
+                plain.show(ui);
+            }
+        }
         Some(Ok(o)) if st.leaves.is_empty() => {
             let empty = matches!(&o, Opened::Book { book } if book.is_empty());
             cannot(ui, here, subject, &if empty { t!("files-empty") } else { t!("problem-unknown-type") });
@@ -166,7 +198,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subjec
                 let names: Vec<(String, u32, bool)> = book.iter().map(|c| (c.entry.name.clone(), c.entry.file_type, !c.pages.is_empty())).collect();
                 entries(ui, here, st, &names);
             }
-            st.viewer.show(ui, &mut Fetched { link: here.link, gallery: here.gallery, leaves: &st.leaves }, !phone && book.is_none());
+            st.viewer.show(ui, &mut Fetched { link: here.link, gallery: here.gallery, leaves: &st.leaves, texts: &mut st.texts }, !phone && book.is_none());
             if st.printing.is_none() {
                 st.viewer.keys(ui);
             }
@@ -220,10 +252,11 @@ fn download(here: &mut Here, s: &Subject) {
 
 fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, phone: bool) {
     let many = st.leaves.len();
+    let finding = st.viewer.is_finding() || st.plain.as_ref().is_some_and(Plain::is_finding);
     let prints = matches!(st.opened.ok(), Some(Opened::Pages { prints: true, .. }));
     frame::bar(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 6.;
-        if widgets::icon_button(ui, Icon::ArrowLeft, false, &t!("document-back")).clicked() || ui.input(|i| i.key_pressed(Key::Escape)) && st.printing.is_none() && !egui::Popup::is_any_open(ui.ctx()) {
+        if widgets::icon_button(ui, Icon::ArrowLeft, false, &t!("document-back")).clicked() || ui.input(|i| i.key_pressed(Key::Escape)) && st.printing.is_none() && !finding && !egui::Popup::is_any_open(ui.ctx()) {
             here.go = Some(st.from.clone());
         }
         ui.add_space(4.);
@@ -238,6 +271,9 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, 
                 if widgets::icon_button(ui, Icon::Download, false, &t!("files-download")).clicked() {
                     download(here, subject);
                 }
+                if many > 0 {
+                    st.viewer.finds(ui);
+                }
             } else {
                 if here.has(Service::Print) && ui.add_enabled(prints, egui::Button::new(t!("files-print"))).clicked() {
                     st.printing = Some(Printing::new(here));
@@ -249,6 +285,9 @@ fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, 
                     frame::separator(ui);
                     st.viewer.controls(ui);
                 }
+            }
+            if let Some(plain) = &mut st.plain {
+                plain.finds(ui);
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(title).truncate()));
         });
@@ -301,7 +340,7 @@ impl Printing {
     /// The call, if what is typed reads.
     fn call(&self, subject: &Subject, pages: usize) -> Option<Value> {
         let number = |t: &str, most: usize| t.trim().parse::<usize>().ok().filter(|n| (1..=most).contains(n));
-        let mut call = subject.params();
+        let mut call = params(&subject.what);
         add(&mut call, "name", json!(subject.name));
         add(&mut call, "printer", json!(Some(&self.printer).filter(|p| !p.is_empty())?));
         add(&mut call, "copies", json!(number(&self.copies, 999)?));

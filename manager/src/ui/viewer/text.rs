@@ -3,7 +3,7 @@
 //! points from its top left corner, as the server gives them.
 
 use super::{narrow_button, Sheets};
-use crate::model::Line;
+use crate::model::{Line, Texts};
 use crate::ui::icons::Icon;
 use crate::ui::{frame, widgets};
 use eframe::egui::{self, pos2, vec2, Color32, Key, Modifiers, Pos2, Rect, Sense, Vec2};
@@ -99,7 +99,7 @@ fn folded(c: char) -> impl Iterator<Item = char> {
         '‘' | '’' | '‚' => '\'',
         '“' | '”' | '„' => '"',
         '‐' | '‑' | '‒' | '–' | '—' | '−' => '-',
-        '\u{a0}' | '\u{3000}' => ' ',
+        '\t' | '\u{a0}' | '\u{3000}' => ' ',
         c => c,
     };
     c.to_lowercase()
@@ -116,7 +116,8 @@ struct Page {
 }
 
 impl Page {
-    fn new(mut lines: Vec<Line>) -> Page {
+    /// `goes_on` says that a line's last word may end on the next.
+    fn new(mut lines: Vec<Line>, goes_on: impl Fn(usize) -> bool) -> Page {
         // Each character has its end, whatever a server sent.
         for l in &mut lines {
             let n = l.text.chars().count().min(l.ends.len());
@@ -132,7 +133,9 @@ impl Page {
                     page.push(c, (n, at));
                 }
             }
-            page.push(' ', (n, l.len()));
+            if !goes_on(n) {
+                page.push(' ', (n, l.len()));
+            }
         }
         page.lines = lines;
         page
@@ -167,12 +170,49 @@ impl Page {
 #[derive(Debug, Default)]
 pub struct Words {
     pages: Vec<Page>,
+    source: Option<Source>,
+}
+
+/// A plain text, which its lines on the screen are parts of.
+#[derive(Debug)]
+struct Source {
+    text: String,
+    /// The byte each line of each page begins at.
+    begins: Vec<Vec<usize>>,
 }
 
 impl Words {
+    /// A plain text as it is laid out: each line with the byte of `text`
+    /// it begins at.
+    pub fn plain(text: String, pages: Vec<Vec<(usize, Line)>>) -> Words {
+        let (begins, lines): (Vec<Vec<usize>>, Vec<Vec<Line>>) = pages.into_iter().map(|p| p.into_iter().unzip()).unzip();
+        let pages = lines.into_iter().zip(&begins).map(|(lines, begins)| {
+            let on: Vec<bool> = lines.iter().enumerate().map(|(n, l)| begins.get(n).map(|b| b + l.text.len()).is_some_and(|end| begins.get(n + 1) == Some(&end))).collect();
+            Page::new(lines, |n| on.get(n) == Some(&true))
+        });
+        Words { pages: pages.collect(), source: Some(Source { text, begins }) }
+    }
+
+    /// The byte of a plain text a place is at.
+    fn byte(&self, s: Spot) -> Option<usize> {
+        let begin = self.source.as_ref()?.begins.get(s.page)?.get(s.line)?;
+        Some(begin + self.line(s)?.text.chars().take(s.at).map(char::len_utf8).sum::<usize>())
+    }
+
+    /// The place at a byte of a plain text.
+    fn spot(&self, byte: usize) -> Option<Spot> {
+        let begins = &self.source.as_ref()?.begins;
+        let page = begins.partition_point(|p| p.first().is_some_and(|b| *b <= byte)).checked_sub(1)?;
+        let lines = begins.get(page)?;
+        let line = lines.partition_point(|b| *b <= byte).checked_sub(1)?;
+        let into = byte - lines.get(line)?;
+        let at = self.pages.get(page)?.lines.get(line)?.text.char_indices().take_while(|(i, _)| *i < into).count();
+        Some(Spot { page, line, at })
+    }
+
     /// The pages that follow the ones there are.
     pub fn add(&mut self, texts: Vec<Vec<Line>>) {
-        self.pages.extend(texts.into_iter().map(Page::new));
+        self.pages.extend(texts.into_iter().map(|lines| Page::new(lines, |_| false)));
     }
 
     /// How many pages have come.
@@ -241,8 +281,12 @@ impl Words {
     }
 
     /// A span as it is copied: a line each, the columns of a table with
-    /// tabs between them.
+    /// tabs between them; of a plain text what it has there.
     pub fn copied(&self, s: Span) -> String {
+        if let Some(source) = &self.source {
+            let part = self.byte(s.from).zip(self.byte(s.to)).and_then(|(a, b)| source.text.get(a..b));
+            return part.unwrap_or_default().to_string();
+        }
         let mut out = String::new();
         let mut before: Option<(usize, &Line)> = None;
         for (page, l, a, b) in self.parts(s) {
@@ -326,6 +370,13 @@ pub enum Said {
     Pages(Vec<Vec<Line>>),
 }
 
+impl Said {
+    /// What a server answered, if it has; no page more once it failed.
+    pub fn from<E>(answer: Option<Result<Texts, E>>) -> Said {
+        answer.map_or(Said::Waiting, |a| Said::Pages(a.map(|t| t.texts).unwrap_or_default()))
+    }
+}
+
 /// How far the text of a document has come.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Come {
@@ -380,6 +431,23 @@ impl Text {
                 ctx.request_repaint();
             }
         }
+    }
+
+    /// A plain text, laid out for the first time or anew: what is selected
+    /// and found stays.
+    pub fn lay(&mut self, words: Words) {
+        let before = std::mem::replace(&mut self.words, words);
+        let moved = |s: Span| Some(Span { from: self.words.spot(before.byte(s.from)?)?, to: self.words.spot(before.byte(s.to)?)? });
+        (self.selected, self.anchor, self.go) = (self.selected.and_then(moved), self.anchor.and_then(moved), None);
+        if let Some(bar) = &mut self.bar {
+            (bar.find.searched, bar.find.found) = (0, Vec::new());
+        }
+        self.come = Come::Whole;
+    }
+
+    /// Whether the find field is open, which Escape closes first.
+    pub fn is_finding(&self) -> bool {
+        self.bar.is_some()
     }
 
     /// The button that opens the find field, for a bar; right to left.

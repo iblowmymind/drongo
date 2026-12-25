@@ -3,8 +3,7 @@
 //! it opens it in the reader.
 
 use super::super::super::kit::{Fetch, Here};
-use super::super::super::viewer::text::Said;
-use super::super::super::viewer::{self, Detail, Kind, Served, ServedNow, Sheets, Viewer};
+use super::super::super::viewer::{self, Detail, Kind, Served, Viewer, Worded};
 use super::super::super::{frame, picture, style};
 use crate::model::{Picture, Texts};
 use eframe::egui::{self, RichText};
@@ -186,7 +185,11 @@ impl Preview {
             return;
         };
         let call = |n: usize, detail: Detail| asked(&r.subject, n, detail);
-        let mut sheets = Sent { pages: r.pictures.by(ctx, here.conn, &call), subject: &r.subject, texts: &mut r.texts };
+        let text = |n: usize| match &r.subject {
+            Subject::Document { id, .. } => Some(("print.document.text", json!({"id": id, "page": n + 1}))),
+            Subject::File { .. } => None,
+        };
+        let mut sheets = Worded { pages: r.pictures.by(ctx, here.conn, &call), texts: &mut r.texts, call: &text };
         if viewer::reader(ctx, r.subject.name(), viewer, &mut sheets) {
             self.reading = Some(r);
         } else if self.subject.as_ref() == Some(&r.subject) && self.page != viewer.current() {
@@ -210,33 +213,6 @@ impl Reading {
             Subject::File { .. } => Some(Viewer::at(Kind::Pages, vec![(picture * DOT).into(); pages.max(1)], from)),
         };
         Reading { subject, from, texts, viewer, pictures: Served::default() }
-    }
-}
-
-/// The pages of what is open, as the server sends them.
-struct Sent<'a> {
-    pages: ServedNow<'a>,
-    subject: &'a Subject,
-    texts: &'a mut Fetch<Texts>,
-}
-
-impl Sheets for Sent<'_> {
-    fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: egui::Rect) -> Option<String> {
-        self.pages.sheet(ui, n, small, rect)
-    }
-
-    fn text(&mut self, n: usize) -> Said {
-        let Subject::Document { id, .. } = self.subject else { return Said::Never };
-        match self.texts.value.take() {
-            Some(Ok(t)) => Said::Pages(t.texts),
-            Some(Err(_)) => Said::Pages(Vec::new()),
-            None => {
-                if !self.texts.loading() {
-                    self.texts.request(self.pages.conn, "print.document.text", json!({"id": id, "page": n + 1}));
-                }
-                Said::Waiting
-            }
-        }
     }
 }
 

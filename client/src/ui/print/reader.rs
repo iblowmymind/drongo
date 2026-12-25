@@ -87,15 +87,10 @@ impl Sheets for Printed<'_> {
     }
 
     fn text(&mut self, n: usize) -> Said {
-        match self.texts.value.take() {
-            Some(Ok(t)) => Said::Pages(t.texts),
-            Some(Err(_)) => Said::Pages(Vec::new()),
-            None => {
-                if !self.texts.waiting() {
-                    ask(self.texts, self.link, self.id, n);
-                }
-                Said::Waiting
-            }
+        let answer = self.texts.value.take();
+        if answer.is_none() && !self.texts.waiting() {
+            ask(self.texts, self.link, self.id, n);
         }
+        Said::from(answer)
     }
 }

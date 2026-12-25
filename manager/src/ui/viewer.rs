@@ -10,13 +10,15 @@
 use super::kit::Fetch;
 use super::{frame, icons::Icon, paint, picture, style, widgets};
 use crate::fleet::Connection;
-use crate::model::Picture;
+use crate::model::{Picture, Texts};
 use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
 use serde_json::Value;
 use std::cell::RefCell;
 use std::collections::HashMap;
+pub use plain::Plain;
 use text::{Said, Text};
 
+mod plain;
 pub mod text;
 
 /// Where the pages come from.
@@ -135,6 +137,31 @@ impl Sheets for ServedNow<'_> {
     }
 }
 
+/// Pages a server draws, with the text it has of them.
+pub struct Worded<'a> {
+    pub pages: ServedNow<'a>,
+    pub texts: &'a mut Fetch<Texts>,
+    /// The method and its parameters that ask for the text from a page on,
+    /// counted from 0; None if there is none.
+    pub call: &'a dyn Fn(usize) -> Option<(&'static str, Value)>,
+}
+
+impl Sheets for Worded<'_> {
+    fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String> {
+        self.pages.sheet(ui, n, small, rect)
+    }
+
+    fn text(&mut self, n: usize) -> Said {
+        let Some((method, params)) = (self.call)(n) else { return Said::Never };
+        self.texts.poll(self.pages.conn);
+        let answer = self.texts.value.take();
+        if answer.is_none() && !self.texts.loading() {
+            self.texts.request(self.pages.conn, method, params);
+        }
+        Said::from(answer)
+    }
+}
+
 /// What the pages are, which says how large they are at first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -237,10 +264,23 @@ impl Viewer {
         self.text.button(ui);
     }
 
+    /// The button that opens the find field, where there is no room for the
+    /// other controls.
+    pub fn finds(&mut self, ui: &mut egui::Ui) {
+        self.text.button(ui);
+    }
+
+    /// Whether the find field is open, which Escape closes first.
+    pub fn is_finding(&self) -> bool {
+        self.text.is_finding()
+    }
+
     /// The pages, in all the room there is, with the small ones at their
     /// left if they are to be there.
     pub fn show(&mut self, ui: &mut egui::Ui, sheets: &mut dyn Sheets, small: bool) {
-        self.text.take(ui.ctx(), sheets, self.sizes.len());
+        if self.kind == Kind::Pages {
+            self.text.take(ui.ctx(), sheets, self.sizes.len());
+        }
         self.text.bar(ui, self.current, self.sizes.len());
         self.current = self.text.goes().unwrap_or(self.current);
         if small && self.sizes.len() > 1 {
@@ -466,36 +506,6 @@ fn narrow_button(text: &str) -> egui::Button<'static> {
     egui::Button::new(text.to_string()).min_size(Vec2::splat(style::CONTROL))
 }
 
-/// How many lines of a text are laid out together.
-const BLOCK: usize = 60;
-
-/// A text, on a sheet.
-pub fn plain(ui: &mut egui::Ui, text: &str) {
-    let room = ui.available_rect_before_wrap();
-    ui.painter().rect_filled(room, 0., super::theme::desk(ui.visuals()));
-    let wide = 680_f32.min(room.width() - 16.);
-    let pad = if room.width() < 700. { 18. } else { 48. };
-    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-        ui.add_space(20.);
-        ui.vertical_centered(|ui| {
-            let sheet = egui::Frame::new().fill(style::page_fill(ui.visuals())).inner_margin(egui::Margin::same(pad as i8)).shadow(eframe::egui::epaint::Shadow { offset: [0, 2], blur: 10, spread: 0, color: egui::Color32::from_black_alpha(76) });
-            sheet.show(ui, |ui| {
-                ui.set_width(wide - 2. * pad);
-                ui.set_min_height(room.height() - 40. - 2. * pad);
-                ui.spacing_mut().item_spacing.y = 0.;
-                let lines: Vec<&str> = text.split('\n').collect();
-                ui.vertical(|ui| {
-                    for block in lines.chunks(BLOCK) {
-                        let words = egui::RichText::new(block.join("\n")).font(style::text_font(15., false)).line_height(Some(23.));
-                        ui.add(egui::Label::new(words).wrap().selectable(true));
-                    }
-                });
-            });
-        });
-        ui.add_space(20.);
-    });
-}
-
 /// A large window over everything, to read in: its title, the reader's
 /// controls and what is read.  False once the person closes it.
 pub fn window(ctx: &egui::Context, title: &str, controls: impl FnOnce(&mut egui::Ui), content: impl FnOnce(&mut egui::Ui)) -> bool {
@@ -536,6 +546,12 @@ pub fn reader(ctx: &egui::Context, title: &str, viewer: &mut Viewer, sheets: &mu
         viewer.show(ui, sheets, !super::narrow(ui.ctx()));
         viewer.keys(ui);
     })
+}
+
+/// The [`window`] with a plain text in it; false once it is closed.
+pub fn plain_reader(ctx: &egui::Context, title: &str, text: &mut Plain) -> bool {
+    let text = RefCell::new(text);
+    window(ctx, title, |ui| text.borrow_mut().finds(ui), |ui| text.borrow_mut().show(ui))
 }
 
 #[cfg(test)]
