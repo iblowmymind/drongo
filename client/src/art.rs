@@ -299,8 +299,9 @@ fn drawn_anew(ui: &egui::Ui, look: &Look, icon: Xerox, name: &str, field: Rect, 
 /// Which of the server's pictures.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Sent {
-    /// A page of a document in a printer's queue or history.
-    Printed { id: i64, page: usize },
+    /// A page of a document in a printer's queue or history; the `fine` one
+    /// has every dot of the printer's.
+    Printed { id: i64, page: usize, fine: bool },
     /// A page of a file: which, and one pixel in how many.
     Page { place: Place, version: u16, page: usize, small: bool },
     /// A page of something attached to a letter.
@@ -381,7 +382,7 @@ impl Gallery {
 impl Sent {
     fn call(&self) -> Call {
         match self {
-            Sent::Printed { id, page } => Call::Method("print.preview", json!({"id": id, "page": page})),
+            Sent::Printed { id, page, fine } => Call::Method("print.preview", json!({"id": id, "page": page, "fine": fine})),
             Sent::Page { place, page, small, .. } => Call::Method("document.page", json!({"place": place, "page": page, "small": small})),
             Sent::Attached { letter, part, page, small } => Call::Method("document.page", json!({"index": letter, "part": part, "page": page, "small": small})),
             Sent::Brand(which, _) => Call::Picture(*which),

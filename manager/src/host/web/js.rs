@@ -29,6 +29,9 @@ extern "C" {
     #[wasm_bindgen(js_name = watchTyping)]
     pub fn watch_typing();
 
+    #[wasm_bindgen(js_name = keepFind)]
+    pub fn keep_find();
+
     /// Say in the page why there is no program in it.
     pub fn say(text: &str);
 

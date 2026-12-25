@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::model::{Preview, Previewed};
-use crate::ui::viewer::{self, Kind, Served, Viewer};
+use crate::ui::viewer::{self, Detail, Kind, Served, Viewer};
 
 /// The largest file that is sent to be shown.
 const MOST: u64 = 16 << 20;
@@ -21,7 +21,7 @@ pub struct Reading {
 
 enum Open {
     Text(String),
-    Pages { id: String, viewer: Viewer, pictures: Served },
+    Pages { id: String, viewer: Box<Viewer>, pictures: Served },
 }
 
 /// Whether `item` can be opened to be read: a whole file.
@@ -77,7 +77,7 @@ pub fn show(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         },
         Some(Open::Text(text)) => viewer::window(ctx, &r.name, |_| {}, |ui| viewer::plain(ui, text)),
         Some(Open::Pages { id, viewer, pictures }) => {
-            let call = |n: usize, small: bool| ("fs.preview.page", json!({"id": id, "page": n + 1, "small": small}));
+            let call = |n: usize, detail| (detail != Detail::Fine).then(|| ("fs.preview.page", json!({"id": id, "page": n + 1, "small": detail == Detail::Small})));
             let mut sheets = pictures.by(ctx, here.conn, &call);
             viewer::reader(ctx, &r.name, viewer, &mut sheets)
         }
@@ -100,7 +100,7 @@ fn opened(here: &mut Here, r: &mut Reading) -> Result<Option<Open>, String> {
         return Ok(None);
     };
     let Preview { id, shown } = answer.map_err(|why| format!("{}: {why}", r.name))?;
-    let pages = |viewer| Open::Pages { id, viewer, pictures: Served::default() };
+    let pages = |viewer| Open::Pages { id, viewer: Box::new(viewer), pictures: Served::default() };
     Ok(Some(match shown {
         Previewed::Text { text } => Open::Text(text),
         Previewed::Picture { picture } => pages(Viewer::new(Kind::Picture, [picture])),

@@ -38,6 +38,7 @@ pub fn open<F: FnMut(&mut egui::Ui) + 'static>(start: impl FnOnce(&egui::Context
             WAKE.set(Some(cc.egui_ctx.clone()));
             fs::watch_drops();
             js::watch_copies();
+            js::keep_find();
             js::watch_typing();
             Ok(Box::new(Page(start(&cc.egui_ctx))) as Box<dyn eframe::App>)
         };

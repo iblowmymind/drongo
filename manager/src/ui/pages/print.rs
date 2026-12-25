@@ -324,8 +324,8 @@ fn printer_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
     match st.tab {
         Tab::Queue | Tab::History => {
             let list = if st.tab == Tab::Queue { &st.queue } else { &st.history };
-            let there = list.ok().into_iter().flatten().any(|j| Some(j.id) == st.selected);
-            let subject = st.selected.filter(|_| there).map(Subject::Document);
+            let chosen = list.ok().into_iter().flatten().find(|j| Some(j.id) == st.selected);
+            let subject = chosen.map(|j| Subject::Document { id: j.id, name: j.name.clone() });
             st.preview.show(ui, here, subject);
             jobs(ui, st);
         }

@@ -222,7 +222,7 @@ fn printing(ui: &mut egui::Ui, here: &mut Here, rect: Rect, wide: f32, pad: f32)
     let page = Rect::from_min_size(room.min + egui::vec2(pad, 2.), egui::vec2(high / paint::SHEET, high));
     paint::shadow(ui, page, 0, 4, 10, 36);
     ui.painter().rect_stroke(page, 0., style::line(ui.visuals()), egui::StrokeKind::Outside);
-    paint::sheet(ui, here.link, here.gallery, &Sent::Printed { id: first.id, page: 1 }, page);
+    paint::sheet(ui, here.link, here.gallery, &Sent::Printed { id: first.id, page: 1, fine: false }, page);
     let (body, second) = (ui.visuals().text_color(), style::secondary(ui.visuals()));
     let x = page.right() + 20.;
     let most = room.right() - pad - x;

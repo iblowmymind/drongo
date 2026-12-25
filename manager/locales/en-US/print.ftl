@@ -98,6 +98,7 @@ print-delete-all-ask = Delete All…
 ## The preview
 
 print-preview = Preview
+print-preview-open = Open
 print-preview-none = No selection
 print-preview-unavailable = Not supported by this server's version
 print-preview-unreadable = The picture cannot be read

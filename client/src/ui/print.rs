@@ -14,7 +14,10 @@ use drongo_manager::ui::kit::{self, text_key, Sort, SortKey};
 use drongo_manager::ui::{style, widgets};
 use drongo_manager::xerox_path::short;
 use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
+use reader::Reading;
 use serde_json::{json, Value};
+
+mod reader;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum List {
@@ -38,6 +41,7 @@ pub struct State {
     sort: Sort,
     filter: String,
     dialog: Option<Dialog>,
+    reading: Option<Reading>,
     asked: Ask<Value>,
     /// The person chose, or the page chose for them already.
     begun: bool,
@@ -117,6 +121,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         },
         None,
     ));
+    if let Some(page) = reader::show(ui.ctx(), here, &mut st.reading) {
+        st.page = page + 1;
+    }
     dialog(ui.ctx(), here, st);
 }
 
@@ -170,7 +177,7 @@ fn card(ui: &mut egui::Ui, here: &mut Here, now: Option<i64>, name: &str, state:
         Some(id) => {
             let page = Rect::from_center_size(slot.center(), egui::vec2(70., (70. * paint::SHEET).round()));
             paint::shadow(ui, page, 0, 1, 5, 89);
-            paint::sheet(ui, here.link, here.gallery, &Sent::Printed { id, page: 1 }, page);
+            paint::sheet(ui, here.link, here.gallery, &Sent::Printed { id, page: 1, fine: false }, page);
         }
         None => art::app(ui, here.look, App::Print, slot),
     }
@@ -279,7 +286,7 @@ fn preview(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&J
     let ui = &mut child;
     ui.spacing_mut().item_spacing.y = 0.;
     st.page = st.page.max(1);
-    let shown = chosen.map(|j| here.gallery.get(here.link, &Sent::Printed { id: j.id, page: st.page }));
+    let shown = chosen.map(|j| here.gallery.get(here.link, &Sent::Printed { id: j.id, page: st.page, fine: false }));
     let pages = match (&shown, chosen) {
         (Some(Shown::Here { pages, .. }), _) => *pages,
         (Some(Shown::Waiting), Some(j)) => j.pages as usize,
@@ -318,13 +325,24 @@ fn preview(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&J
         (Some(Shown::Waiting), Some(_)) => {
             ui.put(Rect::from_center_size(body.center(), Vec2::splat(32.)), egui::Spinner::new().size(32.));
         }
-        (Some(Shown::Here { texture, .. }), Some(_)) => {
+        (Some(Shown::Here { texture, .. }), Some(j)) => {
             let free = body.shrink(22.);
             let size = texture.size_vec2();
             let k = (free.width() / size.x).min(free.height() / size.y);
             let page = Rect::from_center_size(body.center(), size * k);
             paint::shadow(ui, page, 0, 2, 10, 89);
             paint::image(ui, &texture, page);
+            let r = ui.interact(page, ui.scope_id().with("page"), Sense::click()).on_hover_cursor(egui::CursorIcon::ZoomIn);
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &j.name));
+            if r.hovered() {
+                ui.painter().rect_stroke(page, 0., egui::Stroke::new(2.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Outside);
+            }
+            if r.clicked() && st.reading.is_none() {
+                st.reading = Some(Reading::new(here.link, j.id, &j.name, st.page - 1));
+            }
+            if st.reading.as_ref().is_some_and(Reading::opening) {
+                ui.put(Rect::from_center_size(page.center(), Vec2::splat(32.)), egui::Spinner::new().size(32.));
+            }
         }
     }
 }

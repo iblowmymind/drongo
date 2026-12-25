@@ -153,6 +153,13 @@ export function watchTyping() {
   }, true);
 }
 
+// The browser's own Find sees none of the page's text; the reader's does.
+export function keepFind() {
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "f") e.preventDefault();
+  }, true);
+}
+
 export function pasteText() {
   return navigator.clipboard?.readText ? navigator.clipboard.readText() : Promise.reject(new Error("not over plain HTTP"));
 }

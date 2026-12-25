@@ -3,7 +3,9 @@
 //! and plain text on a sheet.
 //!
 //! Where the pages come from is the caller's: [`Sheets`] draws one when it
-//! is asked to.  Only the pages in view are asked for.
+//! is asked to, and says what is on it if it knows, which makes its text
+//! one to find, select and copy.  Only the pages in view are asked for; the
+//! text of all of them comes meanwhile.
 
 use super::kit::Fetch;
 use super::{frame, icons::Icon, paint, picture, style, widgets};
@@ -13,26 +15,54 @@ use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
 use serde_json::Value;
 use std::cell::RefCell;
 use std::collections::HashMap;
+use text::{Said, Text};
+
+pub mod text;
 
 /// Where the pages come from.
 pub trait Sheets {
     /// Draw page `n`, from 0, at `rect`, or its `small` picture; white until
     /// it is here.  Why there is none, if so.
     fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String>;
+
+    /// What is on the pages from `n` on, as many as have come.
+    fn text(&mut self, _n: usize) -> Said {
+        Said::Never
+    }
 }
+
+/// Which picture of a page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Detail {
+    Small,
+    Page,
+    /// Every dot of a printer's, for a page shown large.
+    Fine,
+}
+
+/// Whether a picture has too few pixels to be sharp at `rect`.
+pub fn is_coarse(ui: &egui::Ui, texture: &egui::TextureHandle, rect: Rect) -> bool {
+    rect.width() * ui.ctx().pixels_per_point() > texture.size_vec2().x + 1.
+}
+
+/// The method and its parameters that ask a server for a picture of a page,
+/// counted from 0; None if there is none of this detail.
+pub type Asks<'a> = &'a dyn Fn(usize, Detail) -> Option<(&'static str, Value)>;
+
+/// A page's picture or why there is none, once either is here.
+type Drawn = Option<Result<egui::TextureHandle, String>>;
 
 /// The pictures of pages a server draws, kept while there is room.
 #[derive(Default)]
 pub struct Served {
-    /// By the page and whether it is the small one.
-    all: HashMap<(usize, bool), One>,
+    all: HashMap<(usize, Detail), One>,
     frame: u64,
 }
 
 struct One {
     asked: Fetch<Picture>,
     /// The picture, or why there is none.
-    shown: Option<Result<egui::TextureHandle, String>>,
+    shown: Drawn,
     /// The frame it was last shown in.
     used: u64,
 }
@@ -44,14 +74,16 @@ impl One {
 }
 
 impl Served {
-    /// The pages for this frame; `call` is what asks for one, counted from 0.
-    pub fn by<'a>(&'a mut self, ctx: &egui::Context, conn: &'a mut Connection, call: &'a dyn Fn(usize, bool) -> (&'static str, Value)) -> impl Sheets + 'a {
+    /// The pages for this frame.
+    pub fn by<'a>(&'a mut self, ctx: &egui::Context, conn: &'a mut Connection, call: Asks<'a>) -> ServedNow<'a> {
         self.frame += 1;
-        for ((_, small), one) in &mut self.all {
+        for ((n, detail), one) in &mut self.all {
             if one.asked.poll(conn) {
                 one.shown = one.asked.value.take().map(|answer| {
                     let image = crate::base64::decode(&answer?.png).and_then(|b| picture::pixels(&b)).ok_or_else(|| t!("viewer-unreadable"))?;
-                    Ok(picture::texture(ctx, "page", if *small { image } else { picture::doubled(image) }))
+                    // One that has no finer picture is the workstation's own pixels.
+                    let own = *detail == Detail::Page && call(*n, Detail::Fine).is_none();
+                    Ok(picture::texture(ctx, "page", if own { picture::doubled(image) } else { image }))
                 });
             }
         }
@@ -62,33 +94,43 @@ impl Served {
     }
 }
 
-struct ServedNow<'a> {
+pub struct ServedNow<'a> {
     served: &'a mut Served,
-    conn: &'a mut Connection,
-    call: &'a dyn Fn(usize, bool) -> (&'static str, Value),
+    pub conn: &'a mut Connection,
+    call: Asks<'a>,
+}
+
+impl ServedNow<'_> {
+    /// The picture, or why there is none, asked for if it is not here.
+    /// The small ones leave room for the page being read.
+    fn picture(&mut self, n: usize, detail: Detail, small: bool) -> Drawn {
+        let Served { all, frame } = &mut *self.served;
+        if let Some(one) = all.get_mut(&(n, detail)) {
+            one.used = *frame;
+            return one.shown.clone();
+        }
+        let (method, params) = (self.call)(n, detail)?;
+        let most = if small { picture::AT_ONCE / 2 } else { picture::AT_ONCE };
+        if all.values().filter(|one| one.asked.loading()).count() < most {
+            let mut asked = Fetch::default();
+            asked.request(self.conn, method, params);
+            all.insert((n, detail), One { asked, shown: None, used: *frame });
+        }
+        None
+    }
 }
 
 impl Sheets for ServedNow<'_> {
     fn sheet(&mut self, ui: &egui::Ui, n: usize, small: bool, rect: Rect) -> Option<String> {
         ui.painter().rect_filled(rect, 0., egui::Color32::WHITE);
-        let Served { all, frame } = &mut *self.served;
-        let Some(one) = all.get_mut(&(n, small)) else {
-            if all.values().filter(|one| one.asked.loading()).count() < picture::AT_ONCE {
-                let mut asked = Fetch::default();
-                let (method, params) = (self.call)(n, small);
-                asked.request(self.conn, method, params);
-                all.insert((n, small), One { asked, shown: None, used: *frame });
-            }
-            return None;
-        };
-        one.used = *frame;
-        match &one.shown {
-            Some(Ok(texture)) => {
-                paint::contain(ui, texture, rect);
+        let detail = if small && (self.call)(n, Detail::Small).is_some() { Detail::Small } else { Detail::Page };
+        match self.picture(n, detail, small)? {
+            Ok(texture) => {
+                let finer = is_coarse(ui, &texture, rect).then(|| self.picture(n, Detail::Fine, small)).flatten();
+                paint::contain(ui, finer.and_then(Result::ok).as_ref().unwrap_or(&texture), rect);
                 None
             }
-            Some(Err(why)) => Some(why.clone()),
-            None => None,
+            Err(why) => Some(why),
         }
     }
 }
@@ -127,6 +169,9 @@ pub struct Viewer {
     turn: bool,
     drawn: (f32, Vec2),
     current: usize,
+    /// The part of all the pages in view.
+    view: Rect,
+    text: Text,
 }
 
 const STRIP: f32 = 172.;
@@ -139,7 +184,14 @@ impl Viewer {
     /// Of pages with these widths and heights, in points.
     pub fn new(kind: Kind, sizes: impl IntoIterator<Item = (f32, f32)>) -> Viewer {
         let sizes = sizes.into_iter().map(|(w, h)| egui::vec2(w.max(1.), h.max(1.))).collect();
-        Viewer { sizes, kind, book: false, zoom: None, at: (0, 0.), turn: false, drawn: (0., Vec2::ZERO), current: 0 }
+        Viewer { sizes, kind, book: false, zoom: None, at: (0, 0.), turn: false, drawn: (0., Vec2::ZERO), current: 0, view: Rect::NOTHING, text: Text::default() }
+    }
+
+    /// The same, open at page `page`.
+    pub fn at(kind: Kind, sizes: impl IntoIterator<Item = (f32, f32)>, page: usize) -> Viewer {
+        let mut viewer = Viewer::new(kind, sizes);
+        viewer.go(page);
+        viewer
     }
 
     /// Of a book, whose first page is a right-hand one.
@@ -182,11 +234,15 @@ impl Viewer {
             frame::separator(ui);
             self.turns(ui);
         }
+        self.text.button(ui);
     }
 
     /// The pages, in all the room there is, with the small ones at their
     /// left if they are to be there.
     pub fn show(&mut self, ui: &mut egui::Ui, sheets: &mut dyn Sheets, small: bool) {
+        self.text.take(ui.ctx(), sheets, self.sizes.len());
+        self.text.bar(ui, self.current, self.sizes.len());
+        self.current = self.text.goes().unwrap_or(self.current);
         if small && self.sizes.len() > 1 {
             self.strip(ui, sheets);
         }
@@ -245,8 +301,9 @@ impl Viewer {
         }
     }
 
-    /// Turn the pages by the keys pressed.
+    /// Turn the pages by the keys pressed, or copy and find.
     pub fn keys(&mut self, ui: &egui::Ui) {
+        self.text.keys(ui);
         if ui.ctx().memory(|m| m.focused().is_some()) {
             return;
         }
@@ -275,7 +332,7 @@ impl Viewer {
                     let high = (THUMB * size.y / size.x).round();
                     let (slot, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), high + 36.), Sense::click());
                     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, n == self.current, (n + 1).to_string()));
-                    if n == self.current && self.turn && !ui.is_rect_visible(slot) {
+                    if n == self.current && (self.turn || self.text.goes().is_some()) && !ui.is_rect_visible(slot) {
                         ui.scroll_to_rect(slot, None);
                     }
                     if !ui.is_rect_visible(slot) {
@@ -340,6 +397,19 @@ impl Viewer {
         }
         let all = egui::vec2(placed.iter().map(|p| p.3).fold(0., f32::max) + 2. * edge, top);
         let mut area = egui::ScrollArea::both().id_salt("pages").auto_shrink(false);
+        let wide = all.x.max(room.width());
+        let left = |page: f32| (wide - page) / 2.;
+        if let Some((n, at)) = self.text.go() {
+            // Found: in the upper half, unless it is in view already.
+            if let Some((r, y, _, w, _)) = placed.iter().find(|p| p.0.contains(&n)) {
+                let before: f32 = self.sizes.get(r.start..n).unwrap_or_default().iter().map(|s| s.x * scale + FOLD).sum();
+                let at = egui::pos2(left(*w) + before + at.x * scale, y + at.y * scale);
+                self.turn = false;
+                if !self.view.shrink2(egui::vec2(20., 40.).min(room.size() / 4.)).contains(at) {
+                    area = area.vertical_scroll_offset((at.y - 0.4 * room.height()).max(0.)).horizontal_scroll_offset((at.x - room.width() / 2.).clamp(0., wide - room.width()));
+                }
+            }
+        }
         if std::mem::take(&mut self.turn) {
             if let Some((_, y, high, ..)) = placed.iter().find(|p| p.0.contains(&self.at.0)) {
                 let past = if self.at.1 > 0. { self.at.1 * high } else { -edge };
@@ -348,7 +418,9 @@ impl Viewer {
         }
         area.show_viewport(ui, |ui, view| {
             let size = all.max(view.size());
-            let (field, _) = ui.allocate_exact_size(size, Sense::hover());
+            self.view = view;
+            let (field, over) = ui.allocate_exact_size(size, self.text.sense(ui));
+            let mut drawn = Vec::new();
             for (r, y, high, wide, lone) in &placed {
                 if y + high < view.top() || *y > view.bottom() {
                     continue;
@@ -366,9 +438,12 @@ impl Viewer {
                     if let Some(why) = sheets.sheet(ui, n, false, page) {
                         paint::text(ui, page.center(), Align2::CENTER_CENTER, &why, style::text_font(15., false), egui::Color32::DARK_GRAY, page.width() - 24.);
                     }
+                    self.text.paint(ui, n, page, scale);
+                    drawn.push((n, page));
                     x += page.width() + FOLD;
                 }
             }
+            self.text.point(ui, &over, &drawn, scale);
             let read = view.top() + view.height() / 3.;
             if let Some((r, ..)) = placed.iter().take_while(|p| p.1 <= read).last() {
                 if !self.turn {
@@ -438,7 +513,10 @@ pub fn window(ctx: &egui::Context, title: &str, controls: impl FnOnce(&mut egui:
             frame::right(ui, |ui| {
                 open &= !widgets::icon_button(ui, Icon::Cross, false, &t!("viewer-close")).clicked();
                 controls(ui);
-                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(title).truncate()));
+                // A phone has no room for a part of it that says anything.
+                if ui.available_width() > 60. {
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(title).truncate()));
+                }
             });
         });
         content(ui);
@@ -458,4 +536,114 @@ pub fn reader(ctx: &egui::Context, title: &str, viewer: &mut Viewer, sheets: &mu
         viewer.show(ui, sheets, !super::narrow(ui.ctx()));
         viewer.keys(ui);
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Line;
+    use egui::{Event, Modifiers, Pos2};
+
+    /// Ten letters, each page one line: its number, then some words.
+    struct Ten;
+
+    impl Sheets for Ten {
+        fn sheet(&mut self, _: &egui::Ui, _: usize, _: bool, _: Rect) -> Option<String> {
+            None
+        }
+
+        fn text(&mut self, n: usize) -> Said {
+            let text = format!("{n} plain words");
+            let ends = (1..=text.len()).map(|n| n as f32 * 10.).collect();
+            Said::Pages(vec![vec![Line { at: [100., 100.], toward: [1., 0.], size: 20., text, ends }]])
+        }
+    }
+
+    struct Screen {
+        ctx: egui::Context,
+        viewer: Viewer,
+        copied: Vec<String>,
+    }
+
+    impl Screen {
+        fn new() -> Screen {
+            let ctx = egui::Context::default();
+            style::install(&ctx);
+            let mut s = Screen { ctx, viewer: Viewer::new(Kind::Pages, [(612., 792.); 10]), copied: Vec::new() };
+            // A page's text comes in each frame.
+            (0..12).for_each(|_| s.frame(Vec::new()));
+            s
+        }
+
+        fn frame(&mut self, events: Vec<Event>) {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
+            let viewer = &mut self.viewer;
+            let mut out = self.ctx.run_ui(input, |ui| {
+                viewer.show(ui, &mut Ten, true);
+                viewer.keys(ui);
+            });
+            out.textures_delta.clear();
+            self.copied.extend(out.platform_output.commands.into_iter().filter_map(|c| if let egui::OutputCommand::CopyText(t) = c { Some(t) } else { None }));
+        }
+
+        fn key(&mut self, key: Key, modifiers: Modifiers) {
+            self.frame([true, false].map(|pressed| Event::Key { key, physical_key: None, pressed, repeat: false, modifiers }).into());
+            self.frame(Vec::new());
+        }
+
+        /// Where a place on the first page is on the screen, at 100%.
+        fn at(&self, x: f32, y: f32) -> Pos2 {
+            let field = 1000. - STRIP;
+            egui::pos2(STRIP + (field - 612.) / 2. + x, GAP + y)
+        }
+    }
+
+    #[test]
+    fn text_is_dragged_over_and_copied() {
+        let mut s = Screen::new();
+        let (from, to) = (s.at(121., 95.), s.at(169., 96.));
+        let button = |pos, pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        s.frame(vec![Event::PointerMoved(from), button(from, true)]);
+        s.frame(vec![Event::PointerMoved(to)]);
+        s.frame(vec![button(to, false)]);
+        s.frame(vec![Event::Copy]);
+        assert_eq!(s.copied, ["plain"]);
+    }
+
+    #[test]
+    fn a_finger_moves_the_pages_and_selects_nothing() {
+        let mut s = Screen::new();
+        let touch = |phase, y: f32| {
+            let pos = egui::pos2(500., y);
+            let mut events = vec![Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase, pos, force: None }];
+            events.push(if phase == egui::TouchPhase::Move { Event::PointerMoved(pos) } else { Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: phase == egui::TouchPhase::Start, modifiers: Modifiers::NONE } });
+            if phase == egui::TouchPhase::End {
+                events.push(Event::PointerGone);
+            }
+            events
+        };
+        // The tap that opened the reader, and then a drag.
+        s.frame(touch(egui::TouchPhase::Start, 400.));
+        s.frame(touch(egui::TouchPhase::End, 400.));
+        s.frame(touch(egui::TouchPhase::Start, 400.));
+        (1..9).for_each(|n| s.frame(touch(egui::TouchPhase::Move, 400. - 30. * n as f32)));
+        s.frame(touch(egui::TouchPhase::End, 160.));
+        assert!(s.viewer.view.top() > 150., "{:?}", s.viewer.view);
+        s.frame(vec![Event::Copy]);
+        assert!(s.copied.is_empty());
+    }
+
+    #[test]
+    fn a_word_is_found_from_the_page_read_on_and_its_page_comes_in_view() {
+        let mut s = Screen::new();
+        s.key(Key::F, Modifiers::COMMAND);
+        s.frame(vec![Event::Text("7 PLAIN".into())]);
+        (0..3).for_each(|_| s.frame(Vec::new()));
+        assert_eq!(s.viewer.current(), 7);
+        // Escape closes the field, and then the keys turn the pages again.
+        s.key(Key::Escape, Modifiers::NONE);
+        s.key(Key::Home, Modifiers::NONE);
+        s.frame(Vec::new());
+        assert_eq!(s.viewer.current(), 0);
+    }
 }

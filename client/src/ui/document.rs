@@ -72,7 +72,7 @@ impl Leaf {
         match &self.what {
             What::File(place) => Sent::Page { place: place.clone(), version: self.version, page: self.page, small },
             What::Attached { letter, part } => Sent::Attached { letter: *letter, part: *part, page: self.page, small },
-            What::Printed(id) => Sent::Printed { id: *id, page: self.page },
+            What::Printed(id) => Sent::Printed { id: *id, page: self.page, fine: false },
         }
     }
 }
