@@ -117,6 +117,16 @@ fn a_workstation_has_a_processor_number_and_workarounds() {
     assert!(set(json!({"name": "Ada", "processor": "1"})).get("error").is_some(), "only a workstation has them");
 }
 
+/// The Manager's API Console shows the descriptions to the person using it.
+#[test]
+fn a_methods_description_says_what_it_does_without_naming_other_methods() {
+    for m in methods::METHODS {
+        for other in methods::METHODS {
+            assert!(!m.summary.contains(other.name), "{}: {}", m.name, m.summary);
+        }
+    }
+}
+
 #[test]
 fn clearinghouse_objects_are_added_by_kind_and_read_back_as_descriptions_homes_and_groups() {
     let s = server("chskinds");
