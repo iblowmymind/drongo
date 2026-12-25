@@ -1,5 +1,6 @@
 //! Files drawn to be read: Star, ViewPoint and GlobalView documents as the
-//! workstation's screen shows them (`xerox_documents`), Interpress masters
+//! workstation's screen shows them and documents of the 860 word processor
+//! as they print (both `xerox_documents`), Interpress masters
 //! as they print, pictures and plain text.  The web client and the Manager
 //! both show what is drawn here.
 //!
@@ -12,6 +13,7 @@
 
 use crate::api::methods::base64;
 use crate::client::letters;
+use crate::mail::old::FILE_860;
 use crate::pcfa;
 use crate::print::spooler::{picture, NoPreview};
 use crate::print::text::Texts;
@@ -20,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{Document, DocumentError, Size, View};
+use xerox_documents::{x860, Document, DocumentError, Picture, Size, View};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -87,6 +89,8 @@ pub type PageSize = (usize, usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Document,
+    /// A document of the Xerox 860 word processor.
+    Document860,
     Interpress,
     /// A PNG or a JPEG of this size.
     Picture(PageSize),
@@ -100,6 +104,7 @@ impl Kind {
         match file_type {
             DOCUMENT => return Some(Kind::Document),
             INTERPRESS => return Some(Kind::Interpress),
+            FILE_860 => return Some(Kind::Document860),
             T_TEXT => return Some(Kind::Text),
             // One made by a workstation has its words elsewhere.
             MAIL_NOTE if !data.is_empty() => return Some(Kind::Text),
@@ -110,6 +115,9 @@ impl Kind {
         }
         if let Some(size) = png_size(data).or_else(|| jpeg_size(data)) {
             return Some(Kind::Picture(size));
+        }
+        if file_type == T_UNSPECIFIED && x860::Document::is_one(data) {
+            return Some(Kind::Document860);
         }
         if file_type == T_UNSPECIFIED && Document::open(data).is_ok_and(|d| d.pages() > 0) {
             return Some(Kind::Document);
@@ -230,6 +238,25 @@ fn sizes(pages: usize, size: impl Fn(usize) -> std::result::Result<Size, Documen
     Ok((0..pages).map(|n| size(n).map(whole)).collect::<std::result::Result<_, _>>()?)
 }
 
+/// What the documents' own pages are counted by, from 0.
+fn index(page: usize) -> Result<usize> {
+    page.checked_sub(1).ok_or(Problem::NoSuchPage)
+}
+
+/// A page as a PNG.
+fn drawn(p: &Picture, small: bool) -> Vec<u8> {
+    let (w, h) = whole(p.size);
+    // Whole pixels are averaged, so a small page has soft gray text and no
+    // broken lines.
+    let k = if small { (w / SMALL).max(1) } else { 1 };
+    let at = |x: usize, y: usize| p.pixels.get(y * w + x).copied().unwrap_or([255; 3]);
+    picture(w.div_ceil(k), h.div_ceil(k), |x, y| {
+        let block = (y * k..((y + 1) * k).min(h)).flat_map(|y| (x * k..((x + 1) * k).min(w)).map(move |x| (x, y)));
+        let (sum, n) = block.fold(([0usize; 3], 0usize), |(s, n), (x, y)| (std::array::from_fn(|i| s[i] + usize::from(at(x, y)[i])), n + 1));
+        sum.map(|s| (s / n.max(1)) as u8)
+    })
+}
+
 /// What is in a file, to be shown.
 pub struct Contents {
     kind: Kind,
@@ -255,6 +282,10 @@ impl Contents {
                 server.web.note_missing(d.missing(&server.web.fonts.resources()));
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
             }
+            Kind::Document860 => {
+                let d = x860::Document::open(&self.data)?;
+                Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
+            }
             Kind::Interpress => {
                 let pages = server.spool.master_texts(&self.data).map_err(|e| match Problem::from(e) {
                     // No printer to image it as.
@@ -274,7 +305,7 @@ impl Contents {
     pub fn master(self) -> Option<Vec<u8>> {
         match self.kind {
             Kind::Interpress => Some(self.data),
-            Kind::Document | Kind::Picture(_) | Kind::Text => None,
+            Kind::Document | Kind::Document860 | Kind::Picture(_) | Kind::Text => None,
         }
     }
 
@@ -284,19 +315,12 @@ impl Contents {
         match self.kind {
             Kind::Document => {
                 let d = Document::open(&self.data)?;
-                let p = d.draw(page.checked_sub(1).ok_or(Problem::NoSuchPage)?, &server.web.fonts.resources(), View::Printed)?;
-                let (w, h) = whole(p.size);
-                // Whole pixels are averaged, so a small page has soft gray
-                // text and no broken lines.
-                let k = if small { (w / SMALL).max(1) } else { 1 };
-                let at = |x: usize, y: usize| p.pixels.get(y * w + x).copied().unwrap_or([255; 3]);
-                let (sw, sh) = (w.div_ceil(k), h.div_ceil(k));
-                let png = picture(sw, sh, |x, y| {
-                    let block = (y * k..((y + 1) * k).min(h)).flat_map(|y| (x * k..((x + 1) * k).min(w)).map(move |x| (x, y)));
-                    let (sum, n) = block.fold(([0usize; 3], 0usize), |(s, n), (x, y)| (std::array::from_fn(|i| s[i] + usize::from(at(x, y)[i])), n + 1));
-                    sum.map(|s| (s / n.max(1)) as u8)
-                });
-                Ok(Page { page, pages: d.pages(), png })
+                let p = d.draw(index(page)?, &server.web.fonts.resources(), View::Printed)?;
+                Ok(Page { page, pages: d.pages(), png: drawn(&p, small) })
+            }
+            Kind::Document860 => {
+                let d = x860::Document::open(&self.data)?;
+                Ok(Page { page, pages: d.pages(), png: drawn(&d.draw(index(page)?)?, small) })
             }
             Kind::Interpress => {
                 let v = server.spool.preview_master(&self.data, page)?;
@@ -314,6 +338,10 @@ impl Contents {
         let texts = match self.kind {
             Kind::Document => {
                 let d = Document::open(&self.data)?;
+                Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |_| Vec::new())
+            }
+            Kind::Document860 => {
+                let d = x860::Document::open(&self.data)?;
                 Texts::from(sizes(d.pages(), |n| d.page_size(n))?.into_iter().map(points).collect(), page, |_| Vec::new())
             }
             Kind::Interpress => {

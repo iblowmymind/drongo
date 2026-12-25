@@ -66,7 +66,7 @@ const VP_FOLDER: u32 = 1;
 const VP_DOCUMENT: u32 = 3;
 const OTHER_NS_FILE: u32 = 4;
 /// The 860 document file type, and its body part type.
-const FILE_860: u32 = 0x1400;
+pub(crate) const FILE_860: u32 = 0x1400;
 const PART_860: u32 = 0x15;
 
 const MAX_ATTRIBUTES: usize = 500;

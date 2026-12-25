@@ -41,6 +41,24 @@ fn a_files_type_goes_before_what_is_in_it() {
     assert_eq!(Kind::of(6000, b"words"), Some(Kind::Text));
 }
 
+/// A page of the Xerox 860, as it files it.
+const PAGE_860: &[u8] = b"\x900`@\xFD1@LAT\xFD3H\xFD4XJ@K@@@\xFD8@p@pHP@@@@\xFD9@@@@\xFB\xFC\xFB\xFC\xFD\x90Dear Becky,\x97";
+
+#[test]
+fn an_860s_documents_are_shown_and_its_programs_are_not() {
+    assert_eq!(Kind::of(FILE_860, PAGE_860), Some(Kind::Document860));
+    assert_eq!(Kind::of(T_UNSPECIFIED, PAGE_860), Some(Kind::Document860));
+    // Type 5121, as a program of its own came to a File Service.
+    assert_eq!(Kind::of(5121, b"\x00\x06\x01\xF8\x00\x00\xFE\x1003"), None);
+}
+
+#[test]
+fn an_860s_page_is_drawn_whole_and_small() {
+    let page = |n| x860::Document::open(PAGE_860).unwrap().draw(n).map(|p| (png_size(&drawn(&p, false)), png_size(&drawn(&p, true))));
+    assert_eq!(page(0), Ok((Some((1020, 1320)), Some((510, 660)))));
+    assert_eq!(page(1), Err(DocumentError::NoSuchPage));
+}
+
 #[test]
 fn a_file_wrapped_for_pc_file_access_is_shown_as_what_is_in_it() {
     let item = pcfa::Item { name: b"Memo".to_vec(), file_type: T_TEXT, data: b"Dear Becky,\r".to_vec(), ..pcfa::Item::default() };
