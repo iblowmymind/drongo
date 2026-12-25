@@ -18,7 +18,7 @@ pub use backup::{archive_file, each as each_in_backup, manifest as backup_manife
 mod usage;
 pub use listing::{Entries, Grant, Summary, EVERYONE};
 pub use scavenge::{read_log, Fault, Log, Problem, Report};
-pub use usage::{Desktop, OldVersion, Usage};
+pub use usage::{Desktop, OldVersion, OldVersions, Usage};
 
 pub type Result<T> = std::result::Result<T, Error>;
 

@@ -25,10 +25,21 @@ pub struct Desktop {
 /// A file whose older versions Delete Old Versions would discard.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OldVersion {
-    /// `Drawer/Folder/Name!3`, as the booklet's example shows it.
-    pub path: String,
+    /// The directory it is in, `Drawer/Folder`.
+    pub container: String,
+    /// `Name!3`.
+    pub name: String,
+    pub pages: u64,
     dir: PathBuf,
     host: String,
+}
+
+/// What Delete Old Versions finds.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OldVersions {
+    /// Whether any file at all has a name asked for.
+    pub matched: bool,
+    pub files: Vec<OldVersion>,
 }
 
 /// One drawer's line of the disk usage report.
@@ -39,7 +50,7 @@ pub struct Usage {
     pub pages: u64,
     pub old_files: u64,
     pub old_pages: u64,
-    /// Pages last referenced fewer than 30, 60, 90 and 180 days ago, and
+    /// Pages last referenced up to 30, 60, 90 and 180 days ago, and
     /// longer ago or never.
     pub by_age: [u64; 5],
 }
@@ -148,30 +159,31 @@ impl Volumes {
         Some((t, node, shown))
     }
 
+    /// Whether `container` names a directory on a volume.
+    pub fn has_container(&self, volume: &str, container: &str) -> bool {
+        self.container(volume, container).is_some()
+    }
+
     /// The old versions of the files matching `pattern` in `container`
     /// (and below it, with `all_levels`) beyond the highest `keep`; None
     /// if there is no such container.
-    pub fn old_versions(&self, volume: &str, container: &str, pattern: &str, keep: usize, all_levels: bool) -> Option<Vec<OldVersion>> {
+    pub fn old_versions(&self, volume: &str, container: &str, pattern: &str, keep: usize, all_levels: bool) -> Option<OldVersions> {
         let (t, node, shown) = self.container(volume, container)?;
         let mut files = Vec::new();
         walk(&t, &node, 0, all_levels, &mut 0, &mut files);
         files.retain(|(_, c)| crate::chs::matches(pattern, &String::from_utf8_lossy(&c.name())));
         let base = t.path(&node)?;
-        Some(
-            surplus(&files, keep)
-                .into_iter()
-                .filter_map(|(dir, c)| {
-                    let dir_path = t.path(&dir)?;
-                    let below = dir_path.strip_prefix(&base).ok()?.components().map(|p| p.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>();
-                    let mut path = shown.clone();
-                    for b in below {
-                        path.push('/');
-                        path.push_str(&b);
-                    }
-                    Some(OldVersion { path: format!("{path}/{}!{}", String::from_utf8_lossy(&c.name()), c.version()), dir: dir_path, host: c.host })
-                })
-                .collect(),
-        )
+        let old = surplus(&files, keep).into_iter().filter_map(|(dir, c)| {
+            let dir = t.path(&dir)?;
+            let mut container = shown.clone();
+            for part in dir.strip_prefix(&base).ok()?.components() {
+                container.push('/');
+                container.push_str(&part.as_os_str().to_string_lossy());
+            }
+            let name = format!("{}!{}", String::from_utf8_lossy(&c.name()), c.version());
+            Some(OldVersion { container, name, pages: pages(&c), dir, host: c.host })
+        });
+        Some(OldVersions { matched: !files.is_empty(), files: old.collect() })
     }
 
     /// Discard one old version Delete Old Versions found.
@@ -197,14 +209,7 @@ impl Volumes {
                 u.files += 1;
                 u.pages += p;
                 let read = c.meta.read_on.or(c.meta.modified_on).map_or_else(|| unix(c.mtime), unix);
-                let days = (now - read).max(0) / 86_400;
-                let slot = match days {
-                    0..30 => 0,
-                    30..60 => 1,
-                    60..90 => 2,
-                    90..180 => 3,
-                    _ => 4,
-                };
+                let slot = [30, 60, 90, 180].iter().position(|days| now - read <= days * 86_400).unwrap_or(4);
                 u.by_age[slot] += p;
             }
             for (_, c) in surplus(&files, 1) {
@@ -263,16 +268,17 @@ mod tests {
         let v = volumes("old");
         let dir = versions(&v);
         let old = v.old_versions("V:D:O", "Baker/Notes", "Me*", 1, false).unwrap();
-        assert_eq!(old.iter().map(|o| o.path.as_str()).collect::<Vec<_>>(), ["Baker/Notes/Memo!1", "Baker/Notes/Memo!2"]);
+        assert_eq!(old.files.iter().map(|o| (o.container.as_str(), o.name.as_str())).collect::<Vec<_>>(), [("Baker/Notes", "Memo!1"), ("Baker/Notes", "Memo!2")]);
         // Only immediate descendants unless all levels are asked for.
-        assert!(v.old_versions("V:D:O", "Baker", "*", 1, false).unwrap().is_empty());
-        assert_eq!(v.old_versions("V:D:O", "Baker", "*", 2, true).unwrap().len(), 1);
-        for o in &old {
+        assert!(v.old_versions("V:D:O", "Baker", "*", 1, false).unwrap().files.is_empty());
+        assert_eq!(v.old_versions("V:D:O", "Baker", "*", 2, true).unwrap().files.len(), 1);
+        for o in &old.files {
             v.delete_version(o).unwrap();
         }
         assert!(dir.join("Memo!3").is_file() && !dir.join("Memo").exists() && !dir.join("Memo!2").exists());
         let side = std::fs::read_to_string(dir.join(crate::xns::filing::tree::SIDECAR)).unwrap();
         assert!(side.contains("Memo!3") && !side.contains("Memo!2\t"), "{side}");
+        assert!(!v.old_versions("V:D:O", "Baker", "Other", 1, true).unwrap().matched);
         assert!(v.old_versions("V:D:O", "No Such Drawer", "*", 1, false).is_none());
     }
 

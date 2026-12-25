@@ -246,9 +246,13 @@ pub fn local_date(unix: i64) -> String {
 /// ` 6-Apr-87  8:01:51 PST`: a local date as Pilot writes it (`Time.Append`,
 /// `Format`'s full form), with blanks for the noughts.
 pub fn pilot_date(unix: i64) -> String {
-    let zone = HostZone::at(unix);
-    let t = DateTime::from_unix(unix + zone.east);
-    format!("{:>2}-{}-{:02} {:>2}:{:02}:{:02} {}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second, zone.name())
+    format!("{} {}", pilot_zoneless(unix), HostZone::at(unix).name())
+}
+
+/// The same without its zone.
+pub fn pilot_zoneless(unix: i64) -> String {
+    let t = DateTime::from_unix(unix + HostZone::at(unix).east);
+    format!("{:>2}-{}-{:02} {:>2}:{:02}:{:02}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second)
 }
 
 /// A moment's time of day alone, `8:01:51` (the template `<8>:<9>:<10>`).
