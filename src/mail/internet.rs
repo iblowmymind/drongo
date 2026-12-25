@@ -322,6 +322,8 @@ struct Taken<'a> {
     validity: u32,
     uid: u32,
     telling: &'a [u8],
+    /// When the provider had it, in seconds since 1970.
+    came: i64,
     made: &'a incoming::Made,
 }
 
@@ -514,6 +516,7 @@ impl Store {
         let m = self.create(&self.internet_name(&made.from)?, super::heading::STANDARD_MESSAGE, &[0, 0], &made.parts)?;
         let done = self.db.lock().transaction().map_err(Into::into).and_then(|t| {
             let Some(idx) = super::deliver(&t, &a.mailbox, m.id)? else { return Ok(Delivered::NoRoom) };
+            t.execute("UPDATE messages SET posted = ?2 WHERE id = ?1", params![m.id, taken.came.clamp(0, m.posted)])?;
             t.execute(
                 "INSERT INTO internet_taken (mailbox, address, telling, validity, uid, idx, whole, sender, subject, message_id, chain) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
                 params![a.mailbox, a.address, taken.telling, taken.validity, taken.uid, idx, made.whole, made.from, bare(&made.subject), made.message_id, made.references.join(" ")],

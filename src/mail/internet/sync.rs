@@ -186,7 +186,7 @@ fn one<S: Read + Write>(m: &Store, a: &Account, c: &mut imap::Client<S>, validit
     if f.tries >= 2 * MAX_TRIES {
         let known = telling(format!("numbered: {validity} {uid}").as_bytes());
         let made = incoming::not_fetched(&[], incoming::Why::Trouble, &a.mailbox, &a.address, &mut book);
-        return m.bring_in(&Taken { account: a, validity, uid, telling: &known, made: &made }).map_err(own);
+        return m.bring_in(&Taken { account: a, validity, uid, telling: &known, came: crate::store::now_unix(), made: &made }).map_err(own);
     }
     // Without an answer it was moved or deleted at the provider.
     let Some(looks) = c.look(uid)? else { return m.not_to_fetch(&a.mailbox, uid).map(done).map_err(own) };
@@ -202,7 +202,7 @@ fn one<S: Read + Write>(m: &Store, a: &Account, c: &mut imap::Client<S>, validit
         let Some(raw) = c.fetch(uid)? else { return Ok(Delivered::InMailbox) };
         incoming::make(&raw, &a.mailbox, &mut book)
     };
-    m.bring_in(&Taken { account: a, validity, uid, telling: &known, made: &made }).map_err(own)
+    m.bring_in(&Taken { account: a, validity, uid, telling: &known, came: looks.came, made: &made }).map_err(own)
 }
 
 /// What tells a message from others.  Without an ID it takes when it came

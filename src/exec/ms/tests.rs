@@ -301,3 +301,18 @@ fn show_activity_puts_the_times_under_their_heads() {
     let (start, last) = (lines[1][44..57].trim_end(), &lines[1][57..]);
     assert!(lines[1].starts_with("Smith:Drongo:Xerox  ") && [start, last].iter().all(|t| crate::xtime::parse_clock(t).is_some()), "{out}");
 }
+
+#[test]
+fn an_internet_account_is_linked_only_when_allowed_and_only_after_it_was_tried() {
+    let srv = server("internet");
+    srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
+    let out = run(&srv, "mail\rlist internet accounts\rlink internet account\r");
+    assert!(out.contains("Internet mail is not allowed.") && out.contains("No internet accounts are linked."), "{out}");
+    assert!(!srv.mail.internet_allowed() && !out.contains("Email address"), "off until an administrator turns it on: {out}");
+    // Nothing listens at port 1 of this computer.
+    let out = run(&srv, "mail\rset internet mail\ry\rlink internet account\rSmith\rsmith@example.com\r127.0.0.1:1\r127.0.0.1:1\r\rsecret\r\rlist internet accounts\rlink internet account\rNobody\runlink internet account\rSmith\r");
+    assert!(srv.mail.internet_allowed(), "{out}");
+    assert!(out.contains("Trying the account...") && out.contains("No internet accounts are linked."), "an account that does not answer is not linked: {out}");
+    assert!(!out.contains("secret"), "the password is not shown: {out}");
+    assert!(out.contains("Problem: No such mailbox exists.") && out.contains("Problem: No internet account is linked."), "{out}");
+}

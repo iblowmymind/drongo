@@ -666,6 +666,32 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     assert_eq!((&m["result"][0]["originator"], &m["result"][0]["bytes"]), (&json!("Babbage:Drongo:Xerox"), &json!(5)), "{m}");
 }
 
+#[test]
+fn internet_accounts_are_an_administrators_and_one_that_does_not_answer_is_not_linked() {
+    let s = server("internet");
+    let admin = caller("Admin", Scope::Admin);
+    s.mail.add_mailbox("Ada:Drongo:Xerox").unwrap();
+    let account = |more: Value| {
+        let mut p = json!({"mailbox": "Ada", "address": "ada@example.com", "password": "secret"});
+        p.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        p
+    };
+    assert_eq!(call(&s, &admin, "mail.internet", Value::Null)["result"], json!({"allowed": false, "accounts": [], "waiting": 0}));
+    let r = call(&s, &admin, "mail.internet.link", account(json!({"read": "127.0.0.1:1", "send": "127.0.0.1:1"})));
+    assert_eq!(r["error"]["message"], "Internet mail is not turned on.", "{r}");
+    let r = call(&s, &caller("Eve", Scope::Read), "mail.internet.allow", json!({"allowed": true}));
+    assert!(r.get("error").is_some() && !s.mail.internet_allowed(), "{r}");
+    assert!(call(&s, &admin, "mail.internet.allow", json!({"allowed": true})).get("error").is_none());
+    let r = call(&s, &admin, "mail.internet.link", account(json!({})));
+    assert_eq!(r["error"]["message"], "Give the servers of that provider.", "{r}");
+    // Nothing listens at port 1 of this computer.
+    let r = call(&s, &admin, "mail.internet.link", account(json!({"read": "127.0.0.1:1", "send": "127.0.0.1:1"})));
+    assert!(r.get("error").is_some() && !r.to_string().contains("secret"), "{r}");
+    assert_eq!(call(&s, &admin, "mail.internet", Value::Null)["result"], json!({"allowed": true, "accounts": [], "waiting": 0}));
+    let r = call(&s, &admin, "mail.internet.unlink", json!({"mailbox": "Ada"}));
+    assert_eq!(r["error"]["message"], "Ada:Drongo:Xerox has no linked account.", "{r}");
+}
+
 /// GlobalView shows a user's Inbasket only when MailTransport GetLocations
 /// finds the mailboxes property (31) in the user's entry; a mailbox added
 /// here must be recorded there as the Executive's Add Mailbox records it.

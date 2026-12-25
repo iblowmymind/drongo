@@ -1,5 +1,5 @@
 //! An internet message as a workstation reads it: a heading, a note with
-//! its text, and what was attached as a file or a folder of files.
+//! its text, and what was attached in a folder.
 //!
 //! Nothing is dropped in silence: a message this can't make sense of comes
 //! as the file it is, and `Made::whole` says whether everything it says can
@@ -7,6 +7,7 @@
 
 use super::letters::{to_xerox, Written};
 use crate::mail::format::{note, Heading};
+use crate::its::files::T_VP_DOCUMENT;
 use crate::mail::{heading, Body};
 use crate::pcfa::{self, Item};
 use crate::xns::filing::attributes::{T_DIRECTORY, T_TEXT, T_UNSPECIFIED};
@@ -20,9 +21,11 @@ const MAX_NOTE: usize = 8000;
 const MAX_FILES: usize = 200;
 const MAX_NAMES: usize = 100;
 const MAX_SUBJECT: usize = 200;
-/// Body part types for a folder, a text file and another file.
+
+/// Body part types for a folder, a document and another file.  GlobalView
+/// opens a document only when it is told of as one.
 const FOLDER: u32 = 1;
-const TEXT_FILE: u32 = 2;
+const DOCUMENT: u32 = 3;
 const OTHER_FILE: u32 = 4;
 
 /// The MIME type SDS 12's `gvxsend` gives a GlobalView file.
@@ -222,26 +225,23 @@ fn file(name: Vec<u8>, file_type: u32, data: Vec<u8>) -> Item {
     Item { name, file_type, created: now, modified: now, data, ..Item::default() }
 }
 
-/// The files as a body part: one as itself, more in a folder, as a
-/// workstation shows one thing beside the note.
+/// The files as a body part, in a folder: GlobalView opens a message with
+/// one plain file as that file, and its note is not seen.  A GlobalView
+/// object comes as itself.
 fn attach(mut files: Vec<Item>, me: &str) -> Option<(u32, Body)> {
     let user = crate::chs::Name::parse(me, &crate::chs::Name::default());
     let user = [user.object, user.domain, user.organization];
-    let (kind, it) = match files.len() {
-        0 => return None,
-        1 => {
-            let it = files.remove(0);
-            let kind = match it.file_type {
-                T_DIRECTORY => FOLDER,
-                T_TEXT => TEXT_FILE,
-                _ => OTHER_FILE,
-            };
-            (kind, it)
-        }
-        _ => {
-            let now = files[0].created;
-            (FOLDER, Item { name: b"Attachments".to_vec(), file_type: T_DIRECTORY, is_dir: true, created: now, modified: now, children: files, ..Item::default() })
-        }
+    let created = files.first()?.created;
+    let alone = files.len() == 1 && !matches!(files[0].file_type, T_TEXT | T_UNSPECIFIED);
+    let it = if alone {
+        files.remove(0)
+    } else {
+        Item { name: b"Attachments".to_vec(), file_type: T_DIRECTORY, is_dir: true, created, modified: created, children: files, ..Item::default() }
+    };
+    let kind = match it.file_type {
+        T_DIRECTORY => FOLDER,
+        T_VP_DOCUMENT => DOCUMENT,
+        _ => OTHER_FILE,
     };
     Some((kind, serial::write(&it, &user).into()))
 }

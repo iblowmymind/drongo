@@ -71,6 +71,7 @@ fn mail_comes_once_and_stays_at_the_provider_when_it_is_deleted_here() {
     let before = p.lock().unwrap().mail.clone();
     look(&s, &p, usize::MAX).unwrap();
     assert_eq!(subjects(&s), ["Letter 1", "Letter 2", "Letter 3"]);
+    assert_eq!(s.mail.deliveries(TOM).unwrap()[0].message.posted, NOON, "dated when the provider had it");
     assert_eq!(p.lock().unwrap().mail, before, "copied in, they are still unread there");
     look(&s, &p, usize::MAX).unwrap();
     assert_eq!(subjects(&s).len(), 3);

@@ -32,6 +32,10 @@ fn file_of(m: &Made) -> Item {
     serial::read(&bytes_of(&m.parts.last().unwrap().1)).expect("a file")
 }
 
+fn first_in(m: &Made) -> Item {
+    file_of(m).children.swap_remove(0)
+}
+
 #[test]
 fn a_letter_has_its_sender_subject_and_text() {
     let m = made("Message-ID: <a@x>\nReferences: <1@x> <2@x>\nFrom: \"Ann Lee\" <ann@example.org>\nTo: tom@example.com, bob@example.net\nCc: eve@example.net\nSubject: =?utf-8?q?Caf=C3=A9?=\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: quoted-printable\n\nHello,=20\n\nna=C3=AFve\n");
@@ -56,7 +60,7 @@ fn a_letter_of_html_alone_is_read_as_text() {
 fn a_letter_that_loses_letters_comes_with_the_original_and_is_not_whole() {
     let m = made("From: a@example.org\nSubject: x\nContent-Type: text/plain; charset=utf-8\n\nこんにちは、お元気ですか\n");
     assert!(!m.whole);
-    let f = file_of(&m);
+    let f = first_in(&m);
     assert_eq!(f.name, b"Original message.eml");
     assert!(String::from_utf8(f.data).unwrap().contains("こんにちは"));
 }
@@ -66,18 +70,18 @@ fn what_is_no_message_comes_as_the_file_it_is() {
     let raw = b"\xff\xfe\0garbage".as_slice();
     let m = make(raw, ME, &mut Plain);
     assert!(!m.whole);
-    assert_eq!(file_of(&m).data, raw);
+    assert_eq!(first_in(&m).data, raw);
 }
 
 #[test]
-fn attachments_come_as_one_file_or_a_folder_with_every_byte() {
+fn attachments_come_in_a_folder_with_every_byte() {
     let with = |n: usize| {
         let part = |i: usize| format!("--b\nContent-Type: application/pdf\nContent-Disposition: attachment; filename=\"a/{i}.pdf\"\nContent-Transfer-Encoding: base64\n\nAAEC/w==\n");
         made(&format!("From: a@example.org\nSubject: x\nMIME-Version: 1.0\nContent-Type: multipart/mixed; boundary=b\n\n--b\nContent-Type: text/plain\n\nHi\n{}--b--\n", (0..n).map(part).collect::<String>()))
     };
     let one = with(1);
     assert!(one.whole);
-    let f = file_of(&one);
+    let [f] = &file_of(&one).children[..] else { panic!("one file in the folder") };
     assert_eq!((f.name.as_slice(), f.data.as_slice()), (b"a-0.pdf".as_slice(), [0, 1, 2, 255].as_slice()));
     assert_eq!(note_of(&one), "Hi");
     let two = file_of(&with(2));
@@ -87,7 +91,7 @@ fn attachments_come_as_one_file_or_a_folder_with_every_byte() {
 #[test]
 fn a_long_text_comes_as_a_file() {
     let m = made(&format!("From: a@example.org\nSubject: x\n\n{}", "word \n".repeat(5000)));
-    let f = file_of(&m);
+    let f = first_in(&m);
     assert_eq!((f.file_type, m.whole), (T_TEXT, true));
     assert!(f.data.len() >= 25_000);
 }
@@ -100,4 +104,14 @@ fn a_message_that_is_not_fetched_is_told_of() {
     assert_eq!(note_of(&m), "This message is too large for Drongo (100 megabytes).  It is still at tom@example.com.");
     let m = not_fetched(b"", Why::Trouble, ME, "tom@example.com", &mut Plain);
     assert!(note_of(&m).contains("could not be fetched"), "{}", note_of(&m));
+}
+
+/// GlobalView answers "Unable to open object" for a document that comes as
+/// just any file, and shows no note beside a plain file.
+#[test]
+fn a_globalview_document_comes_as_the_document_it_is() {
+    let document = Item { name: b"Plan".to_vec(), file_type: T_VP_DOCUMENT, data: vec![1, 2, 3, 4], ..Item::default() };
+    let sent = mail_builder::MessageBuilder::new().from("a@example.org").subject("x").text_body("Hi").attachment("application/x-nsformat", "Plan.pcfa", pcfa::write(&document, 0));
+    let m = make(&sent.write_to_vec().unwrap(), ME, &mut Plain);
+    assert_eq!((m.parts.last().unwrap().0, file_of(&m).name, file_of(&m).data), (DOCUMENT, document.name, document.data));
 }
