@@ -38,12 +38,17 @@ const ALTO: (&str, &str) = ("https://xeroxalto.computerhistory.org", "[IO]<Murra
 
 /// Every preset in the catalogue.
 pub fn all() -> Vec<Preset> {
-    CATALOGUE
-        .split("\n\n")
+    parse(CATALOGUE)
+}
+
+/// The presets of a catalogue, whichever way its lines end.
+fn parse(catalogue: &'static str) -> Vec<Preset> {
+    let lines: Vec<&str> = catalogue.lines().collect();
+    lines
+        .split(|l| l.trim().is_empty())
         .filter_map(|block| {
-            let mut lines = block.lines().filter(|l| !l.trim().is_empty());
-            let (id, label) = lines.next()?.trim().split_once(' ')?;
-            let rows: Vec<&str> = lines.collect();
+            let (heading, rows) = block.split_first()?;
+            let (id, label) = heading.trim().split_once(' ')?;
             let from = rows.iter().find_map(|l| l.strip_prefix("from "));
             Some(Preset { id, label: label.trim(), files: rows.iter().filter_map(|l| BootFile::parse(l)).collect(), from })
         })
@@ -128,6 +133,12 @@ mod tests {
     use super::*;
     use crate::boot_service::{parse_profile, Place};
     use crate::store::FileStore;
+
+    #[test]
+    fn a_catalogue_with_windows_line_endings_has_the_same_presets() {
+        let windows: &'static str = CATALOGUE.replace("\r\n", "\n").replace('\n', "\r\n").leak();
+        assert_eq!(format!("{:?}", parse(windows)), format!("{:?}", all()));
+    }
 
     #[test]
     fn every_preset_makes_profile_entries_the_boot_service_accepts() {

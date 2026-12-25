@@ -1,0 +1,3 @@
+# Text has LF line ends on every system: programs built on Windows carry some of
+# these files inside them.
+* text=auto eol=lf
