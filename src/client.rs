@@ -12,6 +12,7 @@ mod desktop;
 pub mod documents;
 pub mod files;
 pub mod http;
+mod letters;
 pub mod mail;
 pub mod print;
 pub mod store;

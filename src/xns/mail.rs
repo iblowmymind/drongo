@@ -68,7 +68,7 @@ mod inbasket {
 
 /// Why a recipient can't be given the message (InvalidReason).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Invalid {
+pub(crate) enum Invalid {
     NoSuchRecipient = 0,
     NoMailbox = 1,
     IllegalName = 2,

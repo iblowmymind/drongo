@@ -115,7 +115,7 @@ pub struct Part {
     pub data: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 pub struct Summary {
     pub index: u32,
     pub from: String,
@@ -130,6 +130,9 @@ pub struct Letter {
     pub summary: Summary,
     pub to: Vec<String>,
     pub copies: Vec<String>,
+    /// Who an answer goes to, when it is not who sent it.
+    #[serde(rename = "replyTo")]
+    pub reply_to: Vec<String>,
     pub note: String,
     pub size: u64,
     pub attachments: Vec<Attachment>,

@@ -436,3 +436,88 @@ fn the_small_picture_of_a_book_is_its_first_page() {
     f.change(&fence().child(&key), &Change { file_type: Some(4534), ..Change::default() }).unwrap();
     assert_eq!(tom.page(&whole, 1, true).unwrap().png, tom.page(&cover, 1, true).unwrap().png);
 }
+
+/// A server with the Mail Service started, and mailboxes for these.
+fn mailing(tag: &str, who: &[&str]) -> Arc<Server> {
+    let s = server(tag);
+    for w in who {
+        crate::mail::registration::give(&s.mail, &s.chs, &Name::parse(&s.name(), &Name::default()), &name(w)).unwrap();
+    }
+    s
+}
+
+fn draft(to: &[&str], subject: &str, note: &str) -> mail::Draft {
+    mail::Draft { to: to.iter().map(|t| t.to_string()).collect(), subject: subject.into(), note: note.into(), ..mail::Draft::default() }
+}
+
+#[test]
+fn a_message_sent_in_the_browser_is_a_mail_note_as_a_workstation_posts_it() {
+    let s = mailing("send", &["Tom", "Becky", "Huck"]);
+    let [tom, becky, huck] = ["Tom", "Becky", "Huck"].map(|w| client(&s, w));
+    tom.send(&mail::Draft { copies: vec!["huck".into(), "Becky".into()], ..draft(&["Becky", " becky:drongo:xerox "], "Café", "It’s at noon.\nTom") }).unwrap();
+    let d = s.mail.deliveries(&name("Becky").to_string()).unwrap();
+    assert_eq!(d.len(), 1, "once, though named three times");
+    let m = &d[0].message;
+    assert_eq!((m.contents_type, m.parts.iter().map(|p| p.0).collect::<Vec<_>>()), (heading::STANDARD_MESSAGE, vec![heading::HEADING_PART, heading::MULTINATIONAL_NOTE]));
+    assert_eq!(crate::mail::format::note_text(&s.mail.part(m, 1).unwrap()), "It\u{B9}s at noon.\rTom");
+    assert_eq!(crate::mail::format::Heading::decode(&s.mail.part(m, 0).unwrap()).subject, "Caf\u{C2}e");
+    let l = becky.letter(d[0].index).unwrap();
+    assert_eq!((l.summary.from.as_str(), l.summary.subject.as_str(), l.note.as_str()), ("Tom:Drongo:Xerox", "Café", "It’s at noon.\nTom"));
+    assert_eq!((l.to, l.copies), (vec!["Becky:Drongo:Xerox".to_string()], vec!["Huck:Drongo:Xerox".to_string(), "Becky:Drongo:Xerox".to_string()]));
+    assert_eq!(huck.inbox().unwrap().len(), 1);
+    assert_eq!(tom.suggest("eck"), ["Becky:Drongo:Xerox"]);
+    assert_eq!(tom.suggest("*"), Vec::<String>::new());
+}
+
+#[test]
+fn nothing_is_sent_when_a_name_or_a_character_is_not_known_or_the_service_is_stopped() {
+    let s = mailing("send-refused", &["Tom", "Becky"]);
+    let tom = client(&s, "Tom");
+    let refused = |d: mail::Draft| tom.send(&d).unwrap_err();
+    assert_eq!(refused(draft(&["Becky", "Nobody", "*"], "", "")), mail::Problem::Unknown(vec!["Nobody".into(), "*".into()]));
+    assert_eq!(refused(draft(&[" "], "", "")), mail::Problem::NoRecipient);
+    assert_eq!(refused(draft(&["Becky"], "", "Lunch 🍕")), mail::Problem::Characters("🍕".into()));
+    assert_eq!(refused(draft(&["Becky"], "", &"x".repeat(70_000))), mail::Problem::TooLong);
+    s.stop_service(crate::catalog::Service::Mail).unwrap();
+    assert_eq!(refused(draft(&["Becky"], "", "Hello")), mail::Problem::NoService);
+    assert!(client(&s, "Becky").inbox().unwrap().is_empty());
+}
+
+#[test]
+fn files_of_a_message_are_forwarded_and_only_from_the_persons_own_mailbox() {
+    let s = mailing("forward", &["Tom", "Becky", "Huck"]);
+    let [tom, becky] = ["Tom", "Becky"].map(|w| client(&s, w));
+    let to = name("Becky").to_string();
+    let h = Heading { originator: Some(to.clone()), to: vec![to.clone()], ..Heading::default() };
+    let parts = [(heading::HEADING_PART, h.encode().into()), (3, serialized("Chapter 1", b"text").into())];
+    s.mail.post(&to, heading::STANDARD_MESSAGE, &[], &parts, &[crate::mail::routing::Destination::Mailbox(to.clone())]).unwrap();
+    let index = becky.inbox().unwrap()[0].index;
+    let with = |parts: &[usize]| mail::Draft { forwarded: Some((index, parts.to_vec())), ..draft(&["Huck"], "Fwd", "See this.") };
+    assert_eq!(tom.send(&with(&[1])).unwrap_err(), mail::Problem::NotFound);
+    assert_eq!(becky.send(&with(&[0])).unwrap_err(), mail::Problem::NotFound, "the heading is no file");
+    becky.send(&with(&[1])).unwrap();
+    let huck = client(&s, "Huck");
+    let got = huck.letter(huck.inbox().unwrap()[0].index).unwrap();
+    assert_eq!(got.attachments, [2]);
+    assert_eq!(huck.attachment(got.summary.index, 2).unwrap().data, b"text");
+}
+
+#[test]
+fn a_message_is_deleted_for_good_but_not_while_a_workstation_has_the_mailbox() {
+    let s = mailing("discard", &["Tom", "Becky"]);
+    let [tom, becky] = ["Tom", "Becky"].map(|w| client(&s, w));
+    for subject in ["One", "Two", "Three"] {
+        becky.send(&draft(&["Tom", "Becky"], subject, "")).unwrap();
+    }
+    let all = tom.inbox().unwrap();
+    let mailbox = name("Tom").to_string();
+    let running = s.mail.policy.begin(crate::mail::policy::Op::Logon).unwrap();
+    let held = s.mail.sessions.open(crate::mail::sessions::Session::Inbasket { mailbox, deleted: Default::default() }, name("Tom"), running).unwrap();
+    assert_eq!(tom.discard(&[all[0].index]).unwrap_err(), mail::Problem::InUse);
+    s.mail.sessions.end(held, |_| true).unwrap();
+    tom.discard(&[all[0].index, all[2].index]).unwrap();
+    assert_eq!(tom.inbox().unwrap().iter().map(|m| m.subject.as_str()).collect::<Vec<_>>(), ["Two"]);
+    assert_eq!(tom.discard(&[all[0].index]).unwrap_err(), mail::Problem::NotFound);
+    assert_eq!(becky.inbox().unwrap().len(), 3, "hers are not touched");
+    assert!(s.mail.sessions.active().is_empty());
+}

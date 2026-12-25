@@ -47,6 +47,10 @@ pub enum Icon {
     ToEnd,
     ToStart,
     Loop,
+    Reply,
+    ReplyAll,
+    Forward,
+    Trash,
 }
 
 fn arc(center: Pos2, radius: f32, from: f32, to: f32) -> Vec<Pos2> {
@@ -328,6 +332,24 @@ pub fn paint(painter: &egui::Painter, icon: Icon, center: Pos2, size: f32, color
                 0.5 * u,
                 color,
             );
+        }
+        Icon::Reply => {
+            line(&[(-2., -5.5), (-7., -1.), (-2., 3.5)]);
+            line(&[(-7., -1.), (3.5, -1.), (7., 2.), (7., 6.)]);
+        }
+        Icon::ReplyAll => {
+            line(&[(-3.5, -5.5), (-8., -1.), (-3.5, 3.5)]);
+            line(&[(1., -5.5), (-3.5, -1.), (1., 3.5)]);
+            line(&[(-3.5, -1.), (5., -1.), (8., 2.), (8., 6.)]);
+        }
+        Icon::Forward => {
+            line(&[(2., -5.5), (7., -1.), (2., 3.5)]);
+            line(&[(7., -1.), (-3.5, -1.), (-7., 2.), (-7., 6.)]);
+        }
+        Icon::Trash => {
+            line(&[(-6.5, -4.5), (6.5, -4.5)]);
+            line(&[(-2.5, -4.5), (-2.5, -7.), (2.5, -7.), (2.5, -4.5)]);
+            line(&[(-5., -4.5), (-4.2, 7.), (4.2, 7.), (5., -4.5)]);
         }
         Icon::Loop => {
             // Round a rectangle anticlockwise, with the arrowhead closing

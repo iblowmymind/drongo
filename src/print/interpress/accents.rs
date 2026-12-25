@@ -29,9 +29,14 @@ pub fn rendered(codes: impl IntoIterator<Item = u16>) -> Vec<u16> {
     out
 }
 
+/// The accent and the letter of an accented character.
+pub fn parts(code: u16) -> Option<(u8, u8)> {
+    ACCENTS.iter().flat_map(|(a, l)| l.iter().map(move |(letter, c)| (*a, *letter, *c))).find(|(.., c)| SET | u16::from(*c) == code).map(|(a, letter, _)| (a, letter))
+}
+
 /// The letter of an accented character, for a face that has only letters.
 pub fn letter(code: u16) -> Option<u8> {
-    ACCENTS.iter().flat_map(|(_, l)| *l).find(|(_, c)| SET | u16::from(*c) == code).map(|(l, _)| *l)
+    parts(code).map(|(_, letter)| letter)
 }
 
 #[cfg(test)]

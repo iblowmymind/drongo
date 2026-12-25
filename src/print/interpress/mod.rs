@@ -28,7 +28,7 @@
 //! count a master can raise (steps, stack, vectors, pages, nesting) is
 //! bounded.
 
-mod accents;
+pub(crate) mod accents;
 mod ccitt;
 pub mod color;
 pub mod font;

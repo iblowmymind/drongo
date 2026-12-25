@@ -8,7 +8,7 @@
 use super::files::{self, Change, Details, Entry, Files, Kind, Place};
 use super::store::{Picture, Refused, Store};
 use super::documents::{self, Opened, Which};
-use super::{mail, print, Client};
+use super::{letters, mail, print, Client};
 use crate::api::methods::{base64, unbase64, Fault, INVALID_PARAMS, MAX_PAYLOAD, NO_METHOD, REFUSED};
 use crate::chs::Name;
 use crate::pcfa::Item;
@@ -51,11 +51,18 @@ impl From<files::Problem> for Fault {
 
 impl From<mail::Problem> for Fault {
     fn from(p: mail::Problem) -> Fault {
-        refused(match p {
-            mail::Problem::NoMailbox => "noMailbox",
-            mail::Problem::NotFound => "notFound",
-            mail::Problem::Damaged => "damaged",
-            mail::Problem::Failed => "failed",
+        // What was wrong comes after the code, a colon between.
+        refused(&match p {
+            mail::Problem::NoMailbox => "noMailbox".to_string(),
+            mail::Problem::NotFound => "notFound".to_string(),
+            mail::Problem::Damaged => "damaged".to_string(),
+            mail::Problem::NoService => "noMailService".to_string(),
+            mail::Problem::InUse => "mailboxInUse".to_string(),
+            mail::Problem::NoRecipient => "noRecipient".to_string(),
+            mail::Problem::Unknown(names) => format!("unknownNames:{}", names.join(", ")),
+            mail::Problem::Characters(c) => format!("unknownCharacters:{c}"),
+            mail::Problem::TooLong => "tooLong".to_string(),
+            mail::Problem::Failed => "failed".to_string(),
         })
     }
 }
@@ -123,6 +130,18 @@ impl<'a> Params<'a> {
 
     fn fits<T: TryFrom<u64>>(&self, key: &str) -> Result<T, Fault> {
         T::try_from(self.number(key)?).map_err(|_| bad(format!("\"{key}\" is too large")))
+    }
+
+    fn list<T>(&self, key: &str, one: impl Fn(&Value) -> Option<T>) -> Result<Vec<T>, Fault> {
+        self.0.get(key).and_then(Value::as_array).and_then(|v| v.iter().map(one).collect()).ok_or_else(|| bad(format!("\"{key}\" (a list) is required")))
+    }
+
+    fn texts(&self, key: &str) -> Result<Vec<String>, Fault> {
+        self.list(key, |v| v.as_str().map(str::to_string))
+    }
+
+    fn numbers<T: TryFrom<u64>>(&self, key: &str) -> Result<Vec<T>, Fault> {
+        self.list(key, |v| T::try_from(v.as_u64()?).ok())
     }
 
     fn place(&self, key: &str) -> Result<Place, Fault> {
@@ -203,7 +222,7 @@ fn part(p: &Params, name: &str, whole: &[u8]) -> Answer {
 }
 
 fn download(c: &Client, p: &Params, item: &Item) -> Answer {
-    let name = String::from_utf8_lossy(&item.name);
+    let name = letters::file_name(&item.name);
     match p.form()? {
         Form::Pcfa => part(p, &name, &c.wrapped(item)),
         Form::Raw => part(p, &name, &item.data),
@@ -251,6 +270,9 @@ const METHODS: &[Method] = &[
     Method { name: "mail.inbox", run: |c, _| Ok(c.inbox()?.iter().map(summary).collect()) },
     Method { name: "mail.letter", run: letter },
     Method { name: "mail.attachment", run: |c, p| download(c, p, &c.attachment(p.fits("index")?, p.fits("part")?)?) },
+    Method { name: "mail.send", run: send },
+    Method { name: "mail.delete", run: |c, p| Ok(c.discard(&p.numbers("indexes")?).map(|()| Value::Null)?) },
+    Method { name: "mail.names", run: |c, p| Ok(json!(c.suggest(p.text("part")?))) },
     Method { name: "document.open", run: open_document },
     Method { name: "document.page", run: |c, p| {
         let v = c.page(&p.which()?, p.fits("page")?, p.0.get("small").and_then(Value::as_bool).unwrap_or(false))?;
@@ -289,7 +311,7 @@ fn download_file(c: &Client, p: &Params) -> Answer {
     match p.form()? {
         Form::Pcfa => {
             let item = f.whole(&at)?;
-            part(p, &String::from_utf8_lossy(&item.name), &c.wrapped(&item))
+            part(p, &letters::file_name(&item.name), &c.wrapped(&item))
         }
         Form::Raw => {
             let (e, mut source) = f.read(&at)?;
@@ -347,11 +369,17 @@ fn letter(c: &Client, p: &Params) -> Answer {
     let index = p.fits("index")?;
     let l = c.letter(index)?;
     let attached = |part: &usize| match c.attachment(index, *part) {
-        Ok(i) => json!({"part": part, "name": String::from_utf8_lossy(&i.name), "type": i.file_type, "size": i.data.len(), "folder": i.is_dir}),
+        Ok(i) => json!({"part": part, "name": letters::file_name(&i.name), "type": i.file_type, "size": i.data.len(), "folder": i.is_dir}),
         // Shown all the same, so that a damaged one is not passed over.
         Err(_) => json!({"part": part, "name": Value::Null}),
     };
-    Ok(json!({"summary": summary(&l.summary), "to": l.to, "copies": l.copies, "note": l.note, "size": l.size, "attachments": l.attachments.iter().map(attached).collect::<Vec<_>>()}))
+    Ok(json!({"summary": summary(&l.summary), "to": l.to, "copies": l.copies, "replyTo": l.reply_to, "note": l.note, "size": l.size, "attachments": l.attachments.iter().map(attached).collect::<Vec<_>>()}))
+}
+
+fn send(c: &Client, p: &Params) -> Answer {
+    let forwarded = p.0.get("forwarded").filter(|v| !v.is_null()).map(|v| Ok::<_, Fault>((Params(v).fits("index")?, Params(v).numbers("parts")?))).transpose()?;
+    let draft = mail::Draft { to: p.texts("to")?, copies: p.texts("copies")?, subject: p.text("subject")?.into(), note: p.text("note")?.into(), forwarded };
+    Ok(c.send(&draft).map(|()| Value::Null)?)
 }
 
 fn documents(c: &Client, _: &Params) -> Answer {

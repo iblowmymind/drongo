@@ -34,7 +34,8 @@ impl Problem {
             Problem::TooMany(why) => return why.clone(),
             Problem::Refused(code) => code,
         };
-        match code.as_str() {
+        let (code, named) = code.split_once(':').unwrap_or((code, ""));
+        match code {
             "notFound" => t!("problem-not-found"),
             "notAllowed" => t!("problem-not-allowed"),
             "inUse" => t!("problem-in-use"),
@@ -47,6 +48,12 @@ impl Problem {
             "tooLarge" => t!("problem-too-large"),
             "damaged" => t!("problem-damaged"),
             "noMailbox" => t!("problem-no-mailbox"),
+            "noMailService" => t!("problem-no-mail-service"),
+            "mailboxInUse" => t!("problem-mailbox-in-use"),
+            "noRecipient" => t!("problem-no-recipient"),
+            "unknownNames" => t!("problem-unknown-names", names = named),
+            "unknownCharacters" => t!("problem-unknown-characters", characters = named),
+            "tooLong" => t!("problem-too-long"),
             "wrongPassword" => t!("problem-document-password"),
             "unknownType" => t!("problem-unknown-type"),
             "tooLate" => t!("problem-too-late"),

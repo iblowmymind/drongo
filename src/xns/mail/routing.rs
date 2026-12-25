@@ -227,7 +227,7 @@ impl Router<'_> {
 
     /// Why a post refuses a recipient (`ValidateRecipients`); one that
     /// can't be checked now is taken.
-    pub(super) fn refusal(&self, r: &Recipient, lists: bool) -> Option<Invalid> {
+    pub(crate) fn refusal(&self, r: &Recipient, lists: bool) -> Option<Invalid> {
         let full = self.db.complete(&r.name);
         if [&full.object, &full.domain, &full.organization].iter().any(|p| wild(p)) {
             return Some(Invalid::IllegalName);

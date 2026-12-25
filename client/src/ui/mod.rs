@@ -1,5 +1,6 @@
 //! The pages, and what surrounds them.
 
+pub mod compose;
 pub mod desktop;
 pub mod document;
 pub mod files;

@@ -6,10 +6,10 @@
 //! do anything where it is shown.
 
 use super::files::{self, Entry, Kind, Place};
-use super::{mail, print, Client};
+use super::{letters, mail, print, Client};
 use crate::print::spooler::{picture, NoPreview};
 use crate::xns::filing::attributes::T_TEXT;
-use xerox_documents::{xchar, Document, DocumentError, View};
+use xerox_documents::{Document, DocumentError, View};
 
 /// The file types a document has.
 const DOCUMENT: u32 = 4353;
@@ -145,7 +145,7 @@ impl Client {
             }
             T_TEXT => {
                 let shown: String = bytes.get(..MAX_TEXT).unwrap_or(&bytes).iter().map(|b| char::from(*b)).collect();
-                Ok(Opened::Text(xchar::text(xchar::codes(&shown)).replace("\r\n", "\n").replace('\r', "\n")))
+                Ok(Opened::Text(letters::read(&shown.replace("\r\n", "\r"))))
             }
             _ => Err(Problem::UnknownType),
         }

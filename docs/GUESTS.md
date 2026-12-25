@@ -41,6 +41,11 @@ in the Directory. Star, XWS and GVX printed on each of them, ViewPoint and
 GVWin on the second. The break page and the error page came out with
 the documents.
 
+**The web client.** Letters written in its Mail Manager were read in ViewPoint
+2.0, XWS 3.2 and GVX 2.3.3, accents, dashes, quotes and fractions with them,
+and it read the answers of the first two. It opened the desktops those
+three had stored, each icon in its place.
+
 **Floppies.** GVWin 2.2 and the Manager's file manager copied the same three
 ViewPoint 2.0 sets to a drawer (130p26463, 130p26509, and 130p26480 with
 130p26481, one folder split over two floppies): 81 entries, their contents,

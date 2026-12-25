@@ -2,7 +2,7 @@
 //! and deleting files, and finding the person's stored desktop.
 
 use super::desktop::{self, Held, DESKTOP};
-use super::Client;
+use super::{letters, Client};
 use crate::chs::Name;
 use crate::pcfa::{self, Item};
 use crate::mail::old::attr::NOTE;
@@ -229,7 +229,7 @@ impl Files<'_> {
         let drawer = matches!(self.local.tree().parent(n), Some(Node::Root(_)));
         Entry {
             key: c.host.clone(),
-            name: String::from_utf8_lossy(&c.name()).into_owned(),
+            name: letters::file_name(&c.name()),
             version: c.version(),
             kind: match (drawer, c.is_dir) {
                 (true, _) => Kind::Drawer,
@@ -268,7 +268,7 @@ impl Files<'_> {
         let folder = desktop::value(&of, fa::IS_DIRECTORY).and_then(|v| v.first()) == Some(&1);
         Ok(Entry {
             key: h.key.clone(),
-            name: desktop::value(&of, fa::NAME).and_then(|v| fa::read_string(v).ok()).map(|n| String::from_utf8_lossy(&n).into_owned()).unwrap_or_default(),
+            name: desktop::value(&of, fa::NAME).and_then(|v| fa::read_string(v).ok()).map(|n| letters::file_name(&n)).unwrap_or_default(),
             version: desktop::value(&of, fa::VERSION).and_then(|v| v.first()).copied().unwrap_or(1),
             kind: if folder { Kind::Folder } else { Kind::File },
             file_type: desktop::long(&of, fa::TYPE),
@@ -442,7 +442,7 @@ impl Files<'_> {
             return Err(Problem::TooLarge);
         }
         let item = pcfa::parse(file).map_err(|_| Problem::Damaged)?;
-        named(&String::from_utf8_lossy(&item.name))?;
+        named(&letters::file_name(&item.name))?;
         let me = self.client.user();
         let made = self.local.deserialize(&dir, &[], &serial::write(&item, &[me.organization.clone(), me.domain.clone(), me.object.clone()]))?;
         self.made(&made)
@@ -522,7 +522,7 @@ impl Files<'_> {
             let desktops = Place::volume(&volume).child(DESKTOPS);
             let (dir, _) = self.find_any(&desktops).ok()?;
             let mine = tree.children(&dir).into_iter().filter(|c| {
-                let name = String::from_utf8_lossy(&c.name()).into_owned();
+                let name = letters::file_name(&c.name());
                 let stored_by_me = || c.meta.created_by.as_ref().is_some_and(|[o, d, n]| Name::new(n, d, o).same(me));
                 let desktop = c.is_dir || tree.child_node(&dir, &c.host).is_some_and(|n| self.local.attribute(&n, fa::TYPE, Some(c)).and_then(|v| fa::read_long(&v).ok()) == Some(DESKTOP));
                 desktop && Name::parse(&name, me).same(me) && (name.matches(':').count() == 2 || stored_by_me())
@@ -567,5 +567,5 @@ fn named(name: &str) -> Result<Attribute> {
     if name.is_empty() || name.len() > MAX_NAME || name.chars().any(char::is_control) {
         return Err(Problem::BadName);
     }
-    Ok(Attribute { kind: fa::NAME, value: fa::string_value(name.as_bytes()) })
+    Ok(Attribute { kind: fa::NAME, value: fa::string_value(&letters::typed_name(name)) })
 }

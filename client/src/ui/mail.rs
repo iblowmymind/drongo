@@ -1,8 +1,10 @@
 //! The Mail Manager: the letters in the person's mailbox, and the one
-//! chosen.  Nothing here changes a letter: it stays new until the
-//! workstation has taken it.
+//! chosen.  Reading one here changes nothing: it stays new until the
+//! workstation has taken it.  One can be written (`compose`) and deleted.
 
+use super::compose::{self, Compose, Kind};
 use super::document::{self, Subject};
+use super::files::question;
 use super::home::person;
 use super::{narrow, paint, Here, Page};
 use crate::art::{self, App, Sent, Xerox};
@@ -12,16 +14,45 @@ use crate::transfers::What;
 use drongo_manager::ui::icons::{self, Icon};
 use drongo_manager::ui::{frame, kit, style, widgets};
 use eframe::egui::{self, Align2, Key, Rect, Sense, Vec2};
-use serde_json::json;
+use serde_json::{json, Value};
 
 #[derive(Default)]
 pub struct State {
     chosen: Option<u32>,
     letter: Ask<Letter>,
     filter: String,
+    /// The message being written.
+    writing: Option<Compose>,
+    /// A letter is read meanwhile; the message waits in the list.
+    aside: bool,
+    deleting: Option<Deleting>,
+}
+
+struct Deleting {
+    index: u32,
+    subject: String,
+    sent: Ask<Value>,
+}
+
+/// What a button over the letter asks for.
+#[derive(Clone, Copy)]
+enum Act {
+    Write(Kind),
+    Delete,
 }
 
 impl State {
+    fn act(&mut self, here: &Here, act: Act) {
+        let Some(l) = self.letter.ok() else { return };
+        match act {
+            Act::Write(kind) => {
+                self.writing = Some(Compose::from(&here.me, l, kind));
+                self.aside = false;
+            }
+            Act::Delete => self.deleting = Some(Deleting { index: l.summary.index, subject: l.summary.subject.clone(), sent: Ask::default() }),
+        }
+    }
+
     pub fn choose(&mut self, index: u32) {
         self.chosen = Some(index);
         self.letter = Ask::default();
@@ -30,7 +61,7 @@ impl State {
 
 const LIST: f32 = 420.;
 const ROW: f32 = 52.;
-const SHEET: f32 = 680.;
+pub const SHEET: f32 = 680.;
 /// What a page of Xerox's is, in bytes.
 const PAGE: u64 = 512;
 
@@ -40,19 +71,40 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if let (Some(index), true) = (st.chosen, st.letter.value.is_none() && !st.letter.waiting()) {
         st.letter.method(here.link, "mail.letter", json!({"index": index}));
     }
+    delete(ui.ctx(), here, st);
+    if let Some(w) = &mut st.writing {
+        if phone {
+            if compose::show(ui, here, w, true) {
+                st.writing = None;
+            }
+            return;
+        }
+    }
     let reading = phone && st.chosen.is_some();
+    let mut act = None;
     frame::bar(ui, |ui| {
         if reading {
             if widgets::icon_button(ui, Icon::ArrowLeft, false, &t!("document-back")).clicked() {
                 st.chosen = None;
             }
+            if let Some(l) = st.letter.ok() {
+                act = frame::right(ui, |ui| acts(ui, here, l, true, true));
+            }
             return;
+        }
+        if widgets::icon_text_button(ui, Icon::Plus, &t!("mail-new"), true, false).clicked() {
+            st.writing.get_or_insert_default();
+            st.aside = false;
         }
         if widgets::icon_text_button(ui, Icon::Refresh, &t!("files-refresh"), true, false).clicked() {
             here.feeds.inbox.expire();
         }
-        frame::right(ui, |ui| kit::filter(ui, &mut st.filter, &t!("files-filter"), 200.));
+        let wide = if phone { 110. } else { 200. };
+        frame::right(ui, |ui| kit::filter(ui, &mut st.filter, &t!("files-filter"), wide));
     });
+    if let Some(a) = act {
+        st.act(here, a);
+    }
     let room = ui.available_rect_before_wrap();
     let list: Vec<Summary> = match (&here.feeds.inbox.value, here.feeds.inbox.waiting()) {
         (Some(Ok(l)), _) => l.clone(),
@@ -63,7 +115,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         (None, _) => return,
     };
-    if list.is_empty() {
+    let writing = st.writing.is_some();
+    if list.is_empty() && !writing {
         ui.painter().rect_filled(room, 0., here.look.desk);
         paint::nothing(ui, here.look, paint::Mark::App(App::Mail), &t!("home-no-mail"), room);
         here.status.push((t!("mail-messages", count = 0), None));
@@ -88,20 +141,104 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         let mut child = ui.new_child(egui::UiBuilder::new().id_salt("letter").max_rect(part.with_min_x(part.left() + if phone { 0. } else { 1. })));
         child.set_clip_rect(part.intersect(ui.clip_rect()));
-        letter(&mut child, here, st, phone);
+        if let Some(w) = st.writing.as_mut().filter(|_| !st.aside) {
+            if compose::show(&mut child, here, w, false) {
+                st.writing = None;
+            }
+        } else if let Some(a) = letter(&mut child, here, st, phone) {
+            st.act(here, a);
+        }
     }
+}
+
+/// Ask whether to delete, delete, and go on to the next letter.
+fn delete(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let Some(d) = &mut st.deleting else { return };
+    if d.sent.poll(here.link) {
+        let index = d.index;
+        let refused = d.sent.problem().map(|p| p.words());
+        st.deleting = None;
+        if let Some(why) = refused {
+            here.failed(why);
+            return;
+        }
+        if let Some(Ok(list)) = &mut here.feeds.inbox.value {
+            let at = list.iter().position(|s| s.index == index);
+            list.retain(|s| s.index != index);
+            let next = at.and_then(|n| list.get(n).or(list.last())).map(|s| s.index);
+            st.letter = Ask::default();
+            st.chosen = next.filter(|_| !narrow(ctx));
+        }
+        here.feeds.inbox.expire();
+        return;
+    }
+    if d.sent.waiting() {
+        return;
+    }
+    let words = if d.subject.trim().is_empty() { t!("mail-delete-no-subject") } else { t!("mail-delete-words", subject = d.subject.as_str()) };
+    match question(ctx, &t!("mail-delete-title"), &words, &t!("files-delete"), true) {
+        Some(true) => d.sent.method(here.link, "mail.delete", json!({"indexes": [d.index]})),
+        Some(false) => st.deleting = None,
+        None => {}
+    }
+}
+
+/// The buttons over a letter, from the right: icons alone on a phone.
+fn acts(ui: &mut egui::Ui, here: &Here, l: &Letter, free: bool, phone: bool) -> Option<Act> {
+    let mut said = None;
+    let mut one = |icon, words: String, act| {
+        let r = if phone { widgets::icon_button(ui, icon, false, &words) } else { widgets::icon_text_button(ui, icon, &words, false, false) };
+        if r.clicked() {
+            said = Some(act);
+        }
+        if phone {
+            ui.add_space(10.);
+        }
+    };
+    one(Icon::Trash, t!("files-delete"), Act::Delete);
+    // One message is written at a time.
+    if !free {
+        return said;
+    }
+    one(Icon::Forward, t!("mail-forward"), Act::Write(Kind::Forward));
+    if compose::others(&here.me, l) {
+        one(Icon::ReplyAll, t!("mail-reply-all"), Act::Write(Kind::ReplyAll));
+    }
+    one(Icon::Reply, t!("mail-reply"), Act::Write(Kind::Reply));
+    said
 }
 
 fn letters(ui: &mut egui::Ui, st: &mut State, list: &[Summary], room: Rect) {
     let shown: Vec<&Summary> = list.iter().filter(|s| kit::matches(&st.filter, &format!("{} {}", s.from, s.subject))).collect();
+    let away = st.writing.is_some() && !st.aside;
     let mut to = None;
-    let free = ui.ctx().memory(|m| m.focused().is_none());
+    let free = !away && ui.ctx().memory(|m| m.focused().is_none());
     let at = shown.iter().position(|s| Some(s.index) == st.chosen);
     let pressed = |k| free && ui.input(|i| i.key_pressed(k));
+    if at.is_some() && st.deleting.is_none() && (pressed(Key::Delete) || pressed(Key::Backspace)) {
+        if let Some(l) = st.letter.ok() {
+            st.deleting = Some(Deleting { index: l.summary.index, subject: l.summary.subject.clone(), sent: Ask::default() });
+        }
+    }
     let moved = match (pressed(Key::ArrowUp), pressed(Key::ArrowDown), at) {
         (true, false, Some(n)) => n.checked_sub(1),
         (false, true, Some(n)) => Some(n + 1).filter(|n| *n < shown.len()),
         _ => None,
+    };
+    let room = if let Some(w) = &st.writing {
+        let row = room.with_max_y(room.top() + ROW);
+        let words = w.subject();
+        let r = ui.interact(row, ui.scope_id().with("draft"), Sense::click());
+        r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, away, t!("mail-new")));
+        ground(ui, row, away, r.hovered());
+        paint::text(ui, egui::pos2(row.left() + 12., row.top() + 17.), Align2::LEFT_CENTER, &t!("mail-new"), style::text_font(style::BODY, true), style::accent(ui.visuals()), LIST);
+        paint::text(ui, egui::pos2(row.left() + 12., row.top() + 36.), Align2::LEFT_CENTER, words, style::text_font(style::BODY, false), style::secondary(ui.visuals()), room.width() - 26.);
+        if r.clicked() {
+            st.aside = false;
+        }
+        room.with_min_y(row.bottom())
+    } else {
+        room
     };
     let mut child = ui.new_child(egui::UiBuilder::new().id_salt("letters").max_rect(room));
     child.set_clip_rect(room.intersect(ui.clip_rect()));
@@ -109,13 +246,10 @@ fn letters(ui: &mut egui::Ui, st: &mut State, list: &[Summary], room: Rect) {
         for n in range {
             let Some(s) = shown.get(n) else { continue };
             let (row, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ROW), Sense::click());
-            let on = Some(s.index) == st.chosen;
+            let on = Some(s.index) == st.chosen && !away;
             r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("{}, {}", person(&s.from), s.subject)));
+            ground(ui, row, on, r.hovered());
             let v = ui.visuals();
-            if on || r.hovered() {
-                ui.painter().rect_filled(row, 0., if on { v.selection.bg_fill } else { v.selection.bg_fill.gamma_multiply(0.35) });
-            }
-            ui.painter().hline(row.x_range(), row.bottom() - 0.5, style::hairline(v));
             let (body, second) = (v.text_color(), style::secondary(v));
             let font = style::text_font(style::BODY, s.new);
             let (left, right) = (row.left() + 12., row.right() - 14.);
@@ -142,22 +276,33 @@ fn letters(ui: &mut egui::Ui, st: &mut State, list: &[Summary], room: Rect) {
     }
     if let Some(index) = to {
         st.choose(index);
+        st.aside = true;
     }
 }
 
-fn letter(ui: &mut egui::Ui, here: &mut Here, st: &State, phone: bool) {
+/// What a row of the list stands on.
+fn ground(ui: &egui::Ui, row: Rect, on: bool, hovered: bool) {
+    let v = ui.visuals();
+    if on || hovered {
+        ui.painter().rect_filled(row, 0., if on { v.selection.bg_fill } else { v.selection.bg_fill.gamma_multiply(0.35) });
+    }
+    ui.painter().hline(row.x_range(), row.bottom() - 0.5, style::hairline(v));
+}
+
+fn letter(ui: &mut egui::Ui, here: &mut Here, st: &State, phone: bool) -> Option<Act> {
     let room = ui.max_rect();
     let l = match &st.letter.value {
         Some(Ok(l)) => l.clone(),
         Some(Err(p)) => {
             paint::nothing(ui, here.look, paint::Mark::App(App::Mail), &p.words(), room);
-            return;
+            return None;
         }
-        None => return,
+        None => return None,
     };
+    let mut act = None;
     ui.spacing_mut().item_spacing.y = 0.;
     if !phone {
-        frame::band(ui, &l.summary.subject, |_| {});
+        act = frame::band(ui, "", |ui| frame::right(ui, |ui| acts(ui, here, &l, st.writing.is_none(), false)));
     }
     egui::ScrollArea::vertical().id_salt(("letter", l.summary.index)).auto_shrink(false).show(ui, |ui| {
         let (edge, pad) = if phone { (10., 18.) } else { (26., 38.) };
@@ -180,6 +325,7 @@ fn letter(ui: &mut egui::Ui, here: &mut Here, st: &State, phone: bool) {
         });
         ui.add_space(26.);
     });
+    act
 }
 
 fn written(ui: &mut egui::Ui, l: &Letter) {
