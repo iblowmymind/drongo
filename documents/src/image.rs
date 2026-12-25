@@ -1,0 +1,188 @@
+//! The pictures in bitmap frames: rows of dots with their number to the
+//! meter, kept in a segment of their own.
+use super::draw::Picture;
+use super::stroke::Area;
+use super::zone::Node;
+use super::text::Color;
+use super::{long, word, words, DocumentError, Result, PAGE};
+
+const SEAL: u16 = 0x5BA0;
+/// The words before a picture's dots.
+const HEADER: usize = 16;
+/// Where a frame's words about its picture begin.
+const TRAIT: usize = 14;
+/// And the color of its dots.
+pub(super) const IMAGE_COLOR: usize = TRAIT + 8;
+
+/// Where a picture stands in its frame, across or down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Side {
+    Begin,
+    Center,
+    End,
+}
+
+impl Side {
+    /// 1 is the center, 2 the right or bottom, 3 the left or top.
+    fn read(bits: u16) -> Option<Side> {
+        match bits & 3 {
+            0 => None,
+            1 => Some(Side::Center),
+            2 => Some(Side::End),
+            _ => Some(Side::Begin),
+        }
+    }
+
+    fn place(self, room: i32, len: i32) -> i32 {
+        match self {
+            Side::Begin => 0,
+            Side::Center => (room - len) / 2,
+            Side::End => room - len,
+        }
+    }
+}
+
+/// How large a picture is shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Fit {
+    /// By its own dots to the inch, or by these.
+    Resolution(u16),
+    /// At a percentage of its own size.
+    Percent { scale: u16, across: Side, down: Side },
+    /// As large as the frame allows without changing its shape.
+    Whole,
+    /// As large as the frame.
+    Stretched,
+}
+
+/// A picture in its frame.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Framed {
+    pub area: Area,
+    fit: Fit,
+    number: usize,
+    segment: u16,
+    /// What its dots are drawn with, in the document's table of colors.
+    pub color: u16,
+}
+
+impl Framed {
+    pub fn read(node: Node<'_>, area: Area) -> Result<Option<Framed>> {
+        const NONE: u16 = 0xFFFF;
+        let w = |at: usize| node.word(TRAIT + at);
+        let looks = w(0)?;
+        if w(1)? == NONE {
+            return Ok(None);
+        }
+        let fit = match (Side::read(looks >> 14), Side::read(looks >> 12)) {
+            (None, None) => Fit::Resolution(w(7)?),
+            (Some(across), Some(down)) => Fit::Percent { scale: looks >> 2 & 0x3FF, across, down },
+            (None, Some(_)) => Fit::Whole,
+            (Some(_), None) => Fit::Stretched,
+        };
+        Ok(Some(Framed { area, fit, number: w(1)?.into(), segment: w(2)?, color: node.word(IMAGE_COLOR)? }))
+    }
+}
+
+/// Meters between dots, as two numbers.
+type Pitch = [usize; 2];
+
+const POINTS_TO_THE_METER: usize = 720_000;
+/// A point is 254 of 720,000 parts of a meter.
+const POINT: usize = 254;
+
+struct Dots<'a> {
+    width: usize,
+    height: usize,
+    pitch: [Pitch; 2],
+    /// Bits from row to row.
+    row: usize,
+    dots: &'a [u8],
+}
+
+impl<'a> Dots<'a> {
+    fn read(segment: &'a [u8], number: usize) -> Result<Dots<'a>> {
+        let damaged = || DocumentError::Damaged("a picture");
+        let index = words(segment.get(..PAGE).ok_or_else(damaged)?);
+        // A segment begins with the first page and the pages of each picture.
+        let page = long(&index, number.checked_mul(4).ok_or_else(damaged)?)?;
+        let bytes = page.checked_mul(PAGE).and_then(|at| segment.get(at..)).ok_or_else(damaged)?;
+        let head = words(bytes.get(..2 * HEADER).ok_or_else(damaged)?);
+        let w = |at| word(&head, at).map(usize::from);
+        if word(&head, 0)? != SEAL {
+            return Err(damaged());
+        }
+        let dots = Dots {
+            width: w(9)?,
+            height: w(10)?,
+            pitch: [[long(&head, 1)?, long(&head, 3)?], [long(&head, 5)?, long(&head, 7)?]],
+            row: w(11)?,
+            dots: &bytes[2 * HEADER..],
+        };
+        const BLACK_AND_WHITE: usize = 1;
+        if w(12)? != BLACK_AND_WHITE || dots.width > dots.row || dots.pitch.as_flattened().contains(&0) || dots.row * dots.height > dots.dots.len() * 8 {
+            return Err(damaged());
+        }
+        Ok(dots)
+    }
+
+    fn black(&self, x: usize, y: usize) -> bool {
+        let at = y * self.row + x;
+        self.dots[at / 8] << (at % 8) & 0x80 != 0
+    }
+}
+
+/// The pictures of a document, by the segment they are in.
+pub(super) struct Images(Vec<(u16, Vec<u8>)>);
+
+impl Images {
+    pub fn new(segments: &[(u16, &[u8])]) -> Images {
+        /// Those before hold the pages, the text and the style sheets.
+        const FIRST: u16 = 5;
+        Images(segments.iter().filter(|s| s.0 >= FIRST).map(|&(id, bytes)| (id, bytes.to_vec())).collect())
+    }
+
+    /// Draws a picture in its frame. One that is damaged stays away, as in
+    /// the real software.
+    pub fn draw(&self, picture: &mut Picture, framed: Framed, color: Color) {
+        let Some((_, segment)) = self.0.iter().find(|s| s.0 == framed.segment) else { return };
+        let Ok(dots) = Dots::read(segment, framed.number) else { return };
+        let Area { x, y, width, height } = framed.area;
+        let (Ok(room_across), Ok(room_down)) = (usize::try_from(width), usize::try_from(height)) else { return };
+        if room_across == 0 || room_down == 0 {
+            return;
+        }
+        let [mut across, mut down] = dots.pitch;
+        match framed.fit {
+            Fit::Resolution(0) | Fit::Percent { scale: 0 | 100, .. } => {}
+            Fit::Resolution(inch) => (across, down) = ([POINT, usize::from(inch) * 10_000], [POINT, usize::from(inch) * 10_000]),
+            Fit::Percent { scale, .. } => {
+                across[1] = across[1] * 100 / usize::from(scale);
+                down[1] = down[1] * 100 / usize::from(scale);
+            }
+            Fit::Whole => {
+                let parts = (dots.width * POINTS_TO_THE_METER / room_across).max(dots.height * POINTS_TO_THE_METER / room_down);
+                (across, down) = ([POINT, parts], [POINT, parts]);
+            }
+            Fit::Stretched => (across, down) = ([POINT, dots.width * POINTS_TO_THE_METER / room_across], [POINT, dots.height * POINTS_TO_THE_METER / room_down]),
+        }
+        let shown = |len: usize, [part, whole]: Pitch| (len * part * POINTS_TO_THE_METER).checked_div(whole * POINT / 2).unwrap_or(0).div_ceil(2);
+        let [wide, high] = [shown(dots.width, across), shown(dots.height, down)];
+        let len = |n: usize| i32::try_from(n).unwrap_or(i32::MAX / 2);
+        let (left, top) = match framed.fit {
+            Fit::Percent { across, down, .. } => (across.place(width, len(wide)), down.place(height, len(high))),
+            Fit::Whole => (Side::Center.place(width, len(wide)), Side::Center.place(height, len(high))),
+            Fit::Resolution(_) | Fit::Stretched => (0, 0),
+        };
+        let place = |room: i32, begin: i32, size: usize| {
+            (begin.max(0)..room).filter_map(move |at| Some((at, usize::try_from(at - begin).ok().filter(|&n| n < size)?)))
+        };
+        for (row, down) in place(height, top, high) {
+            for (column, across) in place(width, left, wide) {
+                if dots.black(across * dots.width / wide, down * dots.height / high) {
+                    picture.set(x + column, y + row, color);
+                }
+            }
+        }
+    }
+}

@@ -10,6 +10,7 @@ mod draw;
 mod extract;
 mod family;
 pub mod icon;
+mod image;
 mod layout;
 mod lexicon;
 mod older;
@@ -36,6 +37,7 @@ pub use draw::{Picture, View};
 pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 
+use image::Images;
 use layout::Layout;
 use place::{Item, Placing};
 use shape::Point;
@@ -167,6 +169,7 @@ pub struct Missing {
 pub struct Document {
     zone: Zone,
     text: Text,
+    images: Images,
     pages: Vec<Page>,
 }
 
@@ -176,7 +179,7 @@ impl Document {
         let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
         let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
-        Ok(Document { zone, text, pages })
+        Ok(Document { zone, text, images: Images::new(&segments), pages })
     }
 
     pub fn pages(&self) -> usize {
@@ -208,7 +211,8 @@ impl Document {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
         let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string());
-        for item in Placing::page(&self.zone, self.page(n)?)? {
+        for (item, clip) in Placing::page(&self.zone, self.page(n)?, size)? {
+            picture.cut(clip);
             match item {
                 Item::Text(block) => {
                     for line in layout.block(&block)? {
@@ -216,8 +220,9 @@ impl Document {
                     }
                 }
                 Item::Fill(area, color) => picture.fill(area, self.text.color(color)),
-                Item::Shape { shape, x, y, clip } => {
-                    Tracer { picture: &mut picture, origin: Point { x, y }, clip, color: &|n| self.text.color(n) }.draw(&shape);
+                Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
+                Item::Shape { shape, x, y } => {
+                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n) }.draw(&shape);
                 }
             }
         }

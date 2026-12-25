@@ -499,18 +499,12 @@ pub(super) struct Tracer<'a> {
     pub picture: &'a mut Picture,
     /// Where the corner of the shape's box is.
     pub origin: Point,
-    /// The frame the shape is in, which nothing leaves.
-    pub clip: Area,
     pub color: &'a dyn Fn(u16) -> [u8; 3],
 }
 
 impl Tracer<'_> {
     fn fill(&mut self, area: Area, paint: Paint) {
-        let left = area.x.max(self.clip.x);
-        let top = area.y.max(self.clip.y);
-        let right = (area.x + area.width).min(self.clip.x + self.clip.width);
-        let bottom = (area.y + area.height).min(self.clip.y + self.clip.height);
-        self.picture.paint(Area { x: left, y: top, width: right - left, height: bottom - top }, paint);
+        self.picture.paint(area, paint);
     }
 
     /// How an area is filled. The workstation draws grays, and textures on
@@ -565,7 +559,7 @@ impl Tracer<'_> {
         };
         let first = pixel(highest.y);
         let mut edges = [next(0, first), next(1, first)];
-        for row in first..bottom.min(self.clip.y + self.clip.height) {
+        for row in first..bottom.min(self.picture.bottom()) {
             if row > first {
                 for (side, edge) in edges.iter_mut().enumerate() {
                     if edge.end > row {

@@ -26,8 +26,6 @@ pub(super) enum Figure {
 pub(super) enum Content {
     /// A scanned or painted picture.
     Image,
-    /// A CUSP button.
-    Button,
     /// A drawing of Pro Illustrator or its relatives.
     Illustration,
     /// A picture the document only refers to.
@@ -47,6 +45,8 @@ pub(super) enum Kind {
     Anchored,
     TextFrame,
     GraphicsFrame,
+    /// A CUSP button, which holds its label as a graphics frame holds shapes.
+    Button,
     TableFrame,
     Table,
     /// A column of a table, with the columns it is divided into.
@@ -76,7 +76,7 @@ impl From<u16> for Kind {
             6 => Kind::Page,
             27 | 30 | 32 | 37 => Kind::Chart,
             28 => Kind::Framed(Content::Image),
-            29 => Kind::Framed(Content::Button),
+            29 => Kind::Button,
             33 => Kind::Drawn(Figure::Curve),
             34 => Kind::Drawn(Figure::Ellipse),
             35 => Kind::GraphicsFrame,
@@ -143,7 +143,7 @@ impl Node<'_> {
     pub fn child(&self) -> Result<Option<Ref>> {
         match self.kind {
             Kind::Page | Kind::Column | Kind::List | Kind::Table | Kind::TableColumn | Kind::Columns | Kind::Row | Kind::Rows => self.link(6),
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Chart => self.link(14),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Chart => self.link(14),
             Kind::Anchored => self.link(18),
             Kind::Filler | Kind::Text | Kind::Heading | Kind::Cell | Kind::Drawn(_) | Kind::Framed(_) | Kind::Other(_) => Ok(None),
         }
@@ -153,7 +153,7 @@ impl Node<'_> {
     /// about its border and background begin.
     pub fn frame(&self) -> Option<(usize, usize)> {
         match self.kind {
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Framed(Content::Button | Content::Illustration | Content::Referred) => Some((18, 20)),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Framed(Content::Illustration | Content::Referred) => Some((18, 20)),
             Kind::Framed(Content::Image | Content::Equation) => Some((24, 26)),
             _ => None,
         }
@@ -166,7 +166,7 @@ impl Node<'_> {
             // These run across, so their height comes first.
             Kind::Columns | Kind::Row => Ok(Size { width: self.points(5)?, height: self.points(4)? }),
             Kind::Text | Kind::Heading | Kind::Cell => across(9),
-            Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Framed(_) | Kind::Chart | Kind::Drawn(_) => across(6),
+            Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Framed(_) | Kind::Chart | Kind::Drawn(_) => across(6),
             Kind::Anchored => across(7),
             Kind::Other(_) => Ok(Size { width: 0, height: 0 }),
         }

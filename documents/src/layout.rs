@@ -3,7 +3,7 @@
 //! its width on paper, where it stands by its width on the screen.
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, TAB};
+use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::Block;
 use super::{DocumentError, Face, Lexicon, Resources, Result};
 use std::collections::HashSet;
@@ -86,6 +86,19 @@ struct Fold {
     hyphen: Option<Style>,
 }
 
+/// Points from the block's left edge to the edges of its text.
+#[derive(Clone, Copy)]
+struct Limits {
+    column: i32,
+    right: i32,
+}
+
+impl Block {
+    fn limits(&self, paragraph: &Paragraph) -> Limits {
+        Limits { column: self.left, right: self.size.width - paragraph.right - self.right }
+    }
+}
+
 /// Micas in a thousand points.
 const MICAS: i32 = 35_277;
 
@@ -116,6 +129,20 @@ struct Stop {
     first: usize,
 }
 
+impl Stop {
+    /// Where the text after the tab ends once it has moved to its stop, if
+    /// it ends at `now` before.
+    fn end(&self, now: i32) -> i32 {
+        let wide = now - self.text.mica;
+        let before = match self.kind {
+            TabKind::Left => return now,
+            TabKind::Center => wide / 2,
+            TabKind::Right | TabKind::Decimal => wide,
+        };
+        (self.at.mica - before).max(self.from.mica) + wide
+    }
+}
+
 /// The keyboard's hyphen and dollar are shown by other characters.
 fn shown(code: u16) -> u16 {
     match code {
@@ -138,37 +165,65 @@ impl<'a> Layout<'a> {
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
         let text = self.characters(self.text.block(block.at));
         let mut lines = Vec::new();
-        let mut at = 0;
+        let before = self.characters(self.text.before(block.at));
+        // The new line that ended the last line of the block before.
+        let mut at = usize::from(before.last().is_some_and(|c| c.code != NEW_LINE) && text.first().is_some_and(|c| c.code == NEW_LINE));
         let mut y = block.y + block.top;
+        let mut hung = self.hung(block, &before)?;
         while at < text.len() && lines.len() < block.lines {
-            let paragraph = self.text.paragraphs.get(usize::from(text[at].paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
+            let paragraph = self.paragraph(&text[at])?;
             let first = text[at].code == NEW_PARAGRAPH;
-            let right = block.size.width - paragraph.right - block.right;
-            let (mut line, next, mut end) = self.line(&text, at, paragraph, block.left, right)?;
+            let limits = block.limits(paragraph);
+            let (mut line, next, mut end) = self.line(&text, at, paragraph, limits, &mut hung)?;
             // A block counts one line more than its text fills when only an
             // anchor is left for its last line.
             let anchors_follow = lines.len() + 2 == block.lines;
             let runs_on = next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
-                end = End::Full;
-                self.hyphened(&mut line, text.last());
-                line = Self::trimmed(line);
+                // The next block's first character can be the new line that ends this one.
+                end = if self.text.after(block.at) == Some(NEW_LINE) { End::Ended } else { End::Full };
+                self.hyphened(&mut line, text.last(), self.text.after(block.at));
+                line = Self::trimmed(line, 2);
+            }
+            if text.get(next).is_some_and(|c| c.code == NEW_PARAGRAPH) {
+                hung = None;
             }
             let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
-            Self::align(&mut line, paragraph, right, if last { End::Ended } else { end });
+            Self::align(&mut line, paragraph, limits.right, if last { End::Ended } else { end });
             if first {
                 y += paragraph.before;
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..y + height });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height) });
             y += height;
+            // A new line at the end of a paragraph leaves an empty one.
+            if last && next.checked_sub(1).is_some_and(|i| i > at && text[i].code == NEW_LINE) {
+                lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y });
+                y += height;
+            }
             if last {
                 y += paragraph.after;
             }
             at = next;
         }
         Ok(lines)
+    }
+
+    /// Where a paragraph that goes on from the block before has its lines
+    /// begin.
+    fn hung(&self, block: &Block, before: &[Character]) -> Result<Option<Along>> {
+        let mut hung = None;
+        let mut at = 0;
+        while before[at..].iter().any(|c| c.code == PARAGRAPH_TAB) {
+            let paragraph = self.paragraph(&before[at])?;
+            at = self.line(before, at, paragraph, block.limits(paragraph), &mut hung)?.1;
+        }
+        Ok(hung)
+    }
+
+    fn paragraph(&self, c: &Character) -> Result<&'a Paragraph> {
+        self.text.paragraphs.get(usize::from(c.paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))
     }
 
     /// The characters of a block that take part in its lines.
@@ -205,7 +260,7 @@ impl<'a> Layout<'a> {
     /// The faces nothing can be shown of, with characters in the text.
     pub fn missing(&self) -> HashSet<Face> {
         let used: HashSet<(u16, u8)> = self.characters(&self.text.items).into_iter()
-            .filter(|c| !matches!(c.code, NEW_PARAGRAPH | NEW_LINE | TAB))
+            .filter(|c| !matches!(c.code, NEW_PARAGRAPH | NEW_LINE | TAB | PARAGRAPH_TAB))
             .map(|c| (c.style, shown(c.code).to_be_bytes()[0]))
             .collect();
         used.into_iter().filter_map(|(style, set)| {
@@ -232,12 +287,16 @@ impl<'a> Layout<'a> {
     }
 
     /// One line from `begin`: its characters, where the next line begins
-    /// and how this one ended.
-    fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, column: i32, right: i32) -> Result<(Vec<Placed<'a>>, usize, End)> {
+    /// and how this one ended. `hung` is where a paragraph tab has the
+    /// paragraph's further lines begin.
+    fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, Limits { column, right }: Limits, hung: &mut Option<Along>) -> Result<(Vec<Placed<'a>>, usize, End)> {
         let limit = micas(right);
         let left = column + paragraph.left;
         let mut line: Vec<Placed<'a>> = Vec::new();
         let mut now = Along { mica: micas(left), pixel: left };
+        if let Some(hung) = hung.filter(|h| h.mica > now.mica) {
+            now = hung;
+        }
         let mut stop: Option<Stop> = None;
         let mut fold: Option<Fold> = None;
         // For each character of the line, its place in the text and the
@@ -254,9 +313,20 @@ impl<'a> Layout<'a> {
                 }
                 NEW_PARAGRAPH => return Ok((line, at, End::Ended)),
                 NEW_LINE => return Ok((line, at + 1, End::Ended)),
-                TAB => {
-                    let next = Self::tab(paragraph, column, now);
-                    let width = if next.0 == TabKind::Left { next.1.pixel - now.pixel } else { 0 };
+                TAB | PARAGRAPH_TAB => {
+                    if let Some(passed) = stop.filter(|s| s.first == line.len()) {
+                        now = passed.at;
+                    }
+                    let mut next = Self::tab(paragraph, column, now);
+                    if code == PARAGRAPH_TAB && hung.is_none_or(|h| h.mica < next.1.mica) {
+                        *hung = Some(next.1);
+                    }
+                    // Where the whole line moves, a tab is as wide as its mark.
+                    const MARK: i32 = 9;
+                    if paragraph.alignment != Alignment::Left {
+                        next = (TabKind::Left, Along { mica: now.mica + micas(MARK), pixel: now.pixel + MARK });
+                    }
+                    let width = next.1.pixel - now.pixel;
                     let (glyph, raised) = self.glyph(&style, SPACE);
                     line.push(Placed { x: now.pixel, width, glyph, style, raised, role: Role::Tab });
                     ends.push((at, now.mica));
@@ -272,7 +342,11 @@ impl<'a> Layout<'a> {
                     at += 1;
                     continue;
                 }
-                POINT if stop.as_ref().is_some_and(|s| s.kind == TabKind::Decimal) => stop = None,
+                POINT if stop.as_ref().is_some_and(|s| s.kind == TabKind::Decimal) => {
+                    if let Some(passed) = stop.take().filter(|s| s.first == line.len()) {
+                        now = passed.at;
+                    }
+                }
                 _ => {}
             }
             if code == SOFT_HYPHEN {
@@ -285,11 +359,17 @@ impl<'a> Layout<'a> {
             let (glyph, raised) = self.glyph(&style, code);
             let missing = i32::from(style.face.size) / 2 + 2;
             let (width, mica) = glyph.map_or((missing, micas(missing)), |g| if over { (0, 0) } else { (g.width, g.mica) });
-            if now.mica + mica > limit && !line.is_empty() {
-                // Spaces at the end of a full line are passed over.
+            let end = now.mica + mica;
+            let end = stop.as_ref().map_or(end, |s| s.end(end));
+            if end > limit && !line.is_empty() {
+                // Two spaces at the end of a full line are passed over, and
+                // no more.
                 if code == SPACE {
-                    let spaces = text[at..].iter().take(2).take_while(|c| c.code == SPACE).count();
-                    return Ok((Self::trimmed(line), at + spaces, End::Full));
+                    let fitted = line.len();
+                    let line = Self::trimmed(line, 2);
+                    let end = at - (fitted - line.len());
+                    let spaces = text[end..].iter().take(2).take_while(|c| c.code == SPACE).count();
+                    return Ok((line, end + spaces, End::Full));
                 }
                 if let Some(Fold { count, next, hyphen }) = self.divide(text, begin, fold, &ends, paragraph, limit).or(fold) {
                     line.truncate(count);
@@ -298,7 +378,7 @@ impl<'a> Layout<'a> {
                         let width = glyph.map_or(0, |g| g.width);
                         line.push(Placed { x: last.x + last.width, width, glyph, style, raised, role: Role::Text });
                     }
-                    return Ok((Self::trimmed(line), next, End::Full));
+                    return Ok((Self::trimmed(line, 2), next, End::Full));
                 }
                 return Ok((line, at, End::Full));
             }
@@ -323,8 +403,8 @@ impl<'a> Layout<'a> {
     }
 
     /// A word divided between two blocks is stored without its hyphen.
-    fn hyphened(&self, line: &mut Vec<Placed<'a>>, last: Option<&Character>) {
-        let (Some(end), Some(last)) = (line.last(), last.filter(|c| letter(c.code))) else { return };
+    fn hyphened(&self, line: &mut Vec<Placed<'a>>, last: Option<&Character>, after: Option<u16>) {
+        let (Some(end), Some(last)) = (line.last(), last.filter(|c| letter(c.code) && after.is_some_and(letter))) else { return };
         let Some(style) = self.text.styles.get(usize::from(last.style)) else { return };
         let (glyph, raised) = self.glyph(style, HYPHEN);
         let width = glyph.map_or(0, |g| g.width);
@@ -362,19 +442,22 @@ impl<'a> Layout<'a> {
     }
 
     /// The stop after `now`: one of the paragraph's, or the next multiple of
-    /// its default. Both count from the column's own edge.
+    /// its default. Both count from the column's own edge, in whole micas for
+    /// each distance.
     fn tab(paragraph: &Paragraph, column: i32, now: Along) -> (TabKind, Along) {
-        // A stop's micas are cut to whole ones, so its pixel is one less.
-        let along = |points: i32| Along { mica: micas(points), pixel: points - 1 };
-        if let Some(tab) = paragraph.tabs.iter().find(|t| micas(column + t.at) > now.mica) {
-            return (tab.kind, along(column + tab.at));
+        let along = |mica: i32| Along { mica, pixel: points(mica) };
+        let edge = micas(column);
+        let mut at = edge;
+        let mut before = 0;
+        for tab in &paragraph.tabs {
+            at += micas(tab.at - before);
+            before = tab.at;
+            if at > now.mica {
+                return (tab.kind, along(at));
+            }
         }
-        let each = paragraph.default_tab.max(1);
-        let mut at = column + each;
-        while micas(at) <= now.mica {
-            at += each;
-        }
-        (TabKind::Left, along(at))
+        let each = micas(paragraph.default_tab).max(1);
+        (TabKind::Left, along(edge + ((now.mica - edge) / each + 1) * each))
     }
 
     /// Moves the text after a tab to its stop, and says where it ends.
@@ -399,10 +482,10 @@ impl<'a> Layout<'a> {
         Along { mica: begin.mica + wide.mica, pixel: begin.pixel + wide.pixel }
     }
 
-    fn trimmed(mut line: Vec<Placed<'a>>) -> Vec<Placed<'a>> {
-        while line.last().is_some_and(|c| c.role == Role::Pad) {
-            line.pop();
-        }
+    /// A line without its last spaces, of which at most `most` go.
+    fn trimmed(mut line: Vec<Placed<'a>>, most: usize) -> Vec<Placed<'a>> {
+        let spaces = line.iter().rev().take(most).take_while(|c| c.role == Role::Pad).count();
+        line.truncate(line.len() - spaces);
         line
     }
 

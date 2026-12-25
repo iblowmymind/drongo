@@ -12,6 +12,17 @@ pub(super) struct Area {
     pub height: i32,
 }
 
+impl Area {
+    /// The part that is also in another area.
+    pub fn within(self, other: Area) -> Area {
+        let x = self.x.max(other.x);
+        let y = self.y.max(other.y);
+        let right = (self.x + self.width).min(other.x + other.width);
+        let bottom = (self.y + self.height).min(other.y + other.height);
+        Area { x, y, width: (right - x).max(0), height: (bottom - y).max(0) }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Pattern {
     Solid,
@@ -84,6 +95,18 @@ impl Stroke {
     /// The four lines around an area, centered on its edges and meeting
     /// at the corners.
     pub fn around(&self, area: Area) -> Vec<Area> {
+        let corner = if self.pattern == Pattern::Double { 2 * (self.width / 2) } else { self.width };
+        self.meeting(area, corner)
+    }
+
+    /// The same around a table, where the last corner of a line of odd
+    /// width stays a pixel short.
+    pub fn around_table(&self, area: Area) -> Vec<Area> {
+        self.meeting(area, 2 * (self.width / 2))
+    }
+
+    /// Four lines around an area, each longer than its side by `corner`.
+    fn meeting(&self, area: Area, corner: i32) -> Vec<Area> {
         let half = self.width / 2;
         let Area { x, y, width, height } = area;
         [
@@ -91,6 +114,26 @@ impl Stroke {
             (x - half, y + height, Direction::Across, width),
             (x, y - half, Direction::Down, height),
             (x + width, y - half, Direction::Down, height),
-        ].into_iter().flat_map(|(x, y, direction, len)| self.line(x, y, direction, len + 2 * half)).collect()
+        ].into_iter().flat_map(|(x, y, direction, len)| self.line(x, y, direction, len + corner)).collect()
+    }
+
+    /// The border of a button: a line around it with its corners cut.
+    pub fn button(&self, area: Area) -> Vec<Area> {
+        if self.pattern != Pattern::Solid {
+            return self.around(area);
+        }
+        let line = self.width;
+        let half = line / 2;
+        let Area { x, y, width, height } = area;
+        let (x, y, width, height) = (x - half, y - half, width + 2 * half, height + 2 * half);
+        let cut = (width.min(height) / 8).max(4);
+        (0..height).flat_map(|row| {
+            // Counted from the nearer edge, as the two halves mirror.
+            let from_edge = row.min(height - 1 - row);
+            let begin = (cut - from_edge).max(0);
+            let end = if from_edge < line { (width + 1) / 2 } else { (cut + line + 1 - from_edge).max(line) };
+            let across = |x, width| Area { x, y: y + row, width, height: 1 };
+            [across(x + begin, end - begin), across(x + width - end, end - begin)]
+        }).collect()
     }
 }

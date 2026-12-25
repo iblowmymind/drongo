@@ -99,19 +99,19 @@ Drawn from the editor's code but not yet seen beside the real screen: divided co
 
 ## The sample documents that ship with the software
 
-Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error, not yet that it looks as it should. "Identical" means no pixel differs from the version the document came with.
+Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real GVWin 2.2, which converts older documents as it opens them; none has been compared in its own version yet. The window shows the upper left 688 by 950 pixels of a page, so nothing beyond that is compared. "Identical" means that no pixel of what it shows differs, on any page.
 
-| Came with | Different documents | Opened | Compared | Identical |
-|---|---|---|---|---|
-| VP 1.0.2 (training floppies) | 169 | 169 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 209 | 209 | 0 | 0 |
-| XWS 3.x | 333 | 333 | 0 | 0 |
-| GVWin 1.x | 217 | 217 | 0 | 0 |
-| GVWin 2.x | 172 | 172 | 0 | 0 |
-| GVX 1.x | 197 | 197 | 0 | 0 |
-| GVX 2.x | 88 | 88 | 0 | 0 |
+| Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
+|---|---|---|---|---|---|---|
+| VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 96 | 41 | 771 | 642 |
+| XWS 3.x | 333 | 333 | 147 | 49 | 484 | 334 |
+| GVWin 1.x | 217 | 217 | 0 | 0 | 0 | 0 |
+| GVWin 2.x | 172 | 172 | 172 | 123 | 417 | 330 |
+| GVX 1.x | 197 | 197 | 0 | 0 | 0 | 0 |
+| GVX 2.x | 88 | 88 | 0 | 0 | 0 | 0 |
 
-Star 5's documents are of another kind of file, which Drongo does not read yet.
+GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them. Star 5's documents are of another kind of file, which Drongo does not read yet.
 
 ## Where the versions come from
 

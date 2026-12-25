@@ -5,13 +5,16 @@ use super::*;
 /// Files made for these tests; none of it comes from Xerox's software.
 pub(crate) mod made {
     /// The characters of a test, with `|` for a new paragraph, `/` for a
-    /// tab, `#` for the page number and `^` for a tilde accent.
+    /// tab, `#` for the page number, `^` for a tilde accent, `>` for a
+    /// paragraph tab and `;` for a new line.
     fn text(s: &str) -> Vec<u8> {
         s.bytes().map(|b| match b {
             b'|' => 0x1D,
             b'/' => 0x09,
             b'#' => 0x87,
             b'^' => 0xC4,
+            b'>' => 0x89,
+            b';' => 0x0D,
             other => other,
         }).collect()
     }
@@ -63,9 +66,58 @@ pub(crate) mod made {
 
     /// A document with one block of 100 points by 60.
     pub fn document(content: &str, look: u8, family: u16) -> Vec<u8> {
+        high(60, content, look, family)
+    }
+
+    /// The same with a block of this height.
+    pub fn high(height: u16, content: &str, look: u8, family: u16) -> Vec<u8> {
         let mut tree = Tree::new();
-        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, height, 0, 0, 0, 0]);
         with_text(tree.page(block), block, content, look, family)
+    }
+
+    /// The same with the page's columns in a list below a frame 20 points
+    /// high that stands across all of them.
+    pub fn below_a_frame(content: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 40, 0, 0, 0, 0]);
+        let column = tree.node(2, &[0, 0, 0, 0, 100, 40, block]);
+        let side = tree.node(3, &[0, column, 0, 0, 10, 40, 0]);
+        let columns = tree.node(4, &[0, 0, 0, 0, 40, 120, side]);
+        let anchor = tree.node(54, &[0, columns, 0, 0, 0, 0, 0, 120, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let body = tree.node(4, &[0, 0, 0, 0, 120, 60, anchor]);
+        let top = tree.node(3, &[0, body, 0, 0, 120, 10, 0]);
+        let page = tree.node(6, &[0, 0, 0, 0, 120, 80, top]);
+        tree.0[5] = tree.node(0, &[0, 0, 0, 0, 0, 0, 1, 0, page, 7]);
+        with_text(tree.0, block, content, LEFT, 1)
+    }
+
+    /// A document with a frame of 20 points by 12 that shows a picture of 4
+    /// dots by 2, one to the point: black at its corners above, between
+    /// them below. `looks` says how large and where.
+    pub fn picture(looks: u16) -> Vec<u8> {
+        const SEGMENT: u16 = 10;
+        let mut tree = Tree::new();
+        let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, SEGMENT, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
+        let mut image = vec![0; 256];
+        (image[0], image[2]) = (1, 1);
+        let point = [254, 0, 64_640, 10];
+        image.extend([&[0x5BA0][..], &point, &point, &[4, 2, 16, 1, 0, 1, 0, 0x9000, 0x6000]].concat());
+        let page = tree.page(anchor);
+        let text = text_of(&[(BLOCK, block, Vec::new())], 1, (LEFT, RIGHT_TAB), [0; 4]);
+        stored(&[(0, &page), (1, &text), (SEGMENT, &image)])
+    }
+
+    /// A frame with a border of two points, wider than its column between
+    /// margins of 10 points and 20.
+    pub fn wide_frame() -> Vec<u8> {
+        let mut tree = Tree::new();
+        let frame = tree.node(35, &[0, 0, 0, 0, 0, 0, 100, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1 << 12, 1, 0]);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 20, 0, 10, 20, 0, 0, 0, 0, 0, 0, frame]);
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
+        with_text(tree.page(anchor), block, "", LEFT, 1)
     }
 
     /// A line of one point, and none.
@@ -79,16 +131,22 @@ pub(crate) mod made {
     /// lower left has the text. `after` is the look of the first column's
     /// line and the first row's.
     pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
-        table_of(content, divided, after, false)
+        table_of(content, divided, after, false, 1 << 12)
     }
 
     /// The table with the left cell in a row of its own within the row, as
     /// a divided column has it.
     pub fn row_in_row(content: &str) -> Vec<u8> {
-        table_of(content, false, THIN, true)
+        table_of(content, false, THIN, true, 1 << 12)
     }
 
-    fn table_of(content: &str, divided: bool, after: u16, inner: bool) -> Vec<u8> {
+    /// The table as older documents have it, with a border of its own in
+    /// place of its frame's.
+    pub fn bordered() -> Vec<u8> {
+        table_of("", false, NONE, false, 0)
+    }
+
+    fn table_of(content: &str, divided: bool, after: u16, inner: bool, border: u16) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
         // but the second, to its next neighbor.
@@ -113,7 +171,7 @@ pub(crate) mod made {
         let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
         let whole = tree.node(46, &[0, rows, 0, 0, 80, 10, columns]);
         let table = tree.node(44, &[0, 0, 0, 0, 80, 50, whole, 0, 0, 0, 0, THIN]);
-        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, 80, 50, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, 1 << 12, 1, 0]);
+        let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, 80, 50, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, 2, border, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         with_text(tree.page(anchor), cell, content, LEFT, 1)
     }
@@ -223,7 +281,11 @@ pub(crate) mod made {
         with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
     }
 
-    fn with_runs(zone: Vec<u16>, runs: &[(u16, u16, Vec<u8>)], family: u16, (look, tab): (u8, u8), other: [u16; 4]) -> Vec<u8> {
+    fn with_runs(zone: Vec<u16>, runs: &[(u16, u16, Vec<u8>)], family: u16, looks: (u8, u8), other: [u16; 4]) -> Vec<u8> {
+        stored(&[(0, &zone), (1, &text_of(runs, family, looks, other))])
+    }
+
+    fn text_of(runs: &[(u16, u16, Vec<u8>)], family: u16, (look, tab): (u8, u8), other: [u16; 4]) -> Vec<u16> {
         // The header and tables take the first page, the text the second.
         let mut words = vec![0; 512];
         let shape: [u8; 20] = [19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, look, 0, 0, 160, 1, 0x90 | tab, 0];
@@ -262,7 +324,7 @@ pub(crate) mod made {
         for (i, b) in content.chunks(2).enumerate() {
             words[256 + i] = u16::from(b[0]) << 8 | u16::from(*b.get(1).unwrap_or(&0));
         }
-        stored(&[(0, &zone), (1, &words)])
+        words
     }
 
     /// The document as GlobalView for X writes it: numbers with their high
@@ -596,6 +658,47 @@ fn the_number_of_a_footnote_is_shown_and_its_paragraph_goes_on_in_the_next_block
 }
 
 #[test]
+fn a_new_line_at_the_beginning_of_a_block_ends_the_last_line_of_the_one_before() {
+    let lines = drawn(&flowing("|ab cd", 1, ";ef"), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines, [vec![10, 20, 40, 50], vec![10, 20]]);
+}
+
+#[test]
+fn a_paragraph_tab_has_the_further_lines_begin_at_its_stop() {
+    let lines = drawn(&document("|a>bcd efg hij", LEFT, 1), &[pictures(1, 10, TEN)]);
+    // Its stop is a right one, so the text before it ends there.
+    assert_eq!(lines, [vec![10, 19, 29, 39, 59, 69, 79], vec![59, 69, 79]]);
+}
+
+#[test]
+fn a_tab_in_a_centered_line_is_as_wide_as_its_mark() {
+    let lines = drawn(&document("|a/b", CENTERED, 1), &[pictures(1, 10, TEN)]);
+    assert_eq!(lines[0][1] - lines[0][0], 19);
+}
+
+#[test]
+fn only_two_spaces_at_the_end_of_a_full_line_are_passed_over() {
+    let line = |content| drawn(&document(content, CENTERED, 1), &[pictures(1, 10, TEN)]).remove(0);
+    let spaces = " ".repeat(12);
+    // Ten places fit; of its eight spaces six stay and move the text.
+    assert_eq!(line(&format!("|ab{spaces}")), line("|ab      "));
+}
+
+#[test]
+fn text_is_cut_off_where_its_block_ends() {
+    // The row above the baseline, 9 points down, has all there is to see.
+    let lines = |height| drawn(&made::high(height, "|ab", LEFT, 1), &[pictures(1, 10, TEN)]).len();
+    assert_eq!([lines(8), lines(9)], [0, 1]);
+}
+
+#[test]
+fn columns_stand_below_a_frame_across_all_of_them() {
+    let rows = |file: &[u8]| inked(file).into_iter().map(|(y, first, _)| (y, first)).collect::<Vec<_>>();
+    let alone: Vec<_> = rows(&document("|ab", LEFT, 1)).into_iter().map(|(y, x)| (y + 20, x)).collect();
+    assert_eq!(rows(&made::below_a_frame("|ab")), alone);
+}
+
+#[test]
 fn a_word_divided_between_two_blocks_gets_its_hyphen() {
     let lines = drawn(&flowing("|ab cd", 1, "ef"), &[pictures(1, 10, TEN)]);
     assert_eq!(lines[0], [10, 20, 80, 90, 100]);
@@ -729,6 +832,29 @@ fn a_table_has_its_border_inside_and_its_lines_between_columns_and_rows() {
         (40, vec![15, 95]), (41, between),
         (58, vec![15, 95]), (60, vec![]),
     ]);
+}
+
+#[test]
+fn an_older_table_draws_its_own_border_as_far_as_its_frame_reaches() {
+    let sides = vec![15, 16, 94, 95];
+    assert_eq!(shape(&made::bordered()), [
+        (10, vec![15, 95]), (11, sides.clone()), (20, vec![15, 95]), (21, sides), (59, vec![15, 95]), (60, vec![]),
+    ]);
+}
+
+#[test]
+fn a_frame_wider_than_its_column_is_cut_off_at_the_margins() {
+    assert_eq!(shape(&made::wide_frame()), [(10, vec![20, 90]), (12, vec![]), (28, vec![20, 90]), (30, vec![])]);
+}
+
+#[test]
+fn a_picture_stands_in_its_frame_as_large_as_the_frame_says() {
+    const PERCENT: u16 = 1 << 2;
+    let [own, right, whole, stretched] = [0, (2 << 14) | (2 << 12) | (200 * PERCENT), 1 << 12, 1 << 14].map(|looks| shape(&made::picture(looks)));
+    assert_eq!(own, [(10, vec![10, 11, 13, 14]), (11, vec![11, 13]), (12, vec![])]);
+    assert_eq!(right, [(18, vec![22, 24, 28, 30]), (20, vec![24, 28]), (22, vec![])]);
+    assert_eq!(whole, [(11, vec![10, 15, 25, 30]), (16, vec![15, 25]), (21, vec![])]);
+    assert_eq!(stretched, [(10, vec![10, 15, 25, 30]), (16, vec![15, 25]), (22, vec![])]);
 }
 
 #[test]

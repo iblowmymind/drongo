@@ -1,8 +1,9 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
+use super::image::Framed;
 use super::shape::Shape;
 use super::stroke::{Area, Direction, Pattern, Stroke};
-use super::zone::{Kind, Node, Ref, Zone};
+use super::zone::{Content, Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
 use std::collections::HashSet;
 
@@ -28,8 +29,9 @@ pub(super) enum Item {
     Text(Block),
     /// An area filled with a color of the document's table.
     Fill(Area, u16),
-    /// A drawn shape with its box's corner, and the frame it is in.
-    Shape { shape: Shape, x: i32, y: i32, clip: Area },
+    /// A drawn shape with its box's corner.
+    Shape { shape: Shape, x: i32, y: i32 },
+    Image(Framed),
 }
 
 /// How the nodes under a node follow each other.
@@ -44,8 +46,7 @@ enum Flow {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Inside {
     Text,
-    /// A frame that covers this area.
-    Frame(Area),
+    Frame,
 }
 
 /// The space on each side of a frame, for captions, and the captions.
@@ -77,7 +78,10 @@ pub(super) struct Placing<'a> {
     zone: &'a Zone,
     /// The nodes placed so far: one that comes up again is in a ring of links.
     seen: HashSet<Ref>,
-    items: Vec<Item>,
+    /// Each with the area nothing of it leaves.
+    items: Vec<(Item, Area)>,
+    /// The frame whose contents are being placed.
+    clip: Area,
 }
 
 fn damaged() -> DocumentError {
@@ -86,8 +90,8 @@ fn damaged() -> DocumentError {
 
 impl<'a> Placing<'a> {
     /// The things on a page, each at its place.
-    pub fn page(zone: &'a Zone, page: Node<'a>) -> Result<Vec<Item>> {
-        let mut placing = Placing { zone, seen: HashSet::new(), items: Vec::new() };
+    pub fn page(zone: &'a Zone, page: Node<'a>, size: Size) -> Result<Vec<(Item, Area)>> {
+        let mut placing = Placing { zone, seen: HashSet::new(), items: Vec::new(), clip: Area { x: 0, y: 0, width: size.width, height: size.height } };
         placing.flow(page, 0, 0, Flow::Down, DEEPEST)?;
         Ok(placing.items)
     }
@@ -111,26 +115,45 @@ impl<'a> Placing<'a> {
         Ok(children)
     }
 
+    /// If a list has columns in it, maybe after the page's margin.
+    fn lists_columns(&self, list: Node<'a>) -> Result<bool> {
+        let mut next = list.child()?;
+        for _ in 0..DEEPEST {
+            let Some(at) = next else { break };
+            let child = self.zone.node(at)?;
+            match child.kind {
+                Kind::Column => return Ok(true),
+                Kind::Filler => next = child.link(1)?,
+                _ => break,
+            }
+        }
+        Ok(false)
+    }
+
     /// A page, column or list and what follows one another in it.
     fn flow(&mut self, node: Node<'a>, x: i32, y: i32, flow: Flow, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         let (mut x, mut y) = (x, y);
         for child in self.children(node)? {
-            // A page lists its columns across, a column its blocks down. A
-            // list's size is given across its own direction first.
-            let inside = match (child.kind, node.kind) {
-                (Kind::List, Kind::Page) => Flow::Across,
-                _ => Flow::Down,
-            };
+            // Columns stand in a list across, frames over several columns
+            // and such a list in one down, as do a column's blocks. The size
+            // of a list across is given height first.
+            let inside = if child.kind == Kind::List && self.lists_columns(child)? { Flow::Across } else { Flow::Down };
             match child.kind {
                 Kind::Text => self.text(child, x, y)?,
                 Kind::Anchored => {
-                    for frame in self.children(child)? {
-                        self.shape(frame, x, y, Inside::Text, deeper)?;
-                    }
+                    // A frame wider than its column is cut off at the margins.
+                    let Size { width, height } = child.size()?;
+                    let [left, right] = [child.points(10)?, child.points(11)?];
+                    self.within(Area { x: x + left, y, width: width - left - right, height }, |placing| {
+                        for frame in placing.children(child)? {
+                            placing.shape(frame, x, y, Inside::Text, deeper)?;
+                        }
+                        Ok(())
+                    })?;
                 }
                 Kind::Page | Kind::Column | Kind::List => self.flow(child, x, y, inside, deeper)?,
-                Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::TableFrame | Kind::Table | Kind::TableColumn
+                Kind::Filler | Kind::TextFrame | Kind::GraphicsFrame | Kind::Button | Kind::TableFrame | Kind::Table | Kind::TableColumn
                 | Kind::Heading | Kind::Columns | Kind::Row | Kind::Cell | Kind::Rows | Kind::Drawn(_) | Kind::Framed(_) | Kind::Chart | Kind::Other(_) => {}
             }
             let size = match (child.kind, inside) {
@@ -151,7 +174,7 @@ impl<'a> Placing<'a> {
     fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
         let [left, right] = node.bytes(11)?;
         let [top, _] = node.bytes(12)?;
-        self.items.push(Item::Text(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top }));
+        self.add(Item::Text(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top }));
         Ok(())
     }
 
@@ -168,31 +191,57 @@ impl<'a> Placing<'a> {
                 const OWN: u16 = 0x2000;
                 let looks = node.word(15)?;
                 let margin = if looks & OWN == 0 { USUAL } else { i32::from(looks >> 10 & 7) };
-                let mut y = area.y + margin;
-                for block in self.children(node)? {
-                    self.text(block, area.x + margin, y)?;
-                    y += block.size()?.height;
-                }
+                self.within(area, |placing| {
+                    let mut y = area.y + margin;
+                    for block in placing.children(node)? {
+                        placing.text(block, area.x + margin, y)?;
+                        y += block.size()?.height;
+                    }
+                    Ok(())
+                })?;
                 self.fill(border);
             }
-            Kind::GraphicsFrame => {
+            Kind::GraphicsFrame | Kind::Button => {
                 let (area, border) = self.frame(node, x, y, inside)?;
                 // What is drawn in a frame counts from its corner with the captions.
-                for shape in self.children(node)? {
-                    self.shape(shape, x, y, Inside::Frame(area), deeper)?;
-                }
+                self.within(area, |placing| {
+                    for shape in placing.children(node)? {
+                        placing.shape(shape, x, y, Inside::Frame, deeper)?;
+                    }
+                    Ok(())
+                })?;
                 self.fill(border);
             }
             Kind::TableFrame => {
                 let (area, border) = self.frame(node, x, y, inside)?;
                 let color = node.word(22)?;
-                for table in self.children(node)? {
-                    self.table(table, area.x, area.y, color, deeper)?;
-                }
+                self.within(area, |placing| {
+                    for table in placing.children(node)? {
+                        // An older table is a little smaller than its frame,
+                        // and what it shows of a border is its own.
+                        const WITH_FRAME: u16 = 2;
+                        let size = table.size()?;
+                        let (x, y) = (area.x + (area.width - size.width) / 2, area.y + (area.height - size.height) / 2);
+                        placing.table(table, x, y, color, deeper)?;
+                        if table.word(8)? & WITH_FRAME == 0 && border.is_empty() {
+                            let own = Stroke { width: node.points(20)?, pattern: Pattern::Solid, color };
+                            placing.fill(own.around_table(Area { x, y, width: size.width, height: size.height }).into_iter().map(|area| Item::Fill(area, color)).collect());
+                        }
+                    }
+                    Ok(())
+                })?;
                 self.fill(border);
             }
-            Kind::Framed(_) => {
-                let (_, border) = self.frame(node, x, y, inside)?;
+            Kind::Framed(content) => {
+                let (area, border) = self.frame(node, x, y, inside)?;
+                if content == Content::Image {
+                    self.within(area, |placing| {
+                        if let Some(framed) = Framed::read(node, area)? {
+                            placing.add(Item::Image(framed));
+                        }
+                        Ok(())
+                    })?;
+                }
                 self.fill(border);
             }
             Kind::Chart => {
@@ -201,8 +250,8 @@ impl<'a> Placing<'a> {
                 }
             }
             Kind::Drawn(figure) => {
-                if let (Inside::Frame(clip), Some(shape)) = (inside, Shape::read(figure, node)?) {
-                    self.items.push(Item::Shape { shape, x, y, clip });
+                if let (Inside::Frame, Some(shape)) = (inside, Shape::read(figure, node)?) {
+                    self.add(Item::Shape { shape, x, y });
                 }
             }
             Kind::Column | Kind::Filler | Kind::List | Kind::Page | Kind::Text | Kind::Anchored | Kind::Table | Kind::TableColumn
@@ -211,8 +260,22 @@ impl<'a> Placing<'a> {
         Ok(())
     }
 
+    fn add(&mut self, item: Item) {
+        self.items.push((item, self.clip));
+    }
+
     fn fill(&mut self, areas: Vec<Item>) {
-        self.items.extend(areas);
+        let clip = self.clip;
+        self.items.extend(areas.into_iter().map(|item| (item, clip)));
+    }
+
+    /// Places what is in a frame, none of which leaves its area.
+    fn within(&mut self, area: Area, place: impl FnOnce(&mut Self) -> Result<()>) -> Result<()> {
+        let outer = self.clip;
+        self.clip = area.within(outer);
+        place(self)?;
+        self.clip = outer;
+        Ok(())
     }
 
     /// Fills a frame's background and puts out its captions. What is left
@@ -228,7 +291,7 @@ impl<'a> Placing<'a> {
         let [color, background] = [node.word(looks + 2)?, node.word(looks + 3)?];
         let looks = node.word(looks + 1)?;
         if looks & TRANSPARENT == 0 && background != NO_COLOR {
-            self.items.push(Item::Fill(area, background));
+            self.add(Item::Fill(area, background));
         }
         for (text, x, y) in [
             (captions.texts[0], x, area.y),
@@ -252,12 +315,16 @@ impl<'a> Placing<'a> {
         let border = pattern.filter(|_| thickness > 0).map(|pattern| {
             let width = if pattern == Pattern::Double { thickness / 3 } else { thickness };
             let line = match inside {
-                Inside::Frame(_) => area,
-                Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
+                Inside::Frame if node.kind != Kind::Button => area,
+                Inside::Frame | Inside::Text => Area { x: area.x + thickness / 2, y: area.y + thickness / 2, width: area.width - thickness, height: area.height - thickness },
             };
             (Stroke { width, pattern, color }, line)
         });
-        let border = border.map_or(Vec::new(), |(stroke, line)| stroke.around(line).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
+        let border = border.map_or(Vec::new(), |(stroke, line)| (match node.kind {
+            Kind::Button => stroke.button(line),
+            Kind::TableFrame => stroke.around_table(line),
+            _ => stroke.around(line),
+        }).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
         Ok((area, border))
     }
 
@@ -292,7 +359,7 @@ impl<'a> Placing<'a> {
 
     fn line(&mut self, stroke: Option<Stroke>, x: i32, y: i32, direction: Direction, len: i32) {
         if let Some(stroke) = stroke {
-            self.items.extend(stroke.line(x, y, direction, len).into_iter().map(|area| Item::Fill(area, stroke.color)));
+            self.fill(stroke.line(x, y, direction, len).into_iter().map(|area| Item::Fill(area, stroke.color)).collect());
         }
     }
 
@@ -368,7 +435,6 @@ impl<'a> Placing<'a> {
     fn row(&mut self, row: Node<'a>, y: i32, table: &Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         let height = row.size()?.height;
-        let [above, _] = row.bytes(8)?;
         let lead = |part: i32| Ok(match row.word(9)? >> 6 & 3 {
             0 => 0,
             1 => (height - part).max(0) / 2,
@@ -389,7 +455,7 @@ impl<'a> Placing<'a> {
                 }
                 Kind::Rows => {
                     let column = named(8)?;
-                    self.rows(part, column.x, y - above, size.width, table, deeper)?;
+                    self.rows(part, column.x, y + (height - size.height) / 2, size.width, table, deeper)?;
                 }
                 _ => return Err(damaged()),
             }

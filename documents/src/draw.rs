@@ -16,6 +16,8 @@ pub enum View {
 pub struct Picture {
     pub size: Size,
     pub pixels: Vec<Color>,
+    /// The frame that is being drawn in, which nothing leaves.
+    clip: Area,
 }
 
 /// What an area is filled with.
@@ -32,34 +34,42 @@ const WHITE: Color = [0xFF; 3];
 impl Picture {
     /// White paper. The size has been checked against `LARGEST`.
     pub(super) fn new(size: Size) -> Picture {
-        Picture { size, pixels: vec![WHITE; (size.width * size.height) as usize] }
+        Picture { size, pixels: vec![WHITE; (size.width * size.height) as usize], clip: Area { x: 0, y: 0, width: size.width, height: size.height } }
     }
 
-    fn set(&mut self, x: i32, y: i32, color: Color) {
-        if (0..self.size.width).contains(&x) && (0..self.size.height).contains(&y) {
+    /// Draws only within an area from now on.
+    pub(super) fn cut(&mut self, area: Area) {
+        self.clip = area.within(Area { x: 0, y: 0, width: self.size.width, height: self.size.height });
+    }
+
+    pub(super) fn bottom(&self) -> i32 {
+        self.clip.y + self.clip.height
+    }
+
+    pub(super) fn set(&mut self, x: i32, y: i32, color: Color) {
+        if (self.clip.x..self.clip.x + self.clip.width).contains(&x) && (self.clip.y..self.clip.y + self.clip.height).contains(&y) {
             self.pixels[(y * self.size.width + x) as usize] = color;
         }
     }
 
     pub(super) fn fill(&mut self, area: Area, color: Color) {
-        let Size { width, height } = self.size;
-        for y in area.y.max(0)..(area.y + area.height).min(height) {
-            for x in area.x.max(0)..(area.x + area.width).min(width) {
+        let area = area.within(self.clip);
+        for y in area.y..area.y + area.height {
+            for x in area.x..area.x + area.width {
                 self.set(x, y, color);
             }
         }
     }
 
-    /// Fills an area that has been cut to the frame it is in.
     pub(super) fn paint(&mut self, area: Area, paint: Paint) {
         let (bits, color, ground, origin) = match paint {
             Paint::Solid(color) => return self.fill(area, color),
             Paint::Pattern { bits, color, ground, origin } => (bits, color, ground, origin),
         };
-        let Size { width, height } = self.size;
-        for y in area.y.max(0)..(area.y + area.height).min(height) {
+        let area = area.within(self.clip);
+        for y in area.y..area.y + area.height {
             let row = bits[(y - origin.1).rem_euclid(4) as usize];
-            for x in area.x.max(0)..(area.x + area.width).min(width) {
+            for x in area.x..area.x + area.width {
                 if row << (x - origin.0).rem_euclid(16) & 0x8000 != 0 {
                     self.set(x, y, color);
                 } else if let Some(ground) = ground {

@@ -3,7 +3,7 @@
 //!
 //! A place in the old tree is that of a word, and nodes are of the same
 //! classes, but their parts are shorter and stand elsewhere.
-use super::{stroke::BLACK, word, zone::{Content, Kind, Node, Ref}, DocumentError, Result};
+use super::{image::IMAGE_COLOR, stroke::BLACK, word, zone::{Content, Kind, Node, Ref}, DocumentError, Result};
 use std::collections::HashMap;
 
 pub(super) const SEAL: u16 = 0xA57E;
@@ -125,9 +125,10 @@ impl Tree {
         const EQUATION: u16 = 13;
         let class = if class == EQUATION { 61 } else { class };
         let node = Node { at, kind: Kind::from(class), data: &data };
+        let kind = node.kind;
         if let Some((_, looks)) = node.frame() {
             // The background is white, or not there.
-            let clear = match node.kind {
+            let clear = match kind {
                 Kind::TextFrame => {
                     const LOOK: usize = 1 + 3 + 9;
                     self.old(Ref(old(11)), LOOK) & 2 != 0
@@ -136,6 +137,9 @@ impl Tree {
                 _ => false,
             };
             data[looks + 1] = data[looks + 1] & !0x100 | u16::from(clear) << 8;
+            if kind == Kind::Framed(Content::Image) {
+                data[IMAGE_COLOR] = BLACK;
+            }
             (data[looks + 2], data[looks + 3]) = (BLACK, if clear { 0x7FFF } else { 0 });
         } else if let Kind::Drawn(figure) = node.kind {
             figure.color(&mut data, |i| self.old(Ref(old(20)), i));

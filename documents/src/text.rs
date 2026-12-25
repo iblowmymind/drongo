@@ -201,6 +201,8 @@ pub(super) const NEW_PARAGRAPH: u16 = 0x1D;
 /// A new line in the same paragraph.
 pub(super) const NEW_LINE: u16 = 0x0D;
 pub(super) const TAB: u16 = 0x09;
+/// A tab that the paragraph's further lines begin at too.
+pub(super) const PARAGRAPH_TAB: u16 = 0x89;
 pub(super) const PAGE_NUMBER: u16 = 0x87;
 
 pub(super) struct Text {
@@ -381,6 +383,24 @@ impl Text {
     /// The text of a block, up to where the next one begins.
     pub fn block(&self, block: Ref) -> &[Item] {
         self.divided(block).0
+    }
+
+    /// What a block's first paragraph has in the blocks before it.
+    pub fn before(&self, block: Ref) -> &[Item] {
+        let end = self.blocks.get(&block).copied().unwrap_or(0);
+        let begins = |i: &Item| matches!(i, Item::Character { code: NEW_PARAGRAPH, .. });
+        if self.block(block).iter().find(|i| matches!(i, Item::Character { .. })).is_none_or(begins) {
+            return &[];
+        }
+        &self.items[self.items[..end].iter().rposition(begins).unwrap_or(end)..end]
+    }
+
+    /// The first character after a block's text.
+    pub fn after(&self, block: Ref) -> Option<u16> {
+        self.divided(block).1.iter().find_map(|i| match i {
+            Item::Character { code, .. } => Some(*code),
+            Item::Block | Item::End | Item::Mark => None,
+        })
     }
 
     /// If the last paragraph of a block goes on in the next one.
