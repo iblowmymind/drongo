@@ -273,14 +273,33 @@ fn enter_opens_the_folder_selected_and_going_up_selects_the_folder_left() {
 }
 
 #[test]
-fn enter_on_a_file_copies_nothing() {
+fn enter_on_a_file_opens_it_to_be_read_and_copies_nothing() {
     let (mut st, root) = panes("enter-file", &[]);
     std::fs::write(root.join("Left").join("a.txt"), b"abc").unwrap();
     st.left.relist();
     press(&mut st, egui::Key::ArrowDown, egui::Modifiers::NONE);
     press(&mut st, egui::Key::Enter, egui::Modifiers::NONE);
     assert_eq!((selected(&st, Side::Left), st.transfers.waiting()), (vec!["a.txt"], 0));
+    assert_eq!(st.reading.as_ref().and_then(preview::Reading::opening), Some("a.txt"));
     std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_folder_an_application_or_part_of_a_file_is_not_opened_to_be_read() {
+    let of = |e: FileEntry| preview::readable(&server_item(&e, false));
+    assert!(of(entry()));
+    assert!(!of(FileEntry { is_directory: true, ..entry() }));
+    assert!(!of(FileEntry { is_directory: true, file_type: Some(file_types::APPLICATION), ..entry() }));
+    assert!(!of(FileEntry { incomplete: Some(crate::model::Incomplete { number: 1, runs: vec![(0, 3)], pages: 9, last_part: true }), ..entry() }));
+}
+
+#[test]
+fn a_file_far_too_large_is_refused_before_it_is_read() {
+    let mut item = server_item(&entry(), false);
+    item.size = Size::Bytes(1 << 40);
+    item.source = Source::Host("/no/such/file".into());
+    let why = preview::Reading::new(Side::Left, Place::Host("/".into()), &item).err().unwrap();
+    assert_eq!(why, t!("file-manager-preview-too-large", name = "Report", most = "16.8 MB"));
 }
 
 #[test]

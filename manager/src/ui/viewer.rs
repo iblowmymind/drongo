@@ -397,10 +397,12 @@ pub fn plain(ui: &mut egui::Ui, text: &str) {
                 ui.set_min_height(room.height() - 40. - 2. * pad);
                 ui.spacing_mut().item_spacing.y = 0.;
                 let lines: Vec<&str> = text.split('\n').collect();
-                for block in lines.chunks(BLOCK) {
-                    let words = egui::RichText::new(block.join("\n")).font(style::text_font(15., false)).line_height(Some(23.));
-                    ui.add(egui::Label::new(words).wrap().selectable(true).halign(egui::Align::Min));
-                }
+                ui.vertical(|ui| {
+                    for block in lines.chunks(BLOCK) {
+                        let words = egui::RichText::new(block.join("\n")).font(style::text_font(15., false)).line_height(Some(23.));
+                        ui.add(egui::Label::new(words).wrap().selectable(true));
+                    }
+                });
             });
         });
         ui.add_space(20.);
@@ -423,7 +425,6 @@ pub fn window(ctx: &egui::Context, title: &str, controls: impl FnOnce(&mut egui:
             let title = widgets::strong(ui, title);
             frame::right(ui, |ui| {
                 open &= !widgets::icon_button(ui, Icon::Cross, false, &t!("viewer-close")).clicked();
-                frame::separator(ui);
                 controls(ui);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(title).truncate()));
             });
@@ -437,7 +438,10 @@ pub fn window(ctx: &egui::Context, title: &str, controls: impl FnOnce(&mut egui:
 pub fn reader(ctx: &egui::Context, title: &str, viewer: &mut Viewer, sheets: &mut dyn Sheets) -> bool {
     // The bar and the pages are drawn one after the other.
     let viewer = RefCell::new(viewer);
-    window(ctx, title, |ui| viewer.borrow_mut().controls(ui), |ui| {
+    window(ctx, title, |ui| {
+        frame::separator(ui);
+        viewer.borrow_mut().controls(ui);
+    }, |ui| {
         let mut viewer = viewer.borrow_mut();
         viewer.show(ui, sheets, !super::narrow(ui.ctx()));
         viewer.keys(ui);

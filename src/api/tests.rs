@@ -537,6 +537,33 @@ fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
 }
 
 #[test]
+fn a_file_of_a_volume_or_one_that_is_sent_is_opened_to_look_at() {
+    use crate::api::methods::more::{base64, unbase64};
+    let s = server("previews");
+    let admin = caller("Admin", Scope::Admin);
+    let reader = caller("Viewer", Scope::Read);
+    let ask = |method: &str, params: Value| call(&s, &reader, method, params);
+    let refused = |r: Value| r["error"]["message"].as_str().unwrap_or_else(|| panic!("{r}")).to_string();
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Notes", "data": base64(b"one\rtwo"), "type": 2}));
+    call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": "Plans"}));
+
+    let text = ask("fs.file.preview", json!({"volume": "Vol", "path": "Ada/Notes"}));
+    assert_eq!(text["result"]["text"], "one\ntwo", "{text}");
+    assert_eq!(refused(ask("fs.preview.page", json!({"id": text["result"]["id"], "page": 1}))), "There is no such page.");
+    assert_eq!(refused(ask("fs.file.preview", json!({"volume": "Vol", "path": "Ada/Plans"}))), "There is no preview of this kind of file.");
+
+    let png = crate::print::spooler::picture(3, 2, |_, _| [255; 3]);
+    let sent = ask("fs.file.preview", json!({"data": base64(&png)}));
+    assert_eq!(sent["result"]["picture"], json!([3, 2]), "{sent}");
+    let page = ask("fs.preview.page", json!({"id": sent["result"]["id"], "page": 1}));
+    assert_eq!(unbase64(page["result"]["png"].as_str().unwrap()).unwrap(), png);
+    assert_eq!(refused(ask("fs.file.preview", json!({"data": base64(&[0, 1, 2]), "type": 4353}))), "The file is damaged.");
+    assert!(refused(ask("fs.preview.page", json!({"id": "x", "page": 1}))).contains("Open it again"));
+}
+
+#[test]
 fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access_files() {
     use crate::api::methods::more::{base64, unbase64};
     let s = server("files");
