@@ -13,7 +13,7 @@ fn dos_time(unix: i64) -> (u16, u16) {
     let t = jiff::Timestamp::from_second(unix).unwrap_or_default().to_zoned(jiff::tz::TimeZone::system());
     let n = |v: i8| u16::try_from(v).unwrap_or(0);
     match u16::try_from(i32::from(t.year()) - 1980) {
-        Ok(year) if year < 128 => (n(t.hour()) << 11 | n(t.minute()) << 5 | n(t.second()) / 2, year << 9 | n(t.month()) << 5 | n(t.day())),
+        Ok(year) if year < 128 => (n(t.hour()) << 11 | n(t.minute()) << 5 | (n(t.second()) / 2), year << 9 | n(t.month()) << 5 | n(t.day())),
         Ok(_) | Err(_) => (0, 1 << 5 | 1),
     }
 }

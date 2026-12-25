@@ -47,6 +47,34 @@ jobs:
       - name: Build the server and the Executive
         run: cargo build --locked --release --bins
 
+  # The Manager as a web page, in the server that serves it.
+  web:
+    name: Web Manager
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            manager
+      - name: What the web Manager is built with
+        run: |
+          version=$(sed -n '/^name = "wasm-bindgen"$/{n;s/version = "\(.*\)"/\1/p;}' manager/Cargo.lock)
+          cargo install wasm-bindgen-cli --version "$version" --locked
+      - name: Lints
+        run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+        working-directory: manager
+      - name: Build
+        run: scripts/build-web.sh manager && cargo build --locked --bin drongo
+
   # A job of its own: a new Rust release brings new lints, and one of
   # those must not keep the tests from running.  The policy is in each
   # Cargo.toml ([lints]).  The manager has its own Cargo.lock (Drongo

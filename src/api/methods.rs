@@ -1303,10 +1303,10 @@ fn boot_requests(c: &Call) -> Result<Value, Fault> {
 // --- Who is logged on ---
 
 fn sessions_list(c: &Call) -> Result<Value, Fault> {
-    let now = crate::store::now_unix();
+    let since_1970 = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let one = |s: &Arc<Session<Person>>| {
         let who = super::caller(c.server, s)?;
-        let last = now - i64::try_from(s.unused().as_secs()).unwrap_or(0);
+        let last = since_1970(std::time::SystemTime::now() - s.unused());
         Some(json!({"id": s.id, "name": who.name, "scope": who.scope.name(), "from": s.from, "since": s.since, "lastUsed": last, "current": s.id == c.caller.session}))
     };
     Ok(c.server.management.sessions.list().iter().filter_map(one).collect())

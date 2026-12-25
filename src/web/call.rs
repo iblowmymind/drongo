@@ -62,7 +62,7 @@ impl Answer {
     /// away.
     pub fn cookie(&self, name: &str) -> Option<&str> {
         let set = self.headers.iter().filter(|(n, _)| n == "set-cookie").filter_map(|(_, v)| v.split(';').next()?.split_once('='));
-        set.filter(|(n, _)| n.trim() == name).last().map(|(_, v)| v.trim())
+        set.rev().find(|(n, _)| n.trim() == name).map(|(_, v)| v.trim())
     }
 
     fn closes(&self) -> bool {

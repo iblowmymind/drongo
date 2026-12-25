@@ -1,5 +1,5 @@
-// What the manager asks of the browser and Rust can't say shortly: see
-// src/host/web.  Nothing here knows the manager.
+// What a program asks of the browser and Rust can't say shortly: see
+// src/host/web.  Nothing here knows which program it is.
 
 export function sleep(ms) {
   return new Promise((done) => setTimeout(done, ms));
@@ -49,8 +49,8 @@ export function pick(many, folder) {
 }
 
 // Tell `dropped` of what is let go of over the page, as `pick` does, and
-// what could not be read, with why, and `over` of where files are dragged.  A folder dropped is
-// read whole; an empty one is [path, null].
+// what could not be read, with why, and `over` of where files are dragged.
+// A folder dropped is read whole; an empty one is [path, null].
 export function watchDrops(over, dropped) {
   const walk = async (entry, before, out) => {
     const path = before + entry.name;
@@ -141,6 +141,16 @@ export function copy(text) {
   copying = text;
   document.execCommand("copy");
   copying = null;
+}
+
+// eframe takes typing from a hidden input, and forgets what is in it only
+// when it takes the focus away itself: after a click did, the next password
+// field was given what the last field was, too.  A key without a letter has
+// it forget.
+export function watchTyping() {
+  addEventListener("focusout", (e) => {
+    if (e.target instanceof HTMLInputElement) e.target.dispatchEvent(new KeyboardEvent("keydown", { key: "Unidentified", keyCode: 1 }));
+  }, true);
 }
 
 export function pasteText() {

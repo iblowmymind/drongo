@@ -14,6 +14,10 @@
 #   VERSION   the Manager app's version on macOS: nightly.<commit> or X.Y.Z
 #             (default: LABEL)
 #
+# The server has the web Manager in it, which scripts/build-web.sh builds
+# first, with the same DRONGO_BUILD_VERSION; it is the same for every
+# platform.
+#
 # The Executive client (drongo-executive) is left out: any Telnet client
 # reaches the Executive.  `cargo build --release` still builds it.
 set -euo pipefail
@@ -29,6 +33,11 @@ version=${3:-$2}
 case "$label$version" in
   */* | *' '* | '') echo "LABEL and VERSION must be plain names" >&2; exit 2 ;;
 esac
+
+if [ ! -d web/dist/manager ]; then
+  echo "no web Manager: run scripts/build-web.sh first" >&2
+  exit 1
+fi
 
 root=$PWD
 dist=$root/dist

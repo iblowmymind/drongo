@@ -24,6 +24,10 @@ pub use web_time::{Instant, SystemTime, UNIX_EPOCH};
 
 use std::path::PathBuf;
 
+/// Whether the computer's own files are there to look through.  A page has
+/// only the files given to it.
+pub const SEES_DISKS: bool = cfg!(not(target_family = "wasm"));
+
 /// What a picker is asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pick {

@@ -50,7 +50,7 @@ cd manager
 cargo build --release
 ```
 
-to build the programs from source code. The web Manager is built first, if you want it in the server:
+to build the programs from source code. The web Manager is built first (it needs clang), if you want it in the server:
 
 ```
 rustup target add wasm32-unknown-unknown

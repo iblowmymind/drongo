@@ -955,7 +955,11 @@ impl App {
         let page = egui::Frame::new().fill(style::page_fill(root.visuals()));
         if self.bar == menu::Bar::Page {
             match self.servers.first().map(|m| m.conn.link()) {
-                Some(Link::LoggedOff(_)) => {
+                Some(Link::LoggedOff(name)) => {
+                    if name.is_empty() {
+                        // Whoever logs on is here to set it up.
+                        self.view = View::Server(0, Page::Overview);
+                    }
                     egui::CentralPanel::default().frame(page).show(root, |ui| self.log_on(ui, 0));
                     return kit::toasts(&ctx, &mut self.toasts);
                 }

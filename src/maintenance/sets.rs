@@ -96,12 +96,10 @@ pub fn inside(path: &str) -> bool {
 /// `<prefix>/backup/`, made if it is not there.
 pub fn folder(root: &Path) -> Result<PathBuf> {
     let d = root.join(FOLDER);
-    let made = {
-        let mut b = std::fs::DirBuilder::new();
-        #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
-        b.create(&d)
-    };
+    #[cfg(unix)]
+    let made = std::os::unix::fs::DirBuilderExt::mode(&mut std::fs::DirBuilder::new(), 0o700).create(&d);
+    #[cfg(not(unix))]
+    let made = std::fs::create_dir(&d);
     match made {
         Err(e) if e.kind() != ErrorKind::AlreadyExists => Err(e.into()),
         Ok(()) | Err(_) => Ok(d),

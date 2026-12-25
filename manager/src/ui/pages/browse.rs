@@ -634,6 +634,8 @@ pub struct State {
     dropped_on_folder: bool,
     /// Files let go of over the window, until it is known over which pane.
     dropped: Option<drop::Dropped>,
+    /// The pane files are being picked for.
+    picking: Option<(Side, host::Picking)>,
     /// The type typed for several files.
     types: inspector::Types,
     pane_rects: [egui::Rect; 2],
@@ -660,10 +662,22 @@ impl Default for State {
             reread: false,
             dropped_on_folder: false,
             dropped: None,
+            picking: None,
             types: inspector::Types::default(),
             pane_rects: [egui::Rect::NOTHING; 2],
         }
     }
+}
+
+/// The commands that ask for files to put in a pane; what to ask for.
+fn add_buttons(ui: &mut egui::Ui, may: bool) -> Option<host::Pick> {
+    let mut asked = None;
+    for (label, what) in [(t!("browse-add-files"), host::Pick::Files), (t!("browse-add-folder"), host::Pick::Folders)] {
+        if ui.add_enabled(may, egui::Button::new(label)).clicked() {
+            asked = Some(what);
+        }
+    }
+    asked
 }
 
 /// How an item stands in its pane's selection.
@@ -781,6 +795,19 @@ impl State {
         self.transfer_to(side.other(), Place::Host(from.to_path_buf()), to, files.iter().map(|f| host_item(f)).collect(), false);
     }
 
+    /// Ask for files to put in a pane.
+    fn pick(&mut self, side: Side, what: host::Pick) {
+        let title = if what == host::Pick::Folders { t!("browse-add-folder-title") } else { t!("browse-add-files-title") };
+        self.picking = Some((side, host::pick(&title, what)));
+    }
+
+    /// Take in what was picked.
+    fn picked(&mut self) {
+        let Some((side, files)) = self.picking.as_mut().and_then(|(side, p)| Some((*side, p.take()?))) else { return };
+        self.picking = None;
+        self.take_in(side, &files);
+    }
+
     /// List again every pane showing `place`.
     fn relist(&mut self, place: &Place) {
         for side in Side::BOTH {
@@ -876,6 +903,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     status_line(&mut line, st);
     draw_drag_tooltip(ui.ctx());
     drop::dropped_files(ui.ctx(), st);
+    st.picked();
     new_folder_dialog(ui.ctx(), here, st);
     delete_dialog(ui.ctx(), st);
 }
@@ -1115,6 +1143,10 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
         let folder = st.pane(side).place.drop_folder();
         if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new(t!("browse-new-folder"))).clicked() {
             st.new_folder = Some(NewFolder { side, name: String::new() });
+        }
+        let takes = st.pane(side).place.fixed().is_none();
+        if let Some(what) = add_buttons(ui, takes) {
+            st.pick(side, what);
         }
         let can_paste = st.clipboard.is_some() && st.pane(side).place.fixed().is_none();
         if ui.add_enabled(can_paste, egui::Button::new(t!("browse-paste"))).clicked() {
@@ -1410,7 +1442,15 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
         ui.set_width(all);
         ui.spacing_mut().item_spacing.y = 0.;
         list_headings(ui, st.pane_mut(side), side, widths);
-        if items.is_empty() {
+        if items.is_empty() && !host::SEES_DISKS && st.pane(side).place == Place::Host(home()) {
+            let asked = frame::padded(ui, |ui| ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.;
+                add_buttons(ui, true)
+            }).inner);
+            if let Some(what) = asked {
+                st.pick(side, what);
+            }
+        } else if items.is_empty() {
             frame::padded(ui, |ui| widgets::quiet(ui, if st.filter.trim().is_empty() { t!("browse-empty") } else { t!("browse-nothing-matches") }));
         }
         let mut area = egui::ScrollArea::vertical().id_salt(("browse-list", side)).auto_shrink([false, false]);

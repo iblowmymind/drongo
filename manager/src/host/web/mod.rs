@@ -38,6 +38,7 @@ pub fn open<F: FnMut(&mut egui::Ui) + 'static>(start: impl FnOnce(&egui::Context
             WAKE.set(Some(cc.egui_ctx.clone()));
             fs::watch_drops();
             js::watch_copies();
+            js::watch_typing();
             Ok(Box::new(Page(start(&cc.egui_ctx))) as Box<dyn eframe::App>)
         };
         if let Err(e) = eframe::WebRunner::new().start(canvas, eframe::WebOptions::default(), Box::new(page)).await {
@@ -74,7 +75,6 @@ fn failed(e: &JsValue) -> io::Error {
 }
 
 /// Do `work` beside the window, between its frames.
-#[expect(clippy::unnecessary_wraps, reason = "a thread may not start, where there are threads")]
 pub fn spawn(_name: String, work: impl FnOnce() -> Work + 'static) -> io::Result<()> {
     spawn_local(work());
     Ok(())
@@ -153,7 +153,6 @@ pub fn pick(_title: &str, what: Pick) -> super::Picking {
 }
 
 /// Have the browser save a file; where it goes is the browser's to say.
-#[expect(clippy::unnecessary_wraps, reason = "the system's dialog can be cancelled, and its file not be written")]
 pub fn save_as(_title: &str, name: &str, _filter: (&str, &[&str]), bytes: &[u8]) -> io::Result<Option<PathBuf>> {
     js::download(name, bytes);
     Ok(Some(PathBuf::from(name)))

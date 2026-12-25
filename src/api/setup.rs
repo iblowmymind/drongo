@@ -54,7 +54,7 @@ impl Setup {
     /// A session for the program that runs the server, as what the cookie
     /// holds.
     pub fn session(&self, program: &str) -> io::Result<String> {
-        self.setting.sessions.open((), program.into())
+        self.setting.sessions.open_for_program((), program)
     }
 }
 

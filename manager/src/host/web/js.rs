@@ -26,7 +26,10 @@ extern "C" {
     #[wasm_bindgen(js_name = watchCopies)]
     pub fn watch_copies();
 
-    /// Say in the page why there is no manager in it.
+    #[wasm_bindgen(js_name = watchTyping)]
+    pub fn watch_typing();
+
+    /// Say in the page why there is no program in it.
     pub fn say(text: &str);
 
     pub fn copy(text: &str);

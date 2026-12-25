@@ -85,7 +85,7 @@ fn listen(server: &Arc<Server>, entry: &str, at: At) -> io::Result<SocketAddr> {
 
 /// A session for the program that runs `server`, as what `COOKIE` holds.
 pub fn session(server: &Server, program: &str, scope: Scope) -> io::Result<String> {
-    server.management.sessions.open(Person::new(Who::Program(program.into(), scope)), program.into())
+    server.management.sessions.open_for_program(Person::new(Who::Program(program.into(), scope)), program)
 }
 
 impl App for Api {

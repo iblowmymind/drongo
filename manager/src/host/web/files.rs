@@ -179,15 +179,14 @@ impl Metadata {
         !self.folder
     }
 
+    #[expect(clippy::len_without_is_empty, reason = "as std::fs has it")]
     pub fn len(&self) -> u64 {
         self.len
     }
 
-    #[expect(clippy::unnecessary_wraps, reason = "called as std::fs's")]
     pub fn modified(&self) -> io::Result<SystemTime> {
         Ok(self.modified)
     }
-
 }
 
 pub fn metadata(p: &Path) -> io::Result<Metadata> {

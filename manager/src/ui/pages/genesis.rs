@@ -147,12 +147,12 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             let bad = |f: Field| marked == Some(f);
             // Nothing is filled in for the person: the hint is an example only.
             section(ui, &t!("genesis-network-panel"), "genesis-network", |ui| {
-                widgets::row(ui, &t!("genesis-place"), |ui| {
-                    ui.vertical(|ui| {
-                        ui.radio_value(&mut st.place, Some(Place::First), t!("genesis-place-first"));
-                        ui.radio_value(&mut st.place, Some(Place::Join), t!("genesis-place-join"));
-                    })
+                ui.label(t!("genesis-place"));
+                ui.vertical(|ui| {
+                    ui.radio_value(&mut st.place, Some(Place::First), t!("genesis-place-first"));
+                    ui.radio_value(&mut st.place, Some(Place::Join), t!("genesis-place-join"));
                 });
+                ui.end_row();
                 match st.place {
                     Some(Place::First) => widgets::row(ui, &t!("genesis-network"), |ui| {
                         let marked = marking(ui, bad(Field::Network));
