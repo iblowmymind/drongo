@@ -122,6 +122,28 @@ fn a_damaged_record_file_is_refused_or_drawn_and_never_a_panic() {
     }
 }
 
+/// Its parts name one another by the words they begin at.
+#[test]
+fn a_damaged_older_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
+    use super::equation::{older_tests::every_part, Equations, Unit};
+    use super::{shape::Point, Picture, Size};
+    let mut random = Random(0xbb67_ae85_84ca_a73b);
+    let (whole, at) = every_part();
+    let mut fonts = super::ScreenFonts::default();
+    fonts.add(&made::pictures(0, 10, 352)).unwrap();
+    for _ in 0..3000 {
+        let mut words = whole.clone();
+        for _ in 0..1 + random.next() % 6 {
+            let at = random.next() as usize % words.len();
+            words[at] = random.next() as u16 >> (random.next() % 16);
+        }
+        let mut picture = Picture::new(Size { width: 612, height: 792 });
+        for piece in Equations::Older(words).pieces(at, Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
+            piece.draw(&mut picture, &fonts);
+        }
+    }
+}
+
 /// Its parts name one another by numbers, and each says how large it is.
 #[test]
 fn a_damaged_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
@@ -138,7 +160,7 @@ fn a_damaged_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
             words[at] = random.next() as u16;
         }
         let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_be_bytes()).collect();
-        let equations = Equations::new(&[(1, &bytes)]);
+        let equations = Equations::later(&[(1, &bytes)]);
         let mut picture = Picture::new(Size { width: 612, height: 792 });
         for piece in equations.pieces(whole[8], Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
             piece.draw(&mut picture, &fonts);

@@ -1,8 +1,9 @@
 //! What a page of a document says, to find, select and copy.
-use super::equation::{Piece, Unit};
+use super::equation::{older_glyph, Piece, Unit};
 use super::layout::{shown, Layout, Placed, Role};
 use super::place::{Block, Item, Placing};
 use super::reading::{Line, MOST};
+use super::shape::Point;
 use super::stroke::Area;
 use super::{unicode, Document, Held, Picture, Resources, Result};
 use unicode_normalization::UnicodeNormalization;
@@ -52,6 +53,27 @@ fn block(layout: &Layout<'_>, block: &Block, clip: Area, lines: &mut Vec<Line>) 
     Ok(())
 }
 
+/// Letters of an equation that follow one another on one line.
+#[derive(Default)]
+struct Run {
+    line: Option<Line>,
+}
+
+impl Run {
+    /// Adds a letter, and gives the line before it if it begins another.
+    fn letter(&mut self, code: u16, size: u8, at: Point, width: i32) -> Option<Line> {
+        /// What is nearer to the end of the line than this goes on with it.
+        const NEAR: f32 = 3.0;
+        let (x, y) = (at.x as f32, at.y as f32);
+        let goes_on = |line: &Line| line.at.1 == y && line.size == f32::from(size) && line.ends.last().is_some_and(|end| (line.at.0 + end - x).abs() < NEAR);
+        let done = self.line.take_if(|line| !goes_on(line));
+        let line = self.line.get_or_insert_with(|| Line { at: (x, y), toward: (1.0, 0.0), size: size.into(), text: String::new(), ends: Vec::new() });
+        line.text.push(spelled(code));
+        line.ends.push(x + width as f32 - line.at.0);
+        done
+    }
+}
+
 impl Document {
     /// The text of page `n`, from 0, where `draw` shows it: block by block,
     /// each block from its top down.
@@ -75,13 +97,22 @@ impl Document {
                     });
                 }
                 Item::Equation(number, corner) => {
+                    let mut run = Run::default();
                     for piece in self.equations.pieces(number, corner, Unit::Pixels, &resources.fonts) {
-                        if let Piece::Text(node, at) = piece {
-                            // As in `draw`, what is not there is left out.
-                            let Ok(text) = self.equation_text(&layout, node, at) else { continue };
-                            block(&layout, &text, clip, &mut lines)?;
+                        match piece {
+                            Piece::Text(node, at) => {
+                                // As in `draw`, what is not there is left out.
+                                let Ok(text) = self.equation_text(&layout, node, at) else { continue };
+                                block(&layout, &text, clip, &mut lines)?;
+                            }
+                            Piece::Letter { face, code, at, .. } => {
+                                let width = older_glyph(&resources.fonts, face, code).map_or(0, |glyph| glyph.width);
+                                lines.extend(run.letter(code, face.size, at, width));
+                            }
+                            Piece::Symbol(..) | Piece::Over(_) | Piece::Empty(_) | Piece::Slash { .. } | Piece::Bar(_) => {}
                         }
                     }
+                    lines.extend(run.line.take());
                 }
                 Item::Begins | Item::Ends | Item::Caption(_) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Corner(..) | Item::Image(_) | Item::Grid(..) | Item::Shape { .. } => {}
             }

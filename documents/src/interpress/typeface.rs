@@ -41,6 +41,8 @@ pub(super) fn name(face: Face) -> (&'static str, String) {
         11 => (OLDER, wheel("Scientific")),
         14 => (OLDER, wheel("OcrB")),
         15 => (OLDER, wheel("Spokesman")),
+        // The larger signs of ViewPoint 1's equations.
+        17 => (OLDER, plain("Classic-Thin")),
         18 => (OLDER, wheel("Scientific-Thin")),
         33 => (OLDER, wheel("Trend")),
         36 => (OLDER, wheel("OcrA")),

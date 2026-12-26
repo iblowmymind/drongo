@@ -220,7 +220,8 @@ impl Document {
         let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
         let illustrations = Illustrations::new(&segments, text.form);
-        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations: Equations::new(&segments), pages })
+        let equations = zone.equations(&segments);
+        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations, pages })
     }
 
     /// How it is shown, by what the software keeps in the attribute

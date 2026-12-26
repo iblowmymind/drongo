@@ -9,7 +9,7 @@ type Place = (i32, i32);
 
 /// Micas for whole points, as places of figures count them. A place far off
 /// every page is brought nearer.
-pub(super) fn micas(points: i32) -> i32 {
+pub(in super::super) fn micas(points: i32) -> i32 {
     const FAR: i32 = 1 << 21;
     points.clamp(-FAR, FAR) * 635 / 18
 }

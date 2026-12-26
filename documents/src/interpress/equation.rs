@@ -6,16 +6,21 @@ use super::super::shape::Point;
 use super::super::{Document, Result};
 use super::figure::micas;
 use super::press::{Ends, Press};
+use super::printed;
 
 /// The next whole point for a place in micas.
 fn point(micas: i32) -> i32 {
     -(-i64::from(micas) * 1000).div_euclid(35_277) as i32
 }
 
+/// Micas for a pixel of an older equation: for its middle.
+fn older(pixel: i32) -> i32 {
+    ((i64::from(pixel) * 2540 + 1270) / 72) as i32
+}
+
 impl Document {
     pub(super) fn print_equation(&self, press: &mut Press, layout: &Layout<'_>, number: u16, corner: Point) -> Result<()> {
-        let (x, y) = (micas(corner.x), micas(corner.y));
-        for piece in self.equations.pieces(number, Point { x, y }, Unit::Micas, layout.fonts()) {
+        for piece in self.equations.pieces(number, corner, Unit::Micas, layout.fonts()) {
             match piece {
                 Piece::Text(node, at) => {
                     // What is not there leaves its place empty.
@@ -29,6 +34,13 @@ impl Document {
                     let y = area.y + area.height / 2;
                     press.rule(area.height, Ends::Round, [(area.x, y), (area.x + area.width - 1, y)]);
                 }
+                Piece::Letter { face, code, at, .. } => {
+                    press.look(face, 0);
+                    press.place(older(at.x), older(at.y));
+                    press.character(printed(code));
+                    press.show();
+                }
+                Piece::Bar(area) => press.area_of((older(area.x), older(area.y)), (micas(area.width), micas(area.height))),
                 Piece::Slash { area, thick } => {
                     press.width(thick);
                     press.ends(Ends::Round);

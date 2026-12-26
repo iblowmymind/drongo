@@ -34,6 +34,22 @@ impl Face {
         Face { size, look: 0x40, family: 0x4000 | number << 1, width: 0 }
     }
 
+    /// The font of an older equation's letters.
+    pub(super) fn classic(size: u8, look: u8) -> Face {
+        Face { size, look, family: 0x6000, width: 0 }
+    }
+
+    /// The font of its signs, which came with the Classic of the time.
+    pub(super) fn signs(size: u8, look: u8) -> Face {
+        const SIGNS: u16 = 17;
+        Face { family: 0x4000 | SIGNS << 1, ..Face::classic(size, look) }
+    }
+
+    /// Classic with the weight and emphasis of this one.
+    pub(super) fn in_classic(self, size: u8) -> Face {
+        Face::classic(size, self.look)
+    }
+
     pub(super) fn of_size(self, size: u8) -> Face {
         Face { size, ..self }
     }
@@ -276,7 +292,7 @@ impl ScreenFonts {
     fn with_set(&self, face: Face, set: u8) -> Face {
         const LETTERS: u8 = 0;
         if self.sets.contains_key(&(face, LETTERS)) && !self.sets.contains_key(&(face, set)) {
-            Face { size: face.size, look: 0x40, family: 0x6000, width: 0 }
+            Face::classic(face.size, 0x40)
         } else {
             face
         }

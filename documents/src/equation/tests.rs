@@ -38,7 +38,7 @@ impl Zone {
     }
 
     fn equations(&self) -> Equations {
-        Equations { words: self.0.clone() }
+        Equations::Later(Parts { words: self.0.clone() })
     }
 
     fn pieces(&self, at: u16, unit: Unit) -> Vec<Piece> {
@@ -80,7 +80,7 @@ fn texts(pieces: &[Piece]) -> Vec<(u16, i32, i32)> {
 #[test]
 fn an_equation_with_every_part_draws_each_of_its_texts_once() {
     let words = every_part();
-    let equations = Equations { words: words.clone() };
+    let equations = Equations::Later(Parts { words: words.clone() });
     for unit in [Unit::Pixels, Unit::Micas] {
         let mut names: Vec<u16> = texts(&equations.pieces(words[HEAD], Point { x: 0, y: 0 }, unit, &ScreenFonts::default())).iter().map(|t| t.0).collect();
         names.sort_unstable();

@@ -1,12 +1,17 @@
 //! Equations: a tree of parts in a segment of its own, each stored with its
 //! size and the height of its axis, from which the parts in it get their
 //! places.
+mod older;
+pub(super) use older::glyph as older_glyph;
 mod symbol;
 #[cfg(test)]
 pub(super) mod tests;
+#[cfg(test)]
+pub(super) use older::tests as older_tests;
 
 use super::draw::Picture;
-use super::screen_font::ScreenFonts;
+use super::interpress::micas;
+use super::screen_font::{Face, ScreenFonts};
 use super::shape::Point;
 use super::stroke::Area;
 use super::text::BLACK;
@@ -46,6 +51,13 @@ pub(super) enum Unit {
 }
 
 impl Unit {
+    fn corner(self, pixel: Point) -> Point {
+        match self {
+            Unit::Pixels => pixel,
+            Unit::Micas => Point { x: micas(pixel.x), y: micas(pixel.y) },
+        }
+    }
+
     fn of(self, micas: i32) -> i32 {
         match self {
             Unit::Pixels => pixels(micas),
@@ -82,6 +94,12 @@ pub(super) enum Piece {
     Empty(Area),
     /// The slash of a fraction, from the lower left to the upper right.
     Slash { area: Area, thick: i32 },
+    /// A character of an older equation, by the beginning of its line. Here
+    /// and in a bar places are pixels on paper too. On the screen it is cut
+    /// where its room ends, from one column to before another.
+    Letter { face: Face, code: u16, at: Point, room: (i32, i32) },
+    /// The line of an older fraction, or over something.
+    Bar(Area),
 }
 
 impl Piece {
@@ -89,7 +107,12 @@ impl Piece {
     pub fn draw(&self, picture: &mut Picture, fonts: &ScreenFonts) {
         match *self {
             Piece::Text(..) => {}
-            Piece::Over(area) => picture.fill(area, BLACK),
+            Piece::Over(area) | Piece::Bar(area) => picture.fill(area, BLACK),
+            Piece::Letter { face, code, at, room: (from, to) } => {
+                if let Some(glyph) = older_glyph(fonts, face, code) {
+                    picture.stamp(&glyph, at.x, at.y - glyph.ascent, from..to);
+                }
+            }
             Piece::Empty(area) => {
                 for y in area.y..area.y + area.height {
                     for x in (area.x..area.x + area.width).filter(|x| (x + y) % 2 == 0) {
@@ -104,11 +127,7 @@ impl Piece {
                 }
                 for (code, right, down) in symbol.pieces() {
                     let Some(glyph) = fonts.glyph(symbol.face, code) else { continue };
-                    for row in 0..glyph.height {
-                        for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
-                            picture.set(at.x + right + column - glyph.columns().start, at.y + down + row, BLACK);
-                        }
-                    }
+                    picture.stamp(&glyph, at.x + right - glyph.columns().start, at.y + down, ..);
                 }
                 let middle = Point { x: at.x + 6, y: at.y + symbol.height / 2 };
                 match symbol.mark() {
@@ -155,7 +174,14 @@ fn ring(picture: &mut Picture, middle: Point, radius: i32) {
 }
 
 /// The equations of a document.
-pub(super) struct Equations {
+pub(super) enum Equations {
+    Later(Parts),
+    /// The words of the page tree they are in.
+    Older(Vec<u16>),
+}
+
+/// The parts of the later equations.
+pub(super) struct Parts {
     words: Vec<u16>,
 }
 
@@ -211,7 +237,7 @@ fn cornered<const N: usize>(mut places: [(i32, i32); N]) -> [(i32, i32); N] {
 
 /// A walk through one equation.
 struct Walk<'a> {
-    equations: &'a Equations,
+    equations: &'a Parts,
     fonts: &'a ScreenFonts,
     unit: Unit,
     seen: HashSet<u16>,
@@ -219,9 +245,21 @@ struct Walk<'a> {
 }
 
 impl Equations {
-    pub fn new(segments: &[(u16, &[u8])]) -> Equations {
-        Equations { words: segments.iter().find(|s| s.0 != PAGES && s.1.starts_with(&SEAL)).map_or(Vec::new(), |s| words(s.1)) }
+    /// Those of the later form, which have a segment of their own.
+    pub fn later(segments: &[(u16, &[u8])]) -> Equations {
+        Equations::Later(Parts { words: segments.iter().find(|s| s.0 != PAGES && s.1.starts_with(&SEAL)).map_or(Vec::new(), |s| words(s.1)) })
     }
+
+    /// What an equation is drawn with when its corner is at a pixel.
+    pub fn pieces(&self, at: u16, corner: Point, unit: Unit, fonts: &ScreenFonts) -> Vec<Piece> {
+        match self {
+            Equations::Older(words) => older::pieces(words, at, corner, fonts),
+            Equations::Later(parts) => parts.pieces(at, unit.corner(corner), unit, fonts),
+        }
+    }
+}
+
+impl Parts {
 
     /// The words of a node after its length.
     fn node(&self, at: u16) -> Result<&[u16]> {
@@ -261,8 +299,7 @@ impl Equations {
         Ok(Part { kind, width, height, axis, ..part })
     }
 
-    /// What an equation is drawn with when its corner is at a place.
-    pub fn pieces(&self, at: u16, corner: Point, unit: Unit, fonts: &ScreenFonts) -> Vec<Piece> {
+    fn pieces(&self, at: u16, corner: Point, unit: Unit, fonts: &ScreenFonts) -> Vec<Piece> {
         let mut walk = Walk { equations: self, fonts, unit, seen: HashSet::new(), pieces: Vec::new() };
         // What is damaged is left out.
         let _ = walk.part(at, corner, 0);

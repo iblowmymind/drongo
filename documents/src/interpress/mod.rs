@@ -141,7 +141,7 @@ impl Document {
 }
 
 /// The character that is printed for one of a text.
-fn printed(code: u16) -> u16 {
+pub(super) fn printed(code: u16) -> u16 {
     /// A hyphen of another character set, which fonts for printing lack.
     const OTHER_HYPHEN: u16 = 0xEE2D;
     match shown(code) {

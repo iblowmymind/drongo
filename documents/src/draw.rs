@@ -1,6 +1,7 @@
 //! Pictures of pages.
 use super::layout::{Line, Placed, Role};
 use super::palette;
+use super::screen_font::Glyph;
 use super::stroke::Area;
 use super::text::{Color, Underline, BLACK};
 use super::Size;
@@ -111,6 +112,16 @@ impl Picture {
                 } else if let Some(ground) = ground {
                     self.set(x, y, ground);
                 }
+            }
+        }
+    }
+
+    /// Shows a character's picture from the pixel where it begins, as far as
+    /// it is in some of the page's columns.
+    pub(super) fn stamp(&mut self, glyph: &Glyph<'_>, x: i32, y: i32, room: impl std::ops::RangeBounds<i32>) {
+        for row in 0..glyph.height {
+            for column in glyph.columns().filter(|&column| room.contains(&(x + column)) && glyph.black(column, row)) {
+                self.set(x + column, y + row, BLACK);
             }
         }
     }

@@ -1,6 +1,7 @@
 //! The tree of a document's pages, columns and blocks: nodes in 8192-word
 //! segments, each a length, a kind and the kind's own words.
 use super::illustration::Artist;
+use super::equation::Equations;
 use super::{older, word, DocumentError, Result, Size};
 
 const SEAL: u16 = 0xA72E;
@@ -211,6 +212,14 @@ fn pages(table: &[u16]) -> Result<Vec<Page>> {
 impl Zone {
     pub fn is_older(&self) -> bool {
         matches!(self, Zone::Older(_))
+    }
+
+    /// The equations of a document with this tree.
+    pub fn equations(&self, segments: &[(u16, &[u8])]) -> Equations {
+        match self {
+            Zone::Older(tree) => Equations::Older(tree.words().to_vec()),
+            Zone::Later(_) => Equations::later(segments),
+        }
     }
 
     /// The tree, and the pages in it.

@@ -770,6 +770,11 @@ pub(crate) mod made {
         older_in(&[(CHARACTERS, 1, text(content))], Held::AboveAFrame)
     }
 
+    /// A framed equation, which is the letter of an integral and "xy".
+    pub fn older_equation() -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text("ab"))], Held::Equation)
+    }
+
     /// What the column of an older document holds.
     #[derive(Clone, Copy, PartialEq)]
     enum Held<'a> {
@@ -778,6 +783,7 @@ pub(crate) mod made {
         Frame,
         NoWidth,
         Drawing(&'a [u16]),
+        Equation,
         /// A table with one row, stored 24 points high.
         Table,
         /// A text as high as itself, stored as 60, above an empty frame.
@@ -822,6 +828,14 @@ pub(crate) mod made {
             Held::Text | Held::Fitted | Held::AboveAFrame => None,
             Held::Table => Some(node(45, &[&FRAMED[..], &[table, 0, 0, 0, 2, 0x1100]].concat())),
             Held::Frame | Held::NoWidth => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
+            Held::Equation => {
+                let last = node(7, &[0, 0, 0, u16::from(b'y'), 0x420A]);
+                let first = node(7, &[0, last, 0, u16::from(b'x'), 0x420A]);
+                let sign = node(25, &[0, first, 0, u16::from(b'S'), 0x420A, 6 << 8 | 7, 0, 0]);
+                let field = node(11, &[0, 0, 0, sign, 18, 12, 10 << 6, 20, 5]);
+                let whole = node(10, &[0, 0, 0, 2 << 8, 100, 40, field]);
+                Some(node(13, &[&FRAMED[..], &[whole, 0, 0, 0, 2, 0x1100]].concat()))
+            }
             Held::Drawing(_) => Some(node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
         };
         above.extend(frame.map(|frame| (table, frame)).filter(|_| held == Held::Table));
@@ -871,7 +885,7 @@ pub(crate) mod made {
         }
         let drawings = match held {
             Held::Drawing(store) => Some((8, store)),
-            Held::Text | Held::Fitted | Held::Frame | Held::NoWidth | Held::Table | Held::AboveAFrame => None,
+            Held::Text | Held::Fitted | Held::Frame | Held::NoWidth | Held::Table | Held::AboveAFrame | Held::Equation => None,
         };
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
@@ -1182,6 +1196,22 @@ fn a_block_keeps_the_indent_of_the_one_before_only_if_it_says_so() {
     let first = |kept, next| drawn(&flowing_from_a_stop("|a>bc", kept, next), &[pictures(1, 10, TEN)]).pop().unwrap()[0];
     assert_eq!(first(true, "de"), 59);
     assert_eq!(first(false, "de"), 10);
+}
+
+#[test]
+fn an_older_equation_is_shown_found_and_printed() {
+    let mut resources = Resources::default();
+    resources.fonts.add(&made::pictures(0, 10, 352)).unwrap();
+    let document = Document::open(&made::older_equation()).unwrap();
+    let lines = document.text(0, &resources).unwrap();
+    let line = lines.iter().find(|line| line.text == "xy").unwrap();
+    let picture = document.draw(0, &resources, View::Printed).unwrap();
+    let (x, y) = (line.at.0 as usize, line.at.1 as usize);
+    assert_eq!(picture.pixels[(y - 1) * picture.size.width as usize + x], [0; 3]);
+    let master = document.interpress(&resources, Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    for letter in *b"Sxy" {
+        assert!(master.windows(3).any(|part| part == [0xC1, 1, letter]), "{}", char::from(letter));
+    }
 }
 
 #[test]
