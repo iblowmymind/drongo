@@ -1,5 +1,6 @@
 //! What a page being written has set so far, so that nothing is set twice.
 use super::super::screen_font::Face;
+use super::super::imager::Shade;
 use super::super::stroke::{BLACK, WHITE};
 use super::super::text::{Tone, Underline, WHOLE};
 use super::master::{op, variable, Master};
@@ -306,6 +307,12 @@ impl Press {
     /// An unknown one is black.
     fn tone_of(&self, number: u16) -> Tone {
         self.tones.get(usize::from(number)).or(self.tones.get(1)).copied().unwrap_or([0; 3])
+    }
+
+    /// The color of a number for what an illustration holds.
+    pub fn shade_of(&self, number: u16) -> Shade {
+        let [light, hue @ ..] = self.tone_of(number).map(|part| part as f32 / WHOLE as f32);
+        Shade { dark: 1.0 - light, hue }
     }
 
     /// Makes a color.

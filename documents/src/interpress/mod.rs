@@ -122,8 +122,7 @@ impl Document {
             Held::Image { node, area } => {
                 let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
                 let node = self.zone.node(node)?;
-                let (above, below) = press.darkness(node.word(IMAGE_COLOR)?);
-                press.shade(imager::dark(above as f32 / below as f32));
+                press.covered(press.shade_of(node.word(IMAGE_COLOR)?));
                 if let Some(standing) = Framed::read(node, area)?.and_then(|framed| self.images.find(framed)) {
                     press.image(&standing, BLACK);
                 }

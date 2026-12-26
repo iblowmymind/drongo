@@ -32,7 +32,7 @@ pub(super) struct Printer<'a> {
     corner: (i32, i32),
 }
 
-pub(super) fn dark(dark: f32) -> (i32, i32) {
+fn dark(dark: f32) -> (i32, i32) {
     match fixed(dark) as i32 {
         0 => (0, 1),
         dark => (dark, WHOLE),
@@ -102,6 +102,15 @@ impl Press {
         }
     }
 
+    /// Areas and pictures get theirs. One without E and S stays a gray.
+    pub fn covered(&mut self, shade: Shade) {
+        if shade.hue == [0.0; 2] {
+            self.shade(dark(shade.dark));
+        } else {
+            self.shaded(shade);
+        }
+    }
+
     /// Prints a drawing in its frame.
     pub fn illustration(&mut self, area: Area, draw: &mut dyn FnMut(&mut Printer<'_>)) {
         let near = |points: i32| (points as f32 * POINT).round_ties_even();
@@ -139,10 +148,8 @@ impl Printer<'_> {
             Ink::Line(shade) => self.press.shaded(shade),
             Ink::White => self.press.white(),
             Ink::Inside(inside) => {
-                if inside.opaque && inside.shade.hue != [0.0; 2] {
-                    self.press.shaded(inside.shade);
-                } else if inside.opaque {
-                    self.press.shade(dark(inside.shade.dark));
+                if inside.opaque {
+                    self.press.covered(inside.shade);
                 } else {
                     self.press.dots(halftone((inside.shade.dark * LEVELS).round_ties_even() as u8));
                 }
