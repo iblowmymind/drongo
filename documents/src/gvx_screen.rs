@@ -1,6 +1,6 @@
 //! The screen of GlobalView for X. It reckons places in single precision
 //! from the frame's own corner, draws lines with nibs and shows the colors.
-use super::draw::{Paint, Picture};
+use super::draw::{Paint, Picture, Turning};
 use super::imager::{dots, pattern, Imager, INCH, Ink, Inside, Shade, Window, PLAIN};
 use super::nib::{self, nearest, Outline, Spot};
 use super::palette;
@@ -40,7 +40,7 @@ impl GvxScreen<'_> {
             let color = solid(inside.shade);
             return if inside.texture == PLAIN { Paint::Solid(color) } else { pattern(inside.over([0; 4]), Some(color), self.pen.origin) };
         }
-        pattern(inside.over(dots(inside.shade.dark * 9.9999)), None, self.pen.origin)
+        pattern(inside.over(dots(inside.shade.dark)), None, self.pen.origin)
     }
 
     fn cover(&mut self, outlines: &[Outline], paint: Paint) {
@@ -54,7 +54,7 @@ impl GvxScreen<'_> {
 
 impl<'a> Window<'a> for GvxScreen<'a> {
     fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> GvxScreen<'a> {
-        GvxScreen { pen: Pen { picture, origin: (frame.x, frame.y) }, points }
+        GvxScreen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Neighbor }, points }
     }
 
     fn corner(_: Area) -> [f32; 2] {

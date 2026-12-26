@@ -1969,7 +1969,7 @@ fn traced(places: &[(f32, f32)], closed: bool, line: pen::Line<'_>) -> Vec<Strin
     let mut picture = Picture::new(Size { width: 24, height: 16 });
     let spots: Vec<_> = places.iter().map(|&(x, y)| pen::Spot::new(x, y)).collect();
     let path = if closed { pen::Path::closed(spots[0], &spots[1..]) } else { pen::Path { start: spots[0], steps: spots[1..].iter().map(|&at| pen::Step::Line(at)).collect(), closed: false } };
-    pen::Pen { picture: &mut picture, origin: (0, 0) }.stroke(&path, line, draw::Paint::Solid([0; 3]));
+    pen::Pen { picture: &mut picture, origin: (0, 0), turning: draw::Turning::Opposite }.stroke(&path, line, draw::Paint::Solid([0; 3]));
     picture.pixels.chunks(24).map(|row| row.iter().map(|&p| if p == [0; 3] { '#' } else { '.' }).collect()).collect()
 }
 
@@ -2072,6 +2072,21 @@ fn on_globalview_for_x_a_small_point_exactly_between_two_pixels_is_shown_at_the_
         picture.pixels.iter().position(|p| *p == [0; 3])
     };
     assert_eq!([3.5, 4.5, 5.5].map(first), [Some(5), Some(5), Some(7)]);
+}
+
+#[test]
+fn on_globalview_for_x_a_pin_shows_the_neighbors_of_the_colors_and_stays_in_its_frame() {
+    let rows = |shown: text::Color| {
+        let mut picture = Picture::new(Size { width: 6, height: 3 });
+        picture.pixels.fill(shown);
+        let frame = stroke::Area { x: 2, y: 0, width: 4, height: 3 };
+        picture.cut(frame);
+        GvxScreen::new(&mut picture, frame, &symbols::Points::default()).pen().turned((0, 1), &[0xF000, 0, 0, 0]);
+        picture.pixels[6..12].to_vec()
+    };
+    let (blue, beside) = ([36, 76, 146], [25, 106, 175]);
+    assert_eq!(rows(blue), [blue, blue, beside, beside, blue, blue]);
+    assert_eq!(rows([255; 3])[2], [0; 3]);
 }
 
 #[test]

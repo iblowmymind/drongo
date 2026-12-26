@@ -1,7 +1,7 @@
 //! Lines, curves and filled outlines the way the workstation's imager draws
 //! them: places are kept to 1/65536 of a pixel, curves become short lines,
 //! and what is filled is every pixel whose middle is inside.
-use super::draw::{Paint, Picture};
+use super::draw::{Paint, Picture, Turning};
 use super::stroke::Area;
 
 /// A pixel.
@@ -301,6 +301,7 @@ impl Path {
 pub(super) struct Pen<'a> {
     pub picture: &'a mut Picture,
     pub origin: (i32, i32),
+    pub turning: Turning,
 }
 
 impl Pen<'_> {
@@ -325,13 +326,15 @@ impl Pen<'_> {
         }
     }
 
-    /// Turns around the pixels where a small picture is dark, also those
-    /// left of the frame and above it.
+    /// Turns around the pixels where a small picture is dark. On the
+    /// workstation it stands out of the frame on the left and above.
     pub fn turned(&mut self, corner: (i32, i32), rows: &[u16]) {
         let frame = self.picture.shown();
-        self.picture.cut(Area { x: 0, y: 0, width: frame.x + frame.width, height: frame.y + frame.height });
+        if self.turning == Turning::Opposite {
+            self.picture.cut(Area { x: 0, y: 0, width: frame.x + frame.width, height: frame.y + frame.height });
+        }
         for (x, y) in dark(corner, rows) {
-            self.picture.turn(x, y);
+            self.picture.turn(x, y, self.turning);
         }
         self.picture.cut(frame);
     }
@@ -343,7 +346,7 @@ impl Pen<'_> {
         let [x, y] = [self.origin.0 as f32 + x, self.origin.1 as f32 + y];
         for y in evenly(y, step[1], shown.y, shown.height) {
             for x in evenly(x, step[0], shown.x, shown.width) {
-                self.picture.turn(x, y);
+                self.picture.turn(x, y, self.turning);
             }
         }
     }
@@ -356,13 +359,13 @@ impl Pen<'_> {
         let row = y.floor() as i32;
         if (shown.y..shown.y + shown.height).contains(&row) {
             for at in evenly(x, step[0], shown.x, shown.width) {
-                self.picture.turn(at, row);
+                self.picture.turn(at, row, self.turning);
             }
         }
         let column = x.floor() as i32;
         if (shown.x..shown.x + shown.width).contains(&column) {
             for at in evenly(y, step[1], shown.y, shown.height).filter(|&at| at != row) {
-                self.picture.turn(column, at);
+                self.picture.turn(column, at, self.turning);
             }
         }
     }

@@ -1,5 +1,6 @@
 //! Pictures of pages.
 use super::layout::{Line, Placed, Role};
+use super::palette;
 use super::stroke::Area;
 use super::text::{Color, Underline, BLACK};
 use super::Size;
@@ -18,6 +19,23 @@ pub struct Picture {
     pub pixels: Vec<Color>,
     /// The frame that is being drawn in, which nothing leaves.
     clip: Area,
+}
+
+/// What a pixel that is turned around becomes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Turning {
+    Opposite,
+    /// The color beside its own in the table of GlobalView for X.
+    Neighbor,
+}
+
+impl Turning {
+    fn of(self, color: Color) -> Color {
+        match self {
+            Turning::Opposite => color.map(|part| !part),
+            Turning::Neighbor => palette::turned_by_x(color),
+        }
+    }
 }
 
 /// What an area is filled with.
@@ -57,10 +75,10 @@ impl Picture {
         }
     }
 
-    /// Turns a pixel into its opposite.
-    pub(super) fn turn(&mut self, x: i32, y: i32) {
+    /// Turns a pixel around, into its other color.
+    pub(super) fn turn(&mut self, x: i32, y: i32, turning: Turning) {
         if let (true, Some(pixel)) = (x < self.size.width, self.pixels.get((y * self.size.width + x) as usize)) {
-            self.set(x, y, pixel.map(|part| !part));
+            self.set(x, y, turning.of(*pixel));
         }
     }
 

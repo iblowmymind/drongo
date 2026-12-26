@@ -1,7 +1,7 @@
 //! The grid of a graphics frame, which the workstation shows on its screen
 //! and never prints. It turns what it stands on around: black to white.
 
-use super::draw::Picture;
+use super::draw::{Picture, Turning};
 use super::shape::Point;
 use super::stroke::Area;
 use super::zone::{Kind, Node};
@@ -52,7 +52,7 @@ impl Grid {
         let shown = area.within(picture.shown());
         let mut turn = |x, y| {
             if !self.hidden.iter().any(|h| (h.x..h.x + h.width).contains(&x) && (h.y..h.y + h.height).contains(&y)) {
-                picture.turn(x, y);
+                picture.turn(x, y, Turning::Opposite);
             }
         };
         match self.style {

@@ -1,6 +1,6 @@
 //! What Pro Illustrator's drawings are drawn with: the pixels of the screen,
 //! or what is printed.
-use super::draw::{Paint, Picture};
+use super::draw::{Paint, Picture, Turning};
 use super::pen::{Line, Path, Pen, Spot, Step};
 use super::stroke::Area;
 use super::symbols::{self, Points};
@@ -174,17 +174,13 @@ impl Inside {
     }
 
     fn paint(self) -> Paint {
-        painted(self.over(step(self.shade.dark)), self.opaque.then_some(WHITE))
+        painted(self.over(dots(self.shade.dark)), self.opaque.then_some(WHITE))
     }
 }
 
-/// One of the steps from white to black.
-pub(super) fn dots(step: f32) -> [u16; 4] {
-    STEPS.get(step as usize).copied().unwrap_or(STEPS[0])
-}
-
-fn step(dark: f32) -> [u16; 4] {
-    dots((dark * 8.6).round_ties_even())
+/// The dots of the nearest step from white to black.
+pub(super) fn dots(dark: f32) -> [u16; 4] {
+    STEPS.get((dark * 8.6).round_ties_even() as usize).copied().unwrap_or(STEPS[0])
 }
 
 /// Patterns lie still on the page, whatever frame shows them.
@@ -201,7 +197,7 @@ pub(super) fn pattern(bits: [u16; 4], ground: Option<[u8; 3]>, origin: (i32, i32
 impl Ink {
     fn paint(self) -> Paint {
         match self {
-            Ink::Line(shade) => painted(step(shade.dark), Some(WHITE)),
+            Ink::Line(shade) => painted(dots(shade.dark), Some(WHITE)),
             Ink::Inside(inside) => inside.paint(),
             Ink::White => Ink::Line(Shade::WHITE).paint(),
         }
@@ -216,7 +212,7 @@ pub(super) struct Screen<'a> {
 
 impl<'a> Window<'a> for Screen<'a> {
     fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
-        Screen { pen: Pen { picture, origin: (frame.x, frame.y) }, points }
+        Screen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Opposite }, points }
     }
 
     fn corner(frame: Area) -> [f32; 2] {
