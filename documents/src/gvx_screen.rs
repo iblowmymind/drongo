@@ -61,6 +61,12 @@ impl<'a> Window<'a> for GvxScreen<'a> {
         [0.0; 2]
     }
 
+    /// It is counted on the page and then in the frame, which loses digits.
+    fn zero([x, y]: [f32; 2], frame: Area) -> [f32; 2] {
+        let [left, top] = [frame.x, frame.y].map(|v| v as f32);
+        [(left + x) - left, (top + y) - top]
+    }
+
     fn pen(&mut self) -> &mut Pen<'a> {
         &mut self.pen
     }
@@ -124,9 +130,7 @@ impl Imager for GvxScreen<'_> {
 
     fn stroke(&mut self, path: &Path<Spot>, line: Line<'_>, ink: Ink) {
         let paint = self.paint(ink);
-        for outline in nib::stroke(path, line) {
-            self.cover(&[outline], paint);
-        }
+        self.cover(&nib::stroke(path, line), paint);
     }
 
     fn end(&mut self, at: Spot, width: f32, ink: Ink) {

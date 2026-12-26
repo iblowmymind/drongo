@@ -312,7 +312,7 @@ impl Illustrations {
 
     fn draw_in<'w, W: Window<'w>>(&self, mut screen: W, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
         let corner = W::corner(area);
-        let zero = |scale, low: Place, high: Place| [corner[0] - scale * low.x, corner[1] + scale * high.y];
+        let zero = |scale, low: Place, high: Place| W::zero([corner[0] - scale * low.x, corner[1] + scale * high.y], area);
         let Some(mut drawing) = self.drawing(&mut screen, corner, zero, drawn, show) else { return };
         drawing.detail = self.detail;
         // What came before the damage is shown.
@@ -450,12 +450,12 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 let path = Path { start: self.spot(from), steps: vec![Step::Line(self.spot(to))], closed: false };
                 self.line(Traced { single: true, path, ends: [from, to], beside: [to, from], centers: [None; 2] });
             }
-            2 => self.rectangle(place(0)?, place(1)?),
+            2 => self.rectangle(place(0)?, place(1)?, I::border),
             3 => {
                 let corners = [place(0)?, place(1)?, place(2)?];
                 let upright = |a: Place, b: Place| alike(a.x, b.x) || alike(a.y, b.y);
                 if upright(corners[0], corners[1]) && upright(corners[1], corners[2]) {
-                    self.rectangle(corners[0], corners[2]);
+                    self.rectangle(corners[0], corners[2], |width| width.max(I::LEAST));
                 } else {
                     let corners = self.view.corners(corners).map(|p| self.inside(p));
                     self.shape(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner);
@@ -484,7 +484,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             8 => self.ellipse([place(0)?, place(1)?, place(2)?]),
             10 => {
                 let corners = [place(0)?, place(1)?];
-                self.rectangle(corners[0], corners[1]);
+                self.rectangle(corners[0], corners[1], I::border);
                 // The text begins inside of its margins.
                 let [left, _, top, _] = self.looks.margins;
                 let (x, y) = self.point(Place { x: corners[0].x + left, y: corners[0].y - top });
@@ -493,7 +493,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             }
             11 => {
                 let corners = [place(0)?, place(1)?];
-                self.rectangle(corners[0], corners[1]);
+                self.rectangle(corners[0], corners[1], I::border);
                 let area = self.area(corners);
                 (self.show)(self.imager.page(), Held::Image { node: Ref(r.word(at + 15)?), area });
             }
@@ -730,7 +730,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         }
     }
 
-    fn rectangle(&mut self, a: Place, b: Place) {
+    fn rectangle(&mut self, a: Place, b: Place, border: fn(f32) -> f32) {
         let [a, b] = [self.view.at(a), self.view.at(b)];
         let (x, y) = (a[0].min(b[0]), a[1].min(b[1]));
         let (width, height) = ((a[0] - b[0]).abs(), (a[1] - b[1]).abs());
@@ -741,7 +741,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             corners.rotate_left(I::FIRST);
             return self.shape(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner);
         }
-        let thick = if self.looks.outline.width == 0.0 { 0.0 } else { I::border(self.width()) };
+        let thick = if self.looks.outline.width == 0.0 { 0.0 } else { border(self.width()) };
         let half = thick / 2.0;
         let ink = Ink::Line(self.looks.outline.shade);
         if style == Style::Whole && (width <= thick || height <= thick) {

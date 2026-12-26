@@ -677,7 +677,7 @@ impl Dasher<'_> {
                 First::None => (path.start, Step::Line(path.start)),
             };
             dasher.line(path.start);
-            if dasher.at != start {
+            if !dasher.on || dasher.at != start {
                 dasher.begin(start);
             }
             dasher.add(step);

@@ -391,6 +391,8 @@ pub(crate) mod made {
     #[derive(Clone)]
     pub enum Form {
         Area { dark: u16, corners: [f32; 6] },
+        /// Only the black outline of one, as wide as this.
+        Outline { corners: [f32; 6], width: f32 },
         /// A point of any color, as wide as this.
         Point { dark: u16, at: [f32; 2], width: f32 },
         /// A black line. Its last end has a tip of any look, as large as the
@@ -467,11 +469,12 @@ pub(crate) mod made {
             let (dark, width) = match form {
                 Form::Area { dark, .. } => (*dark, 1.0),
                 Form::Point { dark, width, .. } => (*dark, *width),
-                Form::Line { .. } | Form::Arc { .. } | Form::Half { .. } => (BLACK, 1.0),
+                Form::Outline { .. } | Form::Line { .. } | Form::Arc { .. } | Form::Half { .. } => (BLACK, 1.0),
                 Form::Text(_) | Form::Image(_) => (0, 1.0),
             };
             let stroke = match form {
                 Form::Line { width, dash, .. } => Some((*width, *dash)),
+                Form::Outline { width, .. } => Some((*width, 0.0)),
                 Form::Arc { dash, .. } => Some((1.0, *dash)),
                 _ => None,
             };
@@ -497,7 +500,7 @@ pub(crate) mod made {
                 next = at;
             }
             let (class, record) = match form {
-                Form::Area { corners, .. } => (3, reals(corners)),
+                Form::Area { corners, .. } | Form::Outline { corners, .. } => (3, reals(corners)),
                 Form::Point { at, .. } => (0, reals(at)),
                 Form::Line { ends, .. } => (1, reals(ends)),
                 Form::Text(corners) => (10, [reals(corners), vec![label]].concat()),
@@ -2145,4 +2148,42 @@ fn a_canvas_that_lacks_dots_or_says_another_width_is_refused() {
     other[width] = 39;
     assert_eq!(Canvas::open(&other).err(), Some(DocumentError::Damaged("a canvas's dots")));
     assert_eq!(Canvas::open(b"Interpress/Xerox/3.0 ").err(), Some(DocumentError::NotADocument));
+}
+
+#[test]
+fn on_globalview_for_x_parts_of_one_line_that_go_around_opposite_ways_leave_a_hole() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[] };
+    let path = pen::Path::closed([6.0, 3.5], &[[0.0, 3.5], [3.5, 7.5]]);
+    let shown = shown_by_x(|x| x.stroke(&path, line, BLACK));
+    assert_eq!(shown[6..8], [".....##.................", "........................"]);
+}
+
+#[test]
+fn on_globalview_for_x_the_first_dash_of_a_closed_line_is_drawn_again_as_one_of_its_own() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[4.0, 28.0] };
+    // Around it is 32 long, so it closes in the gap behind its only dash.
+    let closed = pen::Path::closed([2.0, 2.0], &[[2.0, 12.0], [8.0, 12.0], [8.0, 2.0]]);
+    let dash = |steps| nib::stroke(&pen::Path { start: [2.0, 2.0], steps, closed: false }, pen::Line { dashes: &[], ..line }).len();
+    let to = |place| pen::Step::Line(place);
+    let again = dash(vec![to([2.0, 2.0]), to([2.0, 6.0])]);
+    assert_eq!(nib::stroke(&closed, line).len(), dash(vec![to([2.0, 6.0])]) + again);
+}
+
+#[test]
+fn on_globalview_for_x_the_zero_of_a_drawing_loses_digits_on_the_page() {
+    let frame = stroke::Area { x: 300, y: 5, width: 20, height: 20 };
+    let at = [1.0e-6, 7.5];
+    assert_eq!(GvxScreen::zero(at, frame), [0.0, 7.5]);
+    assert_eq!(imager::Screen::zero(at, frame), at);
+}
+
+#[test]
+fn on_globalview_for_x_the_border_of_a_rectangle_keeps_a_width_a_little_above_one() {
+    let border = |width| {
+        let outline = made::Form::Outline { corners: [10.3, 10.3, 50.0, 10.3, 50.0, 40.0], width };
+        let file = made::in_bytes(&made::illustration(4, &[outline], made::Grid::None));
+        Document::open(&file).unwrap().draw(0, &Resources::default(), View::Printed).unwrap().pixels
+    };
+    assert_eq!(border(0.5), border(1.0));
+    assert_ne!(border(1.15), border(1.0));
 }

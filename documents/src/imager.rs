@@ -111,6 +111,11 @@ pub(super) trait Window<'a>: Imager<Page = Picture> {
     /// from the window's, and lose digits by it.
     fn corner(frame: Area) -> [f32; 2];
     fn pen(&mut self) -> &mut Pen<'a>;
+
+    /// Where the drawing's own zero ends up, of a drawing in this area.
+    fn zero(at: [f32; 2], _: Area) -> [f32; 2] {
+        at
+    }
 }
 
 /// Which pixels are black for ten steps from white to black.
