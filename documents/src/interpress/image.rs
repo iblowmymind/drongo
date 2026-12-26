@@ -53,7 +53,7 @@ impl Press {
             let rows = (down.first..down.first + down.len)
                 .flat_map(|y| (0..line).map(move |byte| (byte, y)))
                 .map(|(byte, y)| (0..8).fold(0, |bits, bit| bits << 1 | u8::from(black(byte * 8 + bit, y))));
-            press.out.pixels(width, rows);
+            press.out.pixels(1, width, rows);
             press.out.op(op::MAKEPIXELARRAY);
             press.shift((across.at, down.at));
             for [part, whole] in *pitch {

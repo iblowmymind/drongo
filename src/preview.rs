@@ -22,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, ATTRIBUTE, BASE_VIEW, CANVAS, SPREADSHEET};
+use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, ATTRIBUTE, BASE_VIEW, CANVAS, COLOR_CANVAS, SPREADSHEET};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -113,7 +113,7 @@ impl Kind {
     pub fn of(file_type: u32, data: &[u8]) -> Option<Kind> {
         match file_type {
             DOCUMENT => return Some(Kind::Document),
-            CANVAS => return Some(Kind::Canvas),
+            CANVAS | COLOR_CANVAS => return Some(Kind::Canvas),
             SPREADSHEET => return Some(Kind::Spreadsheet),
             BASE_VIEW => return Some(Kind::Records { view: 0 }),
             INTERPRESS => return Some(Kind::Interpress),
@@ -123,7 +123,7 @@ impl Kind {
             MAIL_NOTE if !data.is_empty() => return Some(Kind::Text),
             _ => {}
         }
-        // A canvas is a kind of master.
+        // A black and white canvas is a kind of master.
         if Canvas::is_one(data) {
             return Some(Kind::Canvas);
         }

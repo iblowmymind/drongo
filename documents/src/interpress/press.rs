@@ -104,32 +104,52 @@ pub(super) struct Press {
     colors: Colors,
 }
 
+/// Begins a master, up to what its preamble makes.
+pub(super) fn begun(Printing { name, sender, .. }: Printing<'_>) -> Master {
+    let mut out = Master::new();
+    out.op(op::LBRACE);
+    out.identifier("docName");
+    out.string(name);
+    out.identifier("standard");
+    out.identifier("jobAttributes");
+    out.put(&[2], op::MAKEVEC);
+    out.identifier("jobName");
+    out.string(name);
+    out.identifier("jobSender");
+    out.string(sender);
+    out.identifier("jobDisposition");
+    out.number(0);
+    out.identifier("jobPolicy");
+    out.identifier("standard");
+    out.identifier("primarySets");
+    out.put(&[2], op::MAKEVEC);
+    out.put(&[2, 2], op::MAKEVEC);
+    out.put(&[8], op::MAKEVEC);
+    out.put(&[4], op::MAKEVEC);
+    out.op(op::RBRACE);
+    out.op(op::BEGIN);
+    out.op(op::LBRACE);
+    out
+}
+
+/// Keeps the operator that colors are made with under a number.
+pub(super) fn model(out: &mut Master, number: i32) {
+    // How far each part goes from none to all.
+    for n in [WHOLE, 0, 0, WHOLE, 0, 0] {
+        out.number(n);
+    }
+    out.put(&[6], op::MAKEVEC);
+    out.name(&["Xerox", "YESLinear"]);
+    out.op(op::FINDCOLORMODELOPERATOR);
+    out.op(op::DO);
+    out.put(&[number], op::FSET);
+}
+
 impl Press {
     /// Begins a master with the fonts of its text.
-    pub fn new(Printing { name, sender, colors }: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Face>) -> Press {
-        let mut out = Master::new();
-        out.op(op::LBRACE);
-        out.identifier("docName");
-        out.string(name);
-        out.identifier("standard");
-        out.identifier("jobAttributes");
-        out.put(&[2], op::MAKEVEC);
-        out.identifier("jobName");
-        out.string(name);
-        out.identifier("jobSender");
-        out.string(sender);
-        out.identifier("jobDisposition");
-        out.number(0);
-        out.identifier("jobPolicy");
-        out.identifier("standard");
-        out.identifier("primarySets");
-        out.put(&[2], op::MAKEVEC);
-        out.put(&[2, 2], op::MAKEVEC);
-        out.put(&[8], op::MAKEVEC);
-        out.put(&[4], op::MAKEVEC);
-        out.op(op::RBRACE);
-        out.op(op::BEGIN);
-        out.op(op::LBRACE);
+    pub fn new(printing: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Face>) -> Press {
+        let colors = printing.colors;
+        let out = begun(printing);
         let mut press = Press { out, fonts: Vec::new(), shared: 0, set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, raised: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors };
         let mut styles = 0;
         for face in fonts.take(MOST_STYLES) {
@@ -150,19 +170,11 @@ impl Press {
 
     /// Makes the operator that colors are made with, and black by it.
     fn model(&mut self) {
-        // Black, and how far each part goes from none to all.
         for n in [0, 0, 0] {
             self.out.number(n);
         }
         self.out.put(&[3], op::MAKEVEC);
-        for n in [WHOLE, 0, 0, WHOLE, 0, 0] {
-            self.out.number(n);
-        }
-        self.out.put(&[6], op::MAKEVEC);
-        self.out.name(&["Xerox", "YESLinear"]);
-        self.out.op(op::FINDCOLORMODELOPERATOR);
-        self.out.op(op::DO);
-        self.out.put(&[MODEL], op::FSET);
+        model(&mut self.out, MODEL);
         self.out.put(&[MODEL], op::FGET);
         self.out.op(op::DO);
         self.out.put(&[variable::COLOR], op::ISET);
@@ -400,7 +412,7 @@ impl Press {
         self.out.op(op::CONCAT);
         self.out.put(&[0, 1], op::TRANSLATE);
         self.out.op(op::CONCAT);
-        self.out.pixels(PIXELS as u16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
+        self.out.pixels(1, PIXELS as u16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
         self.out.op(op::MAKEPIXELARRAY);
         self.out.ratio(-4064, 30);
         self.out.ratio(4064, 30);

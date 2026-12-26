@@ -445,3 +445,38 @@ fn the_first_dot_of_a_canvas_is_at_its_top_left_on_paper_and_at_the_bottom_left_
     assert_eq!(dots(2, 8), "[00, 01, 00, 20, 01, 00, 00, 00, 00, 00, 00, 00] MAKEPIXELARRAY");
     assert_eq!(dots(8, 2), "[00, 01, 00, 20, 00, 00, 00, 00, 01, 00, 00, 00] MAKEPIXELARRAY");
 }
+
+fn printed_canvas(width: u16, height: u16, printing: Colors, number: impl Fn(u16, u16) -> u8) -> Vec<String> {
+    const COLORS: [[i16; 3]; 4] = [[10_000, 0, 0], [9300, 20, 4900], [968, -549, -1568], [9310, 0, 4950]];
+    let canvas = Canvas::open(&made::color_canvas(width, height, &COLORS, made::Dots::Bits(2), number)).unwrap();
+    let lines = said(&canvas.interpress(Printing { name: b"a", sender: b"b", colors: printing }));
+    let from = lines.iter().position(|line| line == "254/720000 254/720000 ").unwrap();
+    lines[from + 1..].iter().filter(|line| !line.is_empty()).cloned().collect()
+}
+
+#[test]
+fn a_canvas_prints_the_colors_it_shows_numbered_as_they_come() {
+    // Two of its colors are shown as the same yellow, and one is not used.
+    let printed = printed_canvas(2, 3, Colors::All, |x, y| [1, 3, 0, 1, 3, 0][usize::from(y * 2 + x)]);
+    let dots = "[00, 01, 00, 02, 00, 00, 00, 00, 80, 00, 00, 00, 40, 00, 00, 00] MAKEPIXELARRAY";
+    let yellow = "9370 0 5000 3 ";
+    let made = [yellow, "0 ", "DO", "10000 0 0 3 ", "0 ", "DO", "2 ", "\"Xerox\" \"Map\" 2 ", "DO", "1 FSET"];
+    let drawn = ["3 2 1 1 0 -90 ", "0 3 TRANSLATE", dots, "4 ", "1 ", "MAKESAMPLEDCOLOR", "13 ISET", "0 0 2 3 MASKRECTANGLE"];
+    assert_eq!(printed, [&made[..], &drawn].concat());
+}
+
+#[test]
+fn a_wide_canvas_in_color_lies_on_its_side() {
+    let printed = printed_canvas(3, 2, Colors::All, |_, _| 0);
+    assert!(printed.contains(&"2 3 1 0 0 1 ".to_string()) && printed.contains(&"0 0 2 3 MASKRECTANGLE".to_string()), "{printed:?}");
+}
+
+#[test]
+fn a_dark_color_prints_as_few_white_dots_without_colors() {
+    let printed = printed_canvas(8, 9, Colors::Black, |_, _| 2);
+    let dots = printed.iter().find(|line| line.ends_with("MAKEPIXELARRAY")).unwrap();
+    let columns: Vec<u16> = dots[1..].split(']').next().unwrap().split(", ").skip(4).map(|byte| u16::from_str_radix(byte, 16).unwrap()).collect();
+    // As GVWin prints it: columns, each from the bottom up.
+    let expected = [[0xFF, 0x80], [0xFF, 0x80], [0xFF, 0x80], [0xFF, 0x80], [0xDF, 0x80], [0xEF, 0x80], [0xF7, 0x80], [0xFF, 0x80]];
+    assert_eq!(columns.chunks(4).map(|column| [column[0], column[1]]).collect::<Vec<_>>(), expected);
+}

@@ -181,15 +181,40 @@ const X_COLORS: [(Color, [i32; 3]); 232] = [
     ([210, 210, 210], NEVER),
 ];
 
+/// How light each of them is on paper without colors, from 0 to 255. GVWin
+/// makes many of them black that are far from it.
+const LIGHT: [u8; COLORS.len()] = [
+    0, 19, 21, 31, 35, 44, 34, 35, 46, 53, 44, 47, 54, 69, 71, 82, 0, 0, 0, 39, 73, 18, 6, 70, 8, 80, 7, 6, 15,
+    24, 17, 0, 0, 77, 121, 35, 0, 44, 0, 95, 0, 0, 0, 0, 0, 31, 0, 0, 0, 120, 113, 28, 44, 39, 0, 0, 101, 0, 0,
+    0, 0, 0, 0, 60, 93, 156, 169, 13, 0, 0, 0, 112, 0, 60, 53, 47, 191, 0, 106, 85, 0, 0, 0, 0, 77, 186, 148,
+    92, 0, 186, 0, 135, 169, 177, 214, 51, 59, 0, 0, 179, 0, 51, 0, 212, 62, 0, 0, 215, 0, 0, 43, 0, 0, 78, 0,
+    0, 222, 231, 79, 128, 116, 0, 82, 218, 80, 230, 0, 0, 126, 239, 123, 236, 191, 126, 148, 190, 0, 54, 58, 75,
+    75, 75, 0, 0, 244, 245, 175, 234, 110, 0, 103, 0, 0, 126, 0, 0, 39, 0, 191, 206, 174, 166, 190, 0, 244, 249,
+    0, 0, 0, 0, 28, 0, 0, 201, 0, 207, 193, 218, 220, 0, 237, 255, 255, 0, 234, 247, 255, 255, 233, 255,
+];
+
+/// What a canvas prints for a color.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Printed {
+    /// The Y, E and S for a printer that has colors.
+    pub yes: [i32; 3],
+    pub light: u8,
+}
+
+pub(super) fn printed(yes: [i16; 3]) -> Printed {
+    let number = nearest(&COLORS, yes);
+    Printed { yes: COLORS[number].1, light: LIGHT[number] }
+}
+
 /// The color shown for one of a document, given by its Y, E and S:
 /// the one that differs least, the three differences added up.
 pub(super) fn shown(yes: [i16; 3]) -> Color {
-    nearest(&COLORS, yes)
+    COLORS[nearest(&COLORS, yes)].0
 }
 
 /// The color that GlobalView for X shows for one.
 pub(super) fn shown_by_x(yes: [i16; 3]) -> Color {
-    nearest(&X_COLORS, yes)
+    X_COLORS[nearest(&X_COLORS, yes)].0
 }
 
 /// What GlobalView for X makes of a color by turning it around.
@@ -198,7 +223,8 @@ pub(super) fn turned_by_x(color: Color) -> Color {
     number.map_or(color.map(|part| !part), |number| X_COLORS[number ^ 1].0)
 }
 
-fn nearest(colors: &[(Color, [i32; 3])], yes: [i16; 3]) -> Color {
+/// The last of those that are equally near.
+fn nearest(colors: &[(Color, [i32; 3])], yes: [i16; 3]) -> usize {
     let far = |known: &[i32; 3]| -> i32 { yes.iter().zip(known).map(|(&v, k)| (i32::from(v) - k).abs()).sum() };
-    colors.iter().min_by_key(|(_, known)| far(known)).map_or(super::text::BLACK, |c| c.0)
+    (0..colors.len()).rev().min_by_key(|&number| far(&colors[number].1)).unwrap_or(0)
 }

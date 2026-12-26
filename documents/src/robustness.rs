@@ -50,9 +50,11 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
 #[test]
 fn a_damaged_canvas_is_refused_or_drawn_and_printed_never_a_panic() {
     let mut random = Random(0xbb67_ae85_84ca_a73b);
-    let whole = made::canvas(40, 9, |x, y| x == y);
-    for _ in 0..20_000 {
-        let mut file = whole.clone();
+    let colors = [[10_000, 0, 0], [0, 0, 0], [9300, 20, 4900]];
+    let colored = |held| made::color_canvas(40, 9, &colors, held, |x, y| (x * y % 3) as u8);
+    let wholes = [made::canvas(40, 9, |x, y| x == y), colored(made::Dots::Bytes), colored(made::Dots::Bits(2))];
+    for turn in 0..60_000 {
+        let mut file = wholes[turn % wholes.len()].clone();
         for _ in 0..random.next() % 4 {
             let at = random.next() as usize % file.len();
             file[at] = random.next() as u8;
@@ -60,7 +62,9 @@ fn a_damaged_canvas_is_refused_or_drawn_and_printed_never_a_panic() {
         file.truncate(file.len().saturating_sub((random.next() % 4 * (random.next() % 100)) as usize));
         if let Ok(canvas) = Canvas::open(&file) {
             let _ = canvas.draw();
-            let _ = canvas.interpress(Printing { name: b"", sender: b"", colors: Colors::Black });
+            for colors in [Colors::Black, Colors::All] {
+                let _ = canvas.interpress(Printing { name: b"", sender: b"", colors });
+            }
         }
     }
 }

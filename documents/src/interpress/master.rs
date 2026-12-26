@@ -98,7 +98,7 @@ impl Master {
         }
     }
 
-    fn sequence(&mut self, kind: u8, bytes: &[u8]) {
+    pub fn sequence(&mut self, kind: u8, bytes: &[u8]) {
         match u8::try_from(bytes.len()) {
             Ok(len) => self.0.extend([0xC0 | kind, len]),
             Err(_) => self.0.extend((u32::from(0xE0 | kind) << 24 | bytes.len() as u32 & 0xFF_FFFF).to_be_bytes()),
@@ -134,10 +134,9 @@ impl Master {
         self.sequence(STRING, bytes);
     }
 
-    /// Rows of pixels, one a bit, each filled up to 32.
-    pub fn pixels(&mut self, width: u16, rows: impl Iterator<Item = u8>) {
-        const BITS: u16 = 1;
-        let vector: Vec<u8> = BITS.to_be_bytes().into_iter().chain(width.to_be_bytes()).chain(rows).collect();
+    /// Rows of pixels of so many bits each, a row filled up to 32.
+    pub fn pixels(&mut self, bits: u16, width: u16, rows: impl Iterator<Item = u8>) {
+        let vector: Vec<u8> = bits.to_be_bytes().into_iter().chain(width.to_be_bytes()).chain(rows).collect();
         self.sequence(PACKED_PIXELS, &vector);
     }
 

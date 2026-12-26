@@ -7,6 +7,7 @@ use super::*;
 
 /// Files made for these tests; none of it comes from Xerox's software.
 pub(crate) mod made {
+    use super::super::interpress::{master::Master, op};
     /// The characters of a test, with `|` for a new paragraph, `/` for a
     /// tab, `#` for the page number, `^` for a tilde accent, `>` for a
     /// paragraph tab and `;` for a new line.
@@ -47,6 +48,50 @@ pub(crate) mod made {
         let pixels = [&(0xE900_0000 | (dots.len() as u32 + 4)).to_be_bytes()[..], &[0, 1], &width.to_be_bytes(), &dots].concat();
         let parts = [b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\x66".to_vec(), ratio(3_000_000), ratio(720_000), number(2), vec![0xA1, 0x1B], number(width), number(height), pixels, vec![0xA1, 0xC2, 0xA0, 0x67]];
         parts.concat()
+    }
+
+    /// How a canvas in color holds its dots.
+    #[derive(Clone, Copy)]
+    pub enum Dots {
+        Bytes,
+        /// In rows, with so many bits each.
+        Bits(u16),
+    }
+
+    /// A canvas in color, whose dots have the numbers of these colors.
+    pub fn color_canvas(width: u16, height: u16, colors: &[[i16; 3]], dots: Dots, number: impl Fn(u16, u16) -> u8) -> Vec<u8> {
+        let mut out = Master::new();
+        out.op(op::BEGIN);
+        out.op(op::LBRACE);
+        out.put(&[0, 0], op::FSET);
+        out.op(op::RBRACE);
+        out.op(op::LBRACE);
+        out.ratio(254, 720_000);
+        out.ratio(254, 720_000);
+        out.op(op::SCALE2);
+        out.op(op::CONCATT);
+        for color in colors {
+            out.put(&[color[0].into(), color[1].into(), color[2].into(), 3], op::MAKEVEC);
+            out.put(&[0], op::FGET);
+            out.op(op::DO);
+        }
+        out.put(&[colors.len() as i32], op::MAKEVEC);
+        out.put(&[1], op::FSET);
+        for n in [height, width] {
+            out.number(n.into());
+        }
+        match dots {
+            Dots::Bytes => out.sequence(8, &std::iter::once(1).chain((0..height).flat_map(|y| (0..width).map(move |x| (x, y))).map(|(x, y)| number(x, y))).collect::<Vec<_>>()),
+            Dots::Bits(bits) => {
+                let in_byte = 8 / bits;
+                let rows = (0..height).flat_map(|y| (0..width.next_multiple_of(32 / bits)).step_by(in_byte.into()).map(move |x| (x, y)));
+                out.pixels(bits, width, rows.map(|(x, y)| (x..x + in_byte).fold(0, |byte, x| byte | if x < width { number(x, y) << (8 - bits * (x % in_byte + 1)) } else { 0 })));
+            }
+        }
+        out.op(op::MAKEPIXELARRAY);
+        out.op(op::RBRACE);
+        out.op(op::END);
+        out.finish()
     }
 
     /// The page tree as it is stored, node by node.
@@ -2177,6 +2222,25 @@ fn a_canvas_is_shown_dot_for_dot_in_black_and_white() {
     }
 }
 
+/// White, a red, and one that is no color of the screen but near its yellow.
+const FEW: [[i16; 3]; 3] = [[10_000, 0, 0], [2530, 5000, 2500], [9300, 20, 4900]];
+
+#[test]
+fn a_canvas_in_color_is_shown_in_the_nearest_colors_of_the_screen_however_it_holds_its_dots() {
+    let number = |x: u16, y: u16| ((x + y) % 3) as u8;
+    for held in [made::Dots::Bytes, made::Dots::Bits(2), made::Dots::Bits(4), made::Dots::Bits(8)] {
+        let picture = Canvas::open(&made::color_canvas(5, 2, &FEW, held, number)).unwrap().draw().unwrap();
+        const SHOWN: [[u8; 3]; 3] = [[255; 3], [255, 6, 5], [255, 255, 0]];
+        assert_eq!(picture.pixels, [0, 1, 2, 0, 1, 1, 2, 0, 1, 2].map(|number| SHOWN[number]));
+    }
+}
+
+#[test]
+fn a_canvas_with_a_dot_of_no_color_is_refused() {
+    let file = made::color_canvas(5, 2, &FEW, made::Dots::Bits(2), |_, _| 3);
+    assert_eq!(Canvas::open(&file).err(), Some(DocumentError::Damaged("a canvas's dots")));
+}
+
 #[test]
 fn a_canvas_that_lacks_dots_or_says_another_width_is_refused() {
     let file = made::canvas(40, 3, |_, _| true);
@@ -2186,7 +2250,7 @@ fn a_canvas_that_lacks_dots_or_says_another_width_is_refused() {
     let width = file.windows(2).position(|w| w == [0, 1]).unwrap() + 3;
     other[width] = 39;
     assert_eq!(Canvas::open(&other).err(), Some(DocumentError::Damaged("a canvas's dots")));
-    assert_eq!(Canvas::open(b"Interpress/Xerox/3.0 ").err(), Some(DocumentError::NotADocument));
+    assert_eq!(Canvas::open(b"Interpress/Xerox/2.0 ").err(), Some(DocumentError::NotADocument));
 }
 
 #[test]

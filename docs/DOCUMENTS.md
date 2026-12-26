@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: documents of every version from ViewPoint 1.0 on, spreadsheets and canvases open, are drawn and are printed, and record files open and are drawn; what was compared with the real software, and what still differs, is counted below. Books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
+**Today: documents of every version from ViewPoint 1.0 on, spreadsheets, record files and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. Books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -141,7 +141,7 @@ Printed from XWS 3.2, all views of these four files that have been compared are 
 
 ### Canvases
 
-The discs and floppies hold 17 different canvases. All open. In GVWin 2.2 every dot of what its window shows, 680 by 925 of them, is the same. Printed from there, these 17 and 21 of our own, tall, wide, square, tiny and larger than one picture of a master can be, are the same as ours byte for byte. A canvas prints from the lower left corner of the paper, a wide one on its side, and always in black. Color canvases (type 6144) are on none of the discs as samples and are not read yet.
+The discs and floppies hold 17 different canvases. All open. In GVWin 2.2 every dot of what its window shows, 680 by 925 of them, is the same. Printed from there, these 17 and 21 of our own, tall, wide, square, tiny and larger than one picture of a master can be, are the same as ours byte for byte. A canvas prints from the lower left corner of the paper, a wide one on its side, and always in black. Color canvases (type 6144) are on none of the discs as samples, so ten of our own were made, with 2 to 200 colors. GVWin 2.2 shows each color as the nearest of its 190, and what its window shows of them is the same dot for dot. Its color master names the colors that are shown, numbered as they come; without colors each dot is black or white, and what it is too light or too dark goes on to the next ones. Both masters are ours, dot for dot, but for two faults of GVWin's that we leave out: in its masters every two dots beside each other are exchanged, and the last column of an odd width is of any color.
 
 ### Equations
 
