@@ -9,6 +9,7 @@ mod figure;
 mod image;
 mod imager;
 pub(super) mod master;
+pub(super) mod plain;
 mod press;
 mod real;
 mod shape;

@@ -7,6 +7,7 @@
 //! 2.0 count in words, later software in pairs of words.
 
 mod drawing;
+mod printing;
 mod store;
 #[cfg(test)]
 pub(super) mod tests;
@@ -116,7 +117,17 @@ impl Records {
         Ok(Records { fields, records, views })
     }
 
+    /// Whether a view can be printed. One without records can't, as in List
+    /// Manager.
+    pub fn prints(&self, view: usize) -> bool {
+        self.view(view).is_ok_and(|view| !view.rows.is_empty())
+    }
+
+    /// A view is opened once there are fields.
     fn view(&self, number: usize) -> Result<&View> {
+        if self.fields.len() <= HIDDEN {
+            return Err(DocumentError::NoFields);
+        }
         self.views.get(number).ok_or(DocumentError::NoSuchPage)
     }
 }

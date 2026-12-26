@@ -13,6 +13,19 @@ use super::{reading, unicode};
 pub const CURRENCY: u16 = 0x24;
 pub const DOLLAR: u16 = 0xA4;
 
+/// The micas and the printer's points in a hundred inches. The screen shows
+/// one of these points as a pixel.
+const MICAS: i32 = 254_000;
+const POINTS: i32 = 7227;
+
+pub fn pixels(micas: i32) -> i32 {
+    (micas * POINTS + MICAS / 2) / MICAS
+}
+
+pub fn micas(pixels: i32) -> i32 {
+    (pixels * MICAS + POINTS / 2) / POINTS
+}
+
 /// The first character that ends beyond the room there is.
 pub fn over(text: &[u16], room: i32, width: impl Fn(u16) -> i32) -> Option<usize> {
     let mut end = 0;
@@ -83,6 +96,43 @@ impl<'a> Letters<'a> {
             None => over,
         };
         Fitting { shown, begun: shown }
+    }
+
+    /// The micas that one character is counted with when a text is cut or
+    /// divided for paper. Hyphens and accents count for nothing.
+    fn counted(self, code: u16) -> i32 {
+        if code == u16::from(b'-') || stands_over(code) { 0 } else { self.measure(&[code]).1 }
+    }
+
+    /// How many characters of a text go on one line of this many micas. The
+    /// space behind a word has to fit too, unlike on the screen.
+    pub fn dividing(self, text: &[u16], room: i32) -> usize {
+        match over(text, room, |code| self.counted(code)) {
+            None => text.len(),
+            Some(over) => over.checked_sub(1).and_then(|last| word(text, last)).unwrap_or(over),
+        }
+    }
+
+    /// How many characters are printed in this many micas: of those that fit
+    /// on the screen, those that also fit with their widths on paper.
+    pub fn fitting_paper(self, text: &[u16], room: i32) -> usize {
+        let pixels = room * POINTS / MICAS;
+        let text = &text[..self.fitting(text, pixels).shown];
+        let width = |code| self.counted(code);
+        if text.iter().map(|&code| width(code)).sum::<i32>() <= room {
+            return text.len();
+        }
+        let Some(over) = over(text, micas(pixels), width) else { return text.len() };
+        let before = |back| over.checked_sub(back).map(|at| text[at]);
+        if over > 0 && over_letter(text, over - 1) {
+            return over - 1;
+        }
+        match word(text, over) {
+            Some(shown) => shown,
+            None if !(begins_no_line(text[over]) || text[over] == CURRENCY) || before(1).is_some_and(stands_over) => over,
+            None if before(1).is_some_and(|code| code != u16::from(b'-') && begins_no_line(code)) => over.saturating_sub(2),
+            None => over.saturating_sub(1),
+        }
     }
 
     /// The characters that are begun in a place, each with where it begins on

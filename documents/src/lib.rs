@@ -82,6 +82,8 @@ pub enum DocumentError {
     Damaged(&'static str),
     /// Larger than any workstation could make.
     TooLarge,
+    /// A record file whose fields have not been set up.
+    NoFields,
     /// No page of that number.
     NoSuchPage,
 }
@@ -92,6 +94,7 @@ impl std::fmt::Display for DocumentError {
             DocumentError::NotADocument => write!(f, "This is not a document."),
             DocumentError::Damaged(what) => write!(f, "The document is damaged ({what})."),
             DocumentError::TooLarge => write!(f, "The document is too large to show."),
+            DocumentError::NoFields => write!(f, "The record file has no fields yet."),
             DocumentError::NoSuchPage => write!(f, "The document has no such page."),
         }
     }

@@ -3,11 +3,11 @@
 //! paper on its side, from the first cell in use to the last. All places
 //! are in micas from the upper left corner.
 
-use super::super::interpress::master::{op, variable, Master};
+use super::super::interpress::master::{op, variable};
+use super::super::interpress::plain::{self, printed, Plain};
 use super::super::interpress::Ends;
 use super::super::screen_font::ScreenFonts;
-use super::super::xchar::stands_over;
-use super::super::letters::{Letters, Side, DOLLAR};
+use super::super::letters::{Letters, Side};
 use super::drawing::codes;
 use super::{Cell, Content, Line, LineStyle, Name, Sheet};
 
@@ -50,8 +50,9 @@ impl Sheet {
 
     /// Prints from the first to the last of some rows and of some columns.
     pub(super) fn print(&self, fonts: &ScreenFonts, part: Option<((u16, u16), (u16, u16))>) -> Vec<u8> {
-        let mut paper = Paper { out: Master::new(), letters: Letters::new(fonts) };
-        paper.begin();
+        const MICAS: i32 = 635;
+        const POINTS: i32 = 18;
+        let mut paper = Paper(Plain::new(Letters::new(fonts), (SIZE * MICAS, POINTS)));
         if let Some(((first, last), (left, right))) = part {
             let (columns, across) = self.across(left, right);
             let mut page = 0;
@@ -62,8 +63,7 @@ impl Sheet {
                 }
             }
         }
-        paper.out.op(op::END);
-        paper.out.finish()
+        paper.0.finish()
     }
 
     /// The columns, and which are the first and last on each sheet of paper.
@@ -103,40 +103,11 @@ impl Sheet {
     }
 }
 
-struct Paper<'a> {
-    out: Master,
-    letters: Letters<'a>,
-}
+struct Paper<'a>(Plain<'a>);
 
 impl Paper<'_> {
-    fn begin(&mut self) {
-        const MICAS: i32 = 635;
-        const POINTS: i32 = 18;
-        self.out.op(op::BEGIN);
-        self.out.op(op::LBRACE);
-        self.out.name(&["Xerox", "XC1-1-1", "Modern"]);
-        self.out.op(op::FINDFONT);
-        self.out.ratio(SIZE * MICAS, POINTS);
-        self.out.ratio(-SIZE * MICAS, POINTS);
-        self.out.op(op::SCALE2);
-        self.out.op(op::MODIFYFONT);
-        self.out.put(&[0], op::FSET);
-        self.out.op(op::RBRACE);
-    }
-
     fn page(&mut self, sheet: &Sheet, columns: &[Column], top: u16, last: u16, number: usize) {
-        self.out.op(op::LBRACE);
-        self.out.ratio(1, 100_000);
-        self.out.op(op::SCALE);
-        self.out.op(op::CONCATT);
-        self.out.put(&[90], op::ROTATE);
-        self.out.op(op::CONCATT);
-        self.out.ratio(1, 1);
-        self.out.ratio(-1, 1);
-        self.out.op(op::SCALE2);
-        self.out.op(op::CONCATT);
-        self.out.put(&[25, 0], op::SETCORRECTTOLERANCE);
-        self.out.put(&[0], op::SETFONT);
+        self.0.page(plain::Way::Lying, HEIGHT);
         for (row, y) in (top..=last).zip((EDGE + ROW..).step_by(ROW as usize)) {
             for (index, column) in columns.iter().enumerate() {
                 if let Some(cell) = sheet.cells.get(&Name { row, column: column.number }) {
@@ -157,9 +128,9 @@ impl Paper<'_> {
                 self.lines(Way::Down, x, parts, EDGE + i32::from(last - top + 1) * ROW);
             }
         }
-        self.out.put(&[WIDTH / 2, HEIGHT - EDGE / 2], op::SETXY);
-        self.show(&codes(&number.to_string()));
-        self.out.op(op::RBRACE);
+        self.0.out.put(&[WIDTH / 2, HEIGHT - EDGE / 2], op::SETXY);
+        self.0.show(&codes(&number.to_string()));
+        self.0.end();
     }
 
     /// Text may go on over the empty cells behind its own; `further` is how
@@ -172,8 +143,8 @@ impl Paper<'_> {
         }
         let alike = |text: &[u16]| text.iter().map(|&code| printed(code)).collect::<Vec<_>>();
         let number = cell.formula().is_some();
-        let text = if number && !cell.graph && self.letters.too_wide(&shown, &alike(&shown), width) { codes(">>") } else { shown };
-        let long = self.letters.measure(&alike(&text)).1;
+        let text = if number && !cell.graph && self.0.letters.too_wide(&shown, &alike(&shown), width) { codes(">>") } else { shown };
+        let long = self.0.letters.measure(&alike(&text)).1;
         let side = cell.side();
         // Numbers are never cut.
         let room = match (side, number) {
@@ -197,49 +168,9 @@ impl Paper<'_> {
             Side::Middle => space / 2,
             Side::Right => space,
         };
-        self.out.put(&[at + x + MARGIN, y], op::SETXY);
-        let fits = room.map_or(text.len(), |room| self.letters.fitting_paper(&text, room));
-        self.show(&text[..fits]);
-    }
-
-    /// Characters printed as others, and those of another set, are strings of
-    /// their own, with what is between them even when that is nothing. The
-    /// letter behind an accent goes over it.
-    fn show(&mut self, text: &[u16]) {
-        /// The set of the letters that have their accent in them. Each has an
-        /// empty string of that set behind it.
-        const ACCENTED: u8 = 0xF1;
-        /// The one code among the accents that has none.
-        const NO_ACCENT: u16 = 0xC9;
-        let mut part = Some(Vec::new());
-        for &code in text {
-            let own = match (printed(code), printed(code).to_be_bytes()) {
-                (same, [0, low]) if same == code && code != NO_ACCENT && !stands_over(code) => {
-                    part.get_or_insert_default().push(low);
-                    continue;
-                }
-                (_, [0, low]) => vec![low],
-                (_, [set, low]) => vec![0xFF, set, low],
-            };
-            if let Some(part) = part.replace(Vec::new()) {
-                self.string(&part);
-            }
-            self.string(&own);
-            if own.starts_with(&[0xFF, ACCENTED]) {
-                self.string(&[0xFF, ACCENTED]);
-                part = None;
-            } else if stands_over(code) {
-                self.out.put(&[-self.letters.measure(&[code]).1], op::SETXREL);
-            }
-        }
-        if let Some(part) = part {
-            self.string(&part);
-        }
-    }
-
-    fn string(&mut self, bytes: &[u8]) {
-        self.out.string(bytes);
-        self.out.op(op::SHOW);
+        self.0.out.put(&[at + x + MARGIN, y], op::SETXY);
+        let fits = room.map_or(text.len(), |room| self.0.letters.fitting_paper(&text, room));
+        self.0.show(&text[..fits]);
     }
 
     /// The lines at one height or side: each goes on as long as the next
@@ -268,8 +199,8 @@ impl Paper<'_> {
             _ => 200,
         };
         let width = if style == LineStyle::Double { width / 2 } else { width };
-        self.out.put(&[width, variable::STROKE_WIDTH], op::ISET);
-        self.out.put(&[Ends::Round as i32, variable::STROKE_END], op::ISET);
+        self.0.out.put(&[width, variable::STROKE_WIDTH], op::ISET);
+        self.0.out.put(&[Ends::Round as i32, variable::STROKE_END], op::ISET);
         // How long the parts are, each with the gap behind it.
         let parts: &[(i32, i32)] = match style {
             LineStyle::Solid => return self.part(way, at, start, end),
@@ -304,25 +235,14 @@ impl Paper<'_> {
     fn part(&mut self, way: Way, at: i32, start: i32, end: i32) {
         match way {
             Way::Across => {
-                self.out.put(&[start, at + LOWER], op::MOVETO);
-                self.out.put(&[end], op::LINETOX);
+                self.0.out.put(&[start, at + LOWER], op::MOVETO);
+                self.0.out.put(&[end], op::LINETOX);
             }
             Way::Down => {
-                self.out.put(&[at, start + LOWER], op::MOVETO);
-                self.out.put(&[end + LOWER], op::LINETOY);
+                self.0.out.put(&[at, start + LOWER], op::MOVETO);
+                self.0.out.put(&[end + LOWER], op::LINETOY);
             }
         }
-        self.out.op(op::MASKSTROKE);
-    }
-}
-
-/// The character printed for one: a true hyphen for the keyboard's, and a
-/// dollar where Xerox's own characters have the sign for any currency.
-fn printed(code: u16) -> u16 {
-    const HYPHEN: u16 = 0x213E;
-    match u8::try_from(code) {
-        Ok(b'-') => HYPHEN,
-        Ok(b'$') => DOLLAR,
-        _ => code,
+        self.0.out.op(op::MASKSTROKE);
     }
 }

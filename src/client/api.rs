@@ -91,6 +91,7 @@ impl From<documents::Problem> for Fault {
                 preview::Problem::UnknownType => "unknownType",
                 preview::Problem::Damaged => "damaged",
                 preview::Problem::TooLarge => "tooLarge",
+                preview::Problem::NoFields => "noFields",
                 preview::Problem::NoSuchPage => "notFound",
             }),
         }

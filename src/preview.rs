@@ -46,6 +46,8 @@ pub enum Problem {
     UnknownType,
     Damaged,
     TooLarge,
+    /// Of a record file: its fields have not been set up.
+    NoFields,
     NoSuchPage,
 }
 
@@ -55,6 +57,7 @@ impl std::fmt::Display for Problem {
             Problem::UnknownType => "There is no preview of this kind of file.",
             Problem::Damaged => "The file is damaged.",
             Problem::TooLarge => "The file is too large to show.",
+            Problem::NoFields => "The record file has no fields yet.",
             Problem::NoSuchPage => "There is no such page.",
         })
     }
@@ -65,6 +68,7 @@ impl From<DocumentError> for Problem {
         match e {
             DocumentError::NotADocument | DocumentError::Damaged(_) => Problem::Damaged,
             DocumentError::TooLarge => Problem::TooLarge,
+            DocumentError::NoFields => Problem::NoFields,
             DocumentError::NoSuchPage => Problem::NoSuchPage,
         }
     }
@@ -311,7 +315,10 @@ impl Contents {
             }
             Kind::Canvas => Ok(Opened::Pages { sizes: vec![whole(Canvas::open(&self.data)?.size())], prints: true }),
             Kind::Spreadsheet => Ok(Opened::Pages { sizes: vec![whole(Sheet::read(&self.data, Purpose::Window)?.size())], prints: true }),
-            Kind::Records { view } => Ok(Opened::Pages { sizes: vec![whole(Records::read(&self.data)?.size(&server.web.fonts.resources().fonts, view)?)], prints: false }),
+            Kind::Records { view } => {
+                let records = Records::read(&self.data)?;
+                Ok(Opened::Pages { sizes: vec![whole(records.size(&server.web.fonts.resources().fonts, view)?)], prints: records.prints(view) })
+            }
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
@@ -320,7 +327,7 @@ impl Contents {
                 let pages = server.spool.master_texts(&self.data).map_err(|e| match Problem::from(e) {
                     // No printer to image it as.
                     Problem::NoSuchPage => Problem::UnknownType,
-                    p @ (Problem::UnknownType | Problem::Damaged | Problem::TooLarge) => p,
+                    p @ (Problem::UnknownType | Problem::Damaged | Problem::TooLarge | Problem::NoFields) => p,
                 })?;
                 Ok(Opened::Pages { sizes: pages.iter().map(|((w, h), _)| (w.round() as usize, h.round() as usize)).collect(), prints: true })
             }
@@ -338,7 +345,8 @@ impl Contents {
             Kind::Document => Ok(self.document()?.interpress(&server.web.fonts.resources(), printing)?),
             Kind::Canvas => Ok(Canvas::open(&self.data)?.interpress(printing)),
             Kind::Spreadsheet => Ok(Sheet::read(&self.data, Purpose::Paper)?.interpress(&server.web.fonts.resources().fonts)),
-            Kind::Records { .. } | Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
+            Kind::Records { view } => Ok(Records::read(&self.data)?.interpress(&server.web.fonts.resources().fonts, view)?),
+            Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
         }
     }
 

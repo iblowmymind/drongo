@@ -113,6 +113,7 @@ fn a_damaged_record_file_is_refused_or_drawn_and_never_a_panic() {
         if let Ok(records) = Records::read(&file) {
             for view in 0..4 {
                 let _ = records.text(&fonts, view);
+                let _ = records.interpress(&fonts, view);
                 if random.next() % 8 == 0 {
                     let _ = records.draw(&fonts, view);
                 }

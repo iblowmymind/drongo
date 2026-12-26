@@ -224,6 +224,48 @@ fn rows_are_as_high_as_their_longest_text_and_the_line_under_the_names_is_thick(
     assert_eq!(lines[6..10], [44, 45, 82, 83]);
 }
 
+/// The operators of a view's master, without the numbers before them.
+fn printed(records: &Records, view: usize) -> Vec<u8> {
+    let mut fonts = ScreenFonts::default();
+    fonts.add(&made::system(10)).unwrap();
+    records.interpress(&fonts, view).unwrap()
+}
+
+/// How often bytes are in others.
+fn count(all: &[u8], bytes: &[u8]) -> usize {
+    all.windows(bytes.len()).filter(|part| *part == bytes).count()
+}
+
+#[test]
+fn a_view_is_printed_on_upright_paper_when_it_is_narrow_enough_and_goes_on_a_new_page_with_its_names() {
+    const ROTATE: [u8; 2] = [0xA0, 163];
+    const SHOW: u8 = 0x80 | 22;
+    let mut records = Records::read(&payments(Form::Words)).unwrap();
+    let page = printed(&records, 0);
+    assert_eq!(count(&page, &ROTATE), 0);
+    records.views[0].columns[0].width = 400;
+    assert_eq!(count(&printed(&records, 0), &ROTATE), 1);
+    // 612 points high, 34 left free on both sides: 59 for the names, then
+    // 21 for each record, and the last one's line.
+    let one = records.views[0].rows[1];
+    records.views[0].rows = vec![one; 25];
+    let names = |master: &[u8]| count(master, &[b'N', b'a', b'm', b'e', SHOW]);
+    assert_eq!(names(&printed(&records, 0)), 1);
+    records.views[0].rows.push(one);
+    assert_eq!(names(&printed(&records, 0)), 2);
+}
+
+#[test]
+fn a_view_without_records_is_not_printed_and_one_without_fields_not_opened() {
+    let mut records = Records::read(&payments(Form::Words)).unwrap();
+    let fonts = ScreenFonts::default();
+    records.views[0].rows.clear();
+    assert!(!records.prints(0) && records.prints(1));
+    assert_eq!(records.interpress(&fonts, 0), Err(DocumentError::NoSuchPage));
+    records.fields.truncate(HIDDEN);
+    assert_eq!(records.size(&fonts, 1), Err(DocumentError::NoFields));
+}
+
 #[test]
 fn records_with_more_text_than_the_file_is_long_are_refused() {
     let form = Form::Words;

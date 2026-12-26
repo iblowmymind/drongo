@@ -95,7 +95,7 @@ impl Records {
         for texts in [names, Vec::new()].into_iter().chain(records) {
             let mut most = 1;
             for ((text, column), x) in texts.iter().zip(&view.columns).zip(&across) {
-                let lines = lines(letters, text, column.width);
+                let lines = lines(text, |text| letters.fitting(text, column.width).shown);
                 most = most.max(lines.len());
                 let at = |line| Area { x: x + LINE + MARGIN, y: y + LINE + MARGIN + LEAD + LEADING * line, width: column.width, height: LEADING };
                 cells.push(Cell { lines: lines.into_iter().zip(0..).map(|(text, line)| (text, at(line))).collect() });
@@ -111,12 +111,12 @@ impl Records {
     }
 }
 
-/// A text in lines of this width.
-fn lines(letters: Letters, text: &[u16], width: i32) -> Vec<Vec<u16>> {
+/// A text in lines. `fits` is how much of a text one has.
+pub(super) fn lines(text: &[u16], fits: impl Fn(&[u16]) -> usize) -> Vec<Vec<u16>> {
     let mut lines = Vec::new();
     for mut paragraph in text.split(|code| NEW.contains(code)) {
         loop {
-            let (line, rest) = paragraph.split_at(letters.fitting(paragraph, width).shown.max(1).min(paragraph.len()));
+            let (line, rest) = paragraph.split_at(fits(paragraph).max(1).min(paragraph.len()));
             lines.push(line.to_vec());
             if rest.is_empty() {
                 break;

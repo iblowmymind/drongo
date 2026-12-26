@@ -5,10 +5,9 @@ use super::super::draw::Picture;
 use super::super::screen_font::ScreenFonts;
 use super::super::reading;
 use super::super::stroke::Area;
-use super::super::breaks::begins_no_line;
 use super::super::text::BLACK;
-use super::super::letters::{over, over_letter, word, Letters, Side, CURRENCY};
-use super::super::xchar::{accented, stands_over};
+use super::super::letters::{micas, pixels, Letters, Side};
+use super::super::xchar::accented;
 use super::super::{DocumentError, Result, Size, LARGEST};
 use super::decimal::{Decimal, DIGITS};
 use super::formula::Expression;
@@ -34,22 +33,9 @@ pub(super) fn codes(text: &str) -> Vec<u16> {
     text.bytes().map(u16::from).collect()
 }
 
-/// The micas and the printer's points in a hundred inches. The screen shows
-/// one of these points as a pixel.
-const MICAS: i32 = 254_000;
-const POINTS: i32 = 7227;
-
 /// Where the letters of a line in this place begin.
 fn lowered(place: Area) -> Area {
     Area { y: place.y + LEAD, ..place }
-}
-
-fn pixels(micas: i32) -> i32 {
-    (micas * POINTS + MICAS / 2) / MICAS
-}
-
-fn micas(pixels: i32) -> i32 {
-    (pixels * MICAS + POINTS / 2) / POINTS
 }
 
 impl Sheet {
@@ -145,29 +131,6 @@ impl Letters<'_> {
     pub(super) fn too_wide(self, text: &[u16], printed: &[u16], column: i32) -> bool {
         let (screen, paper) = (self.measure(text).0, self.measure(printed).1);
         column < paper.max(micas(screen)) + 2 * micas(MARGIN)
-    }
-
-    /// How many characters are printed in this many micas: of those that fit
-    /// on the screen, those that also fit with their widths on paper, where
-    /// hyphens and accents count for nothing.
-    pub(super) fn fitting_paper(self, text: &[u16], room: i32) -> usize {
-        let pixels = room * POINTS / MICAS;
-        let text = &text[..self.fitting(text, pixels).shown];
-        let width = |code| if code == u16::from(b'-') || stands_over(code) { 0 } else { self.measure(&[code]).1 };
-        if text.iter().map(|&code| width(code)).sum::<i32>() <= room {
-            return text.len();
-        }
-        let Some(over) = over(text, micas(pixels), width) else { return text.len() };
-        let before = |back| over.checked_sub(back).map(|at| text[at]);
-        if over > 0 && over_letter(text, over - 1) {
-            return over - 1;
-        }
-        match word(text, over) {
-            Some(shown) => shown,
-            None if !(begins_no_line(text[over]) || text[over] == CURRENCY) || before(1).is_some_and(stands_over) => over,
-            None if before(1).is_some_and(|code| code != u16::from(b'-') && begins_no_line(code)) => over.saturating_sub(2),
-            None => over.saturating_sub(1),
-        }
     }
 }
 

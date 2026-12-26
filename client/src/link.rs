@@ -46,6 +46,7 @@ impl Problem {
             "diskFull" => t!("problem-disk-full"),
             "intoItself" => t!("problem-into-itself"),
             "tooLarge" => t!("problem-too-large"),
+            "noFields" => t!("problem-no-fields"),
             "damaged" => t!("problem-damaged"),
             "noMailbox" => t!("problem-no-mailbox"),
             "noMailService" => t!("problem-no-mail-service"),

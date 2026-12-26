@@ -133,7 +133,9 @@ Some of what the program does looks odd and is kept, because it is what Xerox's 
 
 ### Record files
 
-The discs and floppies hold 20 different record files with 45 views, from ViewPoint 1.0.2 to GlobalView for X. All open: a record file's folder is opened as any other, and its Base View and the views beside it are what is shown. Four of XWS 3.2's, with 14 views of every kind of field, were compared in its VP List Manager: every pixel is the same, of wide views also what comes into the window when it is moved to the side. The others are not compared yet; XWS 3.2 says that the older ones cannot be converted, so they need ViewPoint 2.0. What is left: a view with a filter that has never been sorted shows all records, because filters are not worked out; amounts with a picture format are shown plain, as no sample has one; and record files are not printed yet.
+The discs and floppies hold 20 different record files with 45 views, from ViewPoint 1.0.2 to GlobalView for X. All open: a record file's folder is opened as any other, and its Base View and the views beside it are what is shown. Four of XWS 3.2's, with 14 views of every kind of field, were compared in its VP List Manager: every pixel is the same, of wide views also what comes into the window when it is moved to the side. Of the older ones, which XWS 3.2 says cannot be converted, ten with 13 views were compared in ViewPoint 2.0: every pixel is the same. A file whose fields have not been set up has nothing to show, as there. Not compared yet: three that did not open in ViewPoint 2.0, and GlobalView for X's two. What is left: a view with a filter that has never been sorted shows all records, because filters are not worked out, and amounts with a picture format are shown plain, as no sample has one.
+
+Printed from XWS 3.2, all views of these four files that have been compared are the same as ours byte for byte: on upright paper if they are narrow enough, on Letter or Legal paper on its side if not. Where a long view goes on to its next page is taken from the program's code; no sample is that long.
 
 ### Canvases
 

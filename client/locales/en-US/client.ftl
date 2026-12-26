@@ -68,6 +68,7 @@ problem-drawer-full = The drawer is full.
 problem-disk-full = The disk is full.
 problem-into-itself = A folder cannot be put into itself.
 problem-too-large = Too large.
+problem-no-fields = This record file has no fields yet.
 problem-damaged = Damaged.
 problem-no-mailbox = You have no mailbox on this server.
 problem-no-mail-service = The Mail Service is not running.
