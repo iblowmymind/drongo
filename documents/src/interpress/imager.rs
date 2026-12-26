@@ -200,12 +200,17 @@ impl Press {
 
 impl Imager for Printer<'_> {
     type Page = Press;
+    type Spot = Spot;
     const MICAS: f32 = UNIT;
     /// A dot of the printer.
     const LEAST: f32 = INCH / 300.0 / UNIT;
     /// None is a picture.
     const SMALL: f32 = 0.0;
     const PAPER: bool = true;
+
+    fn spot([x, y]: [f32; 2], corner: [f32; 2]) -> Spot {
+        Spot::new(x, y).minus(Spot::new(corner[0], corner[1]))
+    }
 
     fn touches(&self, area: [f32; 4]) -> bool {
         let [left, top, right, bottom] = self.frame.map(|side| side as f32 / WHOLE as f32);
@@ -285,7 +290,7 @@ impl Imager for Printer<'_> {
         self.press.stroke();
     }
 
-    fn symbol(&mut self, _: [f32; 2], _: f32, _: u8) -> bool {
+    fn symbol(&mut self, _: [f32; 2], _: f32, _: u8, _: Ink) -> bool {
         false
     }
 }

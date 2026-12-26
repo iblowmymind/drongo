@@ -99,7 +99,7 @@ Drawn from the editor's code but not yet seen beside the real screen: divided co
 
 ## The sample documents that ship with the software
 
-Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real GVWin 2.2, which converts older documents as it opens them; none has been compared in its own version yet. The window shows the upper left 688 by 950 pixels of a page, so nothing beyond that is compared. "Identical" means that no pixel of what it shows differs, on any page.
+Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others, which converts older documents as it opens them and shows the upper left 688 by 950 pixels of a page. "Identical" means that no pixel of what it shows differs, on any page.
 
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
@@ -108,12 +108,14 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | XWS 3.x | 333 | 333 | 332 | 322 | 864 | 853 |
 | GVWin 1.x | 217 | 217 | 217 | 211 | 510 | 503 |
 | GVWin 2.x | 172 | 172 | 172 | 170 | 417 | 415 |
-| GVX 1.x | 197 | 197 | 197 | 196 | 398 | 397 |
-| GVX 2.x | 88 | 88 | 88 | 83 | 238 | 232 |
+| GVX 1.x | 197 | 197 | 196 | 170 | 361 | 332 |
+| GVX 2.x | 88 | 88 | 88 | 55 | 217 | 158 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
 GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. An organization chart made there for this comparison is identical in its main drawing area, its bar chart and its pie chart. Its line chart had axes but no line, and those are identical too. Not compared yet: a Gantt chart, and a line chart with a line.
+
+GVX draws the drawings of Pro Illustrator in its own way, and a document that GVX stored is shown so: lines are drawn with a nib that makes them equally wide in every direction, colors are the nearest of 201 where GVWin shows grays, and patterns begin at the frame's corner. A few pages left GVX on another page than the one asked for and are not counted; they will be photographed again. Pages that differ do so by single pixels, mostly at the ends of slanted lines, but for a few. GVX measures dashes by the size that the X server gives for its screen. We take 99 to an inch, which is what a screen of 1400 pixels and 356 millimeters gives.
 
 ### The same documents printed
 

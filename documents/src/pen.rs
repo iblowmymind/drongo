@@ -78,6 +78,11 @@ fn whole(width: i64) -> i64 {
     if width < NARROW { (i64::from(round(width)) * ONE).max(ONE) } else { width }
 }
 
+/// Where a small picture is dark. It is as wide as it is high.
+fn dark((left, top): (i32, i32), rows: &[u16]) -> impl Iterator<Item = (i32, i32)> + '_ {
+    (top..).zip(rows).flat_map(move |(y, row)| (0..16).take(rows.len()).filter(move |x| row >> (15 - x) & 1 != 0).map(move |x| (left + x, y)))
+}
+
 /// The pixels from one on that are whole steps away from a place.
 fn evenly(place: f32, step: f32, from: i32, len: i32) -> impl Iterator<Item = i32> {
     let place = place.clamp(-FARTHEST, FARTHEST);
@@ -137,17 +142,18 @@ impl Spot {
 
 /// A part of an outline, from where the part before it ends.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) enum Step {
-    Line(Spot),
+pub(super) enum Step<S = Spot> {
+    Line(S),
     /// A conic section by its control point, its end and its sharpness.
-    Conic(Spot, Spot, f32),
-    Bezier(Spot, Spot, Spot),
+    Conic(S, S, f32),
+    Bezier(S, S, S),
 }
 
+/// Where a line or the edge of an area goes, in places of an imager's kind.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct Path {
-    pub start: Spot,
-    pub steps: Vec<Step>,
+pub(super) struct Path<S = Spot> {
+    pub start: S,
+    pub steps: Vec<Step<S>>,
     pub closed: bool,
 }
 
@@ -188,13 +194,15 @@ enum Grain {
     Thin,
 }
 
-impl Step {
-    pub fn end(self) -> Spot {
+impl<S> Step<S> {
+    pub fn end(self) -> S {
         match self {
             Step::Line(end) | Step::Conic(_, end, _) | Step::Bezier(_, _, end) => end,
         }
     }
+}
 
+impl Step {
     fn flatten(self, from: Spot, grain: Grain, out: &mut Vec<Spot>) {
         match self {
             Step::Line(end) => out.push(end),
@@ -242,20 +250,21 @@ fn bezier([a, b, c, d]: [Spot; 4], close: i64, halvings: usize, out: &mut Vec<Sp
     bezier([at, bcd, cd, d], close, halvings - 1, out);
 }
 
-impl Path {
+impl<S: Copy> Path<S> {
     /// Moves its two ends.
-    pub fn reach(&mut self, start: Spot, end: Spot) {
+    pub fn reach(&mut self, start: S, end: S) {
         self.start = start;
         if let Some(Step::Line(last) | Step::Conic(_, last, _) | Step::Bezier(.., last)) = self.steps.last_mut() {
             *last = end;
         }
     }
 
-    pub fn closed(corners: &[Spot]) -> Path {
-        let start = corners.first().copied().unwrap_or(Spot { x: 0, y: 0 });
-        Path { start, steps: corners.iter().skip(1).copied().chain([start]).map(Step::Line).collect(), closed: true }
+    pub fn closed(start: S, corners: &[S]) -> Path<S> {
+        Path { start, steps: corners.iter().copied().chain([start]).map(Step::Line).collect(), closed: true }
     }
+}
 
+impl Path {
     /// Whether it leads to where the workstation has no numbers for. It
     /// then draws nothing of it.
     pub fn too_far(&self) -> bool {
@@ -296,7 +305,7 @@ pub(super) struct Pen<'a> {
 
 impl Pen<'_> {
     /// Pixels side by side.
-    fn run(&mut self, from: i32, to: i32, y: i32, paint: Paint) {
+    pub fn run(&mut self, from: i32, to: i32, y: i32, paint: Paint) {
         if to > from {
             self.picture.paint(Area { x: self.origin.0 + from, y: self.origin.1 + y, width: to - from, height: 1 }, paint);
         }
@@ -310,27 +319,21 @@ impl Pen<'_> {
     }
 
     /// A small picture by its corner, the leftmost pixel in the highest bit.
-    pub fn picture(&mut self, x: f32, y: f32, rows: &[u16], paint: Paint) {
-        for (x, y) in self.dark(x, y, rows) {
+    pub fn picture(&mut self, corner: (i32, i32), rows: &[u16], paint: Paint) {
+        for (x, y) in dark(corner, rows) {
             self.picture.paint(Area { x, y, width: 1, height: 1 }, paint);
         }
     }
 
     /// Turns around the pixels where a small picture is dark, also those
     /// left of the frame and above it.
-    pub fn turned(&mut self, x: f32, y: f32, rows: &[u16]) {
+    pub fn turned(&mut self, corner: (i32, i32), rows: &[u16]) {
         let frame = self.picture.shown();
         self.picture.cut(Area { x: 0, y: 0, width: frame.x + frame.width, height: frame.y + frame.height });
-        for (x, y) in self.dark(x, y, rows) {
+        for (x, y) in dark(corner, rows) {
             self.picture.turn(x, y);
         }
         self.picture.cut(frame);
-    }
-
-    /// Where a small picture is dark. It is as wide as it is high.
-    fn dark<'a>(&self, x: f32, y: f32, rows: &'a [u16]) -> impl Iterator<Item = (i32, i32)> + 'a {
-        let (left, top) = self.pixel(x, y);
-        (top..).zip(rows).flat_map(move |(y, row)| (0..16).take(rows.len()).filter(move |x| row >> (15 - x) & 1 != 0).map(move |x| (left + x, y)))
     }
 
     /// Turns around the pixels of a grid that goes through a place, each
@@ -699,7 +702,8 @@ pub(super) fn cut_line(ends: [Spot; 2], line: Line<'_>) -> [Path; 2] {
     let side = beside(direction, width, ONE);
     let (mut shape, last) = around(ends, side, half(direction, width), [line.cap; 2]);
     shape.steps.push(last);
-    [Path::closed(&shape.corners(Grain::Within(CLOSE))), Path::closed(&[ends[1], ends[1].minus(side)])]
+    let corners = shape.corners(Grain::Within(CLOSE));
+    [Path::closed(corners[0], &corners[1..]), Path::closed(ends[1], &[ends[1].minus(side)])]
 }
 
 /// The round end of a line, from one side of it to the other.

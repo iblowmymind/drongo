@@ -51,6 +51,8 @@ pub(super) const INCH: f32 = 2540.0;
 pub(super) trait Imager {
     /// Where the texts of a drawing are shown.
     type Page;
+    /// How it keeps a place.
+    type Spot: Copy + PartialEq;
     /// Micas in the imager's unit.
     const MICAS: f32;
     /// No border is thinner.
@@ -61,7 +63,27 @@ pub(super) trait Imager {
     /// length, and what is for the screen alone or lies outside of the frame
     /// is left out.
     const PAPER: bool;
+    /// How many parts of an inch dashes are measured in, whatever the
+    /// drawing's scale.
+    const DASHES: f32 = 80.0;
+    /// Which corner of a dashed box is the first, counted clockwise from the
+    /// lower left one.
+    const FIRST: usize = 0;
 
+    /// How large the unit of a drawing, so many micas, is shown.
+    fn scale(unit: f32) -> f32 {
+        unit / Self::MICAS
+    }
+    /// How wide the border of a box is drawn.
+    fn border(width: f32) -> f32 {
+        width.max(Self::LEAST)
+    }
+    /// The color of a small point.
+    fn small(_: Shade) -> Shade {
+        Shade::BLACK
+    }
+    /// A place in the window, counted from a corner there.
+    fn spot(at: [f32; 2], corner: [f32; 2]) -> Self::Spot;
     fn page(&mut self) -> &mut Self::Page;
     /// Whether an area from left, top to right, bottom touches the frame.
     fn touches(&self, area: [f32; 4]) -> bool;
@@ -70,16 +92,25 @@ pub(super) trait Imager {
     fn point(&self, at: [f32; 2], above: [f32; 2]) -> (i32, i32);
     /// An upright rectangle by its corner and size.
     fn rectangle(&mut self, corner: [f32; 2], size: [f32; 2], ink: Ink);
-    fn fill(&mut self, path: &Path, ink: Ink);
-    fn stroke(&mut self, path: &Path, line: Line<'_>, ink: Ink);
+    fn fill(&mut self, path: &Path<Self::Spot>, ink: Ink);
+    fn stroke(&mut self, path: &Path<Self::Spot>, line: Line<'_>, ink: Ink);
     /// A line of two ends.
-    fn straight(&mut self, ends: [Spot; 2], line: Line<'_>, ink: Ink) {
+    fn straight(&mut self, ends: [Self::Spot; 2], line: Line<'_>, ink: Ink) {
         self.stroke(&Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false }, line, ink);
     }
     /// The round end of a line whose other end is not round.
-    fn end(&mut self, at: Spot, width: f32, ink: Ink);
+    fn end(&mut self, at: Self::Spot, width: f32, ink: Ink);
     /// Draws the picture of a small point if there is one.
-    fn symbol(&mut self, corner: [f32; 2], size: f32, look: u8) -> bool;
+    fn symbol(&mut self, corner: [f32; 2], size: f32, look: u8, ink: Ink) -> bool;
+}
+
+/// Draws in a frame on the screen.
+pub(super) trait Window<'a>: Imager<Page = Picture> {
+    fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Self;
+    /// Where the corner of a frame is in the window. Places are reckoned
+    /// from the window's, and lose digits by it.
+    fn corner(frame: Area) -> [f32; 2];
+    fn pen(&mut self) -> &mut Pen<'a>;
 }
 
 /// Which pixels are black for ten steps from white to black.
@@ -132,31 +163,39 @@ impl Inside {
         })
     }
 
-    fn paint(self) -> Paint {
-        let mut bits = step(self.shade.dark);
+    /// Which pixels are black where its textures lie over these.
+    pub fn over(self, mut bits: [u16; 4]) -> [u16; 4] {
         for n in self.textures() {
             for (row, more) in bits.iter_mut().zip(TEXTURES[n]) {
                 *row |= more;
             }
         }
-        painted(bits, self.opaque.then_some(WHITE))
+        bits
+    }
+
+    fn paint(self) -> Paint {
+        painted(self.over(step(self.shade.dark)), self.opaque.then_some(WHITE))
     }
 }
 
-fn step(dark: f32) -> [u16; 4] {
-    let step = (dark * 8.6).round_ties_even();
+/// One of the steps from white to black.
+pub(super) fn dots(step: f32) -> [u16; 4] {
     STEPS.get(step as usize).copied().unwrap_or(STEPS[0])
+}
+
+fn step(dark: f32) -> [u16; 4] {
+    dots((dark * 8.6).round_ties_even())
 }
 
 /// Patterns lie still on the page, whatever frame shows them.
 const PATTERN_ORIGIN: (i32, i32) = (-1, -1);
 
 fn painted(bits: [u16; 4], ground: Option<[u8; 3]>) -> Paint {
-    if bits == STEPS[9] {
-        Paint::Solid(BLACK)
-    } else {
-        Paint::Pattern { bits, color: BLACK, ground, origin: PATTERN_ORIGIN }
-    }
+    pattern(bits, ground, PATTERN_ORIGIN)
+}
+
+pub(super) fn pattern(bits: [u16; 4], ground: Option<[u8; 3]>, origin: (i32, i32)) -> Paint {
+    if bits == STEPS[9] { Paint::Solid(BLACK) } else { Paint::Pattern { bits, color: BLACK, ground, origin } }
 }
 
 impl Ink {
@@ -169,24 +208,39 @@ impl Ink {
     }
 }
 
+/// The screen of a workstation and of GlobalView for Windows.
 pub(super) struct Screen<'a> {
-    pub pen: Pen<'a>,
+    pen: Pen<'a>,
     points: &'a Points,
 }
 
-impl<'a> Screen<'a> {
-    /// Draws in a frame.
-    pub fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
+impl<'a> Window<'a> for Screen<'a> {
+    fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
         Screen { pen: Pen { picture, origin: (frame.x, frame.y) }, points }
+    }
+
+    fn corner(frame: Area) -> [f32; 2] {
+        /// Where a page's corner is in the window.
+        const PAGE: (i32, i32) = (8, 6);
+        [(PAGE.0 + frame.x) as f32, (PAGE.1 + frame.y) as f32]
+    }
+
+    fn pen(&mut self) -> &mut Pen<'a> {
+        &mut self.pen
     }
 }
 
 impl Imager for Screen<'_> {
     type Page = Picture;
+    type Spot = Spot;
     const MICAS: f32 = INCH / 72.0;
     const LEAST: f32 = 1.0;
     const SMALL: f32 = 18.0;
     const PAPER: bool = false;
+
+    fn spot([x, y]: [f32; 2], corner: [f32; 2]) -> Spot {
+        Spot::new(x, y).minus(Spot::new(corner[0], corner[1]))
+    }
 
     fn touches(&self, _: [f32; 4]) -> bool {
         true
@@ -216,11 +270,11 @@ impl Imager for Screen<'_> {
         self.pen.end(at, width, ink.paint());
     }
 
-    fn symbol(&mut self, [x, y]: [f32; 2], size: f32, look: u8) -> bool {
+    fn symbol(&mut self, [x, y]: [f32; 2], size: f32, look: u8, ink: Ink) -> bool {
         let size = (size.round_ties_even() as usize).min(symbols::LARGEST);
         let rows = self.points.picture(look, size);
         if let Some(rows) = rows {
-            self.pen.picture(x, y, rows, Ink::Line(Shade::BLACK).paint());
+            self.pen.picture(self.pen.pixel(x, y), rows, ink.paint());
         }
         rows.is_some()
     }

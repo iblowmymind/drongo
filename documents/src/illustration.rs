@@ -6,10 +6,12 @@
 //! the same group.
 use super::arc::{root, Arc, Way, QUARTER};
 use super::draw::Picture;
-use super::imager::{Imager, INCH, Ink, Inside, Screen, Shade, PLAIN};
-use super::pen::{Cap, Join, Line, Path, Spot, Step};
+use super::gvx_screen::GvxScreen;
+use super::imager::{Imager, INCH, Ink, Inside, Screen, Shade, Window, PLAIN};
+use super::pen::{Cap, Join, Line, Path, Step};
 use super::stroke::Area;
-use super::symbols::{self, Edge};
+use super::symbols::{self, Edge, Points};
+use super::text::Form;
 use super::zone::Ref;
 use super::{long, older_illustration, word, words, DocumentError, Result, PAGE};
 use std::collections::{HashMap, HashSet};
@@ -111,6 +113,8 @@ pub(super) enum Detail {
 /// The drawings of a document, by their numbers.
 pub(super) struct Illustrations {
     pub detail: Detail,
+    /// How the document's text is stored, which tells the software.
+    form: Form,
     /// The segment that holds them all.
     words: Vec<u16>,
     /// Those of Pro Illustrator 2, by their numbers.
@@ -228,15 +232,6 @@ impl View {
         [x - self.corner[0], y - self.corner[1]]
     }
 
-    fn spot(self, place: Place) -> Spot {
-        self.inside(self.shown(place))
-    }
-
-    /// From a place in the window.
-    fn inside(self, [x, y]: [f32; 2]) -> Spot {
-        Spot::new(x, y).minus(Spot::new(self.corner[0], self.corner[1]))
-    }
-
     /// The four corners of a parallelogram in the window.
     fn corners(self, three: [Place; 3]) -> [[f32; 2]; 4] {
         let [a, b, c] = three.map(|p| self.shown(p));
@@ -266,10 +261,10 @@ struct Drawing<'a, 'p, I: Imager> {
 }
 
 /// What a line's or shape's edge is made of.
-struct Traced {
+struct Traced<S> {
     /// Whether it is a line of two ends, not a curve that has edges.
     single: bool,
-    path: Path,
+    path: Path<S>,
     ends: [Place; 2],
     /// Where the line comes from at its first end and goes to at its last.
     beside: [Place; 2],
@@ -280,13 +275,13 @@ struct Traced {
 impl Illustrations {
     /// They are in the segment that begins with their seal. Its number is
     /// the next one that was free.
-    pub fn new(segments: &[(u16, &[u8])]) -> Illustrations {
+    pub fn new(segments: &[(u16, &[u8])], form: Form) -> Illustrations {
         let sealed = segments.iter().find(|s| s.1.starts_with(&SEAL.to_be_bytes()));
         let older = segments.iter().filter_map(|&(id, bytes)| {
             let words = words(bytes);
             Some((older_illustration::number(id, &words)?, older_illustration::later(&words).ok()?))
         });
-        Illustrations { detail: Detail::default(), words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
+        Illustrations { detail: Detail::default(), form, words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
     }
 
     fn record(&self, number: u16) -> Result<Record<'_>> {
@@ -308,11 +303,17 @@ impl Illustrations {
 
     /// Draws a drawing in its frame. One that is damaged stops where the
     /// damage is.
-    pub fn draw(&self, mut screen: Screen<'_>, area: Area, (artist, number): (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
-        /// Where a page's corner is in the window.
-        const PAGE: (i32, i32) = (8, 6);
-        let corner = [(PAGE.0 + area.x) as f32, (PAGE.1 + area.y) as f32];
-        let Some(mut drawing) = self.drawing(&mut screen, corner, |scale, low, high| [corner[0] - scale * low.x, corner[1] + scale * high.y], (artist, number), show) else { return };
+    pub fn draw(&self, picture: &mut Picture, points: &Points, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
+        match self.form {
+            Form::Short | Form::Words => self.draw_in(Screen::new(picture, area, points), area, drawn, show),
+            Form::Bytes => self.draw_in(GvxScreen::new(picture, area, points), area, drawn, show),
+        }
+    }
+
+    fn draw_in<'w, W: Window<'w>>(&self, mut screen: W, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
+        let corner = W::corner(area);
+        let zero = |scale, low: Place, high: Place| [corner[0] - scale * low.x, corner[1] + scale * high.y];
+        let Some(mut drawing) = self.drawing(&mut screen, corner, zero, drawn, show) else { return };
         drawing.detail = self.detail;
         // What came before the damage is shown.
         let _ = drawing.forms(0, DEEPEST);
@@ -332,7 +333,7 @@ impl Illustrations {
     fn drawing<'p, I: Imager>(&'p self, imager: &'p mut I, from: [f32; 2], zero: impl FnOnce(f32, Place, Place) -> [f32; 2], (artist, number): (Artist, u16), show: &'p mut dyn FnMut(&mut I::Page, Held)) -> Option<Drawing<'p, 'p, I>> {
         let record = self.record(number).ok()?;
         let (low, high, unit) = (record.place(28).ok()?, record.place(32).ok()?, record.real(24).ok()?);
-        let scale = unit / I::MICAS;
+        let scale = I::scale(unit);
         Some(Drawing {
             record,
             artist,
@@ -345,7 +346,7 @@ impl Illustrations {
     }
 }
 
-impl Drawing<'_, '_, Screen<'_>> {
+impl<'w, W: Window<'w>> Drawing<'_, '_, W> {
     /// The dots of the grid, which turn what they stand on around, and the
     /// pin in its middle. A grid can be shown as its two axes alone, which
     /// have a place of their own.
@@ -371,18 +372,28 @@ impl Drawing<'_, '_, Screen<'_>> {
                 if self.record.word(44)? & AXES != 0 {
                     let far = self.record.place(32)?;
                     let middle = self.view.at(Place { x: far.x * 0.88, y: far.y * 0.75 });
-                    self.imager.pen.axes(middle, step.map(|step| if step < CLOSEST { 4.0 } else { step }));
+                    self.imager.pen().axes(middle, step.map(|step| if step < CLOSEST { 4.0 } else { step }));
                 } else if looks & HOLDS != 0 && step.iter().all(|&step| step >= CLOSEST) {
-                    self.imager.pen.grid([x, y], step);
+                    self.imager.pen().grid([x, y], step);
                 }
             }
-            self.imager.pen.turned(x - SIZE, y - SIZE, &ROWS);
+            let corner = self.imager.point([x - SIZE, y - SIZE], [0.0; 2]);
+            self.imager.pen().turned(corner, &ROWS);
         }
         Ok(())
     }
 }
 
 impl<I: Imager> Drawing<'_, '_, I> {
+    fn spot(&self, place: Place) -> I::Spot {
+        self.inside(self.view.shown(place))
+    }
+
+    /// From a place in the window.
+    fn inside(&self, at: [f32; 2]) -> I::Spot {
+        I::spot(at, self.view.corner)
+    }
+
     fn forms(&mut self, list: usize, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
         for at in self.record.list(list)? {
@@ -436,7 +447,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             0 => self.marker(place(0)?),
             1 => {
                 let [from, to] = [place(0)?, place(1)?];
-                let path = Path { start: self.view.spot(from), steps: vec![Step::Line(self.view.spot(to))], closed: false };
+                let path = Path { start: self.spot(from), steps: vec![Step::Line(self.spot(to))], closed: false };
                 self.line(Traced { single: true, path, ends: [from, to], beside: [to, from], centers: [None; 2] });
             }
             2 => self.rectangle(place(0)?, place(1)?),
@@ -446,7 +457,8 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 if upright(corners[0], corners[1]) && upright(corners[1], corners[2]) {
                     self.rectangle(corners[0], corners[2]);
                 } else {
-                    self.shape(Path::closed(&self.view.corners(corners).map(|p| self.view.inside(p))), Cap::Flat, Join::Corner);
+                    let corners = self.view.corners(corners).map(|p| self.inside(p));
+                    self.shape(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner);
                 }
             }
             4 => {
@@ -459,7 +471,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 if let Some(&last) = edges.last() {
                     let mut traced = self.trace(r.place(last + 2)?, edges)?;
                     traced.path.closed = true;
-                    self.shape(traced.path, self.cap(), Join::Cut);
+                    self.shape(&traced.path, self.cap(), Join::Cut);
                 }
             }
             6 => self.forms(at + 7, depth)?,
@@ -504,7 +516,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         Area { x, y, width: right - x, height: bottom - y }
     }
 
-    fn trace(&self, start: Place, edges: Vec<usize>) -> Result<Traced> {
+    fn trace(&self, start: Place, edges: Vec<usize>) -> Result<Traced<I::Spot>> {
         let r = self.record;
         let mut from = start;
         let mut steps = Vec::new();
@@ -513,7 +525,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let mut centers = [None; 2];
         for (n, at) in edges.into_iter().enumerate() {
             let end = r.place(at + 2)?;
-            let to = self.view.spot(end);
+            let to = self.spot(end);
             centers[1] = None;
             let (first, last) = match r.word(at + 6)? & 0xF {
                 0 => {
@@ -522,12 +534,12 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 }
                 1 => {
                     let control = r.place(at + 7)?;
-                    steps.push(Step::Conic(self.view.spot(control), to, r.real(at + 11)?));
+                    steps.push(Step::Conic(self.spot(control), to, r.real(at + 11)?));
                     (control, control)
                 }
                 2 => {
                     let controls = [r.place(at + 7)?, r.place(at + 11)?];
-                    steps.push(Step::Bezier(self.view.spot(controls[0]), self.view.spot(controls[1]), to));
+                    steps.push(Step::Bezier(self.spot(controls[0]), self.spot(controls[1]), to));
                     (controls[0], controls[1])
                 }
                 3 => {
@@ -543,14 +555,14 @@ impl<I: Imager> Drawing<'_, '_, I> {
             }
             (from, before) = (end, last);
         }
-        let path = Path { start: self.view.spot(start), steps, closed: false };
+        let path = Path { start: self.spot(start), steps, closed: false };
         Ok(Traced { single: false, path, ends: [start, from], beside: [beside.unwrap_or(start), before], centers })
     }
 
     /// A part of the ellipse that touches the sides of a parallelogram.
     /// Returns a place straight on from its first end, and one straight
     /// before its last.
-    fn arc(&self, from: Place, corners: [Place; 3], end: Place, turned: bool, steps: &mut Vec<Step>) -> (Place, Place) {
+    fn arc(&self, from: Place, corners: [Place; 3], end: Place, turned: bool, steps: &mut Vec<Step<I::Spot>>) -> (Place, Place) {
         let [p, q, r] = corners;
         let center = middle(p, r);
         // Half of its sides, the ellipse's axes.
@@ -558,7 +570,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let down = Place { x: (r.x - q.x) / 2.0, y: (r.y - q.y) / 2.0 };
         let area = across.x * down.y - across.y * down.x;
         if area == 0.0 {
-            steps.push(Step::Line(self.view.spot(end)));
+            steps.push(Step::Line(self.spot(end)));
             return (end, from);
         }
         let angle = |at: Place| {
@@ -577,7 +589,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let beside = (along(begin, from, 1.0), along(finish, end, -1.0));
         let place = |at: Place| self.view.shown(at);
         let arc = Arc::new(corners.map(place), if turned { Way::Up } else { Way::Down });
-        arc.trace(place(from), place(end), |control, end, sharpness| steps.push(Step::Conic(self.view.inside(control), self.view.inside(end), sharpness)));
+        arc.trace(place(from), place(end), |control, end, sharpness| steps.push(Step::Conic(self.inside(control), self.inside(end), sharpness)));
         beside
     }
 
@@ -585,17 +597,15 @@ impl<I: Imager> Drawing<'_, '_, I> {
         self.view.scale * self.looks.outline.width
     }
 
-    fn stroke(&mut self, path: &Path, cap: Cap, join: Join) {
+    fn stroke(&mut self, path: &Path<I::Spot>, cap: Cap, join: Join) {
         self.pull(cap, join, |imager, line, ink| imager.stroke(path, line, ink));
     }
 
     /// Draws with the line that is set.
     fn pull(&mut self, cap: Cap, join: Join, draw: impl FnOnce(&mut I, Line<'_>, Ink)) {
-        /// Dashes are measured in eightieths of an inch, whatever the illustration's scale.
-        const DASHES: f32 = 80.0;
         let outline = &self.looks.outline;
         let dashes: Vec<f32> = match outline.style {
-            Style::Dashed => outline.dashes.iter().map(|len| len * (INCH / I::MICAS / DASHES)).collect(),
+            Style::Dashed => outline.dashes.iter().map(|len| len * (INCH / I::MICAS / I::DASHES)).collect(),
             Style::Whole | Style::None => Vec::new(),
         };
         draw(self.imager, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Line(outline.shade));
@@ -614,7 +624,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         }
     }
 
-    fn line(&mut self, traced: Traced) {
+    fn line(&mut self, traced: Traced<I::Spot>) {
         if !self.drawn() {
             return;
         }
@@ -631,11 +641,11 @@ impl<I: Imager> Drawing<'_, '_, I> {
             let further = match (looks[i].look, tip(looks[i].look)) {
                 (0, _) if width > I::LEAST => scale * self.looks.outline.width / 2.0,
                 (_, Some(tip)) => -tip.shorter * (scale * self.tip_size(looks[i])),
-                _ => return self.view.spot(ends[i]),
+                _ => return self.spot(ends[i]),
             };
             if single {
                 let [end, beside] = [ends[i], beside[i]].map(|place| self.view.shown(place));
-                self.view.inside(further_on(end, beside, further))
+                self.inside(further_on(end, beside, further))
             } else {
                 let from = match centers[i] {
                     // An arc's end goes on aslant: the workstation takes the
@@ -644,11 +654,11 @@ impl<I: Imager> Drawing<'_, '_, I> {
                     _ => beside[i],
                 };
                 let [x, y] = further_on([ends[i].x, ends[i].y], [from.x, from.y], further);
-                self.view.spot(Place { x, y })
+                self.spot(Place { x, y })
             }
         });
         let longer = [0, 1].map(|i| looks[i].look == 0 && centers[i].is_some() && width > I::LEAST);
-        let [first, last] = [0, 1].map(|i| if longer[i] { self.view.spot(ends[i]) } else { reach[i] });
+        let [first, last] = [0, 1].map(|i| if longer[i] { self.spot(ends[i]) } else { reach[i] });
         path.reach(first, last);
         if longer[0] {
             path.steps.insert(0, Step::Line(path.start));
@@ -663,7 +673,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 if single && looks[0].look == looks[1].look {
                     continue;
                 }
-                self.imager.end(self.view.spot(ends[i]), width, Ink::Line(shade));
+                self.imager.end(self.spot(ends[i]), width, Ink::Line(shade));
             } else if let Some(tip) = tip(looks[i].look) {
                 let Some(turned) = self.turned(ends[i], beside[i], looks[i]) else { continue };
                 let forms = tip.forms.iter().map(|form| outline(form, turned));
@@ -676,7 +686,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         }
     }
 
-    fn along(&mut self, path: &Path, single: bool, cap: Cap) {
+    fn along(&mut self, path: &Path<I::Spot>, single: bool, cap: Cap) {
         match path.steps[..] {
             [Step::Line(end)] if single => self.pull(cap, Join::Cut, |imager, line, ink| imager.straight([path.start, end], line, ink)),
             _ => self.stroke(path, cap, Join::Cut),
@@ -690,7 +700,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
 
     /// Puts the places of a tip where a line ends, turned as the line goes.
     /// A line without a length has none.
-    fn turned(&self, end: Place, beside: Place, look: End) -> Option<impl Fn(f32, f32) -> Spot + Copy> {
+    fn turned(&self, end: Place, beside: Place, look: End) -> Option<impl Fn(f32, f32) -> I::Spot + Copy + use<I>> {
         let view = self.view;
         let (x, y) = (end.x - beside.x, end.y - beside.y);
         let len = root(x * x + y * y);
@@ -707,16 +717,16 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let end = if aside == 0.0 { end } else { Place { x: end.x + 1.0, y: end.y + aside } };
         let (right, down) = (view.scale * end.x + settled(view.zero[0]), settled(view.zero[1]) - view.scale * end.y);
         Some(move |ahead: f32, left: f32| {
-            view.inside([ahead * along[0] - left * along[1] + right, down - (ahead * along[1] + left * along[0])])
+            I::spot([ahead * along[0] - left * along[1] + right, down - (ahead * along[1] + left * along[0])], view.corner)
         })
     }
 
-    fn shape(&mut self, path: Path, cap: Cap, join: Join) {
+    fn shape(&mut self, path: &Path<I::Spot>, cap: Cap, join: Join) {
         if self.looks.inside.shown() {
-            self.imager.fill(&path, Ink::Inside(self.looks.inside));
+            self.imager.fill(path, Ink::Inside(self.looks.inside));
         }
         if self.drawn() {
-            self.stroke(&path, cap, join);
+            self.stroke(path, cap, join);
         }
     }
 
@@ -727,9 +737,11 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let style = self.looks.outline.style;
         if style == Style::Dashed {
             let (right, bottom) = (a[0].max(b[0]), a[1].max(b[1]));
-            return self.shape(Path::closed(&[Spot::new(x, bottom), Spot::new(x, y), Spot::new(right, y), Spot::new(right, bottom)]), Cap::Flat, Join::Corner);
+            let mut corners = [[x, bottom], [x, y], [right, y], [right, bottom]].map(|at| I::spot(at, [0.0; 2]));
+            corners.rotate_left(I::FIRST);
+            return self.shape(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner);
         }
-        let thick = if self.looks.outline.width == 0.0 { 0.0 } else { self.width().max(I::LEAST) };
+        let thick = if self.looks.outline.width == 0.0 { 0.0 } else { I::border(self.width()) };
         let half = thick / 2.0;
         let ink = Ink::Line(self.looks.outline.shade);
         if style == Style::Whole && (width <= thick || height <= thick) {
@@ -751,9 +763,9 @@ impl<I: Imager> Drawing<'_, '_, I> {
     /// The ellipse that touches the sides of a parallelogram.
     fn ellipse(&mut self, corners: [Place; 3]) {
         let all = self.view.corners(corners);
-        let between = |a: [f32; 2], b: [f32; 2]| self.view.inside([0, 1].map(|i| (a[i] + b[i]) / 2.0));
-        let steps = (0..4).map(|i| Step::Conic(self.view.inside(all[i]), between(all[i], all[(i + 1) % 4]), QUARTER)).collect();
-        self.shape(Path { start: between(all[3], all[0]), steps, closed: true }, Cap::Flat, Join::Corner);
+        let between = |a: [f32; 2], b: [f32; 2]| self.inside([0, 1].map(|i| (a[i] + b[i]) / 2.0));
+        let steps = (0..4).map(|i| Step::Conic(self.inside(all[i]), between(all[i], all[(i + 1) % 4]), QUARTER)).collect();
+        self.shape(&Path { start: between(all[3], all[0]), steps, closed: true }, Cap::Flat, Join::Corner);
     }
 
     fn marker(&mut self, at: Place) {
@@ -773,16 +785,16 @@ impl<I: Imager> Drawing<'_, '_, I> {
             }
             return;
         }
-        // A small one is a picture, black whatever its color.
+        // A small one is a picture.
         if size < I::SMALL {
-            ink = Ink::Line(Shade::BLACK);
-            if self.imager.symbol(corner, size, look) {
+            ink = Ink::Line(I::small(shade));
+            if self.imager.symbol(corner, size, look, ink) {
                 return;
             }
         }
         let [x, y] = self.view.shown(at);
         for form in symbols::POINTS.get(usize::from(look)).copied().unwrap_or(&[]) {
-            self.imager.fill(&outline(form, |ahead, up| self.view.inside([x + ahead * size, y - up * size])), ink);
+            self.imager.fill(&outline(form, |ahead, up| self.inside([x + ahead * size, y - up * size])), ink);
         }
     }
 }
@@ -827,8 +839,8 @@ fn tip(look: u8) -> Option<symbols::Tip> {
 }
 
 /// The outline of a symbol, with its places put where `at` says.
-fn outline(form: &[Edge], at: impl Fn(f32, f32) -> Spot) -> Path {
-    let steps: Vec<Step> = form
+fn outline<S: Copy>(form: &[Edge], at: impl Fn(f32, f32) -> S) -> Path<S> {
+    let steps: Vec<Step<S>> = form
         .iter()
         .map(|&edge| match edge {
             Edge::To(x, y) => Step::Line(at(x, y)),

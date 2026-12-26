@@ -1,6 +1,10 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{extract::extract, tests::made, Canvas, Document, Lexicon, Colors, Printing, Purpose, Records, Resources, Sheet, View};
+use super::gvx_screen::GvxScreen;
+use super::imager::{Imager, Ink, Shade, Window};
+use super::pen::{Cap, Join, Line, Path, Step};
+use super::stroke::Area;
+use super::{extract::extract, tests::made, Canvas, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -164,6 +168,32 @@ fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
         if let Ok(document) = Document::open(&file) {
             let _ = document.with_attribute(&kept).draw(0, &Resources::default(), View::Printed);
         }
+    }
+}
+
+#[test]
+fn globalview_for_x_draws_lines_and_areas_with_any_numbers_and_never_a_panic() {
+    let mut random = Random(0x9b05_688c_2b3e_6c1f);
+    let (mut picture, points) = (Picture::new(Size { width: 60, height: 40 }), Points::default());
+    let area = Area { x: 4, y: 5, width: 50, height: 30 };
+    for _ in 0..300 {
+        let mut number = || match random.next() % 8 {
+            0 => 1.0e30,
+            1 => 0.0,
+            2 => f32::MIN_POSITIVE,
+            _ => f32::from(random.next() as i16) / 256.0,
+        };
+        let mut spot = || GvxScreen::spot([number(), number()], [0.0; 2]);
+        let steps = vec![Step::Line(spot()), Step::Conic(spot(), spot(), spot()[0].abs() % 1.0), Step::Bezier(spot(), spot(), spot()), Step::Line(spot())];
+        let mut path = Path { start: spot(), steps, closed: false };
+        let (width, dashes) = (spot()[0], [spot()[0], spot()[1]]);
+        let mut screen = GvxScreen::new(&mut picture, area, &points);
+        for (cap, join, dashes) in [(Cap::Flat, Join::Cut, &dashes[..]), (Cap::Round, Join::Corner, &[]), (Cap::Square, Join::Cut, &[])] {
+            screen.stroke(&path, Line { width, cap, join, dashes }, Ink::Line(Shade::BLACK));
+            path.closed = !path.closed;
+        }
+        screen.fill(&path, Ink::White);
+        screen.end(path.start, width, Ink::White);
     }
 }
 

@@ -1,4 +1,6 @@
+use super::gvx_screen::GvxScreen;
 use super::icon::Dot;
+use super::imager::{Imager, Window};
 use super::store::{Added, Content, FontStyle, Fonts, Pictures, Script, Store, StoreError};
 use super::stroke::{Pattern, Stroke};
 use super::*;
@@ -1966,7 +1968,7 @@ fn a_text_in_a_drawing_stands_inside_its_margins() {
 fn traced(places: &[(f32, f32)], closed: bool, line: pen::Line<'_>) -> Vec<String> {
     let mut picture = Picture::new(Size { width: 24, height: 16 });
     let spots: Vec<_> = places.iter().map(|&(x, y)| pen::Spot::new(x, y)).collect();
-    let path = if closed { pen::Path::closed(&spots) } else { pen::Path { start: spots[0], steps: spots[1..].iter().map(|&at| pen::Step::Line(at)).collect(), closed: false } };
+    let path = if closed { pen::Path::closed(spots[0], &spots[1..]) } else { pen::Path { start: spots[0], steps: spots[1..].iter().map(|&at| pen::Step::Line(at)).collect(), closed: false } };
     pen::Pen { picture: &mut picture, origin: (0, 0) }.stroke(&path, line, draw::Paint::Solid([0; 3]));
     picture.pixels.chunks(24).map(|row| row.iter().map(|&p| if p == [0; 3] { '#' } else { '.' }).collect()).collect()
 }
@@ -2021,6 +2023,76 @@ fn a_thin_line_that_leaves_its_frame_is_cut_at_the_edge() {
     assert_eq!(inside[4], beyond[4]);
     assert!(beyond[12].ends_with("##") || beyond[12].ends_with("#."), "{}", beyond[12]);
     assert_eq!(traced(&[(-50.0, -9.0), (50.0, -9.0)], false, line), traced(&[(0.0, 40.0), (9.0, 40.0)], false, line));
+}
+
+/// What GlobalView for X shows of a frame whose corner is at (2, 1).
+fn shown_by_x(draw: impl FnOnce(&mut GvxScreen<'_>)) -> Vec<String> {
+    let (mut picture, points) = (Picture::new(Size { width: 24, height: 12 }), Points::default());
+    draw(&mut GvxScreen::new(&mut picture, stroke::Area { x: 2, y: 1, width: 22, height: 11 }, &points));
+    let letter = |p: &[u8; 3]| match *p {
+        [0, 0, 0] => '#',
+        [0xFF, 0xFF, 0xFF] => '.',
+        _ => '+',
+    };
+    picture.pixels.chunks(24).map(|row| row.iter().map(letter).collect()).collect()
+}
+
+const BLACK: imager::Ink = imager::Ink::Line(imager::Shade::BLACK);
+
+#[test]
+fn on_globalview_for_x_an_upright_line_covers_whole_pixels_and_a_slanted_one_goes_along_its_nib() {
+    let line = |width, cap| pen::Line { width, cap, join: pen::Join::Cut, dashes: &[] };
+    // Halves go down and to the right.
+    let level = shown_by_x(|x| x.straight([[4.0, 3.0], [4.0, 9.0]], line(3.0, pen::Cap::Flat), BLACK));
+    assert_eq!(level.iter().map(|row| row.matches('#').count()).collect::<Vec<_>>(), [0, 0, 0, 0, 6, 6, 6, 0, 0, 0, 0, 0]);
+    assert_eq!(level[4], ".....######.............");
+    let square = shown_by_x(|x| x.straight([[4.0, 3.0], [4.0, 9.0]], line(3.0, pen::Cap::Square), BLACK));
+    assert_eq!(square[4], "....#########...........");
+    let slanted = shown_by_x(|x| x.straight([[0.5, 0.5], [6.5, 18.5]], line(1.0, pen::Cap::Flat), BLACK));
+    assert!(slanted[2..7].iter().all(|row| row.contains("###")), "{slanted:#?}");
+}
+
+#[test]
+fn a_drawing_is_shown_as_the_software_that_stored_it_shows_it() {
+    let file = made::illustration(4, &[made::Form::Area { dark: made::GRAY, corners: [10.0, 10.0, 50.0, 10.0, 50.0, 40.0] }], made::Grid::None);
+    let draw = |file: &[u8]| Document::open(file).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+    assert_ne!(draw(&file).pixels, draw(&made::in_bytes(&file)).pixels);
+}
+
+#[test]
+fn on_globalview_for_x_a_small_point_exactly_between_two_pixels_is_shown_at_the_even_one() {
+    let folder = Folder::new("points-of-x");
+    let store = Store::open(&folder.0).unwrap();
+    store.install(&made::points()).unwrap();
+    // The picture is a line down its left side.
+    let first = |x: f32| {
+        let mut picture = Picture::new(Size { width: 24, height: 12 });
+        let resources = store.resources();
+        assert!(GvxScreen::new(&mut picture, stroke::Area { x: 1, y: 0, width: 23, height: 12 }, &resources.points).symbol([x, 0.0], 6.0, 1, BLACK));
+        picture.pixels.iter().position(|p| *p == [0; 3])
+    };
+    assert_eq!([3.5, 4.5, 5.5].map(first), [Some(5), Some(5), Some(7)]);
+}
+
+#[test]
+fn on_globalview_for_x_dashes_are_as_long_wherever_they_begin() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[4.0, 3.0] };
+    let path = pen::Path { start: [2.5, 0.0], steps: vec![pen::Step::Line([2.5, 20.0])], closed: false };
+    assert_eq!(shown_by_x(|x| x.stroke(&path, line, BLACK))[3], "..####...####...####....");
+}
+
+#[test]
+fn on_globalview_for_x_a_color_covers_what_is_under_it_and_gray_is_black_dots() {
+    let area = |shade, texture, opaque| shown_by_x(|x| x.rectangle([0.0, 0.0], [20.0, 9.0], imager::Ink::Inside(imager::Inside { shade, texture, opaque })));
+    let gray = imager::Shade { dark: 0.3, hue: [0.0; 2] };
+    let count = |rows: &[String], c| rows.iter().map(|row| row.matches(c).count()).sum::<usize>();
+    let dots = area(gray, imager::PLAIN, false);
+    assert!(count(&dots, '#') > 0 && count(&dots, '+') == 0);
+    assert_eq!(count(&area(gray, imager::PLAIN, true), '+'), 180);
+    assert_eq!(count(&area(imager::Shade { hue: [0.3, 0.0], ..gray }, imager::PLAIN, false), '+'), 180);
+    // The first texture lies in black upon the color.
+    let striped = area(gray, imager::PLAIN & !0xC000, true);
+    assert!(count(&striped, '#') > 0 && count(&striped, '#') + count(&striped, '+') == 180);
 }
 
 #[test]

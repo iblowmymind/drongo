@@ -137,8 +137,12 @@ pub(super) type Tone = [i32; 3];
 pub(super) const WHOLE: i32 = 10_000;
 
 /// A color as stored: Y, E and S in ten thousandths, as the screen shows it.
-fn color(&[y, e, s, _]: &[u16; 4]) -> Color {
-    palette::shown([y, e, s].map(u16::cast_signed))
+fn color(&[y, e, s, _]: &[u16; 4], form: Form) -> Color {
+    let yes = [y, e, s].map(u16::cast_signed);
+    match form {
+        Form::Short | Form::Words => palette::shown(yes),
+        Form::Bytes => palette::shown_by_x(yes),
+    }
 }
 
 /// How characters look.
@@ -231,6 +235,7 @@ pub(super) const PARAGRAPH_TAB: u16 = 0x89;
 pub(super) const PAGE_NUMBER: u16 = 0x87;
 
 pub(super) struct Text {
+    pub form: Form,
     pub items: Vec<Item>,
     pub styles: Vec<Style>,
     pub paragraphs: Vec<Paragraph>,
@@ -242,7 +247,7 @@ pub(super) struct Text {
 
 /// How the tables tell where something is.
 #[derive(Debug, Clone, Copy)]
-enum Form {
+pub(super) enum Form {
     /// ViewPoint 1 and 2: one word is a number, and a run takes three.
     Short,
     /// The low word of a number first, counting words.
@@ -327,7 +332,7 @@ impl Tables {
         }
         let table = |at: usize| words.get(form.step(form.number(words, at)?)..form.step(form.number(words, at + 2)?)).ok_or_else(damaged);
         let shapes = table(10)?;
-        let colors: Vec<Color> = table(12)?.as_chunks::<4>().0.iter().map(color).collect();
+        let colors: Vec<Color> = table(12)?.as_chunks::<4>().0.iter().map(|stored| color(stored, form)).collect();
         Ok(Tables {
             form,
             paragraphs: table(8)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(form.step(at[0].into())..).unwrap_or(&[]))).collect::<Result<_>>()?,
@@ -355,7 +360,7 @@ impl Text {
             return Err(DocumentError::NotADocument);
         }
         let tables = Tables::read(&words)?;
-        let mut text = Text { items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new() };
+        let mut text = Text { form: tables.form, items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);

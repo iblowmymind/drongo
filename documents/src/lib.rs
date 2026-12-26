@@ -16,6 +16,7 @@ mod extract;
 mod family;
 mod frame;
 mod grid;
+mod gvx_screen;
 pub mod icon;
 mod illustration;
 mod image;
@@ -24,6 +25,7 @@ mod interpress;
 mod layout;
 mod letters;
 mod lexicon;
+mod nib;
 mod older;
 mod older_illustration;
 mod palette;
@@ -63,7 +65,6 @@ pub use symbols::Points;
 use equation::{Equations, Piece, Unit};
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
-use imager::Screen;
 use layout::Layout;
 use place::{Block, Item, Placing};
 use shape::Point;
@@ -215,7 +216,8 @@ impl Document {
         let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
         let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
-        Ok(Document { zone, text, images: Images::new(&segments), illustrations: Illustrations::new(&segments), equations: Equations::new(&segments), pages })
+        let illustrations = Illustrations::new(&segments, text.form);
+        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations: Equations::new(&segments), pages })
     }
 
     /// How it is shown, by what the software keeps in the attribute
@@ -303,7 +305,7 @@ impl Document {
                 Item::Rule(rule) => picture.areas(rule.areas(), self.text.color(rule.stroke.color)),
                 Item::Corner(Point { x, y }, color) => picture.set(x, y, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
-                Item::Illustration { area, drawn } => self.illustrations.draw(Screen::new(&mut picture, area, &resources.points), area, drawn, &mut |picture, held| {
+                Item::Illustration { area, drawn } => self.illustrations.draw(&mut picture, &resources.points, area, drawn, &mut |picture, held| {
                     // What is not there leaves its place empty.
                     let _ = self.held(picture, &layout, held, view);
                 }),

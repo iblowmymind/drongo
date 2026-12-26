@@ -4,7 +4,7 @@ use super::layout::{shown, Layout, Placed, Role};
 use super::place::{Block, Item, Placing};
 use super::reading::{Line, MOST};
 use super::stroke::Area;
-use super::{unicode, Document, Held, Picture, Resources, Result, Screen};
+use super::{unicode, Document, Held, Picture, Resources, Result};
 use unicode_normalization::UnicodeNormalization;
 
 /// The Unicode character of one that is no accent. One that Unicode has not
@@ -66,7 +66,7 @@ impl Document {
                     // Only drawing it tells where its texts are.
                     let mut picture = Picture::new(size);
                     picture.cut(clip);
-                    self.illustrations.draw(Screen::new(&mut picture, area, &resources.points), area, drawn, &mut |picture, held| {
+                    self.illustrations.draw(&mut picture, &resources.points, area, drawn, &mut |picture, held| {
                         let Held::Text { node, x, y, .. } = held else { return };
                         // As in `draw`, what is not there is left out.
                         if let Ok(Some((text, clip))) = self.held_text(&layout, node, (x, y), picture.shown()) {
