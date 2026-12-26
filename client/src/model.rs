@@ -230,11 +230,23 @@ pub enum Opened {
     Book { book: Vec<Chapter> },
 }
 
+impl Opened {
+    /// Whether a printer takes it: of a book, any of its documents.
+    pub fn prints(&self) -> bool {
+        match self {
+            Opened::Pages { prints, .. } => *prints,
+            Opened::Book { book } => book.iter().any(|c| c.prints),
+            Opened::Text { .. } | Opened::Picture { .. } => false,
+        }
+    }
+}
+
 /// A document of a book; it has no pages if it cannot be shown.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Chapter {
     pub entry: Entry,
     pub pages: Vec<(f32, f32)>,
+    pub prints: bool,
 }
 
 /// A page's picture: a PNG in base64.

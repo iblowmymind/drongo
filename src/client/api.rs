@@ -379,7 +379,7 @@ fn upload(c: &Client, p: &Params) -> Answer {
 fn open_document(c: &Client, p: &Params) -> Answer {
     Ok(match c.open(&p.which()?)? {
         Opened::File(o) => o.json(),
-        Opened::Book(chapters) => json!({"book": chapters.iter().map(|c| json!({"entry": entry(&c.entry), "pages": c.sizes})).collect::<Vec<_>>()}),
+        Opened::Book(chapters) => json!({"book": chapters.iter().map(|c| json!({"entry": entry(&c.entry), "pages": c.sizes, "prints": c.prints})).collect::<Vec<_>>()}),
     })
 }
 
@@ -392,7 +392,7 @@ fn print_document(c: &Client, p: &Params) -> Answer {
         paper: given("paper").then(|| Paper::parse(p.text("paper")?).ok_or_else(|| bad("\"paper\" is no paper's name"))).transpose()?,
         two_sided: given("sides").then(|| p.text("sides").map(|s| s == "two")).transpose()?,
     };
-    Ok(json!({"id": c.print(&p.which()?, p.text("name")?, &how)?}))
+    Ok(json!({"ids": c.print(&p.which()?, p.text("name")?, &how)?}))
 }
 
 fn summary(s: &mail::Summary) -> Value {

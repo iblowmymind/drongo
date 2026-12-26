@@ -253,7 +253,7 @@ fn download(here: &mut Here, s: &Subject) {
 fn tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, subject: &Subject, phone: bool) {
     let many = st.leaves.len();
     let finding = st.viewer.is_finding() || st.plain.as_ref().is_some_and(Plain::is_finding);
-    let prints = matches!(st.opened.ok(), Some(Opened::Pages { prints: true, .. }));
+    let prints = st.opened.ok().is_some_and(Opened::prints);
     frame::bar(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 6.;
         if widgets::icon_button(ui, Icon::ArrowLeft, false, &t!("document-back")).clicked() || ui.input(|i| i.key_pressed(Key::Escape)) && st.printing.is_none() && !finding && !egui::Popup::is_any_open(ui.ctx()) {
@@ -371,7 +371,7 @@ pub fn sides() -> [(Sides, String); 2] {
 
 fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, subject: &Subject) {
     let pages = st.leaves.len();
-    if !here.has(Service::Print) || st.opened.value.is_some() && !matches!(st.opened.ok(), Some(Opened::Pages { prints: true, .. })) {
+    if !here.has(Service::Print) || st.opened.value.is_some() && !st.opened.ok().is_some_and(Opened::prints) {
         st.printing = None;
     }
     let Some(p) = &mut st.printing else { return };

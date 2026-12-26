@@ -8,7 +8,8 @@
 use super::letters::typed_name;
 use super::Client;
 use crate::chs::Name;
-use super::documents::{self, Which};
+use super::documents::{self, Chapter, Which};
+use crate::preview;
 use crate::print::spooler::{Document, Fineness, NoPreview, Options, Preview, Release, Submitted};
 use crate::print::text::Texts;
 use crate::print::Paper;
@@ -55,6 +56,22 @@ pub struct How {
     pub two_sided: Option<bool>,
 }
 
+/// The documents of a book that print, each with its own share of `pages`,
+/// which count through the whole book as it is shown.
+fn parts(chapters: &[Chapter], pages: Option<(u16, u16)>) -> Vec<(&Chapter, Option<(u16, u16)>)> {
+    let mut before = 0;
+    let mut out = Vec::new();
+    for c in chapters {
+        let count = u16::try_from(c.sizes.len()).unwrap_or(u16::MAX);
+        let share = pages.map(|(first, last)| (first.saturating_sub(before).max(1), last.saturating_sub(before).min(count)));
+        before = before.saturating_add(count);
+        if c.prints && share.is_none_or(|(first, last)| first <= last) {
+            out.push((c, share));
+        }
+    }
+    out
+}
+
 impl Client {
     pub fn printers(&self) -> Result<Vec<Printer>> {
         let all = self.server.spool.printers().map_err(|_| Problem::Failed)?;
@@ -68,19 +85,44 @@ impl Client {
             .collect())
     }
 
-    /// Queue a file, or one attached to a letter: the document's ID.
-    pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<i64> {
-        let contents = self.contents(which)?;
+    /// Queue a file, one attached to a letter, or what a book holds, each
+    /// document by itself and in order: the documents' IDs.
+    pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<Vec<i64>> {
         let printer = self.server.spool.printer(&how.printer).map_err(|_| Problem::Failed)?.ok_or(Problem::NotFound)?;
         let colors = if printer.model.has_color() { Colors::All } else { Colors::Black };
         let sender = self.user.to_string();
-        let master = contents.master(&self.server, Printing { name: &typed_name(name), sender: &typed_name(&sender), colors })?;
-        let options = Options { pages: how.pages, two_sided: how.two_sided, paper: how.paper, ..Options::default() };
-        match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &sender, Some(how.copies), &options) {
-            Ok(Submitted::Queued(id)) => Ok(id),
-            Ok(Submitted::QueueFull) => Err(Problem::QueueFull.into()),
-            Err(_) => Err(Problem::Failed.into()),
+        let master = |which: &Which, name: &str| -> documents::Result<Vec<u8>> {
+            Ok(self.contents(which)?.master(&self.server, Printing { name: &typed_name(name), sender: &typed_name(&sender), colors })?)
+        };
+        // Every master is made before the first is queued: a book is
+        // printed whole or not at all.
+        let masters = match self.book(which)? {
+            None => vec![(name.to_string(), how.pages, master(which, name)?)],
+            Some((place, chapters)) => parts(&chapters, how.pages)
+                .into_iter()
+                .map(|(c, pages)| Ok((c.entry.name.clone(), pages, master(&Which::File(place.child(&c.entry.key)), &c.entry.name)?)))
+                .collect::<documents::Result<_>>()?,
+        };
+        if masters.is_empty() {
+            return Err(preview::Problem::UnknownType.into());
         }
+        let mut ids = Vec::new();
+        for (name, pages, master) in &masters {
+            let options = Options { pages: *pages, two_sided: how.two_sided, paper: how.paper, ..Options::default() };
+            let why = match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &sender, Some(how.copies), &options) {
+                Ok(Submitted::Queued(id)) => {
+                    ids.push(id);
+                    continue;
+                }
+                Ok(Submitted::QueueFull) => Problem::QueueFull,
+                Err(_) => Problem::Failed,
+            };
+            for id in ids {
+                let _ = self.server.spool.cancel(id);
+            }
+            return Err(why.into());
+        }
+        Ok(ids)
     }
 
     /// Whether a document is the person's.  A sender given without a

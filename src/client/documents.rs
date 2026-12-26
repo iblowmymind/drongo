@@ -65,11 +65,13 @@ pub enum Opened {
     Book(Vec<Chapter>),
 }
 
-/// A document of a book; `sizes` is empty if it cannot be shown.
+/// A document of a book; `sizes` is empty if it cannot be shown, and
+/// `prints` is whether a printer takes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Chapter {
     pub entry: Entry,
     pub sizes: Vec<PageSize>,
+    pub prints: bool,
 }
 
 /// An icon as the workstation shows it, 72 by 72 pixels with the name in
@@ -116,20 +118,31 @@ impl Client {
     }
 
     pub fn open(&self, which: &Which) -> Result<Opened> {
-        if let Which::File(place) = which {
-            let e = self.files().find_entry(place)?;
-            if e.kind == Kind::Folder {
-                if !BOOKS.contains(&e.file_type) {
-                    return Err(preview::Problem::UnknownType.into());
-                }
-                let sizes = |key: &str| match self.open(&Which::File(place.child(key))) {
-                    Ok(Opened::File(preview::Opened::Pages { sizes, .. })) => sizes,
-                    Ok(Opened::File(preview::Opened::Picture(_) | preview::Opened::Text(_)) | Opened::Book(_)) | Err(_) => Vec::new(),
-                };
-                return Ok(Opened::Book(self.files().chapters(place)?.into_iter().map(|entry| Chapter { sizes: sizes(&entry.key), entry }).collect()));
-            }
+        Ok(match self.book(which)? {
+            Some((_, chapters)) => Opened::Book(chapters),
+            None => Opened::File(self.contents(which)?.open(&self.server)?),
+        })
+    }
+
+    /// Where a book is and what it holds, in order; none for a file, and
+    /// any other folder is not opened.
+    pub(super) fn book<'a>(&self, which: &'a Which) -> Result<Option<(&'a Place, Vec<Chapter>)>> {
+        let Which::File(place) = which else { return Ok(None) };
+        let e = self.files().find_entry(place)?;
+        if e.kind != Kind::Folder {
+            return Ok(None);
         }
-        Ok(Opened::File(self.contents(which)?.open(&self.server)?))
+        if !BOOKS.contains(&e.file_type) {
+            return Err(preview::Problem::UnknownType.into());
+        }
+        let chapter = |entry: Entry| {
+            let (sizes, prints) = match self.open(&Which::File(place.child(&entry.key))) {
+                Ok(Opened::File(preview::Opened::Pages { sizes, prints })) => (sizes, prints),
+                Ok(Opened::File(preview::Opened::Picture(_) | preview::Opened::Text(_)) | Opened::Book(_)) | Err(_) => (Vec::new(), false),
+            };
+            Chapter { entry, sizes, prints }
+        };
+        Ok(Some((place, self.files().chapters(place)?.into_iter().map(chapter).collect())))
     }
 
     /// A picture of page `page` of what is opened, counted from 1; `small`
