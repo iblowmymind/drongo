@@ -90,6 +90,8 @@ pub(super) enum Item {
     Image(Framed),
     /// A drawing with its number.
     Illustration { area: Area, drawn: (Artist, u16) },
+    /// An equation with its number and its corner.
+    Equation(u16, Point),
     /// The grid of a frame with this corner, and the area it is shown in.
     Grid(Point, Area, Grid),
 }
@@ -490,7 +492,10 @@ impl<'a> Placing<'a> {
                             }
                         }
                         Content::Illustration(artist) => placing.add(Item::Illustration { area, drawn: (artist, node.word(14)?) }),
-                        Content::Equation => {}
+                        Content::Equation => {
+                            let corner = Point { x: area.x + i32::from(node.word(20)? as i16), y: area.y + i32::from(node.word(21)? as i16) };
+                            placing.add(Item::Equation(node.word(18)?, corner));
+                        }
                     }
                     Ok(())
                 })?;

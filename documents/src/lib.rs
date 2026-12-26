@@ -10,6 +10,7 @@ mod arc;
 mod beside;
 mod breaks;
 mod draw;
+mod equation;
 mod extract;
 mod family;
 mod frame;
@@ -52,6 +53,7 @@ pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 pub use symbols::Points;
 
+use equation::{Equations, Piece, Unit};
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
 use imager::Screen;
@@ -193,6 +195,7 @@ pub struct Document {
     text: Text,
     images: Images,
     illustrations: Illustrations,
+    equations: Equations,
     pages: Vec<Page>,
 }
 
@@ -205,7 +208,7 @@ impl Document {
         let segment = |id| segments.iter().find(|s| s.0 == id).map(|s| words(s.1)).ok_or(DocumentError::NotADocument);
         let (zone, pages) = Zone::open(segment(0)?)?;
         let text = Text::open(segment(1)?, &zone)?;
-        Ok(Document { zone, text, images: Images::new(&segments), illustrations: Illustrations::new(&segments), pages })
+        Ok(Document { zone, text, images: Images::new(&segments), illustrations: Illustrations::new(&segments), equations: Equations::new(&segments), pages })
     }
 
     /// How it is shown, by what the software keeps in the attribute
@@ -269,6 +272,11 @@ impl Document {
         Ok(())
     }
 
+    /// The block of a text in an equation, if it is there.
+    fn equation_text(&self, layout: &Layout<'_>, node: zone::Ref, Point { x, y }: Point) -> Result<Block> {
+        layout.fitted(Block { flows: false, ..Block::read(self.zone.node(node)?, x, y)? })
+    }
+
     /// Page `n`, from 0, as the workstation's screen shows it.
     pub fn draw(&self, n: usize, resources: &Resources, view: View) -> Result<Picture> {
         let size = self.page_size(n)?;
@@ -292,6 +300,22 @@ impl Document {
                     // What is not there leaves its place empty.
                     let _ = self.held(picture, &layout, held, view);
                 }),
+                Item::Equation(number, corner) => {
+                    for piece in self.equations.pieces(number, corner, Unit::Pixels, &resources.fonts) {
+                        match piece {
+                            Piece::Text(node, at) => {
+                                // What is not there leaves its place empty.
+                                let Ok(block) = self.equation_text(&layout, node, at) else { continue };
+                                picture.cut(block.area().within(clip));
+                                for line in layout.block(&block)? {
+                                    picture.line(&line, view);
+                                }
+                                picture.cut(clip);
+                            }
+                            other => other.draw(&mut picture, &resources.fonts),
+                        }
+                    }
+                }
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
                 Item::Shape { shape, x, y } => {
                     Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n) }.draw(&shape);

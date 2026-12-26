@@ -43,6 +43,35 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
     }
 }
 
+/// Its parts name one another by numbers, and each says how large it is.
+#[test]
+fn a_damaged_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
+    use super::equation::{tests::every_part, Equations, Piece, Unit};
+    use super::{shape::Point, Picture, Size};
+    let mut random = Random(0x6a09_e667_f3bc_c908);
+    let whole = every_part();
+    let mut fonts = super::ScreenFonts::default();
+    fonts.add(&made::pictures(212, 10, 352)).unwrap();
+    for _ in 0..1200 {
+        let mut words = whole.clone();
+        for _ in 0..1 + random.next() % 6 {
+            let at = 2 + random.next() as usize % (words.len() - 2);
+            words[at] = random.next() as u16;
+        }
+        let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let equations = Equations::new(&[(1, &bytes)]);
+        let mut picture = Picture::new(Size { width: 612, height: 792 });
+        for piece in equations.pieces(whole[8], Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
+            piece.draw(&mut picture, &fonts);
+        }
+        for piece in equations.pieces(whole[8], Point { x: 100, y: 100 }, Unit::Micas, &fonts) {
+            if let Piece::Symbol(symbol, _) = piece {
+                symbol.printed();
+            }
+        }
+    }
+}
+
 /// Its numbers place lines anywhere at any width, so it is damaged more often.
 #[test]
 fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {

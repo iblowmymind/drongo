@@ -3,6 +3,7 @@
 //! printer's own fonts.
 mod conic;
 mod dashes;
+mod equation;
 mod figure;
 mod image;
 mod imager;
@@ -93,6 +94,7 @@ impl Document {
                         let _ = self.print_held(press, layout, held, area);
                     });
                 }),
+                Item::Equation(number, corner) => self.print_equation(press, layout, number, corner)?,
                 Item::Corner(..) | Item::Grid(..) => {}
             }
         }

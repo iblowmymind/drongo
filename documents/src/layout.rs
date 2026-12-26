@@ -214,6 +214,10 @@ impl<'a> Layout<'a> {
         Layout { text, resources, number, older }
     }
 
+    pub fn fonts(&self) -> &'a super::screen_font::ScreenFonts {
+        &self.resources.fonts
+    }
+
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {
         let mut lines = self.lay(block)?.lines;
         // A line of marks alone has a place on paper.

@@ -98,7 +98,8 @@ impl From<u16> for Kind {
             49 => Kind::Row,
             50 => Kind::Cell,
             51 => Kind::Rows,
-            53 | 56 => Kind::Text,
+            // In the text, in an illustration and in an equation.
+            53 | 56 | 60 => Kind::Text,
             54 => Kind::Anchored,
             55 => Kind::Framed(Content::Illustration(Artist::ProIllustrator)),
             57 => Kind::Label,

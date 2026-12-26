@@ -1,4 +1,5 @@
 //! What a page of a document says, to find, select and copy.
+use super::equation::{Piece, Unit};
 use super::layout::{shown, Layout, Placed, Role};
 use super::place::{Block, Item, Placing};
 use super::reading::{Line, MOST};
@@ -72,6 +73,15 @@ impl Document {
                             let _ = block(&layout, &text, clip, &mut lines);
                         }
                     });
+                }
+                Item::Equation(number, corner) => {
+                    for piece in self.equations.pieces(number, corner, Unit::Pixels, &resources.fonts) {
+                        if let Piece::Text(node, at) = piece {
+                            // As in `draw`, what is not there is left out.
+                            let Ok(text) = self.equation_text(&layout, node, at) else { continue };
+                            block(&layout, &text, clip, &mut lines)?;
+                        }
+                    }
                 }
                 Item::Begins | Item::Ends | Item::Caption(_) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Corner(..) | Item::Image(_) | Item::Grid(..) | Item::Shape { .. } => {}
             }

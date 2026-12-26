@@ -71,7 +71,7 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 | A report's outlook, page 1 | headings, justified text, a table with a heading row, aligned columns and rows, a caption | 0 of 484,704 |
 | The same, page 2 | hyphenated and justified text, headings in color, a page number | 0 of 484,704 |
 | A report's summary, pages 1 to 3 | a table with money, a line chart, a footnote and its number, a paragraph going on in a second block | 0 of 484,704 on each |
-| Chapters 2 to 6 of the report, 17 pages | bar, line and pie charts, sketches, tables, footnotes, text that runs on from page to page, words divided between pages | 0 of 484,704 on 13 pages, 1 to 3 on three, 319 on one: its equation is not drawn yet |
+| Chapters 2 to 6 of the report, 17 pages | bar, line and pie charts, sketches, tables, footnotes, text that runs on from page to page, words divided between pages | 0 of 484,704 on 14 pages, among them the one with an equation, 1 to 3 on three |
 | Text 1 | 35 mixes of raised, lowered, underlined, struck and slanted text | 0 of 484,704 |
 | Small 1, Small 2 | raised and lowered text in every size | 0 of 484,704 |
 | Align 1, Lines 9, Hyphens 1 | alignment, justifying, margins, spaces and line heights of paragraphs, hyphenation | 0 of 484,704 on each |
@@ -95,7 +95,7 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 
 The pages from Text 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
 
-Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. In illustrations: wavy lines and bitmaps are missing, and slanted wide lines still differ by a few pixels. Not done yet: equations, buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. In illustrations: wavy lines and bitmaps are missing, and slanted wide lines still differ by a few pixels. Not done yet: buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
 
 ## The sample documents that ship with the software
 
@@ -108,8 +108,8 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | XWS 3.x | 333 | 333 | 332 | 322 | 864 | 853 |
 | GVWin 1.x | 217 | 217 | 217 | 211 | 510 | 503 |
 | GVWin 2.x | 172 | 172 | 172 | 170 | 417 | 415 |
-| GVX 1.x | 197 | 197 | 195 | 176 | 380 | 351 |
-| GVX 2.x | 88 | 88 | 85 | 69 | 221 | 183 |
+| GVX 1.x | 197 | 197 | 197 | 196 | 398 | 397 |
+| GVX 2.x | 88 | 88 | 88 | 83 | 238 | 232 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
@@ -119,16 +119,20 @@ GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that
 
 Of our own 38 test documents 36 print the same in color, among them all with lines, fills, curves, slices, points, tabs, leaders, faces, colors and highlights. The other two hold accents without a letter of their own.
 
-GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. ViewPoint, XWS and GVX have not been compared yet.
+GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of the first 432 pages, 359 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
+
+### Equations
+
+The six equations of Xerox's sample are the same in XWS 3.2 pixel for pixel, and in the Interpress it prints every text, symbol and line has the same font and place as in ours. XWS leaves out how much wider the spaces of a line are, and parts its strings in other places; on paper no dot is farther than 4 from one of ours. An equation made in GVWin 2.2 is the same on its screen. They hold fractions, raised and lowered parts, sums, integrals, parentheses and braces. Roots, blocks of rows and columns, slanted fractions, brackets above and below, integrals with a ring or a slash and symbols higher than 36 points are drawn from the application's code and not compared yet.
 
 | Came with | Black and white | Identical | Color, so far | Identical |
 |---|---|---|---|---|
 | VP 2.0, with Pro Illustrator 2.0 | 184 | 182 | 39 | 39 |
-| XWS 3.x | 333 | 310 | 117 | 117 |
+| XWS 3.x | 333 | 310 | 273 | 272 |
 | GVWin 1.x | 217 | 217 | 217 | 217 |
 | GVWin 2.x | 172 | 172 | 172 | 172 |
-| GVX 1.x | 177 | 177 | 0 | 0 |
-| GVX 2.x | 74 | 74 | 31 | 31 |
+| GVX 1.x | 197 | 197 | 60 | 60 |
+| GVX 2.x | 88 | 88 | 53 | 53 |
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
 

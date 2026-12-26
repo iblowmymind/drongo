@@ -28,6 +28,12 @@ impl Face {
         })
     }
 
+    /// A font of an equation's brackets and signs, or the one of a number that
+    /// is upright and of middle weight.
+    pub(super) fn symbols(size: u8, number: u16) -> Face {
+        Face { size, look: 0x40, family: 0x4000 | number << 1, width: 0 }
+    }
+
     pub(super) fn of_size(self, size: u8) -> Face {
         Face { size, ..self }
     }
