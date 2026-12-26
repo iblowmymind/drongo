@@ -104,12 +104,12 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 179 | 937 | 932 |
-| XWS 3.x | 333 | 333 | 332 | 320 | 864 | 851 |
-| GVWin 1.x | 217 | 217 | 217 | 210 | 510 | 502 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 180 | 937 | 933 |
+| XWS 3.x | 333 | 333 | 332 | 322 | 864 | 853 |
+| GVWin 1.x | 217 | 217 | 217 | 211 | 510 | 503 |
 | GVWin 2.x | 172 | 172 | 172 | 170 | 417 | 415 |
 | GVX 1.x | 197 | 197 | 195 | 176 | 380 | 351 |
-| GVX 2.x | 88 | 88 | 85 | 68 | 221 | 182 |
+| GVX 2.x | 88 | 88 | 85 | 69 | 221 | 183 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
@@ -117,16 +117,16 @@ GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that
 
 ### The same documents printed
 
-GVWin 2.2 prints each document to Drongo as black and white, and its master is compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly some lines of drawings of Pro Illustrator that their frame cuts, DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. ViewPoint, XWS and GVX have not been compared yet.
+GVWin 2.2 prints each document to Drongo as black and white, and its master is compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, pies, and the places and fonts of a few texts. ViewPoint, XWS and GVX have not been compared yet.
 
 | Came with | Masters compared | Identical |
 |---|---|---|
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 158 |
-| XWS 3.x | 333 | 263 |
-| GVWin 1.x | 217 | 183 |
-| GVWin 2.x | 172 | 161 |
-| GVX 1.x | 177 | 163 |
-| GVX 2.x | 38 | 19 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 167 |
+| XWS 3.x | 333 | 284 |
+| GVWin 1.x | 217 | 200 |
+| GVWin 2.x | 172 | 168 |
+| GVX 1.x | 177 | 172 |
+| GVX 2.x | 74 | 59 |
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
 
