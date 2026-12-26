@@ -152,6 +152,30 @@ pub(crate) mod made {
         stored(&[(0, &page), (1, &text), (IMAGE, &image)])
     }
 
+    /// A frame 5 points right of and 2 below whose corner an equation begins,
+    /// a fraction that has `ab` above a line of a thousand micas.
+    pub fn equation() -> Vec<u8> {
+        const EQUATIONS: u16 = 3;
+        let mut tree = Tree::new();
+        let over = tree.node(60, &[0, 0, 0, 0, 1, 0, 0, 20, 10, 20, 10, 0, 0, 0x6000, 0]);
+        let mut frame = [0; 30];
+        [frame[6], frame[7], frame[20], frame[21], frame[26]] = [60, 40, 5, 2, 1];
+        let mut zone = vec![0xA72E, 0x0300, 0, 0, 0, 0, 0, 1];
+        let mut part = |kind: u16, [width, height]: [u16; 2], own: &[u16]| {
+            let at = zone.len() as u16;
+            zone.extend([&[own.len() as u16 + 12, 0, kind << 8, 0, width, 0, height, 0, 0, 0, 50, 0], own].concat());
+            at << 3
+        };
+        let above = part(25, [350, 353], &[over, 0, 0, 0]);
+        let below = part(19, [1000, 353], &[0]);
+        frame[18] = part(23, [1000, 800], &[above, below, 0, 0, 0, 0]);
+        let frame = tree.node(61, &frame);
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        let page = tree.page(anchor);
+        let text = text_of(&[(BLOCK, over, Vec::new()), (CHARACTERS, 1, text("|ab"))], 1, (LEFT, RIGHT_TAB), [0; 4]);
+        stored(&[(0, &page), (1, &text), (EQUATIONS, &zone)])
+    }
+
     /// A frame with a border of two points, wider than its column between
     /// margins of 10 points and 20.
     pub fn wide_frame() -> Vec<u8> {

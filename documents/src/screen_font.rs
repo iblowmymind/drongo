@@ -76,6 +76,11 @@ impl Face {
         self.family >> 1 & 0xFFF
     }
 
+    /// What printers tell typefaces apart by: family, look and width.
+    pub(super) fn typeface(self) -> (u16, u8, u8) {
+        (self.number(), self.look, self.width)
+    }
+
     /// Whether printers have a font of its own for each size: of Classic and
     /// Modern.
     pub(super) fn is_sized(self) -> bool {

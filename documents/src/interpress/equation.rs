@@ -3,8 +3,8 @@
 use super::super::equation::{Mark, Measure, Piece, Symbol, Unit};
 use super::super::layout::Layout;
 use super::super::shape::Point;
-use super::super::stroke::BLACK;
 use super::super::{Document, Result};
+use super::figure::micas;
 use super::press::{Ends, Press};
 
 /// The next whole point for a place in micas.
@@ -14,8 +14,7 @@ fn point(micas: i32) -> i32 {
 
 impl Document {
     pub(super) fn print_equation(&self, press: &mut Press, layout: &Layout<'_>, number: u16, corner: Point) -> Result<()> {
-        // Unlike everything else, by the true length of a point.
-        let [x, y] = [corner.x, corner.y].map(|at| at * 635 / 18);
+        let (x, y) = (micas(corner.x), micas(corner.y));
         for piece in self.equations.pieces(number, Point { x, y }, Unit::Micas, layout.fonts()) {
             match piece {
                 Piece::Text(node, at) => {
@@ -48,8 +47,7 @@ impl Press {
         self.width(thick);
         self.ends(ends);
         self.move_to(from);
-        self.ink(BLACK);
-        self.black();
+        self.blacken();
         self.line_to(to);
         self.stroke();
     }

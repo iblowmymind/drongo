@@ -226,7 +226,7 @@ impl Press {
             let end = looks.clone().find(|look| look.fresh).map_or(end, |look| end.min(look.before));
             let hanging = if line.paper.hangs { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
             let end = hanging.filter(|&at| at > next).map_or(end, |at| end.min(at));
-            let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || printed(c.code) >> 8 == printed(first.code) >> 8));
+            let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || shown(c.code) >> 8 == shown(first.code) >> 8));
             let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
             next += run.clone().count();
             self.tint(first.style.ink);

@@ -19,7 +19,7 @@ const MAP: i32 = 48;
 /// How a font is asked for. Every size of Classic and Modern is a font of
 /// its own; others are made as large as they are needed.
 fn alike(a: Face, b: Face) -> bool {
-    a.of_size(0) == b.of_size(0) && (!a.is_sized() || a.size == b.size)
+    a.typeface() == b.typeface() && (!a.is_sized() || a.size == b.size)
 }
 
 /// What the braces around a line keep.
@@ -281,6 +281,12 @@ impl Press {
         if self.colors == Colors::Black {
             self.gray((1, 1));
         }
+    }
+
+    /// Black is set even where everything is black.
+    pub fn blacken(&mut self) {
+        self.gray((1, 1));
+        self.set.color = Some(self.tone_of(BLACK));
     }
 
     fn color(&mut self, number: u16) {
@@ -671,6 +677,9 @@ impl Press {
             self.under = under;
             self.fonts.truncate(self.set.fonts);
             self.out.op(op::RBRACE);
+        } else {
+            // After a line without anything the color under text is made again.
+            self.under = None;
         }
     }
 

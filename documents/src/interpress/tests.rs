@@ -2,6 +2,7 @@ use super::super::tests::made;
 use super::super::screen_font::Face;
 use super::super::{Document, Resources};
 use super::master::op;
+use super::press::Press;
 use super::{typeface, Colors, Printing};
 
 /// What a master says, an operator and what it takes on each line. A vector
@@ -42,13 +43,13 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 26] = [
+        const NAMES: [(u16, &str); 27] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::STARTUNDERLINE, "STARTUNDERLINE"), (op::SETGRAY, "SETGRAY"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
             (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
             (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
             (op::ISET, "ISET"), (op::SETCORRECTMEASURE, "SETCORRECTMEASURE"), (op::MASKDASHEDSTROKE, "MASKDASHEDSTROKE"), (op::MAKESAMPLEDBLACK, "MAKESAMPLEDBLACK"),
-            (op::DO, "DO"), (op::DOSAVEALL, "DOSAVEALL"), (op::MAKESIMPLECO, "MAKESIMPLECO"), (op::MAKESAMPLEDCOLOR, "MAKESAMPLEDCOLOR"), (op::GETCP, "GETCP"),
+            (op::DO, "DO"), (op::DOSAVEALL, "DOSAVEALL"), (op::MAKESIMPLECO, "MAKESIMPLECO"), (op::MAKESAMPLEDCOLOR, "MAKESAMPLEDCOLOR"), (op::GETCP, "GETCP"), (op::FSET, "FSET"),
         ];
         let name = NAMES.iter().find(|(number, _)| usize::from(*number) == operator).map_or("", |(_, name)| name);
         lines.push(std::mem::take(&mut line) + name);
@@ -326,6 +327,21 @@ fn a_font_is_named_with_its_width_and_the_heaviest_weight_has_no_name() {
     let bold = named(0x80, 0);
     assert_eq!(bold, format!("{plain}-Bold"));
     assert_eq!([named(0xC0, 0), named(0x40, 3), named(0x80, 5)], [plain.clone(), format!("{plain}-Half"), format!("{plain}-Full-Bold")]);
+}
+
+#[test]
+fn a_font_named_by_two_numbers_is_made_once() {
+    let face = |family| Face::read(&[0x0A40, family, 0x4000, 0]).unwrap();
+    let press = Press::new(Printing { name: "a", sender: "b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(face).into_iter());
+    assert_eq!(said(&press.finish()).iter().filter(|line| line.ends_with(" FSET")).count(), 2);
+}
+
+#[test]
+fn an_equations_texts_stand_at_whole_points_and_its_lines_at_micas() {
+    // The frame is at 10, 10 and its equation at 15, 12.
+    let ends = ["SETXY", "SHOW", "MOVETO", "LINETO"];
+    let printed = lines(&made::equation(), &ends);
+    assert_eq!(printed[printed.len() - 4..], ["529 740 SETXY", "\"ab\" SHOW", "529 793 MOVETO", "1528 793 LINETO"]);
 }
 
 /// The end of a line that makes a color.
