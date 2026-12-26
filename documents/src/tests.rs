@@ -350,6 +350,9 @@ pub(crate) mod made {
         Line { ends: [f32; 4], width: f32, tip: u8, dash: f32 },
         /// A closed outline of a line and of half of an ellipse.
         Half { corners: [f32; 6], from: [f32; 2], to: [f32; 2], turned: bool },
+        /// An open part of an ellipse, one point wide. It has dashes if they
+        /// have a length.
+        Arc { corners: [f32; 6], from: [f32; 2], to: [f32; 2], dash: f32 },
         /// Where the text "ab" stands.
         Text([f32; 4]),
         /// Where a picture, all black, stands.
@@ -416,16 +419,21 @@ pub(crate) mod made {
             let (dark, width) = match form {
                 Form::Area { dark, .. } => (*dark, 1.0),
                 Form::Point { dark, width, .. } => (*dark, *width),
-                Form::Line { .. } | Form::Half { .. } => (BLACK, 1.0),
+                Form::Line { .. } | Form::Arc { .. } | Form::Half { .. } => (BLACK, 1.0),
                 Form::Text(_) | Form::Image(_) => (0, 1.0),
             };
-            let outline = match form {
-                Form::Line { width, dash, .. } => {
+            let stroke = match form {
+                Form::Line { width, dash, .. } => Some((*width, *dash)),
+                Form::Arc { dash, .. } => Some((1.0, *dash)),
+                _ => None,
+            };
+            let outline = match stroke {
+                Some((width, dash)) => {
                     let at = words.len();
-                    words.extend([&[0, 1][..], &reals(&[*dash; 2]), &[0]].concat());
-                    [&[if *dash > 0.0 { 0x2002 } else { 0x2000 }][..], &reals(&[*width]), &long(at), &[BLACK, 0, 0]].concat()
+                    words.extend([&[0, 1][..], &reals(&[dash; 2]), &[0]].concat());
+                    [&[if dash > 0.0 { 0x2002 } else { 0x2000 }][..], &reals(&[width]), &long(at), &[BLACK, 0, 0]].concat()
                 }
-                _ => [vec![0x2001], reals(&[1.0]), vec![0; 5]].concat(),
+                None => [vec![0x2001], reals(&[1.0]), vec![0; 5]].concat(),
             };
             let tip = if let Form::Line { tip, .. } = form { *tip } else { 0 };
             let looks = [
@@ -446,6 +454,11 @@ pub(crate) mod made {
                 Form::Line { ends, .. } => (1, reals(ends)),
                 Form::Text(corners) => (10, [reals(corners), vec![label]].concat()),
                 Form::Image(corners) => (11, [reals(corners), vec![held]].concat()),
+                Form::Arc { corners, from, to, .. } => {
+                    let arc = words.len();
+                    words.extend([&[0; 2][..], &reals(to), &[3], &reals(corners), &[0]].concat());
+                    (4, [reals(from), long(arc).to_vec()].concat())
+                }
                 Form::Half { corners, from, to, turned } => {
                     let line = words.len();
                     words.extend([&[0; 2][..], &reals(from), &[0]].concat());

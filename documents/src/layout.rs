@@ -4,7 +4,7 @@
 use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Mark, Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::Block;
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
@@ -91,7 +91,13 @@ pub(super) struct Paper {
     /// Micas the line is wide, if the printer is to fit it.
     pub width: Option<i32>,
     /// How much wider than usual its spaces are, as a ratio.
-    pub spaces: (i32, i32),
+    pub spaces: Option<(i32, i32)>,
+    /// Whether the last character is a space that keeps its width: the last
+    /// of those that stay at the end of a full line.
+    pub hangs: bool,
+    /// Whether it would begin behind the right margin. GVWin then prints
+    /// nothing more of the block.
+    pub lost: bool,
     /// The looks of the characters the line went over, also of those that do
     /// not show.
     pub looks: Vec<Look>,
@@ -210,14 +216,12 @@ impl<'a> Layout<'a> {
         let mut lines = self.lay(block)?.lines;
         // A line of marks alone has a place on paper.
         let own = self.text.block(block.at);
-        let marks = lines.is_empty() && matches!(own, [Item::Mark(_), ..]);
-        if let Some(Item::Character { style, paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
+        let marks = lines.is_empty() && matches!(own, [Item::Mark(..), ..]);
+        if let Some(Item::Character { paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
             let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at)))? } else { None };
             let mut line = Self::empty(block, paragraph, block.y + block.top, hung, if own.len() == 1 { End::Full } else { End::Ended });
-            // Only a single mark has the look of the text before it.
-            let style = if own.len() == 1 { usize::from(*style) } else { 0 };
-            line.paper.looks.extend(self.text.styles.get(style).map(|style| self.look(style, 0, false)));
+            line.paper.looks = self.marks(own);
             lines.push(line);
         }
         Ok(lines)
@@ -259,7 +263,9 @@ impl<'a> Layout<'a> {
                 // The next block's first character can be the new line that ends this one.
                 end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || bare { End::Ended } else { End::Full };
                 self.hyphened(&mut line, text.last(), self.text.after(block.at));
-                if end == End::Full {
+                // Spaces on both sides of an anchor are not at the line's end.
+                let parted = self.text.ends_with_anchor(block.at) && self.text.after(block.at) == Some(SPACE);
+                if end == End::Full && !parted {
                     line = Self::trimmed(line, 2);
                 }
             }
@@ -270,12 +276,19 @@ impl<'a> Layout<'a> {
             let end = if last { End::Ended } else { end };
             // Only what comes after the block tells that its paragraph has ended.
             let ends = last && next == text.len() || runs_on && self.text.after(block.at) == Some(NEW_LINE);
-            let open = ends && !block.breaks && text[next - 1].code != NEW_LINE;
+            // An anchor behind a tab ends the line as well.
+            let anchored = matches!(text[next - 1].code, TAB | PARAGRAPH_TAB) && matches!(self.text.block(block.at), [.., Item::Mark(Mark::Anchor, _)]);
+            let open = ends && !block.breaks && text[next - 1].code != NEW_LINE && !anchored;
             // A new line at the end of a paragraph leaves an empty one, which
             // has the new line's look.
             let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
             let shown = if leaves { next - 1 } else { next };
-            let paper = Paper { looks: self.looks(&line, &text, at..shown), ..Self::printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
+            let mut paper = Paper { looks: self.looks(&line, &text, at..shown), ..Self::printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
+            // A word between a tab and the line's end is as wide as its room.
+            let tabbed = line.iter().any(|c| matches!(c.role, Role::Tab { .. }));
+            if let (End::Full, Some(width), None, SPACE, Some(last @ Placed { role: Role::Text, .. })) = (end, paper.width.as_mut().filter(|_| tabbed), paper.spaces, text[next - 1].code, line.last()) {
+                *width += (micas(limits.right) - last.paper).max(0);
+            }
             Self::align(&mut line, paragraph, limits.right, end);
             let dots = self.dots(&line);
             line.extend(dots);
@@ -299,7 +312,14 @@ impl<'a> Layout<'a> {
             }
             at = next;
         }
+        // Two anchors that ask for a new page have a line of their own.
+        if let (true, [.., Item::Mark(Mark::Anchor, _), Item::Mark(Mark::Anchor, _)], Some(last)) = (block.breaks && lines.len() + 1 == block.lines, self.text.block(block.at), text.last()) {
+            lines.push(Self::empty(block, self.paragraph(last)?, y, hung, End::Full));
+        }
         let height = y - block.y - block.top;
+        if let Some(line) = lines.first_mut() {
+            line.paper.looks.splice(0..0, self.marks(self.text.block(block.at)));
+        }
         // Its look goes out on paper too.
         if let Some(passed) = text.first().filter(|_| skipped) {
             let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
@@ -324,11 +344,21 @@ impl<'a> Layout<'a> {
         Look { before, face, raised, fresh }
     }
 
-    /// The looks of the characters a line goes over.
+    /// The looks of the marks that a block begins with.
+    fn marks(&self, block: &[Item]) -> Vec<Look> {
+        let styles = block.iter().map_while(|item| if let Item::Mark(_, style) = item { Some(*style) } else { None });
+        styles.flatten().filter_map(|style| Some(self.look(self.text.styles.get(usize::from(style))?, 0, false))).collect()
+    }
+
+    /// The looks of the characters a line goes over. Spaces behind its last
+    /// character are left out: they are not printed.
     fn looks(&self, line: &[Placed<'a>], text: &[Character], passed: std::ops::Range<usize>) -> Vec<Look> {
         let mut before = 0;
         passed.filter_map(|at| {
             before += line[before..].iter().take_while(|c| c.at.is_none_or(|own| own < at)).count();
+            if before == line.len() && before > 0 && text[at].code == SPACE {
+                return None;
+            }
             self.text.styles.get(usize::from(text[at].style)).map(|style| self.look(style, before, text[at].fresh))
         }).collect()
     }
@@ -341,9 +371,12 @@ impl<'a> Layout<'a> {
         let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         let extra = micas(right) - last;
         let after = line.get(begin).map_or(last, |c| c.from);
-        let spaces: i32 = line[begin..].iter().filter(|c| c.role == Role::Pad).map(|c| c.paper - c.from).sum();
+        let hangs = end == End::Full && line.len() > begin && line.last().is_some_and(|c| c.role == Role::Pad);
+        let stretched = line.len() - usize::from(hangs);
+        let spaces: i32 = line[begin..stretched].iter().filter(|c| c.role == Role::Pad).map(|c| c.paper - c.from).sum();
         let spread = paragraph.justified && end == End::Full && spaces > 0;
-        let wide = last - after + if spread { extra } else { 0 };
+        let wide = last - after + if spread { extra } else { extra.min(0) };
+        let lost = first > micas(right);
         Paper {
             begin: first,
             shift: match paragraph.alignment {
@@ -351,8 +384,11 @@ impl<'a> Layout<'a> {
                 Alignment::Center => (extra.max(0) / 2 - 1).max(0),
                 Alignment::Right => (extra - 1).max(0),
             },
-            width: (paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right).then_some(wide),
-            spaces: if spread { (spaces + extra, spaces) } else { (1, 1) },
+            // The width of a lost one is counted in 16 bits.
+            width: (paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right).then_some(if lost { wide & 0xFFFF } else { wide }),
+            spaces: spread.then_some((spaces + extra, spaces)),
+            hangs,
+            lost,
             looks: Vec::new(),
         }
     }
@@ -440,7 +476,7 @@ impl<'a> Layout<'a> {
             match item {
                 Item::Character { code: PAGE_NUMBER, style, paragraph, .. } => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
                 Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh),
-                Item::Block | Item::End | Item::Mark(_) => {}
+                Item::Block | Item::End | Item::Mark(..) => {}
             }
         }
         characters

@@ -121,12 +121,12 @@ GVWin 2.2 prints each document to Drongo as black and white, and its master is c
 
 | Came with | Masters compared | Identical |
 |---|---|---|
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 167 |
-| XWS 3.x | 333 | 284 |
-| GVWin 1.x | 217 | 200 |
-| GVWin 2.x | 172 | 168 |
-| GVX 1.x | 177 | 172 |
-| GVX 2.x | 74 | 59 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 182 |
+| XWS 3.x | 333 | 310 |
+| GVWin 1.x | 217 | 217 |
+| GVWin 2.x | 172 | 172 |
+| GVX 1.x | 177 | 177 |
+| GVX 2.x | 74 | 74 |
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
 

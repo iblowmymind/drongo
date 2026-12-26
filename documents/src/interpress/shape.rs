@@ -2,7 +2,7 @@
 use super::super::shape::{End, Fill, Line, Mark, Point, Shape};
 use super::super::stroke::{Area, Pattern};
 use super::conic::{Curve, Ellipse};
-use super::figure::{micas, Pen};
+use super::figure::{micas, Pen, Window};
 use super::press::{Dots, Ends, Press};
 
 type Place = (i32, i32);
@@ -163,11 +163,12 @@ impl Press {
 
     fn triangle(&mut self, corners: [Point; 3], clip: Area, line: Option<Line>, paint: Option<Paint>) {
         let [a, b, c] = corners.map(|p| (micas(p.x), micas(p.y)));
+        let half = micas(line.map_or(1, |line| line.width.min(6))) / 2;
+        let Some(outline) = cut([a, b, c], Window::new(clip), half) else { return };
         if let Some(paint) = paint.filter(|p| p.ground.is_some() || p.dots.is_some()) {
             self.prepare(paint);
-            self.move_to(a);
-            self.line_to(b);
-            self.line_to(c);
+            self.move_to(outline[0]);
+            outline[1..].iter().for_each(|&corner| self.line_to(corner));
             self.outline(1);
             self.finish_fill(paint);
         }
@@ -208,4 +209,40 @@ impl Press {
         }
         self.gray((1, 1));
     }
+}
+
+/// The corners of the part of a triangle in a window, as GVWin finds them,
+/// which knows one corner of the window at most. One nearer than `half` to its
+/// edge is taken for outside. Of a triangle that is all outside there is
+/// something only if two of its sides are in the window.
+fn cut(corners: [Place; 3], window: Window, half: i32) -> Option<Vec<Place>> {
+    let [a, b, c] = corners;
+    let out = corners.map(|corner| !window.holds(corner, half));
+    let mut cuts = Vec::new();
+    for (i, j) in [(0, 1), (1, 2), (2, 0)] {
+        if let Some((from, to)) = window.cut(corners[i], corners[j]) {
+            cuts.extend([(out[i], from), (out[j], to)].into_iter().filter_map(|(out, end)| out.then_some(end)));
+        }
+    }
+    // The corner of the window between two cuts, away from what is inside.
+    let between = |p: Place, q: Place, inside: Place| {
+        let side = |at: Place| (i64::from(q.0 - p.0) * i64::from(at.1 - p.1) - i64::from(q.1 - p.1) * i64::from(at.0 - p.0)).signum();
+        let corner = if side((p.0, q.1)) == side(inside) { (q.0, p.1) } else { (p.0, q.1) };
+        (p.0 != q.0 && p.1 != q.1).then_some(corner)
+    };
+    let around = |parts: &[Option<Place>]| parts.iter().flatten().copied().collect();
+    Some(match (out, cuts.as_slice()) {
+        ([false, false, false], _) => vec![a, b, c],
+        ([true, false, false], &[p, q]) => around(&[Some(p), Some(b), Some(c), Some(q), between(p, q, b)]),
+        ([false, true, false], &[p, q]) => around(&[Some(a), Some(p), between(p, q, c), Some(q), Some(c)]),
+        ([false, false, true], &[p, q]) => around(&[Some(a), Some(b), Some(p), between(p, q, a), Some(q)]),
+        ([false, true, true], &[p, q]) => around(&[Some(a), Some(p), between(p, q, a), Some(q)]),
+        ([true, false, true], &[p, q]) => around(&[Some(b), Some(p), between(p, q, b), Some(q)]),
+        ([true, true, false], &[p, q]) => around(&[Some(c), Some(p), between(p, q, c), Some(q)]),
+        ([false, true, true], &[p, q, r, s]) => vec![a, p, q, r, s],
+        ([true, false, true], &[p, q, r, s]) => vec![p, b, q, r, s],
+        ([true, true, false], &[p, q, r, s]) => vec![p, q, r, c, s],
+        ([true, true, true], [_, _, _, _] | [_, _, _, _, _, _]) => cuts,
+        _ => return None,
+    })
 }

@@ -40,6 +40,14 @@ impl Window {
         (first.0 != last.0 && first.1 != last.1).then_some((first, last))
     }
 
+    /// The part of a line that is inside.
+    pub fn cut(&self, from: Place, to: Place) -> Option<(Place, Place)> {
+        let turn = |(x, y): Place| (y, x);
+        let across = ordered(from, to, |from, to| between(from, to, self.first.0, self.last.0));
+        let within = across.and_then(|(from, to)| ordered(turn(from), turn(to), |from, to| between(from, to, self.first.1, self.last.1)));
+        within.map(|(from, to)| (turn(from), turn(to)))
+    }
+
     fn nearest(&self, (x, y): Place) -> Place {
         (x.max(self.first.0).min(self.last.0), y.max(self.first.1).min(self.last.1))
     }
@@ -82,13 +90,9 @@ impl Pen {
 
     /// A straight line as far as it is in the window.
     pub fn segment(&self, press: &mut Press, from: Place, to: Place) {
-        let turn = |(x, y): Place| (y, x);
-        let Window { first, last } = self.window;
-        let across = ordered(from, to, |from, to| between(from, to, first.0, last.0));
-        let within = across.and_then(|(from, to)| ordered(turn(from), turn(to), |from, to| between(from, to, first.1, last.1)));
-        if let Some((from, to)) = within {
-            press.move_to(turn(from));
-            press.line_to(turn(to));
+        if let Some((from, to)) = self.window.cut(from, to) {
+            press.move_to(from);
+            press.line_to(to);
             press.stroke();
         }
     }
@@ -316,9 +320,12 @@ impl Press {
                 let half = if inside == Inside::Text { border.thickness() / 2 } else { 0 };
                 self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, clip));
             }
-            (Edge::Table, _) => {
-                let pen = Pen::new(stroke.width, stroke.pattern, whole);
-                let Area { x, y, width, height } = area;
+            (edge @ (Edge::Table | Edge::DottedTable), _) => {
+                /// As wide as the number that a dotted look has.
+                const DOTTED: i32 = 4;
+                let ((width, out), Area { x, y, .. }) = (if edge == Edge::Table { (stroke.width, 0) } else { (DOTTED, 1) }, area);
+                let pen = Pen::new(width, stroke.pattern, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
+                let Area { x, y, width, height } = Area { x: x - out, y: y - out, width: area.width + 3 * out, height: area.height + 3 * out };
                 let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + width, y }]);
                 let [right, left] = [x + width, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
                 for [from, to] in [top, bottom, right, left] {

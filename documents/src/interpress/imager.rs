@@ -10,6 +10,9 @@ const UNIT: f32 = 256.0;
 /// Micas in a point.
 const POINT: f32 = INCH / 72.0;
 
+/// How near its curve a line of a dashed curve is: five dots of the printer.
+const NEAR: f32 = 5.0 * Printer::LEAST;
+
 /// How dark something is, as a ratio.
 const WHOLE: i32 = 1 << 16;
 pub(super) const BLACK: (i32, i32) = (WHOLE, WHOLE);
@@ -24,6 +27,8 @@ pub(super) struct Printer<'a> {
     press: &'a mut Press,
     /// The frame's left, top, right and bottom, in 65536ths.
     frame: [i64; 4],
+    /// The point of the page at its lower left.
+    corner: (i32, i32),
 }
 
 pub(super) fn dark(dark: f32) -> (i32, i32) {
@@ -93,7 +98,7 @@ impl Press {
         self.aside(|press| {
             press.window([x, y, width, height].map(|v| v as i32));
             let frame = [x, y, x + width, y + height].map(|v| fixed(v / UNIT));
-            draw(&mut Printer { press, frame });
+            draw(&mut Printer { press, frame, corner: (area.x, area.y + area.height) });
         });
         self.gray(BLACK);
     }
@@ -121,7 +126,7 @@ impl Printer<'_> {
         const LEVELS: f32 = 32.0;
         match ink {
             Ink::Gray(gray) => self.press.shade(dark(gray)),
-            Ink::White => self.press.dots([0; 16]),
+            Ink::White => self.press.white(),
             Ink::Inside(inside) => {
                 if inside.opaque {
                     self.press.shade(dark(inside.dark));
@@ -191,9 +196,9 @@ impl Imager for Printer<'_> {
         self.press
     }
 
-    fn point(&self, x: f32, y: f32) -> (i32, i32) {
-        let near = |v: f32| (v * (UNIT / POINT)).round_ties_even() as i32;
-        (near(x), near(y))
+    fn point(&self, _: [f32; 2], above: [f32; 2]) -> (i32, i32) {
+        let [right, up] = above.map(|v| v.round_ties_even() as i32);
+        (self.corner.0.saturating_add(right), self.corner.1.saturating_sub(up))
     }
 
     fn rectangle(&mut self, [x, y]: [f32; 2], [width, height]: [f32; 2], ink: Ink) {
@@ -220,12 +225,15 @@ impl Imager for Printer<'_> {
             return;
         }
         self.line(line.width, Ends::from(line.cap), ink);
-        self.press.path(path);
         if !line.dashes.is_empty() {
-            // Half of a length has one word, so that a long one loses its highest digits.
-            let dashes: Vec<_> = line.dashes.iter().map(|&len| i32::from((fixed(len) / 2) as u16) * 2).collect();
+            self.press.path(&path.flat(fixed(NEAR)));
+            // A length has one word, so that a long one loses its highest digits.
+            let dashes: Vec<_> = line.dashes.iter().map(|&len| i32::from(fixed(len) as u16 & !1)).collect();
             self.press.stroke_dashed(&dashes, UNIT as i32);
-        } else if path.closed {
+            return;
+        }
+        self.press.path(path);
+        if path.closed {
             self.press.stroke_closed();
         } else {
             self.press.stroke();

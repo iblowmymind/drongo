@@ -435,7 +435,7 @@ impl<'a> Placing<'a> {
                                     Area { x: x - width / 2, y: y - width / 2, width: across + width, height: height + width }
                                 }
                             };
-                            Some(Border { stroke, edge: Edge::Table, inside: Inside::Frame, area: edge, whole })
+                            Some(Border { stroke, edge: if aside > 0 { Edge::DottedTable } else { Edge::Table }, inside: Inside::Frame, area: edge, whole })
                         } else {
                             None
                         };

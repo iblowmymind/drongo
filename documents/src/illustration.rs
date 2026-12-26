@@ -208,6 +208,10 @@ struct View {
     corner: [f32; 2],
     /// Where the drawing's own zero is in the window.
     zero: [f32; 2],
+    /// The lower left of what the frame shows.
+    low: Place,
+    /// Points in the drawing's own unit.
+    points: f32,
 }
 
 impl View {
@@ -267,6 +271,8 @@ struct Traced {
     ends: [Place; 2],
     /// Where the line comes from at its first end and goes to at its last.
     beside: [Place; 2],
+    /// The center of the arc that an end belongs to.
+    centers: [Option<Place>; 2],
 }
 
 impl Illustrations {
@@ -328,7 +334,7 @@ impl Illustrations {
         Some(Drawing {
             record,
             artist,
-            view: View { scale, corner: from, zero: zero(scale, low, high) },
+            view: View { scale, corner: from, zero: zero(scale, low, high), low, points: unit / (INCH / 72.0) },
             imager,
             looks: Looks::new(),
             detail: Detail::Whole,
@@ -429,7 +435,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             1 => {
                 let [from, to] = [place(0)?, place(1)?];
                 let path = Path { start: self.view.spot(from), steps: vec![Step::Line(self.view.spot(to))], closed: false };
-                self.line(Traced { single: true, path, ends: [from, to], beside: [to, from] });
+                self.line(Traced { single: true, path, ends: [from, to], beside: [to, from], centers: [None; 2] });
             }
             2 => self.rectangle(place(0)?, place(1)?),
             3 => {
@@ -485,8 +491,8 @@ impl<I: Imager> Drawing<'_, '_, I> {
     /// The pixel of a place, or one far outside of any page.
     fn point(&self, place: Place) -> (i32, i32) {
         const FAR: i32 = 1 << 24;
-        let [x, y] = self.view.at(place);
-        let (x, y) = self.imager.point(x, y);
+        let View { points, low, .. } = self.view;
+        let (x, y) = self.imager.point(self.view.at(place), [points * place.x - points * low.x, points * place.y - points * low.y]);
         (x.clamp(-FAR, FAR), y.clamp(-FAR, FAR))
     }
 
@@ -502,9 +508,11 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let mut steps = Vec::new();
         let mut beside = None;
         let mut before = start;
-        for at in edges {
+        let mut centers = [None; 2];
+        for (n, at) in edges.into_iter().enumerate() {
             let end = r.place(at + 2)?;
             let to = self.view.spot(end);
+            centers[1] = None;
             let (first, last) = match r.word(at + 6)? & 0xF {
                 0 => {
                     steps.push(Step::Line(to));
@@ -522,15 +530,19 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 }
                 3 => {
                     let corners = [r.place(at + 7)?, r.place(at + 11)?, r.place(at + 15)?];
+                    centers[1] = Some(middle(corners[0], corners[2]));
                     self.arc(from, corners, end, r.word(at + 19)? >> 15 != 0, &mut steps)
                 }
                 _ => return Err(damaged()),
             };
             beside = beside.or(Some(first));
+            if n == 0 {
+                centers[0] = centers[1];
+            }
             (from, before) = (end, last);
         }
         let path = Path { start: self.view.spot(start), steps, closed: false };
-        Ok(Traced { single: false, path, ends: [start, from], beside: [beside.unwrap_or(start), before] })
+        Ok(Traced { single: false, path, ends: [start, from], beside: [beside.unwrap_or(start), before], centers })
     }
 
     /// A part of the ellipse that touches the sides of a parallelogram.
@@ -538,7 +550,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
     /// before its last.
     fn arc(&self, from: Place, corners: [Place; 3], end: Place, turned: bool, steps: &mut Vec<Step>) -> (Place, Place) {
         let [p, q, r] = corners;
-        let center = Place { x: (p.x + r.x) / 2.0, y: (p.y + r.y) / 2.0 };
+        let center = middle(p, r);
         // Half of its sides, the ellipse's axes.
         let across = Place { x: (q.x - p.x) / 2.0, y: (q.y - p.y) / 2.0 };
         let down = Place { x: (r.x - q.x) / 2.0, y: (r.y - q.y) / 2.0 };
@@ -604,7 +616,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         if !self.drawn() {
             return;
         }
-        let Traced { single, mut path, ends, beside } = traced;
+        let Traced { single, mut path, ends, beside, centers } = traced;
         let Outline { ends: looks, dark, .. } = self.looks.outline;
         let cap = self.cap();
         if cap != Cap::Flat {
@@ -623,11 +635,26 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 let [end, beside] = [ends[i], beside[i]].map(|place| self.view.shown(place));
                 self.view.inside(further_on(end, beside, further))
             } else {
-                let [x, y] = further_on([ends[i].x, ends[i].y], [beside[i].x, beside[i].y], further);
+                let from = match centers[i] {
+                    // An arc's end goes on aslant: the workstation takes the
+                    // way from the center for the way from the end.
+                    Some(center) if looks[i].look == 0 => Place { x: center.x + beside[i].x - ends[i].x, y: center.y + beside[i].y - ends[i].y },
+                    _ => beside[i],
+                };
+                let [x, y] = further_on([ends[i].x, ends[i].y], [from.x, from.y], further);
                 self.view.spot(Place { x, y })
             }
         });
-        path.reach(reach[0], reach[1]);
+        let longer = [0, 1].map(|i| looks[i].look == 0 && centers[i].is_some() && width > I::LEAST);
+        let [first, last] = [0, 1].map(|i| if longer[i] { self.view.spot(ends[i]) } else { reach[i] });
+        path.reach(first, last);
+        if longer[0] {
+            path.steps.insert(0, Step::Line(path.start));
+            path.start = reach[0];
+        }
+        if longer[1] {
+            path.steps.push(Step::Line(reach[1]));
+        }
         self.along(&path, single, Cap::Flat);
         for i in 0..2 {
             if looks[i].look == 2 {
@@ -760,6 +787,10 @@ impl<I: Imager> Drawing<'_, '_, I> {
 
 /// The tips that are two behind one another.
 const DOUBLE: std::ops::RangeInclusive<u8> = 21..=23;
+
+fn middle(a: Place, b: Place) -> Place {
+    Place { x: (a.x + b.x) / 2.0, y: (a.y + b.y) / 2.0 }
+}
 
 /// So far on from the end of a line, away from the place beside it.
 fn further_on(end: [f32; 2], beside: [f32; 2], further: f32) -> [f32; 2] {

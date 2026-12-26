@@ -6,8 +6,6 @@ use super::typeface;
 
 /// The styles after these do not have their fonts made before the first page.
 const MOST_STYLES: usize = 37;
-/// The longest string.
-const LONGEST: usize = 255;
 
 /// How a font is asked for. Every size of Classic and Modern is a font of
 /// its own; others are made as large as they are needed.
@@ -23,11 +21,18 @@ pub(super) struct Set {
     /// How many fonts there are.
     fonts: usize,
     /// The pattern kept to be used again.
-    pub dots: Option<Dots>,
+    pub dots: Option<(Dots, Between)>,
 }
 
 /// A pattern of black pixels, 16 by 16.
 pub(super) type Dots = [u16; 16];
+
+/// What is between a pattern's dots, as the number that Interpress has for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Between {
+    White = 0,
+    Clear = 1,
+}
 
 /// How the lines drawn next end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,7 +48,7 @@ pub(super) struct Correct {
     /// Micas the line is wide.
     pub width: i32,
     /// How much wider than usual its spaces are, as a ratio.
-    pub spaces: (i32, i32),
+    pub spaces: Option<(i32, i32)>,
 }
 
 pub(super) struct Press {
@@ -204,12 +209,22 @@ impl Press {
         self.out.op(op::SETGRAY);
     }
 
-    /// Areas are filled with black dots that repeat.
+    /// Areas are filled with black dots that repeat, and what is under them
+    /// shows between.
     pub fn dots(&mut self, dots: Dots) {
+        self.pattern(dots, Between::Clear);
+    }
+
+    /// Areas are made white by a pattern without a dot.
+    pub fn white(&mut self) {
+        self.pattern([0; 16], Between::White);
+    }
+
+    fn pattern(&mut self, dots: Dots, between: Between) {
         const KEPT: i32 = 49;
         const PIXELS: i32 = 16;
         self.figure();
-        if self.set.dots == Some(dots) {
+        if self.set.dots == Some((dots, between)) {
             self.out.put(&[KEPT], op::FGET);
             self.out.put(&[variable::COLOR], op::ISET);
             return;
@@ -230,11 +245,11 @@ impl Press {
         self.out.op(op::SCALE2);
         self.out.put(&[variable::TRANSFORMATION], op::IGET);
         self.out.op(op::CONCAT);
-        self.out.put(&[1], op::MAKESAMPLEDBLACK);
+        self.out.put(&[between as i32], op::MAKESAMPLEDBLACK);
         self.out.op(op::DUP);
         self.out.put(&[variable::COLOR], op::ISET);
         self.out.put(&[KEPT], op::FSET);
-        self.set.dots = Some(dots);
+        self.set.dots = Some((dots, between));
     }
 
     /// Fills the area between two corners.
@@ -324,13 +339,14 @@ impl Press {
         self.out.op(op::DOSAVESIMPLEBODY);
         self.out.op(op::LBRACE);
         let fonts = self.fonts.len();
-        let font = self.set.font;
+        let (font, width) = (self.set.font, self.width);
         inside(self);
         self.show();
         self.at = None;
         self.fonts.truncate(fonts);
         self.out.op(op::RBRACE);
         self.set = Set { font, ..Set::default() };
+        self.width = width;
     }
 
     /// Makes one unit a 300th of an inch.
@@ -385,12 +401,17 @@ impl Press {
         }
     }
 
+    /// Sets how wide what is corrected gets.
+    pub fn measure(&mut self, width: i32) {
+        if self.width != Some(width) {
+            self.out.put(&[width, 0], op::SETCORRECTMEASURE);
+            self.width = Some(width);
+        }
+    }
+
     /// What `line` puts out is made as wide as it should be.
     pub fn correct(&mut self, correct: Correct, line: impl FnOnce(&mut Press)) {
-        if self.width != Some(correct.width) {
-            self.out.put(&[correct.width, 0], op::SETCORRECTMEASURE);
-            self.width = Some(correct.width);
-        }
+        self.measure(correct.width);
         self.correct = Some(correct);
         line(self);
         self.show();
@@ -404,26 +425,29 @@ impl Press {
     /// Before anything is put out.
     fn begin(&mut self) {
         self.go();
-        if let Some(Correct { spaces: (above, below), .. }) = self.correct.take() {
+        if let Some(Correct { spaces, .. }) = self.correct.take() {
             self.outer = Set { fonts: self.fonts.len(), ..self.set };
             self.out.op(op::CORRECT);
             self.out.op(op::LBRACE);
-            if above != below {
+            if let Some((above, below)) = spaces {
                 self.out.ratio(above, below);
                 self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
             }
         }
     }
 
+    /// Gives the spaces that follow their own width again.
+    pub fn unstretched(&mut self) {
+        self.show();
+        self.out.put(&[1, variable::AMPLIFY_SPACE], op::ISET);
+    }
+
     pub fn character(&mut self, code: u16) {
         /// Changes the character set.
         const SELECT: u8 = 0xFF;
-        const MOST: usize = 3;
         if self.text.is_empty() {
             self.begin();
             self.lower(-self.raised);
-        } else if self.text.len() + MOST > LONGEST {
-            self.show();
         }
         let [set, code] = code.to_be_bytes();
         if set != self.character_set {
@@ -461,7 +485,7 @@ impl Press {
     /// Before what is to be underlined or struck out.
     pub fn begin_rule(&mut self) {
         self.show();
-        self.begin();
+        self.go();
         self.out.op(op::STARTUNDERLINE);
     }
 

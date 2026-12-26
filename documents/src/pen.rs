@@ -182,7 +182,8 @@ pub(super) struct Line<'a> {
 /// How finely curves are cut into lines.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Grain {
-    Fine,
+    /// Until each line is so near its curve.
+    Within(i64),
     /// For lines a pixel wide.
     Thin,
 }
@@ -198,7 +199,13 @@ impl Step {
         match self {
             Step::Line(end) => out.push(end),
             Step::Conic(control, end, sharpness) => conic(from, control, end, fixed(sharpness), grain, HALVINGS, out),
-            Step::Bezier(first, second, end) => bezier([from, first, second, end], HALVINGS, out),
+            Step::Bezier(first, second, end) => {
+                let close = match grain {
+                    Grain::Within(close) => close,
+                    Grain::Thin => CLOSE,
+                };
+                bezier([from, first, second, end], close, HALVINGS, out)
+            }
         }
     }
 }
@@ -206,11 +213,11 @@ impl Step {
 fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, halvings: usize, out: &mut Vec<Spot>) {
     let half = middle(from, end);
     let near = match grain {
-        Grain::Fine => apart(half, control) < CLOSE,
+        Grain::Within(close) => apart(half, control) < close,
         Grain::Thin => ((control.x >> 16) - (half.x >> 16)).abs() + ((control.y >> 16) - (half.y >> 16)).abs() <= 2,
     };
     if near || halvings == 0 {
-        if grain == Grain::Fine {
+        if grain != Grain::Thin {
             out.push(middle(half, control));
         }
         return out.push(end);
@@ -224,15 +231,15 @@ fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, hal
     conic(at, second, end, next, grain, halvings - 1, out);
 }
 
-fn bezier([a, b, c, d]: [Spot; 4], halvings: usize, out: &mut Vec<Spot>) {
+fn bezier([a, b, c, d]: [Spot; 4], close: i64, halvings: usize, out: &mut Vec<Spot>) {
     let [ab, bc, cd] = [middle(a, b), middle(b, c), middle(c, d)];
     let [abc, bcd] = [middle(ab, bc), middle(bc, cd)];
     let at = middle(abc, bcd);
-    if halvings == 0 || (apart(middle(a, c), b) < CLOSE && apart(middle(b, d), c) < CLOSE) {
+    if halvings == 0 || (apart(middle(a, c), b) < close && apart(middle(b, d), c) < close) {
         return out.extend([at, d]);
     }
-    bezier([a, ab, abc, at], halvings - 1, out);
-    bezier([at, bcd, cd, d], halvings - 1, out);
+    bezier([a, ab, abc, at], close, halvings - 1, out);
+    bezier([at, bcd, cd, d], close, halvings - 1, out);
 }
 
 impl Path {
@@ -259,6 +266,12 @@ impl Path {
                 Step::Conic(control, end, _) => far(control) || far(end),
                 Step::Bezier(first, second, end) => far(first) || far(second) || far(end),
             })
+    }
+
+    /// The path once its curves are lines, each so near its curve.
+    pub fn flat(&self, close: i64) -> Path {
+        let corners = self.corners(Grain::Within(close));
+        Path { start: self.start, steps: corners[1..].iter().copied().map(Step::Line).collect(), closed: self.closed }
     }
 
     /// The corners of the path once its curves are lines, and which of them
@@ -363,7 +376,7 @@ impl Pen<'_> {
         if paths.iter().any(Path::too_far) {
             return;
         }
-        let outlines: Vec<_> = paths.iter().map(|p| p.corners(Grain::Fine)).collect();
+        let outlines: Vec<_> = paths.iter().map(|p| p.corners(Grain::Within(CLOSE))).collect();
         self.outlines(&outlines, paint);
     }
 
@@ -439,7 +452,7 @@ impl Pen<'_> {
             }
             return;
         }
-        let mut corners = path.corners(Grain::Fine);
+        let mut corners = path.corners(Grain::Within(CLOSE));
         if path.closed && !line.dashes.is_empty() {
             corners = clockwise(corners);
         }
@@ -686,7 +699,7 @@ pub(super) fn cut_line(ends: [Spot; 2], line: Line<'_>) -> [Path; 2] {
     let side = beside(direction, width, ONE);
     let (mut shape, last) = around(ends, side, half(direction, width), [line.cap; 2]);
     shape.steps.push(last);
-    [Path::closed(&shape.corners(Grain::Fine)), Path::closed(&[ends[1], ends[1].minus(side)])]
+    [Path::closed(&shape.corners(Grain::Within(CLOSE))), Path::closed(&[ends[1], ends[1].minus(side)])]
 }
 
 /// The round end of a line, from one side of it to the other.

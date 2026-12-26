@@ -145,6 +145,12 @@ impl Press {
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
         let bottom = if block.in_frame { block.y + block.size.height } else { i32::MAX };
         for line in layout.block(block)?.iter().take_while(|line| line.top <= bottom) {
+            if line.paper.lost {
+                if let Some(width) = line.paper.width {
+                    self.measure(width);
+                }
+                break;
+            }
             self.line(line, block.x);
         }
         Ok(())
@@ -176,6 +182,9 @@ impl Press {
         let mut next = part.start;
         while next < end {
             while let Some(look) = looks.next_if(|look| look.before <= next) {
+                if look.fresh && look.raised != 0 {
+                    self.show();
+                }
                 self.look(look.face, micas(look.raised));
             }
             let first = &line.characters[next];
@@ -194,9 +203,17 @@ impl Press {
             // far as they are of one character set and on one page of the
             // text's segment.
             let end = looks.clone().find(|look| look.fresh).map_or(end, |look| end.min(look.before));
+            let hanging = if line.paper.hangs { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
+            let end = hanging.filter(|&at| at > next).map_or(end, |at| end.min(at));
             let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || printed(c.code) >> 8 == printed(first.code) >> 8));
+            let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
             next += run.clone().count();
-            self.ruled(&first.style, |press| run.for_each(|c| press.character(printed(c.code))));
+            self.ruled(&first.style, |press| {
+                if unstretched {
+                    press.unstretched();
+                }
+                run.for_each(|c| press.character(printed(c.code)));
+            });
         }
         for look in looks {
             self.look(look.face, micas(look.raised));

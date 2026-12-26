@@ -22,6 +22,9 @@ pub(super) enum Edge {
     TableFrame,
     /// A table whose frame leaves the border to it.
     Table,
+    /// The same with a dotted border, which goes around the table on the
+    /// screen and is a line on paper.
+    DottedTable,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -52,11 +55,11 @@ impl Border {
     pub fn areas(&self) -> Vec<Area> {
         let line = match (self.inside, self.edge) {
             (Inside::Text, Edge::Frame | Edge::TableFrame) => self.middle(),
-            (Inside::Frame, _) | (_, Edge::Button | Edge::Table) => self.area,
+            (Inside::Frame, _) | (_, Edge::Button | Edge::Table | Edge::DottedTable) => self.area,
         };
         match self.edge {
             Edge::Button => self.stroke.button(line),
-            Edge::TableFrame | Edge::Table => self.stroke.around_table(line),
+            Edge::TableFrame | Edge::Table | Edge::DottedTable => self.stroke.around_table(line),
             Edge::Frame => self.stroke.around(line),
         }
     }

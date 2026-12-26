@@ -41,11 +41,12 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 15] = [
+        const NAMES: [(u16, &str); 19] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
             (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
             (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
+            (op::ISET, "ISET"), (op::SETCORRECTMEASURE, "SETCORRECTMEASURE"), (op::MASKDASHEDSTROKE, "MASKDASHEDSTROKE"), (op::MAKESAMPLEDBLACK, "MAKESAMPLEDBLACK"),
         ];
         let name = NAMES.iter().find(|(number, _)| usize::from(*number) == operator).map_or("", |(_, name)| name);
         lines.push(std::mem::take(&mut line) + name);
@@ -161,9 +162,9 @@ fn a_curve_as_good_as_straight_is_printed_as_a_line() {
 #[test]
 fn a_tables_own_border_is_as_wide_as_its_look_says() {
     const THREE_POINTS: u16 = 2 << 13;
-    const WIDTH: &str = "15 ";
+    const WIDTH: &str = "15 ISET";
     let widths = |border| lines(&made::bordered_within_a_line(border), &[WIDTH])[1..2].to_vec();
-    assert_eq!([widths(0), widths(THREE_POINTS)], [["35 15 "], ["105 15 "]]);
+    assert_eq!([widths(0), widths(THREE_POINTS)], [["35 15 ISET"], ["105 15 ISET"]]);
 }
 
 /// Where the lines below a long table's rows and headings are on each
@@ -190,4 +191,79 @@ fn a_table_longer_than_its_paper_goes_on_with_its_heading_on_the_next_sheet() {
 #[test]
 fn rows_take_the_room_of_a_heading_that_is_not_repeated() {
     assert_eq!(sheets(&made::long_table(true)), [vec!["1234", "705", "352", "1763", "352"], vec!["881", "1411", "352", "1940", "352"], vec!["352", "881", "352"]]);
+}
+
+#[test]
+fn a_dotted_border_of_a_table_is_a_line_four_points_wide() {
+    const DOTTED: u16 = 0x6DB0;
+    assert_eq!(lines(&made::bordered_within_a_line(DOTTED), &["15 ISET"])[1..5], ["141 15 ISET"; 4]);
+}
+
+/// A quarter of a circle in a drawing, from its left to its top.
+fn quarter(dash: f32) -> Vec<String> {
+    let arc = made::Form::Arc { corners: [10.0, 40.0, 50.0, 40.0, 50.0, 0.0], from: [10.0, 20.0], to: [30.0, 40.0], dash };
+    lines(&made::illustration(4, &[arc], made::Grid::None), &["MOVETO", "LINETO", "CONICTO", "MASKSTROKE", "MASKDASHEDSTROKE"])
+}
+
+#[test]
+fn an_arc_from_axis_to_axis_is_one_curve() {
+    assert_eq!(quarter(0.0), ["705 1763 MOVETO", "705 1057 1411 1057 27145/65536 CONICTO", "MASKSTROKE"]);
+}
+
+#[test]
+fn a_dashed_arc_is_printed_as_lines_and_its_square_ends_go_on_aslant() {
+    let lines = quarter(4.0);
+    assert_eq!(lines[..3], ["693 1775 MOVETO", "705 1763 LINETO", "719 1625 LINETO"]);
+    assert_eq!(lines[lines.len() - 3..], ["1411 1057 LINETO", "1423 1045 LINETO", "0 0 MASKDASHEDSTROKE"]);
+    assert_eq!(lines.len(), 12);
+}
+
+#[test]
+fn the_inside_of_a_hollow_tip_is_a_white_pattern() {
+    const HOLLOW_TIP: u8 = 9;
+    let patterns = |tip| line([10.0, 30.0, 60.0, 30.0], tip, 0.0).iter().filter(|line| *line == "0 MAKESAMPLEDBLACK").count();
+    assert_eq!([patterns(3), patterns(HOLLOW_TIP)], [0, 1]);
+}
+
+#[test]
+fn a_triangle_ends_at_its_frames_edge_and_has_no_line_there() {
+    let triangle = |x| shape(42, &[x, 10, 41, 36, 3, 4096, 8192, 1, 1, 1, 0, 0, 0, 0, 0, 40, 0, 5, 0, 10, 0, 35]);
+    let count = |lines: &[String], end: &str| lines.iter().filter(|line| line.ends_with(end)).count();
+    assert_eq!(triangle(8)[1..4], ["635 740 MOVETO", "2046 917 LINETO", "987 1975 LINETO"]);
+    let cut = triangle(80);
+    assert_eq!(cut[1..5], ["3175 740 MOVETO", "3880 828 LINETO", "3880 1623 LINETO", "3527 1975 LINETO"]);
+    assert_eq!([count(&triangle(8), "MASKSTROKE"), count(&cut, "MASKSTROKE")], [3, 3]);
+}
+
+#[test]
+fn a_line_of_text_is_one_string_whatever_its_length() {
+    let content = "a".repeat(300);
+    assert_eq!(lines(&made::styled_in(3000, &[(1, &format!("|{content}"))], 0, [0; 4]), &["SHOW"]), [format!("{content:?} SHOW")]);
+}
+
+/// What sets the widths of justified text, and the text.
+fn fitted(document: &[u8]) -> Vec<String> {
+    lines(document, &["18 ISET", "SETCORRECTMEASURE", "SHOW"])
+}
+
+#[test]
+fn a_full_line_says_how_wide_its_spaces_are() {
+    assert_eq!(fitted(&made::document("|ab cd ef gh ij kl", made::JUSTIFIED, 1)), ["3527 0 SETCORRECTMEASURE", "1067/984 18 ISET", "\"ab cd ef gh ij\" SHOW", "492 0 SETCORRECTMEASURE", "\"kl\" SHOW"]);
+}
+
+#[test]
+fn a_word_between_a_tab_and_a_full_lines_end_is_as_wide_as_its_room() {
+    assert_eq!(fitted(&made::document("|ab/cdefghijklm no", made::JUSTIFIED, 1))[..3], ["\"ab\" SHOW", "3035 0 SETCORRECTMEASURE", "\"cdefghijklm\" SHOW"]);
+}
+
+#[test]
+fn a_space_before_an_anchor_stays_when_a_space_follows_it_and_keeps_its_width() {
+    let first = |next| fitted(&made::flowing_with_an_anchor("|ab cd ", 1, next)).into_iter().take_while(|line| !line.contains("ef")).collect::<Vec<_>>();
+    assert_eq!(first("ef")[1..3], ["2543/246 18 ISET", "\"ab cd\" SHOW"]);
+    assert_eq!(first(" ef")[1..5], ["2297/246 18 ISET", "\"ab cd\" SHOW", "1 18 ISET", "\" \" SHOW"]);
+}
+
+#[test]
+fn a_line_that_ends_with_a_tab_before_an_anchor_is_not_stretched() {
+    assert_eq!(fitted(&made::flowing_with_an_anchor("|ab cd/", 1, "ef"))[0], "\"ab cd\" SHOW");
 }

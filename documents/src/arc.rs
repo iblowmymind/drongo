@@ -43,7 +43,7 @@ fn tiny(number: f32, power: i32) -> bool {
 /// A square root as the workstation finds it, by Newton's steps until one is
 /// tiny. It can be the number beside the nearest.
 pub(super) fn root(square: f32) -> f32 {
-    const TINY: i32 = -23;
+    const TINY: i32 = -24;
     const MOST_STEPS: u32 = 12;
     if square <= 0.0 {
         return 0.0;
@@ -114,7 +114,8 @@ impl Arc {
     /// Gives the conics of an arc: control, end and sharpness.
     pub fn trace(&self, from: Point, to: Point, mut conic: impl FnMut(Point, Point, f32)) {
         const SAME: i32 = -20;
-        let whole = (0..2).all(|i| tiny(from[i] - to[i], SAME));
+        let on_axis = |unit: Point| unit.map(|v| tiny(v, SAME));
+        let whole = on_axis([from[0] - to[0], from[1] - to[1]]) == [true; 2];
         let (begin, end) = (self.round(from), self.round(to));
         let quarter = |[x, y]: Point| match [x, y].map(|v| v > 0.0 || tiny(v, SAME)) {
             [true, true] => 0,
@@ -122,26 +123,38 @@ impl Arc {
             [false, false] => 2,
             [true, false] => 3,
         };
-        let (first, last) = (quarter(begin), quarter(end));
+        let next = |quarter: usize| match self.way {
+            Way::Up => (quarter + 1) % 4,
+            Way::Down => (quarter + 3) % 4,
+        };
+        let last = quarter(end);
+        // One that begins on an axis begins in the quarter that it goes into.
+        let first = match (self.way, quarter(begin), on_axis(begin)) {
+            (Way::Down, at @ 3, [true, _]) | (Way::Down, at @ 0, [_, true]) | (Way::Up, at @ 1, [_, true]) | (Way::Up, at @ 0, [true, _]) => next(at),
+            (_, at, _) => at,
+        };
+        if whole && on_axis(begin).contains(&true) {
+            let mut at = first;
+            for _ in 0..4 {
+                conic(self.corners[at], self.ends(at)[1], QUARTER);
+                at = next(at);
+            }
+            return;
+        }
         let direct = !whole && first == last && {
-            let falls = begin[1].abs() > end[1].abs();
-            falls == ((first % 2 == 0) == (self.way == Way::Down))
+            let (from, to) = (begin[1].abs(), end[1].abs());
+            if (first % 2 == 0) == (self.way == Way::Down) { from > to } else { from < to }
         };
         if direct {
             return self.part(first, begin, end, to, Part::Within, &mut conic);
         }
-        let mut at = first;
-        self.part(at, begin, end, to, Part::First, &mut conic);
-        loop {
-            at = match self.way {
-                Way::Up => at + 1,
-                Way::Down => at + 3,
-            } % 4;
-            if at == last {
-                return self.part(at, end, end, to, Part::Last, &mut conic);
-            }
+        self.part(first, begin, end, to, Part::First, &mut conic);
+        let mut at = next(first);
+        while at != last {
             conic(self.corners[at], self.ends(at)[1], QUARTER);
+            at = next(at);
         }
+        self.part(at, end, end, to, Part::Last, &mut conic);
     }
 
     fn part(&self, quarter: usize, from: Point, to: Point, end: Point, part: Part, conic: &mut impl FnMut(Point, Point, f32)) {

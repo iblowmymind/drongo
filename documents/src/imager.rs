@@ -51,8 +51,9 @@ pub(super) trait Imager {
     fn page(&mut self) -> &mut Self::Page;
     /// Whether an area from left, top to right, bottom touches the frame.
     fn touches(&self, area: [f32; 4]) -> bool;
-    /// The nearest place in points of the page.
-    fn point(&self, x: f32, y: f32) -> (i32, i32);
+    /// The nearest point of the page to a place. `above` is how many points
+    /// it is to the right of the frame's lower left corner and above it.
+    fn point(&self, at: [f32; 2], above: [f32; 2]) -> (i32, i32);
     /// An upright rectangle by its corner and size.
     fn rectangle(&mut self, corner: [f32; 2], size: [f32; 2], ink: Ink);
     fn fill(&mut self, path: &Path, ink: Ink);
@@ -181,7 +182,7 @@ impl Imager for Screen<'_> {
         self.pen.picture
     }
 
-    fn point(&self, x: f32, y: f32) -> (i32, i32) {
+    fn point(&self, [x, y]: [f32; 2], _: [f32; 2]) -> (i32, i32) {
         self.pen.pixel(x, y)
     }
 
