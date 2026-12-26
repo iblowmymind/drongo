@@ -1,7 +1,7 @@
 //! What Pro Illustrator's drawings are drawn with: the pixels of the screen,
 //! or what is printed.
 use super::draw::{Paint, Picture};
-use super::pen::{Line, Path, Pen, Spot};
+use super::pen::{Line, Path, Pen, Spot, Step};
 use super::stroke::Area;
 use super::symbols::{self, Points};
 
@@ -25,15 +25,20 @@ pub(super) enum Ink {
     /// It covers what is under it. 1 is black.
     Gray(f32),
     Inside(Inside),
+    /// Paper is given a pattern without a dot for it.
+    White,
 }
+
+/// Micas in an inch.
+pub(super) const INCH: f32 = 2540.0;
 
 /// Draws lines and areas. Places count from the frame's corner on the
 /// screen, from the page's in print.
 pub(super) trait Imager {
     /// Where the texts of a drawing are shown.
     type Page;
-    /// How much an inch is in the imager's unit.
-    const INCH: f32;
+    /// Micas in the imager's unit.
+    const MICAS: f32;
     /// No border is thinner.
     const LEAST: f32;
     /// Points smaller than this are pictures.
@@ -52,6 +57,10 @@ pub(super) trait Imager {
     fn rectangle(&mut self, corner: [f32; 2], size: [f32; 2], ink: Ink);
     fn fill(&mut self, path: &Path, ink: Ink);
     fn stroke(&mut self, path: &Path, line: Line<'_>, ink: Ink);
+    /// A line of two ends.
+    fn straight(&mut self, ends: [Spot; 2], line: Line<'_>, ink: Ink) {
+        self.stroke(&Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false }, line, ink);
+    }
     /// The round end of a line whose other end is not round.
     fn end(&mut self, at: Spot, width: f32, ink: Ink);
     /// Draws the picture of a small point if there is one.
@@ -140,6 +149,7 @@ impl Ink {
         match self {
             Ink::Gray(dark) => painted(step(dark), Some(WHITE)),
             Ink::Inside(inside) => inside.paint(),
+            Ink::White => Ink::Gray(0.0).paint(),
         }
     }
 }
@@ -158,7 +168,7 @@ impl<'a> Screen<'a> {
 
 impl Imager for Screen<'_> {
     type Page = Picture;
-    const INCH: f32 = 72.0;
+    const MICAS: f32 = INCH / 72.0;
     const LEAST: f32 = 1.0;
     const SMALL: f32 = 18.0;
     const PAPER: bool = false;

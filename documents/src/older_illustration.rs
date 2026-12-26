@@ -151,6 +151,8 @@ impl Turning<'_> {
         let bits = head >> 8 & 0xF;
         self.new[to + 2] = head & 0xF000 | bits;
         match head >> 12 {
+            // Whether it prints.
+            0 => self.new[to + 3] = head << 8 & 0xC000,
             1 => {
                 self.new[to + 3] = head << 4 & 0xFF00;
                 self.copy(at + 2, to + 4, 3)?;
@@ -179,7 +181,7 @@ impl Turning<'_> {
                 self.copy(at + 2, to + 3, 8)?;
             }
             // How a text grows does not show.
-            _ => self.new[to + 2] = 0,
+            _ => self.new[to + 2] = 5 << 12,
         }
         Ok(to)
     }

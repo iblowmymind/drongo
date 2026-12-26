@@ -47,6 +47,7 @@ pub(super) mod op {
     pub const MAKESAMPLEDBLACK: u16 = 426;
     pub const MAKEPIXELARRAY: u16 = 450;
     pub const MASKPIXEL: u16 = 452;
+    pub const ERROR: u16 = 600;
 }
 
 /// The imager's variables, by their numbers.

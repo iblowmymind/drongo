@@ -4,9 +4,9 @@
 //! Places are kept in the drawing's own unit with Y upward. A shape stores
 //! only those of its looks that differ from those of the shape before it in
 //! the same group.
-use super::arc::{Arc, Way, QUARTER};
+use super::arc::{root, Arc, Way, QUARTER};
 use super::draw::Picture;
-use super::imager::{Imager, Ink, Inside, Screen, PLAIN};
+use super::imager::{Imager, INCH, Ink, Inside, Screen, PLAIN};
 use super::pen::{Cap, Join, Line, Path, Spot, Step};
 use super::stroke::Area;
 use super::symbols::{self, Edge};
@@ -121,7 +121,7 @@ pub(super) struct Illustrations {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Held {
     /// A text block, and where its corner is.
-    Text { node: Ref, x: i32, y: i32 },
+    Text { node: Ref, x: i32, y: i32, around: Area },
     /// A picture as large as this.
     Image { node: Ref, area: Area },
 }
@@ -264,9 +264,9 @@ struct Traced {
     /// Whether it is a line of two ends, not a curve that has edges.
     single: bool,
     path: Path,
-    ends: [Spot; 2],
+    ends: [Place; 2],
     /// Where the line comes from at its first end and goes to at its last.
-    beside: [Spot; 2],
+    beside: [Place; 2],
 }
 
 impl Illustrations {
@@ -322,11 +322,9 @@ impl Illustrations {
     /// Begins a drawing. `from` is the place that the imager counts from,
     /// `zero` gives that of the drawing's own by its scale and corners.
     fn drawing<'p, I: Imager>(&'p self, imager: &'p mut I, from: [f32; 2], zero: impl FnOnce(f32, Place, Place) -> [f32; 2], (artist, number): (Artist, u16), show: &'p mut dyn FnMut(&mut I::Page, Held)) -> Option<Drawing<'p, 'p, I>> {
-        /// Micas in an inch.
-        const INCH: f32 = 2540.0;
         let record = self.record(number).ok()?;
         let (low, high, unit) = (record.place(28).ok()?, record.place(32).ok()?, record.real(24).ok()?);
-        let scale = unit / (INCH / I::INCH);
+        let scale = unit / I::MICAS;
         Some(Drawing {
             record,
             artist,
@@ -429,14 +427,14 @@ impl<I: Imager> Drawing<'_, '_, I> {
         match r.word(at + 6)? & 0xF {
             0 => self.marker(place(0)?),
             1 => {
-                let [from, to] = [self.view.spot(place(0)?), self.view.spot(place(1)?)];
-                let path = Path { start: from, steps: vec![Step::Line(to)], closed: false };
+                let [from, to] = [place(0)?, place(1)?];
+                let path = Path { start: self.view.spot(from), steps: vec![Step::Line(self.view.spot(to))], closed: false };
                 self.line(Traced { single: true, path, ends: [from, to], beside: [to, from] });
             }
             2 => self.rectangle(place(0)?, place(1)?),
             3 => {
                 let corners = [place(0)?, place(1)?, place(2)?];
-                let upright = |a: Place, b: Place| a.x == b.x || a.y == b.y;
+                let upright = |a: Place, b: Place| alike(a.x, b.x) || alike(a.y, b.y);
                 if upright(corners[0], corners[1]) && upright(corners[1], corners[2]) {
                     self.rectangle(corners[0], corners[2]);
                 } else {
@@ -469,9 +467,9 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 self.rectangle(corners[0], corners[1]);
                 // The text begins inside of its margins.
                 let [left, _, top, _] = self.looks.margins;
-                let [x, y] = self.view.at(Place { x: corners[0].x + left, y: corners[0].y - top });
-                let (x, y) = self.imager.point(x, y);
-                (self.show)(self.imager.page(), Held::Text { node: Ref(r.word(at + 15)?), x, y });
+                let (x, y) = self.point(Place { x: corners[0].x + left, y: corners[0].y - top });
+                let around = self.area(corners);
+                (self.show)(self.imager.page(), Held::Text { node: Ref(r.word(at + 15)?), x, y, around });
             }
             11 => {
                 let corners = [place(0)?, place(1)?];
@@ -484,55 +482,61 @@ impl<I: Imager> Drawing<'_, '_, I> {
         Ok(())
     }
 
+    /// The pixel of a place, or one far outside of any page.
+    fn point(&self, place: Place) -> (i32, i32) {
+        const FAR: i32 = 1 << 24;
+        let [x, y] = self.view.at(place);
+        let (x, y) = self.imager.point(x, y);
+        (x.clamp(-FAR, FAR), y.clamp(-FAR, FAR))
+    }
+
     /// The pixels between two corners.
     fn area(&self, corners: [Place; 2]) -> Area {
-        let [(x, y), (right, bottom)] = corners.map(|corner| self.view.at(corner)).map(|[x, y]| self.imager.point(x, y));
+        let [(x, y), (right, bottom)] = corners.map(|corner| self.point(corner));
         Area { x, y, width: right - x, height: bottom - y }
     }
 
     fn trace(&self, start: Place, edges: Vec<usize>) -> Result<Traced> {
         let r = self.record;
-        let spot = |at: usize| Ok::<_, DocumentError>(self.view.spot(r.place(at)?));
-        let begin = self.view.spot(start);
-        let (mut from, mut from_place) = (begin, start);
+        let mut from = start;
         let mut steps = Vec::new();
         let mut beside = None;
-        let mut before = begin;
+        let mut before = start;
         for at in edges {
-            let end_place = r.place(at + 2)?;
-            let end = self.view.spot(end_place);
+            let end = r.place(at + 2)?;
+            let to = self.view.spot(end);
             let (first, last) = match r.word(at + 6)? & 0xF {
                 0 => {
-                    steps.push(Step::Line(end));
+                    steps.push(Step::Line(to));
                     (end, from)
                 }
                 1 => {
-                    let control = spot(at + 7)?;
-                    steps.push(Step::Conic(control, end, r.real(at + 11)?));
+                    let control = r.place(at + 7)?;
+                    steps.push(Step::Conic(self.view.spot(control), to, r.real(at + 11)?));
                     (control, control)
                 }
                 2 => {
-                    let controls = [spot(at + 7)?, spot(at + 11)?];
-                    steps.push(Step::Bezier(controls[0], controls[1], end));
+                    let controls = [r.place(at + 7)?, r.place(at + 11)?];
+                    steps.push(Step::Bezier(self.view.spot(controls[0]), self.view.spot(controls[1]), to));
                     (controls[0], controls[1])
                 }
                 3 => {
                     let corners = [r.place(at + 7)?, r.place(at + 11)?, r.place(at + 15)?];
-                    self.arc(from_place, corners, end_place, r.word(at + 19)? >> 15 != 0, &mut steps)
+                    self.arc(from, corners, end, r.word(at + 19)? >> 15 != 0, &mut steps)
                 }
                 _ => return Err(damaged()),
             };
             beside = beside.or(Some(first));
-            before = last;
-            (from, from_place) = (end, end_place);
+            (from, before) = (end, last);
         }
-        Ok(Traced { single: false, path: Path { start: begin, steps, closed: false }, ends: [begin, from], beside: [beside.unwrap_or(begin), before] })
+        let path = Path { start: self.view.spot(start), steps, closed: false };
+        Ok(Traced { single: false, path, ends: [start, from], beside: [beside.unwrap_or(start), before] })
     }
 
     /// A part of the ellipse that touches the sides of a parallelogram.
     /// Returns a place straight on from its first end, and one straight
     /// before its last.
-    fn arc(&self, from: Place, corners: [Place; 3], end: Place, turned: bool, steps: &mut Vec<Step>) -> (Spot, Spot) {
+    fn arc(&self, from: Place, corners: [Place; 3], end: Place, turned: bool, steps: &mut Vec<Step>) -> (Place, Place) {
         let [p, q, r] = corners;
         let center = Place { x: (p.x + r.x) / 2.0, y: (p.y + r.y) / 2.0 };
         // Half of its sides, the ellipse's axes.
@@ -541,7 +545,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let area = across.x * down.y - across.y * down.x;
         if area == 0.0 {
             steps.push(Step::Line(self.view.spot(end)));
-            return (self.view.spot(end), self.view.spot(from));
+            return (end, from);
         }
         let angle = |at: Place| {
             let (x, y) = (at.x - center.x, at.y - center.y);
@@ -554,7 +558,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let along = |angle: f32, at: Place, way: f32| {
             let way = if positive { way } else { -way };
             let (sin, cos) = (angle.sin() * way, angle.cos() * way);
-            self.view.spot(Place { x: at.x - across.x * sin + down.x * cos, y: at.y - across.y * sin + down.y * cos })
+            Place { x: at.x - across.x * sin + down.x * cos, y: at.y - across.y * sin + down.y * cos }
         };
         let beside = (along(begin, from, 1.0), along(finish, end, -1.0));
         let place = |at: Place| self.view.shown(at);
@@ -568,14 +572,19 @@ impl<I: Imager> Drawing<'_, '_, I> {
     }
 
     fn stroke(&mut self, path: &Path, cap: Cap, join: Join) {
+        self.pull(cap, join, |imager, line, ink| imager.stroke(path, line, ink));
+    }
+
+    /// Draws with the line that is set.
+    fn pull(&mut self, cap: Cap, join: Join, draw: impl FnOnce(&mut I, Line<'_>, Ink)) {
         /// Dashes are measured in eightieths of an inch, whatever the illustration's scale.
         const DASHES: f32 = 80.0;
         let outline = &self.looks.outline;
         let dashes: Vec<f32> = match outline.style {
-            Style::Dashed => outline.dashes.iter().map(|len| len * (I::INCH / DASHES)).collect(),
+            Style::Dashed => outline.dashes.iter().map(|len| len * (INCH / I::MICAS / DASHES)).collect(),
             Style::Whole | Style::None => Vec::new(),
         };
-        self.imager.stroke(path, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Gray(outline.dark));
+        draw(self.imager, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Gray(outline.dark));
     }
 
     fn drawn(&self) -> bool {
@@ -599,40 +608,78 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let Outline { ends: looks, dark, .. } = self.looks.outline;
         let cap = self.cap();
         if cap != Cap::Flat {
-            return self.stroke(&path, cap, Join::Cut);
+            return self.along(&path, single, cap);
         }
         let width = self.width();
-        let out = [0, 1].map(|i| ends[i].minus(beside[i]).unit());
+        // A line of two ends is made longer or shorter in the window, a curve in the drawing.
+        let scale = if single { self.view.scale } else { 1.0 };
         let reach = [0, 1].map(|i| {
             let further = match (looks[i].look, tip(looks[i].look)) {
-                (0, _) if width > I::LEAST => width / 2.0,
-                (_, Some(tip)) => -tip.shorter * self.tip_size(looks[i]),
-                _ => 0.0,
+                (0, _) if width > I::LEAST => scale * self.looks.outline.width / 2.0,
+                (_, Some(tip)) => -tip.shorter * (scale * self.tip_size(looks[i])),
+                _ => return self.view.spot(ends[i]),
             };
-            ends[i].on(out[i], further, 0.0)
+            if single {
+                let [end, beside] = [ends[i], beside[i]].map(|place| self.view.shown(place));
+                self.view.inside(further_on(end, beside, further))
+            } else {
+                let [x, y] = further_on([ends[i].x, ends[i].y], [beside[i].x, beside[i].y], further);
+                self.view.spot(Place { x, y })
+            }
         });
         path.reach(reach[0], reach[1]);
-        self.stroke(&path, Cap::Flat, Join::Cut);
+        self.along(&path, single, Cap::Flat);
         for i in 0..2 {
             if looks[i].look == 2 {
                 if single && looks[0].look == looks[1].look {
                     continue;
                 }
-                self.imager.end(ends[i], width, Ink::Gray(dark));
+                self.imager.end(self.view.spot(ends[i]), width, Ink::Gray(dark));
             } else if let Some(tip) = tip(looks[i].look) {
-                let size = self.tip_size(looks[i]);
-                let forms = tip.forms.iter().map(|form| outline(form, |x, y| ends[i].on(out[i], x * size, y * size)));
+                let Some(turned) = self.turned(ends[i], beside[i], looks[i]) else { continue };
+                let forms = tip.forms.iter().map(|form| outline(form, turned));
                 for (n, form) in forms.enumerate() {
                     // Within a hollow tip lies a white one.
-                    let dark = if n == 0 || DOUBLE.contains(&looks[i].look) { dark } else { 0.0 };
-                    self.imager.fill(&form, Ink::Gray(dark));
+                    let ink = if n == 0 || DOUBLE.contains(&looks[i].look) { Ink::Gray(dark) } else { Ink::White };
+                    self.imager.fill(&form, ink);
                 }
             }
         }
     }
 
+    fn along(&mut self, path: &Path, single: bool, cap: Cap) {
+        match path.steps[..] {
+            [Step::Line(end)] if single => self.pull(cap, Join::Cut, |imager, line, ink| imager.straight([path.start, end], line, ink)),
+            _ => self.stroke(path, cap, Join::Cut),
+        }
+    }
+
+    /// In the drawing's own points.
     fn tip_size(&self, end: End) -> f32 {
-        if end.by_width { self.width() } else { self.view.scale * end.size }
+        if end.by_width { self.looks.outline.width } else { end.size }
+    }
+
+    /// Puts the places of a tip where a line ends, turned as the line goes.
+    /// A line without a length has none.
+    fn turned(&self, end: Place, beside: Place, look: End) -> Option<impl Fn(f32, f32) -> Spot + Copy> {
+        let view = self.view;
+        let (x, y) = (end.x - beside.x, end.y - beside.y);
+        let len = root(x * x + y * y);
+        if len == 0.0 {
+            return None;
+        }
+        let size = self.tip_size(look);
+        let along = [x, y].map(|side| settled(settled(settled(side / len) * settled(size)) * settled(view.scale)));
+        // A half tip of its own size stands on the side of the line.
+        let aside = match (look.look, look.by_width || size == self.looks.outline.width) {
+            (24 | 25, false) => (size - self.looks.outline.width) / 2.0 * if (look.look == 24) == (x > 0.0) { 1.0 } else { -1.0 },
+            _ => 0.0,
+        };
+        let end = if aside == 0.0 { end } else { Place { x: end.x + 1.0, y: end.y + aside } };
+        let (right, down) = (view.scale * end.x + settled(view.zero[0]), settled(view.zero[1]) - view.scale * end.y);
+        Some(move |ahead: f32, left: f32| {
+            view.inside([ahead * along[0] - left * along[1] + right, down - (ahead * along[1] + left * along[0])])
+        })
     }
 
     fn shape(&mut self, path: Path, cap: Cap, join: Join) {
@@ -704,15 +751,43 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 return;
             }
         }
-        let place = self.view.spot(at);
+        let [x, y] = self.view.shown(at);
         for form in symbols::POINTS.get(usize::from(look)).copied().unwrap_or(&[]) {
-            self.imager.fill(&outline(form, |x, y| place.on(Spot::new(1.0, 0.0), x * size, y * size)), ink);
+            self.imager.fill(&outline(form, |ahead, up| self.view.inside([x + ahead * size, y - up * size])), ink);
         }
     }
 }
 
 /// The tips that are two behind one another.
 const DOUBLE: std::ops::RangeInclusive<u8> = 21..=23;
+
+/// So far on from the end of a line, away from the place beside it.
+fn further_on(end: [f32; 2], beside: [f32; 2], further: f32) -> [f32; 2] {
+    let (x, y) = (end[0] - beside[0], end[1] - beside[1]);
+    let len = root(x * x + y * y);
+    if len == 0.0 { end } else { [end[0] + further / len * x, end[1] + further / len * y] }
+}
+
+/// Whether the workstation takes two places for one. It looks at the powers
+/// of 2 in them and in their difference.
+fn alike(a: f32, b: f32) -> bool {
+    const NEAR: f32 = 1.0 / 1024.0;
+    a == b || (a - b).abs() < a.abs().max(b.abs()).log2().floor().exp2() * NEAR
+}
+
+/// A number of a turn or a move as the workstation keeps it: one that is
+/// nearly 0 or 1 is just that.
+fn settled(number: f32) -> f32 {
+    const NOTHING: f32 = 1.0 / 131_072.0;
+    const ONE: f32 = 1.0 / 65_536.0;
+    if number.abs() < NOTHING {
+        0.0
+    } else if (number.abs() - 1.0).abs() < ONE {
+        number.signum()
+    } else {
+        number
+    }
+}
 
 fn tip(look: u8) -> Option<symbols::Tip> {
     symbols::TIPS.get(usize::from(look.checked_sub(symbols::FIRST_TIP)?)).copied()

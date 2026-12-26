@@ -134,6 +134,8 @@ impl Pen {
         let (x, y) = (x * self.width / 64, y * self.width / 64);
         let (x, y) = if self.pattern == Pattern::Double { (x, y) } else { (x / 2, y / 2) };
         match ends[0] {
+            // The workstation starts a double line too late instead.
+            End::Square if self.pattern == Pattern::Double => from = (from.0 + x, from.1 + y),
             End::Square => from = (from.0 - x, from.1 - y),
             _ => from = self.end(press, ends[0], from, to),
         }
@@ -269,12 +271,12 @@ impl Press {
     }
 
     /// Four lines around an area. The window cuts off none of their width.
-    pub fn around(&mut self, area: Area, pen: Pen, less: i32) {
+    pub fn around(&mut self, area: Area, pen: Pen) {
         self.width(pen.width);
         let half = if pen.pattern == Pattern::Double { 3 * pen.width } else { pen.width } / 2;
         let Window { first, last } = pen.window;
-        let least = |at: i32, first: i32| if at >= first { at.max(first + half - less) } else { at };
-        let most = |at: i32, last: i32| if at <= last { at.min(last - half - less) } else { at };
+        let least = |at: i32, first: i32| if at >= first { at.max(first + half) } else { at };
+        let most = |at: i32, last: i32| if at <= last { at.min(last - half) } else { at };
         let (left, top) = place((area.x, area.y));
         let (right, bottom) = place((area.x + area.width, area.y + area.height));
         let (left, top, right, bottom) = (least(left, first.0), least(top, first.1), most(right, last.0), most(bottom, last.1));
@@ -312,7 +314,7 @@ impl Press {
                 let Area { x, y, width, height } = area;
                 // The middle of the line, as near as whole points allow.
                 let half = if inside == Inside::Text { border.thickness() / 2 } else { 0 };
-                self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, clip), 0);
+                self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, clip));
             }
             (Edge::Table, _) => {
                 let pen = Pen::new(stroke.width, stroke.pattern, whole);

@@ -130,11 +130,6 @@ impl Spot {
         Spot { x: times(self.x, by), y: times(self.y, by) }
     }
 
-    /// So many pixels on in a direction, and so many to its left.
-    pub fn on(self, direction: Spot, ahead: f32, left: f32) -> Spot {
-        self.plus(direction.scaled(fixed(ahead))).minus(direction.across().scaled(fixed(left)))
-    }
-
     fn across(self) -> Spot {
         Spot { x: -self.y, y: self.x }
     }
@@ -499,56 +494,22 @@ impl Pen<'_> {
 
     /// Lines of some width through corners, one after another.
     fn wide(&mut self, corners: &[Spot], closed: bool, width: i64, Line { cap, join, .. }: Line<'_>, paint: Paint) {
-        /// Below this it is counted along the rows or the columns.
         const SQUARED: i64 = 4 * ONE;
         let width = whole(width);
-        let half = |way: Spot| Spot { x: times(way.x / 2, width), y: times(way.y / 2, width) };
-        let beside = |direction: Spot| {
-            let side = direction.across().scaled(width);
-            let side = if width < SQUARED {
-                let most = side.x.abs().max(side.y.abs());
-                Spot { x: ratio(times(most, side.x), width), y: ratio(times(most, side.y), width) }
-            } else {
-                side
-            };
-            Spot { x: side.x / 2, y: side.y / 2 }
-        };
+        let beside = |direction: Spot| beside(direction, width, SQUARED);
         let count = corners.len();
         if count < 2 {
             return;
         }
         for (i, ends) in corners.windows(2).enumerate() {
-            let (mut from, mut to) = (ends[0], ends[1]);
-            let direction = to.minus(from).unit();
-            // One that leans by next to nothing stays where it begins.
-            if direction.x == 0 {
-                to.x = from.x;
-            }
-            if direction.y == 0 {
-                to.y = from.y;
-            }
+            let (ends, direction) = settled([ends[0], ends[1]]);
+            let to = ends[1];
             let side = beside(direction);
-            let reach = half(direction);
             let next = corners.get(i + 2).or(closed.then_some(&corners[1]));
-            let (begins, ends) = (!closed && i == 0, next.is_none());
-            if cap == Cap::Square && begins {
-                from = from.minus(reach);
-            }
-            if cap == Cap::Square && ends {
-                to = to.plus(reach);
-            }
             // Around the line from its left, and then what fills the notch
             // it leaves where the next one goes on.
-            let mut around = Path { start: from.plus(side), steps: Vec::new(), closed: true };
-            if cap == Cap::Round && begins {
-                around.steps.extend(half_round(from, side, Spot { x: -reach.x, y: -reach.y }));
-            } else {
-                around.steps.push(Step::Line(from.minus(side)));
-            }
-            around.steps.push(Step::Line(to.minus(side)));
-            if cap == Cap::Round && ends {
-                around.steps.extend(half_round(to, Spot { x: -side.x, y: -side.y }, reach));
-            }
+            let caps = [!closed && i == 0, next.is_none()].map(|end| if end { cap } else { Cap::Flat });
+            let (mut around, last) = around(ends, side, half(direction, width), caps);
             if let Some(next) = next {
                 let after = next.minus(to).unit();
                 let other = beside(after);
@@ -567,7 +528,7 @@ impl Pen<'_> {
                     around.steps.extend(notch.into_iter().map(Step::Line));
                 }
             }
-            around.steps.push(Step::Line(to.plus(side)));
+            around.steps.push(last);
             self.fill(&[around], paint);
         }
     }
@@ -670,6 +631,62 @@ fn corner([before, after]: [Spot; 2], [side, other]: [Spot; 2], turns: i64) -> S
     let [a, b] = [past(before, side), past(after, other)];
     let part = |x: i64, y: i64| ratio(times(b, x) - times(a, y), turns);
     Spot { x: part(before.x, after.x), y: part(before.y, after.y) }
+}
+
+/// The ends of a line and its direction. One that leans by next to nothing
+/// stays where it begins.
+fn settled([from, mut to]: [Spot; 2]) -> ([Spot; 2], Spot) {
+    let direction = to.minus(from).unit();
+    if direction.x == 0 {
+        to.x = from.x;
+    }
+    if direction.y == 0 {
+        to.y = from.y;
+    }
+    ([from, to], direction)
+}
+
+/// Half of a line's width, along it.
+fn half(way: Spot, width: i64) -> Spot {
+    Spot { x: times(way.x / 2, width), y: times(way.y / 2, width) }
+}
+
+/// From the middle of a line to its side. One narrower than `squared` is
+/// counted along the rows or the columns.
+fn beside(direction: Spot, width: i64, squared: i64) -> Spot {
+    let mut side = direction.across().scaled(width);
+    if width < squared {
+        let most = side.x.abs().max(side.y.abs());
+        side = Spot { x: ratio(times(most, side.x), width), y: ratio(times(most, side.y), width) };
+    }
+    Spot { x: side.x / 2, y: side.y / 2 }
+}
+
+/// Around a line from its left, and the step that closes it after what
+/// else belongs to its end.
+fn around([from, to]: [Spot; 2], side: Spot, reach: Spot, [begin, end]: [Cap; 2]) -> (Path, Step) {
+    let from = if begin == Cap::Square { from.minus(reach) } else { from };
+    let to = if end == Cap::Square { to.plus(reach) } else { to };
+    let mut steps = match begin {
+        Cap::Round => half_round(from, side, Spot { x: -reach.x, y: -reach.y }).to_vec(),
+        Cap::Square | Cap::Flat => vec![Step::Line(from.minus(side))],
+    };
+    steps.push(Step::Line(to.minus(side)));
+    if end == Cap::Round {
+        steps.extend(half_round(to, Spot { x: -side.x, y: -side.y }, reach));
+    }
+    (Path { start: from.plus(side), steps, closed: true }, Step::Line(to.plus(side)))
+}
+
+/// What a line that is not whole on its paper is printed as: the shape it
+/// has, and the notch where another line could go on from its end.
+pub(super) fn cut_line(ends: [Spot; 2], line: Line<'_>) -> [Path; 2] {
+    let width = fixed(line.width);
+    let (ends, direction) = settled(ends);
+    let side = beside(direction, width, ONE);
+    let (mut shape, last) = around(ends, side, half(direction, width), [line.cap; 2]);
+    shape.steps.push(last);
+    [Path::closed(&shape.corners(Grain::Fine)), Path::closed(&[ends[1], ends[1].minus(side)])]
 }
 
 /// The round end of a line, from one side of it to the other.

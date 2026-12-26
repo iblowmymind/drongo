@@ -41,6 +41,8 @@ pub(super) struct Block {
     pub in_table: bool,
     /// Whether it is a text frame's.
     pub in_frame: bool,
+    /// Whether its text prints: some of it is in view.
+    pub prints: bool,
 }
 
 impl Block {
@@ -53,7 +55,7 @@ impl Block {
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), in_frame: false })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), in_frame: false, prints: true })
     }
 }
 
@@ -128,6 +130,9 @@ struct Table {
     /// Where the lines print, if its frame has a border and stands in text.
     framed: Option<Area>,
     lines: Vec<(Layer, Rule)>,
+    /// The part of the page that shows it. In graphics all of its text
+    /// prints, however little of the table the frame shows.
+    view: Option<Area>,
 }
 
 impl Table {
@@ -307,8 +312,21 @@ impl<'a> Placing<'a> {
     }
 
     pub fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
+        let block = self.layout.fitted(Block::read(node, x, y)?)?;
+        let prints = !block.area().within(self.clip).is_empty();
+        self.block(node, Block { prints, ..block })
+    }
+
+    /// A text of a table, in a row that goes from `top` to `bottom`.
+    fn cell(&mut self, node: Node<'_>, (x, y): (i32, i32), (top, bottom): (i32, i32), table: &Table) -> Result<()> {
+        let block = self.layout.fitted(Block::read(node, x, y)?)?;
+        let prints = table.view.is_none_or(|view| top < view.y + view.height && view.y < bottom);
+        self.block(node, Block { prints, ..block })
+    }
+
+    fn block(&mut self, node: Node<'_>, block: Block) -> Result<()> {
         let in_frame = matches!(node.link(0)?.map(|above| self.zone.node(above)).transpose()?, Some(above) if above.kind == Kind::TextFrame);
-        let block = Block { breaks: self.breaks(node)?, in_frame, ..self.layout.fitted(Block::read(node, x, y)?)? };
+        let block = Block { breaks: self.breaks(node)?, in_frame, ..block };
         let area = Area { x: block.x, width: block.size.width, ..self.clip };
         self.within(area, |placing| {
             placing.add(Item::Text(block));
@@ -422,7 +440,9 @@ impl<'a> Placing<'a> {
                             None
                         };
                         let begin = placing.items.len();
-                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new() };
+                        // In graphics they go to the edge of the border's own.
+                        let framed = framed.or(border.map(|border| border.higher().area));
+                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new(), view: (inside == Inside::Text).then_some(placing.clip) };
                         placing.within(edge, |placing| placing.table(table, x, y, &mut lines, deeper))?;
                         // Its lines are drawn before its text.
                         lines.lines.sort_by_key(|(layer, _)| *layer);
@@ -636,7 +656,7 @@ impl<'a> Placing<'a> {
             }
             for heading in parts.iter().filter(|p| p.kind == Kind::Heading) {
                 let [above, _] = heading.bytes(18)?;
-                self.text(*heading, x + before, y + room + above + heading.points(16)?)?;
+                self.cell(*heading, (x + before, y + room + above + heading.points(16)?), (y, y + height), table)?;
                 if let Some(columns) = divided {
                     let y = y + height - Self::high(columns)?;
                     table.line(Layer::Headings, Self::stroke(*heading, 18, table.color)?, (x, y), Direction::Across, width);
@@ -728,7 +748,9 @@ impl<'a> Placing<'a> {
             match part.kind {
                 Kind::Cell => {
                     let column = named(16)?;
-                    self.text(part, column.x + column.margin, y + lead(self.layout.measured(&Block::read(part, 0, 0)?)?)?)?;
+                    let at = (column.x + column.margin, y + lead(self.layout.measured(&Block::read(part, 0, 0)?)?)?);
+                    let [above, _] = row.bytes(8)?;
+                    self.cell(part, at, (y - above, y + height), table)?;
                 }
                 // A divided column with one row of parts, or with several.
                 Kind::Row => {

@@ -41,10 +41,11 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 12] = [
+        const NAMES: [(u16, &str); 15] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
             (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
+            (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
         ];
         let name = NAMES.iter().find(|(number, _)| usize::from(*number) == operator).map_or("", |(_, name)| name);
         lines.push(std::mem::take(&mut line) + name);
@@ -103,6 +104,34 @@ fn an_outline_begins_after_its_highest_straight_line() {
     assert_eq!(drawn(&[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned: false }])[1..], ["1058 1410 MOVETO", "1058 1057 1764 1057 27145/65536 CONICTO", "2469 1057 2469 1410 27145/65536 CONICTO", "1058 1410 LINETO"]);
 }
 
+#[test]
+fn an_area_whose_corners_are_nearly_upright_is_a_rectangle() {
+    let area = |y: f32| drawn(&[made::Form::Area { dark: made::BLACK, corners: [10.0, 40.0, 30.0, y, 30.0, 20.0] }]);
+    assert_eq!(area(40.02).len(), 2);
+    assert!(area(40.02)[1].ends_with("MASKRECTANGLE"));
+    assert!(area(40.5).len() > 2);
+}
+
+fn line(ends: [f32; 4], tip: u8, dash: f32) -> Vec<String> {
+    let form = made::Form::Line { ends, width: 2.0, tip, dash };
+    lines(&made::illustration(4, &[form], made::Grid::None), &["MOVETO", "LINETO", "MASKSTROKE", "MASKSTROKEDASHED", "MASKFILL", "MAKEVEC", "MAKESAMPLEDBLACK"])
+}
+
+#[test]
+fn a_line_that_its_frame_cuts_is_printed_as_a_shape() {
+    let strokes = |lines: Vec<String>| lines.iter().filter(|line| line.ends_with("MASKSTROKE")).count();
+    assert_eq!(strokes(line([10.0, 30.0, 60.0, 30.0], 0, 0.0)), 1);
+    let cut = line([10.0, 30.0, 160.0, 30.0], 0, 0.0);
+    assert_eq!((strokes(cut.clone()), cut.iter().filter(|line| line.ends_with("MASKFILL")).count()), (0, 2));
+}
+
+#[test]
+fn text_outside_of_its_drawings_frame_leaves_a_warning() {
+    let warnings = |corners| lines(&made::illustration(4, &[made::Form::Text(corners)], made::Grid::None), &["ERROR"]).len();
+    assert_eq!(warnings([30.0, 40.0, 70.0, 20.0]), 0);
+    assert_eq!(warnings([80.0, 40.0, 130.0, 20.0]), 1);
+}
+
 /// The lines of one drawn shape, without the frame's background.
 fn shape(class: u16, record: &[u16]) -> Vec<String> {
     lines(&made::drawing(&[(class, record.to_vec())]), &["MOVETO", "LINETO", "MASKFILL", "TRANSLATE", "MASKSTROKE"])
@@ -126,7 +155,7 @@ fn a_triangular_mark_begins_at_its_top() {
 #[test]
 fn a_curve_as_good_as_straight_is_printed_as_a_line() {
     const CURVE: u16 = 33;
-    assert_eq!(shape(CURVE, &[10, 10, 41, 1, 1, 4672, 0, 1, 0, 0, 20, 0, 40, 0, 32767, 0]), ["688 740 MOVETO", "2133 740 LINETO"]);
+    assert_eq!(shape(CURVE, &[10, 10, 41, 1, 1, 4672, 0, 1, 0, 0, 20, 0, 40, 0, 32767, 0]), ["688 740 MOVETO", "2133 740 LINETO", "MASKSTROKE"]);
 }
 
 #[test]

@@ -1,14 +1,14 @@
 //! Drawings of Pro Illustrator as they are printed. The imager counts in
 //! units of 256 micas, of which it keeps 65536ths.
-use super::super::imager::{Imager, Ink, Inside, PLAIN, TEXTURE_COUNT};
-use super::super::pen::{fixed, Cap, Line, Path, Spot, Step};
+use super::super::imager::{Imager, INCH, Ink, Inside, PLAIN, TEXTURE_COUNT};
+use super::super::pen::{cut_line, fixed, Cap, Line, Path, Spot, Step};
 use super::super::stroke::Area;
 use super::press::{Dots, Ends, Press};
 
 /// Micas in a unit.
 const UNIT: f32 = 256.0;
 /// Micas in a point.
-const POINT: f32 = 2540.0 / 72.0;
+const POINT: f32 = INCH / 72.0;
 
 /// How dark something is, as a ratio.
 const WHOLE: i32 = 1 << 16;
@@ -26,7 +26,7 @@ pub(super) struct Printer<'a> {
     frame: [i64; 4],
 }
 
-fn dark(dark: f32) -> (i32, i32) {
+pub(super) fn dark(dark: f32) -> (i32, i32) {
     match fixed(dark) as i32 {
         0 => (0, 1),
         dark => (dark, WHOLE),
@@ -99,6 +99,16 @@ impl Press {
     }
 }
 
+impl From<Cap> for Ends {
+    fn from(cap: Cap) -> Ends {
+        match cap {
+            Cap::Square => Ends::Square,
+            Cap::Flat => Ends::Flat,
+            Cap::Round => Ends::Round,
+        }
+    }
+}
+
 impl Printer<'_> {
     /// The frame's lower left corner.
     pub fn corner(&self) -> [f32; 2] {
@@ -111,6 +121,7 @@ impl Printer<'_> {
         const LEVELS: f32 = 32.0;
         match ink {
             Ink::Gray(gray) => self.press.shade(dark(gray)),
+            Ink::White => self.press.dots([0; 16]),
             Ink::Inside(inside) => {
                 if inside.opaque {
                     self.press.shade(dark(inside.dark));
@@ -137,8 +148,10 @@ impl Press {
     fn path(&mut self, path: &Path) {
         let at = |spot: Spot| spot.parts().map(micas);
         let mut steps = path.steps.clone();
-        let straight = |step: &Step| matches!(step, Step::Line(_));
-        if path.closed && steps.iter().skip(1).any(straight) && !steps.last().is_some_and(straight) {
+        // It takes the end of the last straight step for where a path is, and
+        // goes from there to the start.
+        let last = steps.iter().rev().find(|step| matches!(step, Step::Line(_)));
+        if path.closed && last.is_some_and(|step| step.end() != path.start) {
             steps.push(Step::Line(path.start));
         }
         let after = if path.closed { highest(&steps) + 1 } else { 0 };
@@ -162,9 +175,9 @@ impl Press {
 
 impl Imager for Printer<'_> {
     type Page = Press;
-    const INCH: f32 = 2540.0 / UNIT;
+    const MICAS: f32 = UNIT;
     /// A dot of the printer.
-    const LEAST: f32 = Self::INCH / 300.0;
+    const LEAST: f32 = INCH / 300.0 / UNIT;
     /// None is a picture.
     const SMALL: f32 = 0.0;
     const PAPER: bool = true;
@@ -206,20 +219,35 @@ impl Imager for Printer<'_> {
         if path.too_far() {
             return;
         }
-        let ends = match line.cap {
-            Cap::Square => Ends::Square,
-            Cap::Flat => Ends::Flat,
-            Cap::Round => Ends::Round,
-        };
-        self.line(line.width, ends, ink);
+        self.line(line.width, Ends::from(line.cap), ink);
         self.press.path(path);
         if !line.dashes.is_empty() {
-            let dashes: Vec<_> = line.dashes.iter().map(|&len| fixed(len) as i32).collect();
+            // Half of a length has one word, so that a long one loses its highest digits.
+            let dashes: Vec<_> = line.dashes.iter().map(|&len| i32::from((fixed(len) / 2) as u16) * 2).collect();
             self.press.stroke_dashed(&dashes, UNIT as i32);
         } else if path.closed {
             self.press.stroke_closed();
         } else {
             self.press.stroke();
+        }
+    }
+
+    fn straight(&mut self, ends: [Spot; 2], line: Line<'_>, ink: Ink) {
+        let half = fixed(line.width) / 2;
+        let [left, top, right, bottom] = self.frame;
+        let whole = ends.iter().all(|end| {
+            let [x, y] = end.parts();
+            (left + half..right - half).contains(&x) && (top + half..bottom - half).contains(&y)
+        });
+        let path = Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false };
+        if whole || !line.dashes.is_empty() || ends[0] == ends[1] || path.too_far() {
+            return self.stroke(&path, line, ink);
+        }
+        self.line(line.width, Ends::from(line.cap), ink);
+        for shape in cut_line(ends, line) {
+            self.press.path(&shape);
+            self.press.outline(1);
+            self.press.fill();
         }
     }
 

@@ -51,7 +51,7 @@ fn parts(class: u16) -> Option<(usize, &'static [Part])> {
         51 => (10, &[(0, 0, 2), (3, 4, 4), (7, 8, 1)]),
         53 | 56 => (16, &[(0, 0, 2), (3, 4, 10), (13, 14, 1)]),
         54 => (22, &[(0, 0, 2), (3, 4, 8), (13, 14, 3), (16, 18, 2)]),
-        57 => (5, &[(0, 0, 2), (3, 4, 1)]),
+        57 => (6, &[(0, 0, 2), (3, 4, 1)]),
         _ => return None,
     })
 }
@@ -129,16 +129,23 @@ impl Tree {
             }
         }
         const EQUATION: u16 = 13;
+        /// What holds a text in an illustration.
+        const LABEL: u16 = 57;
         let class = if class == EQUATION { 61 } else { class };
+        // Whether what is under a text shows through, which its block says.
+        let seen_through = |block: u16| {
+            const LOOK: usize = 1 + 3 + 9;
+            self.old(Ref(block), LOOK) & 2 != 0
+        };
+        if class == LABEL {
+            data[5] = u16::from(seen_through(old(3)));
+        }
         let node = Node { at, kind: Kind::from(class), data: &data };
         let kind = node.kind;
         if let Some((_, looks)) = node.frame() {
             // The background is white, or not there.
             let clear = match kind {
-                Kind::TextFrame => {
-                    const LOOK: usize = 1 + 3 + 9;
-                    self.old(Ref(old(11)), LOOK) & 2 != 0
-                }
+                Kind::TextFrame => seen_through(old(11)),
                 Kind::Framed(Content::Image) => old(11) & 1 == 0,
                 _ => false,
             };

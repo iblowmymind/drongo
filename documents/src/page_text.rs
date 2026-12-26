@@ -66,7 +66,7 @@ impl Document {
                     let mut picture = Picture::new(size);
                     picture.cut(clip);
                     self.illustrations.draw(Screen::new(&mut picture, area, &resources.points), area, drawn, &mut |picture, held| {
-                        let Held::Text { node, x, y } = held else { return };
+                        let Held::Text { node, x, y, .. } = held else { return };
                         // As in `draw`, what is not there is left out.
                         if let Ok(Some((text, clip))) = self.held_text(&layout, node, (x, y), picture.shown()) {
                             let _ = block(&layout, &text, clip, &mut lines);

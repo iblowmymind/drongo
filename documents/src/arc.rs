@@ -40,6 +40,27 @@ fn tiny(number: f32, power: i32) -> bool {
     number.abs() < 2.0_f32.powi(power)
 }
 
+/// A square root as the workstation finds it, by Newton's steps until one is
+/// tiny. It can be the number beside the nearest.
+pub(super) fn root(square: f32) -> f32 {
+    const TINY: i32 = -23;
+    const MOST_STEPS: u32 = 12;
+    if square <= 0.0 {
+        return 0.0;
+    }
+    // Half of its exponent makes the first guess.
+    let power = square.log2().floor();
+    let mut root = square / 2.0_f32.powi((power / 2.0).ceil() as i32);
+    for _ in 0..MOST_STEPS {
+        let step = (root * root - square) / (2.0 * root);
+        root -= step;
+        if tiny(step / root, TINY) {
+            break;
+        }
+    }
+    root
+}
+
 fn plus(a: Point, b: Point) -> Point {
     [a[0] + b[0], a[1] + b[1]]
 }
@@ -64,7 +85,7 @@ impl Arc {
         let mut unit = [d / all * x + -c / all * y, -b / all * x + a / all * y];
         const NEAR: i32 = -5;
         if !tiny(unit[0] * unit[0] + unit[1] * unit[1] - 1.0, NEAR) {
-            let other = |of: f32, like: f32| (1.0 - of * of).sqrt().copysign(like);
+            let other = |of: f32, like: f32| root(1.0 - of * of).copysign(like);
             unit = match unit {
                 [x, y] if x.abs() <= 1.0 => [x, other(x, y)],
                 [x, y] if y.abs() <= 1.0 => [other(y, x), y],
@@ -156,7 +177,7 @@ impl Arc {
             return;
         }
         let (less, more) = (1.0 - cos, 1.0 + cos);
-        let sharpness = ((more * 2.0).sqrt() - more) / less;
+        let sharpness = (root(more * 2.0) - more) / less;
         let mut control = [1.0, sin - cos * less / sin];
         if steep {
             control.reverse();

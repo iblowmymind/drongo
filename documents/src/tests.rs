@@ -345,6 +345,9 @@ pub(crate) mod made {
         Area { dark: u16, corners: [f32; 6] },
         /// A point of any color, as wide as this.
         Point { dark: u16, at: [f32; 2], width: f32 },
+        /// A black line. Its last end has a tip of any look, as large as the
+        /// line is wide. It has dashes if they have a length.
+        Line { ends: [f32; 4], width: f32, tip: u8, dash: f32 },
         /// A closed outline of a line and of half of an ellipse.
         Half { corners: [f32; 6], from: [f32; 2], to: [f32; 2], turned: bool },
         /// Where the text "ab" stands.
@@ -386,7 +389,7 @@ pub(crate) mod made {
     fn drawn_in(class: u16, segment: u16, forms: &[Form], grid: Grid, pin: [f32; 2]) -> Vec<u8> {
         let mut tree = Tree::new();
         let block = tree.node(56, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 40, 20, 0, 0, 0, 0]);
-        let label = tree.node(57, &[0, 0, 0, 0, block]);
+        let label = tree.node(57, &[0, 0, 0, 0, block, 0]);
         let image = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, STRETCHED, 0, IMAGE, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
         let held = tree.node(62, &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, image]);
         let frame = tree.node(class, &[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 1, label, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -413,12 +416,22 @@ pub(crate) mod made {
             let (dark, width) = match form {
                 Form::Area { dark, .. } => (*dark, 1.0),
                 Form::Point { dark, width, .. } => (*dark, *width),
-                Form::Half { .. } => (BLACK, 1.0),
+                Form::Line { .. } | Form::Half { .. } => (BLACK, 1.0),
                 Form::Text(_) | Form::Image(_) => (0, 1.0),
             };
+            let outline = match form {
+                Form::Line { width, dash, .. } => {
+                    let at = words.len();
+                    words.extend([&[0, 1][..], &reals(&[*dash; 2]), &[0]].concat());
+                    [&[if *dash > 0.0 { 0x2002 } else { 0x2000 }][..], &reals(&[*width]), &long(at), &[BLACK, 0, 0]].concat()
+                }
+                _ => [vec![0x2001], reals(&[1.0]), vec![0; 5]].concat(),
+            };
+            let tip = if let Form::Line { tip, .. } = form { *tip } else { 0 };
             let looks = [
                 [vec![0x4000, dark, 0, 0], vec![0x5555; 2]].concat(),
-                [vec![0x2001], reals(&[1.0]), vec![0; 5]].concat(),
+                outline,
+                [vec![0x300C, u16::from(tip)], reals(&[1.0; 2])].concat(),
                 [vec![0x1000, 0x0100], reals(&[width]), vec![dark, 0, 0]].concat(),
             ];
             let mut next = 0;
@@ -430,6 +443,7 @@ pub(crate) mod made {
             let (class, record) = match form {
                 Form::Area { corners, .. } => (3, reals(corners)),
                 Form::Point { at, .. } => (0, reals(at)),
+                Form::Line { ends, .. } => (1, reals(ends)),
                 Form::Text(corners) => (10, [reals(corners), vec![label]].concat()),
                 Form::Image(corners) => (11, [reals(corners), vec![held]].concat()),
                 Form::Half { corners, from, to, turned } => {

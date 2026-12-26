@@ -158,9 +158,7 @@ impl Press {
     }
 
     fn rectangle_line(&mut self, area: Area, line: Line, clip: Area) {
-        // What is cut off leaves half the thinnest line.
-        const LESS: i32 = 17;
-        self.around(area, pen(line, clip), LESS);
+        self.around(area, pen(line, clip));
     }
 
     fn triangle(&mut self, corners: [Point; 3], clip: Area, line: Option<Line>, paint: Option<Paint>) {

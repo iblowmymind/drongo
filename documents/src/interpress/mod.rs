@@ -13,6 +13,7 @@ mod shape;
 mod tests;
 mod typeface;
 
+use super::image::IMAGE_COLOR;
 use super::layout::{shown, Layout, Line, Role};
 use super::place::{Block, Item};
 use super::sheets::{sheets, Sheet};
@@ -53,13 +54,13 @@ impl Document {
     fn print_sheet(&self, press: &mut Press, layout: &Layout<'_>, size: Size, sheet: Sheet) -> Result<()> {
         press.page(size.width, size.height);
         for (item, clip) in sheet {
-            if clip.is_empty() {
+            if clip.is_empty() && !matches!(item, Item::Text(_)) {
                 continue;
             }
             match item {
                 // A block without any height does not even give a place.
                 Item::Text(block) if block.size.height == 0 => {}
-                Item::Text(block) if block.area().within(clip).is_empty() => {}
+                Item::Text(block) if !block.prints => {}
                 Item::Text(block) => {
                     press.text(&block, layout)?;
                 }
@@ -79,7 +80,7 @@ impl Document {
                     let corner = imager.corner();
                     self.illustrations.print(imager, corner, drawn, &mut |press, held| {
                         // What is not there leaves its place empty.
-                        let _ = self.print_held(press, layout, held, clip);
+                        let _ = self.print_held(press, layout, held, area);
                     });
                 }),
                 Item::Corner(..) | Item::Grid(..) => {}
@@ -91,19 +92,29 @@ impl Document {
 
     /// Prints a text or a picture in an illustration.
     fn print_held(&self, press: &mut Press, layout: &Layout<'_>, held: Held, clip: Area) -> Result<()> {
-        press.shade(imager::BLACK);
         match held {
-            Held::Text { node, x, y } => {
+            Held::Text { node, x, y, around } => {
+                press.shade(imager::BLACK);
                 let Some((block, _)) = self.held_text(layout, node, (x, y), clip)? else { return Ok(()) };
                 // Its label tells whether what is under it shows through.
                 if self.zone.node(node)?.word(5)? != 0 {
                     press.caption(block.area());
                 }
-                press.text(&block, layout)?;
+                if around.within(clip) == around {
+                    press.text(&block, layout)?;
+                } else {
+                    for line in layout.block(&block)?.iter().filter(|line| block.x >= clip.x && line.top >= clip.y && line.top <= clip.y + clip.height) {
+                        press.line(line, block.x);
+                    }
+                    press.warn("Text frame extends outside an Illustrator frame and will not print ");
+                }
             }
             Held::Image { node, area } => {
                 let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
-                if let Some(standing) = Framed::read(self.zone.node(node)?, area)?.and_then(|framed| self.images.find(framed)) {
+                let node = self.zone.node(node)?;
+                let (above, below) = self.text.gray(node.word(IMAGE_COLOR)?);
+                press.shade(imager::dark(above as f32 / below as f32));
+                if let Some(standing) = Framed::read(node, area)?.and_then(|framed| self.images.find(framed)) {
                     press.image(&standing, (1, 1));
                 }
             }
@@ -145,15 +156,22 @@ impl Press {
         self.place(x + paper.shift + paper.begin, micas(line.baseline));
         let after = line.characters.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         self.characters(line, 0..after, left);
-        match paper.width {
-            Some(width) => self.correct(Correct { width, spaces: paper.spaces }, |press| press.characters(line, after..usize::MAX, left)),
-            None => self.characters(line, after..usize::MAX, left),
+        if let Some(width) = paper.width {
+            self.correct(Correct { width, spaces: paper.spaces }, |press| press.characters(line, after..usize::MAX, left));
+        } else {
+            self.characters(line, after..usize::MAX, left);
+        }
+        // The looks of what the line went over behind its last character.
+        // They are lost where fitting the line to its width ends.
+        let len = line.characters.len();
+        for look in line.paper.looks.iter().filter(|look| look.before >= len && (paper.width.is_none() || len == 0)) {
+            self.look(look.face, micas(look.raised));
         }
     }
 
     fn characters(&mut self, line: &Line<'_>, part: std::ops::Range<usize>, left: i32) {
         let x = micas(left);
-        let mut looks = line.paper.looks.iter().filter(|look| part.contains(&look.before)).peekable();
+        let mut looks = line.paper.looks.iter().filter(|look| part.contains(&look.before) && look.before < line.characters.len()).peekable();
         let end = part.end.min(line.characters.len());
         let mut next = part.start;
         while next < end {

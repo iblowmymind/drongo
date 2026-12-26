@@ -250,7 +250,7 @@ impl Document {
     /// Shows a text or a picture in an illustration.
     fn held(&self, picture: &mut Picture, layout: &Layout<'_>, held: Held, view: View) -> Result<()> {
         match held {
-            Held::Text { node, x, y } => {
+            Held::Text { node, x, y, .. } => {
                 let outer = picture.shown();
                 let Some((block, clip)) = self.held_text(layout, node, (x, y), outer)? else { return Ok(()) };
                 picture.cut(clip);

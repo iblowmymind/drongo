@@ -443,6 +443,15 @@ impl Press {
         }
     }
 
+    /// Tells whoever prints the document that something is missing.
+    pub fn warn(&mut self, message: &str) {
+        /// An error of this class is a warning about the master.
+        const WARNING: i32 = 10;
+        self.show();
+        self.out.string(message.as_bytes());
+        self.out.put(&[WARNING], op::ERROR);
+    }
+
     fn lower(&mut self, by: i32) {
         if by != 0 {
             self.out.put(&[by], op::SETYREL);
