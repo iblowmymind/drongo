@@ -76,6 +76,8 @@ pub(super) struct Line<'a> {
     pub baseline: i32,
     /// The rows the line has to itself; what is higher or lower is cut off.
     pub rows: std::ops::Range<i32>,
+    /// The columns of the strip of memory the workstation paints it in.
+    pub strip: std::ops::Range<i32>,
     /// How high the line is where nothing is cut off.
     pub height: i32,
     /// Where it begins with the space before its paragraph.
@@ -243,6 +245,11 @@ impl<'a> Layout<'a> {
         Ok(lines)
     }
 
+    /// As wide as the block, in whole words.
+    fn strip(block: &Block) -> std::ops::Range<i32> {
+        block.x..block.x + (block.size.width + 15) / 16 * 16
+    }
+
     fn lay(&self, block: &Block) -> Result<Laid<'a>> {
         let text = self.characters(self.text.block(block.at), block.holder);
         let mut lines = Vec::new();
@@ -314,7 +321,7 @@ impl<'a> Layout<'a> {
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), height, top, paper });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper });
             y += height;
             if leaves {
                 let open = !block.breaks && next == text.len();
@@ -341,7 +348,7 @@ impl<'a> Layout<'a> {
             let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
             match lines.first_mut() {
                 Some(line) => line.paper.looks.splice(0..0, looks).for_each(drop),
-                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, height: 0, top: y, paper: Paper { looks, ..Paper::default() } }),
+                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() } }),
             }
         }
         Ok(Laid { lines, height })
@@ -352,7 +359,7 @@ impl<'a> Layout<'a> {
         let limits = block.limits(paragraph);
         let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
         let height = paragraph.line_height;
-        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, height, top: y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
     }
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {

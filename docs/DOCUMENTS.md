@@ -104,10 +104,10 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 180 | 937 | 933 |
-| XWS 3.x | 333 | 333 | 332 | 322 | 864 | 853 |
-| GVWin 1.x | 217 | 217 | 217 | 212 | 510 | 504 |
-| GVWin 2.x | 172 | 172 | 172 | 171 | 417 | 416 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 181 | 937 | 934 |
+| XWS 3.x | 333 | 333 | 332 | 324 | 864 | 856 |
+| GVWin 1.x | 217 | 217 | 217 | 213 | 510 | 506 |
+| GVWin 2.x | 172 | 172 | 172 | 172 | 417 | 417 |
 | GVX 1.x | 197 | 197 | 196 | 195 | 397 | 396 |
 | GVX 2.x | 88 | 88 | 88 | 84 | 238 | 233 |
 
@@ -152,7 +152,7 @@ A document of our own made in XWS 3.2 holds roots with and without a degree, one
 | Came with | Black and white | Identical | Color | Identical |
 |---|---|---|---|---|
 | VP 2.0, with Pro Illustrator 2.0 | 184 | 182 | 184 | 182 |
-| XWS 3.x | 333 | 311 | 333 | 312 |
+| XWS 3.x | 333 | 310 | 333 | 312 |
 | GVWin 1.x | 217 | 217 | 217 | 217 |
 | GVWin 2.x | 172 | 172 | 172 | 172 |
 | GVX 1.x | 197 | 197 | 197 | 197 |

@@ -617,9 +617,14 @@ impl Tracer<'_> {
         self.stamp(point(at.x - middle, at.y - middle), brush(Mark::Round, false, width), paint);
     }
 
-    /// Fills between the two sides of a shape that has no dents.
+    /// Fills between the two sides of a shape that has no dents, unless all
+    /// its corners are in one column.
     fn polygon(&mut self, corners: &[Point], paint: Paint) {
         let Some((top, &highest)) = corners.iter().enumerate().min_by_key(|(_, p)| p.y) else { return };
+        let columns = || corners.iter().map(|p| pixel(p.x));
+        if columns().min() == columns().max() {
+            return;
+        }
         let bottom = pixel(corners.iter().map(|p| p.y).max().unwrap_or(highest.y));
         let count = corners.len();
         // Down each side, past the corners a row has already passed.

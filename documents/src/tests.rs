@@ -146,6 +146,13 @@ pub(crate) mod made {
         with_text(tree.page(block), block, content, look, family)
     }
 
+    /// The same with a block 14 points wide.
+    pub fn narrow(content: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 14, 60, 0, 0, 0, 0]);
+        with_text(tree.page(block), block, content, LEFT, 1)
+    }
+
     /// The same with a right margin wider than the block.
     pub fn no_room(content: &str) -> Vec<u8> {
         let mut tree = Tree::new();
@@ -991,7 +998,8 @@ pub(crate) mod made {
         set.extend((0..256).map(|c| if c == 0x20 { 2 } else { 1 }));
         set.extend((0..256).map(|c| if c == 0x7E { 0xFFFF } else { mica }));
         set.extend([u16::from_be_bytes([width; 2]); 128]);
-        set.extend([0, !(0xFFFF_u32 >> (width - 4)) as u16, 0]);
+        let row = !(u32::MAX >> (width - 4));
+        set.extend([0, (row >> 16) as u16, row as u16]);
         font(family, sets, &set)
     }
 
@@ -1234,6 +1242,26 @@ fn the_number_of_a_footnote_is_shown_and_its_paragraph_goes_on_in_the_next_block
     // paragraph's last.
     let lines = drawn(&footnote(), &[pictures(1, 10, TEN)]);
     assert_eq!(lines, [vec![10, 20, 30, 40, 50, 100], vec![10, 20]]);
+}
+
+#[test]
+fn a_letter_wider_than_its_block_goes_on_in_the_row_below() {
+    let rows = |width| drawn(&made::narrow("|a"), &[pictures(1, width, TEN)]);
+    // The picture is 4 pixels less than the letter, and the block's strip
+    // has 16.
+    assert_eq!(rows(20), [vec![10]]);
+    assert_eq!(rows(24), [vec![10], vec![10]]);
+}
+
+#[test]
+fn an_end_of_a_curve_as_narrow_as_one_column_is_not_filled() {
+    let mut picture = Picture::new(Size { width: 24, height: 24 });
+    let mut tracer = trace::Tracer { picture: &mut picture, origin: Point { x: 2, y: 2 }, color: &|_| [0; 3], tips: Mark::Round, divide: i64::div_euclid };
+    let [from, control, to] = [(0, 16), (11, 3), (3, 0)].map(|(x, y)| Point { x, y });
+    let line = shape::Line { width: 1, pattern: stroke::Pattern::Solid, color: 1 };
+    tracer.draw(&shape::Shape::Curve { from, control, to, sharpness: 9477, line, ends: [shape::End::Square; 2] });
+    let row = |y: usize| picture.pixels[y * 24..][..24].iter().enumerate().filter(|(_, p)| **p == [0; 3]).map(|(x, _)| x).collect::<Vec<_>>();
+    assert_eq!([row(2), row(3)], [vec![], vec![5]]);
 }
 
 #[test]

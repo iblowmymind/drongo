@@ -129,7 +129,7 @@ impl Picture {
     pub(super) fn line(&mut self, line: &Line<'_>, View::Printed: View) {
         self.highlight(line);
         for c in &line.characters {
-            self.character(c, line.baseline - c.raised, &line.rows);
+            self.character(c, line.baseline - c.raised, line);
             self.rules(c, line.baseline, &line.rows);
         }
     }
@@ -149,14 +149,19 @@ impl Picture {
         }
     }
 
-    fn character(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
+    /// A picture that goes past the end of the strip goes on where the strip's
+    /// next row begins, and one past the beginning at the end of the row above.
+    fn character(&mut self, c: &Placed<'_>, baseline: i32, Line { rows, strip, .. }: &Line<'_>) {
         let Some(glyph) = &c.glyph else {
             return if !matches!(c.role, Role::Tab { .. }) { self.missing(c, baseline) };
         };
-        for row in (0..glyph.height).filter(|row| rows.contains(&(baseline - glyph.ascent + row))) {
-            for column in glyph.columns() {
-                if glyph.black(column, row) {
-                    self.set(c.x + column, baseline - glyph.ascent + row, c.style.color);
+        let across = (strip.end - strip.start).max(1);
+        for row in 0..glyph.height {
+            for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
+                let past = (c.x + column - strip.start).div_euclid(across);
+                let y = baseline - glyph.ascent + row;
+                if rows.contains(&y) && rows.contains(&(y + past)) {
+                    self.set(c.x + column - past * across, y + past, c.style.color);
                 }
             }
         }

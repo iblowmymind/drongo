@@ -66,6 +66,14 @@ fn root(v: i64) -> i64 {
     root
 }
 
+/// The square root of a number with 16 digits behind the point. One of 1 or
+/// more loses the last digits: the workstation has no room for them.
+fn fixed_root(v: i64) -> i64 {
+    let whole = (v >> 16) as u16;
+    let lost = if whole == 0 { 0 } else { 8 - whole.leading_zeros() / 2 };
+    root(v << (16 - 2 * lost)) << lost
+}
+
 /// A solid line up to this width is one pixel wide.
 const THIN: i64 = ONE + ONE / 4;
 
@@ -233,7 +241,7 @@ fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, hal
     let between = |a: i64, b: i64| times(a, ONE - sharpness) + times(b, sharpness);
     let toward = |p: Spot| Spot { x: between(p.x, control.x), y: between(p.y, control.y) };
     let (first, second) = (toward(from), toward(end));
-    let next = ratio(ONE, (((2 * (ONE - sharpness)) as f64 * ONE as f64).sqrt()) as i64 + ONE);
+    let next = ratio(ONE, fixed_root(2 * (ONE - sharpness)) + ONE);
     let at = middle(first, second);
     conic(from, first, at, next, grain, halvings - 1, out);
     conic(at, second, end, next, grain, halvings - 1, out);
