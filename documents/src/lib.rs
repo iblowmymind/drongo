@@ -67,9 +67,9 @@ use illustration::{Held, Illustrations};
 use image::{Framed, Images};
 use layout::Layout;
 use place::{Block, Item, Placing};
-use shape::Point;
+use shape::{Mark, Point};
 use stroke::Area;
-use text::Text;
+use text::{Form, Text};
 use trace::Tracer;
 use zone::{Node, Page, Zone};
 
@@ -330,7 +330,11 @@ impl Document {
                 }
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
                 Item::Shape { shape, x, y } => {
-                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n) }.draw(&shape);
+                    let tips = match self.text.form {
+                        Form::Bytes => Mark::Square,
+                        Form::Short | Form::Words => Mark::Round,
+                    };
+                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), tips }.draw(&shape);
                 }
             }
         }

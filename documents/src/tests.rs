@@ -1769,6 +1769,13 @@ fn a_very_small_curve_ends_as_soon_as_the_workstation_thinks_it_is_there() {
 }
 
 #[test]
+fn on_globalview_for_x_a_curve_has_square_ends_where_others_round_them() {
+    let file = made::drawing(&[(33, [&[8, 8, 16, 16, 6, 0x1480, 0, 1][..], &[0, 0, 16, 0, 16, 16, 27146, 0]].concat())]);
+    let last = |rows: Vec<(i32, Vec<i32>)>| rows.iter().rev().find(|(_, row)| !row.is_empty()).map(|(_, row)| row[row.len() - 1] - row[0]);
+    assert_eq!([shape(&file), shape(&made::in_bytes(&file))].map(last), [Some(4), Some(6)]);
+}
+
+#[test]
 fn only_the_gray_of_an_ellipse_covers_what_is_below_it() {
     let filled = |class, shade| (class, vec![8, 8, 40, 40, 1, 0, shade, 1, 1, 1, 0, 0]);
     let (black, gray, lines) = (0x4000, 0x2000, 0x0200);

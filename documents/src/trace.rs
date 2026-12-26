@@ -570,6 +570,9 @@ pub(super) struct Tracer<'a> {
     /// pixels goes to the one farther from that corner.
     pub origin: Point,
     pub color: &'a dyn Fn(u16) -> [u8; 3],
+    /// What a curve with round ends has at them: a round dot, but a square
+    /// one on GlobalView for X.
+    pub tips: Mark,
 }
 
 impl Tracer<'_> {
@@ -877,7 +880,7 @@ impl Tracer<'_> {
                 End::Flush if middle >= 2 => taken[i] = middle,
                 End::Flush => {}
                 End::Square => self.square_end(control, tip, line),
-                End::Round => self.dot(tip, width, paint),
+                End::Round => self.stamp(point(tip.x - middle, tip.y - middle), brush(self.tips, false, width), paint),
             }
             len -= taken[i];
         }
