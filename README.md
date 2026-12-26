@@ -173,15 +173,14 @@ Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the ma
 
 ## Changelog
 
-**Unreleased**
+**v1.1.0 (12/26/2026)**
 - Add Drongo Client for files, mail, documents and printing (Windows, macOS, Linux and web)
-- Open and print documents of every ViewPoint and GlobalView version, and DocuTeam, as on the workstation
+- Open and print ViewPoint, XWS and GlobalView documents, spreadsheets, record files and canvases
 - Add web version of Drongo Manager, log on with a password instead of a token
-- Add internet mail accounts, Xerox mail gateways and X.400 to Mail Service
+- Add internet mail accounts, Xerox mail gateways, X.400 and PC File Service (WIP)
 - Add previews of files and prints, Xerox floppies and Mirror from PARC Archive to Drongo Manager
-- Add PC File Service for MS-DOS PCs (WIP), join networks of real Xerox servers
-- Set up new servers on an Ethernet adapter, enable Clearinghouse Service at first setup
-- Fix files lost when copying, printer fonts, boot presets and slow first start on Windows
+- Set up new servers on an Ethernet adapter, join networks of real Xerox servers
+- Fix files lost when copying, workstation time zones, printer fonts, boot presets and slow first start on Windows
 
 **v1.0.1 (12/24/2026)**
 - Add app icon to Drongo Manager (on macOS and Windows)
