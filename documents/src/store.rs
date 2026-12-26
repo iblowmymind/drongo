@@ -2,6 +2,7 @@
 //! as the software had it. Whoever draws documents takes them all from here.
 use super::extract::{extract, Kind};
 use super::icon::Icons;
+use super::accent::Accents;
 use super::{Lexicon, Points, Resources, ScreenFonts};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
@@ -74,6 +75,8 @@ pub enum Content {
     Icons(usize),
     /// The small points of illustrations.
     Points,
+    /// Where accents go on letters.
+    Accents,
 }
 
 /// A file in the store.
@@ -93,6 +96,8 @@ pub struct Added {
     pub icons: usize,
     /// Tables of the small points of illustrations.
     pub points: usize,
+    /// Files with tables of where accents go on letters.
+    pub accents: usize,
     /// Files whose fonts, language or icons the store had already.
     pub known: usize,
 }
@@ -146,6 +151,9 @@ fn read(bytes: &[u8]) -> Option<(Kind, Content)> {
     if Points::table(bytes).is_some() {
         return Some((Kind::Points, Content::Points));
     }
+    if Accents::file(bytes).is_some() {
+        return Some((Kind::Accents, Content::Accents));
+    }
     Lexicon::open(bytes).ok().map(|lexicon| (Kind::Dictionary, Content::Dictionary(lexicon.language())))
 }
 
@@ -155,6 +163,7 @@ fn name(content: &Content) -> String {
         Content::Dictionary(language) => format!("{language} Dictionary"),
         Content::Icons(_) => "Icons".to_string(),
         Content::Points => "Illustration Points".to_string(),
+        Content::Accents => "Accents".to_string(),
         Content::Fonts(Fonts { families, sizes, styles, script, pictures }) => {
             let mut name = match &families[..] {
                 [] => "Font".to_string(),
@@ -258,6 +267,7 @@ impl Store {
                 Kind::Dictionary => added.dictionaries += 1,
                 Kind::Icons => added.icons += 1,
                 Kind::Points => added.points += 1,
+                Kind::Accents => added.accents += 1,
             }
         }
         Ok(added)

@@ -287,13 +287,21 @@ impl Path {
 
     /// The path once its curves are lines, each so near its curve.
     pub fn flat(&self, close: i64) -> Path {
-        let corners = self.corners(Grain::Within(close));
+        let corners = self.bends(Grain::Within(close));
         Path { start: self.start, steps: corners[1..].iter().copied().map(Step::Line).collect(), closed: self.closed }
     }
 
-    /// The corners of the path once its curves are lines, and which of them
-    /// are the ends of its steps.
+    /// The corners of the path once its curves are lines, back to the first if
+    /// it is closed.
     fn corners(&self, grain: Grain) -> Vec<Spot> {
+        let mut corners = self.bends(grain);
+        if self.closed && corners.last() != Some(&self.start) {
+            corners.push(self.start);
+        }
+        corners
+    }
+
+    fn bends(&self, grain: Grain) -> Vec<Spot> {
         let mut corners = vec![self.start];
         let mut from = self.start;
         for &step in &self.steps {
@@ -524,9 +532,12 @@ impl Pen<'_> {
         const SQUARED: i64 = 4 * ONE;
         let width = whole(width);
         let beside = |direction: Spot| beside(direction, width, SQUARED);
-        let count = corners.len();
-        if count < 2 {
-            return;
+        // A line without a length is a dot, if its ends have a shape.
+        if let (&[at], Cap::Square | Cap::Round) = (corners, cap) {
+            let along = Spot { x: ONE, y: 0 };
+            let (mut around, last) = around([at; 2], beside(along), half(along, width), [cap; 2]);
+            around.steps.push(last);
+            return self.fill(&[around], paint);
         }
         for (i, ends) in corners.windows(2).enumerate() {
             let (ends, direction) = settled([ends[0], ends[1]]);
@@ -713,7 +724,7 @@ pub(super) fn cut_line(ends: [Spot; 2], line: Line<'_>) -> [Path; 2] {
     let side = beside(direction, width, ONE);
     let (mut shape, last) = around(ends, side, half(direction, width), [line.cap; 2]);
     shape.steps.push(last);
-    let corners = shape.corners(Grain::Within(CLOSE));
+    let corners = shape.bends(Grain::Within(CLOSE));
     [Path::closed(corners[0], &corners[1..]), Path::closed(ends[1], &[ends[1].minus(side)])]
 }
 

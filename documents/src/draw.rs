@@ -1,5 +1,5 @@
 //! Pictures of pages.
-use super::layout::{Line, Placed, Role};
+use super::layout::{Line, Marked, Placed, Role};
 use super::palette;
 use super::screen_font::Glyph;
 use super::stroke::Area;
@@ -129,7 +129,9 @@ impl Picture {
     pub(super) fn line(&mut self, line: &Line<'_>, View::Printed: View) {
         self.highlight(line);
         for c in &line.characters {
-            self.character(c, line.baseline - c.raised, line);
+            // The workstation raises letters that took their accents twice.
+            let raised = if matches!(c.mark, Marked::Under { .. }) { c.raised + c.raised.max(0) } else { c.raised };
+            self.character(c, line.baseline - raised, line);
             self.rules(c, line.baseline, &line.rows);
         }
     }
@@ -155,15 +157,22 @@ impl Picture {
         let Some(glyph) = &c.glyph else {
             return if !matches!(c.role, Role::Tab { .. }) { self.missing(c, baseline) };
         };
-        let across = (strip.end - strip.start).max(1);
-        for row in 0..glyph.height {
-            for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
-                let past = (c.x + column - strip.start).div_euclid(across);
-                let y = baseline - glyph.ascent + row;
-                if rows.contains(&y) && rows.contains(&(y + past)) {
-                    self.set(c.x + column - past * across, y + past, c.style.color);
+        let mut show = |glyph: &Glyph<'_>, x: i32, top: i32| {
+            let across = (strip.end - strip.start).max(1);
+            for row in 0..glyph.height {
+                for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
+                    let past = (x + column - strip.start).div_euclid(across);
+                    let y = top + row;
+                    if rows.contains(&y) && rows.contains(&(y + past)) {
+                        self.set(x + column - past * across, y + past, c.style.color);
+                    }
                 }
             }
+        };
+        let Marked::Under { moved, accents } = &c.mark else { return show(glyph, c.x, baseline - glyph.ascent) };
+        show(glyph, c.x + moved[0], baseline - glyph.ascent);
+        for accent in accents {
+            show(&accent.glyph, c.x + accent.across[0], baseline - accent.glyph.ascent + accent.down[0]);
         }
     }
 
@@ -178,7 +187,7 @@ impl Picture {
     }
 
     fn rules(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
-        let ascent = c.glyph.map_or(0, |g| g.ascent) + c.raised;
+        let ascent = c.ascent + c.raised;
         let under: &[i32] = match c.style.underline {
             Underline::None => &[],
             Underline::Single => &[0],

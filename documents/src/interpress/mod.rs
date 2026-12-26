@@ -20,7 +20,7 @@ mod typeface;
 pub(super) use master::op;
 
 use super::image::IMAGE_COLOR;
-use super::layout::{shown, Layout, Line, Role};
+use super::layout::{shown, Layout, Line, Marked, Placed, Role};
 use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Style, Underline};
@@ -233,18 +233,22 @@ impl Press {
             let hanging = if line.paper.hangs { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
             let end = hanging.filter(|&at| at > next).map_or(end, |at| end.min(at));
             let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || shown(c.code) >> 8 == shown(first.code) >> 8));
+            // So have a letter with its accents, by itself.
+            let marks = |c: &&Placed<'_>| !matches!(c.mark, Marked::None);
+            let alone = first.style.ruled() && marks(&first);
+            let run = run.take_while(|c| alone || !first.style.ruled() || !marks(c)).take(if alone { 1 } else { usize::MAX });
             let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
             next += run.clone().count();
             self.tint(first.style.ink);
             if self.has_colors() && first.style.highlight.is_some() {
                 let run = run.clone();
-                self.highlight(first.style.ground, line.height, |press| run.for_each(|c| press.character(printed(c.code))));
+                self.highlight(first.style.ground, line.height, |press| run.for_each(|c| press.placed(c)));
             }
             self.ruled(&first.style, |press| {
                 if unstretched {
                     press.unstretched();
                 }
-                run.for_each(|c| press.character(printed(c.code)));
+                run.for_each(|c| press.placed(c));
             });
         }
         for look in looks {

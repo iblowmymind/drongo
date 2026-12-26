@@ -6,6 +6,7 @@
 //! the tree of pages and blocks (`zone`), segment 1 the text with its
 //! styles (`text`).
 
+mod accent;
 mod arc;
 mod beside;
 mod breaks;
@@ -60,6 +61,7 @@ pub use lexicon::Lexicon;
 pub use records::{Records, BASE_VIEW, VIEW, VIEW_NUMBER};
 pub use sheet::{Purpose, Sheet, SPREADSHEET};
 pub use screen_font::{Face, ScreenFonts};
+pub use accent::Accents;
 pub use symbols::Points;
 
 use equation::{Equations, Piece, Unit};
@@ -162,6 +164,8 @@ pub struct Resources {
     pub icons: icon::Icons,
     /// The small points of illustrations.
     pub points: Points,
+    /// Where accents go on letters.
+    pub accents: Accents,
 }
 
 impl Resources {
@@ -172,6 +176,7 @@ impl Resources {
             extract::Kind::Dictionary => self.dictionaries.extend(Lexicon::open(file).ok()),
             extract::Kind::Icons => drop(self.icons.add(file)),
             extract::Kind::Points => self.points.add(file),
+            extract::Kind::Accents => self.accents.add(file),
         }
     }
 
@@ -183,6 +188,7 @@ impl Resources {
                 fonts.add(file).is_ok() && self.fonts.cover(&fonts)
             }
             extract::Kind::Points => !self.points.is_empty(),
+            extract::Kind::Accents => self.accents.has(file),
             extract::Kind::Dictionary => Lexicon::open(file).is_ok_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
             extract::Kind::Icons => {
                 let mut icons = icon::Icons::default();

@@ -44,10 +44,10 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 27] = [
+        const NAMES: [(u16, &str); 29] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::STARTUNDERLINE, "STARTUNDERLINE"), (op::SETGRAY, "SETGRAY"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
-            (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
+            (op::SETYREL, "SETYREL"), (op::SETXREL, "SETXREL"), (op::SETXYREL, "SETXYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
             (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
             (op::ISET, "ISET"), (op::SETCORRECTMEASURE, "SETCORRECTMEASURE"), (op::MASKDASHEDSTROKE, "MASKDASHEDSTROKE"), (op::MAKESAMPLEDBLACK, "MAKESAMPLEDBLACK"),
             (op::DO, "DO"), (op::DOSAVEALL, "DOSAVEALL"), (op::MAKESIMPLECO, "MAKESIMPLECO"), (op::MAKESAMPLEDCOLOR, "MAKESAMPLEDCOLOR"), (op::GETCP, "GETCP"), (op::FSET, "FSET"),
@@ -93,6 +93,33 @@ fn lines_of_a_table_stop_a_point_before_the_last_corner_of_its_border() {
 fn text_after_raised_text_is_back_on_its_line() {
     const SUPER: u16 = 4;
     assert_eq!(lines(&made::styled(&[(1, "|a"), (2, "b"), (1, "c")], 0, [SUPER, 0, 0, 0]), &["SHOW", "SETYREL"]), ["\"a\" SHOW", "-70 SETYREL", "\"b\" SHOW", "70 SETYREL", "\"c\" SHOW"]);
+}
+
+/// The strings of a document's master and how it goes to them, with a font
+/// whose characters are 353 micas wide.
+fn moves(document: &[u8]) -> Vec<String> {
+    let mut resources = Resources::default();
+    resources.fonts.add(&made::pictures(1, 10, 353)).unwrap();
+    let master = Document::open(document).unwrap().interpress(&resources, Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    said(&master).into_iter().filter(|line| ["SHOW", "SETXREL", "SETXYREL", "SETYREL"].iter().any(|end| line.ends_with(end))).collect()
+}
+
+#[test]
+fn a_letter_prints_before_its_accent_and_the_text_goes_on_behind_both() {
+    // They are as wide as each other here, and `^` is a tilde.
+    assert_eq!(moves(&made::styled(&[(1, "|a^bc")], made::LEFT, [0; 4])), ["\"ab\" SHOW", "-353 SETXREL", "\"�c\" SHOW"]);
+}
+
+#[test]
+fn an_accent_over_what_is_no_letter_prints_before_it_and_goes_back() {
+    assert_eq!(moves(&made::styled(&[(1, "|a^1c")], made::LEFT, [0; 4])), ["\"a�\" SHOW", "-353 0 SETXYREL", "\"1c\" SHOW"]);
+}
+
+#[test]
+fn a_text_in_a_drawing_prints_over_its_border() {
+    let printed = drawn(&[made::Form::Framed([30.0, 40.0, 70.0, 20.0])]);
+    let [last_border, text] = ["MASKRECTANGLE", "SHOW"].map(|end| printed.iter().rposition(|line| line.ends_with(end)).unwrap());
+    assert!(last_border < text, "{printed:?}");
 }
 
 fn drawn(forms: &[made::Form]) -> Vec<String> {

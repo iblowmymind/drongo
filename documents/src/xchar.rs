@@ -68,6 +68,9 @@ pub fn text(codes: impl IntoIterator<Item = u16>) -> String {
 const ACCENTED: &[u8; 80] = b"AAAAAAAAACCCCCDEEEEEEEEGGGGGHIIIIIIIIJKLLLNNNNOOOOOOORRRSSSSTTUUUUUUUUUUWYYYYZZZ";
 const ACCENT: &[u8; 80] = b"1234568ae237bff123578ef2367b31234578e3b2bf24bf123458d2bf23bfbf1234568ade3123827f";
 
+/// An accent of another set that three letters have in them.
+const COMMA_BELOW: u16 = 0x23CB;
+
 /// If the character is drawn over the one that follows it.
 pub fn stands_over(code: u16) -> bool {
     matches!(code, 0xC1..=0xC8 | 0xCA..=0xCF)
@@ -76,6 +79,9 @@ pub fn stands_over(code: u16) -> bool {
 /// The one character that an accent and the letter after it make.
 pub fn accented(accent: u16, letter: u16) -> Option<u16> {
     let letter = u8::try_from(letter).ok().filter(u8::is_ascii_alphabetic)?;
+    if accent == COMMA_BELOW {
+        return b"LTDltd".iter().position(|&l| l == letter).map(|at| if at < 3 { 0xF171 + at as u16 } else { 0xF1EE + at as u16 });
+    }
     let accent = stands_over(accent).then(|| b"0123456789abcdef"[usize::from(accent & 15)])?;
     let at = ACCENTED.iter().zip(ACCENT).position(|pair| pair == (&letter.to_ascii_uppercase(), &accent))?;
     let small = if letter.is_ascii_lowercase() { 0x80 } else { 0 };

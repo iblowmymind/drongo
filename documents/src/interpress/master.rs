@@ -4,6 +4,7 @@
 /// Operators, by their numbers in the standard.
 pub(crate) mod op {
     pub const SETXY: u16 = 10;
+    pub const SETXYREL: u16 = 11;
     pub const SETXREL: u16 = 12;
     pub const SETYREL: u16 = 13;
     pub const LINETOX: u16 = 14;

@@ -23,7 +23,7 @@ impl Face {
         Ok(Face {
             size,
             look: look & 0xE0,
-            family: word(description, 1)? & 0x7FFE,
+            family: word(description, 1)? & 0x3FFE,
             width: (word(description, 3)? >> 10 & 7) as u8,
         })
     }
@@ -31,18 +31,18 @@ impl Face {
     /// A font of an equation's brackets and signs, or the one of a number that
     /// is upright and of middle weight.
     pub(super) fn symbols(size: u8, number: u16) -> Face {
-        Face { size, look: 0x40, family: 0x4000 | number << 1, width: 0 }
+        Face { size, look: 0x40, family: number << 1, width: 0 }
     }
 
     /// The font of an older equation's letters.
     pub(super) fn classic(size: u8, look: u8) -> Face {
-        Face { size, look, family: 0x6000, width: 0 }
+        Face { size, look, family: 0x2000, width: 0 }
     }
 
     /// The font of its signs, which came with the Classic of the time.
     pub(super) fn signs(size: u8, look: u8) -> Face {
         const SIGNS: u16 = 17;
-        Face { family: 0x4000 | SIGNS << 1, ..Face::classic(size, look) }
+        Face { family: SIGNS << 1, ..Face::classic(size, look) }
     }
 
     /// Classic with the weight and emphasis of this one.
@@ -145,13 +145,15 @@ struct CharacterSet {
     file: usize,
     at: usize,
     kind: Kind,
+    /// How many fonts the file has.
+    fonts: usize,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Kind {
-    Pictures,
     /// Only the widths on paper: the screen shows another font's pictures.
     Widths,
+    Pictures,
 }
 
 /// A font as the workstation weighs it when it looks for one to show in
@@ -212,14 +214,16 @@ fn segment(words: &[u16], at: usize) -> Result<(Vec<Option<usize>>, usize)> {
 
 impl ScreenFonts {
     /// Adds the fonts of a file, and says how many. The first one added of a
-    /// face and character set is shown, but pictures come before widths alone.
+    /// face and character set is shown, but pictures come before widths alone, and a file of several fonts
+    /// before the one of the workstation's own windows, which has one.
     pub fn add(&mut self, bytes: &[u8]) -> Result<usize> {
         let words = words(bytes);
         let file = self.files.len();
         let (mut found, mut samples) = (Vec::new(), Vec::new());
         // Every character set has at least its widths.
         let most = words.len() / MICAS;
-        for font in segment(&words, 0)?.0.into_iter().flatten() {
+        let fonts = segment(&words, 0)?.0;
+        for font in fonts.iter().copied().flatten() {
             let (sets, own) = segment(&words, font)?;
             // The size of the font's own words comes before its description.
             let face = Face::read(words.get(own + 1..).ok_or(DocumentError::Damaged("a font"))?)?;
@@ -232,7 +236,7 @@ impl ScreenFonts {
                     if kind == Kind::Pictures && word(&words, at + HEIGHT)? > TALLEST {
                         return Err(DocumentError::Damaged("a font"));
                     }
-                    found.push((face, set, CharacterSet { file, at, kind }));
+                    found.push((face, set, CharacterSet { file, at, kind, fonts: fonts.len() }));
                     if set == 0 {
                         samples.push(sample(&words[at..], face, kind)?);
                     }
@@ -243,7 +247,7 @@ impl ScreenFonts {
         let count = found.len();
         for (face, set, here) in found {
             let kept = self.sets.entry((face, set)).or_insert(here);
-            if (kept.kind, here.kind) == (Kind::Widths, Kind::Pictures) {
+            if (here.kind, here.fonts) > (kept.kind, kept.fonts) {
                 *kept = here;
             }
             let sizes = self.sizes.entry(face.of_size(0)).or_default();
@@ -340,14 +344,14 @@ impl ScreenFonts {
 
     /// The font the workstation has for its own words: Modern, 12 points.
     pub(super) fn system(&self) -> Option<Face> {
-        let face = Face { size: 12, look: 0x40, family: 0x4002, width: 0 };
+        let face = Face { size: 12, look: 0x40, family: 0x0002, width: 0 };
         self.sets.contains_key(&(face, 0)).then_some(face)
     }
 
     pub(super) fn glyph(&self, face: Face, code: u16) -> Option<Glyph<'_>> {
         let [set, c] = code.to_be_bytes();
         let face = self.with_set(face, set);
-        let &CharacterSet { file, at, kind } = self.sets.get(&(face, set))?;
+        let &CharacterSet { file, at, kind, .. } = self.sets.get(&(face, set))?;
         let words = self.files[file].get(at..)?;
         if code == WILD_CARD {
             let mica = (*words.get(if kind == Kind::Pictures { MICAS } else { MICAS_ALONE } + usize::from(c))?).into();

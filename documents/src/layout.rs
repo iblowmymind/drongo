@@ -1,10 +1,11 @@
 //! Breaks a block's text into lines and gives every character its place,
 //! as the workstation does: whether a character still fits is decided by
 //! its width on paper, where it stands by its width on the screen.
+use super::accent::{self, Both, Letter, Places};
 use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Alignment, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
@@ -41,10 +42,33 @@ pub(super) struct Placed<'a> {
     pub paper: i32,
     /// None where the fonts at hand do not have it.
     pub glyph: Option<Glyph<'a>>,
+    /// The pixels its font's letters reach above the line.
+    pub ascent: i32,
     pub style: Style,
     /// Pixels the character is raised above the line.
     pub raised: i32,
     pub role: Role,
+    pub mark: Marked<'a>,
+}
+
+/// How accents and letters stand together.
+#[derive(Clone)]
+pub(super) enum Marked<'a> {
+    None,
+    /// An accent without a width over a character that is no letter: micas to
+    /// where it begins, and from there to the character.
+    Over { to: i32, on: i32 },
+    /// A letter with accents, moved this far to the right for them.
+    Under { moved: Both, accents: Vec<Accent<'a>> },
+}
+
+/// An accent on its letter, from where the letter's room begins and the line is.
+#[derive(Clone)]
+pub(super) struct Accent<'a> {
+    pub code: u16,
+    pub glyph: Glyph<'a>,
+    pub across: Both,
+    pub down: Both,
 }
 
 /// What a character is to its line.
@@ -66,8 +90,17 @@ struct Character {
     style: u16,
     paragraph: u16,
     fresh: bool,
-    /// An accent that stands over the next character.
-    over: bool,
+    stands: Stands,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Stands {
+    Alone,
+    /// An accent over the next character.
+    Over,
+    /// A letter that took its accents, zeros behind the last one. Of one that
+    /// has its accent in it there are none.
+    Under([u16; 3]),
 }
 
 pub(super) struct Line<'a> {
@@ -220,13 +253,11 @@ impl<'a> Layout<'a> {
         &self.resources.fonts
     }
 
-    /// The lines of a block that the screen shows. GlobalView for X stops at
-    /// the first that would begin behind the right margin; the others go on.
+    /// The lines of a block that the screen shows: those before the first that
+    /// would begin behind the right margin. Paper has them all.
     pub fn shown(&self, block: &Block) -> Result<Vec<Line<'a>>> {
         let mut lines = self.block(block)?;
-        if matches!(self.text.form, Form::Bytes) {
-            lines.truncate(lines.iter().take_while(|line| !line.paper.lost).count());
-        }
+        lines.truncate(lines.iter().take_while(|line| !line.paper.lost).count());
         Ok(lines)
     }
 
@@ -428,7 +459,7 @@ impl<'a> Layout<'a> {
             let end = tab.x + tab.width;
             let first = (tab.x.div_euclid(CELL) + 2) * CELL;
             let last = (end.div_euclid(CELL) - 1) * CELL;
-            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: micas(x), paper: micas(x + CELL), glyph, style, raised, role: Role::Dot }));
+            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: micas(x), paper: micas(x + CELL), glyph, ascent: self.ascent(&style), style, raised, role: Role::Dot, mark: Marked::None }));
         }
         dots
     }
@@ -483,19 +514,7 @@ impl<'a> Layout<'a> {
     /// The characters of a block that take part in its lines.
     fn characters(&self, items: &[Item], holder: Holder) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
-        let mut add = |code, style, paragraph, fresh| {
-            let over = xchar::stands_over(code);
-            let Some(accent) = characters.last_mut().filter(|c| c.over) else {
-                return characters.push(Character { code, style, paragraph, fresh, over });
-            };
-            if code == SPACE {
-                accent.over = false;
-            } else if let Some(one) = xchar::accented(accent.code, code) {
-                (accent.code, accent.over) = (one, false);
-            } else {
-                characters.push(Character { code, style, paragraph, fresh, over });
-            }
-        };
+        let mut add = |code, style, paragraph, fresh| characters.push(Character { code, style, paragraph, fresh, stands: Stands::Alone });
         for &item in items {
             match item {
                 Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
@@ -503,12 +522,56 @@ impl<'a> Layout<'a> {
                 Item::Block | Item::End | Item::Mark(..) => {}
             }
         }
-        characters
+        self.joined(&characters)
+    }
+
+    /// Accents come before their letter. Each letter takes its own.
+    fn joined(&self, characters: &[Character]) -> Vec<Character> {
+        let mut joined = Vec::with_capacity(characters.len());
+        let mut rest = characters;
+        while let Some((&first, others)) = rest.split_first() {
+            rest = others;
+            let next: Vec<u16> = std::iter::once(&first).chain(others).take(4).take_while(|c| c.style == first.style).map(|c| c.code).collect();
+            let face = self.text.styles.get(usize::from(first.style)).map(|style| self.placed(style).0);
+            let both = || accent::double(first.code, *next.get(1)?, face?).filter(|_| xchar::stands_over(first.code));
+            joined.push(if let Some((Letter { code, accents }, count)) = face.and_then(|face| accent::letter(&next, face)) {
+                rest = &others[count - 1..];
+                Character { code, stands: Stands::Under(accents), ..first }
+            } else if let Some(code) = both() {
+                rest = &others[1..];
+                Character { code, stands: Stands::Over, ..first }
+            } else {
+                Character { stands: if xchar::stands_over(first.code) { Stands::Over } else { Stands::Alone }, ..first }
+            });
+        }
+        joined
+    }
+
+    /// Where a letter and its accents go.
+    fn places(&self, style: &Style, code: u16, accents: [u16; 3], width: Both) -> Places {
+        let accent = |code| self.glyph(style, code).0.map_or([0; 2], |g| [g.width, g.mica]);
+        self.resources.accents.place(self.placed(style).0, Letter { code, accents }, width, accent)
+    }
+
+    fn mark(&self, style: &Style, c: &Character, width: Both) -> Marked<'a> {
+        match c.stands {
+            Stands::Alone => Marked::None,
+            Stands::Over => Marked::Over { to: 0, on: 0 },
+            Stands::Under(codes) => {
+                let places = self.places(style, c.code, codes, width);
+                let accents = codes.into_iter().zip(places.accents).filter_map(|(code, [across, down])| Some(Accent { code, glyph: self.glyph(style, code).0?, across, down }));
+                Marked::Under { moved: places.letter, accents: accents.collect() }
+            }
+        }
     }
 
     fn glyph(&self, style: &Style, code: u16) -> (Option<Glyph<'a>>, i32) {
         let (face, raised) = self.placed(style);
         (self.resources.fonts.glyph(face, shown(code)), raised)
+    }
+
+    fn ascent(&self, style: &Style) -> i32 {
+        self.glyph(style, SPACE).0.map_or(0, |g| g.ascent)
     }
 
     /// The faces nothing can be shown of, with characters in the text.
@@ -559,7 +622,7 @@ impl<'a> Layout<'a> {
         let mut ends: Vec<(usize, i32)> = Vec::new();
         let mut accents = 0;
         let mut at = begin;
-        while let Some(&Character { code, style, over, .. }) = text.get(at) {
+        while let Some(&Character { code, style, stands, .. }) = text.get(at) {
             let style = *self.text.styles.get(usize::from(style)).ok_or(DocumentError::Damaged("a character style"))?;
             match code {
                 NEW_PARAGRAPH if at == begin => {
@@ -586,7 +649,7 @@ impl<'a> Layout<'a> {
                         Along { mica: now.mica + micas(SHOWN), pixel: now.pixel + SHOWN }
                     };
                     let (glyph, raised) = self.glyph(&style, SPACE);
-                    line.push(Placed { code, at: Some(at), x: now.pixel, width: next.pixel - now.pixel, from: now.mica, paper: next.mica, glyph, style, raised, role: Role::Tab { dots } });
+                    line.push(Placed { code, at: Some(at), x: now.pixel, width: next.pixel - now.pixel, from: now.mica, paper: next.mica, glyph, ascent: self.ascent(&style), style, raised, role: Role::Tab { dots }, mark: Marked::None });
                     ends.push((at, now.mica));
                     now = next;
                     at += 1;
@@ -612,8 +675,9 @@ impl<'a> Layout<'a> {
             let end = now.mica + mica;
             if end > limit && !line.is_empty() {
                 // Two spaces at the end of a full line are passed over, and
-                // no more.
-                if code == SPACE {
+                // no more. One right behind accents on a letter is not.
+                let accented = line.last().is_some_and(|c| matches!(c.mark, Marked::Under { .. })) && fold.is_some();
+                if code == SPACE && !accented {
                     let fitted = line.len();
                     let line = Self::trimmed(line, 2);
                     let end = at - (fitted - line.len());
@@ -627,7 +691,7 @@ impl<'a> Layout<'a> {
                     if let (Some(style), Some(last)) = (hyphen, line.last()) {
                         let (glyph, raised) = self.glyph(&style, HYPHEN);
                         let width = glyph.map_or(0, |g| g.width);
-                        line.push(Placed { code: HYPHEN, at: None, x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, style, raised, role: Role::Text });
+                        line.push(Placed { code: HYPHEN, at: None, x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(&style), style, raised, role: Role::Text, mark: Marked::None });
                     }
                     return Ok((Self::trimmed(line, 2), next, End::Full));
                 }
@@ -636,12 +700,15 @@ impl<'a> Layout<'a> {
                 return Ok((line, ends.get(count).map_or(at, |&(next, _)| next), End::Full));
             }
             let role = if code == SPACE { Role::Pad } else { Role::Text };
-            // Accents stand over the middle of their letter.
-            for accent in line.iter_mut().rev().take(if over { 0 } else { accents }) {
-                accent.x += (width - accent.glyph.map_or(0, |g| g.width)) / 2;
+            // What is no letter has accents over its middle, but only on paper.
+            for accent in line.iter_mut().rev().take(if stands == Stands::Over { 0 } else { accents }) {
+                let printed = accent.glyph.map_or(0, |g| g.mica);
+                let to = (mica - printed) / 2;
+                accent.mark = Marked::Over { to, on: to - (mica - printed) };
             }
-            accents = if over { accents + 1 } else { 0 };
-            line.push(Placed { code, at: Some(at), x: now.pixel, width, from: now.mica, paper: now.mica + mica, glyph, style, raised, role });
+            accents = if stands == Stands::Over { accents + 1 } else { 0 };
+            let mark = self.mark(&style, &text[at], glyph.map_or([width, mica], |g| [g.width, g.mica]));
+            line.push(Placed { code, at: Some(at), x: now.pixel, width, from: now.mica, paper: now.mica + mica, glyph, ascent: self.ascent(&style), style, raised, role, mark });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
             at += 1;
@@ -670,7 +737,7 @@ impl<'a> Layout<'a> {
         let Some(style) = self.text.styles.get(usize::from(last.style)) else { return };
         let (glyph, raised) = self.glyph(style, HYPHEN);
         let width = glyph.map_or(0, |g| g.width);
-        line.push(Placed { code: HYPHEN, at: None, x: end.x + end.width, width, from: end.paper, paper: end.paper + glyph.map_or(0, |g| g.mica), glyph, style: *style, raised, role: Role::Text });
+        line.push(Placed { code: HYPHEN, at: None, x: end.x + end.width, width, from: end.paper, paper: end.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(style), style: *style, raised, role: Role::Text, mark: Marked::None });
     }
 
     /// The width of a hyphen on paper.
@@ -756,11 +823,13 @@ impl<'a> Layout<'a> {
 
     /// How wide a character is on the screen and on paper.
     fn widths(&self, c: &Character) -> Result<(i32, i32)> {
-        if c.over || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
+        if c.stands == Stands::Over || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
             return Ok((0, 0));
         }
         let style = self.text.styles.get(usize::from(c.style)).ok_or(DocumentError::Damaged("a character style"))?;
-        Ok(self.glyph(style, c.code).0.map_or_else(|| (missing(style), micas(missing(style))), |g| (g.width, g.mica)))
+        let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| [missing(style), micas(missing(style))], |g| [g.width, g.mica]);
+        let [width, mica] = if let Stands::Under(accents) = c.stands { self.places(style, c.code, accents, [width, mica]).width } else { [width, mica] };
+        Ok((width, mica))
     }
 
     /// A line without its last spaces, of which at most `most` go.

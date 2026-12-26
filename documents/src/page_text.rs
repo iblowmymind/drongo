@@ -1,6 +1,7 @@
 //! What a page of a document says, to find, select and copy.
+use super::accent::parts;
 use super::equation::{older_glyph, Piece, Unit};
-use super::layout::{shown, Layout, Placed, Role};
+use super::layout::{shown, Layout, Marked, Placed, Role};
 use super::place::{Block, Item, Placing};
 use super::reading::{Line, MOST};
 use super::shape::Point;
@@ -31,7 +32,11 @@ fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Option<Line> {
             accents.push(accent);
             continue;
         }
-        for one in std::iter::once(spelled(c.code)).chain(accents.drain(..).rev()).nfc() {
+        let own: Vec<char> = match &c.mark {
+            Marked::Under { accents, .. } => accents.iter().flat_map(|accent| parts(accent.code)).filter_map(unicode::accent).collect(),
+            Marked::None | Marked::Over { .. } => Vec::new(),
+        };
+        for one in std::iter::once(spelled(c.code)).chain(accents.drain(..).rev()).chain(own.into_iter().rev()).nfc() {
             text.push(one);
             ends.push((c.x + c.width - begin) as f32);
         }

@@ -1,10 +1,11 @@
 //! What a page being written has set so far, so that nothing is set twice.
+use super::super::layout::{Marked, Placed};
 use super::super::screen_font::Face;
 use super::super::imager::Shade;
 use super::super::stroke::{BLACK, WHITE};
 use super::super::text::{Tone, Underline, WHOLE};
 use super::master::{op, variable, Master};
-use super::{typeface, Colors, Printing};
+use super::{printed, typeface, Colors, Printing};
 
 /// The styles after these do not have their fonts made before the first page.
 const MOST_STYLES: usize = 37;
@@ -735,18 +736,82 @@ impl Press {
         self.text.push(code);
     }
 
+    /// A character of a line, with its accents.
+    pub fn placed(&mut self, c: &Placed<'_>) {
+        let code = printed(c.code);
+        match &c.mark {
+            Marked::None => self.character(code),
+            Marked::Over { to, on } => {
+                if *to != 0 || self.raised != 0 {
+                    self.show();
+                }
+                if self.text.is_empty() {
+                    self.begin();
+                }
+                self.lower(-self.raised);
+                for (x, code) in [(*to, Some(code)), (-c.glyph.map_or(0, |g| g.mica), None), (*on, None)] {
+                    if x != 0 {
+                        self.out.put(&[x, 0], op::SETXYREL);
+                    }
+                    if let Some(code) = code {
+                        self.character(code);
+                        self.string();
+                    }
+                }
+                self.lower(self.raised);
+            }
+            Marked::Under { accents, .. } if accents.is_empty() && self.raised == 0 => self.character(code),
+            Marked::Under { moved, accents } => {
+                if self.raised != 0 || moved[1] != 0 {
+                    self.show();
+                }
+                if self.text.is_empty() {
+                    self.begin();
+                }
+                self.lower(-self.raised);
+                self.go_on(moved[1], 0);
+                self.character(code);
+                let (mut x, mut y) = (moved[1] + c.glyph.map_or(0, |g| g.mica), 0);
+                for accent in accents {
+                    self.string();
+                    self.go_on(accent.across[1] - x, accent.down[1] - y);
+                    self.character(printed(accent.code));
+                    (x, y) = (accent.across[1] + accent.glyph.mica, accent.down[1]);
+                }
+                let end = (c.paper - c.from - x, -y);
+                if end != (0, 0) || self.raised != 0 {
+                    self.string();
+                }
+                self.go_on(end.0, end.1);
+                self.lower(self.raised);
+            }
+        }
+    }
+
+    fn go_on(&mut self, x: i32, y: i32) {
+        match (x, y) {
+            (0, 0) => {}
+            (x, 0) => self.out.put(&[x], op::SETXREL),
+            (x, y) => self.out.put(&[x, y], op::SETXYREL),
+        }
+    }
+
     /// Puts out the characters so far.
     pub fn show(&mut self) {
         if !self.text.is_empty() {
             self.lower(-self.raised);
-            if self.has_colors() {
-                self.color(self.tint);
-            }
-            self.out.string(&std::mem::take(&mut self.text));
-            self.out.op(op::SHOW);
-            self.character_set = 0;
+            self.string();
             self.lower(self.raised);
         }
+    }
+
+    fn string(&mut self) {
+        if self.has_colors() {
+            self.color(self.tint);
+        }
+        self.out.string(&std::mem::take(&mut self.text));
+        self.out.op(op::SHOW);
+        self.character_set = 0;
     }
 
     /// Tells whoever prints the document that something is missing.

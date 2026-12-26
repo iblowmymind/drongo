@@ -465,6 +465,8 @@ pub(crate) mod made {
         Arc { corners: [f32; 6], from: [f32; 2], to: [f32; 2], dash: f32 },
         /// Where the text "ab" stands.
         Text([f32; 4]),
+        /// The same with a black border, two points wide.
+        Framed([f32; 4]),
         /// Where a picture, all black, stands.
         Image([f32; 4]),
     }
@@ -530,11 +532,12 @@ pub(crate) mod made {
                 Form::Area { dark, .. } => (*dark, 1.0),
                 Form::Point { dark, width, .. } => (*dark, *width),
                 Form::Outline { .. } | Form::Line { .. } | Form::Arc { .. } | Form::Half { .. } => (BLACK, 1.0),
-                Form::Text(_) | Form::Image(_) => (0, 1.0),
+                Form::Text(_) | Form::Framed(_) | Form::Image(_) => (0, 1.0),
             };
             let stroke = match form {
                 Form::Line { width, dash, .. } => Some((*width, *dash)),
                 Form::Outline { width, .. } => Some((*width, 0.0)),
+                Form::Framed(_) => Some((2.0, 0.0)),
                 Form::Half { line, .. } if *line > 0.0 => Some((*line, 0.0)),
                 Form::Arc { dash, .. } => Some((1.0, *dash)),
                 _ => None,
@@ -564,7 +567,7 @@ pub(crate) mod made {
                 Form::Area { corners, .. } | Form::Outline { corners, .. } => (3, reals(corners)),
                 Form::Point { at, .. } => (0, reals(at)),
                 Form::Line { ends, .. } => (1, reals(ends)),
-                Form::Text(corners) => (10, [reals(corners), vec![label]].concat()),
+                Form::Text(corners) | Form::Framed(corners) => (10, [reals(corners), vec![label]].concat()),
                 Form::Image(corners) => (11, [reals(corners), vec![held]].concat()),
                 Form::Arc { corners, from, to, .. } => {
                     let arc = words.len();
@@ -986,6 +989,16 @@ pub(crate) mod made {
     /// above the baseline; the space's is empty, and `~` is not there.
     pub fn pictures(family: u16, width: u8, mica: u16) -> Vec<u8> {
         with_sets(family, USUAL, width, mica)
+    }
+
+    /// A file that holds this font two times.
+    pub fn twice(font: &[u8]) -> Vec<u8> {
+        let mut file = font[..28].to_vec();
+        file[7] = 2;
+        file[25] = 16;
+        file.extend([0, 16, 0, 0]);
+        file.extend(&font[28..]);
+        file
     }
 
     /// The same without the hyphen and the wild card.
@@ -1520,6 +1533,14 @@ fn pictures_of_a_font_come_before_its_widths_in_either_order() {
     let [paper, own] = [widths(1, TEN), pictures(1, 10, TEN)];
     let other = pictures(2, 8, TEN);
     for fonts in [[other.clone(), paper.clone(), own.clone()], [own, other, paper]] {
+        assert_eq!(drawn(&document("|ab", LEFT, 1), &fonts), [vec![10, 20]]);
+    }
+}
+
+#[test]
+fn of_two_fonts_of_one_look_the_one_in_a_file_with_others_comes_first() {
+    let [windows, other] = [pictures(1, 9, TEN), pictures(1, 10, TEN)];
+    for fonts in [[windows.clone(), made::twice(&other)], [made::twice(&other), windows]] {
         assert_eq!(drawn(&document("|ab", LEFT, 1), &fonts), [vec![10, 20]]);
     }
 }
@@ -2115,6 +2136,21 @@ fn a_round_end_goes_half_its_width_beyond_a_line_and_narrows() {
 }
 
 #[test]
+fn a_line_without_length_is_a_dot_if_its_ends_have_a_shape() {
+    let dark = |cap| traced(&[(8.0, 8.0), (8.0, 8.0)], false, pen::Line { width: 6.0, cap, join: pen::Join::Cut, dashes: &[] }).iter().map(|row| row.matches('#').count()).sum::<usize>();
+    let [flat, round, square] = [pen::Cap::Flat, pen::Cap::Round, pen::Cap::Square].map(dark);
+    assert_eq!((flat, square), (0, 36));
+    assert!((20..36).contains(&round), "{round}");
+}
+
+#[test]
+fn a_closed_line_goes_back_to_where_it_began_and_is_printed_without_the_way_back() {
+    let near = [(4.0, 4.0), (18.0, 4.0), (18.0, 12.0), (4.001, 4.001)].map(|(x, y)| pen::Spot::new(x, y));
+    let path = pen::Path::closed(near[0], &near[1..]);
+    assert_eq!(path.flat(1).steps.len(), path.steps.len());
+}
+
+#[test]
 fn a_dash_goes_on_around_a_corner() {
     let line = pen::Line { width: 2.0, cap: pen::Cap::Flat, join: pen::Join::Cut, dashes: &[6.0, 4.0] };
     let rows = traced(&[(2.0, 3.0), (15.0, 3.0), (15.0, 15.0)], false, line);
@@ -2320,9 +2356,9 @@ fn on_globalview_for_x_the_border_of_a_rectangle_keeps_a_width_a_little_above_on
 }
 
 #[test]
-fn a_text_without_any_room_is_shown_letter_by_letter_but_not_on_globalview_for_x() {
+fn a_line_that_begins_behind_its_right_margin_is_not_shown() {
     let shown = |file: &[u8]| Document::open(file).unwrap().text(0, &Resources::default()).unwrap().len();
-    assert_eq!([shown(&made::no_room("ab")), shown(&made::in_bytes(&made::no_room("ab")))], [2, 0]);
+    assert_eq!([shown(&made::no_room("ab")), shown(&made::in_bytes(&made::no_room("ab")))], [0; 2]);
     assert_eq!(shown(&made::in_bytes(&made::document("ab", made::LEFT, 1))), 1);
 }
 

@@ -77,6 +77,7 @@ pub fn fonts(c: &Call) -> Answer {
                 Content::Dictionary(language) => json!({ "language": language }),
                 Content::Icons(count) => json!({ "icons": count }),
                 // Shown like a family of fonts, which it is much like.
+                Content::Accents => json!({"families": ["Accents"], "sizes": [], "styles": [], "borrowed": false}),
                 Content::Points => json!({"families": ["Illustration Points"], "sizes": [], "styles": [], "borrowed": false}),
             };
             if let Some(o) = v.as_object_mut() {
@@ -101,7 +102,7 @@ pub fn font_add(c: &Call) -> Answer {
         StoreError::NothingFound => refused("There are no screen fonts or icons in it."),
         e @ (StoreError::NoSuchFile | StoreError::Io(_)) => refused(e.to_string()),
     })?;
-    Ok(json!({"fonts": added.fonts + added.points, "dictionaries": added.dictionaries, "icons": added.icons, "known": added.known}))
+    Ok(json!({"fonts": added.fonts + added.points + added.accents, "dictionaries": added.dictionaries, "icons": added.icons, "known": added.known}))
 }
 
 pub fn font_delete(c: &Call) -> Answer {

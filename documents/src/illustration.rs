@@ -450,12 +450,12 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 let path = Path { start: self.spot(from), steps: vec![Step::Line(self.spot(to))], closed: false };
                 self.line(Traced { single: true, path, ends: [from, to], beside: [to, from], centers: [None; 2] });
             }
-            2 => self.rectangle(place(0)?, place(1)?, I::border),
+            2 => self.rectangle(place(0)?, place(1)?, I::border, None),
             3 => {
                 let corners = [place(0)?, place(1)?, place(2)?];
                 let upright = |a: Place, b: Place| alike(a.x, b.x) || alike(a.y, b.y);
                 if upright(corners[0], corners[1]) && upright(corners[1], corners[2]) {
-                    self.rectangle(corners[0], corners[2], |width| width.max(I::LEAST));
+                    self.rectangle(corners[0], corners[2], |width| width.max(I::LEAST), None);
                 } else {
                     let corners = self.view.corners(corners).map(|p| self.inside(p));
                     self.shape(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner);
@@ -484,18 +484,16 @@ impl<I: Imager> Drawing<'_, '_, I> {
             8 => self.ellipse([place(0)?, place(1)?, place(2)?]),
             10 => {
                 let corners = [place(0)?, place(1)?];
-                self.rectangle(corners[0], corners[1], I::border);
                 // The text begins inside of its margins.
                 let [left, _, top, _] = self.looks.margins;
                 let (x, y) = self.point(Place { x: corners[0].x + left, y: corners[0].y - top });
                 let around = self.area(corners);
-                (self.show)(self.imager.page(), Held::Text { node: Ref(r.word(at + 15)?), x, y, around });
+                self.rectangle(corners[0], corners[1], I::border, Some(Held::Text { node: Ref(r.word(at + 15)?), x, y, around }));
             }
             11 => {
                 let corners = [place(0)?, place(1)?];
-                self.rectangle(corners[0], corners[1], I::border);
                 let area = self.area(corners);
-                (self.show)(self.imager.page(), Held::Image { node: Ref(r.word(at + 15)?), area });
+                self.rectangle(corners[0], corners[1], I::border, Some(Held::Image { node: Ref(r.word(at + 15)?), area }));
             }
             _ => {}
         }
@@ -722,15 +720,35 @@ impl<I: Imager> Drawing<'_, '_, I> {
     }
 
     fn shape(&mut self, path: &Path<I::Spot>, cap: Cap, join: Join) {
+        self.around(path, cap, join, None);
+    }
+
+    fn hold(&mut self, held: Option<Held>) {
+        if let Some(held) = held {
+            (self.show)(self.imager.page(), held);
+        }
+    }
+
+    /// A shape around what it holds.
+    fn around(&mut self, path: &Path<I::Spot>, cap: Cap, join: Join, held: Option<Held>) {
         if self.looks.inside.shown() {
             self.imager.fill(path, Ink::Inside(self.looks.inside));
         }
+        self.hold(held);
         if self.drawn() {
             self.stroke(path, cap, join);
         }
     }
 
-    fn rectangle(&mut self, a: Place, b: Place, border: fn(f32) -> f32) {
+    /// A rectangle around what it holds, which is below its border on the
+    /// screen and above it on paper.
+    fn rectangle(&mut self, a: Place, b: Place, border: fn(f32) -> f32, held: Option<Held>) {
+        let (below, above) = if I::PAPER { (None, held) } else { (held, None) };
+        self.boxed([a, b], border, below);
+        self.hold(above);
+    }
+
+    fn boxed(&mut self, [a, b]: [Place; 2], border: fn(f32) -> f32, held: Option<Held>) {
         let [a, b] = [self.view.at(a), self.view.at(b)];
         let (x, y) = (a[0].min(b[0]), a[1].min(b[1]));
         let (width, height) = ((a[0] - b[0]).abs(), (a[1] - b[1]).abs());
@@ -739,17 +757,19 @@ impl<I: Imager> Drawing<'_, '_, I> {
             let (right, bottom) = (a[0].max(b[0]), a[1].max(b[1]));
             let mut corners = [[x, bottom], [x, y], [right, y], [right, bottom]].map(|at| I::spot(at, [0.0; 2]));
             corners.rotate_left(I::FIRST);
-            return self.shape(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner);
+            return self.around(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner, held);
         }
         let thick = if self.looks.outline.width == 0.0 { 0.0 } else { border(self.width()) };
         let half = thick / 2.0;
         let ink = Ink::Line(self.looks.outline.shade);
         if style == Style::Whole && (width <= thick || height <= thick) {
+            self.hold(held);
             return self.imager.rectangle([x - half, y - half], [width + thick, height + thick], ink);
         }
         if self.looks.inside.shown() {
             self.imager.rectangle([x, y], [width, height], Ink::Inside(self.looks.inside));
         }
+        self.hold(held);
         if style == Style::Whole && thick > 0.0 {
             let (left, top) = (x - half, y - half);
             self.imager.rectangle([left, top], [width + thick, thick], ink);

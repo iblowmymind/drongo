@@ -2,6 +2,7 @@
 //! files they shipped in: GlobalView's application files, images of discs and
 //! floppies, and the compressed files of GlobalView for Windows. A font begins
 //! with a mark and tells its length, so it is found wherever it is stored whole.
+use super::accent::Accents;
 use super::{icon, Lexicon, Points, ScreenFonts};
 
 /// More than the largest compressed file of any version unpacks to.
@@ -17,6 +18,8 @@ pub(super) enum Kind {
     Icons,
     /// The small points of illustrations.
     Points,
+    /// Where accents go on letters.
+    Accents,
 }
 
 /// All of these in a file.
@@ -28,6 +31,11 @@ pub(super) fn extract(bytes: &[u8]) -> Vec<(Kind, Vec<u8>)> {
         let (file, after) = unpack(&rest[next + COMPRESSED.len()..]);
         scan(&file, &mut found);
         rest = after;
+    }
+    // There are sixteen small ones, which are stored as one.
+    let accents: Vec<_> = found.extract_if(.., |(kind, _)| *kind == Kind::Accents).flat_map(|(_, file)| file).collect();
+    if !accents.is_empty() {
+        found.push((Kind::Accents, accents));
     }
     found
 }
@@ -45,7 +53,7 @@ fn scan(bytes: &[u8], found: &mut Vec<(Kind, Vec<u8>)>) {
         let rest = &bytes[at..];
         let icons = || Some((Kind::Icons, &rest[..icon::length(rest)?]));
         let points = || Points::table(rest).map(|table| (Kind::Points, table));
-        match font(rest, &mut left).or_else(|| dictionary(rest)).or_else(icons).or_else(points) {
+        match font(rest, &mut left).or_else(|| accents(rest, &mut left)).or_else(|| dictionary(rest)).or_else(icons).or_else(points) {
             Some((kind, file)) => {
                 at += file.len();
                 found.push((kind, file.to_vec()));
@@ -84,6 +92,12 @@ fn font<'a>(bytes: &'a [u8], left: &mut usize) -> Option<(Kind, &'a [u8])> {
     *left = left.checked_sub(len)?;
     ScreenFonts::default().add(file).ok().filter(|&fonts| fonts > 0)?;
     Some((Kind::Font, file))
+}
+
+/// The table of where accents go that begins here, if one does.
+fn accents<'a>(bytes: &'a [u8], left: &mut usize) -> Option<(Kind, &'a [u8])> {
+    *left = left.checked_sub(Accents::looked_at(bytes))?;
+    Accents::file(bytes).map(|file| (Kind::Accents, file))
 }
 
 /// The dictionary that begins here, if one does.

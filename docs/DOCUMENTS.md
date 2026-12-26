@@ -77,36 +77,36 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 | Align 1, Lines 9, Hyphens 1 | alignment, justifying, margins, spaces and line heights of paragraphs, hyphenation | 0 of 484,704 on each |
 | Tabs 1 to 4 | left, centered, right and decimal tabs, and the default ones | 0 of 484,704 on each |
 | Faces 2, Width 1 | typefaces, letter widths and weights | 0 of 484,704 on each |
-| Colors 1, Colors 2, Palette 1 to 6 | 1,944 colors of text and highlights, shown as the nearest of the screen's 192 | 0 of 484,704 on each |
-| Characters in codes | field marks, control codes | 812 of 484,704 |
-| Accents 1 | every accent over every letter | 2,115 of 484,704 |
-| Faces 1 | typefaces; Titan is missing from the fonts we compare with | 4,103 of 484,704 |
+| Colors 1, Colors 2, Palette 1 to 6 | 1,944 colors of text and highlights, shown as the nearest of the screen's 192 | 0 of 484,704 on each but Palette 5, where one color of 320 is another green |
+| Characters in codes | field marks, control codes | 98 of 484,704, one page mark |
+| Accents 1 | every accent over every letter | 0 of 484,704 |
+| Faces 1 | typefaces | 0 of 484,704 |
 | Lines 1 | level and upright lines: every width, style and end | 0 of 484,704 |
 | Rectangles | every width, style, gray, texture and color | 0 of 484,704 |
 | Points | every size and style | 0 of 484,704 |
-| Slices | pieces of pies, whole circles, hollow and filled | 1 of 484,704 |
-| Line ends | arrows, rounds and squares on lines in every direction | 2 of 484,704 |
-| Triangles | every width, style and gray | 2 of 484,704 |
-| Curves | sharp and flat, every style and end | 3 of 484,704 |
-| Ellipses | circles and ellipses, every width, style and gray | 7 of 484,704 |
-| Fills | colored grays, and textures over them, in every shape | 8 of 484,704 |
-| Lines 2 | 144 slanted solid lines | 24 of 484,704 |
-| Lines 3 | slanted dashed, dotted, broken and double lines | 25 of 484,704 |
+| Slices | pieces of pies, whole circles, hollow and filled | 0 of 484,704 |
+| Line ends | arrows, rounds and squares on lines in every direction | 0 of 484,704 |
+| Triangles | every width, style and gray | 0 of 484,704 |
+| Curves | sharp and flat, every style and end | 0 of 484,704 |
+| Ellipses | circles and ellipses, every width, style and gray | 0 of 484,704 |
+| Fills | colored grays, and textures over them, in every shape | 0 of 484,704 |
+| Lines 2 | 144 slanted solid lines | 0 of 484,704 |
+| Lines 3 | slanted dashed, dotted, broken and double lines | 0 of 484,704 |
 
-The pages from Text 1 on are test documents made for this check. The pixels that still differ are single ones, at the start of slanted edges that fall exactly between two pixels, and two dots of dotted ellipses. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
+The pages from Text 1 on are test documents made for this check. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
 
 Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. In illustrations: wavy lines and bitmaps are missing, and slanted wide lines still differ by a few pixels. Not done yet: buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
 
 ## The sample documents that ship with the software
 
-Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others, which converts older documents as it opens them and shows the upper left 688 by 950 pixels of a page. "Identical" means that no pixel of what it shows differs, on any page.
+Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others, which converts older documents as it opens them and shows the upper left 688 by 950 pixels of a page. "Identical" means that no pixel of what it shows differs, on any page. Documents with pages wider than that are being photographed again with the window over the whole screen: of the 160 done so far every page that GVWin draws is the same over its whole width, but for one pixel at the top of a dashed circle.
 
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 181 | 937 | 934 |
-| XWS 3.x | 333 | 333 | 332 | 324 | 864 | 856 |
-| GVWin 1.x | 217 | 217 | 217 | 213 | 510 | 506 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 182 | 937 | 935 |
+| XWS 3.x | 333 | 333 | 332 | 327 | 864 | 859 |
+| GVWin 1.x | 217 | 217 | 217 | 214 | 510 | 507 |
 | GVWin 2.x | 172 | 172 | 172 | 172 | 417 | 417 |
 | GVX 1.x | 197 | 197 | 196 | 195 | 397 | 396 |
 | GVX 2.x | 88 | 88 | 88 | 84 | 238 | 233 |
@@ -121,9 +121,9 @@ GVX draws the drawings of Pro Illustrator in its own way, and a document that GV
 
 ### The same documents printed
 
-Of our own 38 test documents 36 print the same in color, among them all with lines, fills, curves, slices, points, tabs, leaders, faces, colors and highlights. The other two hold accents without a letter of their own.
+Of our own 38 test documents 36 print the same in color, among them all with lines, fills, curves, slices, points, tabs, leaders, faces, colors and highlights. The other two hold accents without a letter behind them.
 
-GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of 641 pages, 568 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
+GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. Every accent over letters, in six fonts and ten sizes, two and three on one letter, raised, lowered, underlined and before what is no letter, was compared on four pages of our own: GVWin shows the same pixels and prints the same operators and numbers. Where an accent goes is in tables of the workstation's software, which are taken from its discs with the fonts. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of 641 pages, 568 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
 
 XWS 3.2 printed its own samples to Drongo, the DocuTeam diagrams among them. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 865 pages of 331 documents 837 have no dot farther than 4 from one of ours. The other 28 were looked at one kind at a time, and each kind belongs to that machine or to XWS, not to the document: 8 pages want the typefaces Terminal and Optima, which our XWS lacked, and 2 want its hyphenation dictionary, so lines break elsewhere; on 10 XWS shifts a line or drops its last letters where the text goes on in the next part of the file; on 4 it joins corners and spaces dashes in another way than GVWin, which we follow; one text that reaches out of its drawing is left out; and 3 pages differ by 1, 4 and 12 dots.
 
@@ -151,7 +151,7 @@ A document of our own made in XWS 3.2 holds roots with and without a degree, one
 
 | Came with | Black and white | Identical | Color | Identical |
 |---|---|---|---|---|
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 182 | 184 | 182 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 183 | 184 | 182 |
 | XWS 3.x | 333 | 310 | 333 | 312 |
 | GVWin 1.x | 217 | 217 | 217 | 217 |
 | GVWin 2.x | 172 | 172 | 172 | 172 |
