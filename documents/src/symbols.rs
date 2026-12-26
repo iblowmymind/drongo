@@ -105,6 +105,12 @@ const ROWS: usize = LARGEST * (LARGEST + 1) / 2;
 /// The looks in the order of the software's table.
 const LOOKS: [u8; 27] = [1, 8, 0, 7, 3, 10, 2, 9, 20, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17, 19, 21, 22, 23, 18, 24, 25, 26];
 
+/// Whether Pro Illustrator had pictures of this look from the beginning. For
+/// ViewPoint it draws small points of the others like large ones.
+pub(super) fn is_early(look: u8) -> bool {
+    LOOKS[..9].contains(&look)
+}
+
 /// The pictures of small points, which Pro Illustrator's software holds.
 /// Without them a small point is drawn like a large one.
 #[derive(Debug, Default)]

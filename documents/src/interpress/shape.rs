@@ -137,7 +137,6 @@ impl Press {
             Shape::Ellipse { area, width, line, fill } => {
                 let ellipse = Ellipse { area: Area { x: area.x + x, y: area.y + y, ..area }, width, line };
                 // Of a gray no white is printed under the dots.
-                let fill = fill.map(|fill| Fill { ground: fill.ground.filter(|_| !fill.gray), ..fill });
                 self.ellipse(ellipse, clip, Paint::new(fill, self));
             }
             Shape::Curve { from, control, to, sharpness, line, ends } => {

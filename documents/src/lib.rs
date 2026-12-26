@@ -70,10 +70,10 @@ use illustration::{Held, Illustrations};
 use image::{Framed, Images};
 use layout::{Layout, Sizes};
 use place::{Block, Item, Placing};
-use shape::{Mark, Point};
+use shape::Point;
 use stroke::Area;
-use text::{Form, Text};
-use trace::{Divide, Tracer};
+use text::Text;
+use trace::Tracer;
 use zone::{Node, Page, Zone};
 
 /// Why a document cannot be shown.
@@ -311,7 +311,7 @@ impl Document {
                 }
                 Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) => {}
                 Item::Background { area, color, .. } => picture.fill(area, self.text.color(color)),
-                Item::Border(border) => picture.areas(border.areas(), self.text.color(border.stroke.color)),
+                Item::Border(border) => picture.areas(border.areas(self.text.form), self.text.color(border.stroke.color)),
                 Item::Rule(rule) => picture.areas(rule.areas(), self.text.color(rule.stroke.color)),
                 Item::Corner(Point { x, y }, color) => picture.set(x, y, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
@@ -337,11 +337,7 @@ impl Document {
                 }
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
                 Item::Shape { shape, x, y } => {
-                    let (tips, divide): (_, Divide) = match self.text.form {
-                        Form::Bytes => (Mark::Square, |a, b| a / b),
-                        Form::Short | Form::Words => (Mark::Round, i64::div_euclid),
-                    };
-                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), tips, divide }.draw(&shape);
+                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), form: self.text.form }.draw(&shape);
                 }
             }
         }

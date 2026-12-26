@@ -5,7 +5,7 @@ use super::accent::{self, Both, Letter, Places};
 use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
@@ -118,6 +118,7 @@ pub(super) struct Line<'a> {
     /// Where it begins with the space before its paragraph.
     pub top: i32,
     pub paper: Paper,
+    pub form: Form,
 }
 
 /// A line as it is printed.
@@ -289,7 +290,7 @@ impl<'a> Layout<'a> {
         if let Some(Item::Character { paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
             let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at), block.holder))? } else { None };
-            let mut line = Self::empty(block, paragraph, block.y + block.top, hung, if own.len() == 1 { End::Full } else { End::Ended });
+            let mut line = self.empty(block, paragraph, block.y + block.top, hung, if own.len() == 1 { End::Full } else { End::Ended });
             line.paper.looks = self.marks(own);
             lines.push(line);
         }
@@ -313,13 +314,13 @@ impl<'a> Layout<'a> {
         // It leaves an empty line if its paragraph ends with it.
         if at == 1 && text.get(1).is_some_and(|c| c.code == NEW_PARAGRAPH) {
             let paragraph = self.paragraph(&text[0])?;
-            lines.push(Self::empty(block, paragraph, y, hung, End::Ended));
+            lines.push(self.empty(block, paragraph, y, hung, End::Ended));
             y += paragraph.line_height + paragraph.after;
             hung = None;
         }
         if let Some(&Item::Character { paragraph, .. }) = self.text.left_over(block.at) {
             let paragraph = self.text.paragraphs.get(usize::from(paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
-            lines.push(Self::empty(block, paragraph, y, None, End::Ended));
+            lines.push(self.empty(block, paragraph, y, None, End::Ended));
             y += paragraph.line_height + paragraph.after;
         }
         while at < text.len() && lines.len() < block.lines {
@@ -370,7 +371,7 @@ impl<'a> Layout<'a> {
             if let (End::Full, Some(width), None, SPACE, Some(last @ Placed { role: Role::Text, .. })) = (end, paper.width.as_mut().filter(|_| tabbed), paper.spaces, text[next - 1].code, line.last()) {
                 *width += (micas(limits.right) - last.paper).max(0);
             }
-            Self::align(&mut line, paragraph, limits.right, end);
+            self.align(&mut line, paragraph, limits.right, end);
             let dots = self.dots(&line);
             line.extend(dots);
             let top = y;
@@ -379,11 +380,11 @@ impl<'a> Layout<'a> {
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper, form: self.text.form });
             y += height;
             if leaves {
                 let open = !block.breaks && next == text.len();
-                let mut empty = Self::empty(block, paragraph, y, hung, if open { End::Open } else { End::Ended });
+                let mut empty = self.empty(block, paragraph, y, hung, if open { End::Open } else { End::Ended });
                 empty.paper.looks = self.looks(&[], &text, shown..next);
                 lines.push(empty);
                 y += height;
@@ -395,11 +396,11 @@ impl<'a> Layout<'a> {
         }
         // ViewPoint puts out the line between the new lines of two blocks.
         if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint() && !block.breaks, lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
-            lines.push(Self::empty(block, self.paragraph(last)?, y, hung, End::Full));
+            lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Full));
         }
         // Two anchors that ask for a new page have a line of their own.
         if let (true, [.., Item::Mark(Mark::Anchor, _), Item::Mark(Mark::Anchor, _)], Some(last)) = (block.breaks && lines.len() + 1 == block.lines, self.text.block(block.at), text.last()) {
-            lines.push(Self::empty(block, self.paragraph(last)?, y, hung, End::Full));
+            lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Full));
         }
         let height = y - block.y - block.top;
         if let Some(line) = lines.first_mut() {
@@ -410,18 +411,18 @@ impl<'a> Layout<'a> {
             let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
             match lines.first_mut() {
                 Some(line) => line.paper.looks.splice(0..0, looks).for_each(drop),
-                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() } }),
+                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() }, form: self.text.form }),
             }
         }
         Ok(Laid { lines, height })
     }
 
     /// A line with nothing in it.
-    fn empty(block: &Block, paragraph: &Paragraph, y: i32, hung: Option<Along>, end: End) -> Line<'a> {
+    fn empty(&self, block: &Block, paragraph: &Paragraph, y: i32, hung: Option<Along>, end: End) -> Line<'a> {
         let limits = block.limits(paragraph);
         let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
         let height = paragraph.line_height;
-        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: Self::printed(&[], start, paragraph, limits.right, end) }
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: Self::printed(&[], start, paragraph, limits.right, end), form: self.text.form }
     }
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {
@@ -881,18 +882,21 @@ impl<'a> Layout<'a> {
 
     /// Spreads the spaces of a full line, or puts the line where the
     /// paragraph wants it.
-    fn align(line: &mut [Placed<'a>], paragraph: &Paragraph, right: i32, end: End) {
+    fn align(&self, line: &mut [Placed<'a>], paragraph: &Paragraph, right: i32, end: End) {
         let Some(last) = line.last() else { return };
         let extra = right - (last.x + last.width);
         let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
-        let pads = line[begin..].iter().filter(|c| c.role == Role::Pad).count() as i32;
+        // In ViewPoint a space that ends the line stays as wide as it is.
+        let hangs = self.text.form.is_viewpoint() && end == End::Full && line.last().is_some_and(|c| c.role == Role::Pad);
+        let stretched = line.len() - usize::from(hangs);
+        let pads = line[begin..stretched].iter().filter(|c| c.role == Role::Pad).count() as i32;
         if pads > 0 && (extra < 0 || paragraph.justified && end == End::Full) {
             let (each, more) = (extra.div_euclid(pads), extra.rem_euclid(pads));
             let mut moved = 0;
             let mut pad = 0;
             for c in &mut line[begin..] {
                 c.x += moved;
-                if c.role == Role::Pad {
+                if c.role == Role::Pad && pad < pads {
                     // The first pads take the pixels left over.
                     let wider = each + i32::from(pad < more);
                     c.width += wider;

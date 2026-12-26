@@ -414,13 +414,15 @@ impl Press {
                 self.around(middle, Pen::new(self.grid(), stroke.width, stroke.pattern, stroke.color, clip));
             }
             (edge @ (Edge::Table | Edge::DottedTable), _) => {
-                /// As wide as the number that a dotted look has.
-                const DOTTED: i32 = 4;
-                let ((width, out), Area { x, y, .. }) = (if edge == Edge::Table { (stroke.width, 0) } else { (DOTTED, 1) }, area);
+                let (width, out, Area { x, y, width: across, height }) = if edge == Edge::Table {
+                    (stroke.width, 0, area)
+                } else {
+                    let (stroke, area) = border.dotted();
+                    (stroke.width, 1, area)
+                };
                 let pen = Pen::new(self.grid(), width, stroke.pattern, stroke.color, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
-                let Area { x, y, width, height } = Area { x: x - out, y: y - out, width: area.width + 3 * out, height: area.height + 3 * out };
-                let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + width, y }]);
-                let [right, left] = [x + width, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
+                let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + across, y }]);
+                let [right, left] = [x + across, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
                 for [from, to] in [top, bottom, right, left] {
                     pen.alone(self, from, to, [End::Square; 2]);
                 }

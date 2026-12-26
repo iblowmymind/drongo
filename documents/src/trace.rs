@@ -4,6 +4,7 @@
 use super::draw::{Paint, Picture};
 use super::shape::{End, Fill, Head, Line, Mark, Point, Shape};
 use super::stroke::{Area, Pattern};
+use super::text::Form;
 
 /// More steps than a curve takes across the largest page.
 const STEPS: usize = 20_000;
@@ -14,6 +15,8 @@ const WIDEST: i32 = 6;
 /// What counts as well in the length of a whole line and of a dash, in eighths.
 const WHOLE: i32 = 5;
 const DASH: i32 = 4;
+/// The same of a dashed line that ViewPoint draws whole.
+const FULL: i32 = 8;
 
 fn point(x: i32, y: i32) -> Point {
     Point { x, y }
@@ -573,14 +576,27 @@ pub(super) struct Tracer<'a> {
     /// pixels goes to the one farther from that corner.
     pub origin: Point,
     pub color: &'a dyn Fn(u16) -> [u8; 3],
-    /// What a curve with round ends has at them: a round dot, but a square
-    /// one on GlobalView for X.
-    pub tips: Mark,
-    /// Toward 0 on GlobalView for X, down elsewhere.
-    pub divide: Divide,
+    pub form: Form,
 }
 
 impl Tracer<'_> {
+    /// What a curve with round ends has at them: a round dot, but a square
+    /// one on GlobalView for X.
+    fn tips(&self) -> Mark {
+        match self.form {
+            Form::Bytes => Mark::Square,
+            Form::Short | Form::Words => Mark::Round,
+        }
+    }
+
+    /// Toward 0 on GlobalView for X, down elsewhere.
+    fn divide(&self) -> Divide {
+        match self.form {
+            Form::Bytes => |a, b| a / b,
+            Form::Short | Form::Words => i64::div_euclid,
+        }
+    }
+
     fn fill(&mut self, area: Area, paint: Paint) {
         self.picture.paint(Area { x: area.x + self.origin.x, y: area.y + self.origin.y, ..area }, paint);
     }
@@ -630,7 +646,7 @@ impl Tracer<'_> {
         // Down each side, past the corners a row has already passed.
         let first = pixel(highest.y);
         let mut corner = [top; 2];
-        let divide = self.divide;
+        let divide = self.divide();
         let mut next = |side: usize, row: i32| {
             for _ in 0..count {
                 let from = corners[corner[side]];
@@ -695,6 +711,10 @@ impl Tracer<'_> {
                 let dashes = Dashes::of(line.pattern, unit).map(|d| d.along(len)).unwrap_or_default();
                 let part = |whole: i32, at: i32| i32::try_from(i64::from(whole) * i64::from(at) / i64::from(len)).unwrap_or(0);
                 let place = |at: i32| point(from.x + part(to.x - from.x, at), from.y + part(to.y - from.y, at));
+                if matches!(dashes[..], [(_, end), (start, _)] if start == end) && self.form.is_viewpoint() {
+                    // Too short for a gap.
+                    return self.stretch(from, to, side, width, FULL, paint);
+                }
                 for (start, end) in dashes.into_iter().filter(|_| len != 0) {
                     let [start, end] = [place(start), place(end)];
                     if start != end {
@@ -799,13 +819,19 @@ impl Tracer<'_> {
     fn ellipse(&mut self, area: Area, line: Option<Line>, fill: Option<Fill>) {
         let Area { x, y, width, height } = area;
         if width <= 1 || height <= 1 {
-            // One a pixel wide or high is only seen if it has no outline.
-            return self.rectangle(area, None, fill.filter(|_| line.is_none()));
+            // One a pixel wide or high is only seen if it has no outline. In
+            // ViewPoint it is a rectangle.
+            return if self.form.is_viewpoint() { self.rectangle(area, line, fill) } else { self.rectangle(area, None, fill.filter(|_| line.is_none())) };
         }
         let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed, area, 0);
         let top = point(x + width / 2, y);
         if let Some(fill) = fill {
-            self.inside(top, height, &steps, self.paint(fill));
+            // Its gray covers what is below it, but not in ViewPoint. Other
+            // shapes' grays, and all textures, let it show through.
+            const WHITE: u16 = 0;
+            let covers = fill.gray && !self.form.is_viewpoint();
+            let ground = fill.ground.or(covers.then_some(WHITE));
+            self.inside(top, height, &steps, self.paint(Fill { ground, ..fill }));
         }
         let Some(line) = line else { return };
         let len = i32::try_from(steps.len()).unwrap_or(0);
@@ -891,7 +917,7 @@ impl Tracer<'_> {
                 End::Flush if middle >= 2 => taken[i] = middle,
                 End::Flush => {}
                 End::Square => self.square_end(control, tip, line),
-                End::Round => self.stamp(point(tip.x - middle, tip.y - middle), brush(self.tips, false, width), paint),
+                End::Round => self.stamp(point(tip.x - middle, tip.y - middle), brush(self.tips(), false, width), paint),
             }
             len -= taken[i];
         }

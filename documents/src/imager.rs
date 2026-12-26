@@ -5,6 +5,7 @@ use super::pen::{Line, Path, Pen, Spot, Step};
 use super::stroke::Area;
 use super::arc::{root, Arc, Way};
 use super::symbols::{self, Points};
+use super::text::Form;
 
 const BLACK: [u8; 3] = [0; 3];
 const WHITE: [u8; 3] = [0xFF; 3];
@@ -68,7 +69,9 @@ pub(super) trait Imager {
     const PAPER: bool;
     /// How many parts of an inch dashes are measured in, whatever the
     /// drawing's scale.
-    const DASHES: f32 = 80.0;
+    fn dashes(&self) -> f32 {
+        80.0
+    }
     /// Which corner of a dashed box is the first, counted clockwise from the
     /// lower left one.
     const FIRST: usize = 0;
@@ -116,7 +119,7 @@ pub(super) trait Imager {
         width.max(Self::LEAST)
     }
     /// The color of a small point.
-    fn small(_: Shade) -> Shade {
+    fn small(&self, _: Shade) -> Shade {
         Shade::BLACK
     }
     /// A place in the window, counted from a corner there.
@@ -252,9 +255,17 @@ pub(super) struct Screen<'a> {
     points: &'a Points,
 }
 
+impl<'a> Screen<'a> {
+    pub fn viewpoint(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
+        let mut screen = Screen::new(picture, frame, points);
+        screen.pen.form = Form::Short;
+        screen
+    }
+}
+
 impl<'a> Window<'a> for Screen<'a> {
     fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
-        Screen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Opposite }, points }
+        Screen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Opposite, form: Form::Words }, points }
     }
 
     fn corner(frame: Area) -> [f32; 2] {
@@ -275,6 +286,26 @@ impl Imager for Screen<'_> {
     const LEAST: f32 = 1.0;
     const SMALL: f32 = 18.0;
     const PAPER: bool = false;
+
+    fn covers(&self) -> bool {
+        self.pen.form.is_viewpoint()
+    }
+
+    fn dashes(&self) -> f32 {
+        if self.pen.form.is_viewpoint() { 72.0 } else { 80.0 }
+    }
+
+    fn aslant(&self) -> bool {
+        !self.pen.form.is_viewpoint()
+    }
+
+    fn small(&self, shade: Shade) -> Shade {
+        if self.pen.form.is_viewpoint() { shade } else { Shade::BLACK }
+    }
+
+    fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
+        if self.pen.form.is_viewpoint() { Arc::by_middles(corners, way) } else { Arc::new(corners, way, root) }
+    }
 
     fn spot([x, y]: [f32; 2], corner: [f32; 2]) -> Spot {
         Spot::new(x, y).minus(Spot::new(corner[0], corner[1]))
@@ -310,7 +341,7 @@ impl Imager for Screen<'_> {
 
     fn symbol(&mut self, [x, y]: [f32; 2], size: f32, look: u8, ink: Ink) -> bool {
         let size = (size.round_ties_even() as usize).min(symbols::LARGEST);
-        let rows = self.points.picture(look, size);
+        let rows = self.points.picture(look, size).filter(|_| !self.pen.form.is_viewpoint() || symbols::is_early(look));
         if let Some(rows) = rows {
             self.pen.picture(self.pen.pixel(x, y), rows, ink.paint());
         }

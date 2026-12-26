@@ -99,21 +99,21 @@ Drawn from the editor's code but not yet seen beside the real screen: divided co
 
 ## The sample documents that ship with the software
 
-Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others, which converts older documents as it opens them and shows the upper left 688 by 950 pixels of a page. "Identical" means that no pixel of what it shows differs, on any page. The documents of ViewPoint, XWS and GVWin with pages wider than that, 165 of them, were photographed again with the window over the whole screen: every page that GVWin draws is the same over its whole width.
+Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: ViewPoint 2.0 on a 6085 for the documents of ViewPoint, GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others, of whose pages it shows the upper left 688 by 950 pixels. "Identical" means that no pixel of what it shows differs, on any page. Those with pages wider than that were photographed again with the window over the whole screen: every page that GVWin draws is the same over its whole width.
 
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
-| VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 149 | 937 | 893 |
+| VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 194 | 194 | 571 | 571 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 180 | 937 | 932 |
 | XWS 3.x | 333 | 333 | 332 | 331 | 864 | 863 |
 | GVWin 1.x | 217 | 217 | 217 | 217 | 510 | 510 |
 | GVWin 2.x | 172 | 172 | 172 | 172 | 417 | 417 |
 | GVX 1.x | 197 | 197 | 197 | 197 | 398 | 398 |
 | GVX 2.x | 88 | 88 | 88 | 88 | 238 | 238 |
 
-GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
+ViewPoint's documents were photographed in ViewPoint 2.0 on a 6085 with its own fonts: all 1,508 pages, and all that its largest window shows of each. Those stored by ViewPoint 1 are all the same in every pixel. Of the others, five pages differ. Four are drawings of Pro Illustrator 2.0 with 2, 2, 10 and 42 single pixels where a slanted line runs exactly between two pixels. On the fifth, 9 pixels of the last row of a picture show under a dotted border. ViewPoint draws in ways of its own that are followed here: letters that begin left of their line's area show in the row above, underlines stand right below the letters, all lines of drawings are areas, small points keep their color, and gray ellipses let through what is below them. A document that names a typeface the workstation lacks is shown with another, so the fonts compared were those of the workstation that took the photograph.
 
-Equations of ViewPoint 1's form were compared with ViewPoint 2.0 on a 6085, with its own fonts: the 18 training documents of VP 1.0.2 that teach equations are identical in all that its window shows of their first page. Those with an equation were printed from there too: each letter, sign and line has the same font, size and place in both masters. GVWin and GVX lack the font of the largest signs, so with their fonts alone those are shown in the next smaller size.
+Equations of ViewPoint 1's form take their largest signs from a font of ViewPoint that GVWin and GVX lack. With the fonts of those alone they are shown in the next smaller size.
 
 GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. An organization chart made there for this comparison is identical in its main drawing area, its bar chart and its pie chart. Its line chart had axes but no line, and those are identical too. Not compared yet: a Gantt chart, and a line chart with a line.
 

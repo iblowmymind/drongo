@@ -407,7 +407,9 @@ impl<'a> Placing<'a> {
                     Ok(())
                 })?;
                 self.border(border);
-                if let Some(mut grid) = Grid::read(node)? {
+                // ViewPoint shows none in a button.
+                let is_bare = self.layout.text.form.is_viewpoint() && node.kind == Kind::Button;
+                if let Some(mut grid) = Grid::read(node)?.filter(|_| !is_bare) {
                     grid.hidden = children.into_iter().filter_map(|child| self.covered(child, x, y).transpose()).collect::<Result<_>>()?;
                     self.add(Item::Grid(Point { x, y }, area, grid));
                 }
@@ -476,6 +478,15 @@ impl<'a> Placing<'a> {
                         } else {
                             None
                         };
+                        // ViewPoint closes the last corner of a table's thin border.
+                        let last = match (&own, border) {
+                            (None, Some(Border { stroke: Stroke { width: 1, .. }, area, .. })) => Some(Point { x: area.x + area.width - 1, y: area.y + area.height - 1 }),
+                            (Some(Border { stroke: Stroke { width: 1, .. }, edge: Edge::Table, .. }), None) => Some(Point { x: edge.x + edge.width, y: edge.y + edge.height }),
+                            _ => None,
+                        };
+                        if let Some(last) = last.filter(|_| is_viewpoint) {
+                            placing.add(Item::Corner(last, color));
+                        }
                         let begin = placing.items.len();
                         // In graphics they go to the edge of the border's own.
                         let framed = framed.or(border.map(|border| border.higher().area));

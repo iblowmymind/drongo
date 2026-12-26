@@ -1,7 +1,7 @@
 //! Broad lines as ViewPoint prints them: every straight piece is a line of
 //! its own, a little longer than it is, and where two of them meet an area
 //! fills the notch they leave. What reaches out of the frame is an area too.
-use super::{beside, corner as meeting, half, half_round, length, ratio, times, Cap, Edges, Grain, Join, Line, Path, Spot, Step, ONE, QUARTER};
+use super::{beside, corner as meeting, half, half_round, length, ratio, times, whole, Cap, Edges, Grain, Join, Line, Path, Spot, Step, ONE, QUARTER, SQUARED};
 
 /// Parts of a mica. The unit is 256 micas.
 const MICA: i64 = 256;
@@ -88,6 +88,33 @@ enum Breadth {
     Narrow,
     Middle,
     Wide,
+    /// On the screen all are areas, and none is longer than it is.
+    Screen,
+}
+
+impl Breadth {
+    /// The row of dots or pixels that a place is in.
+    fn row(self, y: i64) -> i64 {
+        match self {
+            Breadth::Narrow | Breadth::Middle | Breadth::Wide => y / MICA,
+            Breadth::Screen => i64::from(super::round(y)),
+        }
+    }
+
+    /// How near its curve a line is.
+    fn close(self) -> i64 {
+        match self {
+            Breadth::Narrow | Breadth::Middle | Breadth::Wide => CLOSE,
+            Breadth::Screen => super::CLOSE,
+        }
+    }
+
+    fn past(self) -> i64 {
+        match self {
+            Breadth::Narrow | Breadth::Middle | Breadth::Wide => PAST,
+            Breadth::Screen => 0,
+        }
+    }
 }
 
 pub(in super::super) struct Broad {
@@ -122,7 +149,7 @@ impl Edges {
 
 /// The pieces of a line of some width along a path, in a frame by its left,
 /// top, right and bottom.
-pub(in super::super) fn broad(path: &Path, line: Line<'_>, frame: [i64; 4]) -> Vec<Piece> {
+pub(in super::super) fn broad(path: &Path, line: Line<'_>, [left, top, right, bottom]: [i64; 4]) -> Vec<Piece> {
     let width = super::fixed(line.width);
     let breadth = if width < NARROW {
         Breadth::Narrow
@@ -131,36 +158,45 @@ pub(in super::super) fn broad(path: &Path, line: Line<'_>, frame: [i64; 4]) -> V
     } else {
         Breadth::Wide
     };
+    along(path, line, (width, breadth), Edges { left, top, right, bottom })
+}
+
+/// The areas a line of some width is shown as on the screen, in pixels.
+pub(super) fn shown(path: &Path, line: Line<'_>, frame: Edges) -> Vec<Path> {
+    let pieces = along(path, line, (whole(super::fixed(line.width)), Breadth::Screen), frame);
+    pieces.into_iter().filter_map(|piece| if let Piece::Area(area) = piece { Some(area) } else { None }).collect()
+}
+
+fn along(path: &Path, line: Line<'_>, (width, breadth): (i64, Breadth), frame: Edges) -> Vec<Piece> {
     let lengths: Vec<_> = line.dashes.iter().map(|&len| super::fixed(len)).collect();
     let mut dashing = lengths.first().filter(|_| lengths.iter().sum::<i64>() > 0).map(|&left| Dashing { lengths: &lengths, which: 0, left });
-    let mut corners = path.places(Grain::Close(CLOSE));
+    let mut corners = path.places(Grain::Close(breadth.close()));
     if path.closed {
-        corners = from_the_top(&corners);
+        corners = from_the_top(&corners, breadth);
     }
     corners.dedup();
     pieces(&corners, path.closed, line, (width, breadth), &mut dashing, frame)
 }
 
 /// The same of a straight line that is not whole in its frame.
-pub(in super::super) fn cut_line(ends: [Spot; 2], line: Line<'_>, frame: [i64; 4]) -> Vec<Piece> {
-    pieces(&ends, false, line, (super::fixed(line.width), Breadth::Narrow), &mut None, frame)
+pub(in super::super) fn cut_line(ends: [Spot; 2], line: Line<'_>, [left, top, right, bottom]: [i64; 4]) -> Vec<Piece> {
+    pieces(&ends, false, line, (super::fixed(line.width), Breadth::Narrow), &mut None, Edges { left, top, right, bottom })
 }
 
 /// A closed line begins where it reaches its highest place first.
-fn from_the_top(corners: &[Spot]) -> Vec<Spot> {
+fn from_the_top(corners: &[Spot], breadth: Breadth) -> Vec<Spot> {
     let ends = if corners.first() == corners.last() { &corners[1..] } else { corners };
     let mut turned = ends.to_vec();
     if ends.len() == corners.len() {
         // The step back to its start comes last.
         turned.rotate_left(1);
     }
-    let first = (0..turned.len()).min_by_key(|&n| turned[n].y / MICA).unwrap_or(0);
+    let first = (0..turned.len()).min_by_key(|&n| breadth.row(turned[n].y)).unwrap_or(0);
     turned.rotate_left(first);
     turned
 }
 
-fn pieces(corners: &[Spot], closed: bool, line: Line<'_>, (width, breadth): (i64, Breadth), dashing: &mut Option<Dashing<'_>>, [left, top, right, bottom]: [i64; 4]) -> Vec<Piece> {
-    let frame = Edges { left, top, right, bottom };
+fn pieces(corners: &[Spot], closed: bool, line: Line<'_>, (width, breadth): (i64, Breadth), dashing: &mut Option<Dashing<'_>>, frame: Edges) -> Vec<Piece> {
     let mut broad = Broad { width, breadth, cap: line.cap, join: line.join, frame, pieces: Vec::new() };
     let (&[first, second, ref rest @ ..], limit) = (corners, super::DASHES) else {
         if let (&[at], Cap::Square | Cap::Round) = (corners, line.cap) {
@@ -235,7 +271,7 @@ impl Broad {
     }
 
     fn beside(&self, direction: Spot) -> Spot {
-        beside(direction, self.width, ONE)
+        beside(direction, self.width, if self.breadth == Breadth::Screen { SQUARED } else { ONE })
     }
 
     fn begin(&self, at: Spot, next: Spot) -> Joint {
@@ -281,6 +317,7 @@ impl Broad {
         };
         let corner = match (self.join, turn) {
             (Join::Corner, Turn::Left | Turn::Right) => Corner::Sharp(meeting([from.direction, direction], [from.after, after], turns)),
+            (Join::Cut, _) if self.breadth == Breadth::Screen => Corner::Flat,
             (Join::Cut, Turn::Left | Turn::Right) => rounded(meeting([from.direction, direction], [from.after, after], turns), [from.after, after]),
             (Join::Cut, Turn::Back) => Corner::Turned(Spot { x: 0, y: 0 }),
             (Join::Corner, Turn::Back) | (_, Turn::Straight) => Corner::Flat,
@@ -293,21 +330,24 @@ impl Broad {
     }
 
     fn area(&mut self, start: Spot, steps: Vec<Step>) {
-        let corners = Path { start, steps, closed: false }.bends(Grain::Close(CLOSE));
+        let corners = Path { start, steps, closed: false }.bends(Grain::Close(self.breadth.close()));
         self.pieces.push(Piece::Area(self.frame.outline(corners)));
     }
 
     fn piece(&mut self, from: Joint, to: Joint) {
-        let past = from.direction.scaled(PAST);
+        let past = from.direction.scaled(self.breadth.past());
         let [mut start, mut end] = [from.at.minus(past), to.at.plus(past)];
-        if self.breadth == Breadth::Wide || from.cut || to.cut {
+        if matches!(self.breadth, Breadth::Wide | Breadth::Screen) || from.cut || to.cut {
             for (joint, end) in [(from, &mut start), (to, &mut end)] {
                 if joint.turn.is_none() && self.cap == Cap::Square {
                     *end = end.plus(joint.reach);
                 }
             }
             // Its sides turn over where one goes on in another quarter.
-            let over = |a: i64, b: i64| a < NEAR && b > -NEAR || b < NEAR && a > -NEAR;
+            let over = |a: i64, b: i64| match self.breadth {
+                Breadth::Screen => a >= 0 && b < 0 || a < 0 && b > 0,
+                Breadth::Narrow | Breadth::Middle | Breadth::Wide => a < NEAR && b > -NEAR || b < NEAR && a > -NEAR,
+            };
             if over(to.before.x, to.after.x) || over(to.before.y, to.after.y) {
                 let steps = self.sides(from, to, [start, end], Vec::new());
                 self.area(start.plus(from.after), steps);
@@ -368,7 +408,7 @@ impl Broad {
         let Some(turn) = to.turn else { return Vec::new() };
         let [first, second] = [to.before, to.after].map(|side| Self::out(to, side));
         let way = second.minus(first);
-        let along = if length(way) < NONE { from.direction } else { way.unit() }.scaled(PAST);
+        let along = if length(way) < NONE { from.direction } else { way.unit() }.scaled(self.breadth.past());
         let (first, second) = (first.minus(along), second.plus(along));
         // It goes there from the middle, or back.
         let ends = |steps: Vec<Step>| match turn {

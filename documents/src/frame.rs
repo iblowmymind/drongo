@@ -1,5 +1,6 @@
 //! The background and the border of a frame.
 use super::stroke::{Area, Direction, Pattern, Stroke};
+use super::text::Form;
 use super::zone::{Kind, Node};
 use super::Result;
 
@@ -52,7 +53,11 @@ impl Border {
     }
 
     /// The rectangles it is on the screen.
-    pub fn areas(&self) -> Vec<Area> {
+    pub fn areas(&self, form: Form) -> Vec<Area> {
+        if self.edge == Edge::DottedTable && form.is_viewpoint() {
+            let (stroke, area) = self.dotted();
+            return stroke.around_table(area);
+        }
         let line = match (self.inside, self.edge) {
             (Inside::Text, Edge::Frame | Edge::TableFrame) => self.middle(),
             (Inside::Frame, _) | (_, Edge::Button | Edge::Table | Edge::DottedTable) => self.area,
@@ -62,6 +67,14 @@ impl Border {
             Edge::TableFrame | Edge::Table | Edge::DottedTable => self.stroke.around_table(line),
             Edge::Frame => self.stroke.around(line),
         }
+    }
+
+    /// A dotted border as it is printed, and as ViewPoint shows it: as wide as
+    /// the number that a dotted look has, along the edge of its table.
+    pub fn dotted(&self) -> (Stroke, Area) {
+        const DOTTED: i32 = 4;
+        let Area { x, y, width, height } = self.area;
+        (Stroke { width: DOTTED, ..self.stroke }, Area { x: x - 1, y: y - 1, width: width + 3, height: height + 3 })
     }
 
     /// The middle of its line if none of it leaves the area.

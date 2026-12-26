@@ -1325,7 +1325,7 @@ fn a_letter_wider_than_its_block_goes_on_in_the_row_below() {
 #[test]
 fn an_end_of_a_curve_as_narrow_as_one_column_is_not_filled() {
     let mut picture = Picture::new(Size { width: 24, height: 24 });
-    let mut tracer = trace::Tracer { picture: &mut picture, origin: Point { x: 2, y: 2 }, color: &|_| [0; 3], tips: Mark::Round, divide: i64::div_euclid };
+    let mut tracer = trace::Tracer { picture: &mut picture, origin: Point { x: 2, y: 2 }, color: &|_| [0; 3], form: text::Form::Words };
     let [from, control, to] = [(0, 16), (11, 3), (3, 0)].map(|(x, y)| Point { x, y });
     let line = shape::Line { width: 1, pattern: stroke::Pattern::Solid, color: 1 };
     tracer.draw(&shape::Shape::Curve { from, control, to, sharpness: 9477, line, ends: [shape::End::Square; 2] });
@@ -2044,8 +2044,9 @@ fn a_drawing_is_found_whatever_the_number_of_its_segment() {
 
 #[test]
 fn a_drawing_of_pro_illustrator_2_reads_as_a_later_one() {
-    for grid in [made::Grid::None, made::Grid::Axes] {
-        assert_eq!(shape(&made::older_illustration(grid)), shape(&made::illustration(4, &[square(made::BLACK)], grid)));
+    // ViewPoint shows the pin of a grid, but not its axes.
+    for (grid, later) in [(made::Grid::None, made::Grid::None), (made::Grid::Axes, made::Grid::Hidden)] {
+        assert_eq!(shape(&made::older_illustration(grid)), shape(&made::illustration(4, &[square(made::BLACK)], later)));
     }
 }
 
@@ -2185,7 +2186,7 @@ fn traced(places: &[(f32, f32)], closed: bool, line: pen::Line<'_>) -> Vec<Strin
     let mut picture = Picture::new(Size { width: 24, height: 16 });
     let spots: Vec<_> = places.iter().map(|&(x, y)| pen::Spot::new(x, y)).collect();
     let path = if closed { pen::Path::closed(spots[0], &spots[1..]) } else { pen::Path { start: spots[0], steps: spots[1..].iter().map(|&at| pen::Step::Line(at)).collect(), closed: false } };
-    pen::Pen { picture: &mut picture, origin: (0, 0), turning: draw::Turning::Opposite }.stroke(&path, line, draw::Paint::Solid([0; 3]));
+    pen::Pen { picture: &mut picture, origin: (0, 0), turning: draw::Turning::Opposite, form: text::Form::Words }.stroke(&path, line, draw::Paint::Solid([0; 3]));
     picture.pixels.chunks(24).map(|row| row.iter().map(|&p| if p == [0; 3] { '#' } else { '.' }).collect()).collect()
 }
 
@@ -2501,4 +2502,79 @@ fn a_square_root_of_globalview_for_x_ends_after_it_was_near_enough() {
     let worst = (1..5000).map(|n| off(n as f32 * 0.37)).fold(0.0, f64::max);
     assert!(worst < 1e-6, "{worst}");
     assert_eq!([0.0, -1.0, f32::MAX, f32::NAN].map(arc::root_by_x).map(f32::is_finite), [true; 4]);
+}
+
+/// A document with another byte in the first place that has these.
+fn changed(mut document: Vec<u8>, place: &[u8], byte: usize, to: u8) -> Vec<u8> {
+    let at = document.windows(place.len()).position(|bytes| bytes == place).unwrap();
+    document[at + byte] = to;
+    document
+}
+
+#[test]
+fn viewpoint_underlines_right_below_the_letters() {
+    const UNDERLINED: u8 = 0x10;
+    let [size, family, ..] = made::face(1).map(u16::to_be_bytes);
+    let lined = changed(made::older("|ab"), &[size[0], size[1], family[0] | 0x80, family[1] | 1], 1, size[1] | UNDERLINED);
+    let rows = |document: &[u8]| inked(document).into_iter().map(|row| row.0).collect::<Vec<_>>();
+    let plain = rows(&made::older("|ab"));
+    assert_eq!(rows(&lined), [&plain[..], &[plain[plain.len() - 1] + 1]].concat());
+}
+
+#[test]
+fn viewpoint_shows_a_small_point_in_its_own_color() {
+    let (mut picture, points) = (Picture::new(Size { width: 24, height: 12 }), Points::default());
+    let screen = imager::Screen::viewpoint(&mut picture, stroke::Area { x: 0, y: 0, width: 24, height: 12 }, &points);
+    assert_eq!(imager::Imager::small(&screen, imager::Shade::WHITE).dark, 0.0);
+}
+
+#[test]
+fn viewpoint_draws_a_thin_line_of_a_drawing_as_an_area_too() {
+    let line = |ends| made::Form::Line { ends, width: 1.0, tip: 0, dash: 0.0 };
+    let slanted = [line([10.0, 10.0, 40.0, 17.0])];
+    let [here, there] = [made::older_drawing(&slanted, made::Grid::None), made::illustration(4, &slanted, made::Grid::None)].map(|document| shape(&document));
+    // Elsewhere one of a point is drawn pixel by pixel.
+    assert_eq!((&here[0], &there[0]), (&(53, vec![46, 50]), &(53, vec![45, 50])));
+}
+
+/// What a shape looks like in documents of one form, on gray paper.
+fn sketched(form: text::Form, shape: shape::Shape) -> Vec<String> {
+    const PAPER: [u8; 3] = [0x80; 3];
+    let mut picture = Picture::new(Size { width: 12, height: 8 });
+    picture.pixels.fill(PAPER);
+    let color = |color| if color == 0 { [0xFF; 3] } else { [0; 3] };
+    trace::Tracer { picture: &mut picture, origin: Point { x: 1, y: 1 }, color: &color, form }.draw(&shape);
+    picture.pixels.chunks(12).map(|row| row.iter().map(|&p| if p == [0; 3] { '#' } else if p == PAPER { '.' } else { '_' }).collect()).collect()
+}
+
+const THIN: shape::Line = shape::Line { width: 1, pattern: stroke::Pattern::Solid, color: 1 };
+
+#[test]
+fn a_gray_ellipse_covers_what_is_below_it_but_not_in_viewpoint() {
+    let fill = shape::Fill { pattern: [0xAAAA, 0x5555, 0xAAAA, 0x5555], color: 1, gray: true, ground: None, shade: 2, textures: [false; 5] };
+    let ellipse = shape::Shape::Ellipse { area: stroke::Area { x: 0, y: 0, width: 8, height: 6 }, width: 1, line: None, fill: Some(fill) };
+    let covers = |form| sketched(form, ellipse).concat().contains('_');
+    assert_eq!([text::Form::Words, text::Form::Bytes, text::Form::Short].map(covers), [true, true, false]);
+}
+
+#[test]
+fn an_ellipse_a_pixel_wide_is_a_rectangle_in_viewpoint_and_nothing_elsewhere() {
+    let ellipse = shape::Shape::Ellipse { area: stroke::Area { x: 0, y: 0, width: 1, height: 2 }, width: 1, line: Some(THIN), fill: None };
+    assert_eq!(sketched(text::Form::Short, ellipse)[..5], ["............", ".##.........", ".##.........", ".##.........", "............"]);
+    assert!(!sketched(text::Form::Words, ellipse).concat().contains('#'));
+}
+
+#[test]
+fn a_dashed_line_too_short_for_a_gap_is_whole_and_a_pixel_longer_in_viewpoint() {
+    let line = shape::Line { pattern: stroke::Pattern::Dashed, width: 2, ..THIN };
+    let short = shape::Shape::Line { from: Point { x: 0, y: 2 }, to: Point { x: 5, y: 2 }, line, ends: [shape::End::Flush; 2] };
+    assert_eq!([text::Form::Short, text::Form::Words].map(|form| sketched(form, short)[2].clone()), [".######.....", ".#####......"]);
+}
+
+#[test]
+fn a_dotted_border_of_a_table_is_four_wide_in_viewpoint() {
+    let area = stroke::Area { x: 10, y: 10, width: 40, height: 20 };
+    let border = frame::Border { stroke: stroke::Stroke { width: 1, pattern: stroke::Pattern::Solid, color: 1 }, edge: frame::Edge::DottedTable, inside: frame::Inside::Frame, area, whole: area };
+    let top = |form| border.areas(form).into_iter().filter(|area| area.width > area.height).map(|area| area.height).max();
+    assert_eq!((top(text::Form::Short), top(text::Form::Words)), (Some(4), Some(1)));
 }

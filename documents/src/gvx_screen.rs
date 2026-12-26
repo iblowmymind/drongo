@@ -8,6 +8,7 @@ use super::palette;
 use super::pen::{Cap, Join, Line, Path, Pen};
 use super::stroke::Area;
 use super::symbols::{self, Points};
+use super::text::Form;
 
 const WHITE: [u8; 3] = [0xFF; 3];
 /// No drawing on a page reaches farther than this many pixels.
@@ -55,7 +56,7 @@ impl GvxScreen<'_> {
 
 impl<'a> Window<'a> for GvxScreen<'a> {
     fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> GvxScreen<'a> {
-        GvxScreen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Neighbor }, points }
+        GvxScreen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Neighbor, form: Form::Bytes }, points }
     }
 
     fn corner(_: Area) -> [f32; 2] {
@@ -82,7 +83,6 @@ impl Imager for GvxScreen<'_> {
     const PAPER: bool = false;
     /// GlobalView takes this from the size that the X server says its screen
     /// has. Ours is 1400 pixels and 356 millimeters wide.
-    const DASHES: f32 = 99.0;
     const FIRST: usize = 3;
     const CLOSES: bool = false;
 
@@ -98,8 +98,12 @@ impl Imager for GvxScreen<'_> {
         if width < 1.5 { 1.0 } else { width }
     }
 
-    fn small(shade: Shade) -> Shade {
+    fn small(&self, shade: Shade) -> Shade {
         shade
+    }
+
+    fn dashes(&self) -> f32 {
+        99.0
     }
 
     fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {

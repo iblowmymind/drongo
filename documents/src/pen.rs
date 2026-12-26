@@ -3,6 +3,7 @@
 //! and what is filled is every pixel whose middle is inside.
 use super::draw::{Paint, Picture, Turning};
 use super::stroke::Area;
+use super::text::Form;
 
 pub(super) mod broad;
 
@@ -76,6 +77,9 @@ fn fixed_root(v: i64) -> i64 {
 
 /// A solid line up to this width is one pixel wide.
 const THIN: i64 = ONE + ONE / 4;
+
+/// A line narrower than this is as wide as it is along the rows or the columns.
+const SQUARED: i64 = 4 * ONE;
 
 /// What the imager has for the sharpness of a quarter of a circle.
 const QUARTER: f32 = 27146.0 / ONE as f32;
@@ -347,6 +351,8 @@ pub(super) struct Pen<'a> {
     pub picture: &'a mut Picture,
     pub origin: (i32, i32),
     pub turning: Turning,
+    /// Whose imager draws.
+    pub form: Form,
 }
 
 impl Pen<'_> {
@@ -399,6 +405,9 @@ impl Pen<'_> {
     /// Turns around the pixels of the two lines of a grid that go through a
     /// place.
     pub fn axes(&mut self, [x, y]: [f32; 2], step: [f32; 2]) {
+        if self.form.is_viewpoint() {
+            return;
+        }
         let shown = self.picture.shown();
         let [x, y] = [self.origin.0 as f32 + x, self.origin.1 as f32 + y];
         let row = y.floor() as i32;
@@ -427,7 +436,8 @@ impl Pen<'_> {
         if paths.iter().any(Path::too_far) {
             return;
         }
-        let outlines: Vec<_> = paths.iter().map(|p| p.corners(Grain::Within(CLOSE))).collect();
+        let grain = if self.form.is_viewpoint() { Grain::Close(CLOSE) } else { Grain::Within(CLOSE) };
+        let outlines: Vec<_> = paths.iter().map(|p| p.corners(grain)).collect();
         self.outlines(&outlines, paint);
     }
 
@@ -494,6 +504,12 @@ impl Pen<'_> {
     /// Draws along a path.
     pub fn stroke(&mut self, path: &Path, line: Line<'_>, paint: Paint) {
         if path.too_far() {
+            return;
+        }
+        if self.form.is_viewpoint() {
+            for area in broad::shown(path, line, self.edges()) {
+                self.fill(&[area], paint);
+            }
             return;
         }
         let width = fixed(line.width);
@@ -563,7 +579,7 @@ impl Pen<'_> {
 
     /// Lines of some width through corners, one after another.
     fn wide(&mut self, corners: &[Spot], beyond: Option<Spot>, width: i64, Line { cap, join, .. }: Line<'_>, paint: Paint) {
-        const SQUARED: i64 = 4 * ONE;
+
         let width = whole(width);
         let beside = |direction: Spot| beside(direction, width, SQUARED);
         // A line without a length is a dot, if its ends have a shape.

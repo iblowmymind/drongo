@@ -305,14 +305,19 @@ impl Illustrations {
     /// damage is.
     pub fn draw(&self, picture: &mut Picture, points: &Points, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
         match self.form {
-            Form::Short | Form::Words => self.draw_in(Screen::new(picture, area, points), area, drawn, show),
+            Form::Short => self.draw_in(Screen::viewpoint(picture, area, points), area, drawn, show),
+            Form::Words => self.draw_in(Screen::new(picture, area, points), area, drawn, show),
             Form::Bytes => self.draw_in(GvxScreen::new(picture, area, points), area, drawn, show),
         }
     }
 
     fn draw_in<'w, W: Window<'w>>(&self, mut screen: W, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
         let corner = W::corner(area);
-        let zero = |scale, low: Place, high: Place| W::zero([corner[0] - scale * low.x, corner[1] + scale * high.y], area);
+        let zero = |scale: f32, low: Place, high: Place| {
+            let at = [corner[0] - scale * low.x, corner[1] + scale * high.y];
+            // ViewPoint has it on a whole pixel.
+            W::zero(if self.form.is_viewpoint() { at.map(f32::round) } else { at }, area)
+        };
         let Some(mut drawing) = self.drawing(&mut screen, corner, zero, drawn, show) else { return };
         drawing.detail = self.detail;
         // What came before the damage is shown.
@@ -603,7 +608,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
     fn pull(&mut self, cap: Cap, join: Join, draw: impl FnOnce(&mut I, Line<'_>, Ink)) {
         let outline = &self.looks.outline;
         let dashes: Vec<f32> = match outline.style {
-            Style::Dashed => outline.dashes.iter().map(|len| len * (INCH / I::MICAS / I::DASHES)).collect(),
+            Style::Dashed => outline.dashes.iter().map(|len| len * (INCH / I::MICAS / self.imager.dashes())).collect(),
             Style::Whole | Style::None => Vec::new(),
         };
         draw(self.imager, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Line(outline.shade));
@@ -844,7 +849,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         }
         // A small one is a picture.
         if size < I::SMALL {
-            ink = Ink::Line(I::small(shade));
+            ink = Ink::Line(self.imager.small(shade));
             if self.imager.symbol(corner, size, look, ink) {
                 return;
             }

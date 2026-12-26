@@ -120,9 +120,12 @@ impl Imager for XPrinter<'_> {
     const SMALL: f32 = 0.0;
     const PAPER: bool = true;
     const FIRST: usize = 1;
-    const DASHES: f32 = 100.0;
     const LINED: bool = true;
     const CLOSES: bool = false;
+
+    fn dashes(&self) -> f32 {
+        100.0
+    }
 
     fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
         Arc::new(corners, way, root_by_x)

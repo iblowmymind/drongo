@@ -3,9 +3,8 @@ use super::layout::{Line, Marked, Placed, Role};
 use super::palette;
 use super::screen_font::Glyph;
 use super::stroke::Area;
-use super::text::{Color, Underline, BLACK};
+use super::text::{Color, Form, Underline, BLACK};
 use super::Size;
-use std::ops::Range;
 
 /// What besides the printed page is shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,7 +131,7 @@ impl Picture {
             // The workstation raises letters that took their accents twice.
             let raised = if matches!(c.mark, Marked::Under { .. }) { c.raised + c.raised.max(0) } else { c.raised };
             self.character(c, line.baseline - raised, line);
-            self.rules(c, line.baseline, &line.rows);
+            self.rules(c, line);
         }
     }
 
@@ -152,16 +151,18 @@ impl Picture {
     }
 
     /// A picture that goes past the end of the strip goes on where the strip's
-    /// next row begins. What is before the beginning is lost.
-    fn character(&mut self, c: &Placed<'_>, baseline: i32, Line { rows, strip, .. }: &Line<'_>) {
+    /// next row begins. What is before the beginning is lost, but ViewPoint
+    /// shows it at the end of the row above.
+    fn character(&mut self, c: &Placed<'_>, baseline: i32, &Line { ref rows, ref strip, form, .. }: &Line<'_>) {
         let Some(glyph) = &c.glyph else {
             return if !matches!(c.role, Role::Tab { .. }) { self.missing(c, baseline) };
         };
+        let kept = |x: i32| x >= strip.start || form.is_viewpoint();
         let mut show = |glyph: &Glyph<'_>, x: i32, top: i32| {
             let across = (strip.end - strip.start).max(1);
             for row in 0..glyph.height {
-                for column in glyph.columns().filter(|&column| x + column >= strip.start && glyph.black(column, row)) {
-                    let past = (x + column - strip.start) / across;
+                for column in glyph.columns().filter(|&column| kept(x + column) && glyph.black(column, row)) {
+                    let past = (x + column - strip.start).div_euclid(across);
                     let y = top + row;
                     if rows.contains(&y) && rows.contains(&(y + past)) {
                         self.set(x + column - past * across, y + past, c.style.color);
@@ -186,19 +187,29 @@ impl Picture {
         }
     }
 
-    fn rules(&mut self, c: &Placed<'_>, baseline: i32, rows: &Range<i32>) {
+    fn rules(&mut self, c: &Placed<'_>, &Line { baseline, ref rows, ref strip, form, .. }: &Line<'_>) {
         let ascent = c.ascent + c.raised;
         let under: &[i32] = match c.style.underline {
             Underline::None => &[],
             Underline::Single => &[0],
             Underline::Double => &[0, 2],
         };
-        let below = if c.style.face.size == 18 { 3 } else { ascent / 3 - 1 };
+        let below = match form {
+            Form::Short => 0,
+            Form::Words | Form::Bytes if c.style.face.size == 18 => 3,
+            Form::Words | Form::Bytes => ascent / 3 - 1,
+        };
         let under = under.iter().map(|&row| below + row);
         let struck = c.style.strikeout.then_some(-(ascent * 4 / 10));
         for row in under.chain(struck).filter(|row| rows.contains(&(baseline + row))) {
             for x in c.x..c.x + c.width {
                 self.set(x, baseline + row, c.style.color);
+            }
+            // ViewPoint goes on in the row below here, too.
+            if form.is_viewpoint() && rows.contains(&(baseline + row + 1)) {
+                for x in strip.end..c.x + c.width {
+                    self.set(x - strip.end + strip.start, baseline + row + 1, c.style.color);
+                }
             }
         }
     }
