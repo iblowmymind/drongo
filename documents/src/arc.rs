@@ -33,7 +33,11 @@ pub(super) struct Arc {
     /// Halves of its sides, on which the ellipse is a circle around zero.
     across: Point,
     down: Point,
+    /// Where it touches the parallelogram first.
+    axes: [Point; 2],
     root: fn(f32) -> f32,
+    /// Whether a place a digit beside an axis is on it.
+    lenient: bool,
 }
 
 /// Whether a number is less than a power of two.
@@ -91,17 +95,34 @@ fn plus(a: Point, b: Point) -> Point {
     [a[0] + b[0], a[1] + b[1]]
 }
 
+fn between(a: Point, b: Point) -> Point {
+    plus(a, b).map(|side| side / 2.0)
+}
+
 impl Arc {
     pub fn new([p, q, r]: [Point; 3], way: Way, root: fn(f32) -> f32) -> Self {
         let half = |a: Point, b: Point| [(a[0] - b[0]) / 2.0, (a[1] - b[1]) / 2.0];
+        let (middle, across, down) = (between(p, r), half(q, p), half(q, r));
         Self {
             way,
-            middle: [(p[0] + r[0]) / 2.0, (p[1] + r[1]) / 2.0],
+            middle,
             corners: [q, p, [r[0] - q[0] + p[0], r[1] - q[1] + p[1]], r],
-            across: half(q, p),
-            down: half(q, r),
+            across,
+            down,
+            axes: [plus(middle, across), plus(middle, down)],
             root,
+            lenient: true,
         }
+    }
+
+    /// The same as ViewPoint finds it, by the middles of the parallelogram's
+    /// sides. The last digits of its places are others, and a place just beside
+    /// an axis is in the next quarter.
+    pub fn by_middles(corners @ [p, q, r]: [Point; 3], way: Way) -> Self {
+        let axes = [between(q, r), between(p, q)];
+        let middle = between(p, r);
+        let [across, down] = axes.map(|[x, y]| [x - middle[0], y - middle[1]]);
+        Self { axes, across, down, lenient: false, ..Self::new(corners, way, root) }
     }
 
     /// A place as it lies on the circle.
@@ -130,7 +151,7 @@ impl Arc {
     /// Where a quarter begins and ends.
     fn ends(&self, quarter: usize) -> [Point; 2] {
         let far = self.corners[2];
-        let axes = [plus(self.middle, self.across), plus(self.middle, self.down), plus(far, self.down), plus(far, self.across)];
+        let axes = [self.axes[0], self.axes[1], plus(far, self.down), plus(far, self.across)];
         let ends = [axes[quarter], axes[(quarter + 1) % 4]];
         match self.way {
             Way::Up => ends,
@@ -144,7 +165,7 @@ impl Arc {
         let on_axis = |unit: Point| unit.map(|v| tiny(v, SAME));
         let whole = on_axis([from[0] - to[0], from[1] - to[1]]) == [true; 2];
         let (begin, end) = (self.round(from), self.round(to));
-        let quarter = |[x, y]: Point| match [x, y].map(|v| v > 0.0 || tiny(v, SAME)) {
+        let quarter = |[x, y]: Point| match [x, y].map(|v| v >= 0.0 || self.lenient && tiny(v, SAME)) {
             [true, true] => 0,
             [false, true] => 1,
             [false, false] => 2,
@@ -157,10 +178,11 @@ impl Arc {
         let last = quarter(end);
         // One that begins on an axis begins in the quarter that it goes into.
         let first = match (self.way, quarter(begin), on_axis(begin)) {
+            (_, at, _) if !self.lenient => at,
             (Way::Down, at @ 3, [true, _]) | (Way::Down, at @ 0, [_, true]) | (Way::Up, at @ 1, [_, true]) | (Way::Up, at @ 0, [true, _]) => next(at),
             (_, at, _) => at,
         };
-        if whole && on_axis(begin).contains(&true) {
+        if whole && self.lenient && on_axis(begin).contains(&true) {
             let mut at = first;
             for _ in 0..4 {
                 conic(self.corners[at], self.ends(at)[1], QUARTER);
@@ -228,7 +250,7 @@ impl Arc {
             control = [x * b[0] - y * b[1], x * b[1] + y * b[0]];
             // The control of a short part can fall inside of the ellipse.
             if b[0] > control[0] && (a[1] - b[1]) / (a[0] - b[0]) * (control[0] - b[0]) > control[1] - b[1] {
-                control = plus(a, b).map(|side| side / 2.0);
+                control = between(a, b);
             }
         }
         if matches!(quarter, 1 | 2) {

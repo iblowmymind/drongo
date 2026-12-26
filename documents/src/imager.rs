@@ -3,7 +3,7 @@
 use super::draw::{Paint, Picture, Turning};
 use super::pen::{Line, Path, Pen, Spot, Step};
 use super::stroke::Area;
-use super::arc;
+use super::arc::{root, Arc, Way};
 use super::symbols::{self, Points};
 
 const BLACK: [u8; 3] = [0; 3];
@@ -77,8 +77,28 @@ pub(super) trait Imager {
     const LINED: bool = false;
     /// Whether the line around a closed shape is joined where it began.
     const CLOSES: bool = true;
-    /// The square root that arcs are measured with.
-    const ROOT: fn(f32) -> f32 = arc::root;
+
+    /// Whether the left and right sides of a rectangle leave its corners to
+    /// the others.
+    fn apart(&self) -> bool {
+        !Self::PAPER
+    }
+
+    /// Whether a point with a hole is a shape with a white one on it.
+    /// Otherwise it is one shape, and what is behind it shows in the hole.
+    fn covers(&self) -> bool {
+        false
+    }
+
+    /// Whether the square end of an arc goes on aslant, not around.
+    fn aslant(&self) -> bool {
+        true
+    }
+
+    /// An ellipse in the parallelogram of these corners.
+    fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
+        Arc::new(corners, way, root)
+    }
 
     /// Draws the four sides of a rectangle.
     fn edges(&mut self, sides: [[[f32; 2]; 2]; 4], ink: Ink) {

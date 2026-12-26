@@ -441,7 +441,7 @@ impl<'a> Layout<'a> {
         let mut before = 0;
         passed.filter_map(|at| {
             before += line[before..].iter().take_while(|c| c.at.is_none_or(|own| own < at)).count();
-            if before == line.len() && before > 0 && text[at].code == SPACE {
+            if before == line.len() && (before > 0 || self.text.form.is_viewpoint()) && text[at].code == SPACE {
                 return None;
             }
             self.text.styles.get(usize::from(text[at].style)).map(|style| self.look(style, before, text[at].fresh))
@@ -705,9 +705,10 @@ impl<'a> Layout<'a> {
             if end > limit && !line.is_empty() {
                 // Two spaces at the end of a full line are passed over, and
                 // no more. One right behind accents on a letter is not,
-                // nor in ViewPoint a single one that ends the text.
+                // nor in ViewPoint a single one that ends the text behind a
+                // word that reaches the very end of the line.
                 let accented = line.last().is_some_and(|c| matches!(c.mark, Marked::Under { .. }));
-                let ends_text = self.text.form.is_viewpoint() && at + 1 == text.len() && text[at - 1].code != SPACE;
+                let ends_text = self.text.form.is_viewpoint() && now.mica == limit && at + 1 == text.len() && text[at - 1].code != SPACE;
                 if code == SPACE && !(fold.is_some() && (accented || ends_text)) {
                     let fitted = line.len();
                     let line = Self::trimmed(line, self.passed(text, at));

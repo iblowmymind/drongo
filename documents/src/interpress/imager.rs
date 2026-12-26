@@ -1,10 +1,11 @@
 //! Drawings of Pro Illustrator as they are printed. The imager counts in
 //! units of 256 micas, of which it keeps 65536ths.
+use super::super::arc::{root, Arc, Way};
 use super::super::imager::{Imager, INCH, Ink, Inside, Shade, PLAIN, TEXTURE_COUNT};
-use super::super::pen::{cut_line, fixed, Cap, Line, Path, Spot, Step};
+use super::super::pen::{broad::{self, Piece}, cut_line, fixed, Cap, Line, Path, Spot, Step};
 use super::super::stroke::Area;
 use super::super::text;
-use super::press::{Dots, Ends, Press};
+use super::press::{Between, Dots, Ends, Press};
 
 /// Micas in a unit.
 const UNIT: f32 = 256.0;
@@ -122,15 +123,30 @@ impl Press {
         }
     }
 
+    /// The text that a drawing holds is black. ViewPoint has a pattern for it.
+    pub fn held_text(&mut self) {
+        if self.is_viewpoint() {
+            self.pattern(([0xFFFF; 16], Between::White));
+        } else {
+            self.shaded(Shade::BLACK);
+        }
+    }
+
     /// Prints a drawing in its frame.
     pub fn illustration(&mut self, area: Area, draw: &mut dyn FnMut(&mut Printer<'_>)) {
         let near = |points: i32| (points as f32 * POINT).round_ties_even();
         let [x, y, width, height] = [area.x, area.y, area.width, area.height].map(near);
-        self.aside(|press| {
-            press.window([x, y, width, height].map(|v| v as i32));
-            let frame = [x, y, x + width, y + height].map(|v| fixed(v / UNIT));
-            draw(&mut Printer { press, frame, area });
-        });
+        let frame = [x, y, x + width, y + height].map(|v| fixed(v / UNIT));
+        if self.is_viewpoint() {
+            // It has cut everything itself.
+            self.above(true);
+            draw(&mut Printer { press: self, frame, area });
+        } else {
+            self.aside(|press| {
+                press.window([x, y, width, height].map(|v| v as i32));
+                draw(&mut Printer { press, frame, area });
+            });
+        }
         self.gray(BLACK);
     }
 }
@@ -158,6 +174,11 @@ impl Printer<'_> {
         match ink {
             Ink::Line(shade) => self.press.shaded(shade),
             Ink::White => self.press.white(),
+            Ink::Inside(inside) if self.press.is_viewpoint() && (inside.texture != PLAIN || !inside.opaque) => {
+                let mut dots = halftone((inside.shade.dark * LEVELS).round_ties_even() as u8);
+                dots.iter_mut().zip(inside.texture().unwrap_or_default()).for_each(|(row, more)| *row |= more);
+                self.press.pattern((dots, if inside.opaque { Between::White } else { Between::Clear }));
+            }
             Ink::Inside(inside) => {
                 if inside.opaque {
                     self.press.covered(inside.shade);
@@ -180,7 +201,39 @@ impl Printer<'_> {
     }
 }
 
+impl Printer<'_> {
+    /// Prints what ViewPoint makes of a line.
+    fn pieces(&mut self, pieces: &[Piece]) {
+        for piece in pieces {
+            match piece {
+                Piece::Area(outline) => self.press.area_in(outline),
+                Piece::Line(ends) => {
+                    self.press.path(&Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false });
+                    self.press.stroke();
+                }
+            }
+        }
+    }
+}
+
 impl Press {
+    /// Fills an outline of straight lines, from its highest corner around to
+    /// it. One that has no size is left out.
+    fn area_in(&mut self, outline: &Path) {
+        let mut corners: Vec<_> = outline.steps.iter().map(|step| step.end().parts().map(micas)).collect();
+        let highest = (0..corners.len()).min_by_key(|&n| corners[n][1]).unwrap_or(0);
+        corners.rotate_left(highest);
+        corners.dedup();
+        let Some((&first, rest @ [_, ..])) = corners.split_first() else { return };
+        self.move_to(first.into());
+        rest.iter().for_each(|&corner| self.line_to(corner.into()));
+        if rest.last() != Some(&first) {
+            self.line_to(first.into());
+        }
+        self.outline(1);
+        self.fill();
+    }
+
     fn path(&mut self, path: &Path) {
         let at = |spot: Spot| spot.parts().map(micas);
         let mut steps = path.steps.clone();
@@ -223,9 +276,25 @@ impl Imager for Printer<'_> {
         Spot::new(x, y).minus(Spot::new(corner[0], corner[1]))
     }
 
+    fn apart(&self) -> bool {
+        self.press.is_viewpoint()
+    }
+
+    fn covers(&self) -> bool {
+        self.press.is_viewpoint()
+    }
+
+    fn aslant(&self) -> bool {
+        !self.press.is_viewpoint()
+    }
+
+    fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
+        if self.press.is_viewpoint() { Arc::by_middles(corners, way) } else { Arc::new(corners, way, root) }
+    }
+
     fn touches(&self, area: [f32; 4]) -> bool {
         let [left, top, right, bottom] = self.frame.map(|side| side as f32 / WHOLE as f32);
-        area[0] <= right && area[2] >= left && area[1] <= bottom && area[3] >= top
+        self.press.is_viewpoint() || area[0] <= right && area[2] >= left && area[1] <= bottom && area[3] >= top
     }
 
     fn page(&mut self) -> &mut Press {
@@ -249,7 +318,13 @@ impl Imager for Printer<'_> {
     }
 
     fn fill(&mut self, path: &Path, ink: Ink) {
-        if !path.too_far() {
+        if path.too_far() {
+            return;
+        }
+        if self.press.is_viewpoint() {
+            let outline = path.cut(self.frame);
+            self.inks(ink, |press| press.area_in(&outline));
+        } else {
             self.inks(ink, |press| {
                 press.path(path);
                 press.outline(1);
@@ -260,6 +335,19 @@ impl Imager for Printer<'_> {
 
     fn stroke(&mut self, path: &Path, line: Line<'_>, ink: Ink) {
         if path.too_far() {
+            return;
+        }
+        if self.press.is_viewpoint() {
+            // Its ends are areas or longer lines.
+            self.line(line.width, Ends::from(line.cap), ink);
+            let ends = Ends::from(line.cap);
+            if ends != Ends::Flat {
+                self.press.ends(Ends::Flat);
+            }
+            self.pieces(&broad::broad(path, line, self.frame));
+            if ends != Ends::Flat {
+                self.press.ends(ends);
+            }
             return;
         }
         self.line(line.width, Ends::from(line.cap), ink);
@@ -286,6 +374,13 @@ impl Imager for Printer<'_> {
             (left + half..right - half).contains(&x) && (top + half..bottom - half).contains(&y)
         });
         let path = Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false };
+        if self.press.is_viewpoint() {
+            if !line.dashes.is_empty() {
+                return self.stroke(&path, line, ink);
+            }
+            self.line(line.width, Ends::from(line.cap), ink);
+            return self.pieces(&if whole { vec![Piece::Line(ends)] } else { broad::cut_line(ends, line, self.frame) });
+        }
         if whole || !line.dashes.is_empty() || ends[0] == ends[1] || path.too_far() {
             return self.stroke(&path, line, ink);
         }

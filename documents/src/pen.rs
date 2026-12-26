@@ -4,6 +4,8 @@
 use super::draw::{Paint, Picture, Turning};
 use super::stroke::Area;
 
+pub(super) mod broad;
+
 /// A pixel.
 const ONE: i64 = 1 << 16;
 /// No drawing on a page reaches farther than this many pixels.
@@ -130,8 +132,12 @@ impl Spot {
 
     /// The same direction, a pixel long.
     pub fn unit(self) -> Spot {
-        if self.x == 0 || self.y == 0 {
-            return Spot { x: self.x.signum() * ONE, y: self.y.signum() * ONE };
+        // One without a length goes down.
+        if self.x == 0 {
+            return Spot { x: 0, y: if self.y < 0 { -ONE } else { ONE } };
+        }
+        if self.y == 0 {
+            return Spot { x: self.x.signum() * ONE, y: 0 };
         }
         let len = length(self);
         Spot { x: ratio(self.x, len), y: ratio(self.y, len) }
@@ -196,6 +202,8 @@ pub(super) struct Line<'a> {
 enum Grain {
     /// Until each line is so near its curve.
     Within(i64),
+    /// The same in ViewPoint, which finds the middle of two places closer.
+    Close(i64),
     /// For lines a pixel wide.
     Thin,
 }
@@ -215,19 +223,29 @@ impl Step {
             Step::Conic(control, end, sharpness) => conic(from, control, end, fixed(sharpness), grain, HALVINGS, out),
             Step::Bezier(first, second, end) => {
                 let close = match grain {
-                    Grain::Within(close) => close,
+                    Grain::Within(close) | Grain::Close(close) => close,
                     Grain::Thin => CLOSE,
                 };
-                bezier([from, first, second, end], close, HALVINGS, out)
+                bezier([from, first, second, end], close, grain, HALVINGS, out)
             }
         }
     }
 }
 
+impl Grain {
+    fn middle(self, a: Spot, b: Spot) -> Spot {
+        match self {
+            Grain::Close(_) => Spot { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+            Grain::Within(_) | Grain::Thin => middle(a, b),
+        }
+    }
+}
+
 fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, halvings: usize, out: &mut Vec<Spot>) {
+    let middle = |a, b| grain.middle(a, b);
     let half = middle(from, end);
     let near = match grain {
-        Grain::Within(close) => apart(half, control) < close,
+        Grain::Within(close) | Grain::Close(close) => apart(half, control) < close,
         Grain::Thin => ((control.x >> 16) - (half.x >> 16)).abs() + ((control.y >> 16) - (half.y >> 16)).abs() <= 2,
     };
     if near || halvings == 0 {
@@ -236,7 +254,13 @@ fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, hal
         }
         return out.push(end);
     }
-    let between = |a: i64, b: i64| times(a, ONE - sharpness) + times(b, sharpness);
+    if sharpness <= 0 && matches!(grain, Grain::Close(_)) {
+        return out.extend([half, end]);
+    }
+    let between = |a: i64, b: i64| match grain {
+        Grain::Close(_) if sharpness == ONE / 2 => (a + b) / 2,
+        _ => times(a, ONE - sharpness) + times(b, sharpness),
+    };
     let toward = |p: Spot| Spot { x: between(p.x, control.x), y: between(p.y, control.y) };
     let (first, second) = (toward(from), toward(end));
     let next = ratio(ONE, fixed_root(2 * (ONE - sharpness)) + ONE);
@@ -245,15 +269,16 @@ fn conic(from: Spot, control: Spot, end: Spot, sharpness: i64, grain: Grain, hal
     conic(at, second, end, next, grain, halvings - 1, out);
 }
 
-fn bezier([a, b, c, d]: [Spot; 4], close: i64, halvings: usize, out: &mut Vec<Spot>) {
+fn bezier([a, b, c, d]: [Spot; 4], close: i64, grain: Grain, halvings: usize, out: &mut Vec<Spot>) {
+    let middle = |a, b| grain.middle(a, b);
     let [ab, bc, cd] = [middle(a, b), middle(b, c), middle(c, d)];
     let [abc, bcd] = [middle(ab, bc), middle(bc, cd)];
     let at = middle(abc, bcd);
     if halvings == 0 || (apart(middle(a, c), b) < close && apart(middle(b, d), c) < close) {
         return out.extend([at, d]);
     }
-    bezier([a, ab, abc, at], close, halvings - 1, out);
-    bezier([at, bcd, cd, d], close, halvings - 1, out);
+    bezier([a, ab, abc, at], close, grain, halvings - 1, out);
+    bezier([at, bcd, cd, d], close, grain, halvings - 1, out);
 }
 
 impl<S: Copy> Path<S> {
@@ -300,13 +325,19 @@ impl Path {
     }
 
     fn bends(&self, grain: Grain) -> Vec<Spot> {
+        let mut corners = self.places(grain);
+        corners.dedup();
+        corners
+    }
+
+    /// Where its lines begin and end, once its curves are lines too.
+    fn places(&self, grain: Grain) -> Vec<Spot> {
         let mut corners = vec![self.start];
         let mut from = self.start;
         for &step in &self.steps {
             step.flatten(from, grain, &mut corners);
             from = step.end();
         }
-        corners.dedup();
         corners
     }
 }

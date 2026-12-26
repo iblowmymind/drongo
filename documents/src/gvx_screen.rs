@@ -1,5 +1,6 @@
 //! The screen of GlobalView for X. It reckons places in single precision
 //! from the frame's own corner, draws lines with nibs and shows the colors.
+use super::arc::{root_by_x, Arc, Way};
 use super::draw::{Paint, Picture, Turning};
 use super::imager::{dots, pattern, Imager, INCH, Ink, Inside, Shade, Window, PLAIN};
 use super::nib::{self, nearest, Outline, Spot};
@@ -84,7 +85,6 @@ impl Imager for GvxScreen<'_> {
     const DASHES: f32 = 99.0;
     const FIRST: usize = 3;
     const CLOSES: bool = false;
-    const ROOT: fn(f32) -> f32 = super::arc::root_by_x;
 
     /// One of a drawing measured in points comes out a digit above 1, which
     /// decides places exactly between two pixels.
@@ -100,6 +100,10 @@ impl Imager for GvxScreen<'_> {
 
     fn small(shade: Shade) -> Shade {
         shade
+    }
+
+    fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
+        Arc::new(corners, way, root_by_x)
     }
 
     fn spot([x, y]: [f32; 2], [left, top]: [f32; 2]) -> Spot {

@@ -376,11 +376,11 @@ impl Press {
     pub fn caption(&mut self, area: Area) {
         const NONE: Dots = [0; 16];
         self.dots(NONE);
+        let Area { x, y, width, height } = area;
+        let [x, y, width, height] = [x, y, width, height].map(|points| points * 35_278 / 1000);
         if self.is_viewpoint() {
-            self.even(area);
+            self.area_of((x, y), (width, height));
         } else {
-            let Area { x, y, width, height } = area;
-            let [x, y, width, height] = [x, y, width, height].map(|points| points * 35_278 / 1000);
             self.rectangle((x + width, y + height), (x, y));
         }
         self.gray((1, 1));

@@ -683,8 +683,16 @@ fn the_lines_of_a_table_leave_viewpoints_frame_by_half_of_their_width() {
 }
 
 #[test]
-fn a_last_space_that_does_not_fit_takes_the_word_before_it_along_in_viewpoint() {
-    assert_eq!(lines(&made::older_fitted("|ab cd ", true), &["SHOW"]), ["\"ab\" SHOW", "\"cd\" SHOW"]);
+fn a_last_space_takes_the_word_before_it_along_in_viewpoint_if_that_ends_with_its_line() {
+    // The line has 3528 micas.
+    let shown = |mica| {
+        let mut resources = Resources::default();
+        resources.fonts.add(&made::letters(1, 25, mica)).unwrap();
+        let master = opened(&made::older("|a bc ")).interpress(&resources, Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+        said(&master).into_iter().filter(|line| line.ends_with("SHOW")).collect::<Vec<_>>()
+    };
+    assert_eq!(shown(882), ["\"a\" SHOW", "\"bc\" SHOW"]);
+    assert_eq!(shown(881), ["\"a bc\" SHOW"]);
 }
 
 /// What GlobalView for X says in color of a drawing with these shapes, after
@@ -756,4 +764,71 @@ fn viewpoint_makes_the_place_of_a_picture_white_and_says_its_colors_as_numbers()
     assert_eq!(said[white + 1..white + 3], ["1058 776 -706 -424 MASKRECTANGLE", "1 SETGRAY"]);
     // It counts pictures in points of its own, and not in micas.
     assert!(said.contains(&"25400000/144000 25400000/144000 ".to_owned()));
+}
+
+/// What ViewPoint prints of a drawing of one shape, after its ground: every
+/// area by its corners, and every line.
+fn older_drawn(form: made::Form) -> Vec<String> {
+    let said = lines(&made::older_drawing(&[form], made::Grid::None), &["MOVETO", "LINETO", "MASKSTROKE", "MASKFILL", "MASKRECTANGLE", "MAKESAMPLEDBLACK", " SETGRAY"]);
+    let mut pieces = vec![String::new()];
+    for line in &said[4..said.len() - 1] {
+        let piece = pieces.last_mut().unwrap();
+        match line.strip_suffix("MOVETO").or_else(|| line.strip_suffix("LINETO")) {
+            Some(place) => piece.push_str(&format!("{}, ", place.trim_end())),
+            None => {
+                piece.push_str(line);
+                pieces.push(String::new());
+            }
+        }
+    }
+    pieces.pop();
+    pieces
+}
+
+/// A triangle whose corners are upright and aslant.
+const TRIANGLE: [f32; 6] = [10.0, 40.0, 30.0, 45.0, 30.0, 20.0];
+
+#[test]
+fn viewpoint_prints_a_line_around_a_shape_from_its_top_and_fills_each_notch() {
+    let printed = older_drawn(made::Form::Outline { corners: TRIANGLE, width: 1.0 });
+    // Each side is 8 micas longer at both ends.
+    assert_eq!(printed[..2], ["1428 1763, 1428 1776, 1415 1780, 1411 1763, 1428 1763, MASKFILL", "1411 873, 1411 1771, MASKSTROKE"]);
+    assert_eq!(printed.len(), 8);
+}
+
+#[test]
+fn viewpoint_prints_a_line_wider_than_512_micas_as_areas() {
+    let count = |width, end| older_drawn(made::Form::Outline { corners: TRIANGLE, width }).iter().filter(|piece| piece.ends_with(end)).count();
+    assert_eq!([14.0, 15.0].map(|width| [count(width, "MASKSTROKE"), count(width, "MASKFILL")]), [[4, 4], [0, 8]]);
+}
+
+#[test]
+fn viewpoint_cuts_a_shape_at_its_frame_and_leaves_one_without_a_size_outside() {
+    let area = |x: f32| older_drawn(made::Form::Area { dark: made::GRAY, corners: [x, 40.0, x + 20.0, 45.0, x + 20.0, 20.0] });
+    assert_eq!(area(10.0), ["1411 881, 1411 1763, 705 1939, 705 1057, 1411 881, MASKFILL"]);
+    assert_eq!(area(210.0), ["3881 881, 3881 1763, 3881 1939, 3881 1057, 3881 881, MASKFILL"]);
+}
+
+#[test]
+fn viewpoint_makes_a_line_that_leaves_its_frame_an_area_with_longer_ends() {
+    let line = |right| older_drawn(made::Form::Line { ends: [10.0, 10.0, right, 20.0], width: 2.0, tip: 0, dash: 0.0 });
+    assert_eq!(line(60.0).len(), 1);
+    assert!(line(60.0)[0].ends_with("MASKSTROKE"));
+    assert_eq!(line(200.0)[0], "3881 1725, 3881 1796, 3881 1984, 664 2153, 660 2083, 3881 1913, 3881 1725, MASKFILL");
+}
+
+#[test]
+fn viewpoint_prints_a_point_with_a_hole_as_a_white_shape_on_a_black_one() {
+    const HOLLOW_DIAMOND: u16 = 9;
+    let printed = older_drawn(made::Form::Point { dark: HOLLOW_DIAMOND, at: [50.0, 30.0], width: 20.0 });
+    let diamond = "2116 1004, 2523 1410, 2116 1817, 1710 1410, 2116 1004, MASKFILL";
+    assert_eq!(printed, [diamond, "0 MAKESAMPLEDBLACK", "2116 1169, 2358 1410, 2116 1651, 1875 1410, 2116 1169, MASKFILL"]);
+}
+
+#[test]
+fn viewpoint_prints_every_dash_of_an_arc_apart_and_its_square_ends_go_on_around() {
+    let printed = older_drawn(made::Form::Arc { corners: [10.0, 40.0, 50.0, 40.0, 50.0, 0.0], from: [10.0, 20.0], to: [30.0, 40.0], dash: 14.0 });
+    let strokes: Vec<_> = printed.iter().filter(|piece| piece.ends_with("MASKSTROKE")).collect();
+    // It begins at 705 1763, half of a point and 8 micas further on.
+    assert_eq!((strokes[0].as_str(), strokes.len()), ("706 1789, 705 1755, MASKSTROKE", 8));
 }

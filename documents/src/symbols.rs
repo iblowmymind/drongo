@@ -153,3 +153,32 @@ fn pictures(rows: &[u8; 2 * ROWS]) -> bool {
     }
     wide <= 3
 }
+
+/// What is white in a point.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Hole {
+    Edges(&'static [Edge]),
+    /// A straight side, and the arc that leads from its end back to its start.
+    /// The arc is by three corners of the square around its circle.
+    Arc { side: [[f32; 2]; 2], corners: [[f32; 2]; 3] },
+}
+
+/// How ViewPoint draws a point with a hole: the look of its outline, and what
+/// it makes white in it.
+#[rustfmt::skip]
+pub(super) fn ring(look: u8) -> Option<(usize, Hole)> {
+    use Hole::{Arc, Edges};
+    Some(match look {
+        7 | 14 => (0, Edges(&[To(0.29, 0.29), To(0.29, -0.29), To(-0.29, -0.29), To(-0.29, 0.29)])),
+        8 | 15 => (1, Edges(&[Round([-0.332, 0.332, -0.332, 0.0], CIRCLE), Round([-0.332, -0.332, 0.0, -0.332], CIRCLE), Round([0.332, -0.332, 0.332, 0.0], CIRCLE), Round([0.332, 0.332, 0.0, 0.332], CIRCLE)])),
+        9 | 16 => (2, Edges(&[To(0.342, 0.0), To(0.0, -0.342), To(-0.342, 0.0), To(0.0, 0.342)])),
+        10 => (3, Edges(&[To(0.231, -0.166), To(-0.231, -0.166), To(0.0, 0.296)])),
+        11 => (4, Edges(&[To(-0.231, 0.166), To(0.231, 0.166), To(0.0, -0.296)])),
+        12 => (5, Edges(&[To(-0.166, -0.231), To(-0.166, 0.231), To(0.296, 0.0)])),
+        13 => (6, Edges(&[To(0.166, 0.231), To(0.166, -0.231), To(-0.296, 0.0)])),
+        22 => (17, Arc { side: [[-0.387, -0.111], [0.387, -0.111]], corners: [[-0.416, 0.153], [0.416, 0.153], [0.416, -0.679]] }),
+        23 => (18, Arc { side: [[0.387, 0.111], [-0.387, 0.111]], corners: [[0.416, -0.153], [-0.416, -0.153], [-0.416, 0.679]] }),
+        24 => (19, Edges(&[To(0.07, 0.094), To(0.296, 0.094), To(0.113, -0.039), To(0.183, -0.254), To(0.0, -0.121), To(-0.183, -0.254), To(-0.113, -0.039), To(-0.296, 0.094), To(-0.07, 0.094), To(0.0, 0.309)])),
+        _ => return None,
+    })
+}

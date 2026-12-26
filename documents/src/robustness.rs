@@ -183,7 +183,14 @@ fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
     let mut random = Random(0x510e_527f_ade6_82d1);
     // By how each begins.
     let point = made::Form::Point { dark: 0, at: [20.0, 30.0], width: 5.0 };
-    let whole = [(made::every_form(), [0x04, 0x2A, 0, 3]), (made::diagram(&[point]), [0x04, 0x2A, 0, 3]), (made::older_illustration(made::Grid::Axes), [0xA7, 0x2E, 2, 0])];
+    let corners = [10.0, 40.0, 50.0, 40.0, 50.0, 0.0];
+    let older = [
+        made::Form::Outline { corners, width: 3.0 },
+        made::Form::Line { ends: [10.0, 10.0, 200.0, 20.0], width: 2.0, tip: 0, dash: 9.0 },
+        made::Form::Point { dark: 23, at: [50.0, 30.0], width: 20.0 },
+        made::Form::Arc { corners, from: [10.0, 20.0], to: [30.0, 40.0], dash: 4.0 },
+    ];
+    let whole = [(made::every_form(), [0x04, 0x2A, 0, 3]), (made::diagram(&[point]), [0x04, 0x2A, 0, 3]), (made::older_illustration(made::Grid::Axes), [0xA7, 0x2E, 2, 0]), (made::older_drawing(&older, made::Grid::None), [0xA7, 0x2E, 2, 0])];
     let whole = whole.map(|(file, seal)| (file.windows(4).position(|w| w == seal).unwrap(), file));
     for (begins, whole) in whole.iter().cycle().take(6000) {
         let mut file = whole.clone();
@@ -193,7 +200,9 @@ fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
         }
         let kept: Vec<u16> = (0..random.next() % 80).map(|_| random.next() as u16 & 0x800F).collect();
         if let Ok(document) = Document::open(&file) {
-            let _ = document.with(&Beside::read(|_| Some(kept.clone()))).draw(0, &Resources::default(), View::Printed);
+            let document = document.with(&Beside::read(|_| Some(kept.clone())));
+            let _ = document.draw(0, &Resources::default(), View::Printed);
+            let _ = document.interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black });
         }
     }
 }

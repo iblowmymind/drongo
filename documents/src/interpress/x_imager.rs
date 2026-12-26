@@ -1,7 +1,7 @@
 //! Drawings of Pro Illustrator as GlobalView for X prints them. It counts in
 //! points from the frame's corner, makes micas of them at the end, all in single
 //! precision, and cuts everything at the frame itself.
-use super::super::arc::root_by_x;
+use super::super::arc::{root_by_x, Arc, Way};
 use super::super::imager::{Imager, Ink, Shade, INCH};
 use super::super::nib;
 use super::super::pen::{Cap, Join, Line, Path, Step};
@@ -123,7 +123,10 @@ impl Imager for XPrinter<'_> {
     const DASHES: f32 = 100.0;
     const LINED: bool = true;
     const CLOSES: bool = false;
-    const ROOT: fn(f32) -> f32 = root_by_x;
+
+    fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
+        Arc::new(corners, way, root_by_x)
+    }
 
     fn spot([x, y]: [f32; 2], [left, top]: [f32; 2]) -> Place {
         [x - left, y - top]

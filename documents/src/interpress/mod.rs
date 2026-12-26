@@ -27,7 +27,6 @@ use super::layout::{shown, Layout, Line, Marked, Placed, Role};
 use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Form, Style, Underline};
-use super::imager::Shade;
 use super::stroke::{Area, BLACK, WHITE};
 use super::{Document, Framed, Held, Resources, Result, Size};
 pub(super) use press::Ends;
@@ -160,7 +159,7 @@ impl Document {
     fn print_held(&self, press: &mut Press, layout: &Layout<'_>, held: Held, clip: Area) -> Result<()> {
         match held {
             Held::Text { node, x, y, around } => {
-                press.shaded(Shade::BLACK);
+                press.held_text();
                 let Some((block, _)) = self.held_text(layout, node, (x, y), clip)? else { return Ok(()) };
                 // Its label tells whether what is under it shows through.
                 if self.zone.node(node)?.word(5)? != 0 {
@@ -172,7 +171,7 @@ impl Document {
                     for line in layout.block(&block)?.iter().filter(|line| block.x >= clip.x && line.top >= clip.y && line.top <= clip.y + clip.height) {
                         press.line(line, block.x, false);
                     }
-                    if !press.is_x() {
+                    if !press.is_x() && !press.is_viewpoint() {
                         press.warn("Text frame extends outside an Illustrator frame and will not print ");
                     }
                 }

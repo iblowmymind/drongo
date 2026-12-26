@@ -104,7 +104,7 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 149 | 937 | 890 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 149 | 937 | 893 |
 | XWS 3.x | 333 | 333 | 332 | 331 | 864 | 863 |
 | GVWin 1.x | 217 | 217 | 217 | 217 | 510 | 510 |
 | GVWin 2.x | 172 | 172 | 172 | 172 | 417 | 417 |
@@ -149,11 +149,11 @@ The six equations of Xerox's sample are the same in XWS 3.2 pixel for pixel. GVW
 
 A document of our own made in XWS 3.2 holds roots with and without a degree, one in another's place, blocks of rows and columns, slanted fractions, high brackets, braces and parentheses, bars beside and above, products, unions and integrals with a ring and with a slash. Its page is the same on the screen of XWS 3.2 pixel for pixel, the gray squares of fields with nothing in them included, and the same as GVWin 2.2 prints it in black and white in every operator and number. Braces and brackets lying above or below, and parts to the lower left of what they stand at, are drawn from the application's code and not compared yet.
 
-ViewPoint 2.0 printed the 194 samples in ViewPoint 1's form from a 6085, which are all there are. It writes an older kind of master: places are counted from the corner of the frame, a border comes after the white below it, and the tables' lines reach over their frame by half their width. All 194 masters are the same as ours in every operator and every number, with ViewPoint's own fonts, and so are their 571 pages dot for dot. ViewPoint 2.0's own 184 samples share that form, and it printed them too. All 165 that are on its own discs are the same in every operator and every number. The other 19 came with Pro Illustrator 2.0: those without its drawings are the same, but ViewPoint prints the drawings as polygons, and we still print them as GVWin does. ViewPoint keeps the sizes that it stored itself, and works out again only those of ViewPoint 1; GVWin works out all of them as it opens a document, so some pages of these samples do not match GVWin's screen.
+ViewPoint 2.0 printed the 194 samples in ViewPoint 1's form from a 6085, which are all there are. It writes an older kind of master: places are counted from the corner of the frame, a border comes after the white below it, and the tables' lines reach over their frame by half their width. All 194 masters are the same as ours in every operator and every number, with ViewPoint's own fonts, and so are their 571 pages dot for dot. ViewPoint 2.0's own 184 samples share that form. 165 are on its own discs and 19 came with Pro Illustrator 2.0. It printed them too, and all are the same in every operator and every number, the drawings as well. ViewPoint keeps the sizes that it stored itself, and works out again only those of ViewPoint 1; GVWin works out all of them as it opens a document, so some pages of these samples do not match GVWin's screen.
 
 | Came with | Black and white | Identical | Color | Identical |
 |---|---|---|---|---|
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 166 |  |  |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 |  |  |
 | XWS 3.x | 333 | 305 | 333 | 306 |
 | GVWin 1.x | 217 | 217 | 217 | 217 |
 | GVWin 2.x | 172 | 172 | 172 | 172 |

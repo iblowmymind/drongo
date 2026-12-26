@@ -785,6 +785,13 @@ pub(crate) mod made {
     /// What `illustration` makes with a black square from 10 to 30 points
     /// from the left and 20 to 40 up, as Pro Illustrator 2 writes it.
     pub fn older_illustration(grid: Grid) -> Vec<u8> {
+        older_drawing(&[Form::Area { dark: BLACK, corners: [10.0, 40.0, 30.0, 40.0, 30.0, 20.0] }], grid)
+    }
+
+    /// A drawing of Pro Illustrator 2. It takes no text, picture or half of an
+    /// ellipse, a line has square ends, and a point has its look in place of
+    /// its color.
+    pub fn older_drawing(forms: &[Form], grid: Grid) -> Vec<u8> {
         const MICAS_IN_A_POINT: f32 = 2540.0 / 72.0;
         let mut store = vec![0xA72E, 0x200, 1, 0, 0, 0, 0, 0x40];
         // Each stands after what it names, at a multiple of eight.
@@ -794,12 +801,31 @@ pub(crate) mod made {
             store.extend([&[data.len() as u16 + 1], data].concat());
             at << 3
         };
-        let no_outline = part(&[0, 0x2500, 0, 0x3F80, 0, 0xFFFE]);
-        let black = part(&[no_outline, 0x4400, 0xFFFE, 0x5555, 0x5555]);
-        let corners = reals(&[10.0, 40.0, 30.0, 40.0, 30.0, 20.0]);
-        let square = part(&[&[0, black, 0, 0, 3], &corners[..]].concat());
-        // It is in a cluster in a frame.
-        let cluster = part(&[0, 0, 0, 0, 7, 0, square]);
+        let first = forms.iter().rev().fold(0, |next, form| {
+            let mut line = |width: f32, dash: f32| {
+                let dashes = if dash > 0.0 { part(&[&[0, 1][..], &reals(&[dash; 2]), &[0]].concat()) } else { 0 };
+                let ends = part(&[&[0, 0x3C00, 0][..], &reals(&[1.0; 2])].concat());
+                part(&[&[ends, if dash > 0.0 { 0x2200 } else { 0x2000 }][..], &reals(&[width]), &[dashes, BLACK]].concat())
+            };
+            let (looks, class, record) = match form {
+                Form::Area { dark, corners } => {
+                    let no_outline = part(&[0, 0x2500, 0, 0x3F80, 0, 0xFFFE]);
+                    (part(&[no_outline, 0x4400, *dark, 0x5555, 0x5555]), 3, reals(corners))
+                }
+                Form::Outline { corners, width } => (line(*width, 0.0), 3, reals(corners)),
+                Form::Line { ends, width, dash, .. } => (line(*width, *dash), 1, reals(ends)),
+                Form::Point { dark, at, width } => (part(&[&[0, 0x1000 | dark << 4][..], &reals(&[*width]), &[BLACK]].concat()), 0, reals(at)),
+                Form::Arc { corners, from, to, dash } => {
+                    let looks = line(1.0, *dash);
+                    let arc = part(&[&reals(to)[..], &[0, 0, 3], &reals(corners), &[0]].concat());
+                    (looks, 4, [reals(from), vec![arc]].concat())
+                }
+                Form::Half { .. } | Form::Text(_) | Form::Framed(_) | Form::Image(_) => panic!("not in an older drawing"),
+            };
+            part(&[&[next, looks, 0, 0, class][..], &record].concat())
+        });
+        // They are in a cluster in a frame.
+        let cluster = part(&[0, 0, 0, 0, 7, 0, first]);
         let (kind, looks) = if grid == Grid::Axes { (1, 0xC80) } else { (4, 0) };
         let steps = reals(&[1.0, 1.0]);
         let frame = part(&[&[cluster, 0, kind], &reals(&[MICAS_IN_A_POINT])[..], &[0], &reals(&[0.0, 0.0, 100.0, 59.0, 50.0, 30.0]), &[0; 14], &steps, &[0; 14], &[looks]].concat());

@@ -4,7 +4,7 @@
 //! Places are kept in the drawing's own unit with Y upward. A shape stores
 //! only those of its looks that differ from those of the shape before it in
 //! the same group.
-use super::arc::{root, Arc, Way, QUARTER};
+use super::arc::{root, Way, QUARTER};
 use super::draw::Picture;
 use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, INCH, Ink, Inside, Screen, Shade, Window, PLAIN};
@@ -268,8 +268,8 @@ struct Traced<S> {
     ends: [Place; 2],
     /// Where the line comes from at its first end and goes to at its last.
     beside: [Place; 2],
-    /// The center of the arc that an end belongs to.
-    centers: [Option<Place>; 2],
+    /// The corners of the arc that an end belongs to.
+    arcs: [Option<[Place; 3]>; 2],
 }
 
 impl Illustrations {
@@ -448,7 +448,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             1 => {
                 let [from, to] = [place(0)?, place(1)?];
                 let path = Path { start: self.spot(from), steps: vec![Step::Line(self.spot(to))], closed: false };
-                self.line(Traced { single: true, path, ends: [from, to], beside: [to, from], centers: [None; 2] });
+                self.line(Traced { single: true, path, ends: [from, to], beside: [to, from], arcs: [None; 2] });
             }
             2 => self.rectangle(place(0)?, place(1)?, I::border, None),
             3 => {
@@ -520,11 +520,11 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let mut steps = Vec::new();
         let mut beside = None;
         let mut before = start;
-        let mut centers = [None; 2];
+        let mut arcs = [None; 2];
         for (n, at) in edges.into_iter().enumerate() {
             let end = r.place(at + 2)?;
             let to = self.spot(end);
-            centers[1] = None;
+            arcs[1] = None;
             let (first, last) = match r.word(at + 6)? & 0xF {
                 0 => {
                     steps.push(Step::Line(to));
@@ -542,19 +542,19 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 }
                 3 => {
                     let corners = [r.place(at + 7)?, r.place(at + 11)?, r.place(at + 15)?];
-                    centers[1] = Some(middle(corners[0], corners[2]));
+                    arcs[1] = Some(corners);
                     self.arc(from, corners, end, r.word(at + 19)? >> 15 != 0, &mut steps)
                 }
                 _ => return Err(damaged()),
             };
             beside = beside.or(Some(first));
             if n == 0 {
-                centers[0] = centers[1];
+                arcs[0] = arcs[1];
             }
             (from, before) = (end, last);
         }
         let path = Path { start: self.spot(start), steps, closed: false };
-        Ok(Traced { single: false, path, ends: [start, from], beside: [beside.unwrap_or(start), before], centers })
+        Ok(Traced { single: false, path, ends: [start, from], beside: [beside.unwrap_or(start), before], arcs })
     }
 
     /// A part of the ellipse that touches the sides of a parallelogram.
@@ -586,7 +586,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         };
         let beside = (along(begin, from, 1.0), along(finish, end, -1.0));
         let place = |at: Place| self.view.shown(at);
-        let arc = Arc::new(corners.map(place), if turned { Way::Up } else { Way::Down }, I::ROOT);
+        let arc = self.imager.arc(corners.map(place), if turned { Way::Up } else { Way::Down });
         arc.trace(place(from), place(end), |control, end, sharpness| steps.push(Step::Conic(self.inside(control), self.inside(end), sharpness)));
         beside
     }
@@ -626,7 +626,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         if !self.drawn() {
             return;
         }
-        let Traced { single, mut path, ends, beside, centers } = traced;
+        let Traced { single, mut path, ends, beside, arcs } = traced;
         let Outline { ends: looks, shade, .. } = self.looks.outline;
         let cap = self.cap();
         if cap != Cap::Flat {
@@ -649,17 +649,21 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 gone = Some(on);
                 self.inside(on)
             } else {
-                let from = match centers[i] {
+                let from = match arcs[i] {
+                    Some(corners) if looks[i].look == 0 && !self.imager.aslant() => return self.spot(around(ends[i], beside[i], corners, further)),
                     // An arc's end goes on aslant: the workstation takes the
                     // way from the center for the way from the end.
-                    Some(center) if looks[i].look == 0 => Place { x: center.x + beside[i].x - ends[i].x, y: center.y + beside[i].y - ends[i].y },
+                    Some([first, _, last]) if looks[i].look == 0 => {
+                        let center = middle(first, last);
+                        Place { x: center.x + beside[i].x - ends[i].x, y: center.y + beside[i].y - ends[i].y }
+                    }
                     _ => beside[i],
                 };
                 let [x, y] = further_on([ends[i].x, ends[i].y], [from.x, from.y], further);
                 self.spot(Place { x, y })
             }
         });
-        let longer = [0, 1].map(|i| looks[i].look == 0 && centers[i].is_some() && width > I::LEAST);
+        let longer = [0, 1].map(|i| looks[i].look == 0 && arcs[i].is_some() && width > I::LEAST);
         let [first, last] = [0, 1].map(|i| if longer[i] { self.spot(ends[i]) } else { reach[i] });
         path.reach(first, last);
         if longer[0] {
@@ -804,9 +808,9 @@ impl<I: Imager> Drawing<'_, '_, I> {
         }
         self.hold(held);
         if style == Style::Whole && thick > 0.0 {
-            let (left, top) = (x - half, y - half);
-            let (across, up) = ([width + thick, thick], if I::PAPER { height + thick } else { height - thick });
-            let from = if I::PAPER { top } else { y + half };
+            let (left, top, apart) = (x - half, y - half, self.imager.apart());
+            let (across, up) = ([width + thick, thick], if apart { height - thick } else { height + thick });
+            let from = if apart { y + half } else { top };
             self.imager.edges([[[left, top], across], [[left, top + height], across], [[left, from], [thick, up]], [[left + width, from], [thick, up]]], ink);
         }
     }
@@ -828,11 +832,13 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let size = if width == 0.0 { I::POINT } else { (self.view.scale * width).max(I::LEAST) };
         let corner = [x - size / 2.0, y - size / 2.0];
         let mut ink = Ink::Line(shade);
-        if look == 0 || size < 3.0 * I::LEAST {
+        let covers = self.imager.covers();
+        if look == 0 || look == 7 && covers || size < 3.0 * I::LEAST {
             self.imager.rectangle(corner, [size; 2], ink);
             if look == 7 {
                 let quarter = size / 2.0 / 2.0;
-                self.imager.rectangle([x - quarter, y - quarter], [size / 2.0; 2], Ink::Line(Shade::WHITE));
+                let white = if covers { Ink::White } else { Ink::Line(Shade::WHITE) };
+                self.imager.rectangle([x - quarter, y - quarter], [size / 2.0; 2], white);
             }
             return;
         }
@@ -844,8 +850,28 @@ impl<I: Imager> Drawing<'_, '_, I> {
             }
         }
         let [x, y] = self.view.shown(at);
-        for form in symbols::POINTS.get(usize::from(look)).copied().unwrap_or(&[]) {
-            self.imager.fill(&outline(form, |ahead, up| self.inside([x + ahead * size, y - up * size])), ink);
+        let forms = |look: usize| symbols::POINTS.get(look).copied().unwrap_or(&[]).iter().copied();
+        let place = |ahead: f32, up: f32| self.inside([x + ahead * size, y - up * size]);
+        let paths: Vec<_> = match symbols::ring(look).filter(|_| covers) {
+            Some((around, hole)) => {
+                let hole = match hole {
+                    symbols::Hole::Edges(form) => outline(form, place),
+                    symbols::Hole::Arc { side: [from, to], corners } => {
+                        let shown = |[ahead, up]: [f32; 2]| [x + ahead * size, y - up * size];
+                        let mut steps = vec![Step::Line(self.inside(shown(to)))];
+                        let arc = self.imager.arc(corners.map(shown), Way::Up);
+                        arc.trace(shown(to), shown(from), |control, end, sharpness| steps.push(Step::Conic(self.inside(control), self.inside(end), sharpness)));
+                        Path { start: self.inside(shown(from)), steps, closed: true }
+                    }
+                };
+                let dot = forms(usize::from(look)).skip(1);
+                let dot = dot.map(|form| (outline(form, place), ink));
+                forms(around).map(|form| (outline(form, place), ink)).chain([(hole, Ink::White)]).chain(dot).collect()
+            }
+            None => forms(usize::from(look)).map(|form| (outline(form, place), ink)).collect(),
+        };
+        for (path, ink) in &paths {
+            self.imager.fill(path, *ink);
         }
     }
 }
@@ -862,6 +888,22 @@ fn further_on(end: [f32; 2], beside: [f32; 2], further: f32) -> [f32; 2] {
     let (x, y) = (end[0] - beside[0], end[1] - beside[1]);
     let len = root(x * x + y * y);
     if len == 0.0 { end } else { [end[0] + further / len * x, end[1] + further / len * y] }
+}
+
+/// So far on around an arc from its end, away from the place beside it. The
+/// corners are those of the arc's parallelogram.
+fn around(end: Place, beside: Place, [first, corner, last]: [Place; 3], further: f32) -> Place {
+    let [across, down] = [first, last].map(|from| [(corner.x - from.x) / 2.0, (corner.y - from.y) / 2.0]);
+    let size = across[0] * down[1] - across[1] * down[0];
+    if size == 0.0 {
+        return end;
+    }
+    let [x, y] = [down[1] / size * further, across[1] / size * further];
+    let turn = root(x * x + y * y);
+    let back = root(1.0 + turn * turn);
+    let center = middle(first, last);
+    let on = |center: f32, end: f32, beside: f32| center + (end - center + turn * (end - beside)) / back;
+    Place { x: on(center.x, end.x, beside.x), y: on(center.y, end.y, beside.y) }
 }
 
 /// Whether the workstation takes two places for one. It looks at the powers
