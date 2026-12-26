@@ -95,16 +95,18 @@ impl Press {
     /// Lines and points get their color. Without colors, only how dark it is
     /// prints.
     pub fn shaded(&mut self, Shade { dark: gray, hue: [e, s] }: Shade) {
-        if self.has_colors() {
-            self.tone([1.0 - gray, e, s].map(|part| (part * text::WHOLE as f32).round() as i32));
-        } else {
-            self.shadow(gray);
+        let tone = [1.0 - gray, e, s].map(|part| (part * text::WHOLE as f32).round() as i32);
+        match (self.has_colors(), self.is_x()) {
+            (true, true) => self.kept_tone(tone),
+            (true, false) => self.tone(tone),
+            (false, _) => self.shadow(gray),
         }
     }
 
-    /// Areas and pictures get theirs. One without E and S stays a gray.
+    /// Areas and pictures get theirs. One without E and S stays a gray, except
+    /// on GlobalView for X.
     pub fn covered(&mut self, shade: Shade) {
-        if shade.hue == [0.0; 2] {
+        if shade.hue == [0.0; 2] && !(self.is_x() && self.has_colors()) {
             self.shadow(shade.dark);
         } else {
             self.shaded(shade);

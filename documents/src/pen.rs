@@ -14,8 +14,6 @@ const FARTHEST_SHOWN: i64 = 28_000;
 const CLOSE: i64 = 5 * ONE;
 /// The most often a curve is halved.
 const HALVINGS: usize = 12;
-/// The sharpness of a quarter of a circle.
-pub(super) const CIRCLE: f32 = std::f32::consts::SQRT_2 - 1.0;
 /// The most dashes in one line.
 const DASHES: usize = 20_000;
 

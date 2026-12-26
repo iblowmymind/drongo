@@ -4,7 +4,7 @@ use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, Ink, Shade, Window};
 use super::pen::{Cap, Join, Line, Path, Step};
 use super::stroke::Area;
-use super::{extract::extract, tests::made, Canvas, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
+use super::{extract::extract, tests::made, Beside, Canvas, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -193,7 +193,7 @@ fn a_damaged_drawing_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
         }
         let kept: Vec<u16> = (0..random.next() % 80).map(|_| random.next() as u16 & 0x800F).collect();
         if let Ok(document) = Document::open(&file) {
-            let _ = document.with_attribute(&kept).draw(0, &Resources::default(), View::Printed);
+            let _ = document.with(&Beside::read(|_| Some(kept.clone()))).draw(0, &Resources::default(), View::Printed);
         }
     }
 }

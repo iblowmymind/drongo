@@ -586,7 +586,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         };
         let beside = (along(begin, from, 1.0), along(finish, end, -1.0));
         let place = |at: Place| self.view.shown(at);
-        let arc = Arc::new(corners.map(place), if turned { Way::Up } else { Way::Down });
+        let arc = Arc::new(corners.map(place), if turned { Way::Up } else { Way::Down }, I::ROOT);
         arc.trace(place(from), place(end), |control, end, sharpness| steps.push(Step::Conic(self.inside(control), self.inside(end), sharpness)));
         beside
     }

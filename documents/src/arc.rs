@@ -33,6 +33,7 @@ pub(super) struct Arc {
     /// Halves of its sides, on which the ellipse is a circle around zero.
     across: Point,
     down: Point,
+    root: fn(f32) -> f32,
 }
 
 /// Whether a number is less than a power of two.
@@ -40,11 +41,13 @@ fn tiny(number: f32, power: i32) -> bool {
     number.abs() < 2.0_f32.powi(power)
 }
 
+/// A square root is made better no more often than this.
+const MOST_STEPS: u32 = 12;
+
 /// A square root as the workstation finds it, by Newton's steps until one is
 /// tiny. It can be the number beside the nearest.
 pub(super) fn root(square: f32) -> f32 {
     const TINY: i32 = -24;
-    const MOST_STEPS: u32 = 12;
     if square <= 0.0 {
         return 0.0;
     }
@@ -61,12 +64,35 @@ pub(super) fn root(square: f32) -> f32 {
     root
 }
 
+/// A square root as GlobalView for X finds it for arcs, by Newton's steps until
+/// the one before the last was near enough.
+pub(super) fn root_by_x(square: f32) -> f32 {
+    const NEAR: f32 = 1e-6;
+    const FRACTION: u32 = 0x007F_FFFF;
+    const BIAS: i32 = 127;
+    if square <= 0.0 || !square.is_finite() {
+        return 0.0;
+    }
+    // Half of its exponent makes the first guess.
+    let bits = square.to_bits();
+    let power = ((bits >> 23) as i32 - BIAS) / 2 + BIAS;
+    let mut root = f32::from_bits(bits & FRACTION | (power as u32) << 23);
+    for _ in 0..MOST_STEPS {
+        let off = root * root - square;
+        root -= off / (2.0 * root);
+        if (off / square).abs() <= NEAR {
+            break;
+        }
+    }
+    root
+}
+
 fn plus(a: Point, b: Point) -> Point {
     [a[0] + b[0], a[1] + b[1]]
 }
 
 impl Arc {
-    pub fn new([p, q, r]: [Point; 3], way: Way) -> Self {
+    pub fn new([p, q, r]: [Point; 3], way: Way, root: fn(f32) -> f32) -> Self {
         let half = |a: Point, b: Point| [(a[0] - b[0]) / 2.0, (a[1] - b[1]) / 2.0];
         Self {
             way,
@@ -74,6 +100,7 @@ impl Arc {
             corners: [q, p, [r[0] - q[0] + p[0], r[1] - q[1] + p[1]], r],
             across: half(q, p),
             down: half(q, r),
+            root,
         }
     }
 
@@ -85,7 +112,7 @@ impl Arc {
         let mut unit = [d / all * x + -c / all * y, -b / all * x + a / all * y];
         const NEAR: i32 = -5;
         if !tiny(unit[0] * unit[0] + unit[1] * unit[1] - 1.0, NEAR) {
-            let other = |of: f32, like: f32| root(1.0 - of * of).copysign(like);
+            let other = |of: f32, like: f32| (self.root)(1.0 - of * of).copysign(like);
             unit = match unit {
                 [x, y] if x.abs() <= 1.0 => [x, other(x, y)],
                 [x, y] if y.abs() <= 1.0 => [other(y, x), y],
@@ -191,7 +218,7 @@ impl Arc {
             return;
         }
         let (less, more) = (1.0 - cos, 1.0 + cos);
-        let sharpness = (root(more * 2.0) - more) / less;
+        let sharpness = ((self.root)(more * 2.0) - more) / less;
         let mut control = [1.0, sin - cos * less / sin];
         if steep {
             control.reverse();

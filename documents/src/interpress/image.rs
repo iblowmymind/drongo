@@ -29,8 +29,9 @@ impl Seen {
 impl Press {
     pub fn image(&mut self, standing: &Standing<'_>, color: u16) {
         let Standing { area, dots, pitch, begin, .. } = standing;
-        let Some(across) = Seen::new(self.grid(), dots.width, pitch[0], area.x, area.width, begin.0) else { return };
-        let Some(down) = Seen::new(self.grid(), dots.height, pitch[1], area.y, area.height, begin.1) else { return };
+        let grid = if self.is_viewpoint() { Grid::POINTS } else { self.grid() };
+        let Some(across) = Seen::new(grid, dots.width, pitch[0], area.x, area.width, begin.0) else { return };
+        let Some(down) = Seen::new(grid, dots.height, pitch[1], area.y, area.height, begin.1) else { return };
         let (Ok(width), Ok(_)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
         if self.has_colors() {
             self.ink(color);

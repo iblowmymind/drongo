@@ -37,13 +37,15 @@ pub(super) struct Set {
     stroke: Option<f32>,
     /// How they end. Only GlobalView for X looks at it.
     pub ends: Option<Ends>,
+    /// How they are joined, as Interpress counts it. Only GlobalView for X looks at it.
+    joint: Option<i32>,
     /// What everything is painted with, once known. Only GlobalView for X looks at it.
     paint: Option<Kept>,
 }
 
 impl Set {
     /// What a page begins with.
-    const NONE: Set = Set { font: None, fonts: 0, tile: None, color: Some([0; 3]), spaces: (1, 1), stroke: None, ends: None, paint: Some(Kept::Gray(1.0)) };
+    const NONE: Set = Set { font: None, fonts: 0, tile: None, color: Some([0; 3]), spaces: (1, 1), stroke: None, ends: None, joint: Some(0), paint: Some(Kept::Gray(1.0)) };
 }
 
 /// A pattern of black pixels, 16 by 16.
@@ -90,6 +92,12 @@ enum Kept {
     Font(Lettering),
     /// A color without a pattern, which has no number.
     Gray(f32),
+    /// The operator that colors are made with, on GlobalView for X.
+    Model,
+    /// A color of a drawing, which GlobalView for X makes only once.
+    Color(Tone),
+    /// The operator for a pattern of two colors.
+    Map([Tone; 2]),
     /// Only GlobalView for X keeps patterns among the fonts: first their dots,
     /// then with what is between them.
     /// Each is made again for every pattern of textures it is part of.
@@ -185,8 +193,8 @@ fn bare(version: &str) -> Master {
     out
 }
 
-/// Keeps the operator that colors are made with under a number.
-pub(super) fn model(out: &mut Master, number: i32) {
+/// Makes the operator that colors are made with.
+pub(super) fn model(out: &mut Master) {
     // How far each part goes from none to all.
     for n in [WHOLE, 0, 0, WHOLE, 0, 0] {
         out.number(n);
@@ -195,7 +203,6 @@ pub(super) fn model(out: &mut Master, number: i32) {
     out.name(&["Xerox", "YESLinear"]);
     out.op(op::FINDCOLORMODELOPERATOR);
     out.op(op::DO);
-    out.put(&[number], op::FSET);
 }
 
 impl Press {
@@ -217,21 +224,28 @@ impl Press {
         if let (Writer::Windows | Writer::ViewPoint, Some(&first)) = (&press.writer, press.fonts.first()) {
             press.fonts.resize(styles, first);
         }
-        press.shared.clone_from(&press.fonts);
         if colors == Colors::All {
             press.model();
         }
+        press.shared.clone_from(&press.fonts);
         press.out.op(op::RBRACE);
         press
     }
 
-    /// Makes the operator that colors are made with, and black by it.
+    /// Makes the operator that colors are made with, and black by it unless on
+    /// GlobalView for X.
     fn model(&mut self) {
+        if self.is_x() {
+            model(&mut self.out);
+            self.keep(Kept::Model);
+            return;
+        }
         for n in [0, 0, 0] {
             self.out.number(n);
         }
         self.out.put(&[3], op::MAKEVEC);
-        model(&mut self.out, MODEL);
+        model(&mut self.out);
+        self.out.put(&[MODEL], op::FSET);
         self.out.put(&[MODEL], op::FGET);
         self.out.op(op::DO);
         self.out.put(&[variable::COLOR], op::ISET);
@@ -389,6 +403,7 @@ impl Press {
     pub fn darkness(&self, number: u16) -> (i32, i32) {
         match self.tones.get(usize::from(number)) {
             Some([WHOLE, ..]) => (0, 1),
+            Some([0, ..]) if self.is_viewpoint() => (1, 1),
             Some([light, ..]) => (WHOLE - light, WHOLE),
             None => (1, 1),
         }
@@ -455,6 +470,9 @@ impl Press {
     pub fn darken(&mut self, gray: f32) {
         self.show();
         self.set.color = None;
+        if gray == 1.0 && self.set.paint == Some(Kept::Color([0; 3])) {
+            return;
+        }
         if self.set.paint.replace(Kept::Gray(gray)) != Some(Kept::Gray(gray)) {
             self.out.real(gray);
             self.out.op(op::SETGRAY);
@@ -468,6 +486,58 @@ impl Press {
             self.out.real(width);
             self.out.put(&[variable::STROKE_WIDTH], op::ISET);
         }
+    }
+
+    /// Sets a color of a drawing on GlobalView for X.
+    pub fn kept_tone(&mut self, tone: Tone) {
+        self.show();
+        self.set.color = None;
+        let kept = Kept::Color(tone);
+        if self.set.paint.replace(kept) == Some(kept) {
+            return;
+        }
+        let number = self.fonts.iter().position(|&known| known == kept).unwrap_or_else(|| {
+            self.made(&tone);
+            self.keep(kept)
+        });
+        self.touch(number);
+        self.out.put(&[number as i32], op::FGET);
+        self.out.put(&[variable::COLOR], op::ISET);
+    }
+
+    /// Sets how the parts of a line are joined on GlobalView for X.
+    pub fn joints(&mut self, joint: i32) {
+        self.show();
+        if self.set.joint.replace(joint) != Some(joint) {
+            self.out.put(&[joint, variable::STROKE_JOINT], op::ISET);
+        }
+    }
+
+    /// Nothing outside of this area is printed.
+    pub fn clip(&mut self, area: [f32; 4]) {
+        self.show();
+        area.iter().for_each(|&v| self.out.real(v));
+        self.out.op(op::CLIPRECTANGLE);
+    }
+
+    /// Begins a path that keeps its curves.
+    pub fn starts(&mut self, at: Place) {
+        self.show();
+        self.reals(&at, op::MOVETO);
+    }
+
+    /// Goes on with it from one place to another, straight.
+    pub fn goes(&mut self, from: Place, to: Place) {
+        match to {
+            [x, y] if from[1] == y => self.reals(&[x], op::LINETOX),
+            [x, y] if from[0] == x => self.reals(&[y], op::LINETOY),
+            _ => self.reals(&to, op::LINETO),
+        }
+    }
+
+    pub fn reals(&mut self, numbers: &[f32], op: u16) {
+        numbers.iter().for_each(|&v| self.out.real(v));
+        self.out.op(op);
     }
 
     /// Goes on with a path.
@@ -510,8 +580,28 @@ impl Press {
     pub fn filled(&mut self, parts: &[Part]) {
         self.show();
         parts.iter().for_each(|part| self.part(part));
-        self.out.put(&[parts.len() as i32], op::MAKEOUTLINE);
+        self.outlined(parts.len() as i32);
+    }
+
+    /// Fills what the last lines go around.
+    pub fn outlined(&mut self, parts: i32) {
+        self.out.put(&[parts], op::MAKEOUTLINE);
         self.out.op(op::MASKFILL);
+    }
+
+    /// Draws the line made last, in dashes if there are any.
+    pub fn strokes(&mut self, dashes: &[f32], closed: bool) {
+        /// It measures dashes in other parts of an inch than without colors.
+        const LONGER: f32 = 100.0 / 99.0;
+        if !dashes.is_empty() {
+            dashes.iter().for_each(|&len| self.out.real(len * LONGER));
+            self.out.put(&[dashes.len() as i32], op::MAKEVEC);
+            self.out.put(&[0, 0], op::MASKDASHEDSTROKE);
+        } else if closed {
+            self.out.op(op::MASKSTROKECLOSED);
+        } else {
+            self.out.op(op::MASKSTROKE);
+        }
     }
 
     /// Draws a line of two ends.
@@ -545,7 +635,17 @@ impl Press {
     fn made(&mut self, tone: &Tone) {
         tone.iter().for_each(|&part| self.out.number(part));
         self.out.put(&[3], op::MAKEVEC);
-        self.out.put(&[MODEL], op::FGET);
+        let number = if self.is_x() {
+            let number = self.fonts.iter().position(|&kept| kept == Kept::Model).unwrap_or_else(|| {
+                model(&mut self.out);
+                self.keep(Kept::Model)
+            });
+            self.touch(number);
+            number as i32
+        } else {
+            MODEL
+        };
+        self.out.put(&[number], op::FGET);
         self.out.op(op::DO);
     }
 
@@ -613,10 +713,7 @@ impl Press {
             for tone in tones {
                 self.made(&tone);
             }
-            self.out.put(&[2], op::MAKEVEC);
-            self.out.name(&["Xerox", "Map"]);
-            self.out.op(op::FINDCOLORMODELOPERATOR);
-            self.out.op(op::DO);
+            self.map();
             self.out.put(&[MAP], op::FSET);
         }
         for n in [PIXELS, PIXELS, 1, 1, 1] {
@@ -648,8 +745,17 @@ impl Press {
         self.set.tile = Some(tile);
     }
 
+    /// Makes the operator that gives the pixels of a pattern the two colors made
+    /// last.
+    fn map(&mut self) {
+        self.out.put(&[2], op::MAKEVEC);
+        self.out.name(&["Xerox", "Map"]);
+        self.out.op(op::FINDCOLORMODELOPERATOR);
+        self.out.op(op::DO);
+    }
+
     /// The same on GlobalView for X.
-    fn x_pattern(&mut self, tile @ (dots, _): Tile, textures: u32) {
+    fn x_pattern(&mut self, tile @ (dots, between): Tile, textures: u32) {
         if self.set.paint.replace(Kept::Tile(tile, textures)) == Some(Kept::Tile(tile, textures)) {
             return;
         }
@@ -672,7 +778,15 @@ impl Press {
             self.out.op(op::SCALE2);
             self.out.put(&[variable::TRANSFORMATION], op::IGET);
             self.out.op(op::CONCAT);
-            self.out.put(&[1], op::MAKESAMPLEDBLACK);
+            if let Between::Colors(tones) = between {
+                tones.iter().for_each(|tone| self.made(tone));
+                self.map();
+                let map = self.keep(Kept::Map(tones));
+                self.out.put(&[map as i32], op::FGET);
+                self.out.op(op::MAKESAMPLEDCOLOR);
+            } else {
+                self.out.put(&[1], op::MAKESAMPLEDBLACK);
+            }
             self.keep(Kept::Tile(tile, textures))
         });
         self.touch(number);
@@ -823,9 +937,13 @@ impl Press {
     }
 
     fn part(&mut self, part: &Part) {
-        for (n, place) in part.iter().enumerate() {
-            place.iter().for_each(|&v| self.out.real(v));
-            self.out.op(if n == 0 { op::MOVETO } else { op::LINETO });
+        let mut last = None;
+        for &place in part {
+            match last.replace(place) {
+                None => self.reals(&place, op::MOVETO),
+                Some(from) if self.has_colors() => self.goes(from, place),
+                Some(_) => self.reals(&place, op::LINETO),
+            }
         }
     }
 
@@ -1229,11 +1347,11 @@ impl Press {
 
     fn string(&mut self) {
         let text = std::mem::take(&mut self.text);
-        if let (true, Some(face)) = (self.is_x(), self.face) {
-            self.set_font(face);
-        }
         if self.has_colors() {
             self.color(self.tint);
+        }
+        if let (true, Some(face)) = (self.is_x(), self.face) {
+            self.set_font(face);
         }
         self.out.string(&text);
         self.out.op(op::SHOW);

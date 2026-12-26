@@ -1,6 +1,6 @@
 //! The shapes that Pro Illustrator puts at the ends of lines and at points.
 #![expect(clippy::approx_constant, reason = "0.318 is a measure of a shape, not a part of pi")]
-use super::pen::CIRCLE;
+use super::arc::QUARTER as CIRCLE;
 use Edge::{Curve, Round, To};
 
 /// One edge of an outline, from where the edge before it ends. The outline

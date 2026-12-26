@@ -84,7 +84,7 @@ impl Document {
     /// each block from its top down.
     pub fn text(&self, n: usize, resources: &Resources) -> Result<Vec<Line>> {
         let size = self.page_size(n)?;
-        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
+        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.sizes);
         let mut lines = Vec::new();
         for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
             match item {
@@ -119,7 +119,7 @@ impl Document {
                     }
                     lines.extend(run.line.take());
                 }
-                Item::Begins | Item::Ends | Item::Caption(_) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Corner(..) | Item::Image(_) | Item::Grid(..) | Item::Shape { .. } => {}
+                Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Corner(..) | Item::Image(_) | Item::Grid(..) | Item::Shape { .. } => {}
             }
         }
         let mut most = MOST;

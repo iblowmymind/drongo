@@ -498,7 +498,8 @@ impl Press {
             let on = |p: Point| Point { x: p.x + offset.0, y: p.y + offset.1 };
             return Pen::new(self.grid(), line.width, line.pattern, line.color, clip).alone(self, on(from), on(to), ends);
         }
-        let mut control = aside(start, from_end(control));
+        let control = from_end(control);
+        let mut control = if self.is_viewpoint() { control } else { aside(start, control) };
         let mut window = window(clip, (offset.0 + to.x, offset.1 + to.y));
         self.aside(|press| {
             press.ink(line.color);

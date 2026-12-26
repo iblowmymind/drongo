@@ -84,6 +84,7 @@ impl Imager for GvxScreen<'_> {
     const DASHES: f32 = 99.0;
     const FIRST: usize = 3;
     const CLOSES: bool = false;
+    const ROOT: fn(f32) -> f32 = super::arc::root_by_x;
 
     /// One of a drawing measured in points comes out a digit above 1, which
     /// decides places exactly between two pixels.

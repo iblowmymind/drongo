@@ -77,7 +77,7 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 | Align 1, Lines 9, Hyphens 1 | alignment, justifying, margins, spaces and line heights of paragraphs, hyphenation | 0 of 484,704 on each |
 | Tabs 1 to 4 | left, centered, right and decimal tabs, and the default ones | 0 of 484,704 on each |
 | Faces 2, Width 1 | typefaces, letter widths and weights | 0 of 484,704 on each |
-| Colors 1, Colors 2, Palette 1 to 6 | 1,944 colors of text and highlights, shown as the nearest of the screen's 192 | 0 of 484,704 on each but Palette 5, where one color of 320 is another green |
+| Colors 1, Colors 2, Palette 1 to 6 | 1,944 colors of text and highlights, shown as the nearest of the screen's 192 | 0 of 484,704 on each |
 | Characters in codes | field marks, control codes | 98 of 484,704, one page mark |
 | Accents 1 | every accent over every letter | 0 of 484,704 |
 | Faces 1 | typefaces | 0 of 484,704 |
@@ -104,7 +104,7 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 164 | 937 | 914 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 149 | 937 | 890 |
 | XWS 3.x | 333 | 333 | 332 | 331 | 864 | 863 |
 | GVWin 1.x | 217 | 217 | 217 | 217 | 510 | 510 |
 | GVWin 2.x | 172 | 172 | 172 | 172 | 417 | 417 |
@@ -123,7 +123,7 @@ GVX draws the drawings of Pro Illustrator in its own way, and a document that GV
 
 Of our own 38 test documents 36 print the same in color, among them all with lines, fills, curves, slices, points, tabs, leaders, faces, colors and highlights. The other two hold accents without a letter behind them.
 
-GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. Every accent over letters, in six fonts and ten sizes, two and three on one letter, raised, lowered, underlined and before what is no letter, was compared on four pages of our own: GVWin shows the same pixels and prints the same operators and numbers. Where an accent goes is in tables of the workstation's software, which are taken from its discs with the fonts. What still differs is DocuTeam's diagrams, which GVWin leaves empty and we print, and two masters that make the same page as ours: one leaves out a space at the end of a line, one gives a color and a place in the other order. GVX 2.3.3 printed 282 of its samples to Drongo. It has a way of its own to write a master: nothing is said of the document first, fonts are made in whole micas for every size and kept in 50 places, lines are not corrected, curves of a drawing become straight lines, and everything is cut at the drawing's frame in single precision. A document that GVX stored is printed so, and 281 of the masters are the same as ours in every operator and every number; the last is a document that GVWin stored, which prints as GVWin prints it, and is the same too when it is printed the other way. On paper 640 of the 641 pages are the same dot for dot, and that last one has no dot farther than 4 dots of 300 to an inch from ours. How GVX prints in color has not been compared: there a document prints as GVWin prints it. Of XWS's samples 7 were stored by GVX and print as its own do. ViewPoint has not been compared yet.
+GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. Every accent over letters, in six fonts and ten sizes, two and three on one letter, raised, lowered, underlined and before what is no letter, was compared on four pages of our own: GVWin shows the same pixels and prints the same operators and numbers. Where an accent goes is in tables of the workstation's software, which are taken from its discs with the fonts. What still differs is DocuTeam's diagrams, which GVWin leaves empty and we print, and two masters that make the same page as ours: one leaves out a space at the end of a line, one gives a color and a place in the other order. GVX 2.3.3 printed 282 of its samples to Drongo. It has a way of its own to write a master: nothing is said of the document first, fonts are made in whole micas for every size and kept in 50 places, lines are not corrected, curves of a drawing become straight lines, and everything is cut at the drawing's frame in single precision. A document that GVX stored is printed so, and 281 of the masters are the same as ours in every operator and every number; the last is a document that GVWin stored, which prints as GVWin prints it, and is the same too when it is printed the other way. On paper 640 of the 641 pages are the same dot for dot, and that last one has no dot farther than 4 dots of 300 to an inch from ours. In color it writes drawings in another way again: curves stay curves, the printer cuts them at the frame, and each color is made once and kept among the fonts. 285 documents were printed so. The one that GVWin stored aside, 279 of 284 masters are the same in every operator and every number, and the other five differ in the last digits of a number in an arrow or an arc; every page of all 284 is the same dot for dot. Of XWS's samples 7 were stored by GVX and print as its own do.
 
 XWS 3.2 printed its own samples to Drongo, the DocuTeam diagrams among them. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 865 pages of 331 documents 627 are the same dot for dot, and 220 more have no dot farther than 4 from one of ours, because XWS prints the curves of a drawing as polygons and each dash as a line of its own. A document of this form can come from XWS or from GVWin 1 and 2, and nothing in it tells which; it is printed as GVWin prints it. The other 18 pages: on 10 XWS shifts a line or drops its last letters where the text goes on in the next part of the file; on 4 it joins corners and spaces dashes in another way than GVWin; one text that reaches out of its drawing is left out; and 3 pages differ by 1, 4 and 12 dots.
 
@@ -149,16 +149,16 @@ The six equations of Xerox's sample are the same in XWS 3.2 pixel for pixel. GVW
 
 A document of our own made in XWS 3.2 holds roots with and without a degree, one in another's place, blocks of rows and columns, slanted fractions, high brackets, braces and parentheses, bars beside and above, products, unions and integrals with a ring and with a slash. Its page is the same on the screen of XWS 3.2 pixel for pixel, the gray squares of fields with nothing in them included, and the same as GVWin 2.2 prints it in black and white in every operator and number. Braces and brackets lying above or below, and parts to the lower left of what they stand at, are drawn from the application's code and not compared yet.
 
-ViewPoint 2.0 printed the 194 samples in ViewPoint 1's form from a 6085, which are all there are. It writes an older kind of master: places are counted from the corner of the frame, a border comes after the white below it, and the tables' lines reach over their frame by half their width. All 194 masters are the same as ours in every operator and every number, with ViewPoint's own fonts, and so are their 571 pages dot for dot. ViewPoint 2.0's own 184 samples share that form. They were compared in GVWin so far, which moves a few lines as it opens them: a centered frame, and a line that ends with a space. We now lay both out as ViewPoint prints them, so 22 pages of these samples no longer match GVWin's screen. Whether they match ViewPoint 2.0 itself was not checked yet.
+ViewPoint 2.0 printed the 194 samples in ViewPoint 1's form from a 6085, which are all there are. It writes an older kind of master: places are counted from the corner of the frame, a border comes after the white below it, and the tables' lines reach over their frame by half their width. All 194 masters are the same as ours in every operator and every number, with ViewPoint's own fonts, and so are their 571 pages dot for dot. ViewPoint 2.0's own 184 samples share that form, and it printed them too. All 165 that are on its own discs are the same in every operator and every number. The other 19 came with Pro Illustrator 2.0: those without its drawings are the same, but ViewPoint prints the drawings as polygons, and we still print them as GVWin does. ViewPoint keeps the sizes that it stored itself, and works out again only those of ViewPoint 1; GVWin works out all of them as it opens a document, so some pages of these samples do not match GVWin's screen.
 
 | Came with | Black and white | Identical | Color | Identical |
 |---|---|---|---|---|
-| VP 2.0, with Pro Illustrator 2.0 | not in ViewPoint 2.0 yet | not in ViewPoint 2.0 yet | 184 | 184 |
-| XWS 3.x | 333 | 305 | 333 | 313 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 166 |  |  |
+| XWS 3.x | 333 | 305 | 333 | 306 |
 | GVWin 1.x | 217 | 217 | 217 | 217 |
 | GVWin 2.x | 172 | 172 | 172 | 172 |
-| GVX 1.x | 194 | 193 | 197 | 197 |
-| GVX 2.x | 88 | 88 | 88 | 88 |
+| GVX 1.x | 194 | 193 | 197 | 196 |
+| GVX 2.x | 88 | 88 | 88 | 83 |
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
 

@@ -1,6 +1,6 @@
 use super::super::Canvas;
-use super::super::tests::made;
-use super::super::imager::Imager;
+use super::super::tests::{made, opened};
+use super::super::imager::{Imager, Shade};
 use super::super::screen_font::Face;
 use super::super::nib;
 use super::super::stroke::Area;
@@ -68,7 +68,7 @@ fn lines(document: &[u8], ends: &[&str]) -> Vec<String> {
 }
 
 fn lines_in(colors: Colors, document: &[u8], ends: &[&str]) -> Vec<String> {
-    let master = Document::open(document).unwrap().interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors }).unwrap();
+    let master = opened(document).interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors }).unwrap();
     said(&master).into_iter().filter(|line| ends.iter().any(|end| line.ends_with(end))).collect()
 }
 
@@ -685,4 +685,75 @@ fn the_lines_of_a_table_leave_viewpoints_frame_by_half_of_their_width() {
 #[test]
 fn a_last_space_that_does_not_fit_takes_the_word_before_it_along_in_viewpoint() {
     assert_eq!(lines(&made::older_fitted("|ab cd ", true), &["SHOW"]), ["\"ab\" SHOW", "\"cd\" SHOW"]);
+}
+
+/// What GlobalView for X says in color of a drawing with these shapes, after
+/// its white ground.
+fn x_painted(forms: &[made::Form]) -> Vec<String> {
+    let drawing = made::in_bytes(&made::illustration(4, forms, made::Grid::None));
+    let master = Document::open(&drawing).unwrap().interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::All }).unwrap();
+    let mut said: Vec<_> = said(&master).into_iter().filter(|line| !line.is_empty()).collect();
+    let ground = said.iter().rposition(|line| line == "353 388 3528 2081 MASKRECTANGLE").unwrap();
+    // The frame cuts the drawing in the master, and white is a color as well.
+    assert_eq!(said[ground - 7..ground], ["353 388 3528 2081 ", "10000 0 0 3 ", "1 FGET", "DO", "2 FSET", "2 FGET", "13 ISET"]);
+    said.split_off(ground + 1)
+}
+
+const X_BLACK: [&str; 6] = ["0 0 0 3 ", "1 FGET", "DO", "3 FSET", "3 FGET", "13 ISET"];
+
+fn half(line: f32) -> made::Form {
+    made::Form::Half { corners: [20.0, 50.0, 60.0, 50.0, 60.0, 10.0], from: [40.0, 10.0], to: [60.0, 30.0], turned: false, line }
+}
+
+#[test]
+fn on_globalview_for_x_the_kind_of_colors_is_kept_behind_the_fonts() {
+    let master = Document::open(&made::in_bytes(&made::document("|ab", made::LEFT, 1))).unwrap().interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::All }).unwrap();
+    let kept: Vec<_> = said(&master).into_iter().filter(|line| line.ends_with("FSET") || line.contains("YESLinear")).collect();
+    assert_eq!(kept, ["0 FSET", "\"Xerox\" \"YESLinear\" 2 ", "1 FSET"]);
+}
+
+#[test]
+fn on_globalview_for_x_a_drawing_makes_each_color_once() {
+    let line = |down| made::Form::Line { ends: [10.0, down, 90.0, down], width: 2.0, tip: 0, dash: 0.0 };
+    let printed = x_painted(&[line(10.0), line(20.0)]);
+    assert_eq!(printed[1..7], X_BLACK);
+    assert_eq!(printed.iter().filter(|line| *line == X_BLACK[0]).count(), 1);
+    assert_eq!(printed.iter().filter(|line| line.ends_with("MASKVECTOR")).count(), 2);
+}
+
+#[test]
+fn on_globalview_for_x_a_drawing_in_color_keeps_its_curves_and_its_far_ends() {
+    let printed = x_painted(&[half(3.0)]);
+    let from = printed.iter().rposition(|line| line == "2 23 ISET").unwrap();
+    assert_eq!(printed[from + 1..], [
+        "15877/9 19046/9 MOVETO", "9527/9 19046/9 9527/9 4232/3 2279/5502 CONICTO", "9527/9 6346/9 15877/9 6346/9 2279/5502 CONICTO",
+        "7409/3 6346/9 7409/3 4232/3 2279/5502 CONICTO", "15877/9 19046/9 LINETO", "MASKSTROKE", "0 5 ISET",
+    ]);
+    let line = x_painted(&[made::Form::Line { ends: [10.0, 10.0, 130.0, 40.0], width: 2.0, tip: 0, dash: 0.0 }]);
+    assert_eq!(line[line.len() - 2], "6352/9 19046/9 44452/9 9521/9 MASKVECTOR");
+}
+
+#[test]
+fn on_globalview_for_x_dashes_in_color_are_one_stroke_and_longer_by_a_hundredth() {
+    let printed = x_painted(&[made::Form::Line { ends: [10.0, 10.0, 90.0, 10.0], width: 2.0, tip: 0, dash: 30.0 }]);
+    assert_eq!(printed[printed.len() - 5..printed.len() - 1], ["1341/2 19046/9 MOVETO", "64139/18 ", "25400/33 25400/33 2 ", "0 0 MASKDASHEDSTROKE"]);
+}
+
+#[test]
+fn on_globalview_for_x_the_kind_of_colors_is_made_again_when_it_made_way() {
+    let mut press = Press::new(Writer::X(Flat::default()), Printing { name: b"a", sender: b"b", colors: Colors::All }, Vec::new(), std::iter::empty());
+    // There is room for fifty things.
+    (0..50).for_each(|n| _ = press.font((Face::read(&[(1 + n) << 8 | 0x40, 0x4000, 0x4000, 0]).unwrap(), 0)));
+    press.shaded(Shade::WHITE);
+    assert_eq!(said(&press.finish()).iter().filter(|line| line.contains("YESLinear")).count(), 2);
+}
+
+#[test]
+fn viewpoint_makes_the_place_of_a_picture_white_and_says_its_colors_as_numbers() {
+    let master = opened(&made::older_picture(1 << 12)).interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    let said = said(&master);
+    let white = said.iter().position(|line| line == "0 SETGRAY").unwrap();
+    assert_eq!(said[white + 1..white + 3], ["1058 776 -706 -424 MASKRECTANGLE", "1 SETGRAY"]);
+    // It counts pictures in points of its own, and not in micas.
+    assert!(said.contains(&"25400000/144000 25400000/144000 ".to_owned()));
 }

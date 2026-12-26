@@ -28,7 +28,7 @@ use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Form, Style, Underline};
 use super::imager::Shade;
-use super::stroke::{Area, BLACK};
+use super::stroke::{Area, BLACK, WHITE};
 use super::{Document, Framed, Held, Resources, Result, Size};
 pub(super) use press::Ends;
 use flat::Flat;
@@ -59,16 +59,15 @@ pub(super) fn micas(points: i32) -> i32 {
 impl Document {
     /// The whole document as an Interpress master.
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
-        let writer = match (self.text.form, printing.colors) {
-            // How GlobalView for X writes a master in color has not been seen.
-            (Form::Words, _) | (Form::Bytes, Colors::All) => Writer::Windows,
-            (Form::Short, _) => Writer::ViewPoint,
-            (Form::Bytes, Colors::Black) => Writer::X(Flat::default()),
+        let writer = match self.text.form {
+            Form::Words => Writer::Windows,
+            Form::Short => Writer::ViewPoint,
+            Form::Bytes => Writer::X(Flat::default()),
         };
         let mut press = Press::new(writer, printing, self.text.tones().to_vec(), self.text.styles.iter().map(|s| (s.face, s.language)));
         for n in 0..self.pages() {
             let size = self.page_size(n)?;
-            let layout = |further: usize| Layout::new(&self.text, resources, (usize::from(self.pages[n].number) + further).to_string(), self.zone.is_older());
+            let layout = |further: usize| Layout::new(&self.text, resources, (usize::from(self.pages[n].number) + further).to_string(), self.sizes);
             let first = layout(0);
             let (size, sheets) = sheets(&self.zone, &first, self.page(n)?, size)?;
             for (further, sheet) in sheets.into_iter().enumerate() {
@@ -107,7 +106,12 @@ impl Document {
                         }
                     });
                 }
+                Item::Strips(strips, from) => {
+                    press.count_from(from);
+                    strips.into_iter().for_each(|strip| press.unlined(strip, clip, WHITE));
+                }
                 Item::Caption(area) => press.caption(area),
+                Item::White(area) => press.whiten(area),
                 Item::Border(border) => {
                     press.count_from(match border.edge {
                         Edge::Frame | Edge::Button | Edge::TableFrame => border.whole.corner(),
@@ -205,9 +209,10 @@ impl Style {
 }
 
 impl Press {
-    /// A frame's text prints lines until one ends below its block.
+    /// A frame's text prints lines until one ends below its block, in ViewPoint
+    /// all but the headings of pages.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
-        let bottom = if block.holder == Holder::Frame || self.is_viewpoint() { block.y + block.size.height } else { i32::MAX };
+        let bottom = if block.holder == Holder::Frame || self.is_viewpoint() && block.holder != Holder::Page { block.y + block.size.height } else { i32::MAX };
         // ViewPoint lays out a frame's text again, however many lines it had.
         let again = self.is_viewpoint() && block.holder == Holder::Frame && !block.fits_width;
         let lines = layout.block(&Block { lines: if again { usize::MAX } else { block.lines }, ..*block })?;

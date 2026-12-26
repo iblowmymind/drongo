@@ -24,7 +24,7 @@ use crate::xns::filing::tree::{Child, Meta, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
-use xerox_documents::{ATTRIBUTE, BASE_VIEW, VIEW, VIEW_NUMBER};
+use xerox_documents::{Beside, BASE_VIEW, VIEW, VIEW_NUMBER};
 
 /// A drawer opened for the browser: its tree and the drawer's node.
 struct Drawer {
@@ -223,7 +223,7 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
     let not = |p: Problem| refused(p.to_string());
     let contents = if c.params.get("data").is_some() {
         let file_type = c.number("type")?.map(|t| u32::try_from(t).map_err(|_| bad("\"type\" is too large"))).transpose()?;
-        Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), payload(c, "data")?, None)
+        Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), payload(c, "data")?, Beside::default())
     } else {
         let (d, parts) = open(c)?;
         let (_, entry) = walk(&d, &parts)?;
@@ -239,7 +239,7 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
                 let base = d.tree.children(&walk(&d, folder)?.0).into_iter().find(|e| e.meta.file_type == Some(BASE_VIEW)).ok_or_else(|| refused("The record file has no Base View."))?;
                 Contents::view(read(&base)?, entry.meta.extra.get(&VIEW_NUMBER).cloned())
             }
-            (file_type, _) => Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), read(&entry)?, entry.meta.extra.get(&ATTRIBUTE).cloned()),
+            (file_type, _) => Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), read(&entry)?, Beside::read(|number| entry.meta.extra.get(&number).cloned())),
         }
     }.map_err(not)?;
     let mut answer = contents.open(c.server).map_err(not)?.json();

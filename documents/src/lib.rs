@@ -54,6 +54,7 @@ mod robustness;
 #[cfg(test)]
 mod tests;
 
+pub use beside::Beside;
 pub use canvas::{Canvas, CANVAS, COLOR_CANVAS};
 pub use draw::{Picture, View};
 pub use interpress::{Colors, Printing};
@@ -67,7 +68,7 @@ pub use symbols::Points;
 use equation::{Equations, Piece, Unit};
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
-use layout::Layout;
+use layout::{Layout, Sizes};
 use place::{Block, Item, Placing};
 use shape::{Mark, Point};
 use stroke::Area;
@@ -214,10 +215,9 @@ pub struct Document {
     illustrations: Illustrations,
     equations: Equations,
     pages: Vec<Page>,
+    sizes: Sizes,
 }
 
-/// What the software keeps beside a document is in this attribute of its file.
-pub const ATTRIBUTE: u32 = 4374;
 
 impl Document {
     pub fn open(bytes: &[u8]) -> Result<Document> {
@@ -227,13 +227,13 @@ impl Document {
         let text = Text::open(segment(1)?, &zone)?;
         let illustrations = Illustrations::new(&segments, text.form);
         let equations = zone.equations(&segments);
-        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations, pages })
+        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations, pages, sizes: Sizes::AsStored })
     }
 
-    /// How it is shown, by what the software keeps in the attribute
-    /// [`ATTRIBUTE`] of its file. Without it nothing is left out.
-    pub fn with_attribute(mut self, stored: &[u16]) -> Document {
-        self.illustrations.detail = beside::detail(stored);
+    /// How it is shown, by what the software keeps beside it.
+    pub fn with(mut self, beside: &Beside) -> Document {
+        self.illustrations.detail = beside.detail();
+        self.sizes = beside.sizes();
         self
     }
 
@@ -255,7 +255,7 @@ impl Document {
 
     /// The fonts to install so that no character is a black box.
     pub fn missing(&self, resources: &Resources) -> Vec<Missing> {
-        let mut missing: Vec<_> = Layout::new(&self.text, resources, String::new(), self.zone.is_older()).missing().into_iter().map(Face::describe).collect();
+        let mut missing: Vec<_> = Layout::new(&self.text, resources, String::new(), self.sizes).missing().into_iter().map(Face::describe).collect();
         missing.sort();
         missing.dedup();
         missing
@@ -300,7 +300,7 @@ impl Document {
     pub fn draw(&self, n: usize, resources: &Resources, view: View) -> Result<Picture> {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
-        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.zone.is_older());
+        let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.sizes);
         for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
             picture.cut(clip);
             match item {
@@ -309,7 +309,7 @@ impl Document {
                         picture.line(&line, view);
                     }
                 }
-                Item::Begins | Item::Ends | Item::Caption(_) => {}
+                Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) => {}
                 Item::Background { area, color, .. } => picture.fill(area, self.text.color(color)),
                 Item::Border(border) => picture.areas(border.areas(), self.text.color(border.stroke.color)),
                 Item::Rule(rule) => picture.areas(rule.areas(), self.text.color(rule.stroke.color)),

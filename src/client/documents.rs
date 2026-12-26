@@ -7,7 +7,7 @@ use crate::preview::{self, Contents, Page, PageSize};
 use crate::print::text::Texts;
 use crate::xns::xchar;
 use xerox_documents::icon::Dot;
-use xerox_documents::{ATTRIBUTE, BASE_VIEW, VIEW, VIEW_NUMBER};
+use xerox_documents::{Beside, BASE_VIEW, VIEW, VIEW_NUMBER};
 
 /// Books and shared books of ViewPoint and of GlobalView, and the shared
 /// ones as they stand in a drawer.
@@ -117,12 +117,13 @@ impl Client {
                     let base = self.files().list(&folder)?.into_iter().find(|e| e.file_type == BASE_VIEW).ok_or(files::Problem::NotFound)?;
                     Contents::view(self.bytes(&folder.child(&base.key))?.1, self.files().attribute(place, VIEW_NUMBER))?
                 } else {
-                    Contents::of(entry.file_type, bytes, self.files().attribute(place, ATTRIBUTE))?
+                    Contents::of(entry.file_type, bytes, Beside::read(|number| self.files().attribute(place, number)))?
                 }
             }
             Which::Attached { letter, part } => {
                 let mut item = self.attachment(*letter, *part)?;
-                Contents::of(item.file_type, item.data, item.extended.remove(&ATTRIBUTE))?
+                let beside = Beside::read(|number| item.extended.remove(&number));
+                Contents::of(item.file_type, item.data, beside)?
             }
         })
     }

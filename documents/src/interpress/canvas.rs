@@ -80,7 +80,8 @@ impl Canvas {
             _ => 8,
         };
         let mut out = begun(printing);
-        model(&mut out, MODEL);
+        model(&mut out);
+        out.put(&[MODEL], op::FSET);
         out.op(op::RBRACE);
         self.begin(&mut out);
         for color in &order {

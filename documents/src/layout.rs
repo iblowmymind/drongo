@@ -173,8 +173,15 @@ pub(super) struct Layout<'a> {
     resources: &'a Resources,
     /// What stands for the page number character.
     number: String,
-    /// Of ViewPoint 1 or 2.
-    older: bool,
+    sizes: Sizes,
+}
+
+/// How large the blocks are that are as large as their text.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Sizes {
+    AsStored,
+    /// ViewPoint 2 measures the texts of a document of ViewPoint 1.
+    MeasuredAgain,
 }
 
 /// Where a line can be broken.
@@ -193,6 +200,14 @@ struct Fold {
 struct Laid<'a> {
     lines: Vec<Line<'a>>,
     height: i32,
+}
+
+impl Laid<'_> {
+    /// Whether the block had one more line, with nothing to show in it, as of
+    /// anchors alone.
+    fn ends_unseen(&self, block: &Block) -> bool {
+        self.lines.iter().filter(|line| line.height > 0).count() + 1 == block.lines
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -250,8 +265,8 @@ fn letter(code: u16) -> bool {
 }
 
 impl<'a> Layout<'a> {
-    pub fn new(text: &'a Text, resources: &'a Resources, number: String, older: bool) -> Layout<'a> {
-        Layout { text, resources, number, older }
+    pub fn new(text: &'a Text, resources: &'a Resources, number: String, sizes: Sizes) -> Layout<'a> {
+        Layout { text, resources, number, sizes }
     }
 
     pub fn fonts(&self) -> &'a super::screen_font::ScreenFonts {
@@ -328,8 +343,8 @@ impl<'a> Layout<'a> {
                     line = Self::trimmed(line, 2);
                 }
             }
-            if self.text.form.is_viewpoint() && next == text.len() && matches!(self.text.block(block.at), [.., Item::Character { .. }]) {
-                line = Self::trimmed(line, 2);
+            if self.text.form.is_viewpoint() && next == text.len() && text[next - 1].code != NEW_LINE && matches!(self.text.block(block.at), [.., Item::Character { .. }]) {
+                line = Self::trimmed(line, self.passed(&text, next));
             }
             if text.get(next).is_some_and(|c| c.code == NEW_PARAGRAPH) {
                 hung = None;
@@ -379,7 +394,7 @@ impl<'a> Layout<'a> {
             at = next;
         }
         // ViewPoint puts out the line between the new lines of two blocks.
-        if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint(), lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
+        if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint() && !block.breaks, lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
             lines.push(Self::empty(block, self.paragraph(last)?, y, hung, End::Full));
         }
         // Two anchors that ask for a new page have a line of their own.
@@ -480,17 +495,11 @@ impl<'a> Layout<'a> {
         dots
     }
 
-    /// How high the text of a cell is, which GlobalView measures again if it is
-    /// of ViewPoint 2.
-    pub fn measured(&self, block: &Block) -> Result<i32> {
-        Ok(if self.older { self.lay(&Block { lines: usize::MAX, ..*block })?.height } else { block.size.height })
-    }
-
     /// A block that is as large as its text. GlobalView measures those of
     /// ViewPoint 2 again. One whose last line has nothing to show, as of anchors
     /// alone, stays as it was, and so does a block that leaves its text no width.
     pub fn fitted(&self, block: Block) -> Result<Block> {
-        if !self.older || block.in_table || !(block.fits_width || block.fits_height) {
+        if self.sizes == Sizes::AsStored || block.in_table || !(block.fits_width || block.fits_height) {
             return Ok(block);
         }
         if !block.fits_width && block.size.width <= 0 {
@@ -504,11 +513,10 @@ impl<'a> Layout<'a> {
         let free = |line: &Line<'_>| i32::from(line.paper.width.is_some());
         let widest = laid.lines.iter().filter_map(|line| Some(line.characters.iter().map(|c| c.paper).max()? + free(line))).max().unwrap_or(0);
         let width = points(widest) + i32::from(micas(points(widest)) < widest);
-        let ends_unseen = laid.lines.iter().filter(|line| line.height > 0).count() + 1 == block.lines;
         Ok(Block {
             size: Size {
                 width: if block.fits_width { width } else { block.size.width },
-                height: if block.fits_height && !ends_unseen { laid.height } else { block.size.height },
+                height: if block.fits_height && !laid.ends_unseen(&block) { laid.height } else { block.size.height },
             },
             ..block
         })

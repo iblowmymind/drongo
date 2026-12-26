@@ -22,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, ATTRIBUTE, BASE_VIEW, CANVAS, COLOR_CANVAS, SPREADSHEET};
+use xerox_documents::{x860, Beside, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, BASE_VIEW, CANVAS, COLOR_CANVAS, SPREADSHEET};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -278,20 +278,23 @@ fn drawn(p: &Picture, small: bool) -> Vec<u8> {
 pub struct Contents {
     kind: Kind,
     data: Vec<u8>,
-    /// What a document's software keeps beside it, in [`ATTRIBUTE`].
-    beside: Vec<u16>,
+    /// What a document's software keeps beside it.
+    beside: Beside,
 }
 
 impl Contents {
     /// Of a file of this type; one wrapped for PC File Access is what is in
-    /// it. `kept` is the value of the file's [`ATTRIBUTE`], if it has one.
-    pub fn of(file_type: u32, data: Vec<u8>, kept: Option<Vec<u16>>) -> Result<Contents> {
-        let (file_type, data, kept) = match pcfa::parse(&data) {
+    /// it.
+    pub fn of(file_type: u32, data: Vec<u8>, beside: Beside) -> Result<Contents> {
+        let (file_type, data, beside) = match pcfa::parse(&data) {
             Ok(item) if item.is_dir => return Err(Problem::UnknownType),
-            Ok(mut item) => (item.file_type, item.data, item.extended.remove(&ATTRIBUTE)),
-            Err(_) => (file_type, data, kept),
+            Ok(mut item) => {
+                let beside = Beside::read(|number| item.extended.remove(&number));
+                (item.file_type, item.data, beside)
+            },
+            Err(_) => (file_type, data, beside),
         };
-        Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data, beside: kept.unwrap_or_default() })
+        Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data, beside })
     }
 
     /// Of a view of a record file, whose own file is empty: the Base View's
@@ -299,11 +302,11 @@ impl Contents {
     /// [`xerox_documents::VIEW_NUMBER`].
     pub fn view(base_view: Vec<u8>, number: Option<Vec<u16>>) -> Result<Contents> {
         let view = number.and_then(|words| words.first().copied()).ok_or(Problem::Damaged)?.into();
-        Ok(Contents { kind: Kind::Records { view }, data: base_view, beside: Vec::new() })
+        Ok(Contents { kind: Kind::Records { view }, data: base_view, beside: Beside::default() })
     }
 
     fn document(&self) -> Result<Document> {
-        Ok(Document::open(&self.data)?.with_attribute(&self.beside))
+        Ok(Document::open(&self.data)?.with(&self.beside))
     }
 
     pub fn open(&self, server: &Server) -> Result<Opened> {

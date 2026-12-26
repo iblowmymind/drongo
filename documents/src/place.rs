@@ -80,9 +80,13 @@ pub(super) enum Item {
     /// document's table. With its captions the frame is the whole, and its
     /// corner is what figures count from.
     Background { area: Area, whole: Area, from: (i32, i32), border: Option<Border>, color: u16 },
-    /// The area of a caption in graphics, in ViewPoint of the picture beside
-    /// one. Only printers show it.
+    /// The area of a caption in graphics. Only printers show it.
     Caption(Area),
+    /// What ViewPoint prints white again before a picture.
+    White(Area),
+    /// What ViewPoint prints white around a picture, even where there is
+    /// nothing of it, and what its places count from.
+    Strips([Area; 4], (i32, i32)),
     Border(Border),
     /// A line of a table.
     Rule(Rule),
@@ -410,9 +414,6 @@ impl<'a> Placing<'a> {
             }
             Kind::TableFrame => {
                 let mut size = node.size()?;
-                for table in self.beside(node)? {
-                    size.height += self.grown(table)?;
-                }
                 size.height -= self.hidden();
                 let captions = self.items.len();
                 let (area, border) = self.frame(node, size, x, y, inside)?;
@@ -432,7 +433,7 @@ impl<'a> Placing<'a> {
                         const SIDES: u16 = 0xFFF0;
                         const DOTTED: u16 = 0x6DB0;
                         let mut size = table.size()?;
-                        size.height += placing.grown(table)? - placing.hidden();
+                        size.height -= placing.hidden();
                         let (x, y) = (area.x + (area.width - size.width).max(0) / 2, area.y + (area.height - size.height).max(0) / 2);
                         let look = table.word(8)?;
                         // A dotted border goes around the table's.
@@ -607,11 +608,9 @@ impl<'a> Placing<'a> {
             self.add(Item::Background { area, whole, from: whole.corner(), border, color });
         }
         let is_viewpoint = self.layout.text.form.is_viewpoint();
-        let is_captioned_picture = is_viewpoint && matches!(node.kind, Kind::Framed(Content::Image)) && area != whole;
-        if is_captioned_picture && looks.background.is_none() {
-            for strip in area.around(whole) {
-                self.add(Item::Background { area: Area { width: 0, height: 0, ..area }, whole: strip, from: whole.corner(), border: None, color: WHITE });
-            }
+        let is_picture = is_viewpoint && matches!(node.kind, Kind::Framed(Content::Image));
+        if is_picture && looks.background.is_none() {
+            self.add(Item::Strips(area.around(whole), whole.corner()));
         }
         let (above, below) = self.part.as_ref().map_or((true, true), |part| (part.above, part.below));
         for (text, x, y) in [
@@ -622,15 +621,17 @@ impl<'a> Placing<'a> {
         ] {
             if let Some(text) = text {
                 let block = self.node(text)?;
-                if inside == Inside::Frame && !is_viewpoint {
+                // On ViewPoint those have it that say so.
+                const EMPTY: u16 = 2;
+                if if is_viewpoint { block.word(13)? & EMPTY != 0 } else { inside == Inside::Frame } {
                     let Size { width, height } = block.size()?;
                     self.add(Item::Caption(Area { x, y, width, height }));
                 }
                 self.text(block, x, y)?;
             }
         }
-        if is_captioned_picture && looks.background.is_some() {
-            self.add(Item::Caption(area));
+        if is_picture && looks.background.is_some() {
+            self.add(Item::White(area));
         }
         Ok((area, border))
     }
@@ -771,36 +772,15 @@ impl<'a> Placing<'a> {
         Ok(nodes)
     }
 
-    /// GlobalView makes a row of ViewPoint 2 as high as its highest cell again.
-    fn row_height(&self, row: Node<'a>) -> Result<i32> {
-        let stored = row.size()?.height;
-        let cells = if self.zone.is_older() { self.beside(row)? } else { Vec::new() };
-        if cells.is_empty() || cells.iter().any(|c| c.kind != Kind::Cell) {
-            return Ok(stored);
-        }
-        cells.into_iter().try_fold(0, |highest, cell| Ok(highest.max(self.layout.measured(&Block::read(cell, 0, 0)?)?)))
-    }
-
     pub fn row_with_margins(&self, row: Node<'a>) -> Result<i32> {
         let [above, below] = row.bytes(8)?;
-        Ok(above + self.row_height(row)? + below)
-    }
-
-    /// How much higher a table is than it was stored, by its rows.
-    fn grown(&self, table: Node<'a>) -> Result<i32> {
-        let mut grown = 0;
-        for rows in self.beside(table)?.into_iter().filter(|part| part.kind == Kind::Rows) {
-            for row in self.beside(rows)? {
-                grown += self.row_height(row)? - row.size()?.height;
-            }
-        }
-        Ok(grown)
+        Ok(above + row.size()?.height + below)
     }
 
     /// What one row has in each column; `y` is below its margin.
     fn row(&mut self, row: Node<'a>, y: i32, table: &mut Table, depth: usize) -> Result<()> {
         let deeper = depth.checked_sub(1).ok_or_else(damaged)?;
-        let height = self.row_height(row)?;
+        let height = row.size()?.height;
         let lead = |part: i32| Ok(match row.word(9)? >> 6 & 3 {
             0 => 0,
             1 => (height - part).max(0) / 2,
@@ -812,7 +792,7 @@ impl<'a> Placing<'a> {
             match part.kind {
                 Kind::Cell => {
                     let column = named(16)?;
-                    let at = (column.x + column.margin, y + lead(self.layout.measured(&Block::read(part, 0, 0)?)?)?);
+                    let at = (column.x + column.margin, y + lead(size.height)?);
                     let [above, _] = row.bytes(8)?;
                     self.cell(part, at, (y - above, y + height), table)?;
                 }

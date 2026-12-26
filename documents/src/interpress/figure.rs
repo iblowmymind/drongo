@@ -345,26 +345,44 @@ impl Press {
 
     pub fn background(&mut self, area: Area, border: Option<Border>, clip: Area, color: u16) {
         if self.is_viewpoint() {
-            self.width(0);
-            return self.area(area, clip, color);
+            if !area.misses(clip) {
+                self.unlined(area, clip, color);
+            }
+            return;
         }
         let area = border.filter(|b| b.inside == Inside::Text).map_or(area, |b| b.middle());
         self.area(area, clip, color);
     }
 
+    /// Fills an area as ViewPoint does, which sets a line of no width first.
+    pub fn unlined(&mut self, area: Area, clip: Area, color: u16) {
+        self.width(0);
+        self.area(area, clip, color);
+    }
+
+    /// An area in whole points, however large the points of the page are.
+    fn even(&mut self, Area { x, y, width, height }: Area) {
+        let [x, y, width, height] = [x, y, width, height].map(|points| Grid::POINTS.micas(points));
+        self.area_of((x, y), (width, height));
+    }
+
+    pub fn whiten(&mut self, area: Area) {
+        self.gray((0, 1));
+        self.even(area);
+        self.gray((1, 1));
+    }
+
     /// Captions in graphics have a pattern without a dot behind them.
-    /// ViewPoint makes the place of a picture beside one white instead.
-    pub fn caption(&mut self, Area { x, y, width, height }: Area) {
+    pub fn caption(&mut self, area: Area) {
         const NONE: Dots = [0; 16];
-        if self.is_viewpoint() {
-            let grid = self.grid();
-            self.gray((0, 1));
-            self.area_of((grid.micas(x), grid.micas(y)), (Grid::POINTS.micas(width), Grid::POINTS.micas(height)));
-            return self.gray((1, 1));
-        }
-        let [x, y, width, height] = [x, y, width, height].map(|points| points * 35_278 / 1000);
         self.dots(NONE);
-        self.rectangle((x + width, y + height), (x, y));
+        if self.is_viewpoint() {
+            self.even(area);
+        } else {
+            let Area { x, y, width, height } = area;
+            let [x, y, width, height] = [x, y, width, height].map(|points| points * 35_278 / 1000);
+            self.rectangle((x + width, y + height), (x, y));
+        }
         self.gray((1, 1));
     }
 
@@ -374,8 +392,12 @@ impl Press {
             return;
         }
         let clip = match (border.inside, border.edge) {
-            // ViewPoint cuts off nothing of a table's.
-            (Inside::Text, Edge::TableFrame) if self.is_viewpoint() => Area { x: whole.x - stroke.width, y: whole.y - stroke.width, width: whole.width + 2 * stroke.width, height: whole.height + 2 * stroke.width },
+            // ViewPoint cuts off nothing of a table's, but half a line of one
+            // point at the left.
+            (Inside::Text, Edge::TableFrame) if self.is_viewpoint() => {
+                let before = stroke.width / 2;
+                Area { x: whole.x - before, y: whole.y - before, width: before + whole.width + stroke.width, height: before + whole.height + stroke.width }
+            }
             (Inside::Text, _) => clip.within(whole),
             (Inside::Frame, _) => clip,
         };

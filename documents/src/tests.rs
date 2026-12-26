@@ -1125,6 +1125,16 @@ pub(crate) mod made {
 use made::{flowing, flowing_from_a_stop, flowing_with_an_anchor, flowing_to_a_mark, footnote, styled, styled_in, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
+/// A document as ViewPoint 1 stored it, where it has that form.
+pub fn opened(document: &[u8]) -> Document {
+    Document::open(document).unwrap().with(&stored_by(1))
+}
+
+/// What is kept beside a document that this version of ViewPoint stored.
+fn stored_by(version: u16) -> Beside {
+    Beside::read(|number| (number == 4376).then(|| vec![0, 0, version]))
+}
+
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
     drawn_with(document, fonts, None)
 }
@@ -1134,7 +1144,7 @@ fn drawn_with(document: &[u8], fonts: &[Vec<u8>], english: Option<Lexicon>) -> V
     for font in fonts {
         resources.fonts.add(font).unwrap();
     }
-    let picture = Document::open(document).unwrap().draw(0, &resources, View::Printed).unwrap();
+    let picture = opened(document).draw(0, &resources, View::Printed).unwrap();
     let black = |x: i32, y: i32| x >= 0 && picture.pixels[(y * picture.size.width + x) as usize] == [0; 3];
     (0..picture.size.height)
         .map(|y| (0..picture.size.width).filter(|&x| black(x, y) && !black(x - 1, y)).collect::<Vec<_>>())
@@ -1242,7 +1252,7 @@ fn text_after_a_decimal_tab_has_its_point_at_the_stop() {
 fn inked(document: &[u8]) -> Vec<(i32, i32, i32)> {
     let mut resources = Resources::default();
     resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
-    let picture = Document::open(document).unwrap().draw(0, &resources, View::Printed).unwrap();
+    let picture = opened(document).draw(0, &resources, View::Printed).unwrap();
     let rows = picture.pixels.chunks(picture.size.width as usize).zip(0..);
     rows.filter_map(|(row, y)| {
         let black = |p: &[u8; 3]| *p == [0; 3];
@@ -1466,9 +1476,9 @@ fn a_cell_in_a_row_within_a_row_is_shown_where_the_row_is() {
 }
 
 #[test]
-fn a_row_of_an_older_table_is_as_high_as_its_text_is_now() {
+fn a_row_of_an_older_table_is_as_high_as_it_was_stored() {
     let high = |content| inked(&made::older_table(content)).len();
-    assert_eq!([high("|ab"), high("|ab;cd")], [12, 24]);
+    assert_eq!(high("|ab;cd"), high("|ab"));
 }
 
 #[test]
@@ -1529,6 +1539,16 @@ fn an_older_frame_is_as_large_as_the_text_it_fits() {
     // Four points of space on each side, and lines of 12 points.
     assert_eq!(size("|ab"), (28, 20));
     assert_eq!(size("|abcd|e"), (48, 32));
+}
+
+#[test]
+fn viewpoint_2_keeps_the_sizes_it_stored_itself() {
+    let high = |version| {
+        let document = Document::open(&made::older_fitted("|ab|cd", true)).unwrap().with(&stored_by(version));
+        let picture = document.draw(0, &Resources::default(), View::Printed).unwrap();
+        picture.pixels.chunks(picture.size.width as usize).filter(|row| row.contains(&[0; 3])).count()
+    };
+    assert_eq!([high(1), high(2)], [32, 60]);
 }
 
 #[test]
@@ -1603,7 +1623,7 @@ fn a_page_that_is_not_there_is_refused() {
 /// The black areas of a page without text: where each row of pixels
 /// changes, for the rows that differ from the one above.
 fn shape(document: &[u8]) -> Vec<(i32, Vec<i32>)> {
-    let picture = Document::open(document).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+    let picture = opened(document).draw(0, &Resources::default(), View::Printed).unwrap();
     let black = |x: i32, y: i32| x >= 0 && x < picture.size.width && picture.pixels[(y * picture.size.width + x) as usize] == [0; 3];
     let mut rows: Vec<(i32, Vec<i32>)> = Vec::new();
     for y in 0..picture.size.height {
@@ -2028,7 +2048,7 @@ fn a_document_set_to_outlines_shows_its_drawings_without_fills() {
         // What two parts of the editor keep, the second one's flags last.
         let mut kept = vec![0; 18];
         kept.extend([5, 1, 0x42, 0, 13, 4, 0x42A, 5, 0, 0, 0, 0, 0, flags]);
-        let picture = Document::open(&file).unwrap().with_attribute(&kept).draw(0, &Resources::default(), View::Printed).unwrap();
+        let picture = Document::open(&file).unwrap().with(&Beside::read(|number| (number == 4374).then(|| kept.clone()))).draw(0, &Resources::default(), View::Printed).unwrap();
         picture.pixels.iter().filter(|p| **p == [0; 3]).count()
     };
     // An area of 20 by 20 pixels, and a line around it.
@@ -2425,7 +2445,7 @@ fn on_globalview_for_x_the_side_of_a_slanted_line_divides_toward_zero() {
 
 #[test]
 fn a_quarter_of_an_ellipse_ends_on_its_axis_whatever_its_end_says() {
-    let arc = arc::Arc::new([[0.0, 0.0], [0.0, 20.0], [20.0, 20.0]], arc::Way::Up);
+    let arc = arc::Arc::new([[0.0, 0.0], [0.0, 20.0], [20.0, 20.0]], arc::Way::Up, arc::root);
     let mut ends = Vec::new();
     arc.trace([10.0, 0.0], [10.0, 20.000_01], |_, end, _| ends.push(end));
     assert_eq!(ends, [[20.0, 10.0], [10.0, 20.0]]);
@@ -2433,7 +2453,7 @@ fn a_quarter_of_an_ellipse_ends_on_its_axis_whatever_its_end_says() {
 
 #[test]
 fn a_quarter_of_an_ellipse_that_begins_at_an_axis_ends_on_the_next_one_too() {
-    let arc = arc::Arc::new([[0.0, 0.0], [0.0, 20.0], [20.0, 20.0]], arc::Way::Up);
+    let arc = arc::Arc::new([[0.0, 0.0], [0.0, 20.0], [20.0, 20.0]], arc::Way::Up, arc::root);
     let mut ends = Vec::new();
     arc.trace([10.0, 20.0], [0.000_01, 10.0], |_, end, _| ends.push(end));
     assert_eq!(ends.last(), Some(&[0.0, 10.0]));
@@ -2447,4 +2467,12 @@ fn on_globalview_for_x_a_pixel_at_a_side_s_middle_goes_by_the_last_digits() {
     assert_eq!(last(&nib::stroke(&path, line), 81), [(387, 395)]);
     let round = pen::Path { start: [199.000_09, 207.0], steps: vec![pen::Step::Conic([199.000_09, 219.0], [211.000_09, 219.0], 0.414_213)], closed: false };
     assert_eq!(last(&nib::stroke(&round, pen::Line { width: 1.350_000_1, ..line }), 210).last().map(|run| run.1), Some(220));
+}
+
+#[test]
+fn a_square_root_of_globalview_for_x_ends_after_it_was_near_enough() {
+    let off = |x: f32| (f64::from(arc::root_by_x(x)) / f64::from(x).sqrt() - 1.0).abs();
+    let worst = (1..5000).map(|n| off(n as f32 * 0.37)).fold(0.0, f64::max);
+    assert!(worst < 1e-6, "{worst}");
+    assert_eq!([0.0, -1.0, f32::MAX, f32::NAN].map(arc::root_by_x).map(f32::is_finite), [true; 4]);
 }

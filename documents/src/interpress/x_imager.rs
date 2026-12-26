@@ -1,12 +1,14 @@
 //! Drawings of Pro Illustrator as GlobalView for X prints them. It counts in
 //! points from the frame's corner, makes micas of them at the end, all in single
 //! precision, and cuts everything at the frame itself.
-use super::super::imager::{Imager, Ink, INCH};
+use super::super::arc::root_by_x;
+use super::super::imager::{Imager, Ink, Shade, INCH};
 use super::super::nib;
 use super::super::pen::{Cap, Join, Line, Path, Step};
 use super::super::stroke::Area;
 use super::flat::{self, Place};
 use super::imager::halftone;
+use super::master::op;
 use super::press::{Ends, Press};
 
 /// Draws on a page of a master.
@@ -25,10 +27,28 @@ impl Press {
             press.see([x, y, width, height]);
             press.set.ends = None;
             let mut printer = XPrinter { press, corner: [x, y + height], area };
-            printer.press.darken(0.0);
+            if printer.press.has_colors() {
+                printer.press.clip([x, y, width, height]);
+            }
+            printer.press.shaded(Shade::WHITE);
             printer.press.block([x, y, width, height]);
             draw(&mut printer);
         });
+    }
+
+    /// Writes a path with its curves, as it is done with colors.
+    pub fn curved(&mut self, path: &Path<Place>) {
+        self.starts(path.start);
+        let mut from = path.start;
+        for step in &path.steps {
+            let to = step.end();
+            match *step {
+                Step::Line(_) => self.goes(from, to),
+                Step::Conic([a, b], [x, y], sharpness) => self.reals(&[a, b, x, y, sharpness], op::CONICTO),
+                Step::Bezier([a, b], [c, d], [x, y]) => self.reals(&[a, b, c, d, x, y], op::CURVETO),
+            }
+            from = to;
+        }
     }
 }
 
@@ -41,7 +61,7 @@ impl XPrinter<'_> {
         const LEVELS: f32 = 32.0;
         match ink {
             Ink::Line(shade) => self.press.shaded(shade),
-            Ink::White => self.press.darken(0.0),
+            Ink::White => self.press.shaded(Shade::WHITE),
             Ink::Inside(inside) => {
                 if inside.opaque || inside.shade.hue != [0.0; 2] {
                     self.press.covered(inside.shade);
@@ -77,8 +97,11 @@ impl XPrinter<'_> {
         }
     }
 
-    /// What is seen of a rectangle.
+    /// What is seen of a rectangle. With colors the master cuts it.
     fn seen(&self, [x, y]: [f32; 2], [width, height]: [f32; 2]) -> [f32; 4] {
+        if self.press.has_colors() {
+            return [x, y, width, height];
+        }
         let [[left, top], [last, low]] = self.press.seen();
         let (right, bottom) = ((x + width).max(left).min(last), (y + height).max(top).min(low));
         let (x, y) = (x.max(left).min(last), y.max(top).min(low));
@@ -100,6 +123,7 @@ impl Imager for XPrinter<'_> {
     const DASHES: f32 = 100.0;
     const LINED: bool = true;
     const CLOSES: bool = false;
+    const ROOT: fn(f32) -> f32 = root_by_x;
 
     fn spot([x, y]: [f32; 2], [left, top]: [f32; 2]) -> Place {
         [x - left, y - top]
@@ -144,6 +168,12 @@ impl Imager for XPrinter<'_> {
     }
 
     fn fill(&mut self, path: &Path<Place>, ink: Ink) {
+        if self.press.has_colors() {
+            return self.inks(ink, |press| {
+                press.curved(path);
+                press.outlined(1);
+            });
+        }
         self.path(path);
         let parts = self.press.outlines();
         if !parts.is_empty() {
@@ -152,6 +182,17 @@ impl Imager for XPrinter<'_> {
     }
 
     fn stroke(&mut self, path: &Path<Place>, line: Line<'_>, ink: Ink) {
+        if self.press.has_colors() {
+            self.line(line, ink);
+            match line.join {
+                Join::Corner => self.press.joints(0),
+                Join::Cut if line.dashes.is_empty() => self.press.joints(2),
+                Join::Cut => {}
+            }
+            self.press.curved(path);
+            self.press.strokes(line.dashes, path.closed);
+            return;
+        }
         // Dashes do not go on from where the path closes.
         let open = Path { start: path.start, steps: path.steps.clone(), closed: false };
         let dashes = nib::dashes(&open, line);
@@ -165,7 +206,15 @@ impl Imager for XPrinter<'_> {
     }
 
     fn straight(&mut self, ends: [Place; 2], line: Line<'_>, ink: Ink) {
-        if line.dashes.is_empty() {
+        if self.press.has_colors() {
+            self.line(line, ink);
+            if line.dashes.is_empty() {
+                self.press.vector(ends);
+            } else {
+                self.press.curved(&Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false });
+                self.press.strokes(line.dashes, false);
+            }
+        } else if line.dashes.is_empty() {
             if let Some(ends) = flat::vector(ends, self.press.seen()) {
                 self.line(line, ink);
                 self.press.vector(ends);
