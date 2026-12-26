@@ -1,15 +1,15 @@
 //! Files drawn to be read: Star, ViewPoint and GlobalView documents as the
-//! workstation's screen shows them and documents of the 860 word processor
-//! as they print (both `xerox_documents`), Interpress masters
-//! as they print, pictures and plain text.  The web client and the Manager
+//! workstation's screen shows them, canvases, and documents of the 860 word
+//! processor as they print (all `xerox_documents`), Interpress masters as
+//! they print, pictures and plain text.  The web client and the Manager
 //! both show what is drawn here.
 //!
 //! Pages leave here as pictures and text as text, so nothing in a file can
 //! do anything where it is shown.
 //!
 //! What a file is, is decided in [`Kind::of`] and nowhere else.  A new kind
-//! is a variant there, and an arm in [`Contents::open`], [`Contents::page`]
-//! and [`Contents::text`].
+//! is a variant there, and an arm in [`Contents::open`], [`Contents::page`],
+//! [`Contents::text`] and [`Contents::master`].
 
 use crate::api::methods::base64;
 use crate::client::letters;
@@ -22,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Document, DocumentError, Picture, Size, View, ATTRIBUTE};
+use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Size, View, ATTRIBUTE, CANVAS};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -91,6 +91,8 @@ pub enum Kind {
     Document,
     /// A document of the Xerox 860 word processor.
     Document860,
+    /// A picture painted dot by dot, or scanned.
+    Canvas,
     Interpress,
     /// A PNG or a JPEG of this size.
     Picture(PageSize),
@@ -103,12 +105,17 @@ impl Kind {
     pub fn of(file_type: u32, data: &[u8]) -> Option<Kind> {
         match file_type {
             DOCUMENT => return Some(Kind::Document),
+            CANVAS => return Some(Kind::Canvas),
             INTERPRESS => return Some(Kind::Interpress),
             FILE_860 => return Some(Kind::Document860),
             T_TEXT => return Some(Kind::Text),
             // One made by a workstation has its words elsewhere.
             MAIL_NOTE if !data.is_empty() => return Some(Kind::Text),
             _ => {}
+        }
+        // A canvas is a kind of master.
+        if Canvas::is_one(data) {
+            return Some(Kind::Canvas);
         }
         if data.starts_with(MASTER) {
             return Some(Kind::Interpress);
@@ -200,7 +207,7 @@ fn text(data: &[u8]) -> String {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Opened {
     /// The width and the height of each page; `prints` when it can go to a
-    /// printer as it is.
+    /// printer.
     Pages { sizes: Vec<PageSize>, prints: bool },
     Picture(PageSize),
     Text(String),
@@ -286,8 +293,9 @@ impl Contents {
             Kind::Document => {
                 let d = self.document()?;
                 server.web.note_missing(d.missing(&server.web.fonts.resources()));
-                Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
+                Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: true })
             }
+            Kind::Canvas => Ok(Opened::Pages { sizes: vec![whole(Canvas::open(&self.data)?.size())], prints: true }),
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
@@ -307,11 +315,13 @@ impl Contents {
         }
     }
 
-    /// The master, if a printer can take it as it is.
-    pub fn master(self) -> Option<Vec<u8>> {
+    /// What a printer is given, as the workstation would make it.
+    pub fn master(self, server: &Server, printing: Printing<'_>) -> Result<Vec<u8>> {
         match self.kind {
-            Kind::Interpress => Some(self.data),
-            Kind::Document | Kind::Document860 | Kind::Picture(_) | Kind::Text => None,
+            Kind::Interpress => Ok(self.data),
+            Kind::Document => Ok(self.document()?.interpress(&server.web.fonts.resources(), printing)?),
+            Kind::Canvas => Ok(Canvas::open(&self.data)?.interpress(printing)),
+            Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
         }
     }
 
@@ -324,6 +334,7 @@ impl Contents {
                 let p = d.draw(index(page)?, &server.web.fonts.resources(), View::Printed)?;
                 Ok(Page { page, pages: d.pages(), png: drawn(&p, small) })
             }
+            Kind::Canvas if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Canvas::open(&self.data)?.draw()?, small) }),
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Page { page, pages: d.pages(), png: drawn(&d.draw(index(page)?)?, small) })
@@ -333,7 +344,7 @@ impl Contents {
                 Ok(Page { page, pages: v.pages, png: v.png })
             }
             Kind::Picture(_) if page == 1 => Ok(Page { page, pages: 1, png: self.data.clone() }),
-            Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
+            Kind::Canvas | Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
         }
     }
 
@@ -354,6 +365,7 @@ impl Contents {
                 let (sizes, mut texts): (Vec<_>, Vec<_>) = server.spool.master_texts(&self.data)?.into_iter().unzip();
                 Texts::from(sizes, page, |n| texts.get_mut(n - 1).map(std::mem::take).unwrap_or_default())
             }
+            Kind::Canvas => Texts::from(vec![points(whole(Canvas::open(&self.data)?.size()))], page, |_| Vec::new()),
             Kind::Picture(size) => Texts::from(vec![points(size)], page, |_| Vec::new()),
             Kind::Text => None,
         };

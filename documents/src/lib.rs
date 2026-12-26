@@ -9,6 +9,7 @@
 mod arc;
 mod beside;
 mod breaks;
+mod canvas;
 mod draw;
 mod equation;
 mod extract;
@@ -47,6 +48,7 @@ mod robustness;
 #[cfg(test)]
 mod tests;
 
+pub use canvas::{Canvas, CANVAS};
 pub use draw::{Picture, View};
 pub use interpress::{Colors, Printing};
 pub use lexicon::Lexicon;

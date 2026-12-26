@@ -1,6 +1,7 @@
 //! Documents as Interpress masters, written as GlobalView writes them.
 //! Unlike the screen's, all places are in micas, and text is as wide as the
 //! printer's own fonts.
+mod canvas;
 mod conic;
 mod dashes;
 mod equation;
@@ -15,6 +16,8 @@ mod shape;
 mod tests;
 mod typeface;
 
+pub(super) use master::op;
+
 use super::image::IMAGE_COLOR;
 use super::layout::{shown, Layout, Line, Role};
 use super::place::{Block, Holder, Item};
@@ -28,9 +31,10 @@ use press::{Correct, Press};
 /// What a master says of itself, and which pages it has.
 #[derive(Debug, Clone, Copy)]
 pub struct Printing<'a> {
-    pub name: &'a str,
-    /// Who prints it, with domain and organization.
-    pub sender: &'a str,
+    /// Its name in Xerox's characters.
+    pub name: &'a [u8],
+    /// Who prints it, with domain and organization, in the same.
+    pub sender: &'a [u8],
     pub colors: Colors,
 }
 

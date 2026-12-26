@@ -2,7 +2,7 @@
 //! gives it.
 
 /// Operators, by their numbers in the standard.
-pub(super) mod op {
+pub(crate) mod op {
     pub const SETXY: u16 = 10;
     pub const SETYREL: u16 = 13;
     pub const IGET: u16 = 18;

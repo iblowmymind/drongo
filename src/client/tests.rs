@@ -418,6 +418,26 @@ fn an_interpress_master_is_printed_as_told_and_only_by_who_may_read_it() {
     assert_eq!(tom.print(&master, "Master", &nowhere).unwrap_err(), documents::Problem::Print(print::Problem::NotFound));
 }
 
+/// A canvas of two dots, the left one black.
+const CANVAS_OF_TWO: &[u8] = b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\x66\xC4\x04\0\x01\x0B\xB8\xA0\xB5\x0F\xA2\xA1\x1B\x0F\xA2\x0F\xA1\xC9\x08\0\x01\0\x02\x80\0\0\0\xA0\x67";
+
+#[test]
+fn a_canvas_is_shown_and_goes_to_a_printer() {
+    let s = server("canvas");
+    let tom = client(&s, "Tom");
+    let f = tom.files();
+    let mut up = f.upload(&fence()).unwrap();
+    up.write(CANVAS_OF_TWO).unwrap();
+    let canvas = documents::Which::File(fence().child(&f.store(up, "Two", xerox_documents::CANVAS).unwrap().key));
+    assert_eq!(tom.open(&canvas).unwrap(), documents::Opened::File(crate::preview::Opened::Pages { sizes: vec![(2, 1)], prints: true }));
+    let shown = crate::print::spooler::picture(2, 1, |x, _| [if x == 0 { 0 } else { 255 }; 3]);
+    assert_eq!(tom.page(&canvas, 1, false).unwrap().png, shown);
+    assert_eq!(tom.page(&canvas, 2, false).err(), Some(documents::Problem::Preview(crate::preview::Problem::NoSuchPage)));
+    let how = print::How { printer: VOLUME.into(), copies: 1, pages: None, paper: None, two_sided: None };
+    let id = tom.print(&canvas, "Two", &how).unwrap();
+    assert_eq!(tom.preview(id, 1, crate::print::spooler::Fineness::Screen).map(|p| p.pages).ok(), Some(1));
+}
+
 #[test]
 fn the_small_picture_of_a_book_is_its_first_page() {
     let s = server("book-cover");

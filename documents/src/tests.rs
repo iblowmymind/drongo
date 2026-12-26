@@ -36,6 +36,17 @@ pub(crate) mod made {
         [0x0A40, 0x6000 | family << 1, 0x4000, 0]
     }
 
+    /// A canvas with 300 dots to the inch down and 72 across.
+    pub fn canvas(width: u16, height: u16, black: impl Fn(u16, u16) -> bool) -> Vec<u8> {
+        let number = |n: u16| (n + 4000).to_be_bytes().to_vec();
+        let ratio = |below: u32| [&[0xC4, 8, 0, 0, 0, 254][..], &below.to_be_bytes()].concat();
+        let rows = (0..height).flat_map(|y| (0..width.next_multiple_of(32)).step_by(8).map(move |x| (x, y)));
+        let dots: Vec<u8> = rows.map(|(x, y)| (0..8).fold(0, |bits, bit| bits << 1 | u8::from(x + bit < width && black(x + bit, y)))).collect();
+        let pixels = [&(0xE900_0000 | (dots.len() as u32 + 4)).to_be_bytes()[..], &[0, 1], &width.to_be_bytes(), &dots].concat();
+        let parts = [b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\x66".to_vec(), ratio(3_000_000), ratio(720_000), number(2), vec![0xA1, 0x1B], number(width), number(height), pixels, vec![0xA1, 0xC2, 0xA0, 0x67]];
+        parts.concat()
+    }
+
     /// The page tree as it is stored, node by node.
     struct Tree(Vec<u16>);
 
@@ -2010,4 +2021,27 @@ fn a_thin_line_that_leaves_its_frame_is_cut_at_the_edge() {
     assert_eq!(inside[4], beyond[4]);
     assert!(beyond[12].ends_with("##") || beyond[12].ends_with("#."), "{}", beyond[12]);
     assert_eq!(traced(&[(-50.0, -9.0), (50.0, -9.0)], false, line), traced(&[(0.0, 40.0), (9.0, 40.0)], false, line));
+}
+
+#[test]
+fn a_canvas_is_shown_dot_for_dot_in_black_and_white() {
+    let file = made::canvas(40, 3, |x, y| x == 39 || y == 1);
+    let picture = Canvas::open(&file).unwrap().draw().unwrap();
+    assert_eq!(picture.size, Size { width: 40, height: 3 });
+    for (at, pixel) in picture.pixels.iter().enumerate() {
+        let black = at % 40 == 39 || at / 40 == 1;
+        assert_eq!(*pixel, if black { [0; 3] } else { [0xFF; 3] }, "{at}");
+    }
+}
+
+#[test]
+fn a_canvas_that_lacks_dots_or_says_another_width_is_refused() {
+    let file = made::canvas(40, 3, |_, _| true);
+    let cut = &file[..file.len() - 10];
+    assert_eq!(Canvas::open(cut).err(), Some(DocumentError::Damaged("it ends early")));
+    let mut other = file.clone();
+    let width = file.windows(2).position(|w| w == [0, 1]).unwrap() + 3;
+    other[width] = 39;
+    assert_eq!(Canvas::open(&other).err(), Some(DocumentError::Damaged("a canvas's dots")));
+    assert_eq!(Canvas::open(b"Interpress/Xerox/3.0 ").err(), Some(DocumentError::NotADocument));
 }

@@ -1,6 +1,6 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{extract::extract, tests::made, Document, Lexicon, Colors, Printing, Resources, View};
+use super::{extract::extract, tests::made, Canvas, Document, Lexicon, Colors, Printing, Resources, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -36,9 +36,27 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
                 let _ = document.draw(0, &resources, View::Printed);
                 let _ = document.text(0, &resources);
                 for colors in [Colors::Black, Colors::All] {
-                    let _ = document.interpress(&resources, Printing { name: "", sender: "", colors });
+                    let _ = document.interpress(&resources, Printing { name: b"", sender: b"", colors });
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn a_damaged_canvas_is_refused_or_drawn_and_printed_never_a_panic() {
+    let mut random = Random(0xbb67_ae85_84ca_a73b);
+    let whole = made::canvas(40, 9, |x, y| x == y);
+    for _ in 0..20_000 {
+        let mut file = whole.clone();
+        for _ in 0..random.next() % 4 {
+            let at = random.next() as usize % file.len();
+            file[at] = random.next() as u8;
+        }
+        file.truncate(file.len().saturating_sub((random.next() % 4 * (random.next() % 100)) as usize));
+        if let Ok(canvas) = Canvas::open(&file) {
+            let _ = canvas.draw();
+            let _ = canvas.interpress(Printing { name: b"", sender: b"", colors: Colors::Black });
         }
     }
 }

@@ -1,3 +1,4 @@
+use super::super::Canvas;
 use super::super::tests::made;
 use super::super::screen_font::Face;
 use super::super::{Document, Resources};
@@ -63,7 +64,7 @@ fn lines(document: &[u8], ends: &[&str]) -> Vec<String> {
 }
 
 fn lines_in(colors: Colors, document: &[u8], ends: &[&str]) -> Vec<String> {
-    let master = Document::open(document).unwrap().interpress(&Resources::default(), Printing { name: "a", sender: "b", colors }).unwrap();
+    let master = Document::open(document).unwrap().interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors }).unwrap();
     said(&master).into_iter().filter(|line| ends.iter().any(|end| line.ends_with(end))).collect()
 }
 
@@ -332,7 +333,7 @@ fn a_font_is_named_with_its_width_and_the_heaviest_weight_has_no_name() {
 #[test]
 fn a_font_named_by_two_numbers_is_made_once() {
     let face = |family| Face::read(&[0x0A40, family, 0x4000, 0]).unwrap();
-    let press = Press::new(Printing { name: "a", sender: "b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(face).into_iter());
+    let press = Press::new(Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(face).into_iter());
     assert_eq!(said(&press.finish()).iter().filter(|line| line.ends_with(" FSET")).count(), 2);
 }
 
@@ -412,4 +413,35 @@ fn a_drawing_sets_a_color_once_and_even_before_a_text_that_waits() {
     let drawing = made::illustration(4, &forms, made::Grid::None);
     const BLACK: &str = "0 0 0 3 ";
     assert_eq!(colored(&drawing, &[TONE, "1 SETGRAY", "SHOW"]), [BLACK, GRAY, "1 SETGRAY", "\"ab\" SHOW", GRAY]);
+}
+
+/// What is said of a canvas's place and size, without its dots.
+fn placed(width: u16, height: u16) -> Vec<String> {
+    let master = Canvas::open(&made::canvas(width, height, |x, y| (x, y) == (0, 0))).unwrap().interpress(Printing { name: b"a", sender: b"b", colors: Colors::All });
+    let lines = said(&master);
+    let from = lines.iter().position(|line| line == "254/3000000 254/720000 ").unwrap();
+    lines[from + 1..].iter().filter(|line| !line.is_empty() && !line.contains('[')).cloned().collect()
+}
+
+#[test]
+fn a_tall_canvas_prints_upright_and_a_wide_one_on_its_side() {
+    assert_eq!(placed(20, 40), ["20 64 1 1 1 1 ", "MASKPIXEL"]);
+    assert_eq!(placed(40, 20), ["0 0 TRANSLATE", "20 64 1 1 1 180 ", "20 40 TRANSLATE", "MASKPIXEL"]);
+}
+
+#[test]
+fn a_canvas_of_more_dots_than_one_picture_takes_prints_in_parts_side_by_side() {
+    assert_eq!(placed(136, 4064), ["128 4064 1 1 1 1 ", "MASKPIXEL", "128 0 TRANSLATE", "8 4064 1 1 1 1 ", "MASKPIXEL"]);
+    assert_eq!(placed(4064, 136), ["8 0 TRANSLATE", "128 4064 1 1 1 180 ", "128 4064 TRANSLATE", "MASKPIXEL", "-8 0 TRANSLATE", "8 4064 1 1 1 180 ", "8 4064 TRANSLATE", "MASKPIXEL"]);
+}
+
+#[test]
+fn the_first_dot_of_a_canvas_is_at_its_top_left_on_paper_and_at_the_bottom_left_on_its_side() {
+    let dots = |width, height| {
+        let master = Canvas::open(&made::canvas(width, height, |x, y| (x, y) == (0, 0))).unwrap().interpress(Printing { name: b"a", sender: b"b", colors: Colors::Black });
+        said(&master).into_iter().find(|line| line.ends_with("MAKEPIXELARRAY")).unwrap()
+    };
+    // Each line of the paper's goes up from its lower edge, or down from the upper.
+    assert_eq!(dots(2, 8), "[00, 01, 00, 20, 01, 00, 00, 00, 00, 00, 00, 00] MAKEPIXELARRAY");
+    assert_eq!(dots(8, 2), "[00, 01, 00, 20, 00, 00, 00, 00, 01, 00, 00, 00] MAKEPIXELARRAY");
 }

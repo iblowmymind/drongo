@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: text pages, tables, footnotes, charts, basic graphics and illustrations of GVWin 2.2 documents are drawn. Their Interpress masters are being compared with GVWin's.** The renderer is a crate of its own, `documents/`.
+**Today: documents of every version from ViewPoint 1.0 on and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. Spreadsheets, record files, books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -24,10 +24,10 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
-| Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M R | S | S M | S M |
+| Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M R D P | S | S M | S M |
 | Record file (Records, List Manager, List) | S | - | S M | S | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S | S | S | (S) | S | S | S |
-| Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) | S | S M | S M |
+| Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
 | Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
 | ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) | - | S | S |
 | DocuTeam project and organization charts | - | - | - | S D | - | - | - | - | - | - |
@@ -119,7 +119,13 @@ GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that
 
 Of our own 38 test documents 36 print the same in color, among them all with lines, fills, curves, slices, points, tabs, leaders, faces, colors and highlights. The other two hold accents without a letter of their own.
 
-GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of the first 432 pages, 359 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
+GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of 641 pages, 568 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
+
+XWS 3.2 is printing its own samples to Drongo now. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 215 pages of its first 154 documents, 208 have no dot farther than 4 from one of ours and one more has at most 60. One of the other six wants a typeface that XWS lacks and breaks its lines elsewhere; the other five differ in small places not looked into yet.
+
+### Canvases
+
+The discs and floppies hold 17 different canvases. All open. In GVWin 2.2 every dot of what its window shows, 680 by 925 of them, is the same. Printed from there, these 17 and 21 of our own, tall, wide, square, tiny and larger than one picture of a master can be, are the same as ours byte for byte. A canvas prints from the lower left corner of the paper, a wide one on its side, and always in black. Color canvases (type 6144) are on none of the discs as samples and are not read yet.
 
 ### Equations
 

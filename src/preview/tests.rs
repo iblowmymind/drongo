@@ -20,6 +20,7 @@ fn jpeg(w: u16, h: u16, skipped: u16) -> Vec<u8> {
 fn a_file_without_a_type_is_known_by_what_is_in_it() {
     let of = |data: &[u8]| Kind::of(T_UNSPECIFIED, data);
     assert_eq!(of(b"Interpress/Xerox/2.1 \x0F\xA0"), Some(Kind::Interpress));
+    assert_eq!(of(b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\x66"), Some(Kind::Canvas));
     assert_eq!(of(&png(640, 480)), Some(Kind::Picture((640, 480))));
     assert_eq!(of(&jpeg(300, 200, 16)), Some(Kind::Picture((300, 200))));
     assert_eq!(of(b"Whitewash the fence.\rTom"), Some(Kind::Text));

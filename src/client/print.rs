@@ -5,13 +5,14 @@
 //! someone else's is no more there than one that does not exist; who
 //! administers the server sees them all.
 
+use super::letters::typed_name;
 use super::Client;
 use crate::chs::Name;
 use super::documents::{self, Which};
 use crate::print::spooler::{Document, Fineness, NoPreview, Options, Preview, Release, Submitted};
 use crate::print::text::Texts;
 use crate::print::Paper;
-use crate::preview;
+use xerox_documents::{Colors, Printing};
 
 /// Why something was not done.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,12 +70,13 @@ impl Client {
 
     /// Queue a file, or one attached to a letter: the document's ID.
     pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<i64> {
-        let master = self.contents(which)?.master().ok_or(preview::Problem::UnknownType)?;
-        if !self.printers()?.iter().any(|p| p.name == how.printer) {
-            return Err(Problem::NotFound.into());
-        }
+        let contents = self.contents(which)?;
+        let printer = self.server.spool.printer(&how.printer).map_err(|_| Problem::Failed)?.ok_or(Problem::NotFound)?;
+        let colors = if printer.model.has_color() { Colors::All } else { Colors::Black };
+        let sender = self.user.to_string();
+        let master = contents.master(&self.server, Printing { name: &typed_name(name), sender: &typed_name(&sender), colors })?;
         let options = Options { pages: how.pages, two_sided: how.two_sided, paper: how.paper, ..Options::default() };
-        match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &self.user.to_string(), Some(how.copies), &options) {
+        match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &sender, Some(how.copies), &options) {
             Ok(Submitted::Queued(id)) => Ok(id),
             Ok(Submitted::QueueFull) => Err(Problem::QueueFull.into()),
             Err(_) => Err(Problem::Failed.into()),

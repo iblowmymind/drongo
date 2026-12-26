@@ -110,14 +110,14 @@ impl Press {
         let mut out = Master::new();
         out.op(op::LBRACE);
         out.identifier("docName");
-        out.string(name.as_bytes());
+        out.string(name);
         out.identifier("standard");
         out.identifier("jobAttributes");
         out.put(&[2], op::MAKEVEC);
         out.identifier("jobName");
-        out.string(name.as_bytes());
+        out.string(name);
         out.identifier("jobSender");
-        out.string(sender.as_bytes());
+        out.string(sender);
         out.identifier("jobDisposition");
         out.number(0);
         out.identifier("jobPolicy");
