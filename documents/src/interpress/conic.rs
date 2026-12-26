@@ -1,7 +1,7 @@
 //! Curves and ellipses as they are printed: followed step by step in 300ths
 //! of an inch, then drawn with straight lines between a few of the steps.
 use super::super::shape::{End, Line, Point};
-use super::super::stroke::{Area, Pattern};
+use super::super::stroke::{Area, Pattern, BLACK};
 use super::super::trace::{ratio, times, Conic, Equation, Turn};
 use super::dashes::Dashes;
 use super::figure::{Pen, length, Arrow, Window};
@@ -392,7 +392,7 @@ impl Press {
         }
         let center = (units(x) + half.0, units(y) + half.1);
         let way = quarter(half, window(clip, (x + across, y + height / 2)));
-        let paint = paint.filter(|paint| paint.ground.is_some() || paint.dots.is_some());
+        let paint = paint.filter(|paint| paint.ground.is_some() || paint.tile.is_some());
         if let Some(paint) = paint {
             self.prepare(paint);
         }
@@ -404,24 +404,26 @@ impl Press {
             press.width(wide(width));
             for piece in pieces {
                 let Some(paint) = paint else {
+                    press.ink(line.map_or(BLACK, |line| line.color));
                     press.quarter_line(&piece);
                     continue;
                 };
                 let parts = press.quarter_outline(&piece, line.map_or(0, |line| line.width / 2 + 1));
                 press.outline(parts);
-                if let Paint { ground: Some(_), dots: Some(dots) } = paint {
-                    press.ground(dots);
+                if let Paint { ground: Some(_), tile: Some(tile) } = paint {
+                    press.ground(tile);
                 }
                 press.quarters(1, Press::fill);
                 press.aside(|press| {
-                    press.gray((1, 1));
-                    if line.is_some() {
+                    press.black();
+                    if let Some(line) = line {
+                        press.ink(line.color);
                         press.quarter_line(&piece);
                     }
                 });
             }
         });
-        self.gray((1, 1));
+        self.black();
     }
 
     /// The area between a piece and the line down the middle. Between two of
@@ -490,11 +492,12 @@ impl Press {
         let (bx, by) = from_end(control);
         if (start.0 * by - start.1 * bx).abs() < STRAIGHT {
             let on = |p: Point| Point { x: p.x + offset.0, y: p.y + offset.1 };
-            return Pen::new(line.width, line.pattern, clip).draw(self, on(from), on(to), ends);
+            return Pen::new(line.width, line.pattern, line.color, clip).draw(self, on(from), on(to), ends);
         }
         let mut control = aside(start, from_end(control));
         let mut window = window(clip, (offset.0 + to.x, offset.1 + to.y));
         self.aside(|press| {
+            press.ink(line.color);
             press.fine();
             press.shift((units(offset.0) + origin.0, units(offset.1) + origin.1));
             press.width(wide);

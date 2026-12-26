@@ -75,6 +75,7 @@ fn ordered(from: Place, to: Place, cut: impl Fn(Place, Place) -> Option<(Place, 
 #[derive(Clone, Copy)]
 pub(super) struct Pen {
     pub pattern: Pattern,
+    color: u16,
     pub width: i32,
     /// The width in points, of which the ends depend.
     points: i32,
@@ -83,9 +84,14 @@ pub(super) struct Pen {
 
 impl Pen {
     /// The widest line that prints is 6 points.
-    pub fn new(width: i32, pattern: Pattern, clip: Area) -> Pen {
+    pub fn new(width: i32, pattern: Pattern, color: u16, clip: Area) -> Pen {
         const WIDEST: i32 = 6;
-        Pen { pattern, width: micas(width.min(WIDEST)), points: width, window: Window::new(clip) }
+        Pen { pattern, color, width: micas(width.min(WIDEST)), points: width, window: Window::new(clip) }
+    }
+
+    pub fn set(&self, press: &mut Press) {
+        press.width(self.width);
+        press.ink(self.color);
     }
 
     /// A straight line as far as it is in the window.
@@ -126,7 +132,7 @@ impl Pen {
             return;
         }
         let [mut from, mut to] = [from, to].map(|p| place((p.x, p.y)));
-        press.width(self.width);
+        self.set(press);
         if from == to {
             if ends.contains(&End::Round) {
                 press.ends(Ends::Round);
@@ -270,17 +276,17 @@ pub(super) fn length(x: i32, y: i32) -> i32 {
 
 impl Press {
     /// Fills an area with a color, as far as it is in the window.
-    fn area(&mut self, area: Area, clip: Area, gray: (i32, i32)) {
+    fn area(&mut self, area: Area, clip: Area, color: u16) {
         if let Some((first, last)) = Window::new(clip).part(area) {
-            self.gray(gray);
+            self.paint(color);
             self.rectangle(first, last);
-            self.gray((1, 1));
+            self.black();
         }
     }
 
     /// Four lines around an area. The window cuts off none of their width.
     pub fn around(&mut self, area: Area, pen: Pen) {
-        self.width(pen.width);
+        pen.set(self);
         let half = if pen.pattern == Pattern::Double { 3 * pen.width } else { pen.width } / 2;
         let Window { first, last } = pen.window;
         let least = |at: i32, first: i32| if at >= first { at.max(first + half) } else { at };
@@ -295,9 +301,9 @@ impl Press {
         pen.line(self, (left, bottom + half), (left, top - half));
     }
 
-    pub fn background(&mut self, area: Area, border: Option<Border>, clip: Area, gray: (i32, i32)) {
+    pub fn background(&mut self, area: Area, border: Option<Border>, clip: Area, color: u16) {
         let area = border.filter(|b| b.inside == Inside::Text).map_or(area, |b| b.middle());
-        self.area(area, clip, gray);
+        self.area(area, clip, color);
     }
 
     /// Captions in graphics have a pattern without a dot behind them.
@@ -318,17 +324,17 @@ impl Press {
         match (border.edge, border.inside) {
             (Edge::Button, _) => self.button(border, clip),
             (Edge::Frame | Edge::TableFrame, inside) => {
-                self.gray((1, 1));
+                self.black();
                 let Area { x, y, width, height } = area;
                 // The middle of the line, as near as whole points allow.
                 let half = if inside == Inside::Text { border.thickness() / 2 } else { 0 };
-                self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, clip));
+                self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, stroke.color, clip));
             }
             (edge @ (Edge::Table | Edge::DottedTable), _) => {
                 /// As wide as the number that a dotted look has.
                 const DOTTED: i32 = 4;
                 let ((width, out), Area { x, y, .. }) = (if edge == Edge::Table { (stroke.width, 0) } else { (DOTTED, 1) }, area);
-                let pen = Pen::new(width, stroke.pattern, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
+                let pen = Pen::new(width, stroke.pattern, stroke.color, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
                 let Area { x, y, width, height } = Area { x: x - out, y: y - out, width: area.width + 3 * out, height: area.height + 3 * out };
                 let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + width, y }]);
                 let [right, left] = [x + width, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
@@ -346,7 +352,7 @@ impl Press {
         let Area { x, y, width, height } = border.middle();
         let cut = (width.min(height) / SHARE).max(SHORTEST);
         let (right, bottom) = (x + width, y + height);
-        let pen = Pen::new(border.stroke.width, border.stroke.pattern, clip);
+        let pen = Pen::new(border.stroke.width, border.stroke.pattern, border.stroke.color, clip);
         for [(ax, ay), (bx, by)] in [
             [(x + cut, y), (right - cut, y)],
             [(right - cut, y), (right, y + cut)],
@@ -367,6 +373,6 @@ impl Press {
             return;
         }
         let (x, y) = rule.end();
-        Pen::new(rule.stroke.width, rule.stroke.pattern, rule.framed.unwrap_or(clip)).draw(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
+        Pen::new(rule.stroke.width, rule.stroke.pattern, rule.stroke.color, rule.framed.unwrap_or(clip)).draw(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
     }
 }

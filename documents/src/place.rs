@@ -8,7 +8,7 @@ use super::illustration::Artist;
 use super::image::Framed;
 use super::shape::{Point, Shape};
 use super::sheets::Part;
-use super::stroke::{Area, Direction, Pattern, Stroke};
+use super::stroke::{Area, Direction, Pattern, Stroke, WHITE};
 use super::zone::{Content, Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
 use std::collections::HashSet;
@@ -567,7 +567,6 @@ impl<'a> Placing<'a> {
         let looks = Looks::read(node, looks)?;
         let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole: Area { x, y, width, height } });
         // White paper stays as it is below a table on several sheets.
-        const WHITE: u16 = 0;
         if let Some(color) = looks.background.filter(|&color| self.part.is_none() || color != WHITE) {
             self.add(Item::Background { area, border, color });
         }

@@ -19,7 +19,8 @@ use super::layout::{shown, Layout, Line, Role};
 use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Style, Underline};
-use super::stroke::Area;
+use super::imager::Shade;
+use super::stroke::{Area, BLACK};
 use super::{Document, Framed, Held, Resources, Result, Size};
 use press::{Correct, Press};
 
@@ -29,6 +30,14 @@ pub struct Printing<'a> {
     pub name: &'a str,
     /// Who prints it, with domain and organization.
     pub sender: &'a str,
+    pub colors: Colors,
+}
+
+/// What the printer has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Colors {
+    Black,
+    All,
 }
 
 /// Micas from the page's edge, for whole points.
@@ -39,7 +48,7 @@ pub(super) fn micas(points: i32) -> i32 {
 impl Document {
     /// The whole document as an Interpress master.
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
-        let mut press = Press::new(printing.name, printing.sender, self.text.styles.iter().map(|s| s.face));
+        let mut press = Press::new(printing, self.text.tones().to_vec(), self.text.styles.iter().map(|s| s.face));
         for n in 0..self.pages() {
             let size = self.page_size(n)?;
             let layout = |further: usize| Layout::new(&self.text, resources, (usize::from(self.pages[n].number) + further).to_string(), self.zone.is_older());
@@ -67,14 +76,14 @@ impl Document {
                 }
                 Item::Begins => press.above(true),
                 Item::Ends => press.above(false),
-                Item::Background { area, border, color } => press.background(area, border, clip, self.text.gray(color)),
+                Item::Background { area, border, color } => press.background(area, border, clip, color),
                 Item::Caption(area) => press.caption(area),
                 Item::Border(border) => press.border(&border, clip),
                 Item::Rule(rule) => press.table_rule(&rule, clip),
-                Item::Shape { shape, x, y } => press.shape(&shape, (x, y), clip, &|n| self.text.gray(n)),
+                Item::Shape { shape, x, y } => press.shape(&shape, (x, y), clip),
                 Item::Image(framed) => {
                     if let Some(standing) = self.images.find(framed) {
-                        press.image(&standing, self.text.gray(framed.color));
+                        press.image(&standing, framed.color);
                     }
                 }
                 Item::Illustration { area, drawn } => press.illustration(area, &mut |imager| {
@@ -95,7 +104,7 @@ impl Document {
     fn print_held(&self, press: &mut Press, layout: &Layout<'_>, held: Held, clip: Area) -> Result<()> {
         match held {
             Held::Text { node, x, y, around } => {
-                press.shade(imager::BLACK);
+                press.shaded(Shade::BLACK);
                 let Some((block, _)) = self.held_text(layout, node, (x, y), clip)? else { return Ok(()) };
                 // Its label tells whether what is under it shows through.
                 if self.zone.node(node)?.word(5)? != 0 {
@@ -113,10 +122,10 @@ impl Document {
             Held::Image { node, area } => {
                 let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
                 let node = self.zone.node(node)?;
-                let (above, below) = self.text.gray(node.word(IMAGE_COLOR)?);
+                let (above, below) = press.darkness(node.word(IMAGE_COLOR)?);
                 press.shade(imager::dark(above as f32 / below as f32));
                 if let Some(standing) = Framed::read(node, area)?.and_then(|framed| self.images.find(framed)) {
-                    press.image(&standing, (1, 1));
+                    press.image(&standing, BLACK);
                 }
             }
         }
@@ -194,10 +203,19 @@ impl Press {
                 break;
             }
             if let Role::Tab { dots } = first.role {
-                if dots {
-                    self.leader(first.from, first.x - left + first.width, x, micas(line.baseline));
+                self.tint(first.style.ink);
+                let end = (x + line.paper.shift + first.paper, micas(line.baseline));
+                if self.has_colors() && first.style.highlight.is_some() {
+                    self.highlight_to(first.style.ground, line.height, end);
                 }
-                self.ruled(&first.style, |press| press.place(x + line.paper.shift + first.paper, micas(line.baseline)));
+                self.ruled(&first.style, |press| {
+                    if dots {
+                        press.leader(first.from, first.x - left + first.width, x, micas(line.baseline));
+                    } else {
+                        press.ink(first.style.ink);
+                    }
+                    press.place(end.0, end.1);
+                });
                 next += 1;
                 continue;
             }
@@ -210,6 +228,11 @@ impl Press {
             let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || printed(c.code) >> 8 == printed(first.code) >> 8));
             let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
             next += run.clone().count();
+            self.tint(first.style.ink);
+            if self.has_colors() && first.style.highlight.is_some() {
+                let run = run.clone();
+                self.highlight(first.style.ground, line.height, |press| run.for_each(|c| press.character(printed(c.code))));
+            }
             self.ruled(&first.style, |press| {
                 if unstretched {
                     press.unstretched();

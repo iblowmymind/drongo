@@ -47,7 +47,7 @@ mod robustness;
 mod tests;
 
 pub use draw::{Picture, View};
-pub use interpress::Printing;
+pub use interpress::{Colors, Printing};
 pub use lexicon::Lexicon;
 pub use screen_font::{Face, ScreenFonts};
 pub use symbols::Points;

@@ -1,5 +1,6 @@
 //! Pictures made of dots as they are printed.
 use super::super::image::{measured, Pitch, Standing, POINTS};
+use super::super::stroke::BLACK;
 use super::figure::micas;
 use super::master::op;
 use super::press::Press;
@@ -26,16 +27,18 @@ impl Seen {
 }
 
 impl Press {
-    pub fn image(&mut self, standing: &Standing<'_>, gray: (i32, i32)) {
+    pub fn image(&mut self, standing: &Standing<'_>, color: u16) {
         let Standing { area, dots, pitch, begin, .. } = standing;
         let Some(across) = Seen::new(dots.width, pitch[0], area.x, area.width, begin.0) else { return };
         let Some(down) = Seen::new(dots.height, pitch[1], area.y, area.height, begin.1) else { return };
         let (Ok(width), Ok(height)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
-        if gray.0 != gray.1 {
-            self.gray(gray);
+        if self.has_colors() {
+            self.ink(color);
+        } else if color != BLACK {
+            self.paint(color);
         }
         // Only a picture leaves the kept pattern as it was.
-        let kept = self.set.dots;
+        let kept = self.set.tile;
         self.aside(|press| {
             for n in [height, width.into(), 1, 1, 1] {
                 press.out.number(n);
@@ -60,6 +63,6 @@ impl Press {
             press.out.op(op::CONCATT);
             press.out.op(op::MASKPIXEL);
         });
-        self.set.dots = kept;
+        self.set.tile = kept;
     }
 }

@@ -6,7 +6,7 @@
 //! the same group.
 use super::arc::{root, Arc, Way, QUARTER};
 use super::draw::Picture;
-use super::imager::{Imager, INCH, Ink, Inside, Screen, PLAIN};
+use super::imager::{Imager, INCH, Ink, Inside, Screen, Shade, PLAIN};
 use super::pen::{Cap, Join, Line, Path, Spot, Step};
 use super::stroke::Area;
 use super::symbols::{self, Edge};
@@ -44,7 +44,7 @@ struct Outline {
     style: Style,
     width: f32,
     dashes: Vec<f32>,
-    dark: f32,
+    shade: Shade,
     ends: [End; 2],
 }
 
@@ -61,7 +61,7 @@ struct End {
 struct Marker {
     look: u8,
     width: f32,
-    dark: f32,
+    shade: Shade,
 }
 
 /// The looks in force, which the shapes change one after another.
@@ -81,9 +81,9 @@ impl Looks {
     fn new() -> Self {
         Self {
             printed: true,
-            outline: Outline { style: Style::Whole, width: 1.0, dashes: Vec::new(), dark: 1.0, ends: [End { look: 1, size: 1.0, by_width: true }; 2] },
-            inside: Inside { dark: 0.0, texture: PLAIN, opaque: false },
-            marker: Marker { look: 1, width: 1.0, dark: 1.0 },
+            outline: Outline { style: Style::Whole, width: 1.0, dashes: Vec::new(), shade: Shade::BLACK, ends: [End { look: 1, size: 1.0, by_width: true }; 2] },
+            inside: Inside { shade: Shade::WHITE, texture: PLAIN, opaque: false },
+            marker: Marker { look: 1, width: 1.0, shade: Shade::BLACK },
             margins: [4.0; 4],
         }
     }
@@ -92,9 +92,9 @@ impl Looks {
     fn outlines(&mut self, scale: f32) {
         const POINT: f32 = 3.0;
         let end = End { look: 1, size: 1.0, by_width: true };
-        self.outline = Outline { style: Style::Whole, width: 1.0 / scale, dashes: Vec::new(), dark: 1.0, ends: [end; 2] };
-        self.inside = Inside { dark: 0.0, texture: PLAIN, opaque: false };
-        self.marker = Marker { look: 0, width: POINT / scale, dark: 1.0 };
+        self.outline = Outline { style: Style::Whole, width: 1.0 / scale, dashes: Vec::new(), shade: Shade::BLACK, ends: [end; 2] };
+        self.inside = Inside { shade: Shade::WHITE, texture: PLAIN, opaque: false };
+        self.marker = Marker { look: 0, width: POINT / scale, shade: Shade::BLACK };
     }
 }
 
@@ -159,10 +159,12 @@ impl Record<'_> {
         Ok(list)
     }
 
-    /// How dark a color is.
-    fn dark(self, at: usize) -> Result<f32> {
+    /// A color: how dark it is, and its two differences, where 0 is none.
+    fn shade(self, at: usize) -> Result<Shade> {
         const MOST: f32 = 65534.0;
-        Ok(f32::from(self.word(at)?) / MOST)
+        let part = |at| Ok(f32::from(self.word(at)?) / MOST);
+        let hue = |at| Ok(if self.word(at)? == 0 { 0.0 } else { part(at)? - 0.5 });
+        Ok(Shade { dark: part(at)?, hue: [hue(at + 1)?, hue(at + 2)?] })
     }
 
     fn looks(self, form: usize, looks: &mut Looks) -> Result<()> {
@@ -170,7 +172,7 @@ impl Record<'_> {
             let head = self.word(at + 2)?;
             match head >> 12 {
                 0 => looks.printed = self.word(at + 3)? >> 14 == 0,
-                1 => looks.marker = Marker { look: self.word(at + 3)?.to_be_bytes()[0], width: self.real(at + 4)?, dark: self.dark(at + 6)? },
+                1 => looks.marker = Marker { look: self.word(at + 3)?.to_be_bytes()[0], width: self.real(at + 4)?, shade: self.shade(at + 6)? },
                 2 => {
                     looks.outline.style = match head & 3 {
                         1 => Style::None,
@@ -178,7 +180,7 @@ impl Record<'_> {
                         _ => Style::Whole,
                     };
                     looks.outline.width = self.real(at + 3)?;
-                    looks.outline.dark = self.dark(at + 7)?;
+                    looks.outline.shade = self.shade(at + 7)?;
                     looks.outline.dashes = match long(self.0, at + 5)? {
                         0 => Vec::new(),
                         dashes => (0..usize::from(self.word(dashes + 1)?)).flat_map(|i| [2, 4].map(|part| self.real(dashes + 5 * i + part))).collect::<Result<_>>()?,
@@ -191,7 +193,7 @@ impl Record<'_> {
                         End { look: finish, size: self.real(at + 6)?, by_width: head & 4 != 0 },
                     ];
                 }
-                4 => looks.inside = Inside { dark: self.dark(at + 3)?, texture: long(self.0, at + 6)? as u32, opaque: head & 0xC == 4 },
+                4 => looks.inside = Inside { shade: self.shade(at + 3)?, texture: long(self.0, at + 6)? as u32, opaque: head & 0xC == 4 },
                 6 => looks.margins = [self.real(at + 3)?, self.real(at + 5)?, self.real(at + 7)?, self.real(at + 9)?],
                 _ => {}
             }
@@ -596,7 +598,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             Style::Dashed => outline.dashes.iter().map(|len| len * (INCH / I::MICAS / DASHES)).collect(),
             Style::Whole | Style::None => Vec::new(),
         };
-        draw(self.imager, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Gray(outline.dark));
+        draw(self.imager, Line { width: self.view.scale * outline.width, cap, join, dashes: &dashes }, Ink::Line(outline.shade));
     }
 
     fn drawn(&self) -> bool {
@@ -617,7 +619,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             return;
         }
         let Traced { single, mut path, ends, beside, centers } = traced;
-        let Outline { ends: looks, dark, .. } = self.looks.outline;
+        let Outline { ends: looks, shade, .. } = self.looks.outline;
         let cap = self.cap();
         if cap != Cap::Flat {
             return self.along(&path, single, cap);
@@ -661,13 +663,13 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 if single && looks[0].look == looks[1].look {
                     continue;
                 }
-                self.imager.end(self.view.spot(ends[i]), width, Ink::Gray(dark));
+                self.imager.end(self.view.spot(ends[i]), width, Ink::Line(shade));
             } else if let Some(tip) = tip(looks[i].look) {
                 let Some(turned) = self.turned(ends[i], beside[i], looks[i]) else { continue };
                 let forms = tip.forms.iter().map(|form| outline(form, turned));
                 for (n, form) in forms.enumerate() {
                     // Within a hollow tip lies a white one.
-                    let ink = if n == 0 || DOUBLE.contains(&looks[i].look) { Ink::Gray(dark) } else { Ink::White };
+                    let ink = if n == 0 || DOUBLE.contains(&looks[i].look) { Ink::Line(shade) } else { Ink::White };
                     self.imager.fill(&form, ink);
                 }
             }
@@ -729,7 +731,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
         }
         let thick = if self.looks.outline.width == 0.0 { 0.0 } else { self.width().max(I::LEAST) };
         let half = thick / 2.0;
-        let ink = Ink::Gray(self.looks.outline.dark);
+        let ink = Ink::Line(self.looks.outline.shade);
         if style == Style::Whole && (width <= thick || height <= thick) {
             return self.imager.rectangle([x - half, y - half], [width + thick, height + thick], ink);
         }
@@ -755,25 +757,25 @@ impl<I: Imager> Drawing<'_, '_, I> {
     }
 
     fn marker(&mut self, at: Place) {
-        let Marker { look, width, dark } = self.looks.marker;
-        if self.artist == Artist::DocuTeam && dark == 0.0 {
+        let Marker { look, width, shade } = self.looks.marker;
+        if self.artist == Artist::DocuTeam && shade.dark == 0.0 {
             return;
         }
         let [x, y] = self.view.at(at);
         let size = if width == 0.0 { 0.0 } else { (self.view.scale * width).max(I::LEAST) };
         let corner = [x - size / 2.0, y - size / 2.0];
-        let mut ink = Ink::Gray(dark);
+        let mut ink = Ink::Line(shade);
         if look == 0 || size < 3.0 * I::LEAST {
             self.imager.rectangle(corner, [size; 2], ink);
             if look == 7 {
                 let quarter = size / 2.0 / 2.0;
-                self.imager.rectangle([x - quarter, y - quarter], [size / 2.0; 2], Ink::Gray(0.0));
+                self.imager.rectangle([x - quarter, y - quarter], [size / 2.0; 2], Ink::Line(Shade::WHITE));
             }
             return;
         }
         // A small one is a picture, black whatever its color.
         if size < I::SMALL {
-            ink = Ink::Gray(1.0);
+            ink = Ink::Line(Shade::BLACK);
             if self.imager.symbol(corner, size, look) {
                 return;
             }

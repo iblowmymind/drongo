@@ -1,11 +1,19 @@
 //! What a page being written has set so far, so that nothing is set twice.
 use super::super::screen_font::Face;
-use super::super::text::Underline;
+use super::super::stroke::{BLACK, WHITE};
+use super::super::text::{Tone, Underline, WHOLE};
 use super::master::{op, variable, Master};
-use super::typeface;
+use super::{typeface, Colors, Printing};
 
 /// The styles after these do not have their fonts made before the first page.
 const MOST_STYLES: usize = 37;
+
+/// Where the operator that makes colors is kept.
+const MODEL: i32 = 47;
+/// Where the color under text is kept.
+const MARKER: i32 = 46;
+/// Where the two colors of a pattern are kept.
+const MAP: i32 = 48;
 
 /// How a font is asked for. Every size of Classic and Modern is a font of
 /// its own; others are made as large as they are needed.
@@ -14,25 +22,37 @@ fn alike(a: Face, b: Face) -> bool {
 }
 
 /// What the braces around a line keep.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 pub(super) struct Set {
     /// A font by its number and size.
     font: Option<(usize, u8)>,
     /// How many fonts there are.
     fonts: usize,
     /// The pattern kept to be used again.
-    pub dots: Option<(Dots, Between)>,
+    pub tile: Option<Tile>,
+    /// The color, unless it is a pattern. It is only known with colors.
+    color: Option<Tone>,
+}
+
+impl Set {
+    /// What a page begins with.
+    const NONE: Set = Set { font: None, fonts: 0, tile: None, color: Some([0; 3]) };
 }
 
 /// A pattern of black pixels, 16 by 16.
 pub(super) type Dots = [u16; 16];
 
-/// What is between a pattern's dots, as the number that Interpress has for it.
+/// What is between the black dots of a pattern, or what it has instead of white
+/// and black.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Between {
-    White = 0,
-    Clear = 1,
+    White,
+    Clear,
+    Colors([Tone; 2]),
 }
+
+/// A pattern to paint with.
+pub(super) type Tile = (Dots, Between);
 
 /// How the lines drawn next end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,13 +90,22 @@ pub(super) struct Press {
     /// Micas the text is above its line.
     raised: i32,
     text: Vec<u8>,
+    /// The color of the text, by its number.
+    tint: u16,
+    /// The color put under text last, which is kept to be used again.
+    under: Option<u16>,
+    /// How much wider the spaces of the line begun are, before it has text.
+    spaces: Option<(i32, i32)>,
     /// The character set the text is in.
     character_set: u8,
+    /// The document's table of colors, and which of them print.
+    tones: Vec<Tone>,
+    colors: Colors,
 }
 
 impl Press {
     /// Begins a master with the fonts of its text.
-    pub fn new(name: &str, sender: &str, fonts: impl Iterator<Item = Face>) -> Press {
+    pub fn new(Printing { name, sender, colors }: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Face>) -> Press {
         let mut out = Master::new();
         out.op(op::LBRACE);
         out.identifier("docName");
@@ -100,7 +129,7 @@ impl Press {
         out.op(op::RBRACE);
         out.op(op::BEGIN);
         out.op(op::LBRACE);
-        let mut press = Press { out, fonts: Vec::new(), shared: 0, set: Set::default(), outer: Set::default(), at: None, correct: None, width: None, raised: 0, text: Vec::new(), character_set: 0 };
+        let mut press = Press { out, fonts: Vec::new(), shared: 0, set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, raised: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors };
         let mut styles = 0;
         for face in fonts.take(MOST_STYLES) {
             press.font(face);
@@ -111,8 +140,31 @@ impl Press {
             press.fonts.resize(styles, first);
         }
         press.shared = styles;
+        if colors == Colors::All {
+            press.model();
+        }
         press.out.op(op::RBRACE);
         press
+    }
+
+    /// Makes the operator that colors are made with, and black by it.
+    fn model(&mut self) {
+        // Black, and how far each part goes from none to all.
+        for n in [0, 0, 0] {
+            self.out.number(n);
+        }
+        self.out.put(&[3], op::MAKEVEC);
+        for n in [WHOLE, 0, 0, WHOLE, 0, 0] {
+            self.out.number(n);
+        }
+        self.out.put(&[6], op::MAKEVEC);
+        self.out.name(&["Xerox", "YESLinear"]);
+        self.out.op(op::FINDCOLORMODELOPERATOR);
+        self.out.op(op::DO);
+        self.out.put(&[MODEL], op::FSET);
+        self.out.put(&[MODEL], op::FGET);
+        self.out.op(op::DO);
+        self.out.put(&[variable::COLOR], op::ISET);
     }
 
     pub fn finish(mut self) -> Vec<u8> {
@@ -166,7 +218,8 @@ impl Press {
         self.out.op(op::SCALE2);
         self.out.op(op::CONCATT);
         self.out.put(&[25, 0], op::SETCORRECTTOLERANCE);
-        self.set = Set::default();
+        self.set = Set::NONE;
+        self.under = None;
         self.width = None;
         self.at = None;
     }
@@ -194,9 +247,79 @@ impl Press {
         self.go();
     }
 
+    /// How dark a color is where there is only black: a ratio.
+    pub fn darkness(&self, number: u16) -> (i32, i32) {
+        match self.tones.get(usize::from(number)) {
+            Some([WHOLE, ..]) => (0, 1),
+            Some([light, ..]) => (WHOLE - light, WHOLE),
+            None => (1, 1),
+        }
+    }
+
+    /// Areas get a color of the document's table.
+    pub fn paint(&mut self, number: u16) {
+        self.figure();
+        self.color(number);
+    }
+
+    pub fn has_colors(&self) -> bool {
+        self.colors == Colors::All
+    }
+
+    /// Lines and text get a color, which without colors is always black.
+    pub fn ink(&mut self, number: u16) {
+        if self.has_colors() {
+            self.show();
+            self.color(number);
+        }
+    }
+
+    /// After an area. Without colors, everything is black again.
+    pub fn black(&mut self) {
+        self.figure();
+        if self.colors == Colors::Black {
+            self.gray((1, 1));
+        }
+    }
+
+    fn color(&mut self, number: u16) {
+        if self.has_colors() {
+            let tone = self.tone_of(number);
+            if self.set.color.replace(tone) == Some(tone) {
+                return;
+            }
+            if number != WHITE && number != BLACK {
+                self.made(&tone);
+                return self.out.put(&[variable::COLOR], op::ISET);
+            }
+        }
+        let (above, below) = if self.has_colors() { (i32::from(number), 1) } else { self.darkness(number) };
+        self.out.ratio(above, below);
+        self.out.op(op::SETGRAY);
+    }
+
+    /// The colors a pattern of these two numbers has where not all is black.
+    pub fn colored(&self, numbers: [u16; 2]) -> Option<Between> {
+        self.has_colors().then(|| Between::Colors(numbers.map(|number| self.tone_of(number))))
+    }
+
+    /// An unknown one is black.
+    fn tone_of(&self, number: u16) -> Tone {
+        self.tones.get(usize::from(number)).or(self.tones.get(1)).copied().unwrap_or([0; 3])
+    }
+
+    /// Makes a color.
+    fn made(&mut self, tone: &Tone) {
+        tone.iter().for_each(|&part| self.out.number(part));
+        self.out.put(&[3], op::MAKEVEC);
+        self.out.put(&[MODEL], op::FGET);
+        self.out.op(op::DO);
+    }
+
     /// How dark areas are, from white to black.
     pub fn gray(&mut self, (above, below): (i32, i32)) {
         self.figure();
+        self.set.color = None;
         self.out.ratio(above, below);
         self.out.op(op::SETGRAY);
     }
@@ -205,29 +328,55 @@ impl Press {
     /// nothing in it comes after it.
     pub fn shade(&mut self, (above, below): (i32, i32)) {
         self.show();
+        self.set.color = None;
         self.out.ratio(above, below);
         self.out.op(op::SETGRAY);
+    }
+
+    /// What an illustration has gets a color of its own. GVWin sets it even
+    /// before a text that is still to be shown, whose color then stays. Only
+    /// raised and lowered text is never left waiting.
+    pub fn tone(&mut self, tone: Tone) {
+        if self.raised != 0 {
+            self.show();
+        }
+        if self.set.color.replace(tone) != Some(tone) {
+            self.made(&tone);
+            self.out.put(&[variable::COLOR], op::ISET);
+        }
+        self.show();
     }
 
     /// Areas are filled with black dots that repeat, and what is under them
     /// shows between.
     pub fn dots(&mut self, dots: Dots) {
-        self.pattern(dots, Between::Clear);
+        self.pattern((dots, Between::Clear));
     }
 
     /// Areas are made white by a pattern without a dot.
     pub fn white(&mut self) {
-        self.pattern([0; 16], Between::White);
+        self.pattern(([0; 16], Between::White));
     }
 
-    fn pattern(&mut self, dots: Dots, between: Between) {
+    pub fn pattern(&mut self, tile @ (dots, between): Tile) {
         const KEPT: i32 = 49;
         const PIXELS: i32 = 16;
         self.figure();
-        if self.set.dots == Some((dots, between)) {
+        self.set.color = None;
+        if self.set.tile == Some(tile) {
             self.out.put(&[KEPT], op::FGET);
             self.out.put(&[variable::COLOR], op::ISET);
             return;
+        }
+        if let Between::Colors(tones) = between {
+            for tone in tones {
+                self.made(&tone);
+            }
+            self.out.put(&[2], op::MAKEVEC);
+            self.out.name(&["Xerox", "Map"]);
+            self.out.op(op::FINDCOLORMODELOPERATOR);
+            self.out.op(op::DO);
+            self.out.put(&[MAP], op::FSET);
         }
         for n in [PIXELS, PIXELS, 1, 1, 1] {
             self.out.number(n);
@@ -245,11 +394,18 @@ impl Press {
         self.out.op(op::SCALE2);
         self.out.put(&[variable::TRANSFORMATION], op::IGET);
         self.out.op(op::CONCAT);
-        self.out.put(&[between as i32], op::MAKESAMPLEDBLACK);
+        match between {
+            Between::White => self.out.put(&[0], op::MAKESAMPLEDBLACK),
+            Between::Clear => self.out.put(&[1], op::MAKESAMPLEDBLACK),
+            Between::Colors(_) => {
+                self.out.put(&[MAP], op::FGET);
+                self.out.op(op::MAKESAMPLEDCOLOR);
+            }
+        }
         self.out.op(op::DUP);
         self.out.put(&[variable::COLOR], op::ISET);
         self.out.put(&[KEPT], op::FSET);
-        self.set.dots = Some((dots, between));
+        self.set.tile = Some(tile);
     }
 
     /// Fills the area between two corners.
@@ -339,13 +495,13 @@ impl Press {
         self.out.op(op::DOSAVESIMPLEBODY);
         self.out.op(op::LBRACE);
         let fonts = self.fonts.len();
-        let (font, width) = (self.set.font, self.width);
+        let (Set { font, color, .. }, width) = (self.set, self.width);
         inside(self);
         self.show();
         self.at = None;
         self.fonts.truncate(fonts);
         self.out.op(op::RBRACE);
-        self.set = Set { font, ..Set::default() };
+        self.set = Set { font, color, ..Set::NONE };
         self.width = width;
     }
 
@@ -368,10 +524,10 @@ impl Press {
 
     /// Fills the outline made last in all four quarters, and keeps it to be
     /// filled again with these dots, which were set before the color was.
-    pub fn ground(&mut self, dots: Dots) {
+    pub fn ground(&mut self, tile: Tile) {
         self.in_quarters(1, true, Press::fill);
-        self.set.dots = Some((dots, Between::Clear));
-        self.dots(dots);
+        self.set.tile = Some(tile);
+        self.pattern(tile);
     }
 
     fn in_quarters(&mut self, shapes: i32, keep: bool, done: impl Fn(&mut Press)) {
@@ -416,6 +572,77 @@ impl Press {
         }
     }
 
+    /// The text that comes next has this color.
+    pub fn tint(&mut self, number: u16) {
+        if self.has_colors() && self.tint != number {
+            self.show();
+            self.tint = number;
+        }
+    }
+
+    /// Puts a color under text, in lines this many points high. The text itself
+    /// is what says how long it is.
+    pub fn highlight(&mut self, number: u16, height: i32, text: impl FnOnce(&mut Press)) {
+        self.show();
+        self.open();
+        // It is as wide as it would be if the line did not stretch.
+        let (set, tint, raised, spaces) = (self.set, self.tint, std::mem::take(&mut self.raised), self.spaces.take());
+        self.out.op(op::MAKESIMPLECO);
+        self.out.op(op::LBRACE);
+        let fresh = self.marker(number);
+        (self.tint, self.set.color) = (number, Some(self.tone_of(number)));
+        self.out.op(op::STARTUNDERLINE);
+        text(self);
+        self.show();
+        self.band(height);
+        if fresh {
+            self.out.put(&[variable::COLOR], op::IGET);
+        }
+        self.out.op(op::RBRACE);
+        self.out.op(op::DOSAVEALL);
+        if fresh {
+            self.out.put(&[MARKER], op::FSET);
+        }
+        (self.set, self.tint, self.raised, self.spaces) = (set, tint, raised, spaces);
+    }
+
+    /// Puts a color under a tab that ends here.
+    pub fn highlight_to(&mut self, number: u16, height: i32, (x, y): (i32, i32)) {
+        self.show();
+        self.go();
+        self.out.put(&[variable::COLOR], op::IGET);
+        self.out.op(op::GETCP);
+        let fresh = self.marker(number);
+        self.out.op(op::STARTUNDERLINE);
+        self.out.put(&[x, y], op::SETXY);
+        self.band(height);
+        if fresh {
+            self.out.put(&[variable::COLOR], op::IGET);
+            self.out.put(&[MARKER], op::FSET);
+        }
+        self.out.op(op::SETXY);
+        self.out.put(&[variable::COLOR], op::ISET);
+    }
+
+    /// Sets the color to put under text. Whether it is to be kept, which it is
+    /// not when it is the one kept already.
+    fn marker(&mut self, number: u16) -> bool {
+        let fresh = self.under.replace(number) != Some(number);
+        if fresh {
+            self.ink(number);
+        } else {
+            self.out.put(&[MARKER], op::FGET);
+            self.out.put(&[variable::COLOR], op::ISET);
+        }
+        fresh
+    }
+
+    /// Draws a line as high as this many points, a quarter of it below.
+    fn band(&mut self, height: i32) {
+        let micas = |points: i32| points * 35_277 / 1000;
+        self.out.put(&[-micas(height / 4), micas(height)], op::MASKUNDERLINE);
+    }
+
     /// Sets how wide what is corrected gets.
     pub fn measure(&mut self, width: i32) {
         if self.width != Some(width) {
@@ -428,10 +655,13 @@ impl Press {
     pub fn correct(&mut self, correct: Correct, line: impl FnOnce(&mut Press)) {
         self.measure(correct.width);
         self.correct = Some(correct);
+        let under = self.under;
         line(self);
         self.show();
+        self.spaces = None;
         if self.correct.take().is_none() {
             self.set = self.outer;
+            self.under = under;
             self.fonts.truncate(self.set.fonts);
             self.out.op(op::RBRACE);
         }
@@ -439,15 +669,21 @@ impl Press {
 
     /// Before anything is put out.
     fn begin(&mut self) {
+        self.open();
+        if let Some((above, below)) = self.spaces.take() {
+            self.out.ratio(above, below);
+            self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
+        }
+    }
+
+    /// Goes to where the line is, and begins it if it is one to be corrected.
+    fn open(&mut self) {
         self.go();
         if let Some(Correct { spaces, .. }) = self.correct.take() {
             self.outer = Set { fonts: self.fonts.len(), ..self.set };
             self.out.op(op::CORRECT);
             self.out.op(op::LBRACE);
-            if let Some((above, below)) = spaces {
-                self.out.ratio(above, below);
-                self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
-            }
+            self.spaces = spaces;
         }
     }
 
@@ -462,7 +698,6 @@ impl Press {
         const SELECT: u8 = 0xFF;
         if self.text.is_empty() {
             self.begin();
-            self.lower(-self.raised);
         }
         let [set, code] = code.to_be_bytes();
         if set != self.character_set {
@@ -475,6 +710,10 @@ impl Press {
     /// Puts out the characters so far.
     pub fn show(&mut self) {
         if !self.text.is_empty() {
+            if self.has_colors() {
+                self.color(self.tint);
+            }
+            self.lower(-self.raised);
             self.out.string(&std::mem::take(&mut self.text));
             self.out.op(op::SHOW);
             self.character_set = 0;
@@ -507,7 +746,9 @@ impl Press {
     /// Draws the lines under and through the text since `begin_rule`.
     pub fn end_rule(&mut self, size: u8, underline: Underline, strikeout: bool) {
         self.show();
-        self.go();
+        if underline != Underline::None || strikeout {
+            self.go();
+        }
         let size = i32::from(size);
         let second = if size < 10 { -14 } else { -13 };
         let lines: &[i32] = match underline {

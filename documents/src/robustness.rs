@@ -1,6 +1,6 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{extract::extract, tests::made, Document, Lexicon, Printing, Resources, View};
+use super::{extract::extract, tests::made, Document, Lexicon, Colors, Printing, Resources, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -35,7 +35,9 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
             if let Ok(document) = Document::open(&document) {
                 let _ = document.draw(0, &resources, View::Printed);
                 let _ = document.text(0, &resources);
-                let _ = document.interpress(&resources, Printing { name: "", sender: "" });
+                for colors in [Colors::Black, Colors::All] {
+                    let _ = document.interpress(&resources, Printing { name: "", sender: "", colors });
+                }
             }
         }
     }

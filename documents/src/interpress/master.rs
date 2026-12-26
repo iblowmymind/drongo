@@ -18,7 +18,12 @@ pub(super) mod op {
     pub const LBRACE: u16 = 106;
     pub const RBRACE: u16 = 107;
     pub const CORRECT: u16 = 110;
+    pub const MAKESIMPLECO: u16 = 114;
     pub const DOSAVESIMPLEBODY: u16 = 120;
+    pub const DO: u16 = 231;
+    pub const DOSAVEALL: u16 = 233;
+    pub const FINDCOLORMODELOPERATOR: u16 = 422;
+    pub const GETCP: u16 = 159;
     pub const FINDFONT: u16 = 147;
     pub const MODIFYFONT: u16 = 148;
     pub const SETFONT: u16 = 151;
@@ -45,6 +50,7 @@ pub(super) mod op {
     pub const MAKEOUTLINE: u16 = 417;
     pub const COPY: u16 = 183;
     pub const MAKESAMPLEDBLACK: u16 = 426;
+    pub const MAKESAMPLEDCOLOR: u16 = 427;
     pub const MAKEPIXELARRAY: u16 = 450;
     pub const MASKPIXEL: u16 = 452;
     pub const ERROR: u16 = 600;

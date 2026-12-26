@@ -8,10 +8,24 @@ use super::symbols::{self, Points};
 const BLACK: [u8; 3] = [0; 3];
 const WHITE: [u8; 3] = [0xFF; 3];
 
+/// A color. The screen shows how dark it is, paper also what color it has.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Shade {
+    /// 1 is black.
+    pub dark: f32,
+    /// The E and S of the color, from -0.5 to 0.5.
+    pub hue: [f32; 2],
+}
+
+impl Shade {
+    pub const BLACK: Shade = Shade { dark: 1.0, hue: [0.0; 2] };
+    pub const WHITE: Shade = Shade { dark: 0.0, hue: [0.0; 2] };
+}
+
 /// What a shape is filled with.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Inside {
-    pub dark: f32,
+    pub shade: Shade,
     pub texture: u32,
     pub opaque: bool,
 }
@@ -22,8 +36,8 @@ pub(super) const PLAIN: u32 = 0x5555_5555;
 /// What something is drawn with.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Ink {
-    /// It covers what is under it. 1 is black.
-    Gray(f32),
+    /// Of lines and points. It covers what is under it.
+    Line(Shade),
     Inside(Inside),
     /// Paper is given a pattern without a dot for it.
     White,
@@ -104,7 +118,7 @@ const TEXTURES: [[u16; 4]; TEXTURE_COUNT] = [
 impl Inside {
     /// Whether there is anything to see.
     pub fn shown(self) -> bool {
-        self.dark != 0.0 || self.texture != PLAIN || self.opaque
+        self.shade.dark != 0.0 || self.texture != PLAIN || self.opaque
     }
 
     /// The textures that lie over one another in it. Two bits say of each
@@ -119,7 +133,7 @@ impl Inside {
     }
 
     fn paint(self) -> Paint {
-        let mut bits = step(self.dark);
+        let mut bits = step(self.shade.dark);
         for n in self.textures() {
             for (row, more) in bits.iter_mut().zip(TEXTURES[n]) {
                 *row |= more;
@@ -148,9 +162,9 @@ fn painted(bits: [u16; 4], ground: Option<[u8; 3]>) -> Paint {
 impl Ink {
     fn paint(self) -> Paint {
         match self {
-            Ink::Gray(dark) => painted(step(dark), Some(WHITE)),
+            Ink::Line(shade) => painted(step(shade.dark), Some(WHITE)),
             Ink::Inside(inside) => inside.paint(),
-            Ink::White => Ink::Gray(0.0).paint(),
+            Ink::White => Ink::Line(Shade::WHITE).paint(),
         }
     }
 }
@@ -206,7 +220,7 @@ impl Imager for Screen<'_> {
         let size = (size.round_ties_even() as usize).min(symbols::LARGEST);
         let rows = self.points.picture(look, size);
         if let Some(rows) = rows {
-            self.pen.picture(x, y, rows, Ink::Gray(1.0).paint());
+            self.pen.picture(x, y, rows, Ink::Line(Shade::BLACK).paint());
         }
         rows.is_some()
     }

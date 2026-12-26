@@ -2,7 +2,7 @@ use super::super::tests::made;
 use super::super::screen_font::Face;
 use super::super::{Document, Resources};
 use super::master::op;
-use super::{typeface, Printing};
+use super::{typeface, Colors, Printing};
 
 /// What a master says, an operator and what it takes on each line. A vector
 /// of pixels is shown as its bytes.
@@ -42,12 +42,13 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 21] = [
+        const NAMES: [(u16, &str); 26] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::STARTUNDERLINE, "STARTUNDERLINE"), (op::SETGRAY, "SETGRAY"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
             (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
             (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
             (op::ISET, "ISET"), (op::SETCORRECTMEASURE, "SETCORRECTMEASURE"), (op::MASKDASHEDSTROKE, "MASKDASHEDSTROKE"), (op::MAKESAMPLEDBLACK, "MAKESAMPLEDBLACK"),
+            (op::DO, "DO"), (op::DOSAVEALL, "DOSAVEALL"), (op::MAKESIMPLECO, "MAKESIMPLECO"), (op::MAKESAMPLEDCOLOR, "MAKESAMPLEDCOLOR"), (op::GETCP, "GETCP"),
         ];
         let name = NAMES.iter().find(|(number, _)| usize::from(*number) == operator).map_or("", |(_, name)| name);
         lines.push(std::mem::take(&mut line) + name);
@@ -57,7 +58,11 @@ fn said(master: &[u8]) -> Vec<String> {
 
 /// The lines of a document's master that end with one of these.
 fn lines(document: &[u8], ends: &[&str]) -> Vec<String> {
-    let master = Document::open(document).unwrap().interpress(&Resources::default(), Printing { name: "a", sender: "b" }).unwrap();
+    lines_in(Colors::Black, document, ends)
+}
+
+fn lines_in(colors: Colors, document: &[u8], ends: &[&str]) -> Vec<String> {
+    let master = Document::open(document).unwrap().interpress(&Resources::default(), Printing { name: "a", sender: "b", colors }).unwrap();
     said(&master).into_iter().filter(|line| ends.iter().any(|end| line.ends_with(end))).collect()
 }
 
@@ -208,10 +213,12 @@ fn a_tables_own_border_is_as_wide_as_its_look_says() {
     assert_eq!([widths(0), widths(THREE_POINTS)], [["35 15 ISET"], ["105 15 ISET"]]);
 }
 
+/// What begins a page.
+const PAGE: &str = "90 ";
+
 /// Where the lines below a long table's rows and headings are on each
 /// sheet, from the top border on.
 fn sheets(document: &[u8]) -> Vec<Vec<String>> {
-    const PAGE: &str = "90 ";
     let mut sheets = Vec::new();
     for line in lines(document, &[PAGE, " MOVETO"]) {
         match line.strip_prefix("0 ").and_then(|line| line.strip_suffix(" MOVETO")) {
@@ -319,4 +326,67 @@ fn a_font_is_named_with_its_width_and_the_heaviest_weight_has_no_name() {
     let bold = named(0x80, 0);
     assert_eq!(bold, format!("{plain}-Bold"));
     assert_eq!([named(0xC0, 0), named(0x40, 3), named(0x80, 5)], [plain.clone(), format!("{plain}-Half"), format!("{plain}-Full-Bold")]);
+}
+
+/// The end of a line that makes a color.
+const TONE: &str = " 0 3 ";
+const PINK: &str = "8000 1500 0 3 ";
+const GRAY: &str = "5000 0 0 3 ";
+const MARKED: [u16; 4] = [0, 0, 0, 0x8002];
+
+fn colored(document: &[u8], ends: &[&str]) -> Vec<String> {
+    // The lines before the first page's are the same in every document.
+    let lines = lines_in(Colors::All, document, &[&[PAGE], ends].concat());
+    lines.into_iter().skip_while(|line| *line != PAGE).skip(1).collect()
+}
+
+#[test]
+fn text_says_its_color_where_it_changes() {
+    let text = made::styled(&[(1, "|ab"), (2, "cd"), (1, "e")], 0, [0, 0, 1, 0]);
+    assert_eq!(colored(&text, &[TONE, "SETGRAY", "SHOW"]), ["\"ab\" SHOW", PINK, "\"cd\" SHOW", "1 SETGRAY", "\"e\" SHOW"]);
+    assert!(lines(&text, &[TONE, "DO"]).is_empty());
+}
+
+#[test]
+fn highlighted_text_lies_on_a_line_as_high_as_its_own() {
+    let text = made::styled(&[(2, "|ab"), (1, "c"), (2, "d")], 0, MARKED);
+    // The color is made once, and taken from where it was kept after that.
+    assert_eq!(colored(&text, &[TONE, "SHOW", "MASKUNDERLINE", "DOSAVEALL"]), [
+        PINK, "\"ab\" SHOW", "-105 423 MASKUNDERLINE", "DOSAVEALL", "\"ab\" SHOW", "\"c\" SHOW",
+        "\"d\" SHOW", "-105 423 MASKUNDERLINE", "DOSAVEALL", "\"d\" SHOW",
+    ]);
+    assert!(lines(&text, &["MASKUNDERLINE", "DOSAVEALL"]).is_empty());
+}
+
+#[test]
+fn a_highlighted_tab_is_marked_as_far_as_its_stop() {
+    let text = made::styled(&[(2, "|\u{9}g")], made::RIGHT_TAB, MARKED);
+    let marked = colored(&text, &["GETCP", TONE, "SETXY", "MASKUNDERLINE", "SHOW"]);
+    let place = &marked[3];
+    assert_eq!([&marked[1], &marked[2], &marked[4]], ["GETCP", PINK, "-105 423 MASKUNDERLINE"]);
+    assert_eq!([&marked[5], &marked[6]], ["SETXY", place]);
+}
+
+#[test]
+fn a_mark_has_its_color_where_colors_are_printed() {
+    const SQUARE: u16 = 1;
+    assert_eq!(colored(&made::drawing(&[(MARK, vec![8, 10, 1, 1, 6, SQUARE, 2])]), &[PINK, "MASKRECTANGLE"])[1..], [PINK, "740 846 -176 -176 MASKRECTANGLE"]);
+}
+
+#[test]
+fn a_pattern_on_a_ground_is_one_pattern_of_two_colors() {
+    const RECTANGLE: u16 = 40;
+    let drawing = made::drawing(&[(RECTANGLE, vec![2, 2, 20, 20, 2, 0x1000, 0x4080, 1, 3, 2])]);
+    let made = |colors| lines_in(colors, &drawing, &["MAKESAMPLEDCOLOR", "MAKESAMPLEDBLACK"]);
+    assert_eq!([made(Colors::All), made(Colors::Black)], [vec!["MAKESAMPLEDCOLOR"], vec!["1 MAKESAMPLEDBLACK"]]);
+    assert_eq!(colored(&drawing, &[PINK, GRAY])[..2], [PINK, GRAY]);
+}
+
+#[test]
+fn a_drawing_sets_a_color_once_and_even_before_a_text_that_waits() {
+    let point = |x| made::Form::Point { dark: made::GRAY, at: [x, 30.0], width: 5.0 };
+    let forms = [made::Form::Text([30.0, 40.0, 70.0, 20.0]), point(10.0), point(80.0)];
+    let drawing = made::illustration(4, &forms, made::Grid::None);
+    const BLACK: &str = "0 0 0 3 ";
+    assert_eq!(colored(&drawing, &[TONE, "1 SETGRAY", "SHOW"]), [BLACK, GRAY, "1 SETGRAY", "\"ab\" SHOW", GRAY]);
 }

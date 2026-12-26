@@ -620,8 +620,8 @@ pub(crate) mod made {
         };
         table(8, &[0, 10]);
         table(10, &shape.chunks(2).map(|b| u16::from(b[0]) << 8 | u16::from(b[1])).collect::<Vec<_>>());
-        // White and black.
-        table(12, &[10_000, 0, 0, 0, 0, 0, 0, 0]);
+        // White, black, pink and gray.
+        table(12, &[10_000, 0, 0, 0, 0, 0, 0, 0, 8000, 1500, 0, 0, 5000, 0, 0, 0]);
         table(14, &[plain, changed].concat());
         table(20, &[1, 0, 0, 0]);
         words[0] = 0x4475;
@@ -1359,6 +1359,8 @@ fn dots_lead_to_a_stop_that_has_them() {
     assert_eq!(lines(RIGHT_TAB), [[53]]);
     // One in each cell of 6 points but the two next to the text.
     assert_eq!(lines(RIGHT_TAB | DOTTED), [[22, 28, 34, 40, 53]]);
+    // A decimal one has none, whatever it says.
+    assert_eq!(lines(DECIMAL_TAB | DOTTED), lines(DECIMAL_TAB));
 }
 
 #[test]

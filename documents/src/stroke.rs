@@ -3,6 +3,7 @@
 
 /// Black, in the table of colors every document has.
 pub(super) const BLACK: u16 = 1;
+pub(super) const WHITE: u16 = 0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Area {

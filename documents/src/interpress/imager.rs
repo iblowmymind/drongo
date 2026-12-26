@@ -1,8 +1,9 @@
 //! Drawings of Pro Illustrator as they are printed. The imager counts in
 //! units of 256 micas, of which it keeps 65536ths.
-use super::super::imager::{Imager, INCH, Ink, Inside, PLAIN, TEXTURE_COUNT};
+use super::super::imager::{Imager, INCH, Ink, Inside, Shade, PLAIN, TEXTURE_COUNT};
 use super::super::pen::{cut_line, fixed, Cap, Line, Path, Spot, Step};
 use super::super::stroke::Area;
+use super::super::text;
 use super::press::{Dots, Ends, Press};
 
 /// Micas in a unit.
@@ -15,7 +16,7 @@ const NEAR: f32 = 5.0 * Printer::LEAST;
 
 /// How dark something is, as a ratio.
 const WHOLE: i32 = 1 << 16;
-pub(super) const BLACK: (i32, i32) = (WHOLE, WHOLE);
+const BLACK: (i32, i32) = (WHOLE, WHOLE);
 
 /// Whole micas of a number of 65536ths.
 fn micas(parts: i64) -> i32 {
@@ -91,6 +92,16 @@ impl Inside {
 }
 
 impl Press {
+    /// Lines and points get their color. Without colors, only how dark it is
+    /// prints.
+    pub fn shaded(&mut self, Shade { dark: gray, hue: [e, s] }: Shade) {
+        if self.has_colors() {
+            self.tone([1.0 - gray, e, s].map(|part| (part * text::WHOLE as f32).round() as i32));
+        } else {
+            self.shade(dark(gray));
+        }
+    }
+
     /// Prints a drawing in its frame.
     pub fn illustration(&mut self, area: Area, draw: &mut dyn FnMut(&mut Printer<'_>)) {
         let near = |points: i32| (points as f32 * POINT).round_ties_even();
@@ -125,13 +136,15 @@ impl Printer<'_> {
     fn inks(&mut self, ink: Ink, draw: impl Fn(&mut Press)) {
         const LEVELS: f32 = 32.0;
         match ink {
-            Ink::Gray(gray) => self.press.shade(dark(gray)),
+            Ink::Line(shade) => self.press.shaded(shade),
             Ink::White => self.press.white(),
             Ink::Inside(inside) => {
-                if inside.opaque {
-                    self.press.shade(dark(inside.dark));
+                if inside.opaque && inside.shade.hue != [0.0; 2] {
+                    self.press.shaded(inside.shade);
+                } else if inside.opaque {
+                    self.press.shade(dark(inside.shade.dark));
                 } else {
-                    self.press.dots(halftone((inside.dark * LEVELS).round_ties_even() as u8));
+                    self.press.dots(halftone((inside.shade.dark * LEVELS).round_ties_even() as u8));
                 }
                 if let Some(texture) = inside.texture() {
                     draw(self.press);

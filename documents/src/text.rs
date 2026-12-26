@@ -32,7 +32,8 @@ pub(super) struct Tab {
     /// Points from the paragraph's left limit.
     pub at: i32,
     pub kind: TabKind,
-    /// Dots lead to it.
+    /// Dots lead to it. Centered and decimal stops can ask for them too,
+    /// but get none.
     pub dots: bool,
 }
 
@@ -87,7 +88,7 @@ impl Paragraph {
                 2 => TabKind::Right,
                 _ => TabKind::Decimal,
             };
-            Tab { at, kind, dots: tab & DOTS != 0 }
+            Tab { at, kind, dots: tab & DOTS != 0 && matches!(kind, TabKind::Left | TabKind::Right) }
         }).collect();
         Ok(Paragraph {
             before: byte(4).into(),
@@ -129,8 +130,11 @@ pub(super) type Color = [u8; 3];
 
 pub(super) const BLACK: Color = [0; 3];
 
+/// The Y, E and S of a color: how light it is, and two differences.
+pub(super) type Tone = [i32; 3];
+
 /// Of what the parts of a color are counted.
-const WHOLE: i32 = 10_000;
+pub(super) const WHOLE: i32 = 10_000;
 
 /// A color as stored: Y, E and S in ten thousandths, as the screen shows it.
 fn color(&[y, e, s, _]: &[u16; 4]) -> Color {
@@ -232,7 +236,7 @@ pub(super) struct Text {
     pub paragraphs: Vec<Paragraph>,
     colors: Vec<Color>,
     /// How dark each color prints, in ten thousandths.
-    grays: Vec<i32>,
+    tones: Vec<Tone>,
     blocks: HashMap<Ref, usize>,
 }
 
@@ -295,7 +299,7 @@ struct Tables {
     styles: Vec<Style>,
     colors: Vec<Color>,
     /// How dark each color prints, in ten thousandths.
-    grays: Vec<i32>,
+    tones: Vec<Tone>,
     /// The pages the text is on, in its order.
     order: Vec<usize>,
 }
@@ -317,7 +321,7 @@ impl Tables {
                 paragraphs: paragraphs.collect::<Result<_>>()?,
                 styles: table(19)?.as_chunks::<5>().0.iter().map(|&[a, b, c, d, _]| Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000], &colors)).collect::<Result<_>>()?,
                 colors,
-                grays: vec![0, WHOLE],
+                tones: vec![[WHOLE, 0, 0], [0; 3]],
                 order: table(22)?.as_chunks::<2>().0.iter().map(|&[page, _]| page.into()).collect(),
             });
         }
@@ -329,7 +333,7 @@ impl Tables {
             paragraphs: table(8)?.as_chunks::<2>().0.iter().map(|at| Paragraph::read(shapes.get(form.step(at[0].into())..).unwrap_or(&[]))).collect::<Result<_>>()?,
             styles: table(14)?.as_chunks::<16>().0.iter().map(|s| Style::read(s, &colors)).collect::<Result<_>>()?,
             colors,
-            grays: table(12)?.as_chunks::<4>().0.iter().map(|&[y, ..]| WHOLE - i32::from(y.cast_signed())).collect(),
+            tones: table(12)?.as_chunks::<4>().0.iter().map(|&[y, e, s, _]| [y, e, s].map(|part| part.cast_signed().into())).collect(),
             order: table(20)?.as_chunks::<4>().0.iter().map(|page| form.number(page, 0)).collect::<Result<_>>()?,
         })
     }
@@ -351,7 +355,7 @@ impl Text {
             return Err(DocumentError::NotADocument);
         }
         let tables = Tables::read(&words)?;
-        let mut text = Text { items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, grays: tables.grays, blocks: HashMap::new() };
+        let mut text = Text { items: Vec::new(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);
@@ -412,13 +416,9 @@ impl Text {
         self.colors.get(usize::from(number)).copied().unwrap_or(BLACK)
     }
 
-    /// How dark a color prints where there is only black: a ratio.
-    pub fn gray(&self, number: u16) -> (i32, i32) {
-        match self.grays.get(usize::from(number)) {
-            Some(0) => (0, 1),
-            Some(&gray) => (gray, WHOLE),
-            None => (1, 1),
-        }
+    /// The document's table of colors, for paper.
+    pub fn tones(&self) -> &[Tone] {
+        &self.tones
     }
 
     /// The text of a block, up to where the next one begins.
