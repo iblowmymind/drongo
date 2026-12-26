@@ -14,6 +14,10 @@ pub(super) struct Area {
 }
 
 impl Area {
+    pub fn corner(self) -> (i32, i32) {
+        (self.x, self.y)
+    }
+
     /// The part that is also in another area.
     pub fn within(self, other: Area) -> Area {
         let x = self.x.max(other.x);
@@ -21,6 +25,18 @@ impl Area {
         let right = (self.x + self.width).min(other.x + other.width);
         let bottom = (self.y + self.height).min(other.y + other.height);
         Area { x, y, width: (right - x).max(0), height: (bottom - y).max(0) }
+    }
+
+    /// What a larger area has around this one: above and below it as wide as
+    /// the larger, then left and right of it.
+    pub fn around(self, larger: Area) -> [Area; 4] {
+        let [right, bottom] = [self.x + self.width, self.y + self.height];
+        [
+            Area { height: self.y - larger.y, ..larger },
+            Area { y: bottom, height: larger.y + larger.height - bottom, ..larger },
+            Area { x: larger.x, width: self.x - larger.x, ..self },
+            Area { x: right, width: larger.x + larger.width - right, ..self },
+        ]
     }
 
     /// Whether it does not even touch another.

@@ -5,8 +5,9 @@ use super::super::imager::Shade;
 use super::super::palette;
 use super::super::stroke::{BLACK, WHITE};
 use super::super::text::{Tone, Underline, WHOLE};
+use super::figure::Grid;
 use super::flat::{Flat, Part, Place, Step, Window};
-use super::master::{op, variable, Master};
+use super::master::{op, variable, Master, NEWEST};
 use super::{printed, typeface, Colors, Printing};
 
 /// The styles after these do not have their fonts made before the first page.
@@ -99,6 +100,8 @@ enum Kept {
 /// Which program's way of writing a master is followed.
 pub(super) enum Writer {
     Windows,
+    /// ViewPoint 2.0, which GVWin's comes from.
+    ViewPoint,
     /// GlobalView for X, with the path that is being made.
     X(Flat),
 }
@@ -142,11 +145,13 @@ pub(super) struct Press {
     /// The document's table of colors, and which of them print.
     tones: Vec<Tone>,
     colors: Colors,
+    /// Where places of figures are counted from.
+    from: (i32, i32),
 }
 
 /// Begins a master, up to what its preamble makes.
 pub(super) fn begun(Printing { name, sender, .. }: Printing<'_>) -> Master {
-    let mut out = Master::new();
+    let mut out = Master::new(NEWEST);
     out.op(op::LBRACE);
     out.identifier("docName");
     out.string(name);
@@ -173,8 +178,8 @@ pub(super) fn begun(Printing { name, sender, .. }: Printing<'_>) -> Master {
 }
 
 /// Begins one that says nothing of itself.
-fn bare() -> Master {
-    let mut out = Master::new();
+fn bare(version: &str) -> Master {
+    let mut out = Master::new(version);
     out.op(op::BEGIN);
     out.op(op::LBRACE);
     out
@@ -199,16 +204,17 @@ impl Press {
         let colors = printing.colors;
         let out = match writer {
             Writer::Windows => begun(printing),
-            Writer::X(_) => bare(),
+            Writer::ViewPoint => bare("2.2"),
+            Writer::X(_) => bare(NEWEST),
         };
-        let mut press = Press { out, writer, fonts: Vec::new(), shared: Vec::new(), used: Vec::new(), set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, face: None, ruling: None, raised: 0, lifted: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors };
+        let mut press = Press { out, writer, fonts: Vec::new(), shared: Vec::new(), used: Vec::new(), set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, face: None, ruling: None, raised: 0, lifted: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors, from: (0, 0) };
         let mut styles = 0;
         for face in fonts.take(MOST_STYLES) {
             press.font(face);
             styles += 1;
         }
         // The numbers of fonts made later begin after those of the styles.
-        if let (Writer::Windows, Some(&first)) = (&press.writer, press.fonts.first()) {
+        if let (Writer::Windows | Writer::ViewPoint, Some(&first)) = (&press.writer, press.fonts.first()) {
             press.fonts.resize(styles, first);
         }
         press.shared.clone_from(&press.fonts);
@@ -253,7 +259,7 @@ impl Press {
         }
         self.show();
         let (library, typeface) = typeface::name(face);
-        self.out.name(&["Xerox", library, &typeface]);
+        self.out.name(&[if self.is_viewpoint() { "XEROX" } else { "Xerox" }, library, &typeface]);
         self.out.op(op::FINDFONT);
         if self.is_sized(face) {
             self.scale(face.size);
@@ -266,7 +272,7 @@ impl Press {
         const POINTS: i32 = 18;
         let size = i32::from(size) * MICAS;
         match self.writer {
-            Writer::Windows => {
+            Writer::Windows | Writer::ViewPoint => {
                 self.out.ratio(size, POINTS);
                 self.out.ratio(-size, POINTS);
             }
@@ -294,7 +300,7 @@ impl Press {
         self.out.op(op::SCALE2);
         self.out.op(op::CONCATT);
         match &mut self.writer {
-            Writer::Windows => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
+            Writer::Windows | Writer::ViewPoint => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
             Writer::X(flat) => *flat = Flat::default(),
         }
         self.set = Set::NONE;
@@ -335,6 +341,10 @@ impl Press {
         self.out.put(&[above.into(), variable::PRIORITY], op::ISET);
     }
 
+    pub fn is_viewpoint(&self) -> bool {
+        matches!(self.writer, Writer::ViewPoint)
+    }
+
     pub fn is_x(&self) -> bool {
         matches!(self.writer, Writer::X(_))
     }
@@ -342,8 +352,31 @@ impl Press {
     /// A number that is no whole one.
     pub fn ratio(&mut self, above: i32, below: i32) {
         match self.writer {
-            Writer::Windows => self.out.ratio(above, below),
+            Writer::Windows | Writer::ViewPoint => self.out.ratio(above, below),
             Writer::X(_) => self.out.real(above as f32 / below as f32),
+        }
+    }
+
+    /// How places of figures are counted.
+    pub fn grid(&self) -> Grid {
+        match self.writer {
+            Writer::Windows | Writer::X(_) => Grid::POINTS,
+            Writer::ViewPoint => Grid { from: self.from, ..Grid::LARGER },
+        }
+    }
+
+    /// ViewPoint counts places in a figure from its corner, and this from the
+    /// page's. What is lost of both is lost twice.
+    pub fn count_from(&mut self, corner: (i32, i32)) {
+        self.from = corner;
+    }
+
+    /// Before a color is set. ViewPoint goes to where the next text is only
+    /// when something is drawn.
+    fn ready(&mut self) {
+        self.show();
+        if !self.is_viewpoint() {
+            self.go();
         }
     }
 
@@ -363,7 +396,7 @@ impl Press {
 
     /// Areas get a color of the document's table.
     pub fn paint(&mut self, number: u16) {
-        self.figure();
+        self.ready();
         self.color(number);
     }
 
@@ -381,7 +414,7 @@ impl Press {
 
     /// After an area. Without colors, everything is black again.
     pub fn black(&mut self) {
-        self.figure();
+        self.ready();
         if self.colors == Colors::Black {
             self.gray((1, 1));
         }
@@ -410,7 +443,7 @@ impl Press {
 
     fn dark(&mut self, (above, below): (i32, i32)) {
         match self.writer {
-            Writer::Windows => {
+            Writer::Windows | Writer::ViewPoint => {
                 self.out.ratio(above, below);
                 self.out.op(op::SETGRAY);
             }
@@ -453,7 +486,7 @@ impl Press {
 
     pub fn seen(&self) -> Window {
         match &self.writer {
-            Writer::Windows => Flat::default().window,
+            Writer::Windows | Writer::ViewPoint => Flat::default().window,
             Writer::X(flat) => flat.window,
         }
     }
@@ -468,7 +501,7 @@ impl Press {
     /// The outlines of the path made, as far as they are seen.
     pub fn outlines(&mut self) -> Vec<Part> {
         match &mut self.writer {
-            Writer::Windows => Vec::new(),
+            Writer::Windows | Writer::ViewPoint => Vec::new(),
             Writer::X(flat) => flat.outlines(),
         }
     }
@@ -518,7 +551,7 @@ impl Press {
 
     /// How dark areas are, from white to black.
     pub fn gray(&mut self, share: (i32, i32)) {
-        self.figure();
+        self.ready();
         self.set.color = None;
         self.dark(share);
     }
@@ -726,14 +759,14 @@ impl Press {
     pub fn move_to(&mut self, (x, y): (i32, i32)) {
         self.figure();
         match &mut self.writer {
-            Writer::Windows => self.out.put(&[x, y], op::MOVETO),
+            Writer::Windows | Writer::ViewPoint => self.out.put(&[x, y], op::MOVETO),
             Writer::X(flat) => flat.go(Step::Start([x as f32, y as f32])),
         }
     }
 
     pub fn line_to(&mut self, (x, y): (i32, i32)) {
         match &mut self.writer {
-            Writer::Windows => self.out.put(&[x, y], op::LINETO),
+            Writer::Windows | Writer::ViewPoint => self.out.put(&[x, y], op::LINETO),
             Writer::X(flat) => flat.go(Step::Line([x as f32, y as f32])),
         }
     }
@@ -777,7 +810,7 @@ impl Press {
     /// The lines that GlobalView for X makes of the path, if there is one.
     pub fn lines(&mut self) -> Option<Vec<Part>> {
         match &mut self.writer {
-            Writer::Windows => None,
+            Writer::Windows | Writer::ViewPoint => None,
             Writer::X(flat) => flat.lines(),
         }
     }
@@ -799,7 +832,7 @@ impl Press {
     /// Makes the lines since the first `move_to` one outline.
     pub fn outline(&mut self, parts: i32) {
         let parts = match &mut self.writer {
-            Writer::Windows => parts,
+            Writer::Windows | Writer::ViewPoint => parts,
             Writer::X(flat) => {
                 let parts = flat.outlines();
                 parts.iter().for_each(|part| self.part(part));
@@ -826,7 +859,7 @@ impl Press {
         let fonts = self.fonts.clone();
         let (Set { font, color, spaces, stroke, ends, paint, .. }, width) = (self.set, self.width);
         let window = match &self.writer {
-            Writer::Windows => None,
+            Writer::Windows | Writer::ViewPoint => None,
             Writer::X(flat) => Some(flat.window),
         };
         inside(self);
@@ -838,12 +871,19 @@ impl Press {
         self.fonts = fonts;
         self.out.op(op::RBRACE);
         self.set = Set { font, color, spaces, stroke, ends, paint, ..Set::NONE };
-        self.width = width;
+        self.width = width.filter(|_| !self.is_viewpoint());
     }
 
     /// Makes one unit a 300th of an inch.
     pub fn fine(&mut self) {
         self.ratio(2540, 300);
+        self.out.op(op::SCALE);
+        self.out.op(op::CONCATT);
+    }
+
+    /// Makes one unit a mica again.
+    pub fn coarse(&mut self) {
+        self.ratio(300, 2540);
         self.out.op(op::SCALE);
         self.out.op(op::CONCATT);
     }
@@ -1052,7 +1092,7 @@ impl Press {
     fn begin(&mut self) {
         self.open();
         let known = self.set.spaces;
-        if let Some((above, below)) = self.spaces.take().filter(|&spaces| !self.is_x() || known != spaces) {
+        if let Some((above, below)) = self.spaces.take().filter(|&spaces| !self.is_viewpoint() && (!self.is_x() || known != spaces)) {
             self.ratio(above, below);
             self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
             self.set.spaces = (above, below);
@@ -1113,8 +1153,8 @@ impl Press {
                 for (x, code) in [(*to, Some(code)), (-c.glyph.map_or(0, |g| g.mica), None), (*on, None)] {
                     match self.writer {
                         Writer::X(_) if x != 0 || code.is_none() => self.out.put(&[x], op::SETXREL),
-                        Writer::Windows if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
-                        Writer::X(_) | Writer::Windows => {}
+                        Writer::Windows | Writer::ViewPoint if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
+                        Writer::X(_) | Writer::Windows | Writer::ViewPoint => {}
                     }
                     if let Some(code) = code {
                         self.character(code);

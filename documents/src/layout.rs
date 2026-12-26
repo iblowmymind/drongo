@@ -90,6 +90,8 @@ struct Character {
     style: u16,
     paragraph: u16,
     fresh: bool,
+    /// Whether a mark, as of a field or an anchor, stands before it.
+    marked: bool,
     stands: Stands,
 }
 
@@ -318,13 +320,16 @@ impl<'a> Layout<'a> {
             let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
-                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || bare { End::Ended } else { End::Full };
+                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || self.text.form.is_viewpoint() && block.breaks || bare && !self.text.form.is_viewpoint() { End::Ended } else { End::Full };
                 self.hyphened(&mut line, text.last(), self.text.after(block.at));
                 // Spaces on both sides of an anchor are not at the line's end.
                 let parted = self.text.ends_with_anchor(block.at) && self.text.after(block.at) == Some(SPACE);
-                if end == End::Full && !parted {
+                if end == End::Full && !parted && !self.text.form.is_viewpoint() {
                     line = Self::trimmed(line, 2);
                 }
+            }
+            if self.text.form.is_viewpoint() && next == text.len() && matches!(self.text.block(block.at), [.., Item::Character { .. }]) {
+                line = Self::trimmed(line, 2);
             }
             if text.get(next).is_some_and(|c| c.code == NEW_PARAGRAPH) {
                 hung = None;
@@ -341,6 +346,10 @@ impl<'a> Layout<'a> {
             let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
             let shown = if leaves { next - 1 } else { next };
             let mut paper = Paper { looks: self.looks(&line, &text, at..shown), ..Self::printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
+            // ViewPoint makes a full line without spaces as wide as its room.
+            if let (true, true, End::Full, Some(width), None, Some(last)) = (self.text.form.is_viewpoint(), paragraph.justified, end, paper.width.as_mut(), paper.spaces, line.last()) {
+                *width += (micas(limits.right) - last.paper).max(0);
+            }
             // A word between a tab and the line's end is as wide as its room.
             let tabbed = line.iter().any(|c| matches!(c.role, Role::Tab { .. }));
             if let (End::Full, Some(width), None, SPACE, Some(last @ Placed { role: Role::Text, .. })) = (end, paper.width.as_mut().filter(|_| tabbed), paper.spaces, text[next - 1].code, line.last()) {
@@ -368,6 +377,10 @@ impl<'a> Layout<'a> {
                 y += paragraph.after;
             }
             at = next;
+        }
+        // ViewPoint puts out the line between the new lines of two blocks.
+        if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint(), lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
+            lines.push(Self::empty(block, self.paragraph(last)?, y, hung, End::Full));
         }
         // Two anchors that ask for a new page have a line of their own.
         if let (true, [.., Item::Mark(Mark::Anchor, _), Item::Mark(Mark::Anchor, _)], Some(last)) = (block.breaks && lines.len() + 1 == block.lines, self.text.block(block.at), text.last()) {
@@ -474,8 +487,8 @@ impl<'a> Layout<'a> {
     }
 
     /// A block that is as large as its text. GlobalView measures those of
-    /// ViewPoint 2 again. A line of anchors alone stays as it was, and so does a block
-    /// that leaves its text no width.
+    /// ViewPoint 2 again. One whose last line has nothing to show, as of anchors
+    /// alone, stays as it was, and so does a block that leaves its text no width.
     pub fn fitted(&self, block: Block) -> Result<Block> {
         if !self.older || block.in_table || !(block.fits_width || block.fits_height) {
             return Ok(block);
@@ -491,10 +504,11 @@ impl<'a> Layout<'a> {
         let free = |line: &Line<'_>| i32::from(line.paper.width.is_some());
         let widest = laid.lines.iter().filter_map(|line| Some(line.characters.iter().map(|c| c.paper).max()? + free(line))).max().unwrap_or(0);
         let width = points(widest) + i32::from(micas(points(widest)) < widest);
+        let ends_unseen = laid.lines.iter().filter(|line| line.height > 0).count() + 1 == block.lines;
         Ok(Block {
             size: Size {
                 width: if block.fits_width { width } else { block.size.width },
-                height: if block.fits_height && !laid.lines.is_empty() { laid.height } else { block.size.height },
+                height: if block.fits_height && !ends_unseen { laid.height } else { block.size.height },
             },
             ..block
         })
@@ -519,13 +533,15 @@ impl<'a> Layout<'a> {
     /// The characters of a block that take part in its lines.
     fn characters(&self, items: &[Item], holder: Holder) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
-        let mut add = |code, style, paragraph, fresh| characters.push(Character { code, style, paragraph, fresh, stands: Stands::Alone });
+        let mut marked = false;
+        let mut add = |code, style, paragraph, fresh, marked| characters.push(Character { code, style, paragraph, fresh, marked, stands: Stands::Alone });
         for &item in items {
             match item {
-                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
-                Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh),
+                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false, false)),
+                Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh, marked),
                 Item::Block | Item::End | Item::Mark(..) => {}
             }
+            marked = matches!(item, Item::Mark(..));
         }
         self.joined(&characters)
     }
@@ -680,11 +696,13 @@ impl<'a> Layout<'a> {
             let end = now.mica + mica;
             if end > limit && !line.is_empty() {
                 // Two spaces at the end of a full line are passed over, and
-                // no more. One right behind accents on a letter is not.
-                let accented = line.last().is_some_and(|c| matches!(c.mark, Marked::Under { .. })) && fold.is_some();
-                if code == SPACE && !accented {
+                // no more. One right behind accents on a letter is not,
+                // nor in ViewPoint a single one that ends the text.
+                let accented = line.last().is_some_and(|c| matches!(c.mark, Marked::Under { .. }));
+                let ends_text = self.text.form.is_viewpoint() && at + 1 == text.len() && text[at - 1].code != SPACE;
+                if code == SPACE && !(fold.is_some() && (accented || ends_text)) {
                     let fitted = line.len();
-                    let line = Self::trimmed(line, 2);
+                    let line = Self::trimmed(line, self.passed(text, at));
                     let end = at - (fitted - line.len());
                     let spaces = text[end..].iter().take(2).take_while(|c| c.code == SPACE).count();
                     // So is a new line right after them.
@@ -698,7 +716,7 @@ impl<'a> Layout<'a> {
                         let width = glyph.map_or(0, |g| g.width);
                         line.push(Placed { code: HYPHEN, at: None, x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(&style), style, raised, role: Role::Text, mark: Marked::None });
                     }
-                    return Ok((Self::trimmed(line, 2), next, End::Full));
+                    return Ok((Self::trimmed(line, self.passed(text, next)), next, End::Full));
                 }
                 let count = Self::cut(text, &ends);
                 line.truncate(count);
@@ -835,6 +853,14 @@ impl<'a> Layout<'a> {
         let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| [missing(style), micas(missing(style))], |g| [g.width, g.mica]);
         let [width, mica] = if let Stands::Under(accents) = c.stands { self.places(style, c.code, accents, [width, mica]).width } else { [width, mica] };
         Ok((width, mica))
+    }
+
+    /// How many spaces before this character are left out at the end of a full
+    /// line. ViewPoint keeps those before a mark.
+    fn passed(&self, text: &[Character], next: usize) -> usize {
+        const MOST: usize = 2;
+        let marked = |back: &usize| next.checked_sub(*back).and_then(|at| text.get(at)).is_some_and(|c| c.marked);
+        if self.text.form.is_viewpoint() { (0..MOST).find(marked).unwrap_or(MOST) } else { MOST }
     }
 
     /// A line without its last spaces, of which at most `most` go.

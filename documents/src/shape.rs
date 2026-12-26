@@ -69,11 +69,12 @@ pub(super) enum Shape {
     /// A part of a conic between two points, drawn to a third. The
     /// sharpness, of 65536, says how near.
     Curve { from: Point, control: Point, to: Point, sharpness: u16, line: Line, ends: [End; 2] },
-    Rectangle { area: Area, line: Option<Line>, fill: Option<Fill> },
     /// `width` is its line's, also of one that is not drawn.
+    Rectangle { area: Area, width: i32, line: Option<Line>, fill: Option<Fill> },
+    /// The same.
     Ellipse { area: Area, width: i32, line: Option<Line>, fill: Option<Fill> },
     /// Its corners are in eighths of a point.
-    Triangle { corners: [Point; 3], line: Option<Line>, fill: Option<Fill> },
+    Triangle { corners: [Point; 3], width: i32, line: Option<Line>, fill: Option<Fill> },
     /// A slice of a pie: its center, and where its arc begins, has its
     /// middle and ends.
     Slice { center: Point, from: Point, middle: Point, to: Point, radius: i32, line: Option<Line>, fill: Option<Fill> },
@@ -157,7 +158,7 @@ impl Shape {
                 let Some(line) = line(node, 17)? else { return Ok(None) };
                 Shape::Curve { from: point(18)?, control: point(20)?, to: point(22)?, sharpness: node.word(24)?, line, ends: ends(node)? }
             }
-            Figure::Rectangle => Shape::Rectangle { area, line: line(node, 17)?, fill: fill(node)? },
+            Figure::Rectangle => Shape::Rectangle { area, width: node.points(14)?, line: line(node, 17)?, fill: fill(node)? },
             Figure::Ellipse => {
                 // An ellipse's gray covers what is below it. Other shapes'
                 // grays, and all textures, let it show through.
@@ -168,7 +169,7 @@ impl Shape {
             Figure::Triangle => {
                 // Each number has a word of 65536ths before it, which the screen leaves out.
                 let corner = |at: usize| Ok(Point { x: node.points(at + 1)?, y: node.points(at + 3)? });
-                Shape::Triangle { corners: [corner(20)?, corner(24)?, corner(28)?], line: line(node, 17)?, fill: fill(node)? }
+                Shape::Triangle { corners: [corner(20)?, corner(24)?, corner(28)?], width: node.points(14)?, line: line(node, 17)?, fill: fill(node)? }
             }
             Figure::Slice => Shape::Slice {
                 center: point(20)?,

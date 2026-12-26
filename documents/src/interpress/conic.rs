@@ -496,7 +496,7 @@ impl Press {
         let (bx, by) = from_end(control);
         if (start.0 * by - start.1 * bx).abs() < STRAIGHT {
             let on = |p: Point| Point { x: p.x + offset.0, y: p.y + offset.1 };
-            return Pen::new(line.width, line.pattern, line.color, clip).alone(self, on(from), on(to), ends);
+            return Pen::new(self.grid(), line.width, line.pattern, line.color, clip).alone(self, on(from), on(to), ends);
         }
         let mut control = aside(start, from_end(control));
         let mut window = window(clip, (offset.0 + to.x, offset.1 + to.y));

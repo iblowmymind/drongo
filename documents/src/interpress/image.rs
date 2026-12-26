@@ -1,7 +1,7 @@
 //! Pictures made of dots as they are printed.
 use super::super::image::{measured, Pitch, Standing, POINTS};
 use super::super::stroke::BLACK;
-use super::figure::micas;
+use super::figure::Grid;
 use super::master::op;
 use super::press::Press;
 
@@ -17,20 +17,20 @@ struct Seen {
 }
 
 impl Seen {
-    fn new(len: usize, pitch: Pitch, at: i32, room: i32, begin: i32) -> Option<Seen> {
-        let inside = micas(begin.max(0));
-        let room = usize::try_from(micas(room) - inside).ok()?;
+    fn new(grid: Grid, len: usize, pitch: Pitch, at: i32, room: i32, begin: i32) -> Option<Seen> {
+        let inside = grid.micas(begin.max(0));
+        let room = usize::try_from(grid.micas(room) - inside).ok()?;
         let first = measured(usize::try_from(-begin.min(0)).ok()?, POINTS, pitch);
         let fitting = measured(room, [1, METER], pitch);
-        Some(Seen { first, len: fitting.min(len.saturating_sub(first)), at: micas(at) + inside })
+        Some(Seen { first, len: fitting.min(len.saturating_sub(first)), at: grid.micas(at) + inside })
     }
 }
 
 impl Press {
     pub fn image(&mut self, standing: &Standing<'_>, color: u16) {
         let Standing { area, dots, pitch, begin, .. } = standing;
-        let Some(across) = Seen::new(dots.width, pitch[0], area.x, area.width, begin.0) else { return };
-        let Some(down) = Seen::new(dots.height, pitch[1], area.y, area.height, begin.1) else { return };
+        let Some(across) = Seen::new(self.grid(), dots.width, pitch[0], area.x, area.width, begin.0) else { return };
+        let Some(down) = Seen::new(self.grid(), dots.height, pitch[1], area.y, area.height, begin.1) else { return };
         let (Ok(width), Ok(_)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
         if self.has_colors() {
             self.ink(color);

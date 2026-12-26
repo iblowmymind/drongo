@@ -4,7 +4,7 @@
 
 use super::super::letters::{Letters, DOLLAR};
 use super::super::xchar::stands_over;
-use super::master::{op, Master};
+use super::master::{op, Master, NEWEST};
 
 /// How the paper lies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,7 +21,7 @@ pub(crate) struct Plain<'a> {
 impl<'a> Plain<'a> {
     /// Begins one with a font of this size in micas, a fraction.
     pub fn new(letters: Letters<'a>, (above, below): (i32, i32)) -> Plain<'a> {
-        let mut out = Master::new();
+        let mut out = Master::new(NEWEST);
         out.op(op::BEGIN);
         out.op(op::LBRACE);
         out.name(&["Xerox", "XC1-1-1", "Modern"]);

@@ -3,7 +3,7 @@ use super::super::shape::{End, Fill, Line, Mark, Point, Shape};
 use super::super::stroke::{Area, Pattern, BLACK};
 use super::super::trace::Slice;
 use super::conic::{arc, wide, Curve, Ellipse};
-use super::figure::{micas, Pen, Window};
+use super::figure::{Grid, Pen, Window};
 use super::press::{Between, Dots, Ends, Press, Tile};
 
 type Place = (i32, i32);
@@ -58,9 +58,26 @@ impl Paint {
     }
 }
 
-fn pen(line: Line, clip: Area) -> Pen {
+/// What ViewPoint fills a shape with.
+#[derive(Clone, Copy)]
+enum Inside {
+    Nothing,
+    Black,
+    Dots(Dots),
+}
+
+impl Inside {
+    fn of(fill: Option<Fill>) -> Inside {
+        match fill {
+            Some(Fill { ground: Some(_), .. }) => Inside::Black,
+            fill => fill.and_then(|fill| fill.dots()).map_or(Inside::Nothing, Inside::Dots),
+        }
+    }
+}
+
+fn pen(grid: Grid, line: Line, clip: Area) -> Pen {
     let width = if line.pattern == Pattern::Double { line.width / 3 } else { line.width };
-    Pen::new(width, line.pattern, line.color, clip)
+    Pen::new(grid, width, line.pattern, line.color, clip)
 }
 
 impl Shape {
@@ -91,9 +108,12 @@ impl Press {
             return;
         }
         match *shape {
-            Shape::Line { from, to, line, ends } => pen(line, clip).alone(self, on(from), on(to), ends),
-            Shape::Rectangle { area, line, fill } => {
+            Shape::Line { from, to, line, ends } => pen(self.grid(), line, clip).alone(self, on(from), on(to), ends),
+            Shape::Rectangle { area, width, line, fill } => {
                 let area = Area { x: area.x + x, y: area.y + y, ..area };
+                if self.is_viewpoint() {
+                    return self.box_with_fill(area, width, line, Inside::of(fill), clip);
+                }
                 let paint = Paint::new(fill, self);
                 self.apart(|press| {
                     press.painted(area, clip, paint);
@@ -102,7 +122,10 @@ impl Press {
                     }
                 });
             }
-            Shape::Triangle { corners, line, fill } => {
+            Shape::Triangle { corners, width, line, fill } => {
+                if self.is_viewpoint() {
+                    return self.triangle_with_fill(corners.map(on), width, line, Inside::of(fill), clip);
+                }
                 let paint = Paint::new(fill, self);
                 self.apart(|press| press.triangle(corners.map(on), clip, line, paint));
             }
@@ -122,15 +145,18 @@ impl Press {
                 self.curve(&curve, clip);
             }
             Shape::Slice { center, from, middle, to, radius, line, fill } => {
+                let inside = Inside::of(fill);
                 let slice = Slice { center, from, middle, to, radius, line, fill };
-                self.slice(&slice, (x, y), Paint::new(fill, self).filter(|paint| paint.ground.is_some() || paint.tile.is_some()));
+                let paint = Paint::new(fill, self).filter(|paint| paint.ground.is_some() || paint.tile.is_some());
+                self.slice(&slice, (x, y), paint, inside);
             }
         }
     }
 
     /// A slice of a pie. It is not cut by its frame.
-    fn slice(&mut self, slice: &Slice, offset: Place, paint: Option<Paint>) {
-        let place = |p: Point| (micas(p.x + offset.0), micas(p.y + offset.1));
+    fn slice(&mut self, slice: &Slice, offset: Place, paint: Option<Paint>, inside: Inside) {
+        let grid = self.grid();
+        let place = |p: Point| grid.place((p.x + offset.0, p.y + offset.1));
         let fine = |(x, y): Place| (x * 300 / 2540, y * 300 / 2540);
         let middle = place(slice.center);
         let center = fine(middle);
@@ -139,9 +165,32 @@ impl Press {
             arc(fine(from), fine(toward), fine(to)).into_iter().for_each(|at| press.line_to(at));
         };
         let parts = slice.parts();
-        self.width(micas(slice.line.map_or(0, |line| line.width)));
+        let outline = |press: &mut Press| {
+            press.ends(Ends::Round);
+            let Some(line) = slice.line else { return };
+            press.width(wide(line.width));
+            press.move_to(center);
+            press.line_to(fine(place(slice.from)));
+            if slice.from != slice.to {
+                for (n, ends) in parts.windows(2).enumerate() {
+                    if n > 0 {
+                        press.stroke();
+                        press.move_to(fine(place(ends[0])));
+                    }
+                    around(press, place(ends[0]), place(ends[1]));
+                }
+                press.line_to(center);
+            }
+            press.stroke();
+        };
+        self.width(self.grid().micas(slice.line.map_or(0, |line| line.width)));
         self.aside(|press| {
-            if let Some(paint) = paint {
+            if press.is_viewpoint() {
+                press.fine();
+                outline(press);
+                press.coarse();
+                press.fill_with(inside);
+            } else if let Some(paint) = paint {
                 press.prepare(paint);
             }
             press.fine();
@@ -149,7 +198,7 @@ impl Press {
                 // The places halfway to the middle one are a little farther off
                 // in a filled slice than in its line.
                 let far = |p: Point| ((p.x + offset.0) * 882 / 25, (p.y + offset.1) * 882 / 25);
-                let halfway = |n: usize| parts.len() == 5 && n % 2 == 1;
+                let halfway = |n: usize| !press.is_viewpoint() && parts.len() == 5 && n % 2 == 1;
                 let parts: Vec<_> = parts.iter().enumerate().map(|(n, &p)| if halfway(n) { far(p) } else { place(p) }).collect();
                 for (n, ends) in parts.windows(2).enumerate() {
                     if let Paint { ground: Some(ground), tile: Some(_) } = paint {
@@ -169,37 +218,25 @@ impl Press {
             if let Some(line) = slice.line {
                 press.ink(line.color);
             }
-            press.ends(Ends::Round);
-            let Some(line) = slice.line else { return };
-            press.width(wide(line.width));
-            press.move_to(center);
-            press.line_to(fine(place(slice.from)));
-            if slice.from != slice.to {
-                for (n, ends) in parts.windows(2).enumerate() {
-                    if n > 0 {
-                        press.stroke();
-                        press.move_to(fine(place(ends[0])));
-                    }
-                    around(press, place(ends[0]), place(ends[1]));
-                }
-                press.line_to(center);
+            if !press.is_viewpoint() {
+                outline(press);
             }
-            press.stroke();
         });
     }
 
     fn mark(&mut self, Point { x, y }: Point, size: i32, mark: Mark, hollow: bool, color: u16, clip: Area) {
         let paint = Some(Paint { ground: (!hollow).then_some(color), tile: None });
         let line = Line { width: 1, pattern: Pattern::Solid, color };
+        let inside = if hollow { Inside::Nothing } else { Inside::Black };
         let less = size - 1;
         let (left, top) = (x - less / 2, y - less / 2);
         match mark {
             Mark::Round if !hollow => {
-                let pen = Pen::new(size, Pattern::Solid, color, clip);
+                let pen = Pen::new(self.grid(), size, Pattern::Solid, color, clip);
                 self.ink(color);
                 self.width(pen.width);
                 self.ends(Ends::Round);
-                pen.dot(self, (micas(x), micas(y)));
+                pen.dot(self, self.grid().place((x, y)));
             }
             Mark::Round => {
                 let area = Area { x: left, y: top, width: less, height: less };
@@ -207,6 +244,9 @@ impl Press {
             }
             Mark::Square => {
                 let area = Area { x: left, y: top, width: less, height: less };
+                if self.is_viewpoint() {
+                    return self.box_with_fill(area, line.width, Some(line), inside, clip);
+                }
                 self.apart(|press| {
                     press.painted(area, clip, paint);
                     press.rectangle_line(area, line, clip);
@@ -214,10 +254,13 @@ impl Press {
             }
             Mark::Triangle => {
                 let corners = [Point { x: left + less / 2, y: top }, Point { x: left, y: top + less }, Point { x: left + less, y: top + less }];
+                if self.is_viewpoint() {
+                    return self.triangle_with_fill(corners, line.width, Some(line), inside, clip);
+                }
                 self.apart(|press| press.triangle(corners, clip, Some(line), paint));
             }
             Mark::Cross => {
-                let pen = Pen::new(1, Pattern::Solid, color, clip);
+                let pen = Pen::new(self.grid(), 1, Pattern::Solid, color, clip);
                 for (from, to) in [((left, top), (left + less, top + less)), ((left, top + less), (left + less, top))] {
                     pen.alone(self, Point { x: from.0, y: from.1 }, Point { x: to.0, y: to.1 }, [End::Round; 2]);
                 }
@@ -227,7 +270,7 @@ impl Press {
 
     /// Fills an area with a color, then with the dots over it.
     fn painted(&mut self, area: Area, clip: Area, paint: Option<Paint>) {
-        let Some((first, last)) = Pen::new(1, Pattern::Solid, BLACK, clip).window.part(area) else { return };
+        let Some((first, last)) = Pen::new(self.grid(), 1, Pattern::Solid, BLACK, clip).window.part(Window::new(self.grid(), area)) else { return };
         let Paint { ground, tile } = paint.unwrap_or(Paint { ground: None, tile: None });
         if let Some(ground) = ground {
             self.paint(ground);
@@ -240,14 +283,67 @@ impl Press {
         self.black();
     }
 
+    /// ViewPoint draws the line first.
+    fn box_with_fill(&mut self, area: Area, width: i32, line: Option<Line>, fill: Inside, clip: Area) {
+        match line {
+            Some(line) => self.rectangle_line(area, line, clip),
+            None => self.width(Pen::new(self.grid(), width, Pattern::Solid, BLACK, clip).width),
+        }
+        let inside = Window::new(self.grid(), clip).part(Window::new(self.grid(), area));
+        self.fill_after(fill, |press| {
+            if let Some((first, last)) = inside {
+                press.rectangle(first, last);
+            }
+        });
+    }
+
+    fn triangle_with_fill(&mut self, corners: [Point; 3], width: i32, line: Option<Line>, fill: Inside, clip: Area) {
+        let grid = self.grid();
+        let corners = corners.map(|p| grid.place((p.x, p.y)));
+        match line {
+            Some(line) => self.triangle_line(corners, line, clip),
+            None => self.width(Pen::new(grid, width, Pattern::Solid, BLACK, clip).width),
+        }
+        let half = Pen::new(grid, width, Pattern::Solid, BLACK, clip).width / 2;
+        let Some(outline) = cut(corners, Window::new(grid, clip), half) else { return };
+        self.fill_after(fill, |press| {
+            press.move_to(outline[0]);
+            outline[1..].iter().for_each(|&corner| press.line_to(corner));
+            press.outline(1);
+            press.fill();
+        });
+    }
+
+    /// Fills a shape as ViewPoint does, and sets black after it.
+    fn fill_after(&mut self, inside: Inside, shape: impl FnOnce(&mut Press)) {
+        self.fill_with(inside);
+        match inside {
+            Inside::Nothing => {}
+            Inside::Black => shape(self),
+            Inside::Dots(_) => {
+                shape(self);
+                self.gray((1, 1));
+            }
+        }
+    }
+
+    fn fill_with(&mut self, inside: Inside) {
+        match inside {
+            Inside::Nothing => {}
+            Inside::Black => self.gray((1, 1)),
+            Inside::Dots(dots) => self.dots(dots),
+        }
+    }
+
     fn rectangle_line(&mut self, area: Area, line: Line, clip: Area) {
-        self.around(area, pen(line, clip));
+        self.around(area, pen(self.grid(), line, clip));
     }
 
     fn triangle(&mut self, corners: [Point; 3], clip: Area, line: Option<Line>, paint: Option<Paint>) {
-        let [a, b, c] = corners.map(|p| (micas(p.x), micas(p.y)));
-        let half = micas(line.map_or(1, |line| line.width.min(6))) / 2;
-        let Some(outline) = cut([a, b, c], Window::new(clip), half) else { return };
+        let grid = self.grid();
+        let [a, b, c] = corners.map(|p| grid.place((p.x, p.y)));
+        let half = grid.micas(line.map_or(1, |line| line.width.min(6))) / 2;
+        let Some(outline) = cut([a, b, c], Window::new(grid, clip), half) else { return };
         if let Some(paint) = paint.filter(|p| p.ground.is_some() || p.tile.is_some()) {
             self.prepare(paint);
             self.move_to(outline[0]);
@@ -255,8 +351,13 @@ impl Press {
             self.outline(1);
             self.finish_fill(paint);
         }
-        let Some(line) = line else { return };
-        let pen = pen(line, clip);
+        if let Some(line) = line {
+            self.triangle_line([a, b, c], line, clip);
+        }
+    }
+
+    fn triangle_line(&mut self, [a, b, c]: [Place; 3], line: Line, clip: Area) {
+        let pen = pen(self.grid(), line, clip);
         self.ink(line.color);
         self.width(pen.width);
         self.ends(Ends::Round);

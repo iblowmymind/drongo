@@ -268,6 +268,15 @@ impl Form {
         }
     }
 
+    /// Whether ViewPoint stored the document, which lays out and prints in a
+    /// way of its own.
+    pub fn is_viewpoint(self) -> bool {
+        match self {
+            Form::Short => true,
+            Form::Words | Form::Bytes => false,
+        }
+    }
+
     /// The number that begins here.
     fn number(self, words: &[u16], at: usize) -> Result<usize> {
         let word = |at| word(words, at).map(usize::from);
@@ -405,8 +414,7 @@ impl Text {
                 }
             }
         }
-        // The older form gets new pages when GVWin opens it.
-        if let (Form::Words | Form::Bytes, Some(Item::Character { fresh, .. })) = (form, self.items.get_mut(before)) {
+        if let Some(Item::Character { fresh, .. }) = self.items.get_mut(before) {
             *fresh = true;
         }
         Ok(())

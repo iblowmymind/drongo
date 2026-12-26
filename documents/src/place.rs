@@ -77,9 +77,11 @@ pub(super) enum Item {
     Begins,
     Ends,
     /// The background of a frame with this border, in a color of the
-    /// document's table.
-    Background { area: Area, border: Option<Border>, color: u16 },
-    /// The area of a caption in graphics. Only printers show it.
+    /// document's table. With its captions the frame is the whole, and its
+    /// corner is what figures count from.
+    Background { area: Area, whole: Area, from: (i32, i32), border: Option<Border>, color: u16 },
+    /// The area of a caption in graphics, in ViewPoint of the picture beside
+    /// one. Only printers show it.
     Caption(Area),
     Border(Border),
     /// A line of a table.
@@ -147,8 +149,8 @@ struct Table {
 }
 
 impl Table {
-    fn line(&mut self, layer: Layer, stroke: Option<Stroke>, (x, y): (i32, i32), direction: Direction, len: i32) {
-        self.lines.extend(stroke.map(|stroke| (layer, Rule { stroke, x, y, direction, len, framed: self.framed })));
+    fn line(&mut self, layer: Layer, stroke: Option<Stroke>, (x, y): (i32, i32), (direction, len): (Direction, i32), from: (i32, i32)) {
+        self.lines.extend(stroke.map(|stroke| (layer, Rule { stroke, x, y, direction, len, from, framed: self.framed })));
     }
 }
 
@@ -299,8 +301,10 @@ impl<'a> Placing<'a> {
     }
 
     /// If a new page or column begins after a block: it is the last of its
-    /// column and ends with an anchor more than frames follow it.
+    /// column and ends with an anchor more than frames follow it. ViewPoint
+    /// prints one before an equation the same way.
     fn breaks(&self, node: Node<'_>) -> Result<bool> {
+        let is_viewpoint = self.layout.text.form.is_viewpoint();
         let above = node.link(0)?.map(|above| self.zone.node(above)).transpose()?;
         if above.is_none_or(|above| above.kind != Kind::List) {
             return Ok(false);
@@ -315,6 +319,10 @@ impl<'a> Placing<'a> {
         while let Some(after) = next.map(|next| self.zone.node(next)).transpose()? {
             if after.kind != Kind::Anchored {
                 return Ok(false);
+            }
+            let held = after.child()?.map(|held| self.zone.node(held)).transpose()?;
+            if is_viewpoint && held.is_some_and(|held| held.kind == Kind::Framed(Content::Equation)) {
+                return Ok(true);
             }
             frames += 1;
             next = after.link(1)?;
@@ -361,7 +369,9 @@ impl<'a> Placing<'a> {
         match node.kind {
             Kind::TextFrame => {
                 let children = self.children(node)?;
-                let (area, border) = self.frame(node, self.grown_text(node, &children)?, x, y, inside)?;
+                let size = self.grown_text(node, &children)?;
+                let x = x + self.centered(node, size.width)?;
+                let (area, border) = self.frame(node, size, x, y, inside)?;
                 // The space between the frame's edge and its text.
                 const USUAL: i32 = 4;
                 const OWN: u16 = 0x2000;
@@ -372,7 +382,7 @@ impl<'a> Placing<'a> {
                     let mut y = area.y + margin;
                     for block in children {
                         let Size { width, height } = block.size()?;
-                        if unfilled {
+                        if unfilled && !placing.layout.text.form.is_viewpoint() {
                             placing.add(Item::Caption(Area { x: area.x + margin, y, width, height }));
                         }
                         placing.text(block, area.x + margin, y)?;
@@ -429,14 +439,19 @@ impl<'a> Placing<'a> {
                         let aside = i32::from(look & (WITH_FRAME | SIDES) == DOTTED);
                         let edge = Area { x: x + aside, y: y + aside, width: size.width - 3 * aside, height: size.height - 3 * aside };
                         // Thin lines leave the frame's first line free, too.
+                        const DOUBLE: u16 = 4;
+                        let width = i32::from(look >> 13) + 1;
+                        let width = if look >> 1 & 7 == DOUBLE { 3 * width } else { width };
                         let framed = bordered.map(|border| {
-                            const DOUBLE: u16 = 4;
-                            let width = i32::from(look >> 13) + 1;
-                            let width = if look >> 1 & 7 == DOUBLE { 3 * width } else { width };
                             let free = i32::from(width.max(border.thickness()) < 2);
                             let Area { x, y, width, height } = border.area;
                             Area { x: x + free, y: y + free, width: width - 1 - free, height: height - 1 - free }
                         });
+                        let is_viewpoint = placing.layout.text.form.is_viewpoint();
+                        // ViewPoint lets all lines leave the frame by half of
+                        // the border's width, or of the one it would have.
+                        let more = width.max(border.map_or(0, |border| border.thickness()));
+                        let print = Area { x: area.x - more / 2, y: area.y - more / 2, width: area.width + more, height: area.height + more };
                         let own = if look & WITH_FRAME == 0 {
                             // Without lines of its own a table has thin ones.
                             let width = match border {
@@ -449,6 +464,7 @@ impl<'a> Placing<'a> {
                             // Half of the line may leave the frame, of one point
                             // the whole at its right and bottom.
                             let whole = match framed {
+                                _ if is_viewpoint => print,
                                 Some(area) => Area { width: area.width + 1, height: area.height + 1, ..area },
                                 None => {
                                     let Area { x, y, width: across, height } = placing.clip;
@@ -462,6 +478,7 @@ impl<'a> Placing<'a> {
                         let begin = placing.items.len();
                         // In graphics they go to the edge of the border's own.
                         let framed = framed.or(border.map(|border| border.higher().area));
+                        let framed = if is_viewpoint { Some(print) } else { framed };
                         let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new(), view: (inside == Inside::Text).then_some(placing.clip) };
                         placing.within(edge, |placing| placing.table(table, x, y, &mut lines, deeper))?;
                         // Its lines are drawn before its text.
@@ -558,6 +575,16 @@ impl<'a> Placing<'a> {
         Ok(size)
     }
 
+    /// How far a frame in the text that was measured again moves to stay in
+    /// the middle of its column.
+    fn centered(&self, frame: Node<'_>, width: i32) -> Result<i32> {
+        const CENTERED: u16 = 0x4000;
+        let Some(above) = frame.link(0)? else { return Ok(0) };
+        let above = self.zone.node(above)?;
+        let is_centered = above.kind == Kind::Anchored && above.word(6)? & CENTERED != 0;
+        Ok(if is_centered { (frame.size()?.width - width) / 2 } else { 0 })
+    }
+
     /// Where something in a frame has its corner; it may lie outside.
     fn corner(node: Node<'_>, x: i32, y: i32) -> Result<(i32, i32)> {
         let at = |i: usize| Ok(i32::from(node.word(i)?.cast_signed()));
@@ -577,7 +604,14 @@ impl<'a> Placing<'a> {
         let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole });
         // White paper stays as it is below a table on several sheets.
         if let Some(color) = looks.background.filter(|&color| self.part.is_none() || color != WHITE) {
-            self.add(Item::Background { area, border, color });
+            self.add(Item::Background { area, whole, from: whole.corner(), border, color });
+        }
+        let is_viewpoint = self.layout.text.form.is_viewpoint();
+        let is_captioned_picture = is_viewpoint && matches!(node.kind, Kind::Framed(Content::Image)) && area != whole;
+        if is_captioned_picture && looks.background.is_none() {
+            for strip in area.around(whole) {
+                self.add(Item::Background { area: Area { width: 0, height: 0, ..area }, whole: strip, from: whole.corner(), border: None, color: WHITE });
+            }
         }
         let (above, below) = self.part.as_ref().map_or((true, true), |part| (part.above, part.below));
         for (text, x, y) in [
@@ -588,12 +622,15 @@ impl<'a> Placing<'a> {
         ] {
             if let Some(text) = text {
                 let block = self.node(text)?;
-                if inside == Inside::Frame {
+                if inside == Inside::Frame && !is_viewpoint {
                     let Size { width, height } = block.size()?;
                     self.add(Item::Caption(Area { x, y, width, height }));
                 }
                 self.text(block, x, y)?;
             }
+        }
+        if is_captioned_picture && looks.background.is_some() {
+            self.add(Item::Caption(area));
         }
         Ok((area, border))
     }
@@ -647,8 +684,9 @@ impl<'a> Placing<'a> {
                         table.lines.extend(below.map(|(layer, rule)| (layer, Rule { y, len, ..rule })));
                         continue;
                     }
+                    let from = (x, y);
                     y += part.size()?.height;
-                    table.line(Layer::Header, Self::stroke(node, 10, table.color)?, (x, y), Direction::Across, width);
+                    table.line(Layer::Header, Self::stroke(node, 10, table.color)?, (x, y), (Direction::Across, width), from);
                 }
                 Kind::Rows => self.rows(part, x, y, width, table, depth)?,
                 _ => return Err(damaged()),
@@ -677,14 +715,15 @@ impl<'a> Placing<'a> {
             let width = if divided.is_some() { width } else { before + width + after };
             table.columns.push(Column { at: column.at, x, margin: before });
             if i + 1 < count {
-                table.line(Layer::Columns, Self::stroke(column, 20, table.color)?, (x + width, y), Direction::Down, table.bottom - y);
+                table.line(Layer::Columns, Self::stroke(column, 20, table.color)?, (x + width, y), (Direction::Down, table.bottom - y), (x + if divided.is_some() { 0 } else { before }, y));
             }
             for heading in parts.iter().filter(|p| p.kind == Kind::Heading) {
                 let [above, _] = heading.bytes(18)?;
                 self.cell(*heading, (x + before, y + room + above + heading.points(16)?), (y, y + height), table)?;
                 if let Some(columns) = divided {
+                    let from = (x, y);
                     let y = y + height - Self::high(columns)?;
-                    table.line(Layer::Headings, Self::stroke(*heading, 18, table.color)?, (x, y), Direction::Across, width);
+                    table.line(Layer::Headings, Self::stroke(*heading, 18, table.color)?, (x, y), (Direction::Across, width), from);
                     self.columns(columns, x, y, table, deeper)?;
                 }
             }
@@ -703,7 +742,7 @@ impl<'a> Placing<'a> {
             let [above, _] = row.bytes(8)?;
             let next = y + self.row_with_margins(row)?;
             if i + 1 < shown.end {
-                table.line(Layer::Rows, Self::stroke(row, 8, table.color)?, (x, next), Direction::Across, width);
+                table.line(Layer::Rows, Self::stroke(row, 8, table.color)?, (x, next), (Direction::Across, width), (x, y + above));
             }
             self.row(row, y + above, table, deeper)?;
             y = next;

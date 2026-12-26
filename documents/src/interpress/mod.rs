@@ -61,7 +61,8 @@ impl Document {
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
         let writer = match (self.text.form, printing.colors) {
             // How GlobalView for X writes a master in color has not been seen.
-            (Form::Short | Form::Words, _) | (Form::Bytes, Colors::All) => Writer::Windows,
+            (Form::Words, _) | (Form::Bytes, Colors::All) => Writer::Windows,
+            (Form::Short, _) => Writer::ViewPoint,
             (Form::Bytes, Colors::Black) => Writer::X(Flat::default()),
         };
         let mut press = Press::new(writer, printing, self.text.tones().to_vec(), self.text.styles.iter().map(|s| (s.face, s.language)));
@@ -93,23 +94,40 @@ impl Document {
                 }
                 Item::Begins => press.above(true),
                 Item::Ends => press.above(false),
-                Item::Background { area, border, color } => {
+                Item::Background { area, whole, from, border, color } => {
                     let around = items.next_if(|(next, _)| matches!(next, Item::Border(border) if border.inside == Inside::Text && matches!(border.edge, Edge::Frame | Edge::TableFrame)));
                     if area.misses(clip) && press.is_x() {
                         continue;
                     }
+                    press.count_from(from);
                     press.apart(|press| {
-                        press.background(area, border, clip, color);
+                        press.background(if press.is_viewpoint() { whole } else { area }, border, clip, color);
                         if let Some((Item::Border(border), clip)) = around.filter(|(_, clip)| !clip.is_empty()) {
                             press.border(&border, clip);
                         }
                     });
                 }
                 Item::Caption(area) => press.caption(area),
-                Item::Border(border) if matches!(border.edge, Edge::Frame | Edge::TableFrame) && !border.area.misses(clip) => press.apart(|press| press.border(&border, clip)),
-                Item::Border(border) => press.border(&border, clip),
-                Item::Rule(rule) => press.table_rule(&rule, clip),
-                Item::Shape { shape, x, y } => press.shape(&shape, (x, y), clip),
+                Item::Border(border) => {
+                    press.count_from(match border.edge {
+                        Edge::Frame | Edge::Button | Edge::TableFrame => border.whole.corner(),
+                        Edge::Table => border.area.corner(),
+                        Edge::DottedTable => (border.area.x - 1, border.area.y - 1),
+                    });
+                    if matches!(border.edge, Edge::Frame | Edge::TableFrame) && !border.area.misses(clip) {
+                        press.apart(|press| press.border(&border, clip));
+                    } else {
+                        press.border(&border, clip);
+                    }
+                }
+                Item::Rule(rule) => {
+                    press.count_from(rule.from);
+                    press.table_rule(&rule, clip);
+                }
+                Item::Shape { shape, x, y } => {
+                    press.count_from((x, y));
+                    press.shape(&shape, (x, y), clip);
+                }
                 Item::Image(framed) => {
                     if let Some(standing) = self.images.find(framed) {
                         press.image(&standing, framed.color);
@@ -189,10 +207,12 @@ impl Style {
 impl Press {
     /// A frame's text prints lines until one ends below its block.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
-        let bottom = if block.holder == Holder::Frame { block.y + block.size.height } else { i32::MAX };
-        let lines = layout.block(block)?;
+        let bottom = if block.holder == Holder::Frame || self.is_viewpoint() { block.y + block.size.height } else { i32::MAX };
+        // ViewPoint lays out a frame's text again, however many lines it had.
+        let again = self.is_viewpoint() && block.holder == Holder::Frame && !block.fits_width;
+        let lines = layout.block(&Block { lines: if again { usize::MAX } else { block.lines }, ..*block })?;
         for line in lines.iter().take_while(|line| line.top <= bottom) {
-            if line.paper.lost {
+            if line.paper.lost && !self.is_viewpoint() {
                 if let Some(width) = line.paper.width {
                     self.measure(width);
                 }
@@ -267,7 +287,7 @@ impl Press {
             // far as they are of one character set and on one page of the
             // text's segment.
             let end = looks.clone().find(|look| look.fresh).map_or(end, |look| end.min(look.before));
-            let hanging = if line.paper.hangs { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
+            let hanging = if line.paper.hangs && !self.is_viewpoint() { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
             let end = hanging.filter(|&at| at > next).map_or(end, |at| end.min(at));
             let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || shown(c.code) >> 8 == shown(first.code) >> 8));
             // So have a letter with its accents, by itself.

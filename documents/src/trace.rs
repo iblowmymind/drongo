@@ -932,9 +932,9 @@ impl Tracer<'_> {
         match *shape {
             Shape::Line { from, to, line, ends } => self.line(from, to, line, ends),
             Shape::Curve { from, control, to, sharpness, line, ends } => self.curve([from, control, to], sharpness, line, ends),
-            Shape::Rectangle { area, line, fill } => self.rectangle(area, line, fill),
+            Shape::Rectangle { area, line, fill, .. } => self.rectangle(area, line, fill),
             Shape::Ellipse { area, line, fill, .. } => self.ellipse(area, line, fill),
-            Shape::Triangle { corners, line, fill } => {
+            Shape::Triangle { corners, line, fill, .. } => {
                 self.triangle(corners.map(eighths), corners, line, fill);
             }
             Shape::Slice { center, from, middle, to, radius, line, fill } => {

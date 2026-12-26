@@ -13,7 +13,7 @@ use super::{typeface, Colors, Printing};
 /// What a master says, an operator and what it takes on each line. A vector
 /// of pixels is shown as its bytes.
 fn said(master: &[u8]) -> Vec<String> {
-    let mut rest = master.strip_prefix(b"Interpress/Xerox/3.0 ").unwrap();
+    let mut rest = master.strip_prefix(b"Interpress/Xerox/3.0 ").or(master.strip_prefix(b"Interpress/Xerox/2.2 ")).unwrap();
     let mut take = |n: usize| {
         let (taken, after) = rest.split_at(n);
         rest = after;
@@ -645,4 +645,44 @@ fn a_square_root_of_globalview_for_x_is_off_in_its_last_places() {
     let worst = (1..5000).map(|n| off(n as f32 * 0.37)).fold(0.0, f32::max);
     assert!((1e-7..1e-5).contains(&worst), "{worst}");
     assert_eq!([0.0, -1.0, f32::MAX].map(nib::root).map(f32::is_finite), [true; 3]);
+}
+
+#[test]
+fn viewpoint_writes_an_older_kind_of_master() {
+    let master = Document::open(&made::older("|ab")).unwrap().interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    assert!(master.starts_with(b"Interpress/Xerox/2.2 "));
+    assert_eq!(said(&master)[2], "\"XEROX\" \"XC1-1-1\" \"Modern\" 3 ");
+}
+
+#[test]
+fn viewpoint_drops_two_spaces_at_the_end_of_a_block_and_no_more() {
+    assert_eq!(["|ab ", "|ab  ", "|ab   "].map(|text| lines(&made::older(text), &["SHOW"])), [["\"ab\" SHOW"], ["\"ab\" SHOW"], ["\"ab \" SHOW"]]);
+}
+
+/// What a document has on paper besides its text.
+fn figures(document: &[u8]) -> Vec<String> {
+    lines(document, &["MASKRECTANGLE", "MOVETO", "LINETO"])
+}
+
+#[test]
+fn viewpoint_makes_a_frame_white_before_its_border_and_counts_from_its_corner() {
+    let printed = figures(&made::older_fitted("|ab", true));
+    assert_eq!(printed[..3], ["1128 1057 -776 -705 MASKRECTANGLE", "352 387 MOVETO", "1127 387 LINETO"]);
+}
+
+#[test]
+fn a_frame_that_viewpoint_measures_again_stays_in_the_middle_of_its_column() {
+    // Of 108 points it keeps 22, 43 from either side.
+    assert_eq!(figures(&made::older_in_the_middle("|ab"))[0], "2645 1057 -776 -705 MASKRECTANGLE");
+}
+
+#[test]
+fn the_lines_of_a_table_leave_viewpoints_frame_by_half_of_their_width() {
+    let printed = figures(&made::older_table("|ab"));
+    assert_eq!(printed[1..3], ["335 352 MOVETO", "3191 352 LINETO"]);
+}
+
+#[test]
+fn a_last_space_that_does_not_fit_takes_the_word_before_it_along_in_viewpoint() {
+    assert_eq!(lines(&made::older_fitted("|ab cd ", true), &["SHOW"]), ["\"ab\" SHOW", "\"cd\" SHOW"]);
 }

@@ -79,12 +79,15 @@ const RATIONAL: u8 = 4;
 const IDENTIFIER: u8 = 5;
 const PACKED_PIXELS: u8 = 9;
 
+/// The Interpress of the last ones.
+pub(crate) const NEWEST: &str = "3.0";
+
 /// A master being written.
 pub(crate) struct Master(Vec<u8>);
 
 impl Master {
-    pub fn new() -> Master {
-        Master(b"Interpress/Xerox/3.0 ".to_vec())
+    pub fn new(version: &str) -> Master {
+        Master(format!("Interpress/Xerox/{version} ").into_bytes())
     }
 
     pub fn finish(self) -> Vec<u8> {

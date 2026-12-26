@@ -5,7 +5,7 @@ use super::super::layout::Layout;
 use super::super::shape::Point;
 use super::super::{Document, Result};
 use super::conic::arc;
-use super::figure::micas;
+use super::figure::Grid;
 use super::press::{Ends, Press};
 use super::printed;
 
@@ -41,7 +41,7 @@ impl Document {
                     press.character(printed(code));
                     press.show();
                 }
-                Piece::Bar(area) => press.area_of((older(area.x), older(area.y)), (micas(area.width), micas(area.height))),
+                Piece::Bar(area) => press.area_of((older(area.x), older(area.y)), (Grid::POINTS.micas(area.width), Grid::POINTS.micas(area.height))),
                 Piece::Slash { area, thick } => {
                     press.width(thick);
                     press.ends(Ends::Round);

@@ -7,7 +7,7 @@ use super::*;
 
 /// Files made for these tests; none of it comes from Xerox's software.
 pub(crate) mod made {
-    use super::super::interpress::{master::Master, op};
+    use super::super::interpress::{master::{Master, NEWEST}, op};
     /// The characters of a test, with `|` for a new paragraph, `/` for a
     /// tab, `#` for the page number, `^` for a tilde accent, `>` for a
     /// paragraph tab and `;` for a new line.
@@ -61,7 +61,7 @@ pub(crate) mod made {
 
     /// A canvas in color, whose dots have the numbers of these colors.
     pub fn color_canvas(width: u16, height: u16, colors: &[[i16; 3]], dots: Dots, number: impl Fn(u16, u16) -> u8) -> Vec<u8> {
-        let mut out = Master::new();
+        let mut out = Master::new(NEWEST);
         out.op(op::BEGIN);
         out.op(op::LBRACE);
         out.put(&[0, 0], op::FSET);
@@ -819,6 +819,11 @@ pub(crate) mod made {
         older_in(&[(CHARACTERS, 1, text(content))], Held::AtTheRight)
     }
 
+    /// The framed text, its frame in the middle of the column.
+    pub fn older_in_the_middle(content: &str) -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text(content))], Held::InTheMiddle)
+    }
+
     /// The framed text in a block with no width, stored with no height.
     pub fn older_without_width(content: &str) -> Vec<u8> {
         older_in(&[(CHARACTERS, 1, text(content))], Held::NoWidth)
@@ -847,6 +852,8 @@ pub(crate) mod made {
         Fitted,
         Frame,
         AtTheRight,
+        /// The frame, in the middle of its column.
+        InTheMiddle,
         NoWidth,
         Drawing(&'a [u16]),
         Equation,
@@ -868,7 +875,7 @@ pub(crate) mod made {
         const FITTED: u16 = 0x6000;
         let mut table = 0;
         let mut above = Vec::new();
-        let looks = if matches!(held, Held::Fitted | Held::Frame | Held::AtTheRight | Held::AboveAFrame) { FITTED } else { 0 };
+        let looks = if matches!(held, Held::Fitted | Held::Frame | Held::AtTheRight | Held::InTheMiddle | Held::AboveAFrame) { FITTED } else { 0 };
         const FRAMED: [u16; 11] = [0, 0, 0, 0, 0, 80, 24, 0, 0, 0, 0];
         let block = match held {
             Held::Table => {
@@ -893,7 +900,7 @@ pub(crate) mod made {
         let frame = match held {
             Held::Text | Held::Fitted | Held::AboveAFrame => None,
             Held::Table => Some(node(45, &[&FRAMED[..], &[table, 0, 0, 0, 2, 0x1100]].concat())),
-            Held::Frame | Held::AtTheRight | Held::NoWidth => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
+            Held::Frame | Held::AtTheRight | Held::InTheMiddle | Held::NoWidth => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
             Held::Equation => {
                 let last = node(7, &[0, 0, 0, u16::from(b'y'), 0x420A]);
                 let first = node(7, &[0, last, 0, u16::from(b'x'), 0x420A]);
@@ -905,7 +912,9 @@ pub(crate) mod made {
             Held::Drawing(_) => Some(node(55, &[0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
         };
         above.extend(frame.map(|frame| (table, frame)).filter(|_| held == Held::Table));
-        let within = frame.map_or(block, |frame| node(54, &[0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0]));
+        let side = if held == Held::InTheMiddle { 0x7000 } else { 0 };
+        let within = frame.map_or(block, |frame| node(54, &[0, 0, 0, 0, 0, side, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, frame, 0]));
+        above.extend(frame.map(|frame| (frame, within)).filter(|_| held == Held::InTheMiddle));
         let column = node(2, &[0, 0, 0, 100, 60, within]);
         let side = node(3, &[0, column, 0, 10, 60, 0]);
         let body = node(4, &[0, 0, 0, 60, 120, side]);
@@ -951,7 +960,7 @@ pub(crate) mod made {
         }
         let drawings = match held {
             Held::Drawing(store) => Some((8, store)),
-            Held::Text | Held::Fitted | Held::Frame | Held::AtTheRight | Held::NoWidth | Held::Table | Held::AboveAFrame | Held::Equation => None,
+            Held::Text | Held::Fitted | Held::Frame | Held::AtTheRight | Held::InTheMiddle | Held::NoWidth | Held::Table | Held::AboveAFrame | Held::Equation => None,
         };
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }

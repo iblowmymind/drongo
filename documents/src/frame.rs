@@ -120,6 +120,8 @@ pub(super) struct Rule {
     pub y: i32,
     pub direction: Direction,
     pub len: i32,
+    /// The corner of the part of the table it belongs to.
+    pub from: (i32, i32),
     /// The area the line prints in, if it is in a frame with a border that
     /// stands in text.
     pub framed: Option<Area>,

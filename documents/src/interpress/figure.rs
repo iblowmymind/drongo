@@ -7,15 +7,30 @@ use super::press::{Dots, Ends, Press};
 
 type Place = (i32, i32);
 
-/// Micas for whole points, as places of figures count them. A place far off
-/// every page is brought nearer.
-pub(in super::super) fn micas(points: i32) -> i32 {
-    const FAR: i32 = 1 << 21;
-    points.clamp(-FAR, FAR) * 635 / 18
+/// How many micas a point has in places of figures: a ratio.
+#[derive(Clone, Copy)]
+pub(in super::super) struct Grid {
+    pub above: i32,
+    pub below: i32,
+    /// What places are counted from, which counts by itself.
+    pub from: Place,
 }
 
-fn place((x, y): Place) -> Place {
-    (micas(x), micas(y))
+impl Grid {
+    pub const POINTS: Grid = Grid { above: 635, below: 18, from: (0, 0) };
+    /// ViewPoint's points are a little larger.
+    pub const LARGER: Grid = Grid { above: 882, below: 25, from: (0, 0) };
+
+    /// Micas for whole points. A place far off every page is brought nearer.
+    pub fn micas(self, points: i32) -> i32 {
+        const FAR: i32 = 1 << 21;
+        points.clamp(-FAR, FAR) * self.above / self.below
+    }
+
+    pub fn place(self, (x, y): Place) -> Place {
+        let place = |at: i32, from: i32| self.micas(at - from) + self.micas(from);
+        (place(x, self.from.0), place(y, self.from.1))
+    }
 }
 
 /// The part of a page a figure is drawn in, by its corners in micas.
@@ -26,8 +41,8 @@ pub(super) struct Window {
 }
 
 impl Window {
-    pub fn new(Area { x, y, width, height }: Area) -> Window {
-        Window { first: place((x, y)), last: place((x + width, y + height)) }
+    pub fn new(grid: Grid, Area { x, y, width, height }: Area) -> Window {
+        Window { first: grid.place((x, y)), last: grid.place((x + width, y + height)) }
     }
 
     /// Whether a place is at least so far inside.
@@ -36,9 +51,8 @@ impl Window {
     }
 
     /// The corners of the part of an area that is inside.
-    pub fn part(&self, area: Area) -> Option<(Place, Place)> {
-        let first = self.nearest(place((area.x, area.y)));
-        let last = self.nearest(place((area.x + area.width, area.y + area.height)));
+    pub fn part(&self, area: Window) -> Option<(Place, Place)> {
+        let [first, last] = [area.first, area.last].map(|corner| self.nearest(corner));
         (first.0 != last.0 && first.1 != last.1).then_some((first, last))
     }
 
@@ -82,13 +96,14 @@ pub(super) struct Pen {
     /// The width in points, of which the ends depend.
     points: i32,
     pub window: Window,
+    grid: Grid,
 }
 
 impl Pen {
     /// The widest line that prints is 6 points.
-    pub fn new(width: i32, pattern: Pattern, color: u16, clip: Area) -> Pen {
+    pub fn new(grid: Grid, width: i32, pattern: Pattern, color: u16, clip: Area) -> Pen {
         const WIDEST: i32 = 6;
-        Pen { pattern, color, width: micas(width.min(WIDEST)), points: width, window: Window::new(clip) }
+        Pen { pattern, color, width: grid.micas(width.min(WIDEST)), points: width, window: Window::new(grid, clip), grid }
     }
 
     pub fn set(&self, press: &mut Press) {
@@ -143,7 +158,7 @@ impl Pen {
         if self.width == 0 {
             return;
         }
-        let [mut from, mut to] = [from, to].map(|p| place((p.x, p.y)));
+        let [mut from, mut to] = [from, to].map(|p| self.grid.place((p.x, p.y)));
         self.set(press);
         if from == to {
             if ends.contains(&End::Round) {
@@ -200,7 +215,7 @@ impl Pen {
     }
 
     fn head(&self, press: &mut Press, head: Head, tip: Place, toward: Place) -> Place {
-        let arrow = Arrow::new(head, self.points, tip, toward, |quarters| micas(quarters) / 4);
+        let arrow = Arrow::new(head, self.points, tip, toward, |quarters| self.grid.micas(quarters) / 4);
         arrow.draw(press, &self.window)
     }
 }
@@ -289,26 +304,37 @@ pub(super) fn length(x: i32, y: i32) -> i32 {
 impl Press {
     /// Fills an area with a color, as far as it is in the window.
     fn area(&mut self, area: Area, clip: Area, color: u16) {
-        if let Some((first, last)) = Window::new(clip).part(area) {
+        let part = Window::new(self.grid(), clip).part(Window::new(self.grid(), area));
+        // ViewPoint sets the color even for nothing.
+        if part.is_some() || self.is_viewpoint() {
             self.paint(color);
-            self.rectangle(first, last);
+            if let Some((first, last)) = part {
+                self.rectangle(first, last);
+            }
             self.black();
         }
     }
 
-    /// Four lines around an area. The window cuts off none of their width.
+    /// Four lines around an area. The window cuts off none of their width, but
+    /// on ViewPoint.
     pub fn around(&mut self, area: Area, pen: Pen) {
         pen.set(self);
         let half = if pen.pattern == Pattern::Double { 3 * pen.width } else { pen.width } / 2;
-        let Window { first, last } = pen.window;
+        let Pen { window: Window { first, last }, grid, .. } = pen;
         /// GlobalView for X lets half a line of one point at the left and the top
         /// be cut off, and stays as much farther from the right and the bottom.
         const HALF_POINT: i32 = 17;
-        let (before, after) = if self.is_x() { (0, half + HALF_POINT) } else { (half, half) };
+        let (before, after) = if self.is_viewpoint() {
+            (0, 0)
+        } else if self.is_x() {
+            (0, half + HALF_POINT)
+        } else {
+            (half, half)
+        };
         let least = |at: i32, first: i32| if at >= first { at.max(first + before) } else { at };
         let most = |at: i32, last: i32| if at <= last { at.min(last - after) } else { at };
-        let (left, top) = place((area.x, area.y));
-        let (right, bottom) = place((area.x + area.width, area.y + area.height));
+        let (left, top) = grid.place((area.x, area.y));
+        let (right, bottom) = grid.place((area.x + area.width, area.y + area.height));
         let (left, top, right, bottom) = (least(left, first.0), least(top, first.1), most(right, last.0), most(bottom, last.1));
         self.ends(Ends::Flat);
         pen.line(self, (left - half, top), (right + half, top));
@@ -318,13 +344,24 @@ impl Press {
     }
 
     pub fn background(&mut self, area: Area, border: Option<Border>, clip: Area, color: u16) {
+        if self.is_viewpoint() {
+            self.width(0);
+            return self.area(area, clip, color);
+        }
         let area = border.filter(|b| b.inside == Inside::Text).map_or(area, |b| b.middle());
         self.area(area, clip, color);
     }
 
     /// Captions in graphics have a pattern without a dot behind them.
+    /// ViewPoint makes the place of a picture beside one white instead.
     pub fn caption(&mut self, Area { x, y, width, height }: Area) {
         const NONE: Dots = [0; 16];
+        if self.is_viewpoint() {
+            let grid = self.grid();
+            self.gray((0, 1));
+            self.area_of((grid.micas(x), grid.micas(y)), (Grid::POINTS.micas(width), Grid::POINTS.micas(height)));
+            return self.gray((1, 1));
+        }
         let [x, y, width, height] = [x, y, width, height].map(|points| points * 35_278 / 1000);
         self.dots(NONE);
         self.rectangle((x + width, y + height), (x, y));
@@ -336,23 +373,29 @@ impl Press {
         if area.misses(clip) {
             return;
         }
-        let clip = if border.inside == Inside::Text { clip.within(whole) } else { clip };
+        let clip = match (border.inside, border.edge) {
+            // ViewPoint cuts off nothing of a table's.
+            (Inside::Text, Edge::TableFrame) if self.is_viewpoint() => Area { x: whole.x - stroke.width, y: whole.y - stroke.width, width: whole.width + 2 * stroke.width, height: whole.height + 2 * stroke.width },
+            (Inside::Text, _) => clip.within(whole),
+            (Inside::Frame, _) => clip,
+        };
         match (border.edge, border.inside) {
             (Edge::Button, _) => self.button(border, clip),
             (Edge::Frame | Edge::TableFrame, inside) => {
-                if !self.is_x() {
+                if !self.is_x() && !self.is_viewpoint() {
                     self.black();
                 }
                 let Area { x, y, width, height } = area;
                 // The middle of the line, as near as whole points allow.
                 let half = if inside == Inside::Text { border.thickness() / 2 } else { 0 };
-                self.around(Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half }, Pen::new(stroke.width, stroke.pattern, stroke.color, clip));
+                let middle = if self.is_viewpoint() && inside == Inside::Text { if border.edge == Edge::Frame { border.middle() } else { area } } else { Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half } };
+                self.around(middle, Pen::new(self.grid(), stroke.width, stroke.pattern, stroke.color, clip));
             }
             (edge @ (Edge::Table | Edge::DottedTable), _) => {
                 /// As wide as the number that a dotted look has.
                 const DOTTED: i32 = 4;
                 let ((width, out), Area { x, y, .. }) = (if edge == Edge::Table { (stroke.width, 0) } else { (DOTTED, 1) }, area);
-                let pen = Pen::new(width, stroke.pattern, stroke.color, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
+                let pen = Pen::new(self.grid(), width, stroke.pattern, stroke.color, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
                 let Area { x, y, width, height } = Area { x: x - out, y: y - out, width: area.width + 3 * out, height: area.height + 3 * out };
                 let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + width, y }]);
                 let [right, left] = [x + width, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
@@ -370,7 +413,7 @@ impl Press {
         let Area { x, y, width, height } = border.middle();
         let cut = (width.min(height) / SHARE).max(SHORTEST);
         let (right, bottom) = (x + width, y + height);
-        let pen = Pen::new(border.stroke.width, border.stroke.pattern, border.stroke.color, clip);
+        let pen = Pen::new(self.grid(), border.stroke.width, border.stroke.pattern, border.stroke.color, clip);
         for [(ax, ay), (bx, by)] in [
             [(x + cut, y), (right - cut, y)],
             [(right - cut, y), (right, y + cut)],
@@ -391,6 +434,6 @@ impl Press {
             return;
         }
         let (x, y) = rule.end();
-        Pen::new(rule.stroke.width, rule.stroke.pattern, rule.stroke.color, rule.framed.unwrap_or(clip)).alone(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
+        Pen::new(self.grid(), rule.stroke.width, rule.stroke.pattern, rule.stroke.color, rule.framed.unwrap_or(clip)).alone(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
     }
 }

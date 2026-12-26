@@ -10,7 +10,7 @@ pub(super) mod tests;
 pub(super) use older::tests as older_tests;
 
 use super::draw::Picture;
-use super::interpress::figure::micas;
+use super::interpress::figure::Grid;
 use super::screen_font::{Face, ScreenFonts};
 use super::shape::Point;
 use super::stroke::Area;
@@ -54,7 +54,7 @@ impl Unit {
     fn corner(self, pixel: Point) -> Point {
         match self {
             Unit::Pixels => pixel,
-            Unit::Micas => Point { x: micas(pixel.x), y: micas(pixel.y) },
+            Unit::Micas => Point { x: Grid::POINTS.micas(pixel.x), y: Grid::POINTS.micas(pixel.y) },
         }
     }
 
