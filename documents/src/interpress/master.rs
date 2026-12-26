@@ -47,6 +47,7 @@ pub(crate) mod op {
     pub const STARTUNDERLINE: u16 = 413;
     pub const MASKUNDERLINE: u16 = 414;
     pub const CLIPRECTANGLE: u16 = 419;
+    pub const MASKVECTOR: u16 = 441;
     pub const MASKSTROKECLOSED: u16 = 440;
     pub const MASKDASHEDSTROKE: u16 = 442;
     pub const SETGRAY: u16 = 424;
@@ -125,6 +126,34 @@ impl Master {
             (Ok(above), Ok(below)) => self.sequence(RATIONAL, &[above.to_be_bytes(), below.to_be_bytes()].concat()),
             _ => self.sequence(RATIONAL, &[above.to_be_bytes(), below.to_be_bytes()].concat()),
         }
+    }
+
+    /// A number as GlobalView for X gives it: whole, or as the first fraction
+    /// that comes so near that nobody can tell.
+    pub fn real(&mut self, number: f32) {
+        const WHOLE_AT: f32 = 2_147_483_520.0;
+        const NEAR: f32 = 1.0 / (1 << 21) as f32;
+        /// The bits of a number's power of two.
+        const POWER: u32 = 0x7F80_0000;
+        if number.round_ties_even() == number {
+            return self.number(number as i32);
+        }
+        let size = number.abs();
+        let (mut above, mut below) = (size.trunc(), 1.0);
+        let (mut last, mut rest) = ((1.0, 0.0), size - above);
+        let power = |v: f32| f32::from_bits(v.to_bits() & POWER);
+        while above != size * below && (above - size * below).abs() > NEAR * power(above.max(size * below)) {
+            let turned = 1.0 / rest;
+            let whole = turned.trunc();
+            let next = (whole * above + last.0, whole * below + last.1);
+            if next.0 > WHOLE_AT || next.1 > WHOLE_AT {
+                break;
+            }
+            last = (above, below);
+            (above, below) = next;
+            rest = turned - whole;
+        }
+        self.ratio(above.copysign(number) as i32, below as i32);
     }
 
     pub fn identifier(&mut self, name: &str) {

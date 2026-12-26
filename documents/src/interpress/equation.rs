@@ -36,7 +36,7 @@ impl Document {
                     press.rule(area.height, Ends::Round, [(area.x, y), (area.x + area.width - 1, y)]);
                 }
                 Piece::Letter { face, code, at, .. } => {
-                    press.look(face, 0);
+                    press.look((face, 0), 0);
                     press.place(older(at.x), older(at.y));
                     press.character(printed(code));
                     press.show();
@@ -78,7 +78,7 @@ impl Press {
             }
             Symbol::Integral(_) | Symbol::Product | Symbol::Sum | Symbol::Root | Symbol::Upright(_) | Symbol::Lying(_) => {}
         }
-        self.look(symbol.face, 0);
+        self.look((symbol.face, 0), 0);
         for (code, right, down) in symbol.printed() {
             self.place(at.x + right, at.y + down);
             self.character(code);

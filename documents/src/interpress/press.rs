@@ -2,8 +2,10 @@
 use super::super::layout::{Marked, Placed};
 use super::super::screen_font::Face;
 use super::super::imager::Shade;
+use super::super::palette;
 use super::super::stroke::{BLACK, WHITE};
 use super::super::text::{Tone, Underline, WHOLE};
+use super::flat::{Flat, Part, Place, Step, Window};
 use super::master::{op, variable, Master};
 use super::{printed, typeface, Colors, Printing};
 
@@ -17,28 +19,30 @@ const MARKER: i32 = 46;
 /// Where the two colors of a pattern are kept.
 const MAP: i32 = 48;
 
-/// How a font is asked for. Every size of Classic and Modern is a font of
-/// its own; others are made as large as they are needed.
-fn alike(a: Face, b: Face) -> bool {
-    a.typeface() == b.typeface() && (!a.is_sized() || a.size == b.size)
-}
-
 /// What the braces around a line keep.
 #[derive(Clone, Copy)]
 pub(super) struct Set {
     /// A font by its number and size.
-    font: Option<(usize, u8)>,
+    font: Option<Lettering>,
     /// How many fonts there are.
     fonts: usize,
     /// The pattern kept to be used again.
     pub tile: Option<Tile>,
     /// The color, unless it is a pattern. It is only known with colors.
     color: Option<Tone>,
+    /// How much wider the spaces are.
+    spaces: (i32, i32),
+    /// How wide lines are. Only GlobalView for X looks at it.
+    stroke: Option<f32>,
+    /// How they end. Only GlobalView for X looks at it.
+    pub ends: Option<Ends>,
+    /// What everything is painted with, once known. Only GlobalView for X looks at it.
+    paint: Option<Kept>,
 }
 
 impl Set {
     /// What a page begins with.
-    const NONE: Set = Set { font: None, fonts: 0, tile: None, color: Some([0; 3]) };
+    const NONE: Set = Set { font: None, fonts: 0, tile: None, color: Some([0; 3]), spaces: (1, 1), stroke: None, ends: None, paint: Some(Kept::Gray(1.0)) };
 }
 
 /// A pattern of black pixels, 16 by 16.
@@ -73,13 +77,42 @@ pub(super) struct Correct {
     pub spaces: Option<(i32, i32)>,
 }
 
+/// The lines under and through text: its font, and which they are.
+type Ruling = (Face, Underline, bool);
+
+/// A font and the language of what is written with it.
+type Lettering = (Face, u16);
+
+/// What is kept to be used again.
+#[derive(Clone, Copy, PartialEq)]
+enum Kept {
+    Font(Lettering),
+    /// A color without a pattern, which has no number.
+    Gray(f32),
+    /// Only GlobalView for X keeps patterns among the fonts: first their dots,
+    /// then with what is between them.
+    /// Each is made again for every pattern of textures it is part of.
+    Dots(Dots, u32),
+    Tile(Tile, u32),
+}
+
+/// Which program's way of writing a master is followed.
+pub(super) enum Writer {
+    Windows,
+    /// GlobalView for X, with the path that is being made.
+    X(Flat),
+}
+
 pub(super) struct Press {
     pub out: Master,
+    writer: Writer,
     /// The fonts made, by their numbers. What is made in braces is lost
     /// after them.
-    fonts: Vec<Face>,
+    fonts: Vec<Kept>,
     /// How many of them all pages have.
-    shared: usize,
+    shared: Vec<Kept>,
+    /// Their numbers, the one last used at the end.
+    used: Vec<usize>,
     pub(super) set: Set,
     /// What was set before the braces.
     outer: Set,
@@ -89,8 +122,14 @@ pub(super) struct Press {
     correct: Option<Correct>,
     /// The width set last.
     width: Option<i32>,
+    /// The font of the next text on GlobalView for X, which sets it only then.
+    face: Option<Lettering>,
+    /// The lines under and through the text on GlobalView for X.
+    ruling: Option<Ruling>,
     /// Micas the text is above its line.
     raised: i32,
+    /// How many of them GlobalView for X has gone already.
+    lifted: i32,
     text: Vec<u8>,
     /// The color of the text, by its number.
     tint: u16,
@@ -133,6 +172,14 @@ pub(super) fn begun(Printing { name, sender, .. }: Printing<'_>) -> Master {
     out
 }
 
+/// Begins one that says nothing of itself.
+fn bare() -> Master {
+    let mut out = Master::new();
+    out.op(op::BEGIN);
+    out.op(op::LBRACE);
+    out
+}
+
 /// Keeps the operator that colors are made with under a number.
 pub(super) fn model(out: &mut Master, number: i32) {
     // How far each part goes from none to all.
@@ -148,20 +195,23 @@ pub(super) fn model(out: &mut Master, number: i32) {
 
 impl Press {
     /// Begins a master with the fonts of its text.
-    pub fn new(printing: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Face>) -> Press {
+    pub fn new(writer: Writer, printing: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Lettering>) -> Press {
         let colors = printing.colors;
-        let out = begun(printing);
-        let mut press = Press { out, fonts: Vec::new(), shared: 0, set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, raised: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors };
+        let out = match writer {
+            Writer::Windows => begun(printing),
+            Writer::X(_) => bare(),
+        };
+        let mut press = Press { out, writer, fonts: Vec::new(), shared: Vec::new(), used: Vec::new(), set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, face: None, ruling: None, raised: 0, lifted: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors };
         let mut styles = 0;
         for face in fonts.take(MOST_STYLES) {
             press.font(face);
             styles += 1;
         }
         // The numbers of fonts made later begin after those of the styles.
-        if let Some(&first) = press.fonts.first() {
+        if let (Writer::Windows, Some(&first)) = (&press.writer, press.fonts.first()) {
             press.fonts.resize(styles, first);
         }
-        press.shared = styles;
+        press.shared.clone_from(&press.fonts);
         if colors == Colors::All {
             press.model();
         }
@@ -186,30 +236,42 @@ impl Press {
         self.out.finish()
     }
 
+    /// Whether every size of a font is one of its own, as of Classic and Modern
+    /// or on GlobalView for X. Others are made as large as they are needed.
+    fn is_sized(&self, face: Face) -> bool {
+        self.is_x() || face.is_sized()
+    }
+
+    fn alike(&self, (a, spoken): Lettering, (b, other): Lettering) -> bool {
+        a.typeface() == b.typeface() && (!self.is_sized(a) || a.size == b.size) && (!self.is_x() || !a.is_classic() || spoken == other)
+    }
+
     /// The number of a font, which is made if it is new.
-    fn font(&mut self, face: Face) -> usize {
-        if let Some(known) = self.fonts.iter().position(|&f| alike(f, face)) {
+    pub fn font(&mut self, font @ (face, _): Lettering) -> usize {
+        if let Some(known) = self.fonts.iter().position(|kept| matches!(kept, Kept::Font(known) if self.alike(*known, font))) {
             return known;
         }
         self.show();
-        let number = self.fonts.len();
         let (library, typeface) = typeface::name(face);
         self.out.name(&["Xerox", library, &typeface]);
         self.out.op(op::FINDFONT);
-        if face.is_sized() {
+        if self.is_sized(face) {
             self.scale(face.size);
         }
-        self.out.put(&[number as i32], op::FSET);
-        self.fonts.push(face);
-        number
+        self.keep(Kept::Font(font))
     }
 
     fn scale(&mut self, size: u8) {
         const MICAS: i32 = 635;
         const POINTS: i32 = 18;
         let size = i32::from(size) * MICAS;
-        self.out.ratio(size, POINTS);
-        self.out.ratio(-size, POINTS);
+        match self.writer {
+            Writer::Windows => {
+                self.out.ratio(size, POINTS);
+                self.out.ratio(-size, POINTS);
+            }
+            Writer::X(_) => [1, -1].into_iter().for_each(|way| self.out.number(way * (size / POINTS))),
+        }
         self.out.op(op::SCALE2);
         self.out.op(op::MODIFYFONT);
     }
@@ -231,7 +293,10 @@ impl Press {
         self.out.ratio(-1, 1);
         self.out.op(op::SCALE2);
         self.out.op(op::CONCATT);
-        self.out.put(&[25, 0], op::SETCORRECTTOLERANCE);
+        match &mut self.writer {
+            Writer::Windows => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
+            Writer::X(flat) => *flat = Flat::default(),
+        }
         self.set = Set::NONE;
         self.under = None;
         self.width = None;
@@ -241,19 +306,45 @@ impl Press {
     pub fn end_page(&mut self) {
         self.show();
         self.out.op(op::RBRACE);
-        self.fonts.truncate(self.shared);
+        self.fonts.clone_from(&self.shared);
+        self.used = (0..self.shared.len()).collect();
     }
 
     /// The next text goes here.
     pub fn place(&mut self, x: i32, y: i32) {
         self.show();
-        self.at = Some((x, y));
+        if self.is_x() && self.raised != 0 {
+            self.rise();
+        }
+        self.lifted = if self.is_x() { self.raised } else { 0 };
+        self.at = Some((x, y - self.lifted));
+    }
+
+    /// A line of text begins here.
+    pub fn line_at(&mut self, x: i32, y: i32) {
+        self.show();
+        if self.is_x() {
+            self.raised = 0;
+        }
+        self.place(x, y);
     }
 
     /// Whether what follows prints above the rest of the page.
     pub fn above(&mut self, above: bool) {
         self.show();
         self.out.put(&[above.into(), variable::PRIORITY], op::ISET);
+    }
+
+    pub fn is_x(&self) -> bool {
+        matches!(self.writer, Writer::X(_))
+    }
+
+    /// A number that is no whole one.
+    pub fn ratio(&mut self, above: i32, below: i32) {
+        match self.writer {
+            Writer::Windows => self.out.ratio(above, below),
+            Writer::X(_) => self.out.real(above as f32 / below as f32),
+        }
     }
 
     fn figure(&mut self) {
@@ -313,9 +404,88 @@ impl Press {
                 return self.out.put(&[variable::COLOR], op::ISET);
             }
         }
-        let (above, below) = if self.has_colors() { (i32::from(number), 1) } else { self.darkness(number) };
-        self.out.ratio(above, below);
-        self.out.op(op::SETGRAY);
+        let share = if self.has_colors() { (i32::from(number), 1) } else { self.darkness(number) };
+        self.dark(share);
+    }
+
+    fn dark(&mut self, (above, below): (i32, i32)) {
+        match self.writer {
+            Writer::Windows => {
+                self.out.ratio(above, below);
+                self.out.op(op::SETGRAY);
+            }
+            Writer::X(_) => self.darken(above as f32 / below as f32),
+        }
+    }
+
+    /// Sets how dark everything is on GlobalView for X, from 0 for white.
+    pub fn darken(&mut self, gray: f32) {
+        self.show();
+        self.set.color = None;
+        if self.set.paint.replace(Kept::Gray(gray)) != Some(Kept::Gray(gray)) {
+            self.out.real(gray);
+            self.out.op(op::SETGRAY);
+        }
+    }
+
+    /// Sets how wide lines are on GlobalView for X.
+    pub fn broad(&mut self, width: f32) {
+        self.show();
+        if self.set.stroke.replace(width) != Some(width) {
+            self.out.real(width);
+            self.out.put(&[variable::STROKE_WIDTH], op::ISET);
+        }
+    }
+
+    /// Goes on with a path.
+    pub fn trace(&mut self, step: Step) {
+        if let Writer::X(flat) = &mut self.writer {
+            flat.go(step);
+        }
+    }
+
+    /// Only this area is seen.
+    pub fn see(&mut self, area: [f32; 4]) {
+        if let Writer::X(flat) = &mut self.writer {
+            flat.see(area);
+        }
+    }
+
+    pub fn seen(&self) -> Window {
+        match &self.writer {
+            Writer::Windows => Flat::default().window,
+            Writer::X(flat) => flat.window,
+        }
+    }
+
+    /// Fills a rectangle, given by its corner and size, as far as it is seen.
+    pub fn block(&mut self, area: [f32; 4]) {
+        self.show();
+        area.iter().for_each(|&v| self.out.real(v));
+        self.out.op(op::MASKRECTANGLE);
+    }
+
+    /// The outlines of the path made, as far as they are seen.
+    pub fn outlines(&mut self) -> Vec<Part> {
+        match &mut self.writer {
+            Writer::Windows => Vec::new(),
+            Writer::X(flat) => flat.outlines(),
+        }
+    }
+
+    /// Fills what these go around.
+    pub fn filled(&mut self, parts: &[Part]) {
+        self.show();
+        parts.iter().for_each(|part| self.part(part));
+        self.out.put(&[parts.len() as i32], op::MAKEOUTLINE);
+        self.out.op(op::MASKFILL);
+    }
+
+    /// Draws a line of two ends.
+    pub fn vector(&mut self, ends: [Place; 2]) {
+        self.show();
+        ends.iter().flatten().for_each(|&v| self.out.real(v));
+        self.out.op(op::MASKVECTOR);
     }
 
     /// The colors a pattern of these two numbers has where not all is black.
@@ -330,7 +500,11 @@ impl Press {
 
     /// The color of a number for what an illustration holds.
     pub fn shade_of(&self, number: u16) -> Shade {
-        let [light, hue @ ..] = self.tone_of(number).map(|part| part as f32 / WHOLE as f32);
+        let mut tone = self.tone_of(number);
+        if self.is_x() {
+            tone = palette::printed_by_x(tone.map(|part| part.clamp(-WHOLE, WHOLE) as i16));
+        }
+        let [light, hue @ ..] = tone.map(|part| part as f32 / WHOLE as f32);
         Shade { dark: 1.0 - light, hue }
     }
 
@@ -343,20 +517,18 @@ impl Press {
     }
 
     /// How dark areas are, from white to black.
-    pub fn gray(&mut self, (above, below): (i32, i32)) {
+    pub fn gray(&mut self, share: (i32, i32)) {
         self.figure();
         self.set.color = None;
-        self.out.ratio(above, below);
-        self.out.op(op::SETGRAY);
+        self.dark(share);
     }
 
     /// How dark a shape of an illustration is. The place of a text that has
     /// nothing in it comes after it.
-    pub fn shade(&mut self, (above, below): (i32, i32)) {
+    pub fn shade(&mut self, share: (i32, i32)) {
         self.show();
         self.set.color = None;
-        self.out.ratio(above, below);
-        self.out.op(op::SETGRAY);
+        self.dark(share);
     }
 
     /// What an illustration has gets a color of its own. GVWin sets it even
@@ -379,6 +551,13 @@ impl Press {
         self.pattern((dots, Between::Clear));
     }
 
+    /// The same for a shape with these textures on GlobalView for X.
+    pub fn textured(&mut self, dots: Dots, textures: u32) {
+        self.show();
+        self.set.color = None;
+        self.x_pattern((dots, Between::Clear), textures);
+    }
+
     /// Areas are made white by a pattern without a dot.
     pub fn white(&mut self) {
         self.pattern(([0; 16], Between::White));
@@ -389,6 +568,9 @@ impl Press {
         const PIXELS: i32 = 16;
         self.figure();
         self.set.color = None;
+        if self.is_x() {
+            return self.x_pattern(tile, 0);
+        }
         if self.set.tile == Some(tile) {
             self.out.put(&[KEPT], op::FGET);
             self.out.put(&[variable::COLOR], op::ISET);
@@ -413,8 +595,7 @@ impl Press {
         self.out.op(op::CONCAT);
         self.out.put(&[0, 1], op::TRANSLATE);
         self.out.op(op::CONCAT);
-        self.out.pixels(1, PIXELS as u16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
-        self.out.op(op::MAKEPIXELARRAY);
+        self.dot_rows(dots);
         self.out.ratio(-4064, 30);
         self.out.ratio(4064, 30);
         self.out.op(op::SCALE2);
@@ -434,6 +615,75 @@ impl Press {
         self.set.tile = Some(tile);
     }
 
+    /// The same on GlobalView for X.
+    fn x_pattern(&mut self, tile @ (dots, _): Tile, textures: u32) {
+        if self.set.paint.replace(Kept::Tile(tile, textures)) == Some(Kept::Tile(tile, textures)) {
+            return;
+        }
+        let find = |press: &Press, kept: Kept| press.fonts.iter().position(|&known| known == kept);
+        let number = find(self, Kept::Tile(tile, textures)).unwrap_or_else(|| {
+            let array = find(self, Kept::Dots(dots, textures)).unwrap_or_else(|| {
+                for n in [16, 16, 1, 1, 1] {
+                    self.out.number(n);
+                }
+                self.out.put(&[-90], op::ROTATE);
+                self.out.put(&[0, 16], op::TRANSLATE);
+                self.out.op(op::CONCAT);
+                self.dot_rows(dots);
+                self.keep(Kept::Dots(dots, textures))
+            });
+            self.touch(array);
+            self.out.put(&[array as i32], op::FGET);
+            self.ratio(-2540, 300);
+            self.ratio(2540, 300);
+            self.out.op(op::SCALE2);
+            self.out.put(&[variable::TRANSFORMATION], op::IGET);
+            self.out.op(op::CONCAT);
+            self.out.put(&[1], op::MAKESAMPLEDBLACK);
+            self.keep(Kept::Tile(tile, textures))
+        });
+        self.touch(number);
+        self.out.put(&[number as i32], op::FGET);
+        self.out.put(&[variable::COLOR], op::ISET);
+    }
+
+    fn dot_rows(&mut self, dots: Dots) {
+        self.out.pixels(1, 16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
+        self.out.op(op::MAKEPIXELARRAY);
+    }
+
+    /// Keeps what was just made under the next number.
+    fn keep(&mut self, kept: Kept) -> usize {
+        /// GlobalView for X has room for so many. After that, the one that was
+        /// not used the longest makes way.
+        const MOST_KEPT: usize = 50;
+        let number = match self.used.first() {
+            Some(&oldest) if self.is_x() && self.fonts.len() >= MOST_KEPT => oldest,
+            _ => self.fonts.len(),
+        };
+        self.out.put(&[number as i32], op::FSET);
+        match self.fonts.get_mut(number) {
+            Some(old) => *old = kept,
+            None => self.fonts.push(kept),
+        }
+        self.touch(number);
+        number
+    }
+
+    fn touch(&mut self, number: usize) {
+        self.used.retain(|&n| n != number);
+        self.used.push(number);
+    }
+
+    /// What is done here is done aside on GlobalView for X only.
+    pub fn apart(&mut self, inside: impl FnOnce(&mut Press)) {
+        if self.is_x() {
+            self.aside(inside);
+        } else {
+            inside(self);
+        }
+    }
+
     /// Fills the area between two corners.
     pub fn rectangle(&mut self, (left, top): (i32, i32), (right, bottom): (i32, i32)) {
         self.figure();
@@ -448,16 +698,26 @@ impl Press {
 
     pub fn width(&mut self, width: i32) {
         self.show();
+        if self.is_x() {
+            return self.broad(width as f32);
+        }
         self.out.put(&[width, variable::STROKE_WIDTH], op::ISET);
     }
 
     pub fn ends(&mut self, ends: Ends) {
         self.show();
+        if self.set.ends.replace(ends) == Some(ends) && self.is_x() {
+            return;
+        }
         self.out.put(&[ends as i32, variable::STROKE_END], op::ISET);
     }
 
     /// What lies beyond this area is not printed. The rest is.
     pub fn window(&mut self, area: [i32; 4]) {
+        if let Writer::X(flat) = &mut self.writer {
+            flat.see(area.map(|v| v as f32));
+            return self.above(true);
+        }
         self.out.put(&area, op::CLIPRECTANGLE);
         self.out.put(&[1, variable::STROKE_JOINT], op::ISET);
         self.above(true);
@@ -465,17 +725,23 @@ impl Press {
 
     pub fn move_to(&mut self, (x, y): (i32, i32)) {
         self.figure();
-        self.out.put(&[x, y], op::MOVETO);
+        match &mut self.writer {
+            Writer::Windows => self.out.put(&[x, y], op::MOVETO),
+            Writer::X(flat) => flat.go(Step::Start([x as f32, y as f32])),
+        }
     }
 
     pub fn line_to(&mut self, (x, y): (i32, i32)) {
-        self.out.put(&[x, y], op::LINETO);
+        match &mut self.writer {
+            Writer::Windows => self.out.put(&[x, y], op::LINETO),
+            Writer::X(flat) => flat.go(Step::Line([x as f32, y as f32])),
+        }
     }
 
     /// A conic section by its control point, its end and its sharpness.
     pub fn conic_to(&mut self, points: [i32; 4], (above, below): (i32, i32)) {
         points.iter().for_each(|&n| self.out.number(n));
-        self.out.ratio(above, below);
+        self.ratio(above, below);
         self.out.op(op::CONICTO);
     }
 
@@ -491,18 +757,55 @@ impl Press {
     /// Draws the line since `move_to` in dashes, given with their gaps in
     /// parts of a mica.
     pub fn stroke_dashed(&mut self, dashes: &[i32], parts: i32) {
-        dashes.iter().for_each(|&len| self.out.ratio(len, parts));
+        dashes.iter().for_each(|&len| self.ratio(len, parts));
         self.out.put(&[dashes.len() as i32], op::MAKEVEC);
         self.out.put(&[0, 0], op::MASKDASHEDSTROKE);
     }
 
     /// Draws the line since `move_to`.
     pub fn stroke(&mut self) {
+        match self.lines() {
+            Some(parts) => {
+                for part in parts {
+                    self.line_along(&part);
+                }
+            }
+            None => self.out.op(op::MASKSTROKE),
+        }
+    }
+
+    /// The lines that GlobalView for X makes of the path, if there is one.
+    pub fn lines(&mut self) -> Option<Vec<Part>> {
+        match &mut self.writer {
+            Writer::Windows => None,
+            Writer::X(flat) => flat.lines(),
+        }
+    }
+
+    /// Draws a line through these places.
+    pub fn line_along(&mut self, part: &Part) {
+        self.show();
+        self.part(part);
         self.out.op(op::MASKSTROKE);
+    }
+
+    fn part(&mut self, part: &Part) {
+        for (n, place) in part.iter().enumerate() {
+            place.iter().for_each(|&v| self.out.real(v));
+            self.out.op(if n == 0 { op::MOVETO } else { op::LINETO });
+        }
     }
 
     /// Makes the lines since the first `move_to` one outline.
     pub fn outline(&mut self, parts: i32) {
+        let parts = match &mut self.writer {
+            Writer::Windows => parts,
+            Writer::X(flat) => {
+                let parts = flat.outlines();
+                parts.iter().for_each(|part| self.part(part));
+                parts.len() as i32
+            }
+        };
         self.out.put(&[parts], op::MAKEOUTLINE);
     }
 
@@ -520,21 +823,41 @@ impl Press {
         self.figure();
         self.out.op(op::DOSAVESIMPLEBODY);
         self.out.op(op::LBRACE);
-        let fonts = self.fonts.len();
-        let (Set { font, color, .. }, width) = (self.set, self.width);
+        let fonts = self.fonts.clone();
+        let (Set { font, color, spaces, stroke, ends, paint, .. }, width) = (self.set, self.width);
+        let window = match &self.writer {
+            Writer::Windows => None,
+            Writer::X(flat) => Some(flat.window),
+        };
         inside(self);
         self.show();
+        if let (Writer::X(flat), Some(window)) = (&mut self.writer, window) {
+            flat.window = window;
+        }
         self.at = None;
-        self.fonts.truncate(fonts);
+        self.fonts = fonts;
         self.out.op(op::RBRACE);
-        self.set = Set { font, color, ..Set::NONE };
+        self.set = Set { font, color, spaces, stroke, ends, paint, ..Set::NONE };
         self.width = width;
     }
 
     /// Makes one unit a 300th of an inch.
     pub fn fine(&mut self) {
-        self.out.ratio(2540, 300);
+        self.ratio(2540, 300);
         self.out.op(op::SCALE);
+        self.out.op(op::CONCATT);
+    }
+
+    /// Makes units this large. GlobalView for X gives one number if they are the
+    /// same both ways.
+    pub fn stretch(&mut self, (x, below): (i32, i32), (y, under): (i32, i32)) {
+        self.ratio(x, below);
+        if self.is_x() && x as f32 / below as f32 == y as f32 / under as f32 {
+            self.out.op(op::SCALE);
+        } else {
+            self.ratio(y, under);
+            self.out.op(op::SCALE2);
+        }
         self.out.op(op::CONCATT);
     }
 
@@ -557,6 +880,9 @@ impl Press {
     }
 
     fn in_quarters(&mut self, shapes: i32, keep: bool, done: impl Fn(&mut Press)) {
+        if let Some(parts) = self.lines() {
+            parts.iter().for_each(|part| self.part(part));
+        }
         let done = |press: &mut Press| (0..shapes).for_each(|_| done(press));
         self.aside(|press| {
             for mirror in [[1, -1], [-1, 1], [1, -1]] {
@@ -579,22 +905,34 @@ impl Press {
     }
 
     /// Characters of this look come next, raised this much above the line.
-    pub fn look(&mut self, face: Face, raised: i32) {
-        let number = self.font(face);
-        if self.set.font != Some((number, face.size)) {
+    pub fn look(&mut self, face: Lettering, raised: i32) {
+        if self.is_x() {
+            if self.face != Some(face) || self.raised != raised {
+                self.show();
+            }
+            (self.face, self.raised) = (Some(face), raised);
+            return;
+        }
+        self.set_font(face);
+        if self.raised != raised {
             self.show();
-            if face.is_sized() {
+            self.raised = raised;
+        }
+    }
+
+    pub fn set_font(&mut self, font @ (face, _): Lettering) {
+        if self.set.font.is_none_or(|set| !self.alike(set, font) || set.0.size != face.size) {
+            let number = self.font(font);
+            self.show();
+            if self.is_sized(face) {
+                self.touch(number);
                 self.out.put(&[number as i32], op::SETFONT);
             } else {
                 self.out.put(&[number as i32], op::FGET);
                 self.scale(face.size);
                 self.out.put(&[variable::FONT], op::ISET);
             }
-            self.set.font = Some((number, face.size));
-        }
-        if self.raised != raised {
-            self.show();
-            self.raised = raised;
+            self.set.font = Some(font);
         }
     }
 
@@ -671,14 +1009,28 @@ impl Press {
 
     /// Sets how wide what is corrected gets.
     pub fn measure(&mut self, width: i32) {
-        if self.width != Some(width) {
+        if !self.is_x() && self.width != Some(width) {
             self.out.put(&[width, 0], op::SETCORRECTMEASURE);
             self.width = Some(width);
         }
     }
 
+    /// The spaces of what comes next are as wide as they are.
+    pub fn evenly(&mut self) {
+        if self.is_x() {
+            self.spaces = Some((1, 1));
+        }
+    }
+
     /// What `line` puts out is made as wide as it should be.
     pub fn correct(&mut self, correct: Correct, line: impl FnOnce(&mut Press)) {
+        if self.is_x() {
+            self.show();
+            self.spaces = Some(correct.spaces.unwrap_or((1, 1)));
+            line(self);
+            self.show();
+            return;
+        }
         self.measure(correct.width);
         self.correct = Some(correct);
         let under = self.under;
@@ -699,9 +1051,11 @@ impl Press {
     /// Before anything is put out.
     fn begin(&mut self) {
         self.open();
-        if let Some((above, below)) = self.spaces.take() {
-            self.out.ratio(above, below);
+        let known = self.set.spaces;
+        if let Some((above, below)) = self.spaces.take().filter(|&spaces| !self.is_x() || known != spaces) {
+            self.ratio(above, below);
             self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
+            self.set.spaces = (above, below);
         }
     }
 
@@ -718,6 +1072,9 @@ impl Press {
 
     /// Gives the spaces that follow their own width again.
     pub fn unstretched(&mut self) {
+        if self.is_x() {
+            return;
+        }
         self.show();
         self.out.put(&[1, variable::AMPLIFY_SPACE], op::ISET);
     }
@@ -739,6 +1096,10 @@ impl Press {
     /// A character of a line, with its accents.
     pub fn placed(&mut self, c: &Placed<'_>) {
         let code = printed(c.code);
+        if self.is_x() && !matches!(c.mark, Marked::None) {
+            self.show();
+            self.begin();
+        }
         match &c.mark {
             Marked::None => self.character(code),
             Marked::Over { to, on } => {
@@ -748,19 +1109,21 @@ impl Press {
                 if self.text.is_empty() {
                     self.begin();
                 }
-                self.lower(-self.raised);
+                self.rise();
                 for (x, code) in [(*to, Some(code)), (-c.glyph.map_or(0, |g| g.mica), None), (*on, None)] {
-                    if x != 0 {
-                        self.out.put(&[x, 0], op::SETXYREL);
+                    match self.writer {
+                        Writer::X(_) if x != 0 || code.is_none() => self.out.put(&[x], op::SETXREL),
+                        Writer::Windows if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
+                        Writer::X(_) | Writer::Windows => {}
                     }
                     if let Some(code) = code {
                         self.character(code);
                         self.string();
                     }
                 }
-                self.lower(self.raised);
+                self.settle();
             }
-            Marked::Under { accents, .. } if accents.is_empty() && self.raised == 0 => self.character(code),
+            Marked::Under { accents, .. } if accents.is_empty() && self.raised == 0 && !self.is_x() => self.character(code),
             Marked::Under { moved, accents } => {
                 if self.raised != 0 || moved[1] != 0 {
                     self.show();
@@ -768,7 +1131,7 @@ impl Press {
                 if self.text.is_empty() {
                     self.begin();
                 }
-                self.lower(-self.raised);
+                self.rise();
                 self.go_on(moved[1], 0);
                 self.character(code);
                 let (mut x, mut y) = (moved[1] + c.glyph.map_or(0, |g| g.mica), 0);
@@ -779,19 +1142,20 @@ impl Press {
                     (x, y) = (accent.across[1] + accent.glyph.mica, accent.down[1]);
                 }
                 let end = (c.paper - c.from - x, -y);
-                if end != (0, 0) || self.raised != 0 {
+                if end != (0, 0) || self.raised != 0 || self.is_x() {
                     self.string();
                 }
                 self.go_on(end.0, end.1);
-                self.lower(self.raised);
+                self.settle();
             }
         }
     }
 
     fn go_on(&mut self, x: i32, y: i32) {
         match (x, y) {
-            (0, 0) => {}
+            (0, 0) if !self.is_x() => {}
             (x, 0) => self.out.put(&[x], op::SETXREL),
+            (0, y) if self.is_x() => self.out.put(&[y], op::SETYREL),
             (x, y) => self.out.put(&[x, y], op::SETXYREL),
         }
     }
@@ -799,17 +1163,39 @@ impl Press {
     /// Puts out the characters so far.
     pub fn show(&mut self) {
         if !self.text.is_empty() {
-            self.lower(-self.raised);
+            self.rise();
             self.string();
+            self.settle();
+        }
+    }
+
+    /// Goes from the line to where raised text is. GlobalView for X only goes
+    /// from where the text before was.
+    fn rise(&mut self) {
+        let raised = self.raised;
+        if self.is_x() {
+            let lifted = std::mem::replace(&mut self.lifted, raised);
+            self.lower(lifted - raised);
+        } else {
+            self.lower(-raised);
+        }
+    }
+
+    fn settle(&mut self) {
+        if !self.is_x() {
             self.lower(self.raised);
         }
     }
 
     fn string(&mut self) {
+        let text = std::mem::take(&mut self.text);
+        if let (true, Some(face)) = (self.is_x(), self.face) {
+            self.set_font(face);
+        }
         if self.has_colors() {
             self.color(self.tint);
         }
-        self.out.string(&std::mem::take(&mut self.text));
+        self.out.string(&text);
         self.out.op(op::SHOW);
         self.character_set = 0;
     }
@@ -836,12 +1222,42 @@ impl Press {
         self.out.op(op::STARTUNDERLINE);
     }
 
+    /// On GlobalView for X lines go under and through all that comes until they
+    /// change, or the line of text ends.
+    pub fn rule_like(&mut self, ruling: Option<Ruling>) {
+        let within = ruling.is_some();
+        let ruling = ruling.filter(|&(_, underline, strikeout)| underline != Underline::None || strikeout);
+        if self.ruling != ruling {
+            if let Some((face, underline, strikeout)) = self.ruling {
+                // Between the characters of a line they are drawn twice.
+                let twice = within && self.at.is_none();
+                self.end_rule(face.size, underline, strikeout);
+                if twice {
+                    self.rules(face.size, underline, strikeout);
+                }
+            }
+            if ruling.is_some() {
+                self.begin_rule();
+            }
+        }
+        self.ruling = ruling;
+    }
+
     /// Draws the lines under and through the text since `begin_rule`.
     pub fn end_rule(&mut self, size: u8, underline: Underline, strikeout: bool) {
         self.show();
         if underline != Underline::None || strikeout {
             self.go();
         }
+        let raised = if self.is_x() { self.raised } else { 0 };
+        let lifted = std::mem::take(&mut self.lifted);
+        self.lower(lifted);
+        self.lower(raised);
+        self.rules(size, underline, strikeout);
+        self.lower(-raised);
+    }
+
+    fn rules(&mut self, size: u8, underline: Underline, strikeout: bool) {
         let size = i32::from(size);
         let second = if size < 10 { -14 } else { -13 };
         let lines: &[i32] = match underline {

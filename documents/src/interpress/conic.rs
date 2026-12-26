@@ -5,7 +5,7 @@ use super::super::stroke::{Area, Pattern, BLACK};
 use super::super::trace::{ratio, times, Conic, Equation, Turn};
 use super::dashes::Dashes;
 use super::figure::{Pen, length, Arrow, Window};
-use super::press::{Ends, Press};
+use super::press::{Between, Ends, Press};
 use super::real;
 use super::shape::Paint;
 
@@ -392,7 +392,11 @@ impl Press {
         }
         let center = (units(x) + half.0, units(y) + half.1);
         let way = quarter(half, window(clip, (x + across, y + height / 2)));
-        let paint = paint.filter(|paint| paint.ground.is_some() || paint.tile.is_some());
+        let paint = match paint {
+            // GlobalView for X fills with a pattern that has no dots.
+            None | Some(Paint { ground: None, tile: None }) => self.is_x().then_some(Paint { ground: None, tile: Some(([0; 16], Between::Clear)) }),
+            _ => paint,
+        };
         if let Some(paint) = paint {
             self.prepare(paint);
         }
@@ -492,7 +496,7 @@ impl Press {
         let (bx, by) = from_end(control);
         if (start.0 * by - start.1 * bx).abs() < STRAIGHT {
             let on = |p: Point| Point { x: p.x + offset.0, y: p.y + offset.1 };
-            return Pen::new(line.width, line.pattern, line.color, clip).draw(self, on(from), on(to), ends);
+            return Pen::new(line.width, line.pattern, line.color, clip).alone(self, on(from), on(to), ends);
         }
         let mut control = aside(start, from_end(control));
         let mut window = window(clip, (offset.0 + to.x, offset.1 + to.y));

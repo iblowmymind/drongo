@@ -40,7 +40,7 @@ fn dark(dark: f32) -> (i32, i32) {
 }
 
 /// 16 by 16 dots of which so many 32nds are black.
-fn halftone(level: u8) -> Dots {
+pub(super) fn halftone(level: u8) -> Dots {
     /// The level a dot of the first quarter gets black at. The next quarter
     /// follows in the same order, from the other end.
     const ORDER: [[u8; 4]; 4] = [[16, 8, 7, 9], [10, 2, 1, 5], [13, 4, 3, 6], [15, 12, 11, 14]];
@@ -81,7 +81,7 @@ const TEXTURES: [Dots; TEXTURE_COUNT] = [
 
 impl Inside {
     /// The textures as they are printed, if there are any.
-    fn texture(self) -> Option<Dots> {
+    pub(super) fn texture(self) -> Option<Dots> {
         (self.texture != PLAIN).then(|| {
             self.textures().fold([0; 16], |mut dots, n| {
                 dots.iter_mut().zip(TEXTURES[n]).for_each(|(row, more)| *row |= more);
@@ -98,16 +98,25 @@ impl Press {
         if self.has_colors() {
             self.tone([1.0 - gray, e, s].map(|part| (part * text::WHOLE as f32).round() as i32));
         } else {
-            self.shade(dark(gray));
+            self.shadow(gray);
         }
     }
 
     /// Areas and pictures get theirs. One without E and S stays a gray.
     pub fn covered(&mut self, shade: Shade) {
         if shade.hue == [0.0; 2] {
-            self.shade(dark(shade.dark));
+            self.shadow(shade.dark);
         } else {
             self.shaded(shade);
+        }
+    }
+
+    fn shadow(&mut self, gray: f32) {
+        if self.is_x() {
+            // It keeps colors in ten thousandths of light.
+            self.darken(1.0 - ((1.0 - gray) * 10_000.0).round() / 10_000.0);
+        } else {
+            self.shade(dark(gray));
         }
     }
 

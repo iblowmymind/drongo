@@ -57,6 +57,8 @@ pub(super) trait Imager {
     const MICAS: f32;
     /// No border is thinner.
     const LEAST: f32;
+    /// How large a point without a size is drawn.
+    const POINT: f32 = 0.0;
     /// Points smaller than this are pictures.
     const SMALL: f32;
     /// Whether this is paper. There all sides of a rectangle have their whole
@@ -69,8 +71,18 @@ pub(super) trait Imager {
     /// Which corner of a dashed box is the first, counted clockwise from the
     /// lower left one.
     const FIRST: usize = 0;
+    /// Whether the line around a text or a picture is one line around its
+    /// corners. Otherwise it is four thin boxes.
+    const LINED: bool = false;
     /// Whether the line around a closed shape is joined where it began.
     const CLOSES: bool = true;
+
+    /// Draws the four sides of a rectangle.
+    fn edges(&mut self, sides: [[[f32; 2]; 2]; 4], ink: Ink) {
+        for [corner, size] in sides {
+            self.rectangle(corner, size, ink);
+        }
+    }
 
     /// How large the unit of a drawing, so many micas, is shown.
     fn scale(unit: f32) -> f32 {

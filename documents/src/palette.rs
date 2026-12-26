@@ -217,6 +217,22 @@ pub(super) fn shown_by_x(yes: [i16; 3]) -> Color {
     X_COLORS[nearest(&X_COLORS, yes)].0
 }
 
+/// The Y, E and S that GlobalView for X prints for one: the nearest of what it
+/// keeps for its colors, which is nearly always what GVWin does.
+pub(super) fn printed_by_x(yes: [i16; 3]) -> [i32; 3] {
+    #[rustfmt::skip]
+    const OWN: [(Color, [i32; 3]); 7] = [
+        ([150; 3], [3110, 0, 0]), ([186; 3], [5000, 0, 0]), ([218; 3], [7080, 0, 0]), ([229; 3], [7890, 0, 0]), ([240; 3], [8750, 0, 0]),
+        ([0, 141, 105], [1798, -1656, -181]), ([255, 245, 50], [9015, 863, 4857]),
+    ];
+    let kept = X_COLORS.iter().filter(|(_, measured)| *measured != NEVER).map(|&(color, measured)| {
+        // A few differ by one in red, green or blue.
+        let known = |apart: u8| OWN.iter().chain(&COLORS).find(|(other, _)| color.iter().zip(other).all(|(&a, &b)| a.abs_diff(b) <= apart));
+        known(0).or_else(|| known(1)).map_or(measured, |&(_, exact)| exact)
+    });
+    kept.min_by_key(|known| apart(known, yes)).unwrap_or_default()
+}
+
 /// What GlobalView for X makes of a color by turning it around.
 pub(super) fn turned_by_x(color: Color) -> Color {
     let number = X_COLORS.iter().position(|(known, _)| *known == color);
@@ -225,6 +241,9 @@ pub(super) fn turned_by_x(color: Color) -> Color {
 
 /// The last of those that are equally near.
 fn nearest(colors: &[(Color, [i32; 3])], yes: [i16; 3]) -> usize {
-    let far = |known: &[i32; 3]| -> i32 { yes.iter().zip(known).map(|(&v, k)| (i32::from(v) - k).abs()).sum() };
-    (0..colors.len()).rev().min_by_key(|&number| far(&colors[number].1)).unwrap_or(0)
+    (0..colors.len()).rev().min_by_key(|&number| apart(&colors[number].1, yes)).unwrap_or(0)
+}
+
+fn apart(known: &[i32; 3], yes: [i16; 3]) -> i32 {
+    yes.iter().zip(known).map(|(&v, k)| (i32::from(v) - k).abs()).sum()
 }

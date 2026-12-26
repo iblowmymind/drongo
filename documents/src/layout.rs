@@ -150,6 +150,9 @@ pub(super) struct Look {
     pub raised: i32,
     /// If a page of the text's segment begins with it.
     pub fresh: bool,
+    /// If lines go under it or through it.
+    pub ruled: bool,
+    pub language: u16,
 }
 
 /// How a line came to its end.
@@ -395,7 +398,7 @@ impl<'a> Layout<'a> {
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {
         let (face, raised) = self.placed(style);
-        Look { before, face, raised, fresh }
+        Look { before, face, raised, fresh, ruled: style.underline != Underline::None || style.strikeout, language: style.language }
     }
 
     /// The looks of the marks that a block begins with.

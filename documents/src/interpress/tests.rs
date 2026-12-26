@@ -2,10 +2,12 @@ use super::super::Canvas;
 use super::super::tests::made;
 use super::super::imager::Imager;
 use super::super::screen_font::Face;
+use super::super::nib;
 use super::super::stroke::Area;
 use super::super::{Document, Resources};
+use super::flat::{self, Flat};
 use super::master::op;
-use super::press::Press;
+use super::press::{Press, Writer};
 use super::{typeface, Colors, Printing};
 
 /// What a master says, an operator and what it takes on each line. A vector
@@ -46,13 +48,13 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 29] = [
+        const NAMES: [(u16, &str); 32] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
             (op::MASKPIXEL, "MASKPIXEL"), (op::STARTUNDERLINE, "STARTUNDERLINE"), (op::SETGRAY, "SETGRAY"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
             (op::SETYREL, "SETYREL"), (op::SETXREL, "SETXREL"), (op::SETXYREL, "SETXYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
             (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
             (op::ISET, "ISET"), (op::SETCORRECTMEASURE, "SETCORRECTMEASURE"), (op::MASKDASHEDSTROKE, "MASKDASHEDSTROKE"), (op::MAKESAMPLEDBLACK, "MAKESAMPLEDBLACK"),
-            (op::DO, "DO"), (op::DOSAVEALL, "DOSAVEALL"), (op::MAKESIMPLECO, "MAKESIMPLECO"), (op::MAKESAMPLEDCOLOR, "MAKESAMPLEDCOLOR"), (op::GETCP, "GETCP"), (op::FSET, "FSET"),
+            (op::DO, "DO"), (op::DOSAVEALL, "DOSAVEALL"), (op::MAKESIMPLECO, "MAKESIMPLECO"), (op::MAKESAMPLEDCOLOR, "MAKESAMPLEDCOLOR"), (op::GETCP, "GETCP"), (op::FSET, "FSET"), (op::FGET, "FGET"), (op::MASKVECTOR, "MASKVECTOR"), (op::MAKEOUTLINE, "MAKEOUTLINE"),
         ];
         let name = NAMES.iter().find(|(number, _)| usize::from(*number) == operator).map_or("", |(_, name)| name);
         lines.push(std::mem::take(&mut line) + name);
@@ -362,7 +364,7 @@ fn a_font_is_named_with_its_width_and_the_heaviest_weight_has_no_name() {
 #[test]
 fn a_font_named_by_two_numbers_is_made_once() {
     let face = |family| Face::read(&[0x0A40, family, 0x4000, 0]).unwrap();
-    let press = Press::new(Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(face).into_iter());
+    let press = Press::new(Writer::Windows, Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(|family| (face(family), 0)).into_iter());
     assert_eq!(said(&press.finish()).iter().filter(|line| line.ends_with(" FSET")).count(), 2);
 }
 
@@ -383,7 +385,7 @@ fn an_equation_stands_at_the_next_whole_point_where_its_micas_are_a_little_more(
 
 #[test]
 fn a_place_between_two_points_of_a_drawing_goes_to_the_even_one_from_its_top() {
-    let mut press = Press::new(Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), std::iter::empty());
+    let mut press = Press::new(Writer::Windows, Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), std::iter::empty());
     let mut place = |height| {
         let mut found = (0, 0);
         press.illustration(Area { x: 20, y: 40, width: 572, height }, &mut |imager| found = imager.point([0.0; 2], [202.5, 640.5]));
@@ -507,8 +509,8 @@ fn a_canvas_prints_the_colors_it_shows_numbered_as_they_come() {
     let printed = printed_canvas(2, 3, Colors::All, |x, y| [1, 3, 0, 1, 3, 0][usize::from(y * 2 + x)]);
     let dots = "[00, 01, 00, 02, 00, 00, 00, 00, 80, 00, 00, 00, 40, 00, 00, 00] MAKEPIXELARRAY";
     let yellow = "9370 0 5000 3 ";
-    let made = [yellow, "0 ", "DO", "10000 0 0 3 ", "0 ", "DO", "2 ", "\"Xerox\" \"Map\" 2 ", "DO", "1 FSET"];
-    let drawn = ["3 2 1 1 0 -90 ", "0 3 TRANSLATE", dots, "4 ", "1 ", "MAKESAMPLEDCOLOR", "13 ISET", "0 0 2 3 MASKRECTANGLE"];
+    let made = [yellow, "0 FGET", "DO", "10000 0 0 3 ", "0 FGET", "DO", "2 ", "\"Xerox\" \"Map\" 2 ", "DO", "1 FSET"];
+    let drawn = ["3 2 1 1 0 -90 ", "0 3 TRANSLATE", dots, "4 ", "1 FGET", "MAKESAMPLEDCOLOR", "13 ISET", "0 0 2 3 MASKRECTANGLE"];
     assert_eq!(printed, [&made[..], &drawn].concat());
 }
 
@@ -526,4 +528,121 @@ fn a_dark_color_prints_as_few_white_dots_without_colors() {
     // As GVWin prints it: columns, each from the bottom up.
     let expected = [[0xFF, 0x80], [0xFF, 0x80], [0xFF, 0x80], [0xFF, 0x80], [0xDF, 0x80], [0xEF, 0x80], [0xF7, 0x80], [0xFF, 0x80]];
     assert_eq!(columns.chunks(4).map(|column| [column[0], column[1]]).collect::<Vec<_>>(), expected);
+}
+
+/// What GlobalView for X says of a document, after its fonts and paper.
+fn x_said(document: &[u8]) -> Vec<String> {
+    let master = Document::open(&made::in_bytes(document)).unwrap().interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    let said: Vec<_> = said(&master).into_iter().filter(|line| !line.is_empty()).collect();
+    assert_eq!(said[..7], ["\"Xerox\" \"XC1-1-1\" \"Modern\" 3 ", "352 -352 ", "0 FSET", "1/100000 ", "90 ", "1 -1 ", said[6].as_str()]);
+    said[6..].to_vec()
+}
+
+/// The same of a drawing, after its white ground.
+fn x_drawn(form: made::Form) -> Vec<String> {
+    let mut said = x_said(&made::illustration(4, &[form], made::Grid::None));
+    let ground = said.iter().rposition(|line| line == "353 388 3528 2081 MASKRECTANGLE").unwrap();
+    assert_eq!(said.pop().unwrap(), "0 5 ISET");
+    said.split_off(ground + 1)
+}
+
+#[test]
+fn on_globalview_for_x_a_font_is_set_where_its_text_begins() {
+    assert_eq!(x_said(&made::document("|ab", made::LEFT, 1)), ["352 670 SETXY", "0 SETFONT", "\"ab\" SHOW"]);
+}
+
+#[test]
+fn on_globalview_for_x_the_lines_under_text_are_drawn_twice_where_more_follows() {
+    let said = x_said(&made::styled(&[(1, "|ab "), (2, "cd"), (1, "e")], 0, [0, 1 << 14, 0, 0]));
+    assert_eq!(said[3..], ["STARTUNDERLINE", "\"cd\" SHOW", "-80 30 MASKUNDERLINE", "-130 30 MASKUNDERLINE", "-80 30 MASKUNDERLINE", "-130 30 MASKUNDERLINE", "\"e\" SHOW"]);
+}
+
+#[test]
+fn on_globalview_for_x_an_area_is_cut_at_the_corners_of_its_frame() {
+    let area = x_drawn(made::Form::Area { dark: made::GRAY, corners: [10.0, 40.0, 30.0, 42.0, 120.0, 20.0] });
+    let [from, .., fill] = &area[area.len() - 8..] else { panic!("{area:?}") };
+    assert_eq!([from, fill], ["6352/9 9521/9 MOVETO", "MASKFILL"]);
+    assert_eq!(area[area.len() - 7..area.len() - 2], ["4234/3 2962/3 LINETO", "3881 54095/34 LINETO", "3881 82529/45 LINETO", "34927/9 1834 LINETO", "6352/9 9521/9 LINETO"]);
+}
+
+#[test]
+fn on_globalview_for_x_a_curve_is_printed_as_lines_to_whole_micas() {
+    let half = x_drawn(made::Form::Half { corners: [20.0, 50.0, 60.0, 50.0, 60.0, 10.0], from: [40.0, 10.0], to: [60.0, 30.0], turned: false, line: 3.0 });
+    let from = half.iter().rposition(|line| line == "15877/9 19046/9 MOVETO").unwrap();
+    assert_eq!(half[from + 1..from + 4], ["1694 2113 LINETO", "1626 2103 LINETO", "1559 2086 LINETO"]);
+    assert_eq!(half[half.len() - 2..], ["15877/9 19046/9 LINETO", "MASKSTROKE"]);
+}
+
+#[test]
+fn on_globalview_for_x_a_line_stops_at_its_frame_and_each_dash_is_one() {
+    let line = |ends, dash| x_drawn(made::Form::Line { ends, width: 2.0, tip: 0, dash });
+    assert_eq!(line([10.0, 10.0, 130.0, 40.0], 0.0), ["635/9 15 ISET", "1 SETGRAY", "0 16 ISET", "6352/9 19046/9 3881 15869/12 MASKVECTOR"]);
+    let dashes = ["1341/2 19046/9 MOVETO", "2865/2 19046/9 LINETO", "MASKSTROKE", "4389/2 19046/9 MOVETO", "5913/2 19046/9 LINETO", "MASKSTROKE"];
+    assert_eq!(line([10.0, 10.0, 90.0, 10.0], 30.0)[3..], dashes);
+}
+
+#[test]
+fn on_globalview_for_x_a_side_outside_of_the_frame_is_printed_without_a_width() {
+    let outline = |right: f32, left: f32| x_drawn(made::Form::Outline { corners: [left, 10.0, right, 10.0, right, 40.0], width: 2.0 });
+    let sides = outline(110.0, 10.0);
+    assert_eq!(sides[sides.len() - 2..], ["1341/2 18407/18 635/9 10160/9 MASKRECTANGLE", "3881 18407/18 0 10160/9 MASKRECTANGLE"]);
+    // One that is not seen at all is left out.
+    assert_eq!(outline(130.0, 110.0), [""; 0]);
+}
+
+#[test]
+fn on_globalview_for_x_a_text_outside_of_its_drawings_frame_is_left_out() {
+    let text = |left: f32| x_drawn(made::Form::Text([left, 40.0, left + 40.0, 20.0]));
+    assert_eq!(text(30.0), ["1 SETGRAY", "1552 1516 SETXY", "0 SETFONT", "\"ab\" SHOW"]);
+    assert_eq!(text(130.0), [""; 0]);
+}
+
+#[test]
+fn on_globalview_for_x_an_accent_stands_apart_between_two_moves() {
+    assert_eq!(moves(&made::in_bytes(&made::styled(&[(1, "|a^bc")], made::LEFT, [0; 4]))), ["\"a\" SHOW", "0 SETXREL", "\"b\" SHOW", "-353 SETXREL", "\"\u{fffd}\" SHOW", "0 SETXREL", "\"c\" SHOW"]);
+}
+
+/// A press of GlobalView for X with these fonts, by their size and family,
+/// each with the language of its text.
+fn x_press(fonts: impl Iterator<Item = (u16, u16, u16)>) -> Press {
+    let fonts = fonts.map(|(look, family, spoken)| (Face::read(&[look, family, 0x4000, 0]).unwrap(), spoken));
+    Press::new(Writer::X(Flat::default()), Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), fonts)
+}
+
+#[test]
+fn on_globalview_for_x_a_font_of_classic_is_made_for_each_language() {
+    const CLASSIC: u16 = 0x2000;
+    const MODERN: u16 = 0x4000;
+    let made = |family| said(&x_press([0, 10].map(|spoken| (0x0A40, family, spoken)).into_iter()).finish()).iter().filter(|line| line.ends_with(" FSET")).count();
+    assert_eq!([CLASSIC, MODERN].map(made), [2, 1]);
+}
+
+#[test]
+fn on_globalview_for_x_the_font_not_used_the_longest_makes_way_for_the_fifty_first() {
+    let font = |n: u16| (Face::read(&[(1 + n) << 8 | 0x40, 0x4000, 0x4000, 0]).unwrap(), 0);
+    let mut press = x_press(std::iter::empty());
+    (0..49).for_each(|n| assert_eq!(press.font(font(n)), usize::from(n)));
+    let numbers = [60, 0, 61, 60].map(|n| {
+        press.set_font(font(n));
+        press.font(font(n))
+    });
+    // The first takes the last room, the next is there, and 61 goes where the
+    // second was.
+    assert_eq!(numbers, [49, 0, 1, 49]);
+}
+
+#[test]
+fn on_globalview_for_x_a_line_across_a_corner_of_the_window_is_cut_twice() {
+    let window = [[0.0; 2], [10.0; 2]];
+    assert_eq!(flat::vector([[-5.0, 5.0], [15.0, 5.0]], window), Some([[0.0, 5.0], [10.0, 5.0]]));
+    assert_eq!(flat::vector([[2.0, 3.0], [4.0, 5.0]], window), Some([[2.0, 3.0], [4.0, 5.0]]));
+    assert_eq!(flat::vector([[-5.0, 20.0], [-5.0, 30.0]], window), None);
+}
+
+#[test]
+fn a_square_root_of_globalview_for_x_is_off_in_its_last_places() {
+    let off = |x: f32| (nib::root(x) - x.sqrt()).abs() / x.sqrt();
+    let worst = (1..5000).map(|n| off(n as f32 * 0.37)).fold(0.0, f32::max);
+    assert!((1e-7..1e-5).contains(&worst), "{worst}");
+    assert_eq!([0.0, -1.0, f32::MAX].map(nib::root).map(f32::is_finite), [true; 3]);
 }

@@ -9,6 +9,7 @@ use super::image::Framed;
 use super::shape::{Point, Shape};
 use super::sheets::Part;
 use super::stroke::{Area, Direction, Pattern, Stroke, WHITE};
+use super::text::Form;
 use super::zone::{Content, Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
 use std::collections::HashSet;
@@ -570,7 +571,10 @@ impl<'a> Placing<'a> {
         let captions = self.captions(node.link(captions)?)?;
         let area = Area { x: x + captions.left, y: y + captions.top, width: width - captions.left - captions.right, height: height - captions.top - captions.bottom };
         let looks = Looks::read(node, looks)?;
-        let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole: Area { x, y, width, height } });
+        let whole = Area { x, y, width, height };
+        // GlobalView for X lets a table on several sheets reach farther right.
+        let whole = if self.part.is_some() && matches!(self.layout.text.form, Form::Bytes) { Area { width: width + 1, ..whole } } else { whole };
+        let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole });
         // White paper stays as it is below a table on several sheets.
         if let Some(color) = looks.background.filter(|&color| self.part.is_none() || color != WHITE) {
             self.add(Item::Background { area, border, color });

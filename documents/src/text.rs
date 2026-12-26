@@ -158,6 +158,8 @@ pub(super) struct Style {
     pub placement: Placement,
     pub underline: Underline,
     pub strikeout: bool,
+    /// Tells fonts apart that GlobalView for X prints, nothing else.
+    pub language: u16,
 }
 
 /// Above or below the line, by one step or two.
@@ -199,6 +201,7 @@ impl Style {
                 (false, false) => Underline::None,
             },
             strikeout: look & 8 != 0,
+            language: word(words, 10)?,
         })
     }
 }
@@ -324,7 +327,7 @@ impl Tables {
             return Ok(Tables {
                 form,
                 paragraphs: paragraphs.collect::<Result<_>>()?,
-                styles: table(19)?.as_chunks::<5>().0.iter().map(|&[a, b, c, d, _]| Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000], &colors)).collect::<Result<_>>()?,
+                styles: table(19)?.as_chunks::<5>().0.iter().map(|&[a, b, c, d, _]| Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000, 0, 0, 0, 0, 0], &colors)).collect::<Result<_>>()?,
                 colors,
                 tones: vec![[WHOLE, 0, 0], [0; 3]],
                 order: table(22)?.as_chunks::<2>().0.iter().map(|&[page, _]| page.into()).collect(),

@@ -31,7 +31,7 @@ impl Press {
         let Standing { area, dots, pitch, begin, .. } = standing;
         let Some(across) = Seen::new(dots.width, pitch[0], area.x, area.width, begin.0) else { return };
         let Some(down) = Seen::new(dots.height, pitch[1], area.y, area.height, begin.1) else { return };
-        let (Ok(width), Ok(height)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
+        let (Ok(width), Ok(_)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
         if self.has_colors() {
             self.ink(color);
         } else if color != BLACK {
@@ -39,30 +39,49 @@ impl Press {
         }
         // Only a picture leaves the kept pattern as it was.
         let kept = self.set.tile;
-        self.aside(|press| {
-            for n in [height, width.into(), 1, 1, 1] {
-                press.out.number(n);
-            }
-            press.out.ratio(1, 1);
-            press.out.ratio(-1, 1);
-            press.out.op(op::SCALE2);
-            press.out.put(&[90], op::ROTATE);
-            press.out.op(op::CONCAT);
-            let black = |x: usize, y: usize| x < across.len && dots.black(x + across.first, y);
-            let line = across.len.div_ceil(32) * 4;
-            let rows = (down.first..down.first + down.len)
-                .flat_map(|y| (0..line).map(move |byte| (byte, y)))
-                .map(|(byte, y)| (0..8).fold(0, |bits, bit| bits << 1 | u8::from(black(byte * 8 + bit, y))));
-            press.out.pixels(1, width, rows);
-            press.out.op(op::MAKEPIXELARRAY);
-            press.shift((across.at, down.at));
-            for [part, whole] in *pitch {
-                press.out.ratio((part * METER) as i32, whole as i32);
-            }
-            press.out.op(op::SCALE2);
-            press.out.op(op::CONCATT);
-            press.out.op(op::MASKPIXEL);
-        });
+        for (part, at) in self.bands(&down, width, pitch[1]) {
+            let height = part.len() as i32;
+            self.aside(|press| {
+                let place = |press: &mut Press| {
+                    press.shift((across.at, at));
+                    let [x, y] = pitch.map(|[part, whole]| ((part * METER) as i32, whole as i32));
+                    press.stretch(x, y);
+                };
+                if press.is_x() {
+                    place(press);
+                }
+                for n in [height, width.into(), 1, 1, 1] {
+                    press.out.number(n);
+                }
+                press.ratio(1, 1);
+                press.ratio(-1, 1);
+                press.out.op(op::SCALE2);
+                press.out.put(&[90], op::ROTATE);
+                press.out.op(op::CONCAT);
+                let black = |x: usize, y: usize| x < across.len && dots.black(x + across.first, y);
+                let line = across.len.div_ceil(32) * 4;
+                let rows = part
+                    .flat_map(|y| (0..line).map(move |byte| (byte, y)))
+                    .map(|(byte, y)| (0..8).fold(0, |bits, bit| bits << 1 | u8::from(black(byte * 8 + bit, y))));
+                press.out.pixels(1, width, rows);
+                press.out.op(op::MAKEPIXELARRAY);
+                if !press.is_x() {
+                    place(press);
+                }
+                press.out.op(op::MASKPIXEL);
+            });
+        }
         self.set.tile = kept;
+    }
+
+    /// The rows that are printed at once, and where they begin. GlobalView for X
+    /// prints as many as it has room for with a word more for each.
+    fn bands(&self, down: &Seen, width: u16, [part, whole]: Pitch) -> Vec<(std::ops::Range<usize>, i32)> {
+        const WORDS: usize = 8188;
+        let most = if self.is_x() { WORDS / (usize::from(width).div_ceil(16) + 1) } else { down.len.max(1) };
+        let tall = (part * METER) as f32 / whole as f32;
+        let bands = (0..down.len).step_by(most.max(1));
+        let bands = bands.map(|row| (down.first + row..down.first + (row + most).min(down.len), down.at + (row as f32 * tall).round_ties_even() as i32));
+        if down.len == 0 { vec![(down.first..down.first, down.at)] } else { bands.collect() }
     }
 }

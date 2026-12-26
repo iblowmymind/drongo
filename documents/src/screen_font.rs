@@ -50,6 +50,10 @@ impl Face {
         Face::classic(size, self.look)
     }
 
+    pub(super) fn is_classic(self) -> bool {
+        self.family == Face::classic(0, 0).family
+    }
+
     pub(super) fn of_size(self, size: u8) -> Face {
         Face { size, ..self }
     }

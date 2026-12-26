@@ -91,19 +91,25 @@ impl Press {
             return;
         }
         match *shape {
-            Shape::Line { from, to, line, ends } => pen(line, clip).draw(self, on(from), on(to), ends),
+            Shape::Line { from, to, line, ends } => pen(line, clip).alone(self, on(from), on(to), ends),
             Shape::Rectangle { area, line, fill } => {
                 let area = Area { x: area.x + x, y: area.y + y, ..area };
-                self.painted(area, clip, Paint::new(fill, self));
-                if let Some(line) = line {
-                    self.rectangle_line(area, line, clip);
-                }
+                let paint = Paint::new(fill, self);
+                self.apart(|press| {
+                    press.painted(area, clip, paint);
+                    if let Some(line) = line {
+                        press.rectangle_line(area, line, clip);
+                    }
+                });
             }
-            Shape::Triangle { corners, line, fill } => self.triangle(corners.map(on), clip, line, Paint::new(fill, self)),
+            Shape::Triangle { corners, line, fill } => {
+                let paint = Paint::new(fill, self);
+                self.apart(|press| press.triangle(corners.map(on), clip, line, paint));
+            }
             Shape::Mark { at, size, mark, hollow, color } => {
                 // Without colors it is black, not as dark as its color.
                 let color = if self.has_colors() { color } else { BLACK };
-                self.mark(on(at), size, mark, hollow, color, clip);
+                self.apart(|press| press.mark(on(at), size, mark, hollow, color, clip));
             }
             Shape::Ellipse { area, width, line, fill } => {
                 let ellipse = Ellipse { area: Area { x: area.x + x, y: area.y + y, ..area }, width, line };
@@ -201,17 +207,19 @@ impl Press {
             }
             Mark::Square => {
                 let area = Area { x: left, y: top, width: less, height: less };
-                self.painted(area, clip, paint);
-                self.rectangle_line(area, line, clip);
+                self.apart(|press| {
+                    press.painted(area, clip, paint);
+                    press.rectangle_line(area, line, clip);
+                });
             }
             Mark::Triangle => {
                 let corners = [Point { x: left + less / 2, y: top }, Point { x: left, y: top + less }, Point { x: left + less, y: top + less }];
-                self.triangle(corners, clip, Some(line), paint);
+                self.apart(|press| press.triangle(corners, clip, Some(line), paint));
             }
             Mark::Cross => {
                 let pen = Pen::new(1, Pattern::Solid, color, clip);
                 for (from, to) in [((left, top), (left + less, top + less)), ((left, top + less), (left + less, top))] {
-                    pen.draw(self, Point { x: from.0, y: from.1 }, Point { x: to.0, y: to.1 }, [End::Round; 2]);
+                    pen.alone(self, Point { x: from.0, y: from.1 }, Point { x: to.0, y: to.1 }, [End::Round; 2]);
                 }
             }
         }

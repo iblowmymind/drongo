@@ -210,13 +210,18 @@ struct Stroke<'a> {
 /// The outlines of what a round nib leaves along a path.
 pub(super) fn stroke(path: &Path, line: Line<'_>) -> Vec<Outline> {
     let nib = Nib::round(line.width);
-    if line.dashes.iter().sum::<f32>() > 0.0 {
-        return Dasher::pieces(path, line.dashes).iter().flat_map(|piece| along(piece, &nib, line)).collect();
+    if let Some(pieces) = dashes(path, line) {
+        return pieces.iter().flat_map(|piece| along(piece, &nib, line)).collect();
     }
     match path.steps[..] {
         [Step::Line(end)] if !path.closed => vec![straight([path.start, end], line)],
         _ => along(path, &nib, line),
     }
+}
+
+/// The dashes of a line that has any, as paths of their own.
+pub(super) fn dashes(path: &Path, line: Line<'_>) -> Option<Vec<Path>> {
+    (line.dashes.iter().sum::<f32>() > 0.0).then(|| Dasher::pieces(path, line.dashes))
 }
 
 fn along(path: &Path, nib: &Nib, Line { cap, join, .. }: Line<'_>) -> Vec<Outline> {
@@ -742,7 +747,7 @@ impl Dasher<'_> {
     fn line(&mut self, to: Spot) {
         let from = self.at;
         let way = minus(to, from);
-        let length = way[0].hypot(way[1]);
+        let length = root(dot(way, way));
         let begun = self.used;
         let spot = |used: f32| plus(from, times(way, (used - begun) / length));
         self.go(begun + length, |dasher, turn| match turn {
@@ -775,7 +780,7 @@ impl Dasher<'_> {
         if (sharpness - 0.5).abs() <= NEAR || halvings == 0 {
             return self.bezier([from, toward(from, PART * sharpness), toward(to, PART * sharpness), to]);
         }
-        let next = (1.0 / (1.0 + (2.0 * (1.0 - sharpness)).sqrt())).min(0.99999);
+        let next = (1.0 / (1.0 + root(2.0 * (1.0 - sharpness)))).min(0.99999);
         self.conic(toward(from, sharpness), toward(middle(from, to), sharpness), next, halvings - 1);
         self.conic(toward(to, sharpness), to, next, halvings - 1);
     }
@@ -820,6 +825,26 @@ impl Dasher<'_> {
     }
 }
 
+/// The square root as GlobalView for X works it out: a first guess by the number's
+/// highest bits, made better twice. It is off in the last places, and long dashed
+/// lines show it.
+pub(super) fn root(x: f32) -> f32 {
+    const GUESSES: [u32; 32] = [
+        0x3f37_c320, 0x3f3d_41c0, 0x3f42_9860, 0x3f47_ca60, 0x3f4c_da80, 0x3f51_cc00, 0x3f56_9f40, 0x3f5b_5800,
+        0x3f5f_f700, 0x3f64_7e40, 0x3f68_eec0, 0x3f6d_4a00, 0x3f71_9100, 0x3f75_c540, 0x3f79_e700, 0x3f7d_f7c0,
+        0x3f81_f0a0, 0x3f85_d320, 0x3f89_9960, 0x3f8d_4600, 0x3f90_da80, 0x3f94_5900, 0x3f97_c2c0, 0x3f9b_1980,
+        0x3f9e_5e20, 0x3fa1_91a0, 0x3fa4_b540, 0x3fa7_ca00, 0x3faa_d040, 0x3fad_c900, 0x3fb0_b580, 0x3fb3_9540,
+    ];
+    if x < f32::MIN_POSITIVE {
+        return 0.0;
+    }
+    let bits = x.to_bits();
+    // Half the exponent goes on top of the guess for the rest.
+    let guess = f32::from_bits(GUESSES[(bits >> 19 & 31) as usize] + (bits >> 24 << 23) - (63 << 23));
+    let better = (x / guess + guess) / 2.0;
+    (x / better + better) / 2.0
+}
+
 /// How long a curve is, about, and how unevenly it goes on.
 fn speed([a, b, c, d]: [Spot; 4]) -> [f32; 2] {
     const PLACES: u8 = 6;
@@ -832,7 +857,7 @@ fn speed([a, b, c, d]: [Spot; 4]) -> [f32; 2] {
         let square = dot(way, way);
         (least, most) = (least.min(square), most.max(square));
     }
-    let (least, most) = (least.sqrt(), most.sqrt());
+    let (least, most) = (root(least), root(most));
     [(most + least) * 1.5, (most - least) * 1.5]
 }
 

@@ -127,6 +127,16 @@ impl Pen {
         }
     }
 
+    /// The same for a line that is no part of something else.
+    pub fn alone(&self, press: &mut Press, from: Point, to: Point, ends: [End; 2]) {
+        if press.is_x() && self.width != 0 {
+            self.set(press);
+            press.aside(|press| self.draw(press, from, to, ends));
+        } else {
+            self.draw(press, from, to, ends);
+        }
+    }
+
     /// A line between two points that has its ends. A double line too thin
     /// for three is not there.
     pub fn draw(&self, press: &mut Press, from: Point, to: Point, ends: [End; 2]) {
@@ -291,8 +301,12 @@ impl Press {
         pen.set(self);
         let half = if pen.pattern == Pattern::Double { 3 * pen.width } else { pen.width } / 2;
         let Window { first, last } = pen.window;
-        let least = |at: i32, first: i32| if at >= first { at.max(first + half) } else { at };
-        let most = |at: i32, last: i32| if at <= last { at.min(last - half) } else { at };
+        /// GlobalView for X lets half a line of one point at the left and the top
+        /// be cut off, and stays as much farther from the right and the bottom.
+        const HALF_POINT: i32 = 17;
+        let (before, after) = if self.is_x() { (0, half + HALF_POINT) } else { (half, half) };
+        let least = |at: i32, first: i32| if at >= first { at.max(first + before) } else { at };
+        let most = |at: i32, last: i32| if at <= last { at.min(last - after) } else { at };
         let (left, top) = place((area.x, area.y));
         let (right, bottom) = place((area.x + area.width, area.y + area.height));
         let (left, top, right, bottom) = (least(left, first.0), least(top, first.1), most(right, last.0), most(bottom, last.1));
@@ -326,7 +340,9 @@ impl Press {
         match (border.edge, border.inside) {
             (Edge::Button, _) => self.button(border, clip),
             (Edge::Frame | Edge::TableFrame, inside) => {
-                self.black();
+                if !self.is_x() {
+                    self.black();
+                }
                 let Area { x, y, width, height } = area;
                 // The middle of the line, as near as whole points allow.
                 let half = if inside == Inside::Text { border.thickness() / 2 } else { 0 };
@@ -341,7 +357,7 @@ impl Press {
                 let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + width, y }]);
                 let [right, left] = [x + width, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
                 for [from, to] in [top, bottom, right, left] {
-                    pen.draw(self, from, to, [End::Square; 2]);
+                    pen.alone(self, from, to, [End::Square; 2]);
                 }
             }
         }
@@ -365,7 +381,7 @@ impl Press {
             [(x, y + cut), (x, bottom - cut)],
             [(x, y + cut), (x + cut, y)],
         ] {
-            pen.draw(self, Point { x: ax, y: ay }, Point { x: bx, y: by }, [End::Round; 2]);
+            pen.alone(self, Point { x: ax, y: ay }, Point { x: bx, y: by }, [End::Round; 2]);
         }
     }
 
@@ -375,6 +391,6 @@ impl Press {
             return;
         }
         let (x, y) = rule.end();
-        Pen::new(rule.stroke.width, rule.stroke.pattern, rule.stroke.color, rule.framed.unwrap_or(clip)).draw(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
+        Pen::new(rule.stroke.width, rule.stroke.pattern, rule.stroke.color, rule.framed.unwrap_or(clip)).alone(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
     }
 }

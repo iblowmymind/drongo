@@ -635,6 +635,8 @@ impl<I: Imager> Drawing<'_, '_, I> {
         let width = self.width();
         // A line of two ends is made longer or shorter in the window, a curve in the drawing.
         let scale = if single { self.view.scale } else { 1.0 };
+        // The last end goes on from where the first one went.
+        let mut gone = None;
         let reach = [0, 1].map(|i| {
             let further = match (looks[i].look, tip(looks[i].look)) {
                 (0, _) if width > I::LEAST => scale * self.looks.outline.width / 2.0,
@@ -643,7 +645,9 @@ impl<I: Imager> Drawing<'_, '_, I> {
             };
             if single {
                 let [end, beside] = [ends[i], beside[i]].map(|place| self.view.shown(place));
-                self.inside(further_on(end, beside, further))
+                let on = further_on(end, gone.unwrap_or(beside), further);
+                gone = Some(on);
+                self.inside(on)
             } else {
                 let from = match centers[i] {
                     // An arc's end goes on aslant: the workstation takes the
@@ -744,20 +748,49 @@ impl<I: Imager> Drawing<'_, '_, I> {
     /// screen and above it on paper.
     fn rectangle(&mut self, a: Place, b: Place, border: fn(f32) -> f32, held: Option<Held>) {
         let (below, above) = if I::PAPER { (None, held) } else { (held, None) };
-        self.boxed([a, b], border, below);
+        if I::LINED && above.is_some() {
+            let style = std::mem::replace(&mut self.looks.outline.style, Style::None);
+            self.boxed([a, b], border, below);
+            self.looks.outline.style = style;
+            if self.drawn() {
+                self.stroke(&self.sides([a, b]), Cap::Flat, Join::Corner);
+            }
+        } else {
+            self.boxed([a, b], border, below);
+        }
         self.hold(above);
     }
 
-    fn boxed(&mut self, [a, b]: [Place; 2], border: fn(f32) -> f32, held: Option<Held>) {
-        let [a, b] = [self.view.at(a), self.view.at(b)];
+    /// The line around a box between two corners.
+    fn sides(&self, corners: [Place; 2]) -> Path<I::Spot> {
+        let [a, b] = corners.map(|corner| self.view.at(corner));
+        let [x, y, right, bottom] = [a[0].min(b[0]), a[1].min(b[1]), a[0].max(b[0]), a[1].max(b[1])];
+        let mut corners = [[x, bottom], [x, y], [right, y], [right, bottom]];
+        corners.rotate_left(I::FIRST);
+        if I::LINED {
+            corners[3] = [0, 1].map(|i| corners[0][i] + corners[2][i] - corners[1][i]);
+        }
+        let corners = corners.map(|at| I::spot(at, [0.0; 2]));
+        Path::closed(corners[0], &corners[1..])
+    }
+
+    /// The same as GlobalView for X dashes it on paper: from the lower right
+    /// corner around to it, the last corner worked out from the others.
+    fn dashed_sides(&self, corners: [Place; 2]) -> Path<I::Spot> {
+        let [a, b] = corners.map(|corner| self.view.at(corner));
+        let [x, y, right, bottom] = [a[0].min(b[0]), a[1].min(b[1]), a[0].max(b[0]), a[1].max(b[1])];
+        let corners = [[right, bottom], [x, bottom], [x, y], [right + x - x, bottom + y - bottom]].map(|at| I::spot(at, [0.0; 2]));
+        Path { closed: false, ..Path::closed(corners[0], &corners[1..]) }
+    }
+
+    fn boxed(&mut self, places: [Place; 2], border: fn(f32) -> f32, held: Option<Held>) {
+        let [a, b] = places.map(|place| self.view.at(place));
         let (x, y) = (a[0].min(b[0]), a[1].min(b[1]));
         let (width, height) = ((a[0] - b[0]).abs(), (a[1] - b[1]).abs());
         let style = self.looks.outline.style;
         if style == Style::Dashed {
-            let (right, bottom) = (a[0].max(b[0]), a[1].max(b[1]));
-            let mut corners = [[x, bottom], [x, y], [right, y], [right, bottom]].map(|at| I::spot(at, [0.0; 2]));
-            corners.rotate_left(I::FIRST);
-            return self.around(&Path::closed(corners[0], &corners[1..]), Cap::Flat, Join::Corner, held);
+            let sides = if I::LINED { self.dashed_sides(places) } else { self.sides(places) };
+            return self.around(&sides, Cap::Flat, Join::Corner, held);
         }
         let thick = if self.looks.outline.width == 0.0 { 0.0 } else { border(self.width()) };
         let half = thick / 2.0;
@@ -772,11 +805,9 @@ impl<I: Imager> Drawing<'_, '_, I> {
         self.hold(held);
         if style == Style::Whole && thick > 0.0 {
             let (left, top) = (x - half, y - half);
-            self.imager.rectangle([left, top], [width + thick, thick], ink);
-            self.imager.rectangle([left, top + height], [width + thick, thick], ink);
-            let (from, len) = if I::PAPER { (top, height + thick) } else { (y + half, height - thick) };
-            self.imager.rectangle([left, from], [thick, len], ink);
-            self.imager.rectangle([left + width, from], [thick, len], ink);
+            let (across, up) = ([width + thick, thick], if I::PAPER { height + thick } else { height - thick });
+            let from = if I::PAPER { top } else { y + half };
+            self.imager.edges([[[left, top], across], [[left, top + height], across], [[left, from], [thick, up]], [[left + width, from], [thick, up]]], ink);
         }
     }
 
@@ -794,7 +825,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
             return;
         }
         let [x, y] = self.view.at(at);
-        let size = if width == 0.0 { 0.0 } else { (self.view.scale * width).max(I::LEAST) };
+        let size = if width == 0.0 { I::POINT } else { (self.view.scale * width).max(I::LEAST) };
         let corner = [x - size / 2.0, y - size / 2.0];
         let mut ink = Ink::Line(shade);
         if look == 0 || size < 3.0 * I::LEAST {

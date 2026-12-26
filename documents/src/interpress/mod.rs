@@ -6,6 +6,7 @@ mod conic;
 mod dashes;
 mod equation;
 pub(super) mod figure;
+mod flat;
 mod image;
 mod imager;
 pub(super) mod master;
@@ -16,19 +17,22 @@ mod shape;
 #[cfg(test)]
 mod tests;
 mod typeface;
+mod x_imager;
 
 pub(super) use master::op;
 
+use super::frame::{Edge, Inside};
 use super::image::IMAGE_COLOR;
 use super::layout::{shown, Layout, Line, Marked, Placed, Role};
 use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
-use super::text::{Style, Underline};
+use super::text::{Form, Style, Underline};
 use super::imager::Shade;
 use super::stroke::{Area, BLACK};
 use super::{Document, Framed, Held, Resources, Result, Size};
 pub(super) use press::Ends;
-use press::{Correct, Press};
+use flat::Flat;
+use press::{Correct, Press, Writer};
 
 /// What a master says of itself, and which pages it has.
 #[derive(Debug, Clone, Copy)]
@@ -55,7 +59,12 @@ pub(super) fn micas(points: i32) -> i32 {
 impl Document {
     /// The whole document as an Interpress master.
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
-        let mut press = Press::new(printing, self.text.tones().to_vec(), self.text.styles.iter().map(|s| s.face));
+        let writer = match (self.text.form, printing.colors) {
+            // How GlobalView for X writes a master in color has not been seen.
+            (Form::Short | Form::Words, _) | (Form::Bytes, Colors::All) => Writer::Windows,
+            (Form::Bytes, Colors::Black) => Writer::X(Flat::default()),
+        };
+        let mut press = Press::new(writer, printing, self.text.tones().to_vec(), self.text.styles.iter().map(|s| (s.face, s.language)));
         for n in 0..self.pages() {
             let size = self.page_size(n)?;
             let layout = |further: usize| Layout::new(&self.text, resources, (usize::from(self.pages[n].number) + further).to_string(), self.zone.is_older());
@@ -70,7 +79,8 @@ impl Document {
 
     fn print_sheet(&self, press: &mut Press, layout: &Layout<'_>, size: Size, sheet: Sheet) -> Result<()> {
         press.page(size.width, size.height);
-        for (item, clip) in sheet {
+        let mut items = sheet.into_iter().peekable();
+        while let Some((item, clip)) = items.next() {
             if clip.is_empty() && !matches!(item, Item::Text(_)) {
                 continue;
             }
@@ -83,8 +93,20 @@ impl Document {
                 }
                 Item::Begins => press.above(true),
                 Item::Ends => press.above(false),
-                Item::Background { area, border, color } => press.background(area, border, clip, color),
+                Item::Background { area, border, color } => {
+                    let around = items.next_if(|(next, _)| matches!(next, Item::Border(border) if border.inside == Inside::Text && matches!(border.edge, Edge::Frame | Edge::TableFrame)));
+                    if area.misses(clip) && press.is_x() {
+                        continue;
+                    }
+                    press.apart(|press| {
+                        press.background(area, border, clip, color);
+                        if let Some((Item::Border(border), clip)) = around.filter(|(_, clip)| !clip.is_empty()) {
+                            press.border(&border, clip);
+                        }
+                    });
+                }
                 Item::Caption(area) => press.caption(area),
+                Item::Border(border) if matches!(border.edge, Edge::Frame | Edge::TableFrame) && !border.area.misses(clip) => press.apart(|press| press.border(&border, clip)),
                 Item::Border(border) => press.border(&border, clip),
                 Item::Rule(rule) => press.table_rule(&rule, clip),
                 Item::Shape { shape, x, y } => press.shape(&shape, (x, y), clip),
@@ -93,13 +115,17 @@ impl Document {
                         press.image(&standing, framed.color);
                     }
                 }
-                Item::Illustration { area, drawn } => press.illustration(area, &mut |imager| {
-                    let corner = imager.corner();
-                    self.illustrations.print(imager, corner, drawn, &mut |press, held| {
+                Item::Illustration { area, drawn } => {
+                    let show = &mut |press: &mut Press, held| {
                         // What is not there leaves its place empty.
                         let _ = self.print_held(press, layout, held, area);
-                    });
-                }),
+                    };
+                    if press.is_x() {
+                        press.x_illustration(area, &mut |imager| self.illustrations.print(imager, imager.corner(), drawn, show));
+                    } else {
+                        press.illustration(area, &mut |imager| self.illustrations.print(imager, imager.corner(), drawn, show));
+                    }
+                }
                 Item::Equation(number, corner) => self.print_equation(press, layout, number, corner)?,
                 Item::Corner(..) | Item::Grid(..) => {}
             }
@@ -122,9 +148,11 @@ impl Document {
                     press.text(&block, layout)?;
                 } else {
                     for line in layout.block(&block)?.iter().filter(|line| block.x >= clip.x && line.top >= clip.y && line.top <= clip.y + clip.height) {
-                        press.line(line, block.x);
+                        press.line(line, block.x, false);
                     }
-                    press.warn("Text frame extends outside an Illustrator frame and will not print ");
+                    if !press.is_x() {
+                        press.warn("Text frame extends outside an Illustrator frame and will not print ");
+                    }
                 }
             }
             Held::Image { node, area } => {
@@ -162,22 +190,25 @@ impl Press {
     /// A frame's text prints lines until one ends below its block.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
         let bottom = if block.holder == Holder::Frame { block.y + block.size.height } else { i32::MAX };
-        for line in layout.block(block)?.iter().take_while(|line| line.top <= bottom) {
+        let lines = layout.block(block)?;
+        for line in lines.iter().take_while(|line| line.top <= bottom) {
             if line.paper.lost {
                 if let Some(width) = line.paper.width {
                     self.measure(width);
                 }
                 break;
             }
-            self.line(line, block.x);
+            self.line(line, block.x, lines.len() == 1 && !block.breaks);
         }
         Ok(())
     }
 
-    fn line(&mut self, line: &Line<'_>, left: i32) {
+    /// `alone` is a line without which its block, which ends here, has none.
+    fn line(&mut self, line: &Line<'_>, left: i32, alone: bool) {
         let x = micas(left);
         let paper = &line.paper;
-        self.place(x + paper.shift + paper.begin, micas(line.baseline));
+        self.evenly();
+        self.line_at(x + paper.shift + paper.begin, micas(line.baseline));
         let after = line.characters.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         self.characters(line, 0..after, left);
         if let Some(width) = paper.width {
@@ -185,11 +216,17 @@ impl Press {
         } else {
             self.characters(line, after..usize::MAX, left);
         }
+        if self.is_x() {
+            if !alone && line.characters.is_empty() && line.paper.looks.first().is_some_and(|look| look.ruled) {
+                self.begin_rule();
+            }
+            self.rule_like(None);
+        }
         // The looks of what the line went over behind its last character.
         // They are lost where fitting the line to its width ends.
         let len = line.characters.len();
         for look in line.paper.looks.iter().filter(|look| look.before >= len && (paper.width.is_none() || len == 0)) {
-            self.look(look.face, micas(look.raised));
+            self.look((look.face, look.language), micas(look.raised));
         }
     }
 
@@ -203,7 +240,7 @@ impl Press {
                 if look.fresh && look.raised != 0 {
                     self.show();
                 }
-                self.look(look.face, micas(look.raised));
+                self.look((look.face, look.language), micas(look.raised));
             }
             let first = &line.characters[next];
             if first.role == Role::Dot {
@@ -252,7 +289,7 @@ impl Press {
             });
         }
         for look in looks {
-            self.look(look.face, micas(look.raised));
+            self.look((look.face, look.language), micas(look.raised));
         }
     }
 
@@ -275,6 +312,10 @@ impl Press {
 
     /// Puts out what has this style with the lines under and through it.
     fn ruled(&mut self, style: &Style, put: impl FnOnce(&mut Press)) {
+        if self.is_x() {
+            self.rule_like(Some((style.face, style.underline, style.strikeout)));
+            return put(self);
+        }
         let ruled = style.ruled();
         if ruled {
             self.begin_rule();
