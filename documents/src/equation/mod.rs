@@ -12,7 +12,7 @@ use super::stroke::Area;
 use super::text::BLACK;
 use super::zone::Ref;
 use super::{word, words, DocumentError, Result};
-use symbol::{pixels, MICAS, RULES};
+use symbol::{pixels, MICAS};
 pub(super) use symbol::{Mark, Measure, Symbol};
 use std::collections::HashSet;
 
@@ -78,6 +78,8 @@ pub(super) enum Piece {
     Symbol(Measure, Point),
     /// The line over what a root is of.
     Over(Area),
+    /// A field with nothing in it, which only the screen shows.
+    Empty(Area),
     /// The slash of a fraction, from the lower left to the upper right.
     Slash { area: Area, thick: i32 },
 }
@@ -88,6 +90,13 @@ impl Piece {
         match *self {
             Piece::Text(..) => {}
             Piece::Over(area) => picture.fill(area, BLACK),
+            Piece::Empty(area) => {
+                for y in area.y..area.y + area.height {
+                    for x in (area.x..area.x + area.width).filter(|x| (x + y) % 2 == 0) {
+                        picture.set(x, y, BLACK);
+                    }
+                }
+            }
             Piece::Slash { area, .. } => thin(picture, Point { x: area.x, y: area.y + area.height - 1 }, Point { x: area.x + area.width - 1, y: area.y }),
             Piece::Symbol(symbol, at) => {
                 if let Symbol::Across | Symbol::Down = symbol.symbol {
@@ -106,7 +115,7 @@ impl Piece {
                     None | Some((Mark::None, _)) => {}
                     Some((Mark::Ring, across)) => ring(picture, middle, across / 2),
                     Some((Mark::Slash, across)) => {
-                        let [right, up] = [0.866, 0.5].map(|way: f32| ((way * across as f32) as i32 + 1) / 2);
+                        let [right, up] = [0.866, 0.5].map(|way: f32| ((way * across as f32).round() as i32 + 1) / 2);
                         thin(picture, Point { x: middle.x - right, y: middle.y + up }, Point { x: middle.x + right, y: middle.y - up });
                     }
                 }
@@ -119,7 +128,8 @@ impl Piece {
 fn thin(picture: &mut Picture, from: Point, to: Point) {
     let (across, up) = (to.x - from.x, from.y - to.y);
     let long = across.max(up).max(1);
-    let part = |n: i32, of: i32| ((2 * i64::from(n) * i64::from(of) + i64::from(long)) / (2 * i64::from(long))) as i32;
+    // What is halfway between two stays with the one it comes from.
+    let part = |n: i32, of: i32| ((2 * i64::from(n) * i64::from(of) + i64::from(long) - 1) / (2 * i64::from(long))) as i32;
     for n in 0..=long {
         picture.set(from.x + part(n, across), from.y - part(n, up), BLACK);
     }
@@ -287,6 +297,13 @@ impl<'a> Walk<'a> {
                 0 => Ok(()),
                 inner => self.part(inner, corner, deeper),
             },
+            20 if part.word(13)? & 0x8000 == 0 => {
+                if unit == Unit::Pixels {
+                    let [width, height] = [part.width, part.height].map(|size| (pixels(size) - 2).max(0));
+                    self.pieces.push(Piece::Empty(Area { x: corner.x + 1, y: corner.y + 1, width, height }));
+                }
+                Ok(())
+            }
             20 => self.row(&part, corner, deeper),
             23 => {
                 let [(upper, over), (lower, under)] = [self.needed(&part, 10)?, self.needed(&part, 11)?];
@@ -410,7 +427,7 @@ impl<'a> Walk<'a> {
         const LEAST: i32 = 70;
         let (columns, rows) = (usize::from(block.word(10)?), usize::from(block.word(11)?));
         let table = self.equations.node(block.word(16)?)?;
-        // The columns, then each row's parts and the row itself.
+        // The columns and the first row itself, then each row's parts and the row after it.
         let entry = |row: usize, column: usize| word(table, (row * (columns + 1) + column) * 2);
         let mut cells = Vec::new();
         for row in 1..=rows {
@@ -423,7 +440,7 @@ impl<'a> Walk<'a> {
         let mut top = 0;
         for row in 0..rows {
             let of = &cells[row * columns..(row + 1) * columns];
-            let looks = entry(row + 1, columns)?;
+            let looks = entry(row, columns)?;
             let on_axis = looks & 0x8000 != 0;
             let above = of.iter().map(|(_, p)| p.axis).max().unwrap_or(0);
             let high = if on_axis { above + of.iter().map(|(_, p)| p.below()).max().unwrap_or(0) } else { of.iter().map(|(_, p)| p.height).max().unwrap_or(0).max(LEAST) };
@@ -477,10 +494,12 @@ impl<'a> Walk<'a> {
     fn root(&mut self, part: &Part<'_>, corner: Point, depth: usize) -> Result<()> {
         /// No root is lower on the screen.
         const LEAST: i32 = 282;
+        /// How thick its line is, by its weight.
+        const THICK: [i32; 4] = [18, 36, 71, 141];
         let (radicand, of) = self.needed(part, 10)?;
         let looks = part.word(12)?;
         let weight = looks & 0x7FFF;
-        let thick = RULES[usize::from(weight & 3)];
+        let thick = THICK[usize::from(weight & 3)];
         let gap = part.long(14)?;
         let needed = thick + (gap + of.height).max(0);
         let sign = self.measure(Symbol::Root, if self.unit == Unit::Pixels { needed.max(LEAST) } else { needed }, weight);
@@ -513,10 +532,10 @@ impl<'a> Walk<'a> {
                 self.part(radicand, Point { x: corner.x + nearest(inner.0), y: corner.y + nearest(inner.1) }, depth)
             }
             Unit::Micas => {
-                /// The line begins in the hook.
+                /// The line begins in the hook, and what is under it goes along.
                 const IN: i32 = 16;
                 self.pieces.push(Piece::Over(Area { x: from.x + sign.across - IN, y: from.y, width: inside + of.width + IN, height: thick }));
-                self.part(radicand, moved(inner), depth)
+                self.part(radicand, moved((inner.0 - IN, inner.1)), depth)
             }
         }
     }

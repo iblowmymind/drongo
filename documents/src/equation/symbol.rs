@@ -60,7 +60,7 @@ impl Symbol {
 
     /// How the symbol is put together when it is large. Two have no pieces.
     fn made(self) -> Option<Made> {
-        const BRACE: [(i32, i32); 4] = [(9, 314), (18, 643), (9, 314), (4, 118)];
+        const BRACE: [(i32, i32); 4] = [(9, 329), (18, 643), (9, 329), (4, 118)];
         const BRACKET: [(i32, i32); 4] = [(18, 643), (6, 220), (18, 643), (6, 220)];
         const PARENTHESIS: [(i32, i32); 4] = [(18, 643), (7, 228), (18, 643), (7, 228)];
         const LYING_BRACE: [(i32, i32); 4] = [(9, 322), (19, 643), (9, 322), (4, 110)];
@@ -120,7 +120,7 @@ const SINGLE: i32 = 36;
 /// Nothing is higher or wider, in micas. It is more than any paper is.
 const LARGEST: i32 = 1 << 17;
 /// How thick a rule is, by its weight.
-pub(crate) const RULES: [i32; 4] = [35, 70, 106, 141];
+const RULES: [i32; 4] = [35, 70, 106, 141];
 const CLASSIC: u16 = 1;
 const LARGE: u16 = 216;
 const LARGER: u16 = 217;

@@ -23,6 +23,7 @@ impl Document {
                         press.text(&block, layout)?;
                     }
                 }
+                Piece::Empty(_) => {}
                 Piece::Symbol(symbol, at) => press.symbol(&symbol, at),
                 Piece::Over(area) => {
                     let y = area.y + area.height / 2;
@@ -83,8 +84,8 @@ impl Press {
                 const FAR: i32 = 9;
                 let (above, below) = ((x, y - across / 2), (x, y + across / 2));
                 self.move_to(above);
-                self.conic_to([x + FAR * across, y, below.0, below.1], (1, 2 * FAR));
-                self.conic_to([x - FAR * across, y, above.0, above.1], (1, 2 * FAR));
+                self.conic_to([x + FAR * across, y, below.0, below.1], (1, 2 * FAR + 1));
+                self.conic_to([x - FAR * across, y, above.0, above.1], (1, 2 * FAR + 1));
             }
             Mark::Slash => {
                 let [right, up] = [0.866, 0.5].map(|way: f32| ((way * across as f32).round() as i32 + 1) / 2);

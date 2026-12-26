@@ -1,4 +1,5 @@
 use super::*;
+use crate::Size;
 
 /// A zone of equations. A part is named by where it begins.
 struct Zone(Vec<u16>);
@@ -61,12 +62,12 @@ pub(in super::super) fn every_part() -> Vec<u16> {
         let limits = [zone.text((100, 200), 30), zone.text((100, 200), 31), zone.text((100, if number < 4 { 2200 } else { 200 }), 32)];
         parts.push(zone.part(31, (900, 2500), &[limits[0], limits[1], limits[2], 20, 20, 20, 1, number, 0, 0x2000]));
     }
-    let table = zone.node(&[0, 1, 0, 0, 0, 0, text(), 0, text(), 0, 0x8000, 0]);
+    let table = zone.node(&[0, 1, 0, 0, 0x8000, 0, text(), 0, text(), 0]);
     parts.push(zone.part(27, (900, 1500), &[2, 1, 100, 0, 100, 0, table, 0, 0, 0]));
     for pair in parts.windows(2) {
         zone.follow(pair[0], pair[1]);
     }
-    let row = zone.part(20, (9000, 2500), &[parts[0], 0, 0, 0, 10, 0]);
+    let row = zone.part(20, (9000, 2500), &[parts[0], 0, 0, 0x8000, 10, 0]);
     let all = zone.part(19, (9000, 2500), &[row]);
     zone.0[HEAD] = all;
     zone.0
@@ -112,7 +113,7 @@ fn parts_in_a_row_have_their_axes_in_one_line() {
     let mut zone = Zone::new();
     let (low, high) = (zone.text((350, 350), 1), zone.text((350, 1400), 2));
     zone.follow(low, high);
-    let row = zone.part(20, (770, 1400), &[low, high, 2, 0, 70, 0]);
+    let row = zone.part(20, (770, 1400), &[low, high, 2, 0x8000, 70, 0]);
     assert_eq!(texts(&zone.pieces(row, Unit::Pixels)), [(1, 0, 15), (2, 12, 0)]);
 }
 
@@ -120,7 +121,7 @@ fn parts_in_a_row_have_their_axes_in_one_line() {
 fn a_part_that_is_in_itself_ends_the_equation() {
     let mut zone = Zone::new();
     let text = zone.text((350, 350), 1);
-    let row = zone.part(20, (350, 350), &[text, 0, 0, 0, 0, 0]);
+    let row = zone.part(20, (350, 350), &[text, 0, 0, 0x8000, 0, 0]);
     zone.follow(text, row);
     assert_eq!(texts(&zone.pieces(row, Unit::Pixels)), [(1, 0, 0)]);
 }
@@ -146,5 +147,32 @@ fn the_line_of_a_root_goes_on_over_all_that_is_under_it() {
     let line = |unit| zone.pieces(root, unit).iter().find_map(|piece| if let Piece::Over(area) = piece { Some((area.x + area.width, area.height)) } else { None }).unwrap();
     assert_eq!(line(Unit::Pixels), (29, 1));
     // The hook is as wide as the fonts say, which are not there.
-    assert_eq!(line(Unit::Micas), (770, 35));
+    assert_eq!(line(Unit::Micas), (770, 18));
+}
+
+#[test]
+fn a_block_has_all_its_rows_and_each_is_laid_out_by_the_word_before_it() {
+    let mut zone = Zone::new();
+    let texts_of = [(1, 350), (2, 700), (3, 700), (4, 350)].map(|(n, height)| zone.text((350, height), n));
+    let [a, b, c, d] = texts_of;
+    // The first row has its axes in one line, the second its tops.
+    let table = zone.node(&[0, 0, 0, 0, 0x8000, 0, a, 0, b, 0, 0, 0, c, 0, d, 0]);
+    let block = zone.part(27, (770, 1470), &[2, 2, 70, 0, 70, 0, table, 0, 0, 0]);
+    assert_eq!(texts(&zone.pieces(block, Unit::Micas)), [(1, 0, 175), (2, 420, 0), (3, 0, 770), (4, 420, 770)]);
+}
+
+#[test]
+fn a_field_with_nothing_in_it_is_gray_on_the_screen_only() {
+    let mut zone = Zone::new();
+    let field = zone.part(20, (280, 280), &[0, 0, 0, 0x1000, 0, 0]);
+    assert!(matches!(zone.pieces(field, Unit::Pixels)[..], [Piece::Empty(Area { x: 1, y: 1, width: 6, height: 6 })]));
+    assert!(zone.pieces(field, Unit::Micas).is_empty());
+}
+
+#[test]
+fn a_line_of_even_slope_stays_a_step_before_it_rises() {
+    let mut picture = Picture::new(Size { width: 10, height: 6 });
+    thin(&mut picture, Point { x: 1, y: 5 }, Point { x: 9, y: 1 });
+    let rows: Vec<usize> = (1..=9).map(|x| (0..6).find(|&y| picture.pixels[y * 10 + x] == BLACK).unwrap()).collect();
+    assert_eq!(rows, [5, 5, 4, 4, 3, 3, 2, 2, 1]);
 }

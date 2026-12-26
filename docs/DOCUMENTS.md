@@ -123,15 +123,17 @@ GVWin 2.2 prints each document to Drongo, in black and white and again with its 
 
 ### Equations
 
-The six equations of Xerox's sample are the same in XWS 3.2 pixel for pixel. GVWin 2.2 prints them to Drongo, and its masters, in black and white and in color, are the same as ours in every operator and number; the one XWS prints has every text, symbol and line of them in the same font and place, but leaves out how much wider the spaces of a line are and parts its strings in other places, and on paper no dot is farther than 4 from one of ours. An equation made in GVWin 2.2 is the same on its screen. They hold fractions, raised and lowered parts, sums, integrals, parentheses and braces. Roots, blocks of rows and columns, slanted fractions, brackets above and below, integrals with a ring or a slash and symbols higher than 36 points are drawn from the application's code and not compared yet.
+The six equations of Xerox's sample are the same in XWS 3.2 pixel for pixel. GVWin 2.2 prints them to Drongo, and its masters, in black and white and in color, are the same as ours in every operator and number; the one XWS prints has every text, symbol and line of them in the same font and place, but leaves out how much wider the spaces of a line are and parts its strings in other places, and on paper no dot is farther than 4 from one of ours. An equation made in GVWin 2.2 is the same on its screen. They hold fractions, raised and lowered parts, sums, integrals, parentheses and braces.
 
-| Came with | Black and white | Identical | Color, so far | Identical |
+A document of our own made in XWS 3.2 holds roots with and without a degree, one in another's place, blocks of rows and columns, slanted fractions, high brackets, braces and parentheses, bars beside and above, products, unions and integrals with a ring and with a slash. Its page is the same on the screen of XWS 3.2 pixel for pixel, the gray squares of fields with nothing in them included, and the same as GVWin 2.2 prints it in black and white in every operator and number but one: the ring is two curves in ours, where GVWin follows the same curves in short straight lines. Braces and brackets lying above or below, and parts to the lower left of what they stand at, are drawn from the application's code and not compared yet.
+
+| Came with | Black and white | Identical | Color | Identical |
 |---|---|---|---|---|
 | VP 2.0, with Pro Illustrator 2.0 | 184 | 182 | 184 | 182 |
 | XWS 3.x | 333 | 311 | 333 | 312 |
 | GVWin 1.x | 217 | 217 | 217 | 217 |
 | GVWin 2.x | 172 | 172 | 172 | 172 |
-| GVX 1.x | 197 | 197 | 195 | 195 |
+| GVX 1.x | 197 | 197 | 197 | 197 |
 | GVX 2.x | 88 | 88 | 88 | 88 |
 
 Star 5's documents are of another kind of file, which Drongo does not read yet.
