@@ -2421,3 +2421,21 @@ fn a_quarter_of_an_ellipse_ends_on_its_axis_whatever_its_end_says() {
     arc.trace([10.0, 0.0], [10.0, 20.000_01], |_, end, _| ends.push(end));
     assert_eq!(ends, [[20.0, 10.0], [10.0, 20.0]]);
 }
+
+#[test]
+fn a_quarter_of_an_ellipse_that_begins_at_an_axis_ends_on_the_next_one_too() {
+    let arc = arc::Arc::new([[0.0, 0.0], [0.0, 20.0], [20.0, 20.0]], arc::Way::Up);
+    let mut ends = Vec::new();
+    arc.trace([10.0, 20.0], [0.000_01, 10.0], |_, end, _| ends.push(end));
+    assert_eq!(ends.last(), Some(&[0.0, 10.0]));
+}
+
+#[test]
+fn on_globalview_for_x_a_pixel_at_a_side_s_middle_goes_by_the_last_digits() {
+    let line = pen::Line { width: 5.017_600_5, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[] };
+    let path = pen::Path { start: [84.000_18, 365.000_1], steps: vec![pen::Step::Line([83.999_94, 395.0])], closed: false };
+    let last = |outlines: &[nib::Outline], row: i32| nib::runs(outlines, row..row + 1).iter().map(|run| (run.from, run.to)).collect::<Vec<_>>();
+    assert_eq!(last(&nib::stroke(&path, line), 81), [(387, 395)]);
+    let round = pen::Path { start: [199.000_09, 207.0], steps: vec![pen::Step::Conic([199.000_09, 219.0], [211.000_09, 219.0], 0.414_213)], closed: false };
+    assert_eq!(last(&nib::stroke(&round, pen::Line { width: 1.350_000_1, ..line }), 210).last().map(|run| run.1), Some(220));
+}

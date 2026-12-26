@@ -182,7 +182,7 @@ impl Arc {
         let end = if part == Part::First { self.ends(quarter)[1] } else { end };
         if tiny(cos, NEAR) || tiny(1.0 - sin, NEAR) {
             // A whole quarter ends on its axis, a digit beside the given end.
-            return conic(self.corners[quarter], if part == Part::Within { end } else { self.ends(quarter)[1] }, QUARTER);
+            return conic(self.corners[quarter], self.ends(quarter)[1], QUARTER);
         }
         if tiny(sin, EMPTY) {
             if part == Part::Within {
@@ -199,6 +199,10 @@ impl Arc {
         if part == Part::Within {
             let [x, y] = control;
             control = [x * b[0] - y * b[1], x * b[1] + y * b[0]];
+            // The control of a short part can fall inside of the ellipse.
+            if b[0] > control[0] && (a[1] - b[1]) / (a[0] - b[0]) * (control[0] - b[0]) > control[1] - b[1] {
+                control = plus(a, b).map(|side| side / 2.0);
+            }
         }
         if matches!(quarter, 1 | 2) {
             control[0] = -control[0];

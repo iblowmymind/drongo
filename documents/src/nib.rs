@@ -233,6 +233,25 @@ fn along(path: &Path, nib: &Nib, Line { cap, join, .. }: Line<'_>) -> Vec<Outlin
     stroke.outlines
 }
 
+/// A turn, as the numbers it multiplies places by.
+struct Matrix {
+    a: f32,
+    b: f32,
+    d: f32,
+    e: f32,
+}
+
+impl Matrix {
+    fn inverse(&self) -> Matrix {
+        let size = self.a * self.e - self.d * self.b;
+        Matrix { a: self.e / size, b: -self.b / size, d: -self.d / size, e: self.a / size }
+    }
+
+    fn of(&self, [x, y]: Spot) -> Spot {
+        [x * self.a + y * self.b, x * self.d + y * self.e]
+    }
+}
+
 /// The outline of a line from one place to another. Unlike one that is part
 /// of a path it is a rectangle, and an upright one covers whole pixels.
 fn straight([from, to]: [Spot; 2], line: Line<'_>) -> Outline {
@@ -253,23 +272,26 @@ fn straight([from, to]: [Spot; 2], line: Line<'_>) -> Outline {
     if sum == 0.0 {
         return Vec::new();
     }
-    let far = |sides: fn(Spot, [f32; 3]) -> Spot, turn: [f32; 3]| {
-        nib.0.iter().map(|&corner| sides(corner, turn)).fold([[f32::MAX; 2], [f32::MIN; 2]], |[low, high], side| [[0, 1].map(|i| low[i].min(side[i])), [0, 1].map(|i| high[i].max(side[i]))])
+    let far = |sides: &dyn Fn(Spot) -> Spot| {
+        nib.0.iter().map(|&corner| sides(corner)).fold([[f32::MAX; 2], [f32::MIN; 2]], |[low, high], side| [[0, 1].map(|i| low[i].min(side[i])), [0, 1].map(|i| high[i].max(side[i]))])
     };
     if way.contains(&0.0) {
-        let [_, reach] = far(|corner, _| corner, [0.0; 3]);
+        let [_, reach] = far(&|corner| corner);
         let reach = [0, 1].map(|i| if line.cap == Cap::Square || way[i] == 0.0 { reach[i] } else { 0.0 });
         let [top, left] = [0, 1].map(|i| nearest(from[i].min(to[i]) - reach[i]));
         let [bottom, right] = [0, 1].map(|i| nearest(from[i].max(to[i]) + reach[i]));
         return vec![[top, left], [bottom, left], [bottom, right], [top, right]];
     }
-    let [cos, sin] = way.map(|side| side / sum);
-    let [mut low, mut high] = far(|[a, b], [cos, sin, size]| [(cos * a + sin * b) / size, (cos * b - sin * a) / size], [cos, sin, cos * cos + sin * sin]);
+    let [a, d] = way.map(|side| side / sum);
+    let there = Matrix { a, b: -d, d, e: a };
+    let back = there.inverse();
+    let [mut low, mut high] = far(&|corner| back.of(corner));
     if line.cap == Cap::Flat {
         (low[0], high[0]) = (0.0, 0.0);
     }
-    let turned = |along: f32, aside: f32| [cos * along - sin * aside, sin * along + cos * aside];
-    vec![plus(from, turned(low[0], high[1])), plus(from, turned(low[0], low[1])), plus(to, turned(high[0], low[1])), plus(to, turned(high[0], high[1]))]
+    // Turned around twice it has lost digits, which decide a pixel here and there.
+    let there = back.inverse();
+    vec![plus(from, there.of([low[0], high[1]])), plus(from, there.of([low[0], low[1]])), plus(to, there.of([high[0], low[1]])), plus(to, there.of([high[0], high[1]]))]
 }
 
 impl Stroke<'_> {
@@ -543,7 +565,7 @@ fn parabola(a: Spot, b: Spot, c: Spot, out: &mut Outline) {
 }
 
 fn cut(a: Spot, b: Spot, c: Spot, parts: usize, out: &mut Outline) {
-    const ENDS: f32 = 0.176_776_7;
+    const ENDS: f32 = 0.176_776_69;
     const CONTROL: f32 = 0.646_446_6;
     match parts {
         0 => out.push(c),

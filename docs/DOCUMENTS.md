@@ -104,12 +104,12 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
-| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 182 | 937 | 935 |
-| XWS 3.x | 333 | 333 | 332 | 327 | 864 | 859 |
-| GVWin 1.x | 217 | 217 | 217 | 214 | 510 | 507 |
+| VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 183 | 937 | 936 |
+| XWS 3.x | 333 | 333 | 332 | 331 | 864 | 863 |
+| GVWin 1.x | 217 | 217 | 217 | 217 | 510 | 510 |
 | GVWin 2.x | 172 | 172 | 172 | 172 | 417 | 417 |
-| GVX 1.x | 197 | 197 | 196 | 195 | 397 | 396 |
-| GVX 2.x | 88 | 88 | 88 | 84 | 238 | 233 |
+| GVX 1.x | 197 | 197 | 197 | 197 | 398 | 398 |
+| GVX 2.x | 88 | 88 | 88 | 88 | 238 | 238 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
@@ -117,7 +117,7 @@ Equations of ViewPoint 1's form were compared with ViewPoint 2.0 on a 6085, with
 
 GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. An organization chart made there for this comparison is identical in its main drawing area, its bar chart and its pie chart. Its line chart had axes but no line, and those are identical too. Not compared yet: a Gantt chart, and a line chart with a line.
 
-GVX draws the drawings of Pro Illustrator in its own way, and a document that GVX stored is shown so: lines are drawn with a nib that makes them equally wide in every direction, colors are the nearest of 201 where GVWin shows grays, and patterns begin at the frame's corner. Pages that differ do so by one to three single pixels. One page left GVX on another page than the one asked for and is not counted; it will be photographed again. GVX measures dashes by the size that the X server gives for its screen. We take 99 to an inch, which is what a screen of 1400 pixels and 356 millimeters gives.
+GVX draws the drawings of Pro Illustrator in its own way, and a document that GVX stored is shown so: lines are drawn with a nib that makes them equally wide in every direction, colors are the nearest of 201 where GVWin shows grays, and patterns begin at the frame's corner. Every page that GVX showed, of all its samples, is the same in every pixel. GVX measures dashes by the size that the X server gives for its screen. We take 99 to an inch, which is what a screen of 1400 pixels and 356 millimeters gives.
 
 ### The same documents printed
 
