@@ -181,7 +181,8 @@ impl Arc {
         let [cos, sin] = unit;
         let end = if part == Part::First { self.ends(quarter)[1] } else { end };
         if tiny(cos, NEAR) || tiny(1.0 - sin, NEAR) {
-            return conic(self.corners[quarter], end, QUARTER);
+            // A whole quarter ends on its axis, a digit beside the given end.
+            return conic(self.corners[quarter], if part == Part::Within { end } else { self.ends(quarter)[1] }, QUARTER);
         }
         if tiny(sin, EMPTY) {
             if part == Part::Within {

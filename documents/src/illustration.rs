@@ -470,7 +470,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
                 let edges = r.list(at + 7)?;
                 if let Some(&last) = edges.last() {
                     let mut traced = self.trace(r.place(last + 2)?, edges)?;
-                    traced.path.closed = true;
+                    traced.path.closed = I::CLOSES;
                     self.shape(&traced.path, self.cap(), Join::Cut);
                 }
             }

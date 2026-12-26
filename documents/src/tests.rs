@@ -101,6 +101,13 @@ pub(crate) mod made {
         with_text(tree.page(block), block, content, look, family)
     }
 
+    /// The same with a right margin wider than the block.
+    pub fn no_room(content: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 101, 0, 0, 0]);
+        with_text(tree.page(block), block, content, LEFT, 1)
+    }
+
     /// The same with the page's columns in a list below a frame 20 points
     /// high that stands across all of them.
     pub fn below_a_frame(content: &str) -> Vec<u8> {
@@ -398,8 +405,9 @@ pub(crate) mod made {
         /// A black line. Its last end has a tip of any look, as large as the
         /// line is wide. It has dashes if they have a length.
         Line { ends: [f32; 4], width: f32, tip: u8, dash: f32 },
-        /// A closed outline of a line and of half of an ellipse.
-        Half { corners: [f32; 6], from: [f32; 2], to: [f32; 2], turned: bool },
+        /// A closed outline of a line and of half of an ellipse, with a line
+        /// around it as wide as `line`, or none.
+        Half { corners: [f32; 6], from: [f32; 2], to: [f32; 2], turned: bool, line: f32 },
         /// An open part of an ellipse, one point wide. It has dashes if they
         /// have a length.
         Arc { corners: [f32; 6], from: [f32; 2], to: [f32; 2], dash: f32 },
@@ -475,6 +483,7 @@ pub(crate) mod made {
             let stroke = match form {
                 Form::Line { width, dash, .. } => Some((*width, *dash)),
                 Form::Outline { width, .. } => Some((*width, 0.0)),
+                Form::Half { line, .. } if *line > 0.0 => Some((*line, 0.0)),
                 Form::Arc { dash, .. } => Some((1.0, *dash)),
                 _ => None,
             };
@@ -510,7 +519,7 @@ pub(crate) mod made {
                     words.extend([&[0; 2][..], &reals(to), &[3], &reals(corners), &[0]].concat());
                     (4, [reals(from), long(arc).to_vec()].concat())
                 }
-                Form::Half { corners, from, to, turned } => {
+                Form::Half { corners, from, to, turned, .. } => {
                     let line = words.len();
                     words.extend([&[0; 2][..], &reals(from), &[0]].concat());
                     let arc = words.len();
@@ -542,7 +551,7 @@ pub(crate) mod made {
     /// A drawing of one shape of every kind.
     pub fn every_form() -> Vec<u8> {
         let corners = [10.0, 40.0, 30.0, 42.0, 32.0, 20.0];
-        let half = Form::Half { corners, from: [10.0, 30.0], to: [31.0, 31.0], turned: true };
+        let half = Form::Half { corners, from: [10.0, 30.0], to: [31.0, 31.0], turned: true, line: 0.0 };
         let forms = [Form::Area { dark: GRAY, corners }, Form::Point { dark: BLACK, at: [50.0, 30.0], width: 9.0 }, half, Form::Text([30.0, 40.0, 70.0, 20.0]), Form::Image([40.0, 50.0, 60.0, 38.0])];
         illustration(4, &forms, Grid::Shown)
     }
@@ -1959,7 +1968,7 @@ fn the_pictures_of_small_points_are_found_in_a_file_and_drawn() {
 fn an_arc_goes_the_way_of_its_corners_unless_it_is_turned() {
     let half = |turned| {
         let corners = [20.0, 50.0, 60.0, 50.0, 60.0, 10.0];
-        shape(&made::illustration(4, &[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned }], made::Grid::None))
+        shape(&made::illustration(4, &[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned, line: 0.0 }], made::Grid::None))
     };
     // The upper half ends at the middle, 40 pixels down, and the lower one
     // begins there.
@@ -2186,4 +2195,47 @@ fn on_globalview_for_x_the_border_of_a_rectangle_keeps_a_width_a_little_above_on
     };
     assert_eq!(border(0.5), border(1.0));
     assert_ne!(border(1.15), border(1.0));
+}
+
+#[test]
+fn a_text_without_any_room_is_shown_letter_by_letter_but_not_on_globalview_for_x() {
+    let shown = |file: &[u8]| Document::open(file).unwrap().text(0, &Resources::default()).unwrap().len();
+    assert_eq!([shown(&made::no_room("ab")), shown(&made::in_bytes(&made::no_room("ab")))], [2, 0]);
+    assert_eq!(shown(&made::in_bytes(&made::document("ab", made::LEFT, 1))), 1);
+}
+
+#[test]
+fn on_globalview_for_x_the_line_around_a_closed_shape_is_not_joined_where_it_began() {
+    let shown = |from, to| {
+        let half = made::Form::Half { corners: [20.0, 50.0, 60.0, 50.0, 60.0, 10.0], from, to, turned: false, line: 3.0 };
+        let file = made::in_bytes(&made::illustration(4, &[half], made::Grid::None));
+        let shown = Document::open(&file).unwrap().draw(0, &Resources::default(), View::Printed).unwrap();
+        shown.pixels.iter().filter(|pixel| **pixel == [0; 3]).count()
+    };
+    // A line that is joined there has 1347.
+    assert_eq!(shown([40.0, 10.0], [60.0, 30.0]), 1349);
+}
+
+#[test]
+fn on_globalview_for_x_an_eighth_of_a_dashed_circle_is_one_curve() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[1000.0, 1.0] };
+    let path = pen::Path { start: [0.0, 20.0], steps: vec![pen::Step::Conic([20.0, 20.0], [20.0, 0.0], 0.414_213)], closed: false };
+    // Halving each of two curves until it goes on evenly makes so many.
+    assert_eq!(nib::stroke(&path, line).len(), 25);
+}
+
+#[test]
+fn on_globalview_for_x_the_side_of_a_slanted_line_divides_toward_zero() {
+    let line = |ends| made::drawing(&[(33, [&[8, 8, 6, 4, 1, ends, 0, 1][..], &[0, 0, 5, 0, 5, 3, 0, 0]].concat())]);
+    // Flush at its start and square at its end.
+    let file = line(0x1040);
+    assert_eq!([shape(&file), shape(&made::in_bytes(&file))].map(|rows| rows[2].clone()), [(21, vec![21, 23]), (21, vec![21, 24])]);
+}
+
+#[test]
+fn a_quarter_of_an_ellipse_ends_on_its_axis_whatever_its_end_says() {
+    let arc = arc::Arc::new([[0.0, 0.0], [0.0, 20.0], [20.0, 20.0]], arc::Way::Up);
+    let mut ends = Vec::new();
+    arc.trace([10.0, 0.0], [10.0, 20.000_01], |_, end, _| ends.push(end));
+    assert_eq!(ends, [[20.0, 10.0], [10.0, 20.0]]);
 }

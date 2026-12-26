@@ -69,6 +69,8 @@ pub(super) trait Imager {
     /// Which corner of a dashed box is the first, counted clockwise from the
     /// lower left one.
     const FIRST: usize = 0;
+    /// Whether the line around a closed shape is joined where it began.
+    const CLOSES: bool = true;
 
     /// How large the unit of a drawing, so many micas, is shown.
     fn scale(unit: f32) -> f32 {

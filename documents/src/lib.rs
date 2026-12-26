@@ -70,7 +70,7 @@ use place::{Block, Item, Placing};
 use shape::{Mark, Point};
 use stroke::Area;
 use text::{Form, Text};
-use trace::Tracer;
+use trace::{Divide, Tracer};
 use zone::{Node, Page, Zone};
 
 /// Why a document cannot be shown.
@@ -269,7 +269,7 @@ impl Document {
                 let outer = picture.shown();
                 let Some((block, clip)) = self.held_text(layout, node, (x, y), outer)? else { return Ok(()) };
                 picture.cut(clip);
-                for line in layout.block(&block)? {
+                for line in layout.shown(&block)? {
                     picture.line(&line, view);
                 }
                 picture.cut(outer);
@@ -298,7 +298,7 @@ impl Document {
             picture.cut(clip);
             match item {
                 Item::Text(block) => {
-                    for line in layout.block(&block)? {
+                    for line in layout.shown(&block)? {
                         picture.line(&line, view);
                     }
                 }
@@ -319,7 +319,7 @@ impl Document {
                                 // What is not there leaves its place empty.
                                 let Ok(block) = self.equation_text(&layout, node, at) else { continue };
                                 picture.cut(block.area().within(clip));
-                                for line in layout.block(&block)? {
+                                for line in layout.shown(&block)? {
                                     picture.line(&line, view);
                                 }
                                 picture.cut(clip);
@@ -330,11 +330,11 @@ impl Document {
                 }
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
                 Item::Shape { shape, x, y } => {
-                    let tips = match self.text.form {
-                        Form::Bytes => Mark::Square,
-                        Form::Short | Form::Words => Mark::Round,
+                    let (tips, divide): (_, Divide) = match self.text.form {
+                        Form::Bytes => (Mark::Square, |a, b| a / b),
+                        Form::Short | Form::Words => (Mark::Round, i64::div_euclid),
                     };
-                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), tips }.draw(&shape);
+                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), tips, divide }.draw(&shape);
                 }
             }
         }

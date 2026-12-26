@@ -106,16 +106,16 @@ Every document on every floppy and disc that survives, 3,045 of them; many are o
 | VP 1.0.2 (training floppies) and other documents in ViewPoint 1's form | 194 | 194 | 0 | 0 | 0 | 0 |
 | VP 2.0, with Pro Illustrator 2.0 | 184 | 184 | 184 | 180 | 937 | 933 |
 | XWS 3.x | 333 | 333 | 332 | 322 | 864 | 853 |
-| GVWin 1.x | 217 | 217 | 217 | 211 | 510 | 503 |
-| GVWin 2.x | 172 | 172 | 172 | 170 | 417 | 415 |
-| GVX 1.x | 197 | 197 | 196 | 170 | 361 | 332 |
-| GVX 2.x | 88 | 88 | 88 | 55 | 217 | 158 |
+| GVWin 1.x | 217 | 217 | 217 | 212 | 510 | 504 |
+| GVWin 2.x | 172 | 172 | 172 | 171 | 417 | 416 |
+| GVX 1.x | 197 | 197 | 196 | 195 | 397 | 396 |
+| GVX 2.x | 88 | 88 | 88 | 84 | 238 | 233 |
 
 GVWin 2.2 refuses the documents in ViewPoint 1's form; they are for ViewPoint 2.0, which reads them.
 
 GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that hold one were compared with a 6085-2 running XWS 3.2, on which the DocuTeam of the XGV-PC set was installed, and with all of the page in view: 15 are identical. The other one has a word in a typeface that this 6085 lacked; the rest of its page is identical. An organization chart made there for this comparison is identical in its main drawing area, its bar chart and its pie chart. Its line chart had axes but no line, and those are identical too. Not compared yet: a Gantt chart, and a line chart with a line.
 
-GVX draws the drawings of Pro Illustrator in its own way, and a document that GVX stored is shown so: lines are drawn with a nib that makes them equally wide in every direction, colors are the nearest of 201 where GVWin shows grays, and patterns begin at the frame's corner. A few pages left GVX on another page than the one asked for and are not counted; they will be photographed again. Pages that differ do so by single pixels, mostly at the ends of slanted lines, but for a few. GVX measures dashes by the size that the X server gives for its screen. We take 99 to an inch, which is what a screen of 1400 pixels and 356 millimeters gives.
+GVX draws the drawings of Pro Illustrator in its own way, and a document that GVX stored is shown so: lines are drawn with a nib that makes them equally wide in every direction, colors are the nearest of 201 where GVWin shows grays, and patterns begin at the frame's corner. Pages that differ do so by one to three single pixels. One page left GVX on another page than the one asked for and is not counted; it will be photographed again. GVX measures dashes by the size that the X server gives for its screen. We take 99 to an inch, which is what a screen of 1400 pixels and 356 millimeters gives.
 
 ### The same documents printed
 
@@ -123,7 +123,7 @@ Of our own 38 test documents 36 print the same in color, among them all with lin
 
 GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of 641 pages, 568 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
 
-XWS 3.2 is printing its own samples to Drongo now. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 215 pages of its first 154 documents, 208 have no dot farther than 4 from one of ours and one more has at most 60. One of the other six wants a typeface that XWS lacks and breaks its lines elsewhere; the other five differ in small places not looked into yet.
+XWS 3.2 printed its own samples to Drongo, the DocuTeam diagrams among them. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 865 pages of 331 documents 837 have no dot farther than 4 from one of ours. Of the other 28, some want a typeface that this XWS lacks and break their lines elsewhere. In DocuTeam's diagrams XWS leaves letters out where a text is stored in two parts of the document or stands at its frame's edge; we print them. The rest differ in small places not looked into yet.
 
 ### Spreadsheets
 

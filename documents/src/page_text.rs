@@ -41,7 +41,7 @@ fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Option<Line> {
 
 /// The lines of a block, in parts between its tabs.
 fn block(layout: &Layout<'_>, block: &Block, clip: Area, lines: &mut Vec<Line>) -> Result<()> {
-    for line in layout.block(block)? {
+    for line in layout.shown(block)? {
         let height = line.characters.iter().map(|c| i32::from(c.style.face.size)).max().unwrap_or(0);
         // What shows less than its lower third is taken for hidden.
         let middle = line.baseline - height / 3;

@@ -110,7 +110,7 @@ fn a_drawing_prints_its_shapes_as_far_as_they_touch_its_frame() {
 #[test]
 fn an_outline_begins_after_its_highest_straight_line() {
     let corners = [20.0, 40.0, 60.0, 40.0, 60.0, 20.0];
-    assert_eq!(drawn(&[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned: false }])[1..], ["1058 1410 MOVETO", "1058 1057 1764 1057 27145/65536 CONICTO", "2469 1057 2469 1410 27145/65536 CONICTO", "1058 1410 LINETO"]);
+    assert_eq!(drawn(&[made::Form::Half { corners, from: [20.0, 30.0], to: [60.0, 30.0], turned: false, line: 0.0 }])[1..], ["1058 1410 MOVETO", "1058 1057 1764 1057 27145/65536 CONICTO", "2469 1057 2469 1410 27145/65536 CONICTO", "1058 1410 LINETO"]);
 }
 
 #[test]

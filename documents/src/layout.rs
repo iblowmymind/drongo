@@ -4,7 +4,7 @@
 use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Mark, Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
@@ -216,6 +216,16 @@ impl<'a> Layout<'a> {
 
     pub fn fonts(&self) -> &'a super::screen_font::ScreenFonts {
         &self.resources.fonts
+    }
+
+    /// The lines of a block that the screen shows. GlobalView for X stops at
+    /// the first that would begin behind the right margin; the others go on.
+    pub fn shown(&self, block: &Block) -> Result<Vec<Line<'a>>> {
+        let mut lines = self.block(block)?;
+        if matches!(self.text.form, Form::Bytes) {
+            lines.truncate(lines.iter().take_while(|line| !line.paper.lost).count());
+        }
+        Ok(lines)
     }
 
     pub fn block(&self, block: &Block) -> Result<Vec<Line<'a>>> {

@@ -184,6 +184,9 @@ impl Dashes {
     }
 }
 
+/// How the software divides: toward 0 or down.
+pub(super) type Divide = fn(i64, i64) -> i64;
+
 /// One side of a filled shape, followed down from row to row.
 struct Edge {
     x: i32,
@@ -206,7 +209,7 @@ impl Edge {
     }
 
     /// The side from one corner to another, as it is at a row.
-    fn new(from: Point, to: Point, row: i32) -> Edge {
+    fn new(from: Point, to: Point, row: i32, divide: Divide) -> Edge {
         let rows = (to.y - from.y).max(1);
         let across = (to.x - from.x).abs();
         let right = to.x > from.x;
@@ -224,7 +227,7 @@ impl Edge {
         }
         let x = pixel(edge.x);
         let off = i64::from(edge.x - x * 8 + if right { -4 } else { 4 });
-        edge.error = i32::try_from((i64::from(rows) * off) >> 3).unwrap_or(0);
+        edge.error = i32::try_from(divide(i64::from(rows) * off, 8)).unwrap_or(0);
         edge.x = x;
         edge
     }
@@ -247,8 +250,8 @@ pub(super) struct Conic {
     k: [i64; 3],
     octant: usize,
     pub turns: usize,
-    /// How it divides: down on the screen, toward 0 in print.
-    divide: fn(i64, i64) -> i64,
+    /// Down on the screen, toward 0 in print.
+    divide: Divide,
 }
 
 /// How a conic goes into another octant: into the one with the same straight
@@ -357,7 +360,7 @@ struct Step {
 
 impl Conic {
     /// At its start, whatever its direction.
-    pub fn start(e: Equation, divide: fn(i64, i64) -> i64) -> Conic {
+    pub fn start(e: Equation, divide: Divide) -> Conic {
         let k1 = e.a * 2;
         let k2 = e.b * 2 + k1;
         let k3 = e.c * 2 + k2 + e.b * 2;
@@ -366,7 +369,7 @@ impl Conic {
     }
 
     /// At its start, turned into the octant it goes to.
-    pub fn new(e: Equation, divide: fn(i64, i64) -> i64) -> Conic {
+    pub fn new(e: Equation, divide: Divide) -> Conic {
         let mut conic = Conic::start(e, divide);
         let (mut u, mut v) = (e.u, e.v);
         let inside = |u: i64, v: i64| u >= 0 && u >= v && v >= 0;
@@ -573,6 +576,8 @@ pub(super) struct Tracer<'a> {
     /// What a curve with round ends has at them: a round dot, but a square
     /// one on GlobalView for X.
     pub tips: Mark,
+    /// Toward 0 on GlobalView for X, down elsewhere.
+    pub divide: Divide,
 }
 
 impl Tracer<'_> {
@@ -620,16 +625,17 @@ impl Tracer<'_> {
         // Down each side, past the corners a row has already passed.
         let first = pixel(highest.y);
         let mut corner = [top; 2];
+        let divide = self.divide;
         let mut next = |side: usize, row: i32| {
             for _ in 0..count {
                 let from = corners[corner[side]];
                 corner[side] = (corner[side] + if side == 0 { count - 1 } else { 1 }) % count;
                 let to = corners[corner[side]];
                 if row < pixel(to.y) {
-                    return Edge::new(from, to, row);
+                    return Edge::new(from, to, row, divide);
                 }
             }
-            Edge::new(highest, highest, row)
+            Edge::new(highest, highest, row, divide)
         };
         let mut edges = [next(0, first), next(1, first)];
         for row in first..bottom.min(self.picture.bottom() - self.origin.y) {

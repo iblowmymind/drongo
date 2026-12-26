@@ -746,7 +746,7 @@ impl Dasher<'_> {
     }
 
     fn conic(&mut self, control: Spot, to: Spot, sharpness: f32, halvings: usize) {
-        const NEAR: f32 = 0.01;
+        const NEAR: f32 = 0.02;
         const PART: f32 = 1.333_333;
         let from = self.at;
         let toward = |a: Spot, part: f32| plus(a, times(minus(control, a), part));

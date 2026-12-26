@@ -83,6 +83,7 @@ impl Imager for GvxScreen<'_> {
     /// has. Ours is 1400 pixels and 356 millimeters wide.
     const DASHES: f32 = 99.0;
     const FIRST: usize = 3;
+    const CLOSES: bool = false;
 
     /// One of a drawing measured in points comes out a digit above 1, which
     /// decides places exactly between two pixels.
