@@ -2090,6 +2090,13 @@ fn on_globalview_for_x_a_pin_shows_the_neighbors_of_the_colors_and_stays_in_its_
 }
 
 #[test]
+fn on_globalview_for_x_a_slight_s_is_not_taken_for_a_bow() {
+    let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[] };
+    let path = pen::Path { start: [4.0, 0.0], steps: vec![pen::Step::Bezier([4.16, 6.0], [3.84, 12.0], [4.0, 18.0])], closed: false };
+    assert_eq!(shown_by_x(|x| x.stroke(&path, line, BLACK))[4..6], ["...........#########....", "..#########............."]);
+}
+
+#[test]
 fn on_globalview_for_x_dashes_are_as_long_wherever_they_begin() {
     let line = pen::Line { width: 1.0, cap: pen::Cap::Flat, join: pen::Join::Corner, dashes: &[4.0, 3.0] };
     let path = pen::Path { start: [2.5, 0.0], steps: vec![pen::Step::Line([2.5, 20.0])], closed: false };

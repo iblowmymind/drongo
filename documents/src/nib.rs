@@ -438,13 +438,15 @@ impl Stroke<'_> {
         }
     }
 
-    /// A Bezier curve. Its parts become parabolas by the control point of
-    /// the end of the whole curve that is nearer.
+    /// A Bezier curve, which is halved at least once. Its parts become
+    /// parabolas by the control point of the end of the whole curve that is
+    /// nearer.
     fn bezier(&mut self, [b, c, d]: [Spot; 3], half: Option<bool>, halvings: usize) {
         let a = self.at;
         let ends = [beyond(a, b), beyond(d, c)];
         let far = apart(ends[0], ends[1]);
-        if (half.is_none() && far == 0.0) || far < NEAR_LINE || halvings == 0 {
+        let near = if half.is_some() { far < NEAR_LINE } else { far == 0.0 };
+        if near || halvings == 0 {
             self.part(if half.unwrap_or(true) { ends[0] } else { ends[1] }, d);
             self.curve = true;
             return;
