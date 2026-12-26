@@ -124,9 +124,9 @@ GVWin 2.2 prints each document to Drongo, in black and white and again with its 
 | Came with | Black and white | Identical | Color, so far | Identical |
 |---|---|---|---|---|
 | VP 2.0, with Pro Illustrator 2.0 | 184 | 182 | 39 | 39 |
-| XWS 3.x | 333 | 310 | 39 | 39 |
-| GVWin 1.x | 217 | 217 | 0 | 0 |
-| GVWin 2.x | 172 | 172 | 39 | 39 |
+| XWS 3.x | 333 | 310 | 117 | 117 |
+| GVWin 1.x | 217 | 217 | 217 | 217 |
+| GVWin 2.x | 172 | 172 | 172 | 172 |
 | GVX 1.x | 177 | 177 | 0 | 0 |
 | GVX 2.x | 74 | 74 | 31 | 31 |
 

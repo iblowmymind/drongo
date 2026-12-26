@@ -348,6 +348,13 @@ fn text_says_its_color_where_it_changes() {
 }
 
 #[test]
+fn raised_text_says_its_color_after_it_leaves_its_line() {
+    const SUPER: u16 = 4;
+    let text = made::styled(&[(1, "|a"), (2, "b")], 0, [SUPER, 0, 1, 0]);
+    assert_eq!(colored(&text, &[TONE, "SETYREL", "SHOW"]), ["\"a\" SHOW", "-70 SETYREL", PINK, "\"b\" SHOW", "70 SETYREL"]);
+}
+
+#[test]
 fn highlighted_text_lies_on_a_line_as_high_as_its_own() {
     let text = made::styled(&[(2, "|ab"), (1, "c"), (2, "d")], 0, MARKED);
     // The color is made once, and taken from where it was kept after that.

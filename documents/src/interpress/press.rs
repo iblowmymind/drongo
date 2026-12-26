@@ -717,10 +717,10 @@ impl Press {
     /// Puts out the characters so far.
     pub fn show(&mut self) {
         if !self.text.is_empty() {
+            self.lower(-self.raised);
             if self.has_colors() {
                 self.color(self.tint);
             }
-            self.lower(-self.raised);
             self.out.string(&std::mem::take(&mut self.text));
             self.out.op(op::SHOW);
             self.character_set = 0;
