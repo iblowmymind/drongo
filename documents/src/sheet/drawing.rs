@@ -2,13 +2,14 @@
 //! columns and rows, and the cells.
 
 use super::super::draw::Picture;
-use super::super::screen_font::{Face, Glyph, ScreenFonts};
+use super::super::screen_font::ScreenFonts;
 use super::super::reading;
 use super::super::stroke::Area;
 use super::super::breaks::begins_no_line;
 use super::super::text::BLACK;
+use super::super::letters::{over, over_letter, word, Letters, Side, CURRENCY};
 use super::super::xchar::{accented, stands_over};
-use super::super::{unicode, DocumentError, Result, Size, LARGEST};
+use super::super::{DocumentError, Result, Size, LARGEST};
 use super::decimal::{Decimal, DIGITS};
 use super::formula::Expression;
 use super::{Cell, Content, Digits, Line, LineStyle, Name, Position, Rounding, Sheet, Value};
@@ -21,10 +22,6 @@ const NUMBERS: i32 = 30;
 const LEAD: i32 = 3;
 /// The pixels left free at each side of a cell.
 const MARGIN: i32 = 2;
-/// Xerox's sign for any currency, which a keyboard's dollar is in ASCII, and
-/// the dollar that is shown for it.
-const CURRENCY: u16 = 0x24;
-pub(super) const DOLLAR: u16 = 0xA4;
 /// What a deleted character left behind on paper tape: it shows nothing.
 const DELETED: u16 = 0x7F;
 /// The most characters a number is shown with.
@@ -41,6 +38,11 @@ pub(super) fn codes(text: &str) -> Vec<u16> {
 /// one of these points as a pixel.
 const MICAS: i32 = 254_000;
 const POINTS: i32 = 7227;
+
+/// Where the letters of a line in this place begin.
+fn lowered(place: Area) -> Area {
+    Area { y: place.y + LEAD, ..place }
+}
 
 fn pixels(micas: i32) -> i32 {
     (micas * POINTS + MICAS / 2) / MICAS
@@ -127,13 +129,7 @@ impl Sheet {
     /// The text of the cells, where `draw` shows it.
     pub fn text(&self, fonts: &ScreenFonts) -> Vec<reading::Line> {
         let letters = Letters::new(fonts);
-        let cells = self.contents(letters).filter_map(|(text, place, side)| {
-            let (mut placed, shown) = letters.place(&text, place, side);
-            placed.truncate(shown);
-            let (&(begin, baseline, ..), size) = (placed.first()?, letters.face?.size);
-            let (text, ends) = placed.iter().map(|&(x, _, code, glyph)| (unicode::character(code).unwrap_or(char::REPLACEMENT_CHARACTER), (x + glyph.width - begin) as f32)).unzip();
-            Some(reading::Line { at: (begin as f32, baseline as f32), toward: (1.0, 0.0), size: size.into(), text, ends })
-        });
+        let cells = self.contents(letters).filter_map(|(text, place, side)| letters.line(&text, lowered(place), side));
         let mut left = reading::MOST;
         cells.take_while(|line| {
             let fits = line.ends.len() <= left;
@@ -143,83 +139,12 @@ impl Sheet {
     }
 }
 
-/// The first character that ends beyond the room there is.
-fn over(text: &[u16], room: i32, width: impl Fn(u16) -> i32) -> Option<usize> {
-    let mut end = 0;
-    (0..text.len()).find(|&at| {
-        end += if over_letter(text, at) { 0 } else { width(text[at]) };
-        end > room
-    })
-}
-
-/// Whether the character there is an accent over a letter behind it.
-fn over_letter(text: &[u16], at: usize) -> bool {
-    stands_over(text[at]) && text[at..].iter().find(|&&code| !stands_over(code)).is_some_and(|&code| u8::try_from(code).is_ok_and(|c| c.is_ascii_alphabetic()))
-}
-
-/// How much of a line is shown when a word before the one that is over its
-/// end can be its last. A space may stand beyond the edge.
-fn word(text: &[u16], over: usize) -> Option<usize> {
-    text[..=over].iter().rposition(|&code| code == u16::from(b' ')).map(|space| space + 1)
-}
-
-/// How many characters of a text are on its line, and how many the screen
-/// begins: of the last ones it shows what reaches back into the others.
-struct Fitting {
-    shown: usize,
-    begun: usize,
-}
-
-/// Where in its box a text stands.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Side {
-    Left,
-    Middle,
-    Right,
-}
-
-/// The font all of a sheet is shown in.
-#[derive(Clone, Copy)]
-pub(super) struct Letters<'a> {
-    fonts: &'a ScreenFonts,
-    face: Option<Face>,
-}
-
-impl<'a> Letters<'a> {
-    pub(super) fn new(fonts: &'a ScreenFonts) -> Letters<'a> {
-        Letters { fonts, face: fonts.system() }
-    }
-
-    fn glyph(self, code: u16) -> Option<Glyph<'a>> {
-        self.fonts.glyph(self.face?, if code == CURRENCY { DOLLAR } else { code })
-    }
-
-    /// The pixels a text takes on the screen and the micas on paper.
-    pub(super) fn measure(self, text: &[u16]) -> (i32, i32) {
-        let glyphs = text.iter().enumerate().filter(|&(at, _)| !over_letter(text, at)).filter_map(|(_, &code)| self.glyph(code));
-        glyphs.fold((0, 0), |(width, micas), glyph| (width + glyph.width, micas + glyph.mica))
-    }
-
+impl Letters<'_> {
     /// Whether a number doesn't fit in its column, on the screen or on paper.
     /// `printed` is what is printed for `text`.
     pub(super) fn too_wide(self, text: &[u16], printed: &[u16], column: i32) -> bool {
         let (screen, paper) = (self.measure(text).0, self.measure(printed).1);
         column < paper.max(micas(screen)) + 2 * micas(MARGIN)
-    }
-
-    /// How many characters of a text a line on the screen has, this many
-    /// pixels wide. What doesn't fit goes to a next line, which nobody sees,
-    /// together with the rest of its word.
-    fn fitting(self, text: &[u16], room: i32) -> Fitting {
-        let Some(over) = over(text, room, |code| self.measure(&[code]).0) else { return Fitting { shown: text.len(), begun: text.len() } };
-        let shown = match word(text, over) {
-            Some(shown) => shown,
-            None if begins_no_line(text[over]) => return Fitting { shown: over.saturating_sub(1), begun: over },
-            // An accent stays with its letter.
-            None if over > 0 && stands_over(text[over - 1]) => over - 1,
-            None => over,
-        };
-        Fitting { shown, begun: shown }
     }
 
     /// How many characters are printed in this many micas: of those that fit
@@ -244,33 +169,6 @@ impl<'a> Letters<'a> {
             None => over.saturating_sub(1),
         }
     }
-
-    /// The characters that are begun in a place, each with where it begins on
-    /// the baseline, and how many of them are shown.
-    fn place(self, text: &[u16], place: Area, side: Side) -> (Vec<(i32, i32, u16, Glyph<'a>)>, usize) {
-        let space = (place.width - self.measure(text).0).max(0);
-        let mut x = place.x
-            + match side {
-                Side::Left => 0,
-                Side::Middle => space / 2,
-                Side::Right => space,
-            };
-        let baseline = place.y + LEAD + self.glyph(u16::from(b'A')).map_or(0, |a| a.ascent);
-        let glyphs: Vec<_> = text.iter().filter_map(|&code| Some((code, self.glyph(code)?))).collect();
-        let codes: Vec<u16> = glyphs.iter().map(|&(code, _)| code).collect();
-        let fits = self.fitting(&codes, place.width);
-        let mut placed = Vec::new();
-        for (at, &(code, glyph)) in glyphs.iter().take(fits.begun).enumerate() {
-            if over_letter(&codes, at) {
-                let letter = glyphs[at..].iter().find(|(code, _)| !stands_over(*code)).map_or(0, |(_, letter)| letter.width);
-                placed.push((x + (letter - glyph.width) / 2, baseline, code, glyph));
-            } else {
-                placed.push((x, baseline, code, glyph));
-                x += glyph.width;
-            }
-        }
-        (placed, fits.shown)
-    }
 }
 
 struct Page<'a> {
@@ -280,7 +178,7 @@ struct Page<'a> {
 
 impl Page<'_> {
     fn text(&mut self, text: &[u16], place: Area, side: Side) {
-        let (placed, shown) = self.letters.place(text, place, side);
+        let (placed, shown) = self.letters.place(text, lowered(place), side);
         // Nothing goes on behind the last character shown.
         let end = shown.checked_sub(1).map_or(place.x, |last| placed[last].0 + placed[last].3.width);
         for (x, baseline, _, glyph) in placed {
@@ -419,7 +317,7 @@ impl Decimal {
         format!("{}{}.{}E{}", self.sign(), &digits[..1], &digits[1..], self.exponent())
     }
 
-    fn in_full(self) -> String {
+    pub fn in_full(self) -> String {
         if self.is_zero() {
             return "0".into();
         }

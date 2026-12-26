@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: documents of every version from ViewPoint 1.0 on, spreadsheets and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. Record files, books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
+**Today: documents of every version from ViewPoint 1.0 on, spreadsheets and canvases open, are drawn and are printed, and record files open and are drawn; what was compared with the real software, and what still differs, is counted below. Books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -25,7 +25,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
 | Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M R D P | S | S M | S M |
-| Record file (Records, List Manager, List) | S | - | S M | S | S | S | (S) | - | S | S |
+| Record file (Records, List Manager, List) | S | - | S M | S R D | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
 | Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
@@ -128,6 +128,10 @@ XWS 3.2 is printing its own samples to Drongo now. It writes the master without 
 The sample floppies of XWS 3.2 hold 17 spreadsheets. All open, their formulas are worked out, and they are compared in the VP Spreadsheet of XWS 3.2: its window shows the same in every pixel, all cells of all sheets but the selected one, and what it prints to Drongo is the same as ours byte for byte. Nine sheets of our own hold every function and operator, every way to show a number, every kind and width of line, every character, and 760 texts cut at the edge of their cell. On the screen eight are the same in every pixel, and on paper seven byte for byte. What is left: an accent on a letter that has no code of its own together with it, such as B with an acute, stands a little lower than Xerox's, and two accents on one letter stand side by side.
 
 Some of what the program does looks odd and is kept, because it is what Xerox's users saw: the window works the formulas out three times when it opens and printing does so once, so a sheet whose cells look ahead of themselves prints other numbers than it shows; a number with commas and three digits before its point shows a comma behind its minus sign; and a text too long for its cell loses one letter more when the next character is one that never begins a line. The calculator of GlobalView has its own version of the program, which has not been compared.
+
+### Record files
+
+The discs and floppies hold 20 different record files with 45 views, from ViewPoint 1.0.2 to GlobalView for X. All open: a record file's folder is opened as any other, and its Base View and the views beside it are what is shown. Four of XWS 3.2's, with 14 views of every kind of field, were compared in its VP List Manager: every pixel is the same, of wide views also what comes into the window when it is moved to the side. The others are not compared yet; XWS 3.2 says that the older ones cannot be converted, so they need ViewPoint 2.0. What is left: a view with a filter that has never been sorted shows all records, because filters are not worked out; amounts with a picture format are shown plain, as no sample has one; and record files are not printed yet.
 
 ### Canvases
 

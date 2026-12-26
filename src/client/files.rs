@@ -54,6 +54,12 @@ impl Place {
         path.push(key.into());
         Place { volume: self.volume.clone(), path }
     }
+
+    /// What it is in; a volume is in nothing.
+    pub fn parent(&self) -> Option<Place> {
+        let (_, path) = self.path.split_last()?;
+        Some(Place { volume: self.volume.clone(), path: path.to_vec() })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -554,6 +554,14 @@ fn a_file_of_a_volume_or_one_that_is_sent_is_opened_to_look_at() {
     assert_eq!(refused(ask("fs.preview.page", json!({"id": text["result"]["id"], "page": 1}))), "There is no such page.");
     assert_eq!(refused(ask("fs.file.preview", json!({"volume": "Vol", "path": "Ada/Plans"}))), "There is no preview of this kind of file.");
 
+    // A record file's views are in the Base View beside them.
+    let put = |name: &str, file_type: u32| call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada/Plans", "name": name, "data": "", "type": file_type}));
+    put("Sorted", xerox_documents::VIEW);
+    let view = || refused(ask("fs.file.preview", json!({"volume": "Vol", "path": "Ada/Plans/Sorted"})));
+    assert_eq!(view(), "The record file has no Base View.");
+    put("Base View", xerox_documents::BASE_VIEW);
+    assert_eq!(view(), "The file is damaged.", "it has no number");
+
     let png = crate::print::spooler::picture(3, 2, |_, _| [255; 3]);
     let sent = ask("fs.file.preview", json!({"data": base64(&png)}));
     assert_eq!(sent["result"]["picture"], json!([3, 2]), "{sent}");

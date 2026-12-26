@@ -1,6 +1,6 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{extract::extract, tests::made, Canvas, Document, Lexicon, Colors, Printing, Purpose, Resources, Sheet, View};
+use super::{extract::extract, tests::made, Canvas, Document, Lexicon, Colors, Printing, Purpose, Records, Resources, Sheet, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -89,6 +89,32 @@ fn a_damaged_spreadsheet_is_refused_or_drawn_and_printed_never_a_panic() {
     assert!(Sheet::read(&deep, Purpose::Window).is_ok());
     let wide: Vec<u8> = (1..=999).flat_map(|row| format!(">A{row}:A:+@SUM(A1...CU999)\r").into_bytes()).collect();
     assert!(Sheet::read(&wide, Purpose::Window).is_ok());
+}
+
+/// Its blocks, items, texts and sorted orders are places in the file, which
+/// can all be the same place.
+#[test]
+fn a_damaged_record_file_is_refused_or_drawn_and_never_a_panic() {
+    use super::records::{tests::payments, Form};
+    let mut random = Random(0x9b05_688c_2b3e_6c1f);
+    let mut fonts = super::ScreenFonts::default();
+    fonts.add(&made::system(10)).unwrap();
+    for whole in [Form::Words, Form::Pairs].map(payments).iter().cycle().take(6000) {
+        let mut file = whole.clone();
+        for _ in 0..random.next() % 6 {
+            // Each block's beginning says where the rest of it is.
+            let at = 512 + 1024 * (random.next() as usize % 4) + random.next() as usize % 400;
+            file[at] = random.next() as u8 >> (random.next() % 8);
+        }
+        if let Ok(records) = Records::read(&file) {
+            for view in 0..4 {
+                let _ = records.text(&fonts, view);
+                if random.next() % 8 == 0 {
+                    let _ = records.draw(&fonts, view);
+                }
+            }
+        }
+    }
 }
 
 /// Its parts name one another by numbers, and each says how large it is.

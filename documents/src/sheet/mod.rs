@@ -10,7 +10,7 @@ mod tests;
 
 use std::collections::BTreeMap;
 
-use self::decimal::Decimal;
+pub use self::decimal::Decimal;
 use self::formula::{Expression, Reckoner};
 use super::{DocumentError, Result};
 

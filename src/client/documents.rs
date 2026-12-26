@@ -7,7 +7,7 @@ use crate::preview::{self, Contents, Page, PageSize};
 use crate::print::text::Texts;
 use crate::xns::xchar;
 use xerox_documents::icon::Dot;
-use xerox_documents::ATTRIBUTE;
+use xerox_documents::{ATTRIBUTE, BASE_VIEW, VIEW, VIEW_NUMBER};
 
 /// Books and shared books of ViewPoint and of GlobalView, and the shared
 /// ones as they stand in a drawer.
@@ -99,16 +99,26 @@ impl Client {
         self.server.web.fonts.resources().icons.small(file_type).map(<[u16]>::to_vec)
     }
 
+    fn bytes(&self, place: &Place) -> Result<(Entry, Vec<u8>)> {
+        let (entry, source) = self.files().read(place)?;
+        if source.len() > files::MAX_WRAPPED {
+            return Err(files::Problem::TooLarge.into());
+        }
+        Ok((entry, source.read_all(files::MAX_WRAPPED as usize).ok_or(files::Problem::Failed)?))
+    }
+
     /// What is opened, whatever it is.
     pub(super) fn contents(&self, which: &Which) -> Result<Contents> {
         Ok(match which {
             Which::File(place) => {
-                let (entry, source) = self.files().read(place)?;
-                if source.len() > files::MAX_WRAPPED {
-                    return Err(files::Problem::TooLarge.into());
+                let (entry, bytes) = self.bytes(place)?;
+                if entry.file_type == VIEW {
+                    let folder = place.parent().ok_or(files::Problem::NotFound)?;
+                    let base = self.files().list(&folder)?.into_iter().find(|e| e.file_type == BASE_VIEW).ok_or(files::Problem::NotFound)?;
+                    Contents::view(self.bytes(&folder.child(&base.key))?.1, self.files().attribute(place, VIEW_NUMBER))?
+                } else {
+                    Contents::of(entry.file_type, bytes, self.files().attribute(place, ATTRIBUTE))?
                 }
-                let bytes = source.read_all(files::MAX_WRAPPED as usize).ok_or(files::Problem::Failed)?;
-                Contents::of(entry.file_type, bytes, self.files().attribute(place, ATTRIBUTE))?
             }
             Which::Attached { letter, part } => {
                 let mut item = self.attachment(*letter, *part)?;

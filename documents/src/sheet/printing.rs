@@ -7,7 +7,8 @@ use super::super::interpress::master::{op, variable, Master};
 use super::super::interpress::Ends;
 use super::super::screen_font::ScreenFonts;
 use super::super::xchar::stands_over;
-use super::drawing::{codes, Letters, Side, DOLLAR};
+use super::super::letters::{Letters, Side, DOLLAR};
+use super::drawing::codes;
 use super::{Cell, Content, Line, LineStyle, Name, Sheet};
 
 const WIDTH: i32 = 27_940;

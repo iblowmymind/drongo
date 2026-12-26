@@ -24,7 +24,7 @@ use crate::xns::filing::tree::{Child, Meta, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
-use xerox_documents::ATTRIBUTE;
+use xerox_documents::{ATTRIBUTE, BASE_VIEW, VIEW, VIEW_NUMBER};
 
 /// A drawer opened for the browser: its tree and the drawer's node.
 struct Drawer {
@@ -220,21 +220,28 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
 /// fs.file.preview {volume, path} or {data, type?}: open a file to look at.
 /// It is kept as it is now, for fs.preview.page.
 pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
-    let (file_type, data, kept) = if c.params.get("data").is_some() {
+    let not = |p: Problem| refused(p.to_string());
+    let contents = if c.params.get("data").is_some() {
         let file_type = c.number("type")?.map(|t| u32::try_from(t).map_err(|_| bad("\"type\" is too large"))).transpose()?;
-        (file_type, payload(c, "data")?, None)
+        Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), payload(c, "data")?, None)
     } else {
         let (d, parts) = open(c)?;
         let (_, entry) = walk(&d, &parts)?;
-        let entry = entry.filter(|e| !e.is_dir).ok_or_else(|| refused(Problem::UnknownType.to_string()))?;
-        if entry.size > MAX_PAYLOAD as u64 {
-            return Err(refused(Problem::TooLarge.to_string()));
+        let entry = entry.filter(|e| !e.is_dir).ok_or_else(|| not(Problem::UnknownType))?;
+        let read = |entry: &Child| {
+            if entry.size > MAX_PAYLOAD as u64 {
+                return Err(not(Problem::TooLarge));
+            }
+            std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&entry.name()))))
+        };
+        match (entry.meta.file_type, parts.split_last()) {
+            (Some(VIEW), Some((_, folder))) => {
+                let base = d.tree.children(&walk(&d, folder)?.0).into_iter().find(|e| e.meta.file_type == Some(BASE_VIEW)).ok_or_else(|| refused("The record file has no Base View."))?;
+                Contents::view(read(&base)?, entry.meta.extra.get(&VIEW_NUMBER).cloned())
+            }
+            (file_type, _) => Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), read(&entry)?, entry.meta.extra.get(&ATTRIBUTE).cloned()),
         }
-        let data = std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&entry.name()))))?;
-        (entry.meta.file_type, data, entry.meta.extra.get(&ATTRIBUTE).cloned())
-    };
-    let not = |p: Problem| refused(p.to_string());
-    let contents = Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), data, kept).map_err(not)?;
+    }.map_err(not)?;
     let mut answer = contents.open(c.server).map_err(not)?.json();
     let id = c.server.previews.add(contents).map_err(|e| refused(e.to_string()))?;
     answer["id"] = json!(id);

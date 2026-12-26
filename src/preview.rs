@@ -1,6 +1,6 @@
 //! Files drawn to be read: Star, ViewPoint and GlobalView documents as the
-//! workstation's screen shows them, canvases, spreadsheets, and documents of
-//! the 860 word processor as they print (all `xerox_documents`), Interpress masters as
+//! workstation's screen shows them, canvases, spreadsheets, record files, and
+//! documents of the 860 word processor as they print (all `xerox_documents`), Interpress masters as
 //! they print, pictures and plain text.  The web client and the Manager
 //! both show what is drawn here.
 //!
@@ -22,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Purpose, Sheet, Size, View, ATTRIBUTE, CANVAS, SPREADSHEET};
+use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, ATTRIBUTE, BASE_VIEW, CANVAS, SPREADSHEET};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -94,6 +94,9 @@ pub enum Kind {
     /// A picture painted dot by dot, or scanned.
     Canvas,
     Spreadsheet,
+    /// The records of a record file as one of its views shows them, 0 for
+    /// the Base View.
+    Records { view: usize },
     Interpress,
     /// A PNG or a JPEG of this size.
     Picture(PageSize),
@@ -108,6 +111,7 @@ impl Kind {
             DOCUMENT => return Some(Kind::Document),
             CANVAS => return Some(Kind::Canvas),
             SPREADSHEET => return Some(Kind::Spreadsheet),
+            BASE_VIEW => return Some(Kind::Records { view: 0 }),
             INTERPRESS => return Some(Kind::Interpress),
             FILE_860 => return Some(Kind::Document860),
             T_TEXT => return Some(Kind::Text),
@@ -286,6 +290,14 @@ impl Contents {
         Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data, beside: kept.unwrap_or_default() })
     }
 
+    /// Of a view of a record file, whose own file is empty: the Base View's
+    /// file has everything. `number` is the value of the view's
+    /// [`xerox_documents::VIEW_NUMBER`].
+    pub fn view(base_view: Vec<u8>, number: Option<Vec<u16>>) -> Result<Contents> {
+        let view = number.and_then(|words| words.first().copied()).ok_or(Problem::Damaged)?.into();
+        Ok(Contents { kind: Kind::Records { view }, data: base_view, beside: Vec::new() })
+    }
+
     fn document(&self) -> Result<Document> {
         Ok(Document::open(&self.data)?.with_attribute(&self.beside))
     }
@@ -299,6 +311,7 @@ impl Contents {
             }
             Kind::Canvas => Ok(Opened::Pages { sizes: vec![whole(Canvas::open(&self.data)?.size())], prints: true }),
             Kind::Spreadsheet => Ok(Opened::Pages { sizes: vec![whole(Sheet::read(&self.data, Purpose::Window)?.size())], prints: true }),
+            Kind::Records { view } => Ok(Opened::Pages { sizes: vec![whole(Records::read(&self.data)?.size(&server.web.fonts.resources().fonts, view)?)], prints: false }),
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
@@ -325,7 +338,7 @@ impl Contents {
             Kind::Document => Ok(self.document()?.interpress(&server.web.fonts.resources(), printing)?),
             Kind::Canvas => Ok(Canvas::open(&self.data)?.interpress(printing)),
             Kind::Spreadsheet => Ok(Sheet::read(&self.data, Purpose::Paper)?.interpress(&server.web.fonts.resources().fonts)),
-            Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
+            Kind::Records { .. } | Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
         }
     }
 
@@ -340,6 +353,7 @@ impl Contents {
             }
             Kind::Canvas if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Canvas::open(&self.data)?.draw()?, small) }),
             Kind::Spreadsheet if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Sheet::read(&self.data, Purpose::Window)?.draw(&server.web.fonts.resources().fonts)?, small) }),
+            Kind::Records { view } if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Records::read(&self.data)?.draw(&server.web.fonts.resources().fonts, view)?, small) }),
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Page { page, pages: d.pages(), png: drawn(&d.draw(index(page)?)?, small) })
@@ -349,7 +363,7 @@ impl Contents {
                 Ok(Page { page, pages: v.pages, png: v.png })
             }
             Kind::Picture(_) if page == 1 => Ok(Page { page, pages: 1, png: self.data.clone() }),
-            Kind::Canvas | Kind::Spreadsheet | Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
+            Kind::Canvas | Kind::Spreadsheet | Kind::Records { .. } | Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
         }
     }
 
@@ -374,6 +388,11 @@ impl Contents {
             Kind::Spreadsheet => {
                 let sheet = Sheet::read(&self.data, Purpose::Window)?;
                 Texts::from(vec![points(whole(sheet.size()))], page, |_| sheet.text(&server.web.fonts.resources().fonts))
+            }
+            Kind::Records { view } => {
+                let records = Records::read(&self.data)?;
+                let resources = server.web.fonts.resources();
+                Texts::from(vec![points(whole(records.size(&resources.fonts, view)?))], page, |_| records.text(&resources.fonts, view).unwrap_or_default())
             }
             Kind::Picture(size) => Texts::from(vec![points(size)], page, |_| Vec::new()),
             Kind::Text => None,

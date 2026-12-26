@@ -94,8 +94,8 @@ impl Xerox {
         match file_type {
             4098 | 4363 => Xerox::Drawer,
             4353 => Xerox::Document,
-            4365 | 4388 => Xerox::RecordFile,
-            4381 => Xerox::Spreadsheet,
+            4365 | 4366 | 4388 | 4389 => Xerox::RecordFile,
+            4381 | 6131 => Xerox::Spreadsheet,
             4428 => Xerox::Canvas,
             4444 | 4534 => Xerox::Book,
             4531 | 5152 | 5640 => Xerox::SharedBook,

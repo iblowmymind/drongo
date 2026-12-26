@@ -97,6 +97,11 @@ impl Decimal {
     pub const ZERO: Decimal = of(0, 0);
     pub const PI: Decimal = of(0, 3_141_592_653_590);
 
+    /// The number with these thirteen digits, or 0.
+    pub fn new(negative: bool, exponent: i32, digits: u64) -> Decimal {
+        if digits < LEAST { Decimal::ZERO } else { Decimal { negative, exponent, digits: digits.min(FULL - 1) } }
+    }
+
     pub fn whole_number(n: i32) -> Decimal {
         let size = u64::from(n.unsigned_abs());
         match size.checked_ilog10() {

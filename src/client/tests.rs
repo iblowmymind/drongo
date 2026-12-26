@@ -255,6 +255,55 @@ fn a_desktop_globalview_stored_as_one_file_is_opened_and_copied_from() {
     assert_eq!(client(&s, "Becky").files().list(&desktop).unwrap_err(), Problem::NotAllowed);
 }
 
+/// A Base View without records, in ViewPoint 2.0's form: one field, "Name",
+/// in two views, 50 and 100 pixels wide.
+fn base_view() -> Vec<u8> {
+    let block = |part: u16, items: &[(u16, Vec<u16>)]| {
+        let mut words = vec![0; 5 + 3 * items.len()];
+        words[1] = 1 << 12 | (items.len() as u16) << 4 | part;
+        words[3..5].fill(0xFFFF);
+        for (n, (flags, item)) in items.iter().enumerate() {
+            let entry = [*flags, words.len() as u16, item.len() as u16];
+            words[5 + 3 * n..][..3].copy_from_slice(&entry);
+            words.extend(item);
+        }
+        words.resize(512, 0);
+        words
+    };
+    let view = |width: u16| (0x5000, vec![0, 0, 3, 7, 0, 0, 0, 0, 0, 0, 0x8000 | width]);
+    // Where each field is, then the record itself, what the software alone
+    // uses, and the name.
+    let mut fields = vec![1, 7, 8, 21, 21, 21, 21, 21, 34];
+    fields.extend([13, 13, 13, 13, 13, 1 << 6, 0, 0, 0, 0, 0, 1, 2]);
+    fields.extend([13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0]);
+    fields.extend([15, 15, 15, 15, 15, 2 << 6, 0, 0, 0, 0, 1, 0, 0]);
+    fields.extend([u16::from_be_bytes(*b"Na"), u16::from_be_bytes(*b"me")]);
+    let blocks = [block(0, &[(0x5000, vec![0])]), block(1, &[view(50), view(100)]), block(2, &[(0x4000, fields)])];
+    [vec![0; 512], blocks.concat().iter().flat_map(|w| w.to_be_bytes()).collect()].concat()
+}
+
+#[test]
+fn a_view_of_a_record_file_shows_what_the_base_view_beside_it_has() {
+    let s = server("record-file");
+    let named = |n: &str, t: u32, dir: bool| vec![(fa::NAME, fa::string_value(n.as_bytes())), (fa::TYPE, fa::long_value(t)), (fa::IS_DIRECTORY, fa::bool_value(dir))];
+    let numbered = |n: &str, number: u16| [named(n, xerox_documents::VIEW, false), vec![(xerox_documents::VIEW_NUMBER, vec![number])]].concat();
+    let views = [serial_two(&numbered("Wide", 1), b"", &[]), serial_two(&named("Base View", xerox_documents::BASE_VIEW, false), &base_view(), &[]), serial_two(&numbered("Gone", 2), b"", &[])];
+    store_icons(&s, &[serial_two(&named("Friends", 4365, true), b"", &views), serial_two(&numbered("Alone", 1), b"", &[])]);
+
+    let tom = client(&s, "Tom");
+    let desktop = tom.files().desktop().unwrap();
+    let friends = desktop.child("0");
+    let width = |place: &Place| match tom.open(&documents::Which::File(place.clone())) {
+        Ok(documents::Opened::File(crate::preview::Opened::Pages { sizes, .. })) => Ok(sizes[0].0),
+        Ok(other) => panic!("{other:?}"),
+        Err(problem) => Err(problem),
+    };
+    assert_eq!(width(&friends.child("0")), Ok(100 + 8));
+    assert_eq!(width(&friends.child("1")), Ok(50 + 8));
+    assert_eq!(width(&friends.child("2")), Err(documents::Problem::Preview(crate::preview::Problem::NoSuchPage)));
+    assert_eq!(width(&desktop.child("1")), Err(documents::Problem::File(Problem::NotFound)));
+}
+
 /// A serialized file named `n`.
 fn serialized(n: &str, data: &[u8]) -> Vec<u8> {
     let mut w = Writer::default();
