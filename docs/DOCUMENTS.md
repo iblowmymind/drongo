@@ -117,7 +117,9 @@ GVWin has no DocuTeam and leaves its diagrams out. The 16 shipped documents that
 
 ### The same documents printed
 
-GVWin 2.2 prints each document to Drongo as black and white, and its master is compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, pies, and the places and fonts of a few texts. ViewPoint, XWS and GVX have not been compared yet.
+Of our own 36 test documents 34 print the same, among them all with lines, fills, curves, slices, points, tabs, faces and colors in black and white. The other two hold accents without a letter of their own.
+
+GVWin 2.2 prints each document to Drongo as black and white, and its master is compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. ViewPoint, XWS and GVX have not been compared yet.
 
 | Came with | Masters compared | Identical |
 |---|---|---|

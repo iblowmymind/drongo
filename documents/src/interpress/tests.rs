@@ -1,7 +1,8 @@
 use super::super::tests::made;
+use super::super::screen_font::Face;
 use super::super::{Document, Resources};
 use super::master::op;
-use super::Printing;
+use super::{typeface, Printing};
 
 /// What a master says, an operator and what it takes on each line. A vector
 /// of pixels is shown as its bytes.
@@ -41,9 +42,9 @@ fn said(master: &[u8]) -> Vec<String> {
                 continue;
             }
         };
-        const NAMES: [(u16, &str); 19] = [
+        const NAMES: [(u16, &str); 21] = [
             (op::SHOW, "SHOW"), (op::SETXY, "SETXY"), (op::LINETO, "LINETO"), (op::MOVETO, "MOVETO"),
-            (op::MASKPIXEL, "MASKPIXEL"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
+            (op::MASKPIXEL, "MASKPIXEL"), (op::STARTUNDERLINE, "STARTUNDERLINE"), (op::SETGRAY, "SETGRAY"), (op::MASKUNDERLINE, "MASKUNDERLINE"), (op::TRANSLATE, "TRANSLATE"), (op::MAKEPIXELARRAY, "MAKEPIXELARRAY"),
             (op::SETYREL, "SETYREL"), (op::MASKFILL, "MASKFILL"), (op::MASKRECTANGLE, "MASKRECTANGLE"), (op::CONICTO, "CONICTO"),
             (op::MASKSTROKE, "MASKSTROKE"), (op::SETFONT, "SETFONT"), (op::ERROR, "ERROR"),
             (op::ISET, "ISET"), (op::SETCORRECTMEASURE, "SETCORRECTMEASURE"), (op::MASKDASHEDSTROKE, "MASKDASHEDSTROKE"), (op::MAKESAMPLEDBLACK, "MAKESAMPLEDBLACK"),
@@ -151,6 +152,46 @@ fn a_hollow_round_mark_is_a_small_circle() {
 fn a_triangular_mark_begins_at_its_top() {
     const TRIANGLE: u16 = 2;
     assert_eq!(shape(MARK, &[8, 10, 1, 1, 6, TRIANGLE, 1])[..4], ["635 670 MOVETO", "564 846 LINETO", "740 846 LINETO", "MASKFILL"]);
+}
+
+#[test]
+fn a_mark_is_black_whatever_its_color() {
+    const SQUARE: u16 = 1;
+    let grays = |color| lines(&made::drawing(&[(MARK, vec![8, 10, 1, 1, 6, SQUARE, color])]), &["SETGRAY"]);
+    assert_eq!(grays(4), grays(1));
+}
+
+/// What a filled slice of a circle of 38 points around its center prints, by
+/// the places of its box and of its arc's ends and middle.
+fn slice(size: [u16; 2], [center, from, to, middle]: [[u16; 2]; 4]) -> Vec<String> {
+    const SLICE: u16 = 38;
+    const BLACK_FILL: [u16; 6] = [1, 0x1000, 0x80, 1, 1, 1];
+    let record = [&[2, 2], &size[..], &BLACK_FILL, &center, &from, &to, &[38], &middle, &[0]].concat();
+    lines(&made::drawing(&[(SLICE, record)]), &["LINETO", "MOVETO", "MASKFILL", "MASKSTROKE"])
+}
+
+#[test]
+fn a_slice_is_filled_in_as_many_parts_as_it_has_quarters_begun() {
+    let fills = |lines: Vec<String>| lines.iter().filter(|line| line.ends_with("MASKFILL")).count();
+    assert_eq!(fills(slice([13, 38], [[0, 38], [0, 0], [13, 2], [7, 1]])), 1);
+    assert_eq!(fills(slice([38, 60], [[38, 22], [35, 60], [7, 0], [4, 38]])), 2);
+    assert_eq!(fills(slice([76, 76], [[38, 38], [38, 0], [0, 38], [65, 65]])), 4);
+}
+
+#[test]
+fn a_slice_smaller_than_a_quarter_goes_along_its_arc_and_back() {
+    let slice = slice([13, 38], [[0, 38], [0, 0], [13, 2], [7, 1]]);
+    let places: Vec<[i32; 2]> = slice.iter().map_while(|line| line.strip_suffix("MOVETO").or(line.strip_suffix("LINETO")))
+        .map(|place| place.split_whitespace().map(|n| n.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap()).collect();
+    let from_center: Vec<_> = places.iter().map(|[x, y]| (x - places[0][0], y - places[0][1])).collect();
+    // GVWin 2.2 prints this one of our own so, a dot less at 56 where it stands.
+    assert_eq!(from_center, [(0, 0), (0, -158), (16, -157), (32, -155), (48, -152), (56, -150), (0, 0)]);
+}
+
+#[test]
+fn highlighted_text_is_begun_like_underlined_text() {
+    let begun = |highlight| lines(&made::styled(&[(2, "|ab")], made::RIGHT_TAB, [0, 0, 0, highlight]), &["STARTUNDERLINE"]).len();
+    assert_eq!([begun(0), begun(0x8001)], [0, 1]);
 }
 
 #[test]
@@ -266,4 +307,16 @@ fn a_space_before_an_anchor_stays_when_a_space_follows_it_and_keeps_its_width() 
 #[test]
 fn a_line_that_ends_with_a_tab_before_an_anchor_is_not_stretched() {
     assert_eq!(fitted(&made::flowing_with_an_anchor("|ab cd/", 1, "ef"))[0], "\"ab cd\" SHOW");
+}
+
+#[test]
+fn a_font_is_named_with_its_width_and_the_heaviest_weight_has_no_name() {
+    let named = |look, width: u16| {
+        let [size, family, serifs, _] = made::face(1);
+        typeface::name(Face::read(&[size & 0xFF1F | look, family, serifs, width << 10]).unwrap()).1
+    };
+    let plain = named(0x40, 0);
+    let bold = named(0x80, 0);
+    assert_eq!(bold, format!("{plain}-Bold"));
+    assert_eq!([named(0xC0, 0), named(0x40, 3), named(0x80, 5)], [plain.clone(), format!("{plain}-Half"), format!("{plain}-Full-Bold")]);
 }

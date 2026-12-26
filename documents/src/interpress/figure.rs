@@ -119,8 +119,12 @@ impl Pen {
         }
     }
 
-    /// A line between two points that has its ends.
+    /// A line between two points that has its ends. A double line too thin
+    /// for three is not there.
     pub fn draw(&self, press: &mut Press, from: Point, to: Point, ends: [End; 2]) {
+        if self.width == 0 {
+            return;
+        }
         let [mut from, mut to] = [from, to].map(|p| place((p.x, p.y)));
         press.width(self.width);
         if from == to {

@@ -8,6 +8,7 @@ mod image;
 mod imager;
 mod master;
 mod press;
+mod real;
 mod shape;
 #[cfg(test)]
 mod tests;
@@ -15,7 +16,7 @@ mod typeface;
 
 use super::image::IMAGE_COLOR;
 use super::layout::{shown, Layout, Line, Role};
-use super::place::{Block, Item};
+use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Style, Underline};
 use super::stroke::Area;
@@ -134,16 +135,17 @@ fn printed(code: u16) -> u16 {
 }
 
 impl Style {
-    /// If lines go under it or through it.
+    /// If lines go under it or through it, or a color lies under it, which
+    /// begins as lines do.
     fn ruled(&self) -> bool {
-        self.underline != Underline::None || self.strikeout
+        self.underline != Underline::None || self.strikeout || self.highlight.is_some()
     }
 }
 
 impl Press {
     /// A frame's text prints lines until one ends below its block.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
-        let bottom = if block.in_frame { block.y + block.size.height } else { i32::MAX };
+        let bottom = if block.holder == Holder::Frame { block.y + block.size.height } else { i32::MAX };
         for line in layout.block(block)?.iter().take_while(|line| line.top <= bottom) {
             if line.paper.lost {
                 if let Some(width) = line.paper.width {

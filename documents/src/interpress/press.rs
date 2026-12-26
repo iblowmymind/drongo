@@ -363,6 +363,18 @@ impl Press {
 
     /// Does something with the shapes made last in all four quarters.
     pub fn quarters(&mut self, shapes: i32, done: impl Fn(&mut Press)) {
+        self.in_quarters(shapes, false, done);
+    }
+
+    /// Fills the outline made last in all four quarters, and keeps it to be
+    /// filled again with these dots, which were set before the color was.
+    pub fn ground(&mut self, dots: Dots) {
+        self.in_quarters(1, true, Press::fill);
+        self.set.dots = Some((dots, Between::Clear));
+        self.dots(dots);
+    }
+
+    fn in_quarters(&mut self, shapes: i32, keep: bool, done: impl Fn(&mut Press)) {
         let done = |press: &mut Press| (0..shapes).for_each(|_| done(press));
         self.aside(|press| {
             for mirror in [[1, -1], [-1, 1], [1, -1]] {
@@ -370,6 +382,9 @@ impl Press {
                 done(press);
                 press.out.put(&mirror, op::SCALE2);
                 press.out.op(op::CONCATT);
+            }
+            if keep {
+                press.out.put(&[shapes], op::COPY);
             }
             done(press);
         });

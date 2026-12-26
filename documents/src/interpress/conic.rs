@@ -6,6 +6,7 @@ use super::super::trace::{ratio, times, Conic, Equation, Turn};
 use super::dashes::Dashes;
 use super::figure::{Pen, length, Arrow, Window};
 use super::press::{Ends, Press};
+use super::real;
 use super::shape::Paint;
 
 type Place = (i32, i32);
@@ -243,7 +244,7 @@ impl Way {
 }
 
 /// The widest line that prints is 6 points.
-fn wide(points: i32) -> i32 {
+pub(super) fn wide(points: i32) -> i32 {
     const WIDEST: i32 = 6;
     units(points.min(WIDEST))
 }
@@ -328,6 +329,42 @@ fn curve(from: Place, control: Place, sharpness: u16, window: Window) -> Option<
     Some(Way { conic, start: from, origin: (0, 0), least, most: bend, window })
 }
 
+/// The places that lines go to one after another along a part of a circle. It
+/// begins on the way to `toward`.
+pub(super) fn arc(from: Place, toward: Place, to: Place) -> Vec<Place> {
+    let window = Window { first: (i32::MIN, i32::MIN), last: (i32::MAX, i32::MAX) };
+    let from_end = |at: Place| (at.0 - to.0, at.1 - to.1);
+    let start = from_end(from);
+    let way = bend(from, toward, to).and_then(|(control, sharpness)| curve(start, from_end(control), sharpness, window));
+    let Some(way) = way else { return vec![to] };
+    let least = far(start).max(way.least - far(start));
+    let way = Way { origin: to, least, ..way };
+    way.pieces(None).concat().into_iter().map(|(place, _)| place).skip(1).collect()
+}
+
+/// Where the lines meet that touch an arc at its ends, and how sharp it is.
+fn bend(from: Place, toward: Place, to: Place) -> Option<(Place, u16)> {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    const LEAST: u16 = 512;
+    let exact = |at: Place| (at.0 as f32, at.1 as f32);
+    let less = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0, a.1 - b.1);
+    let (start, middle) = (exact(from), exact(((from.0 + to.0) / 2, (from.1 + to.1) / 2)));
+    let (tangent, chord) = (less(exact(toward), start), less(exact(to), start));
+    let angle = (real::angle(tangent.1, tangent.0) - real::angle(chord.1, chord.0)).abs() % PI;
+    let angle = if angle <= FRAC_PI_2 { angle } else { PI - angle };
+    let across = (chord.1, -chord.0);
+    let turn = across.0 * tangent.1 - tangent.0 * across.1;
+    if angle == 0.0 || turn == 0.0 {
+        return None;
+    }
+    let (ahead, behind) = (across.0 * tangent.1, across.1 * tangent.0);
+    let x = ((middle.1 - start.1) * (across.0 * tangent.0) + ahead * start.0 - behind * middle.0) / turn;
+    let y = ((start.0 - middle.0) * (across.1 * tangent.1) + ahead * middle.1 - behind * start.1) / turn;
+    let (sine, cosine) = real::sine_cosine(angle);
+    let sharpness = ((1.0 - cosine) / (sine / cosine * sine) * 65536.0) as u16;
+    (sharpness >= LEAST).then_some(((x as i32, y as i32), sharpness))
+}
+
 /// A curve as a document has it.
 pub(super) struct Curve {
     /// Where its frame is.
@@ -355,17 +392,10 @@ impl Press {
         }
         let center = (units(x) + half.0, units(y) + half.1);
         let way = quarter(half, window(clip, (x + across, y + height / 2)));
-        let paint = match paint {
-            Some(Paint { dots: Some(dots), .. }) => {
-                self.dots(dots);
-                true
-            }
-            Some(Paint { ground: Some(gray), .. }) => {
-                self.gray(gray);
-                true
-            }
-            _ => false,
-        };
+        let paint = paint.filter(|paint| paint.ground.is_some() || paint.dots.is_some());
+        if let Some(paint) = paint {
+            self.prepare(paint);
+        }
         let pieces = way.pieces(line.and_then(|line| way.dashes(line)));
         self.aside(|press| {
             press.ends(if line.is_some_and(is_dashed) { Ends::Flat } else { Ends::Round });
@@ -373,12 +403,15 @@ impl Press {
             press.shift(center);
             press.width(wide(width));
             for piece in pieces {
-                if !paint {
+                let Some(paint) = paint else {
                     press.quarter_line(&piece);
                     continue;
-                }
+                };
                 let parts = press.quarter_outline(&piece, line.map_or(0, |line| line.width / 2 + 1));
                 press.outline(parts);
+                if let Paint { ground: Some(_), dots: Some(dots) } = paint {
+                    press.ground(dots);
+                }
                 press.quarters(1, Press::fill);
                 press.aside(|press| {
                     press.gray((1, 1));

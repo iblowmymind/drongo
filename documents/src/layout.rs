@@ -5,7 +5,7 @@ use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Mark, Alignment, Item, Language, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
-use super::place::Block;
+use super::place::{Block, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
 use std::collections::HashSet;
@@ -219,7 +219,7 @@ impl<'a> Layout<'a> {
         let marks = lines.is_empty() && matches!(own, [Item::Mark(..), ..]);
         if let Some(Item::Character { paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
-            let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at)))? } else { None };
+            let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at), block.holder))? } else { None };
             let mut line = Self::empty(block, paragraph, block.y + block.top, hung, if own.len() == 1 { End::Full } else { End::Ended });
             line.paper.looks = self.marks(own);
             lines.push(line);
@@ -228,9 +228,9 @@ impl<'a> Layout<'a> {
     }
 
     fn lay(&self, block: &Block) -> Result<Laid<'a>> {
-        let text = self.characters(self.text.block(block.at));
+        let text = self.characters(self.text.block(block.at), block.holder);
         let mut lines = Vec::new();
-        let before = self.characters(self.text.before(block.at));
+        let before = self.characters(self.text.before(block.at), block.holder);
         // The new line that ended the last line of the block before.
         let skipped = !before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE);
         let mut at = usize::from(skipped);
@@ -457,7 +457,7 @@ impl<'a> Layout<'a> {
     }
 
     /// The characters of a block that take part in its lines.
-    fn characters(&self, items: &[Item]) -> Vec<Character> {
+    fn characters(&self, items: &[Item], holder: Holder) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
         let mut add = |code, style, paragraph, fresh| {
             let over = xchar::stands_over(code);
@@ -474,7 +474,7 @@ impl<'a> Layout<'a> {
         };
         for &item in items {
             match item {
-                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
+                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false)),
                 Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh),
                 Item::Block | Item::End | Item::Mark(..) => {}
             }
@@ -489,7 +489,7 @@ impl<'a> Layout<'a> {
 
     /// The faces nothing can be shown of, with characters in the text.
     pub fn missing(&self) -> HashSet<Face> {
-        let used: HashSet<(u16, u8)> = self.characters(&self.text.items).into_iter()
+        let used: HashSet<(u16, u8)> = self.characters(&self.text.items, Holder::Page).into_iter()
             .filter(|c| !matches!(c.code, NEW_PARAGRAPH | NEW_LINE | TAB | PARAGRAPH_TAB))
             .map(|c| (c.style, shown(c.code).to_be_bytes()[0]))
             .collect();

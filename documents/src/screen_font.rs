@@ -13,7 +13,7 @@ pub struct Face {
     look: u8,
     /// Family, pitch and ornateness, as stored.
     family: u16,
-    /// 0 for a proportional font, 5 for one with characters of full width.
+    /// 0 for a proportional font, 1 to 5 for one with characters of one width.
     width: u8,
 }
 
@@ -52,6 +52,17 @@ impl Face {
 
     pub(super) fn describe(self) -> Missing {
         Missing { family: family::name(self.number()), size: self.size, style: self.style() }
+    }
+
+    /// Whether it is heavier than bold, for which printers have no name.
+    pub(super) fn is_heaviest(self) -> bool {
+        self.look >> 6 == 3
+    }
+
+    /// 0 for a proportional font, 1 to 5 for one with characters of a quarter,
+    /// a third, half, three quarters or all of its size.
+    pub(super) fn width(self) -> u8 {
+        self.width
     }
 
     /// The family alone.

@@ -11,10 +11,18 @@ pub(super) fn name(face: Face) -> (&'static str, String) {
     let style = match face.style() {
         FontStyle::Light | FontStyle::Regular => 0,
         FontStyle::LightItalic | FontStyle::Italic => 1,
-        FontStyle::Bold => 2,
-        FontStyle::BoldItalic => 3,
+        FontStyle::Bold => 2 * usize::from(!face.is_heaviest()),
+        FontStyle::BoldItalic => 1 + 2 * usize::from(!face.is_heaviest()),
     };
-    let of = |styles: [&str; 4], family: &str, end: &str| format!("{family}{}{end}", styles[style]);
+    let width = match face.width() {
+        1 => "-Qtr",
+        2 => "-Third",
+        3 => "-Half",
+        4 => "-3Qtrs",
+        5 => "-Full",
+        _ => "",
+    };
+    let of = |styles: [&str; 4], family: &str, end: &str| format!("{family}{width}{}{end}", styles[style]);
     let plain = |family: &str| of(["", "-Italic", "-Bold", "-Bold-Italic"], family, "");
     let wheel = |family: &str| plain(&format!("{family}-Printwheel"));
     let roman = ["-Roman", "-Italic", "-Bold", "-Bold-Italic"];

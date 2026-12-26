@@ -70,6 +70,17 @@ pub(crate) mod made {
         high(60, content, look, family)
     }
 
+    /// A page with nothing but this heading.
+    pub fn heading(content: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        // The page comes behind its heading, which names it.
+        let page = (tree.0.len() as u16 + 17) << 3;
+        let block = tree.node(53, &[page, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        let page = tree.node(6, &[0, 0, 0, 0, 120, 80, block]);
+        tree.0[5] = tree.node(0, &[0, 0, 0, 0, 0, 0, 1, 0, page, 7]);
+        with_text(tree.0, block, content, LEFT, 1)
+    }
+
     /// The same with a block of this height.
     pub fn high(height: u16, content: &str, look: u8, family: u16) -> Vec<u8> {
         let mut tree = Tree::new();
@@ -1241,9 +1252,10 @@ fn a_color_is_shown_as_the_nearest_the_screen_has() {
 }
 
 #[test]
-fn the_page_number_is_drawn_in_its_place() {
-    let lines = drawn(&document("|a#b", LEFT, 1), &[pictures(1, 10, TEN)]);
-    assert_eq!(lines, [vec![10, 20, 30]]);
+fn only_a_heading_shows_the_page_number() {
+    let fonts = [pictures(1, 10, TEN)];
+    assert_eq!(drawn(&made::heading("|a#b"), &fonts), [vec![0, 10, 20]]);
+    assert_eq!(drawn(&document("|a#b", LEFT, 1), &fonts), [vec![10, 20]]);
 }
 
 #[test]

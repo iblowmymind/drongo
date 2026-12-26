@@ -1,7 +1,8 @@
 //! Drawn shapes as they are printed.
 use super::super::shape::{End, Fill, Line, Mark, Point, Shape};
-use super::super::stroke::{Area, Pattern};
-use super::conic::{Curve, Ellipse};
+use super::super::stroke::{Area, Pattern, BLACK};
+use super::super::trace::Slice;
+use super::conic::{arc, wide, Curve, Ellipse};
 use super::figure::{micas, Pen, Window};
 use super::press::{Dots, Ends, Press};
 
@@ -73,7 +74,7 @@ impl Shape {
             Shape::Rectangle { area, .. } | Shape::Ellipse { area, .. } => area,
             Shape::Triangle { corners, .. } => span(&corners),
             Shape::Slice { center, radius, .. } => around(center, radius),
-            Shape::Mark { at, size, .. } => around(at, size),
+            Shape::Mark { at, size, .. } => around(at, size / 2),
         }
     }
 }
@@ -95,17 +96,80 @@ impl Press {
                 }
             }
             Shape::Triangle { corners, line, fill } => self.triangle(corners.map(on), clip, line, Paint::new(fill, gray)),
-            Shape::Mark { at, size, mark, hollow, color } => self.mark(on(at), size, mark, hollow, gray(color), clip),
+            // Marks print black whatever their color is.
+            Shape::Mark { at, size, mark, hollow, .. } => self.mark(on(at), size, mark, hollow, gray(BLACK), clip),
             Shape::Ellipse { area, width, line, fill } => {
                 let ellipse = Ellipse { area: Area { x: area.x + x, y: area.y + y, ..area }, width, line };
+                // Of a gray no white is printed under the dots.
+                let fill = fill.map(|fill| Fill { ground: fill.ground.filter(|_| !fill.gray), ..fill });
                 self.ellipse(ellipse, clip, Paint::new(fill, gray));
             }
             Shape::Curve { from, control, to, sharpness, line, ends } => {
                 let curve = Curve { offset: (x, y), points: [from, control, to], sharpness, line, ends };
                 self.curve(&curve, clip);
             }
-            Shape::Slice { .. } => {}
+            Shape::Slice { center, from, middle, to, radius, line, fill } => {
+                let slice = Slice { center, from, middle, to, radius, line, fill };
+                self.slice(&slice, (x, y), Paint::new(fill, gray).filter(|paint| paint.ground.is_some() || paint.dots.is_some()));
+            }
         }
+    }
+
+    /// A slice of a pie. It is not cut by its frame.
+    fn slice(&mut self, slice: &Slice, offset: Place, paint: Option<Paint>) {
+        let place = |p: Point| (micas(p.x + offset.0), micas(p.y + offset.1));
+        let fine = |(x, y): Place| (x * 300 / 2540, y * 300 / 2540);
+        let middle = place(slice.center);
+        let center = fine(middle);
+        let around = |press: &mut Press, from: Place, to: Place| {
+            let toward = (middle.1 - from.1 + from.0, from.0 - middle.0 + from.1);
+            arc(fine(from), fine(toward), fine(to)).into_iter().for_each(|at| press.line_to(at));
+        };
+        let parts = slice.parts();
+        self.width(micas(slice.line.map_or(0, |line| line.width)));
+        self.aside(|press| {
+            if let Some(paint) = paint {
+                press.prepare(paint);
+            }
+            press.fine();
+            if let Some(paint) = paint.filter(|_| slice.from != slice.to) {
+                // The places halfway to the middle one are a little farther off
+                // in a filled slice than in its line.
+                let far = |p: Point| ((p.x + offset.0) * 882 / 25, (p.y + offset.1) * 882 / 25);
+                let halfway = |n: usize| parts.len() == 5 && n % 2 == 1;
+                let parts: Vec<_> = parts.iter().enumerate().map(|(n, &p)| if halfway(n) { far(p) } else { place(p) }).collect();
+                for (n, ends) in parts.windows(2).enumerate() {
+                    if let Paint { ground: Some(gray), dots: Some(_) } = paint {
+                        if n > 0 {
+                            press.gray(gray);
+                        }
+                    }
+                    press.move_to(center);
+                    press.line_to(fine(ends[0]));
+                    around(press, ends[0], ends[1]);
+                    press.line_to(center);
+                    press.outline(1);
+                    press.fill_outline(paint);
+                }
+                press.gray((1, 1));
+            }
+            press.ends(Ends::Round);
+            let Some(line) = slice.line else { return };
+            press.width(wide(line.width));
+            press.move_to(center);
+            press.line_to(fine(place(slice.from)));
+            if slice.from != slice.to {
+                for (n, ends) in parts.windows(2).enumerate() {
+                    if n > 0 {
+                        press.stroke();
+                        press.move_to(fine(place(ends[0])));
+                    }
+                    around(press, place(ends[0]), place(ends[1]));
+                }
+                press.line_to(center);
+            }
+            press.stroke();
+        });
     }
 
     fn mark(&mut self, Point { x, y }: Point, size: i32, mark: Mark, hollow: bool, gray: (i32, i32), clip: Area) {
@@ -198,6 +262,11 @@ impl Press {
 
     /// Fills the outline made last.
     fn finish_fill(&mut self, paint: Paint) {
+        self.fill_outline(paint);
+        self.gray((1, 1));
+    }
+
+    fn fill_outline(&mut self, paint: Paint) {
         match paint {
             Paint { ground: Some(_), dots: Some(dots) } => {
                 self.twice();
@@ -207,7 +276,6 @@ impl Press {
             }
             _ => self.fill(),
         }
-        self.gray((1, 1));
     }
 }
 

@@ -1024,15 +1024,19 @@ fn walk(from: Point, steps: &[Step]) -> impl Iterator<Item = Point> + '_ {
 
 /// A slice of a pie, or of a slice.
 #[derive(Clone, Copy)]
-struct Slice {
-    center: Point,
-    from: Point,
-    middle: Point,
-    to: Point,
-    radius: i32,
-    line: Option<Line>,
-    fill: Option<Fill>,
+pub(super) struct Slice {
+    pub center: Point,
+    pub from: Point,
+    pub middle: Point,
+    pub to: Point,
+    pub radius: i32,
+    pub line: Option<Line>,
+    pub fill: Option<Fill>,
 }
+
+/// What angles of slices are counted in, and half a turn.
+const UNIT: f64 = 1e15;
+const HALF: i64 = 3_141_592_653_590_000;
 
 /// The quarter of a circle a place is in, clockwise from the top.
 /// Upward counts as more here and below.
@@ -1083,6 +1087,39 @@ impl Slice {
         let radius = i64::from(self.radius);
         let most = radius * radius * 2 + if radius > 20 { radius / 4 } else { 0 };
         square(minus(a, b)) <= most && if first == last { onward(first, a, b) } else { (first + 1) % 4 == last }
+    }
+
+    /// How far its arc goes round, in units of which there are `UNIT` in one.
+    /// GVWin reckons it in decimal numbers and rounds angles to 11 digits, so
+    /// that some half circles are less than a half and others are not.
+    fn sweep(&self) -> i64 {
+        const DIGITS: u32 = 11;
+        let rounded = |v: i64| {
+            let last = 10i64.pow((v.unsigned_abs().checked_ilog10().unwrap_or(0) + 1).saturating_sub(DIGITS));
+            v.signum() * ((v.abs() + last / 2) / last * last)
+        };
+        let radius = f64::from(self.radius.max(1));
+        let [from, to] = [self.from, self.to].map(|p| self.arm(p)).map(|p| {
+            let sine = (f64::from(p.x) / radius).clamp(-1.0, 1.0).asin();
+            #[expect(clippy::cast_possible_truncation, reason = "no more than a quarter turn")]
+            let angle = rounded(HALF / 2 - rounded((sine * UNIT).round() as i64));
+            if p.y < 0 { 2 * HALF - angle } else { angle }
+        });
+        if from < to { from - to + 2 * HALF } else { from - to }
+    }
+
+    /// Where its arc is parted when it is printed, clockwise and with its ends:
+    /// into one part below a quarter of a circle, two below its half, or four.
+    pub fn parts(&self) -> Vec<Point> {
+        let Slice { from, middle, to, .. } = *self;
+        let sweep = self.sweep();
+        if sweep < HALF / 2 {
+            vec![from, to]
+        } else if sweep < HALF {
+            vec![from, middle, to]
+        } else {
+            vec![from, self.between(from, middle), middle, self.between(middle, to), to]
+        }
     }
 
     /// Where the lines that touch the arc at its ends meet. Nothing if the

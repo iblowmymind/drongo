@@ -39,10 +39,18 @@ pub(super) struct Block {
     pub fits_height: bool,
     /// Whether it is a table's, which gives it its width.
     pub in_table: bool,
-    /// Whether it is a text frame's.
-    pub in_frame: bool,
+    pub holder: Holder,
     /// Whether its text prints: some of it is in view.
     pub prints: bool,
+}
+
+/// What a text stands in.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum Holder {
+    /// The page itself, as its headings do; only these show its number.
+    Page,
+    Frame,
+    Other,
 }
 
 impl Block {
@@ -55,7 +63,7 @@ impl Block {
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), in_frame: false, prints: true })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), holder: Holder::Other, prints: true })
     }
 }
 
@@ -312,21 +320,30 @@ impl<'a> Placing<'a> {
     }
 
     pub fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {
-        let block = self.layout.fitted(Block::read(node, x, y)?)?;
+        let block = self.layout.fitted(self.read(node, x, y)?)?;
         let prints = !block.area().within(self.clip).is_empty();
         self.block(node, Block { prints, ..block })
     }
 
+    /// A text's block, with what it stands in.
+    fn read(&self, node: Node<'_>, x: i32, y: i32) -> Result<Block> {
+        let holder = match node.link(0)?.map(|above| self.zone.node(above)).transpose()?.map(|above| above.kind) {
+            Some(Kind::Page) => Holder::Page,
+            Some(Kind::TextFrame) => Holder::Frame,
+            _ => Holder::Other,
+        };
+        Ok(Block { holder, ..Block::read(node, x, y)? })
+    }
+
     /// A text of a table, in a row that goes from `top` to `bottom`.
     fn cell(&mut self, node: Node<'_>, (x, y): (i32, i32), (top, bottom): (i32, i32), table: &Table) -> Result<()> {
-        let block = self.layout.fitted(Block::read(node, x, y)?)?;
+        let block = self.layout.fitted(self.read(node, x, y)?)?;
         let prints = table.view.is_none_or(|view| top < view.y + view.height && view.y < bottom);
         self.block(node, Block { prints, ..block })
     }
 
     fn block(&mut self, node: Node<'_>, block: Block) -> Result<()> {
-        let in_frame = matches!(node.link(0)?.map(|above| self.zone.node(above)).transpose()?, Some(above) if above.kind == Kind::TextFrame);
-        let block = Block { breaks: self.breaks(node)?, in_frame, ..block };
+        let block = Block { breaks: self.breaks(node)?, ..block };
         let area = Area { x: block.x, width: block.size.width, ..self.clip };
         self.within(area, |placing| {
             placing.add(Item::Text(block));
