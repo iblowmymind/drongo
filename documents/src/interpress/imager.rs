@@ -28,8 +28,8 @@ pub(super) struct Printer<'a> {
     press: &'a mut Press,
     /// The frame's left, top, right and bottom, in 65536ths.
     frame: [i64; 4],
-    /// The point of the page at its lower left.
-    corner: (i32, i32),
+    /// The same in points.
+    area: Area,
 }
 
 fn dark(dark: f32) -> (i32, i32) {
@@ -118,7 +118,7 @@ impl Press {
         self.aside(|press| {
             press.window([x, y, width, height].map(|v| v as i32));
             let frame = [x, y, x + width, y + height].map(|v| fixed(v / UNIT));
-            draw(&mut Printer { press, frame, corner: (area.x, area.y + area.height) });
+            draw(&mut Printer { press, frame, area });
         });
         self.gray(BLACK);
     }
@@ -221,9 +221,11 @@ impl Imager for Printer<'_> {
         self.press
     }
 
-    fn point(&self, _: [f32; 2], above: [f32; 2]) -> (i32, i32) {
-        let [right, up] = above.map(|v| v.round_ties_even() as i32);
-        (self.corner.0.saturating_add(right), self.corner.1.saturating_sub(up))
+    fn point(&self, _: [f32; 2], [right, up]: [f32; 2]) -> (i32, i32) {
+        // A place in the middle of two points goes by those from the top.
+        let down = self.area.height as f32 - up;
+        let [x, y] = [right, down].map(|v| v.round_ties_even() as i32);
+        (self.area.x.saturating_add(x), self.area.y.saturating_add(y))
     }
 
     fn rectangle(&mut self, [x, y]: [f32; 2], [width, height]: [f32; 2], ink: Ink) {

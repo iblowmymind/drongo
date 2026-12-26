@@ -152,7 +152,7 @@ impl Picture {
     }
 
     /// A picture that goes past the end of the strip goes on where the strip's
-    /// next row begins, and one past the beginning at the end of the row above.
+    /// next row begins. What is before the beginning is lost.
     fn character(&mut self, c: &Placed<'_>, baseline: i32, Line { rows, strip, .. }: &Line<'_>) {
         let Some(glyph) = &c.glyph else {
             return if !matches!(c.role, Role::Tab { .. }) { self.missing(c, baseline) };
@@ -160,8 +160,8 @@ impl Picture {
         let mut show = |glyph: &Glyph<'_>, x: i32, top: i32| {
             let across = (strip.end - strip.start).max(1);
             for row in 0..glyph.height {
-                for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
-                    let past = (x + column - strip.start).div_euclid(across);
+                for column in glyph.columns().filter(|&column| x + column >= strip.start && glyph.black(column, row)) {
+                    let past = (x + column - strip.start) / across;
                     let y = top + row;
                     if rows.contains(&y) && rows.contains(&(y + past)) {
                         self.set(x + column - past * across, y + past, c.style.color);

@@ -484,7 +484,9 @@ impl<'a> Layout<'a> {
         const ENDLESS: i32 = 10_000;
         let widest = if block.fits_width { ENDLESS } else { block.size.width };
         let laid = self.lay(&Block { lines: usize::MAX, size: Size { width: widest, ..block.size }, ..block })?;
-        let widest = laid.lines.iter().flat_map(|line| &line.characters).map(|c| c.paper).max().unwrap_or(0);
+        // A line at the right keeps a mica free, see `paper`.
+        let free = |line: &Line<'_>| i32::from(line.paper.width.is_some());
+        let widest = laid.lines.iter().filter_map(|line| Some(line.characters.iter().map(|c| c.paper).max()? + free(line))).max().unwrap_or(0);
         let width = points(widest) + i32::from(micas(points(widest)) < widest);
         Ok(Block {
             size: Size {

@@ -4,6 +4,7 @@ use super::super::equation::{Mark, Measure, Piece, Symbol, Unit};
 use super::super::layout::Layout;
 use super::super::shape::Point;
 use super::super::{Document, Result};
+use super::conic::arc;
 use super::figure::micas;
 use super::press::{Ends, Press};
 use super::printed;
@@ -96,8 +97,14 @@ impl Press {
                 const FAR: i32 = 9;
                 let (above, below) = ((x, y - across / 2), (x, y + across / 2));
                 self.move_to(above);
-                self.conic_to([x + FAR * across, y, below.0, below.1], (1, 2 * FAR + 1));
-                self.conic_to([x - FAR * across, y, above.0, above.1], (1, 2 * FAR + 1));
+                // The second begins where the first was drawn to.
+                let mut from = above;
+                for (toward, to) in [(x + FAR * across, below), (x - FAR * across, above)] {
+                    for at in arc(from, (toward, y), to) {
+                        self.line_to(at);
+                        from = at;
+                    }
+                }
             }
             Mark::Slash => {
                 let [right, up] = [0.866, 0.5].map(|way: f32| ((way * across as f32).round() as i32 + 1) / 2);

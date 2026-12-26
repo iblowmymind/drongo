@@ -10,7 +10,7 @@ pub(super) mod tests;
 pub(super) use older::tests as older_tests;
 
 use super::draw::Picture;
-use super::interpress::micas;
+use super::interpress::figure::micas;
 use super::screen_font::{Face, ScreenFonts};
 use super::shape::Point;
 use super::stroke::Area;

@@ -1,6 +1,8 @@
 use super::super::Canvas;
 use super::super::tests::made;
+use super::super::imager::Imager;
 use super::super::screen_font::Face;
+use super::super::stroke::Area;
 use super::super::{Document, Resources};
 use super::master::op;
 use super::press::Press;
@@ -370,6 +372,24 @@ fn an_equations_texts_stand_at_whole_points_and_its_lines_at_micas() {
     let ends = ["SETXY", "SHOW", "MOVETO", "LINETO"];
     let printed = lines(&made::equation(), &ends);
     assert_eq!(printed[printed.len() - 4..], ["529 740 SETXY", "\"ab\" SHOW", "529 793 MOVETO", "1528 793 LINETO"]);
+}
+
+#[test]
+fn an_equation_stands_at_the_next_whole_point_where_its_micas_are_a_little_more() {
+    let across = |right| lines(&made::equation_at([right, 2]), &["SETXY"]).pop().unwrap();
+    // 208 points are 7337.8 micas, and 245 are 8643.1.
+    assert_eq!([198, 235].map(across), ["7337 740 SETXY", "8678 740 SETXY"]);
+}
+
+#[test]
+fn a_place_between_two_points_of_a_drawing_goes_to_the_even_one_from_its_top() {
+    let mut press = Press::new(Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), std::iter::empty());
+    let mut place = |height| {
+        let mut found = (0, 0);
+        press.illustration(Area { x: 20, y: 40, width: 572, height }, &mut |imager| found = imager.point([0.0; 2], [202.5, 640.5]));
+        found
+    };
+    assert_eq!([721, 720].map(&mut place), [(222, 120), (222, 120)]);
 }
 
 /// The end of a line that makes a color.

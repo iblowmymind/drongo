@@ -475,14 +475,19 @@ impl Pen<'_> {
             return;
         }
         let mut corners = path.corners(Grain::Within(CLOSE));
+        // What a closed path goes on to at its end.
+        let again = |corners: &[Spot]| corners.get(1).copied().filter(|_| path.closed);
         if path.closed && !line.dashes.is_empty() {
             corners = clockwise(corners);
         }
         if line.dashes.is_empty() {
-            return self.wide(&corners, path.closed, width, line, paint);
+            return self.wide(&corners, again(&corners), width, line, paint);
         }
-        for dash in dashes(&corners, line.dashes) {
-            self.wide(&dash, false, width, Line { cap: Cap::Flat, ..line }, paint);
+        let dashes = dashes(&corners, line.dashes);
+        for dash in &dashes {
+            // The first dash begins where the path ends.
+            let next = again(&dashes[0]).filter(|_| dash.last() == corners.last());
+            self.wide(dash, next, width, Line { cap: Cap::Flat, ..line }, paint);
         }
     }
 
@@ -528,7 +533,7 @@ impl Pen<'_> {
     }
 
     /// Lines of some width through corners, one after another.
-    fn wide(&mut self, corners: &[Spot], closed: bool, width: i64, Line { cap, join, .. }: Line<'_>, paint: Paint) {
+    fn wide(&mut self, corners: &[Spot], beyond: Option<Spot>, width: i64, Line { cap, join, .. }: Line<'_>, paint: Paint) {
         const SQUARED: i64 = 4 * ONE;
         let width = whole(width);
         let beside = |direction: Spot| beside(direction, width, SQUARED);
@@ -543,10 +548,10 @@ impl Pen<'_> {
             let (ends, direction) = settled([ends[0], ends[1]]);
             let to = ends[1];
             let side = beside(direction);
-            let next = corners.get(i + 2).or(closed.then_some(&corners[1]));
+            let next = corners.get(i + 2).or(beyond.as_ref());
             // Around the line from its left, and then what fills the notch
             // it leaves where the next one goes on.
-            let caps = [!closed && i == 0, next.is_none()].map(|end| if end { cap } else { Cap::Flat });
+            let caps = [beyond.is_none() && i == 0, next.is_none()].map(|end| if end { cap } else { Cap::Flat });
             let (mut around, last) = around(ends, side, half(direction, width), caps);
             if let Some(next) = next {
                 let after = next.minus(to).unit();

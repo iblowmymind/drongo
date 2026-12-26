@@ -33,6 +33,7 @@ pub(crate) mod made {
     pub const HYPHENATED: u8 = 2;
     pub const JUSTIFIED: u8 = 4;
     pub const CENTERED: u8 = 8;
+    pub const AT_THE_RIGHT: u8 = 16;
 
     /// A description of a 10 point face of a family with serifs.
     pub const fn face(family: u16) -> [u16; 4] {
@@ -227,11 +228,15 @@ pub(crate) mod made {
     /// A frame 5 points right of and 2 below whose corner an equation begins,
     /// a fraction that has `ab` above a line of a thousand micas.
     pub fn equation() -> Vec<u8> {
+        equation_at([5, 2])
+    }
+
+    pub fn equation_at([right, down]: [u16; 2]) -> Vec<u8> {
         const EQUATIONS: u16 = 3;
         let mut tree = Tree::new();
         let over = tree.node(60, &[0, 0, 0, 0, 1, 0, 0, 20, 10, 20, 10, 0, 0, 0x6000, 0]);
         let mut frame = [0; 30];
-        [frame[6], frame[7], frame[20], frame[21], frame[26]] = [60, 40, 5, 2, 1];
+        [frame[6], frame[7], frame[20], frame[21], frame[26]] = [60, 40, right, down, 1];
         let mut zone = vec![0xA72E, 0x0300, 0, 0, 0, 0, 0, 1];
         let mut part = |kind: u16, [width, height]: [u16; 2], own: &[u16]| {
             let at = zone.len() as u16;
@@ -809,6 +814,11 @@ pub(crate) mod made {
         older_in(&[(CHARACTERS, 1, text(content))], if framed { Held::Frame } else { Held::Fitted })
     }
 
+    /// The framed text, at the right.
+    pub fn older_at_the_right(content: &str) -> Vec<u8> {
+        older_in(&[(CHARACTERS, 1, text(content))], Held::AtTheRight)
+    }
+
     /// The framed text in a block with no width, stored with no height.
     pub fn older_without_width(content: &str) -> Vec<u8> {
         older_in(&[(CHARACTERS, 1, text(content))], Held::NoWidth)
@@ -836,6 +846,7 @@ pub(crate) mod made {
         Text,
         Fitted,
         Frame,
+        AtTheRight,
         NoWidth,
         Drawing(&'a [u16]),
         Equation,
@@ -857,7 +868,7 @@ pub(crate) mod made {
         const FITTED: u16 = 0x6000;
         let mut table = 0;
         let mut above = Vec::new();
-        let looks = if matches!(held, Held::Fitted | Held::Frame | Held::AboveAFrame) { FITTED } else { 0 };
+        let looks = if matches!(held, Held::Fitted | Held::Frame | Held::AtTheRight | Held::AboveAFrame) { FITTED } else { 0 };
         const FRAMED: [u16; 11] = [0, 0, 0, 0, 0, 80, 24, 0, 0, 0, 0];
         let block = match held {
             Held::Table => {
@@ -882,7 +893,7 @@ pub(crate) mod made {
         let frame = match held {
             Held::Text | Held::Fitted | Held::AboveAFrame => None,
             Held::Table => Some(node(45, &[&FRAMED[..], &[table, 0, 0, 0, 2, 0x1100]].concat())),
-            Held::Frame | Held::NoWidth => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
+            Held::Frame | Held::AtTheRight | Held::NoWidth => Some(node(43, &[0, 0, 0, 0, 0, 108, 68, 0, 0, 0, 0, block, 0, 0, 0, 2, 0x1100])),
             Held::Equation => {
                 let last = node(7, &[0, 0, 0, u16::from(b'y'), 0x420A]);
                 let first = node(7, &[0, last, 0, u16::from(b'x'), 0x420A]);
@@ -913,7 +924,7 @@ pub(crate) mod made {
         let tables: [&[u16]; 7] = [
             &[0],
             &[0, 9],
-            &[17 << 8 | 0xFE, 0, 0, 0, 0, u16::from(LEFT), 0, 160 << 8 | 1, 0x92 << 8],
+            &[17 << 8 | 0xFE, 0, 0, 0, 0, u16::from(if held == Held::AtTheRight { AT_THE_RIGHT } else { LEFT }), 0, 160 << 8 | 1, 0x92 << 8],
             &[f0, f1 | 0x8001, f2 | 1, f3, 0xFE],
             &[],
             &[],
@@ -940,7 +951,7 @@ pub(crate) mod made {
         }
         let drawings = match held {
             Held::Drawing(store) => Some((8, store)),
-            Held::Text | Held::Fitted | Held::Frame | Held::NoWidth | Held::Table | Held::AboveAFrame | Held::Equation => None,
+            Held::Text | Held::Fitted | Held::Frame | Held::AtTheRight | Held::NoWidth | Held::Table | Held::AboveAFrame | Held::Equation => None,
         };
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
@@ -1509,6 +1520,13 @@ fn an_older_frame_is_as_large_as_the_text_it_fits() {
     // Four points of space on each side, and lines of 12 points.
     assert_eq!(size("|ab"), (28, 20));
     assert_eq!(size("|abcd|e"), (48, 32));
+}
+
+#[test]
+fn an_older_frame_is_a_point_wider_where_a_text_at_the_right_would_fill_it() {
+    let wide = |document: &[u8]| inked(document)[0].2 - inked(document)[0].1 + 1;
+    // A letter is as wide as ten points to the mica.
+    assert_eq!([made::older_fitted("|a", true), made::older_at_the_right("|a")].map(|d| wide(&d)), [18, 19]);
 }
 
 #[test]
@@ -2157,6 +2175,12 @@ fn a_dash_goes_on_around_a_corner() {
     assert_eq!(rows[2], "..######....####........");
     assert_eq!(rows[4], "..............##........");
     assert_eq!(rows[7], "........................");
+}
+
+#[test]
+fn a_dash_goes_on_where_a_closed_shape_ends() {
+    let shape = |dashes| traced(&[(12.0, 2.0), (18.0, 13.0), (6.0, 13.0)], true, pen::Line { width: 3.0, cap: pen::Cap::Flat, join: pen::Join::Cut, dashes });
+    assert_eq!(shape(&[1000.0, 1.0]), shape(&[]));
 }
 
 #[test]

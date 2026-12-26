@@ -5,7 +5,7 @@ mod canvas;
 mod conic;
 mod dashes;
 mod equation;
-mod figure;
+pub(super) mod figure;
 mod image;
 mod imager;
 pub(super) mod master;
