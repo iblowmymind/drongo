@@ -57,7 +57,7 @@ pub(super) type Tile = (Dots, Between);
 
 /// How the lines drawn next end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Ends {
+pub(in super::super) enum Ends {
     Square = 0,
     Flat = 1,
     Round = 2,

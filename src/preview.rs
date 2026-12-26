@@ -1,6 +1,6 @@
 //! Files drawn to be read: Star, ViewPoint and GlobalView documents as the
-//! workstation's screen shows them, canvases, and documents of the 860 word
-//! processor as they print (all `xerox_documents`), Interpress masters as
+//! workstation's screen shows them, canvases, spreadsheets, and documents of
+//! the 860 word processor as they print (all `xerox_documents`), Interpress masters as
 //! they print, pictures and plain text.  The web client and the Manager
 //! both show what is drawn here.
 //!
@@ -22,7 +22,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Size, View, ATTRIBUTE, CANVAS};
+use xerox_documents::{x860, Canvas, Document, DocumentError, Picture, Printing, Purpose, Sheet, Size, View, ATTRIBUTE, CANVAS, SPREADSHEET};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -93,6 +93,7 @@ pub enum Kind {
     Document860,
     /// A picture painted dot by dot, or scanned.
     Canvas,
+    Spreadsheet,
     Interpress,
     /// A PNG or a JPEG of this size.
     Picture(PageSize),
@@ -106,6 +107,7 @@ impl Kind {
         match file_type {
             DOCUMENT => return Some(Kind::Document),
             CANVAS => return Some(Kind::Canvas),
+            SPREADSHEET => return Some(Kind::Spreadsheet),
             INTERPRESS => return Some(Kind::Interpress),
             FILE_860 => return Some(Kind::Document860),
             T_TEXT => return Some(Kind::Text),
@@ -296,6 +298,7 @@ impl Contents {
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: true })
             }
             Kind::Canvas => Ok(Opened::Pages { sizes: vec![whole(Canvas::open(&self.data)?.size())], prints: true }),
+            Kind::Spreadsheet => Ok(Opened::Pages { sizes: vec![whole(Sheet::read(&self.data, Purpose::Window)?.size())], prints: true }),
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Opened::Pages { sizes: sizes(d.pages(), |n| d.page_size(n))?, prints: false })
@@ -321,6 +324,7 @@ impl Contents {
             Kind::Interpress => Ok(self.data),
             Kind::Document => Ok(self.document()?.interpress(&server.web.fonts.resources(), printing)?),
             Kind::Canvas => Ok(Canvas::open(&self.data)?.interpress(printing)),
+            Kind::Spreadsheet => Ok(Sheet::read(&self.data, Purpose::Paper)?.interpress(&server.web.fonts.resources().fonts)),
             Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
         }
     }
@@ -335,6 +339,7 @@ impl Contents {
                 Ok(Page { page, pages: d.pages(), png: drawn(&p, small) })
             }
             Kind::Canvas if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Canvas::open(&self.data)?.draw()?, small) }),
+            Kind::Spreadsheet if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Sheet::read(&self.data, Purpose::Window)?.draw(&server.web.fonts.resources().fonts)?, small) }),
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Page { page, pages: d.pages(), png: drawn(&d.draw(index(page)?)?, small) })
@@ -344,7 +349,7 @@ impl Contents {
                 Ok(Page { page, pages: v.pages, png: v.png })
             }
             Kind::Picture(_) if page == 1 => Ok(Page { page, pages: 1, png: self.data.clone() }),
-            Kind::Canvas | Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
+            Kind::Canvas | Kind::Spreadsheet | Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
         }
     }
 
@@ -366,6 +371,10 @@ impl Contents {
                 Texts::from(sizes, page, |n| texts.get_mut(n - 1).map(std::mem::take).unwrap_or_default())
             }
             Kind::Canvas => Texts::from(vec![points(whole(Canvas::open(&self.data)?.size()))], page, |_| Vec::new()),
+            Kind::Spreadsheet => {
+                let sheet = Sheet::read(&self.data, Purpose::Window)?;
+                Texts::from(vec![points(whole(sheet.size()))], page, |_| sheet.text(&server.web.fonts.resources().fonts))
+            }
             Kind::Picture(size) => Texts::from(vec![points(size)], page, |_| Vec::new()),
             Kind::Text => None,
         };

@@ -8,7 +8,7 @@ mod equation;
 mod figure;
 mod image;
 mod imager;
-mod master;
+pub(super) mod master;
 mod press;
 mod real;
 mod shape;
@@ -26,6 +26,7 @@ use super::text::{Style, Underline};
 use super::imager::Shade;
 use super::stroke::{Area, BLACK};
 use super::{Document, Framed, Held, Resources, Result, Size};
+pub(super) use press::Ends;
 use press::{Correct, Press};
 
 /// What a master says of itself, and which pages it has.

@@ -20,7 +20,7 @@ fn is_wide(code: u16) -> bool {
     matches!(code, 0x2121..=0x213C | 0x2156..=0x2159 | 0x2400..=0x25FF | 0x3000..=0x7EFF | 0xA100..=0xDFFF)
 }
 
-fn begins_no_line(code: u16) -> bool {
+pub(super) fn begins_no_line(code: u16) -> bool {
     let [set, c] = code.to_be_bytes();
     is_hyphen(code) || between(code) || match set {
         0 => matches!(c, b'!' | b')' | b',' | b'.' | b':' | b';' | b'>' | b'?' | b'\\' | b']' | b'}' | 0xA1 | 0xA2 | 0xB0 | 0xB7 | 0xB9..=0xBB | 0xD2 | 0xD4 | 0xE0),

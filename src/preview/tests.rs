@@ -38,6 +38,8 @@ fn a_files_type_goes_before_what_is_in_it() {
     assert_eq!(Kind::of(DOCUMENT, b"words"), Some(Kind::Document));
     assert_eq!(Kind::of(T_TEXT, b"\0\x01"), Some(Kind::Text));
     assert_eq!(Kind::of(MAIL_NOTE, b""), None);
+    // A spreadsheet is a file of commands in plain characters.
+    assert_eq!(Kind::of(SPREADSHEET, b">A1:A:\"words\r"), Some(Kind::Spreadsheet));
     // An application's, with words in it.
     assert_eq!(Kind::of(6000, b"words"), Some(Kind::Text));
 }

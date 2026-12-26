@@ -1,6 +1,6 @@
 //! No file can make the renderer panic, stall or run out of memory. The
 //! inputs are pseudo-random but fixed, so a failure repeats.
-use super::{extract::extract, tests::made, Canvas, Document, Lexicon, Colors, Printing, Resources, View};
+use super::{extract::extract, tests::made, Canvas, Document, Lexicon, Colors, Printing, Purpose, Resources, Sheet, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -59,6 +59,36 @@ fn a_damaged_canvas_is_refused_or_drawn_and_printed_never_a_panic() {
             let _ = canvas.interpress(Printing { name: b"", sender: b"", colors: Colors::Black });
         }
     }
+}
+
+/// Its formulas are a language of their own, and can look at every cell.
+#[test]
+fn a_damaged_spreadsheet_is_refused_or_drawn_and_printed_never_a_panic() {
+    let mut random = Random(0x3c6e_f372_fe94_f82b);
+    let mut fonts = super::ScreenFonts::default();
+    fonts.add(&made::system(10)).unwrap();
+    let whole = b">CU999:A:+@SUM(A1...CU999)*@NPV(.1,A1...A9)\xFF\0\r>B2:A:/VR/$O02/FT/AH$\\+((A1^2)-@LOOKUP(3,A1...B9))/7\xFF\0\r\
+        >B1:/FW2968\xFF\0\r>A1:LVA1:LHSD6\xFF\0\r>A1:A:\"words\xFF\0\r/GOR\xFF\0\r";
+    for _ in 0..4000 {
+        let mut file = whole.to_vec();
+        for _ in 0..random.next() % 5 {
+            let at = random.next() as usize % file.len();
+            file[at] = whole[random.next() as usize % whole.len()] ^ (random.next() % 8 == 0) as u8;
+        }
+        file.truncate(file.len().saturating_sub((random.next() % 4 * (random.next() % 60)) as usize));
+        if let Ok(sheet) = Sheet::read(&file, Purpose::Window) {
+            sheet.text(&fonts);
+            if random.next() % 16 == 0 {
+                let _ = sheet.draw(&fonts);
+                sheet.interpress(&fonts);
+            }
+        }
+    }
+    // Formulas inside of formulas, and formulas that look at everything.
+    let deep = [b">A1:A:+".to_vec(), vec![b'('; 100_000]].concat();
+    assert!(Sheet::read(&deep, Purpose::Window).is_ok());
+    let wide: Vec<u8> = (1..=999).flat_map(|row| format!(">A{row}:A:+@SUM(A1...CU999)\r").into_bytes()).collect();
+    assert!(Sheet::read(&wide, Purpose::Window).is_ok());
 }
 
 /// Its parts name one another by numbers, and each says how large it is.

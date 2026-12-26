@@ -32,6 +32,7 @@ mod place;
 pub mod reading;
 mod screen_font;
 mod shape;
+mod sheet;
 mod sheets;
 pub mod store;
 mod stroke;
@@ -52,6 +53,7 @@ pub use canvas::{Canvas, CANVAS};
 pub use draw::{Picture, View};
 pub use interpress::{Colors, Printing};
 pub use lexicon::Lexicon;
+pub use sheet::{Purpose, Sheet, SPREADSHEET};
 pub use screen_font::{Face, ScreenFonts};
 pub use symbols::Points;
 

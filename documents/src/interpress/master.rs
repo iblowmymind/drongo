@@ -4,7 +4,10 @@
 /// Operators, by their numbers in the standard.
 pub(crate) mod op {
     pub const SETXY: u16 = 10;
+    pub const SETXREL: u16 = 12;
     pub const SETYREL: u16 = 13;
+    pub const LINETOX: u16 = 14;
+    pub const LINETOY: u16 = 15;
     pub const IGET: u16 = 18;
     pub const ISET: u16 = 19;
     pub const FGET: u16 = 20;
@@ -57,7 +60,7 @@ pub(crate) mod op {
 }
 
 /// The imager's variables, by their numbers.
-pub(super) mod variable {
+pub(crate) mod variable {
     pub const TRANSFORMATION: i32 = 4;
     pub const PRIORITY: i32 = 5;
     pub const FONT: i32 = 12;
@@ -75,7 +78,7 @@ const IDENTIFIER: u8 = 5;
 const PACKED_PIXELS: u8 = 9;
 
 /// A master being written.
-pub(super) struct Master(Vec<u8>);
+pub(crate) struct Master(Vec<u8>);
 
 impl Master {
     pub fn new() -> Master {

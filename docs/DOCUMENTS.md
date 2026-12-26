@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: documents of every version from ViewPoint 1.0 on and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. Spreadsheets, record files, books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
+**Today: documents of every version from ViewPoint 1.0 on, spreadsheets and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. Record files, books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -26,7 +26,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | **Kinds of file** | | | | | | | | | | |
 | Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M R D P | S | S M | S M |
 | Record file (Records, List Manager, List) | S | - | S M | S | S | S | (S) | - | S | S |
-| Spreadsheet, Calc | S | M | S M | S | S | S | (S) | S | S | S |
+| Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
 | Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
 | ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) | - | S | S |
@@ -122,6 +122,12 @@ Of our own 38 test documents 36 print the same in color, among them all with lin
 GVWin 2.2 prints each document to Drongo, in black and white and again with its Color Processing set to Color, and its masters are compared with ours: every operator and every number has to be the same. A page made higher than its paper by a long table comes out on several sheets, as there. What still differs is mostly DocuTeam's diagrams, which GVWin leaves empty and we print, and the places and fonts of a few texts. GVX 2.3.3 printed all its 285 samples to Drongo. It writes another kind of master, without corrected lines and with its fonts in whole micas, so the prints are compared instead: of 641 pages, 568 have no dot farther than 4 dots of 300 to an inch from one of ours, and 17 more have at most 60 such dots. Letters stand up to 4 dots aside there. The other 56 hold dashed lines and corners of Pro Illustrator, which GVX draws in its own way, and landscape pages with long texts. We write GVWin's kind for all documents. ViewPoint has not been compared yet.
 
 XWS 3.2 is printing its own samples to Drongo now. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 215 pages of its first 154 documents, 208 have no dot farther than 4 from one of ours and one more has at most 60. One of the other six wants a typeface that XWS lacks and breaks its lines elsewhere; the other five differ in small places not looked into yet.
+
+### Spreadsheets
+
+The sample floppies of XWS 3.2 hold 17 spreadsheets. All open, their formulas are worked out, and they are compared in the VP Spreadsheet of XWS 3.2: its window shows the same in every pixel, all cells of all sheets but the selected one, and what it prints to Drongo is the same as ours byte for byte. Nine sheets of our own hold every function and operator, every way to show a number, every kind and width of line, every character, and 760 texts cut at the edge of their cell. On the screen eight are the same in every pixel, and on paper seven byte for byte. What is left: an accent on a letter that has no code of its own together with it, such as B with an acute, stands a little lower than Xerox's, and two accents on one letter stand side by side.
+
+Some of what the program does looks odd and is kept, because it is what Xerox's users saw: the window works the formulas out three times when it opens and printing does so once, so a sheet whose cells look ahead of themselves prints other numbers than it shows; a number with commas and three digits before its point shows a comma behind its minus sign; and a text too long for its cell loses one letter more when the next character is one that never begins a line. The calculator of GlobalView has its own version of the program, which has not been compared.
 
 ### Canvases
 
