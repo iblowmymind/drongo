@@ -1,178 +1,88 @@
-# Interactive Terminal Service (ITS): what the manuals say
+# Interactive Terminal Service (ITS) against ITS 10.0
 
-No ITS code survives in Services 11.2, SDS 12 or SDS 14, so Drongo's ITS follows
-the Interactive Terminal Service User Guide 10.0 (610E0290) and the ITS
-booklet (610E02890). Page references are to the user guide.
+ITS 10.0's own code is on the Services 10 floppies (`ITServiceConfig.bcd`, November 1985, with
+`InteractiveTerminalService.messages`): 40 modules, disassembled and decompiled with mesatools. ITS 5.0 (Services 5,
+August 1984) is there too. Drongo's ITS follows ITS 10.0. The user guide (610E0290) and the booklet (610E02890) are
+used for what is outside the code. The guide's wording differs from the code in places; the code wins.
+
+| Modules | What they do | In Drongo |
+|---|---|---|
+| ITSTtyImpl, ITSTtyStreamImpl, ITSKeyImpl, ITSDisplayImpl, ITSTranslateImpl | keys, line ends, width, height, flow control, idle terminals | `src/its/tty.rs` |
+| ITSParseImpl, ITSParsersImpl | commands, options, menus, message sets | `src/its/parse.rs`, `src/its/mail.rs` |
+| ITSEditParserImpl | the field editor | `src/its/edit.rs` |
+| ITSAccessImpl, ITSUserProfileImpl | logon, logoff, the user's profile | `src/its.rs`, `src/its/profile.rs` |
+| ITSMailImpl, ITSMailInternalImpl, ITSRcvCmdsImpl, ITSSendCmdsImpl | mail | `src/its/mail.rs` |
+| ITSFileCmdsImpl, ITSFilingImpl, ITSFileNameImpl, ITSFileMgrImpl | filing | `src/its/files.rs` |
+| ITSXModemImpl, ITSReceiverImpl | XModem | `src/its/xmodem.rs` |
+| ITSAscii860Impl | Xerox 860 documents to and from text | `src/its/x860.rs` |
+| ITSPrintCmdsImpl, ITSPrintingImpl, ITSPrintFormatInfoImpl, ITSTextToIPressImpl, ITSInterpresserImpl | printing | `src/its/print.rs`, `src/print/pages.rs` |
+| ITSOperatorImpl, ITSStableDataImpl | the service's own commands | `src/exec/its.rs` |
+| ITSHelpCmdsImpl | help | `src/its.rs` |
 
 ## Session
 
-- Banner: "Interactive Terminal Service x.x." Prompt `>`. "?" lists commands.
-- Line editing is teletypewriter style: BACKSPACE (or CTRL-H) echoes `\` and
-  the character taken back (`>lig\g\i\l`); CTRL-W takes back a word and
-  echoes it in parentheses (`>lig(lig)`).
-- Logon: "Your name please:" then "Your password:" (stars). Then
-  "Retrieving user information for <name>... done", "Current filing
-  directory set to: (<FS>)<dir>", "Current printer set to:<PS>", "Checking
-  your mail box. Your mail box is empty." / "You have new mail." with the
-  list of new messages. Only the first 200 messages are reachable.
-- User profile: a file on a File Service keeps the display settings, the
-  printer and the current directory; stored at logoff ("Storing user
-  information").
-- Logoff keeps the connection; Quit ends it: "Storing user information",
-  "Good-bye."
-- Display format: Set Height (2-200 or 0, default 24), Set Width (10-200 or
-  0, default 79), Set Flow Control ("On (Y/N):", "Line delay needed
-  (Y/N):", "Line Speed (300, 600, 1200, 2400, 4800, 9600): 1200"), Set
-  Padding (1-100, default 0).
+- A new session begins on a line of its own: the banner, then `Type "?" and press RETURN to see the list of available
+  commands.` The prompt is `> `.
+- A command's words may be shortened. SPACE or ESC completes a word, RETURN runs the command once it is the only one
+  left. `?` lists what fits what was typed. A command that can't be read stays after the prompt, to be mended.
+- BACKSPACE shows `\` and the character taken back; CTRL-W the word in parentheses; CTRL-R shows the line again; CTRL-X
+  drops it (`XXX`); CTRL-C cancels the command (` Cancelled.`). What is offered stands until something is typed over it.
+- A page is Set Height lines, then `More text? (Y/N): `. A key counts from the last page on.
+- CTRL-C stops output between lines. With flow control on, CTRL-S holds it and CTRL-Q lets it go. A line delay writes
+  a few characters, then waits: 300 baud 5 and 4/20 s, 600 4 and 2/20, 1200 4 and 1/20, 2400 12, 4800 24, 9600 48.
+- A terminal left alone is warned after 15 seconds before a logon and after 5 minutes after one, and disconnected
+  after as long again. In the editor there are two more warnings' time.
+- Logoff ends the session and leaves the terminal for the next one; Quit disconnects. Messages marked for deletion are
+  counted first, `Confirm end of session? (Y/N): `. A session cut off deletes nothing.
+- The profile is a file named by the user's full name, type 4310, in "ITS User Profiles" on their home File Service,
+  lines of `name:value`. It is stored only when something changed.
 
-## Mail (after logon, with a mailbox)
+## Mail
 
-Commands: Answer, Create Message, Delete Message, Display Message, Forward,
-List Mailbox, Undelete Message.
-
-- Message numbers are fixed for the session. "Enter message number(s):"
-  takes Current, Next, All, Deleted, Undeleted, `*` (undisplayed), Old
-  (displayed), `x` (undisplayable), a number, `n to m` (no spaces, may
-  decrease), and comma lists ("c,11to14,*"). Words may be shortened.
-  Ranges skip deleted messages except for Undelete. Delete offers the last
-  displayed number as a default; typing replaces it, shown as `2 _ 1`.
-- Create Message: "To:" (comma list; own domain by default), "Copies:",
-  "Subject:" (required), "Text (press ESC to terminate):", then
-  "(Display, Append, Edit, Help, or RETURN to Deliver):", then "Send as
-  (Xerox 860, Mail Note, Text): Text", then "Parsing... sending... message
-  sent." A bad recipient: told, with the choice to send anyway.
-- List Mailbox: "<n> * <date> <From or To: name> <subject> (<chars>)"; `*` =
-  not yet displayed.
-- Display Message: "Message <n>:", "Date:", "To:", "Copies:", "Sender:",
-  "From:", "Subject:", "Answer to:", then "Note:" (text) or "Content:"
-  (860 document), then the text; paged with "More text? (Y/N):".
-- Delete Message: default = last message worked on; "2 messages marked for
-  deletion: 1, 3." Deletion happens at logoff; numbers change next session.
-  List shows a deleted message with `-` after its number.
-- Undelete Message: "Message 1 no longer marked for deletion."
-- Answer: "Enter message number(s): <last>"; shows the message line, then
-  "Copies: <you>" (prefilled, may add), then "Enter message text (press ESC
-  to terminate):", then the deliver menu. Subject "Re: <subject>".
-- Forward: "Message number(s): <last>", shows the message line, "To:",
-  "Copies:", "Text (press ESC to terminate):" (a comment before the
-  forwarded message), then the deliver menu.
-- Edit (from the deliver menu): "Field (All, Subject, To, From, Copies,
-  Answer to, Text, Help):", then the field's text to edit; CTRL-F find
-  (space, a character, or "Pattern (press ESC to terminate):", RETURN = end
-  of line), CTRL-W delete word before (echoed in parentheses), typing
-  inserts, CTRL-R redisplays; ESC ends: "Continue editing? (Y/N):".
-- Append: "Text (press ESC to terminate):" adds to the end.
-- Display (from the deliver menu): the message as it will be received.
-- Send as: Xerox 860 (shown as "Content:"), Mail Note, Text (shown as
-  "Note:").
+- `Message number(s): ` takes Current, Next, All, `-` (deleted), Undeleted, `*` (not displayed), Old, X (can't be
+  shown), a number, `ntom`, up to 20 of them between commas. Ranges leave deleted messages out (for Undelete Message,
+  the others). Delete, Undelete, Answer and Forward offer the current message. After a logon the current message is
+  the last one listed.
+- New mail is looked for every 30 seconds, before a prompt.
+- Display shows To, Copies, Sender (when it is not whom the message is from), From, Subject, Answer to, In reply to,
+  then `Note: ` and `Content:`. Names leave out the domain and organization the user has too.
+- ITS makes messages in the old format: a mail note (up to 8000 characters), an 860 document or a text file. Drongo's
+  Mail Service turns them into the new one as for any old client.
+- Names no mailbox is found for, that can't be checked, and that are illegal are listed apart, then
+  `Deliver anyway? (Y/N): `.
 
 ## Filing
 
-- Pathnames: "(File Service:Domain:Organization)dir/dir/file"; partial
-  pathnames are relative to the current directory. Name characters other
-  than `! # * , /` are allowed; they may be quoted with `'`. Versions are
-  `!n`; Delete takes the lowest version unless one is named, everything else
-  the highest.
-- Commands: Copy Directory, Create Directory, Delete Directory, List
-  Directory, Move Directory, Set Current Directory, Copy File, Create File,
-  Delete File, Display File, Edit File, Move File, Retrieve File, Store File,
-  List File Attributes, Set XModem Options.
-- Set Current Directory: "Directory Name:" -> "Current Directory set to:
-  (Franklin:West:Greatco)Publications!1/Guide to Usage!1" (kept in the
-  profile).
-- Create File: "File Name:", "Note (press ESC to terminate):" (up to 8000
-  characters, may be empty), "Content (press ESC to terminate):", then
-  "(Display, Append, Edit, Store): Store"; Edit asks "Field (All, Name,
-  Note, Content, Help):"; Store asks "Store file as a (text, Xerox 860)
-  file:text" -> "<name> has been created."
-- Copy File: "From File:", "To File:" -> "<a> has been copied to <b>."
-- Delete File: "File Name:" -> "<name> has been deleted." (lowest version
-  unless one is named).
-- List File Attributes: "File Name:" -> "File Name: <n>!<v>", "File Type:
-  <Xerox 860|...>", "Content Size: <n> Bytes", "Creation Date: 23-May-84
-  13:03:36 PDT", "Modification Date: ...".
-- Display File: "File Name:" then the contents (860 files, text; a 6085/8010
-  document's cover sheet only; unspecified files cannot be shown).
-- Edit File: "File Name:" then "(Display, Append, Edit, Store):".
-- Move File: "From File:", "To File:" -> "<a> has been moved to <b>." (also
-  renames).
-- Create Directory: "Directory Name:" -> "<name> has been created."
-- Copy Directory: "From Directory:", "To Directory:" -> "<a> has been copied
-  to <b>."
-- Delete Directory: "Directory Name:" -> "<name> has been deleted."; not
-  empty: "Directory is not empty. Proceed anyway?"
-- List Directory: "Directory Name: <current>" (prefilled) -> "Directories:"
-  list, "Files:" list with `!v`.
-- Move Directory: "From Directory:", "To Directory:" -> "<a> has been moved
-  to <b>."
-- Set XModem Options: "(CRC or Checksum): Checksum", "Delete incomplete
-  files on end of transmission (Y/N):" (defaults checksum, yes).
-- Retrieve File: "From File:"; an 860 file asks "This document is in Xerox
-  860 format. Do you want it converted to plain text (Y/N)?"; "Ready to
-  retrieve file, start receiver." (XModem send), RETURN when done -> "File
-  transferred."
-- Store File: "To File:", "File Type (Interpress,Xerox 860, Memorywriter,
-  Mail Note, Text, Unspecified): Unspecified"; 860: "Do you wish to convert
-  this file from plain text to Xerox 860 format (Y/N)?"; "Ready to store
-  file, start sender." (XModem receive), RETURN -> "File transferred."
+- `(File Service:Domain:Organization)dir/dir/file!version`; `'` quotes a character. Delete File takes the lowest
+  version unless one is named, the rest the highest.
+- A file is stored as text or as an 860 document, with its note.
+- XModem options: checksum or CRC, and whether an incomplete file is kept.
 
 ## Printing
 
-- Print File (a File Service file), Print Local File (sent from the
-  terminal), Set Formatting Options, Set Printing Options (kept in the user
-  profile).
-- Set Printing Options: "Printer Name:", "Message:" (banner; telecopier
-  numbers between `//`), then page numbers, copies, paper size, stapling,
-  two-sided (stored in the profile).
-  Exact prompts: "Pages to be Printed: (Specified, All): All", "Copies to be
-  printed: 1", "Paper Size set to: US Letter" (a list when the printer has
-  several; stapling and two-sided asked when it has them).
-- Set Formatting Options: "Paper Orientation (Vertical, Horizontal):
-  vertical", "Line Formatting (Justify, Auto Carriage Return, None): None",
-  "Font (Terminal15, Elite12, LetterGothic12, Pica10, BoldfacePS): Elite12".
-- Print File: "From File:" -> "File is in interpress format...sending to
-  the printer... sent." or "File is being converted to Interpress
-  format... sending to printer... sent." Only Interpress, Memorywriter and
-  text print; not 6085/8010 or 860 documents.
-- Print Local File: "File Type (Interpress, Memorywriter, Text):", "Ready to
-  store file. Start sender.", "Press RETURN when file transfer is
-  complete." -> "File transferred." then the sending line.
+- Printers are found through the Clearinghouse, on any server. What a printer has decides what is asked: paper sizes,
+  stapling, two sides.
+- Text is laid out with an inch of margin on every side, in Terminal15 (48 units of 1/720 inch a character, 90 a line),
+  Elite12 and LetterGothic12 (60, 120), Pica10 (72, 135) or BoldfacePS (its own widths, 120). With line formatting
+  None, a long line runs off the page.
+- Interpress, text, 860 and Memorywriter files print. Errors that may pass are tried again every 15 seconds.
 
-## Help
+## Where Drongo differs, on purpose
 
-- `?` at the prompt: "Possible commands are: help, logoff, quit, set height,
-  set width, set padding, set terminal, set flow control, list mailbox,
-  display message, delete message, undelete message, create message,
-  answer, forward, set current directory, create directory, delete
-  directory, copy directory, move directory, list directory, create file,
-  edit file, delete file, copy file, move file, display file, retrieve
-  file, list file attributes, set XModem options, store file, set printing
-  options, print file, print local file, set formatting options."
-- Help: "Available help options are:" 1-15 (General information on dealing
-  with ITS; How messages are organized; Logon, Logoff, and Quit commands;
-  Set Height, Set Width, Set Padding, and Set Terminal commands; Check your
-  mail: List Mailbox and Display Message commands; Deleting and undeleting
-  messages; Creating messages to send: Create Message, Answer, and Forward
-  commands; Editing, displaying, or appending to a message before delivery;
-  Basics about files and directories; Creating, editing, displaying, and
-  copying files; Creating, copying, and listing directories; Transfer file
-  from terminal; Basics about printing; Printing files; Printing files from
-  your personal computer), "Enter choice number (or enter 0 to exit):",
-  paged with "More text? (Y/N):".
-- Delete of a range counts only those newly marked: "4 messages marked for
-  deletion: 1, 2, 4, 5."
+- DEL takes back a character as BACKSPACE does. ITS's help says so; its code ignores the key.
+- A text file can be edited. ITS's help says so; its code refuses.
+- ` _ ` shows that an offered value was replaced, as the guide prints it. The code writes Xerox's left arrow.
+- XModem's filler at the end of a text file is dropped.
+- The profile is written over. ITS deletes it and makes it again, which the guide's access list doesn't allow.
+- The help texts are shorter.
+- `ASCII` is the only terminal type. ITS reads others from a terminal description file, which no source has.
+- Mail is read from this server's Mail Service only.
+- A Memorywriter document prints as its text, without its formatting codes.
+- The trace, List Users and the resources are as in ITSOperatorImpl; Set Resources is Drongo's own name for the
+  questions Run Service asks.
 
-## Messages (chapter 8, selected)
+## ITS 5.0
 
-"Ambiguous." / "Possible commands or options are: <names>"; "Cancel command
-without delivering message? (Y/N):"; "Cancel Forward command? (Y/N):";
-"Cannot establish connection to file service."; "Clearinghouse problem.";
-"Command timed out. Type any character to maintain connection.";
-"Connection terminated by operator."; "Directory name required.";
-"Failed: Could not find a mail service. Try later."; "Failed: Could not
-find your mailbox."; "Failed: Could not find your user name."; "Failed:
-Current directory not set."; "Failed: Name given is not a directory.";
-"Failed: Name given is not a file."; "Failed: n: message number reference
-invalid."; "Failed: n: message out of range."; "Failed: No room in Mail
-Service for your message."; "Failed: You have no mail folder."; "File
-already in use."; "File in use by another user."
+ITS 5.0 is the same program without printing (Set Printing Options, Set Formatting Options, Print File, Print Local
+File). It says "File Note" where 10.0 says "Mail Note", and asks `Send as a Xerox 860 Document? (Y/N): `. A terminal
+can't tell the two apart, so there is nothing to keep.

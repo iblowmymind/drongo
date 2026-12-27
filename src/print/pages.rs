@@ -243,38 +243,57 @@ pub fn image_utility() -> Vec<u8> {
     m.op(RBRACE).op(END).0
 }
 
-/// A typewriter font of a terminal's text: its Xerox family and how
-/// many characters an inch it sets (`points` = 120 / pitch, so a pitch
-/// of 12 is 10 points).
+/// A typed line: its runs, each from so far from the left margin.
+pub type Line = Vec<(i32, String)>;
+
+/// How typed pages look; lengths in 720ths of an inch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TextFont {
+pub struct Typing {
     pub family: &'static str,
     pub points: i32,
+    /// From one line to the next.
+    pub leading: i32,
+    /// The page as it is read, turned a quarter on its paper for a
+    /// horizontal one.
+    pub width: i32,
+    pub height: i32,
+    pub landscape: bool,
 }
 
-/// Plain text as an Interpress master: one page per `lines_per_page`
-/// lines, an inch margin at the top, three-quarters at the left; turned
-/// a quarter for a horizontal (landscape) page.
-pub fn text_pages(lines: &[String], font: TextFont, landscape: bool) -> Vec<u8> {
-    let height = if landscape { 850 } else { 1100 };
-    let leading = font.points * 100 / 72 * 6 / 5;
-    let per_page = ((height - 175) / leading.max(1)).max(1) as usize;
-    let pages: Vec<&[String]> = if lines.is_empty() { vec![&[][..]] } else { lines.chunks(per_page).collect() };
+impl Typing {
+    /// An inch of margin on every side.
+    pub const MARGIN: i32 = 720;
+
+    /// How much of a page its margins leave.
+    pub fn line_width(&self) -> i32 {
+        (self.width - 2 * Self::MARGIN).max(1)
+    }
+
+    pub fn lines(&self) -> usize {
+        ((self.height - 2 * Self::MARGIN) / self.leading.max(1)).max(1) as usize
+    }
+}
+
+/// Pages of typed lines as an Interpress master (ITS 10.0
+/// `ITSTextToIPressImpl`).
+pub fn typed_pages(pages: &[Vec<Line>], t: &Typing) -> Vec<u8> {
+    let at = |m: Master, v: i32| m.r(v * 254, 7_200_000);
     let mut m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE);
-    for chunk in pages {
+    let blank = [Vec::new()];
+    for page in if pages.is_empty() { &blank[..] } else { pages } {
         m = m.op(LBRACE);
-        if landscape {
-            // Rotate a quarter, then move the page's width across.
-            m = len(m.n(90).op(ROTATE), 850).n(0).op(TRANSLATE).op(CONCAT).op(CONCATT);
+        if t.landscape {
+            // Rotate a quarter, then move the page's height across.
+            m = at(m.n(90).op(ROTATE), t.height).n(0).op(TRANSLATE).op(CONCAT).op(CONCATT);
         }
-        m = m.id("Xerox").id("XC1-1-1").id(font.family).n(3).op(MAKEVEC).op(FINDFONT);
-        m = m.r(font.points * 254, 720_000).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
-        let mut y = height - 100 - leading;
-        for l in chunk {
-            m = len(len(m, 75), y).op(SETXY);
-            let printable: String = l.chars().map(|c| if c == '\t' { ' ' } else { c }).filter(|c| (' '..='~').contains(c)).collect();
-            m = m.string(&printable).op(SHOW);
-            y -= leading;
+        m = m.id("Xerox").id("XC1-1-1").id(t.family).n(3).op(MAKEVEC).op(FINDFONT);
+        m = m.r(t.points * 254, 720_000).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
+        let mut y = t.height - Typing::MARGIN - t.leading;
+        for line in page {
+            for (x, run) in line {
+                m = at(at(m, Typing::MARGIN + x), y).op(SETXY).string(run).op(SHOW);
+            }
+            y -= t.leading;
         }
         m = m.op(RBRACE);
     }
@@ -421,11 +440,11 @@ mod tests {
     }
 
     #[test]
-    fn text_makes_a_page_per_page_of_lines_upright_or_turned() {
-        let lines: Vec<String> = (0..100).map(|i| format!("Line {i}")).collect();
-        let font = TextFont { family: "Elite", points: 10 };
+    fn typed_lines_are_imaged_upright_or_turned() {
+        let page: Vec<Line> = (0..40).map(|i| vec![(0, format!("Line {i}")), (900, "again".into())]).collect();
         for landscape in [false, true] {
-            assert!(pages_with_ink(&text_pages(&lines, font, landscape)) >= 2);
+            let t = Typing { family: "Elite-Printwheel", points: 10, leading: 120, width: if landscape { 7920 } else { 6120 }, height: if landscape { 6120 } else { 7920 }, landscape };
+            assert_eq!(pages_with_ink(&typed_pages(&[page.clone(), page.clone()], &t)), 2);
         }
     }
 

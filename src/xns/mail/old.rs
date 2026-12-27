@@ -170,7 +170,7 @@ fn visible(all: &[Delivery]) -> impl Iterator<Item = u32> + '_ {
 /// A message's body parts as an old client or Mail Service takes them; a
 /// message that is not a standard one
 /// goes as it is.
-pub(super) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> old::OldForm {
+pub(crate) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> old::OldForm {
     if contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
         return old::OldForm { file: parts.concat(), attributes: Vec::new(), whole: true };
     }

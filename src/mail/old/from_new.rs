@@ -642,7 +642,7 @@ fn old_message(m: &NewMessage) -> (OldHeading, Option<Tree>, LeftOut) {
 
 /// A heading's old attributes, those it has, in the order SDS writes them
 /// (`AttributesToAttributeList`).
-fn attributes_of(h: &OldHeading) -> Vec<Attribute> {
+pub(super) fn attributes_of(h: &OldHeading) -> Vec<Attribute> {
     let mut a = Vec::new();
     for (kind, names) in [(attr::REPLY_TO, &h.reply_to), (attr::CC, &h.cc), (attr::FROM, &h.from), (attr::TO, &h.to)] {
         if !names.is_empty() {

@@ -74,7 +74,7 @@ fn from_file_service(s: &mut Session, prompt: &str) -> Result<Vec<Source>, Stop>
         }
     };
     let files = place.matching(&pattern).unwrap_or_default();
-    let v = files.iter().filter(|e| !e.is_dir).take(MAX_ADDED).map(|e| Source { name: e.name.clone(), created: crate::exec::remote::unix(e.created), data: if e.size > MAX_DATA_FILE as u64 { Err("The file is too large.".into()) } else { place.read(e) } }).collect();
+    let v = files.iter().filter(|e| !e.is_dir).take(MAX_ADDED).map(|e| Source { name: e.name.clone(), created: crate::exec::remote::unix(e.created), data: if e.size > MAX_DATA_FILE as u64 { Err("The file is too large.".into()) } else { place.read(e).map_err(String::from) } }).collect();
     place.finish();
     Ok(v)
 }

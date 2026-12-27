@@ -109,12 +109,13 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::exec::parse_choices(&s, 9);
         let _ = crate::exec::format::parse_number(&s);
         let msgs = [crate::its::mail::msg(Some("a"), false, false), crate::its::mail::msg(None, true, true)];
-        let _ = crate::its::mail::parse_numbers(&s, &msgs, Some(0), crate::its::mail::Pick::Any);
-        let _ = crate::its::parse_command(&s, &["list mailbox", "set height", "quit"]);
-        let _ = crate::its::files::full(&s, Some("(Lark:PARC:Xerox)Mine"));
-        let _ = crate::its::files::split(&s);
-        let _ = crate::its::print::page_list(&s);
-        let _ = crate::its::mail::wrap(&s, 7);
+        for item in crate::its::mail::parse_set(&s).unwrap_or_default() {
+            let _ = crate::its::mail::named(item, &msgs, false);
+        }
+        let _ = crate::its::parse::find(&s, &["List Mailbox", "Set Height", "Quit"]);
+        let _ = crate::its::files::path(&s, Some("(Lark:PARC:Xerox)Mine"), &crate::chs::Name::new("a", "b", "c"));
+        let _ = crate::its::print::lay_out(&s, &crate::its::Profile::default());
+        let _ = crate::its::Profile::parse(&s);
         let _ = crate::rbs::Partner::parse(&s);
         let _ = crate::rbs::run::instructions(&s);
         let _ = crate::rbs::run::dial_address(&s);

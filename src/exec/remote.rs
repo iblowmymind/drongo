@@ -50,17 +50,73 @@ pub struct Found {
 }
 
 impl Found {
-    fn node(&self, c: &Child) -> Result<Node, String> {
-        self.files.tree().child_node(&self.dir, &c.host).ok_or_else(|| "File not found.".to_string())
+    fn node(&self, c: &Child) -> Result<Node, Why> {
+        self.files.tree().child_node(&self.dir, &c.host).ok_or_else(missing)
     }
 }
 
-/// The Executive's message for what the File Service here refused, the
-/// same as for another server's.
-fn refused(f: crate::xns::filing::Fail) -> String {
+/// Why a File Service did not do something: the Executive's message, and
+/// what the service answered where it was the one to refuse.
+#[derive(Clone, Debug)]
+pub struct Why {
+    pub text: String,
+    pub failure: Option<Failure>,
+}
+
+impl From<Failure> for Why {
+    fn from(f: Failure) -> Why {
+        Why { text: f.message().to_string(), failure: Some(f) }
+    }
+}
+
+impl From<String> for Why {
+    fn from(text: String) -> Why {
+        Why { text, failure: None }
+    }
+}
+
+impl From<&str> for Why {
+    fn from(text: &str) -> Why {
+        text.to_string().into()
+    }
+}
+
+impl From<Why> for String {
+    fn from(w: Why) -> String {
+        w.text
+    }
+}
+
+impl std::ops::Deref for Why {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        &self.text
+    }
+}
+
+impl std::fmt::Display for Why {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.text)
+    }
+}
+
+/// What Filing answers for a file that is not there (AccessError
+/// `[fileNotFound]`).
+fn missing() -> Why {
+    Failure::Remote { error: 6, problem: 5 }.into()
+}
+
+/// InsertionError `[fileNotUnique]`, which here has words of its own.
+fn exists() -> Why {
+    Why { text: "A file by that name already exists in the directory.".into(), failure: Some(Failure::Remote { error: 10, problem: 1 }) }
+}
+
+/// What the File Service here refused, as another server's would say it.
+fn refused(f: crate::xns::filing::Fail) -> Why {
     match f.outcome(5) {
-        Answer::Abort { error, args } => Failure::Remote { error, problem: Reader::new(&args).word().unwrap_or(0) }.message().to_string(),
-        _ => Failure::Protocol.message().to_string(),
+        Answer::Abort { error, args } => Failure::Remote { error, problem: Reader::new(&args).word().unwrap_or(0) }.into(),
+        _ => Failure::Protocol.into(),
     }
 }
 
@@ -163,21 +219,21 @@ impl Entry {
 
 impl Place {
     /// Everything in the directory, every version.
-    pub fn entries(&mut self) -> Result<Vec<Entry>, String> {
+    pub fn entries(&mut self) -> Result<Vec<Entry>, Why> {
         match self {
             Place::Local(f) => {
                 f.files.may_list(&f.dir).map_err(refused)?;
                 Ok(f.files.tree().children(&f.dir).into_iter().map(Entry::from_child).collect())
             }
             Place::Remote { filing, dir } => {
-                let v = filing.list(*dir, &[NAME, VERSION, CREATED_ON, IS_DIRECTORY, DATA_SIZE, TYPE, MODIFIED_ON, CREATED_BY]).map_err(|e| e.message().to_string())?;
+                let v = filing.list(*dir, &[NAME, VERSION, CREATED_ON, IS_DIRECTORY, DATA_SIZE, TYPE, MODIFIED_ON, CREATED_BY]).map_err(Why::from)?;
                 Ok(v.iter().filter_map(|a| Entry::from_attributes(a)).collect())
             }
         }
     }
 
     /// The entries whose names match `pattern`.
-    pub fn matching(&mut self, pattern: &str) -> Result<Vec<Entry>, String> {
+    pub fn matching(&mut self, pattern: &str) -> Result<Vec<Entry>, Why> {
         Ok(self.entries()?.into_iter().filter(|e| crate::chs::matches(pattern, &e.name)).collect())
     }
 
@@ -186,19 +242,19 @@ impl Place {
         self.entries().ok()?.into_iter().filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(name)).max_by_key(|e| e.version)
     }
 
-    pub fn read(&mut self, e: &Entry) -> Result<Vec<u8>, String> {
+    pub fn read(&mut self, e: &Entry) -> Result<Vec<u8>, Why> {
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => {
                 f.files.may_read(&f.node(c)?).map_err(refused)?;
-                std::fs::read(&c.path).map_err(|e| e.to_string())
+                std::fs::read(&c.path).map_err(|e| Why::from(e.to_string()))
             }
             (Place::Remote { filing, dir }, _) => {
-                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
-                let r = filing.retrieve(h).map_err(|e| e.message().to_string());
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(Why::from)?;
+                let r = filing.retrieve(h).map_err(Why::from);
                 let _ = filing.close(h);
                 r
             }
-            (Place::Local(_), None) => Err("File not found.".into()),
+            (Place::Local(_), None) => Err(missing()),
         }
     }
 
@@ -207,8 +263,8 @@ impl Place {
         let mut copy = Spool::create(to.parent().unwrap_or(Path::new("."))).map_err(Unread::Here)?;
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => {
-                let node = f.node(c).map_err(Unread::There)?;
-                f.files.may_read(&node).map_err(|e| Unread::There(refused(e)))?;
+                let node = f.node(c).map_err(|e| Unread::There(e.text))?;
+                f.files.may_read(&node).map_err(|e| Unread::There(refused(e).text))?;
                 let mut from = std::fs::File::open(&c.path).map_err(|e| Unread::There(e.to_string()))?;
                 std::io::copy(&mut from, &mut copy).map_err(Unread::Here)?;
             }
@@ -218,41 +274,41 @@ impl Place {
                 let _ = filing.close(h);
                 r?;
             }
-            (Place::Local(_), None) => return Err(Unread::There("File not found.".into())),
+            (Place::Local(_), None) => return Err(Unread::There(missing().text)),
         }
         copy.keep(to).map_err(Unread::Here)
     }
 
     /// Put `data` in place of a file's content (Filing's Replace): it takes
     /// the right to write the file, but not to add or remove any.
-    pub fn replace(&mut self, e: &Entry, data: &[u8]) -> Result<(), String> {
+    pub fn replace(&mut self, e: &Entry, data: &[u8]) -> Result<(), Why> {
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => f.files.replace(&f.node(c)?, data).map_err(refused),
             (Place::Remote { filing, dir }, _) => {
-                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
-                let r = filing.replace(h, data).map_err(|e| e.message().to_string());
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(Why::from)?;
+                let r = filing.replace(h, data).map_err(Why::from);
                 let _ = filing.close(h);
                 r
             }
-            (Place::Local(_), None) => Err("File not found.".into()),
+            (Place::Local(_), None) => Err(missing()),
         }
     }
 
-    pub fn delete(&mut self, e: &Entry) -> Result<(), String> {
+    pub fn delete(&mut self, e: &Entry) -> Result<(), Why> {
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => f.files.delete(&f.node(c)?).map_err(refused),
             (Place::Remote { filing, dir }, _) => {
-                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
-                filing.delete(h).map_err(|e| e.message().to_string())
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(Why::from)?;
+                filing.delete(h).map_err(Why::from)
             }
-            (Place::Local(_), None) => Err("File not found.".into()),
+            (Place::Local(_), None) => Err(missing()),
         }
     }
 
     /// Put `data` in the directory as a new version of `name`, created on
     /// `created` (Xerox time) by `who`; then keep at most `keep` versions
     /// of it (0: all).  Err says why not.
-    pub fn store_version(&mut self, name: &str, data: &[u8], created: u32, who: Option<tree::User>, keep: usize) -> Result<(), String> {
+    pub fn store_version(&mut self, name: &str, data: &[u8], created: u32, who: Option<tree::User>, keep: usize) -> Result<(), Why> {
         self.store_typed(name, data, created, who, None)?;
         if keep == 0 {
             return Ok(());
@@ -261,7 +317,7 @@ impl Place {
     }
 
     /// Delete all but the `keep` newest versions of the file `name`.
-    pub fn keep_newest(&mut self, name: &str, keep: usize) -> Result<(), String> {
+    pub fn keep_newest(&mut self, name: &str, keep: usize) -> Result<(), Why> {
         let mut same: Vec<Entry> = self.entries()?.into_iter().filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(name)).collect();
         same.sort_by_key(|e| e.version);
         for old in same.iter().take(same.len().saturating_sub(keep)) {
@@ -272,7 +328,7 @@ impl Place {
 
     /// Put `data` in the directory as a new version of `name`, of Filing
     /// type `file_type` (unspecified when None).
-    pub fn store_typed(&mut self, name: &str, data: &[u8], created: u32, who: Option<tree::User>, file_type: Option<u32>) -> Result<(), String> {
+    pub fn store_typed(&mut self, name: &str, data: &[u8], created: u32, who: Option<tree::User>, file_type: Option<u32>) -> Result<(), Why> {
         match self {
             Place::Local(f) => store_local(f, name, data, created, who, file_type),
             Place::Remote { filing, dir } => {
@@ -280,30 +336,62 @@ impl Place {
                 if let Some(t) = file_type {
                     attrs.push(Attribute { kind: TYPE, value: long_value(t) });
                 }
-                let h = filing.store(*dir, &attrs, data).map_err(|e| e.message().to_string())?;
+                let h = filing.store(*dir, &attrs, data).map_err(Why::from)?;
                 let _ = filing.close(h);
                 Ok(())
             }
         }
     }
 
+    /// Make a file in the directory with these attributes, as Filing's
+    /// Store does.
+    pub fn store(&mut self, attrs: &[Attribute], data: &[u8]) -> Result<(), Why> {
+        match self {
+            Place::Local(f) => {
+                let mut content = f.files.receive(&f.dir).map_err(refused)?;
+                content.write(data).map_err(|e| Why::from(e.to_string()))?;
+                f.files.store(&f.dir, attrs, Some(content)).map(|_| ()).map_err(refused)
+            }
+            Place::Remote { filing, dir } => {
+                let h = filing.store(*dir, attrs, data)?;
+                let _ = filing.close(h);
+                Ok(())
+            }
+        }
+    }
+
+    /// An attribute of a file in the directory, if it has it.
+    pub fn attribute(&mut self, e: &Entry, kind: u32) -> Option<Vec<u16>> {
+        match (self, &e.local) {
+            (Place::Local(f), Some(c)) => f.files.attribute(&f.node(c).ok()?, kind, Some(c)),
+            (Place::Remote { filing, dir }, _) => {
+                let h = filing.open_in(*dir, &e.name, e.version).ok()?;
+                let got = filing.attributes(h, &[kind]);
+                let _ = filing.close(h);
+                got.ok()?.into_iter().find(|a| a.kind == kind).map(|a| a.value)
+            }
+            (Place::Local(_), None) => None,
+        }
+        .filter(|v| !v.is_empty())
+    }
+
     /// Make a directory `name` in this one.
-    pub fn make_dir(&mut self, name: &str, who: Option<tree::User>) -> Result<(), String> {
+    pub fn make_dir(&mut self, name: &str, who: Option<tree::User>) -> Result<(), Why> {
         match self {
             Place::Local(f) => {
                 f.files.may_add(&f.dir, 0).map_err(refused)?;
                 let tree = f.files.tree();
                 let _held = tree.hold(&[&f.dir]);
                 if child(&tree, &f.dir, name.as_bytes()).is_some() {
-                    return Err("A file by that name already exists in the directory.".into());
+                    return Err(exists());
                 }
-                let host = tree.new_host_name(&f.dir, name.as_bytes(), 1, true, None).ok_or("A file by that name already exists in the directory.")?;
+                let host = tree.new_host_name(&f.dir, name.as_bytes(), 1, true, None).ok_or_else(exists)?;
                 let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
-                std::fs::create_dir(dir.join(&host)).map_err(|e| e.to_string())?;
+                std::fs::create_dir(dir.join(&host)).map_err(|e| Why::from(e.to_string()))?;
                 let now = f.files.now();
                 let meta = Meta { name: Tree::name_beside(&host, name.as_bytes().to_vec()), file_type: Some(T_DIRECTORY), created_on: Some(now), modified_on: Some(now), created_by: who.clone(), modified_by: who, ..Meta::default() };
-                let node = tree.child_node(&f.dir, &host).ok_or("File not found.")?;
-                tree.set_meta(&node, meta).map_err(|e| e.to_string())
+                let node = tree.child_node(&f.dir, &host).ok_or_else(missing)?;
+                tree.set_meta(&node, meta).map_err(|e| Why::from(e.to_string()))
             }
             Place::Remote { filing, dir } => {
                 let attrs = [
@@ -311,7 +399,7 @@ impl Place {
                     Attribute { kind: IS_DIRECTORY, value: vec![0, 1] },
                     Attribute { kind: TYPE, value: long_value(T_DIRECTORY) },
                 ];
-                let h = filing.store(*dir, &attrs, &[]).map_err(|e| e.message().to_string())?;
+                let h = filing.store(*dir, &attrs, &[]).map_err(Why::from)?;
                 let _ = filing.close(h);
                 Ok(())
             }
@@ -319,42 +407,47 @@ impl Place {
     }
 
     /// Delete a directory and everything in it.
-    pub fn delete_dir(&mut self, e: &Entry) -> Result<(), String> {
+    pub fn delete_dir(&mut self, e: &Entry) -> Result<(), Why> {
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => f.files.delete(&f.node(c)?).map_err(refused),
             (Place::Remote { filing, dir }, _) => {
-                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
-                filing.delete(h).map_err(|e| e.message().to_string())
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(Why::from)?;
+                filing.delete(h).map_err(Why::from)
             }
-            (Place::Local(_), None) => Err("File not found.".into()),
+            (Place::Local(_), None) => Err(missing()),
         }
     }
 
     /// A file or directory with everything in it, in Filing's serialized
     /// form (Filing's Serialize).
-    pub fn serialize(&mut self, e: &Entry) -> Result<Vec<u8>, String> {
+    pub fn serialize(&mut self, e: &Entry) -> Result<Vec<u8>, Why> {
         match (self, &e.local) {
             (Place::Local(f), Some(c)) => {
                 f.files.serialize(&f.node(c)?).map_err(refused)
             }
             (Place::Remote { filing, dir }, _) => {
-                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
-                let r = filing.serialize(h).map_err(|e| e.message().to_string());
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(Why::from)?;
+                let r = filing.serialize(h).map_err(Why::from);
                 let _ = filing.close(h);
                 r
             }
-            (Place::Local(_), None) => Err("File not found.".into()),
+            (Place::Local(_), None) => Err(missing()),
         }
     }
 
     /// Make a serialized file in the directory (Filing's Deserialize),
     /// named `name` when given.
-    pub fn deserialize(&mut self, name: Option<&str>, data: &[u8]) -> Result<(), String> {
+    pub fn deserialize(&mut self, name: Option<&str>, data: &[u8]) -> Result<(), Why> {
         let over: Vec<Attribute> = name.map(|n| Attribute { kind: NAME, value: string_value(n.as_bytes()) }).into_iter().collect();
+        self.deserialize_with(&over, data)
+    }
+
+    /// Make a serialized file with these attributes in place of its own.
+    pub fn deserialize_with(&mut self, over: &[Attribute], data: &[u8]) -> Result<(), Why> {
         match self {
-            Place::Local(f) => f.files.deserialize(&f.dir, &over, data).map(|_| ()).map_err(refused),
+            Place::Local(f) => f.files.deserialize(&f.dir, over, data).map(|_| ()).map_err(refused),
             Place::Remote { filing, dir } => {
-                let h = filing.deserialize(*dir, &over, data).map_err(|e| e.message().to_string())?;
+                let h = filing.deserialize(*dir, over, data).map_err(Why::from)?;
                 let _ = filing.close(h);
                 Ok(())
             }
@@ -369,14 +462,14 @@ impl Place {
     }
 }
 
-fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tree::User>, file_type: Option<u32>) -> Result<(), String> {
+fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tree::User>, file_type: Option<u32>) -> Result<(), Why> {
     f.files.may_add(&f.dir, data.len() as u64).map_err(refused)?;
     let tree = f.files.tree();
     let _held = tree.hold(&[&f.dir]);
     let version = child(&tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
-    let host = tree.new_host_name(&f.dir, name.as_bytes(), version, false, None).ok_or("A file by that name already exists in the directory.")?;
+    let host = tree.new_host_name(&f.dir, name.as_bytes(), version, false, None).ok_or_else(exists)?;
     let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
-    crate::fs::write_atomic(&dir.join(&host), data).map_err(|e| e.to_string())?;
+    crate::fs::write_atomic(&dir.join(&host), data).map_err(|e| Why::from(e.to_string()))?;
     let meta = Meta {
         name: Tree::name_beside(&host, name.as_bytes().to_vec()),
         file_type,
@@ -386,8 +479,8 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
         modified_by: who,
         ..Meta::default()
     };
-    let node = tree.child_node(&f.dir, &host).ok_or("File not found.")?;
-    tree.set_meta(&node, meta).map_err(|e| e.to_string())
+    let node = tree.child_node(&f.dir, &host).ok_or_else(missing)?;
+    tree.set_meta(&node, meta).map_err(|e| Why::from(e.to_string()))
 }
 
 /// This server's File Service over `tree`, for work done on the server's
@@ -729,7 +822,7 @@ fn retrieve(s: &mut Session) -> Outcome {
         if e.is_dir {
             return told(s, &e.name, ON_A_DIRECTORY);
         }
-        match place.read(e).and_then(|data| s.server.boot.put(&e.name, &data)) {
+        match place.read(e).and_then(|data| s.server.boot.put(&e.name, &data).map_err(Why::from)) {
             Ok(()) => told(s, &e.name, "retrieved"),
             Err(why) => told(s, &e.name, &why),
         }
@@ -751,7 +844,7 @@ fn store(s: &mut Session) -> Outcome {
     let who = filing_user(s);
     each_local(s, "", |s, name, made, _| {
         let created = u32::try_from(made + tree::XEROX_EPOCH).unwrap_or_else(|_| s.server.file_time());
-        let stored = std::fs::read(s.server.boot.dir().join(name)).map_err(|e| e.to_string()).and_then(|data| place.store_version(name, &data, created, who.clone(), 0));
+        let stored = std::fs::read(s.server.boot.dir().join(name)).map_err(|e| e.to_string()).and_then(|data| place.store_version(name, &data, created, who.clone(), 0).map_err(String::from));
         match stored {
             Ok(()) => told(s, name, "stored"),
             Err(why) => told(s, name, &why),

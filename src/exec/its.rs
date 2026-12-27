@@ -1,6 +1,5 @@
 //! The Interactive Terminal Service context (ITS): List Users, Rename and
-//! Set Tracing, as the Interactive Terminal Service 10.0 booklet lists
-//! them (no ITS code survives), and Set Resources, Drongo's way to change
+//! Set Tracing (ITS 10.0 `ITSOperatorImpl`), and Set Resources, Drongo's way to change
 //! what Services asked when the service was run without a normal
 //! startup (number of users, file pages per user).
 
@@ -40,18 +39,33 @@ pub fn its_name(s: &crate::server::Server) -> String {
     s.its.name().map_or_else(|| s.name(), |(n, _)| n)
 }
 
-/// List Users, as the Services Maintenance Guide (1988, chapter 12)
-/// shows it.
+/// List Users: every session, whether or not someone is logged on.
 fn list_users(s: &mut Session) -> Outcome {
     let v = s.server.its.sessions();
-    let on: Vec<_> = v.into_iter().filter_map(|(_, slot)| Some((slot.user?, slot.since))).collect();
-    let state = if started(s) { "started" } else { "stopped" };
-    let mut out = format!("The name of this ITS is:\n{}\n{} users connected to ITS. ITS is currently {state}.\n", its_name(&s.server), on.len());
-    for (user, since) in on {
-        let object = user.split(':').next().unwrap_or(&user).to_string();
-        out.push_str(&format!("    User {object} logged on since {}.\n", format::local_date(since)));
+    let state = match s.server.state(Service::InteractiveTerminal) {
+        Some(Run::Started) => "started",
+        _ => "stopped",
+    };
+    let mut out = format!("The name of this ITS is:\n{}\n{} user{} connected to ITS.  ITS is currently {state}.\n", its_name(&s.server), v.len(), if v.len() == 1 { "" } else { "s" });
+    let its = Name::parse(&its_name(&s.server), &Name::default());
+    for (_, slot) in v {
+        out.push_str(&match slot.user {
+            None => "    User not logged on.\n".to_string(),
+            Some(user) if slot.ending => format!("    User {} logged on and session ending.\n", near(&user, &its)),
+            Some(user) => format!("    User {} logged on since {}.\n", near(&user, &its), format::local_date(slot.since)),
+        });
     }
     s.term.put(&out).map_err(Stop::from)
+}
+
+/// A user's name without what it shares with the ITS's.
+fn near(user: &str, its: &Name) -> String {
+    let n = Name::parse(user, &Name::default());
+    match (n.organization.eq_ignore_ascii_case(&its.organization), n.domain.eq_ignore_ascii_case(&its.domain)) {
+        (true, true) => n.object,
+        (true, false) => format!("{}:{}", n.object, n.domain),
+        _ => user.to_string(),
+    }
 }
 
 /// Rename: the old entry is deleted, a new name and description are asked
@@ -80,10 +94,16 @@ pub fn registered_as(server: &crate::server::Server) -> Name {
     server.its.name().map_or(me, |(n, _)| Name::parse(&n, &Name::default()))
 }
 
+/// What the ITS is configured for.
+fn configured(users: usize, pages: u32) -> String {
+    let pages = if pages == 0 { "infinite".to_string() } else { pages.to_string() };
+    format!("ITS: This Interactive Terminal Service is configured for {users} user(s) and {pages} file pages per user.")
+}
+
 /// A non-normal startup: the resources are told and may be changed.
 pub fn ask_resources(s: &mut Session) -> Outcome {
     let (users, pages) = s.server.its.resources();
-    say(s, &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."))?;
+    say(s, &configured(users, pages))?;
     if s.confirm_default("Do you wish to change these values?", false)? {
         set_resources(s)?;
     }
@@ -101,18 +121,19 @@ fn set_resources(s: &mut Session) -> Outcome {
             _ => {}
         }
     };
+    let most = crate::its::max_pages(users);
     let pages = loop {
-        let a = s.ask_default(&format!("Number of file pages per user (0 ... {})", crate::its::MAX_PAGES), &pages.to_string())?;
+        let a = s.ask_default(&format!("Number of file pages per user (0 for no limit) (0 ... {most})"), &pages.min(most).to_string())?;
         match a.trim().parse::<u32>() {
-            Ok(n) if n <= crate::its::MAX_PAGES => break n,
+            Ok(n) if n <= most => break n,
             _ => {}
         }
     };
     if let Err(e) = s.server.its.set_resources(users, pages) {
         return say(s, &format!("Failed: {e}"));
     }
-    say(s, "ITS: Interactive Terminal Server is initialized.")?;
-    say(s, &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."))
+    say(s, "ITS: Interactive Terminal Service is initialized.")?;
+    say(s, &configured(users, pages))
 }
 
 /// This Executive's mark for tracing.
@@ -120,10 +141,19 @@ pub fn mark(s: &Session) -> usize {
     std::sync::Arc::as_ptr(&s.info) as usize
 }
 
+/// Set Tracing asks whether to change it, for this Executive alone; a no
+/// leaves it.
 fn set_tracing(s: &mut Session) -> Outcome {
-    // One question: "On (Y/N):"; Y starts tracing, N stops it.
-    let on = s.confirm("On")?;
-    s.server.its.set_tracing(on.then(|| mark(s)));
+    let by = mark(s);
+    let on = s.server.its.traces(by);
+    if !s.confirm(if on { "Off" } else { "On" })? {
+        return Ok(());
+    }
+    if on {
+        s.server.its.stop_tracing(by);
+    } else if !s.server.its.trace(by) {
+        return say(s, "Set tracing not available, too many users tracing.");
+    }
     Ok(())
 }
 

@@ -32,24 +32,24 @@ fn list_users_shows_each_session_and_who_is_on_it() {
     let n = srv.its.open_session().unwrap();
     srv.its.set_user(n, Some("John Smith:Drongo:Xerox"));
     let out = run(&srv, "interactive terminal\rlist users\r");
-    assert!(out.contains("The name of this ITS is:\nDrongo:Drongo:Xerox\n1 users connected to ITS. ITS is currently started.\n    User John Smith logged on since "), "{out}");
+    assert!(out.contains("The name of this ITS is:\nDrongo:Drongo:Xerox\n1 user connected to ITS.  ITS is currently started.\n    User John Smith logged on since "), "{out}");
 }
 
 #[test]
 fn tracing_shows_session_events_at_the_next_prompt_of_the_executive_that_set_it() {
     let srv = server("trace");
-    let mut t = Script::typing("interactive terminal\rset tracing\ry\r\r");
+    let mut t = Script::typing("\r\r");
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
         // The trace is shown before a prompt: an event lands while the
         // session reads its first lines, so run a session after it.
-        srv.its.set_tracing(Some(super::mark(&s)));
+        assert!(srv.its.trace(super::mark(&s)));
         let n = srv.its.open_session().unwrap();
-        srv.its.note(n, "John Smith:Drongo:Xerox logged on.");
+        srv.its.set_user(n, Some("John Smith:Drongo:Xerox"));
+        srv.its.note(n, "logged on");
         s.run();
     }
-    assert!(t.out.contains(": session 0 created."), "{}", t.out);
-    assert!(t.out.contains(": session 0 John Smith:Drongo:Xerox logged on."), "{}", t.out);
+    assert!(t.out.contains(" Session 0 John Smith:Drongo:Xerox logged on."), "{}", t.out);
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn only_as_many_sessions_open_as_the_resources_allow() {
     assert!(srv.its.open_session().is_some());
     assert!(srv.its.open_session().is_none());
     let out = run(&srv, "interactive terminal\rset resources\r3\r50\r");
-    assert!(out.contains("configured for 3 users and 50 file pages per user."), "{out}");
+    assert!(out.contains("configured for 3 user(s) and 50 file pages per user."), "{out}");
     assert!(srv.its.open_session().is_some());
 }
 

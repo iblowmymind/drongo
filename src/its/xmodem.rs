@@ -1,9 +1,10 @@
-//! XModem (Ward Christensen's protocol, as the ITS guide's Store and
-//! Retrieve File use it): 128-byte blocks, SOH, block number and its
-//! complement, the data, then a checksum byte or (receiver asked with
-//! `C`) a CRC-16/XMODEM.  The receiver answers ACK or NAK; EOT ends; CAN
-//! gives up.
+//! XModem (Ward Christensen's protocol, as ITS 10.0 `ITSXModemImpl` has
+//! it): 128-byte blocks, SOH, block number and its complement, the data,
+//! then a checksum byte or (where the receiver asks with `C`) a
+//! CRC-16/XMODEM.  The receiver answers ACK or NAK; EOT ends; CAN gives
+//! up.  CTRL-C typed in place of a block's start stops the command.
 
+use super::tty::CTRL_C;
 use super::Its;
 use std::time::Duration;
 
@@ -18,10 +19,24 @@ pub const BLOCK: usize = 128;
 
 /// Tries at one block (or at starting) before giving up.
 const TRIES: usize = 10;
-/// How long a receiver waits for a block, and a sender for an answer.
+/// How many times a receiver asks for CRC before it takes the sender for
+/// one that has only the checksum.
+const CRC_TRIES: usize = 6;
+/// How long either end waits for the other to start, or a receiver for a
+/// block.
 const WAIT: Duration = Duration::from_secs(10);
-/// How long a sender waits for the receiver to start.
-const START_WAIT: Duration = Duration::from_secs(60);
+/// How long a sender waits for a block's answer before sending it again.
+const ANSWER: Duration = Duration::from_secs(20);
+
+/// Why a transfer failed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Failed {
+    /// The other end gave up, or could not be made out.
+    Lost,
+    /// CTRL-C.
+    Stopped,
+    TooLarge,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Check {
@@ -57,125 +72,152 @@ pub fn block(n: u8, data: &[u8], check: Check) -> Vec<u8> {
     out
 }
 
-const LOST: &str = "File transfer failed.";
+fn within(its: &mut Its, wait: Duration) -> Result<Option<u8>, Failed> {
+    its.byte_within(wait).map_err(|_| Failed::Lost)
+}
 
-/// Send `data` to the terminal's receiver.
-pub fn send(its: &mut Its, data: &[u8]) -> Result<(), &'static str> {
+fn give_up(its: &mut Its) -> Failed {
+    let _ = its.put_raw(&[CAN]);
+    Failed::Lost
+}
+
+/// Send `data` to the terminal's receiver; none of it is only its end.
+pub fn send(its: &mut Its, data: &[u8]) -> Result<(), Failed> {
+    let mut tries = 0;
     let check = loop {
-        match its.byte_within(START_WAIT).map_err(|_| LOST)? {
+        match within(its, WAIT)? {
             Some(NAK) => break Check::Sum,
             Some(CRC_START) => break Check::Crc,
-            Some(CAN) | None => return Err(LOST),
-            Some(_) => {}
+            Some(CAN) => return Err(Failed::Lost),
+            Some(CTRL_C) => return Err(Failed::Stopped),
+            _ => {
+                tries += 1;
+                if tries >= TRIES {
+                    return Err(Failed::Lost);
+                }
+            }
         }
     };
-    let chunks: Vec<&[u8]> = if data.is_empty() { vec![&[][..]] } else { data.chunks(BLOCK).collect() };
-    for (i, chunk) in chunks.iter().enumerate() {
+    for (i, chunk) in data.chunks(BLOCK).enumerate() {
         let b = block((i + 1) as u8, chunk, check);
-        let mut sent = false;
-        for _ in 0..TRIES {
-            its.put_raw(&b).map_err(|_| LOST)?;
-            match its.byte_within(WAIT).map_err(|_| LOST)? {
-                Some(ACK) => {
-                    sent = true;
-                    break;
+        let mut tries = 0;
+        'sent: loop {
+            its.put_raw(&b).map_err(|_| Failed::Lost)?;
+            loop {
+                match within(its, ANSWER)? {
+                    Some(ACK) => break 'sent,
+                    // Asked for more than once before the first block came.
+                    Some(CRC_START) if i == 0 => {}
+                    Some(NAK) | None => break,
+                    Some(_) => return Err(Failed::Lost),
                 }
-                Some(CAN) => return Err(LOST),
-                _ => {}
+            }
+            tries += 1;
+            if tries >= TRIES {
+                return Err(give_up(its));
             }
         }
-        if !sent {
-            return Err(LOST);
-        }
     }
+    // Real ITS takes the file for sent though its end is not answered.
     for _ in 0..TRIES {
-        its.put_raw(&[EOT]).map_err(|_| LOST)?;
-        if its.byte_within(WAIT).map_err(|_| LOST)? == Some(ACK) {
-            return Ok(());
+        its.put_raw(&[EOT]).map_err(|_| Failed::Lost)?;
+        if within(its, WAIT)? == Some(ACK) {
+            break;
         }
     }
-    Err(LOST)
+    Ok(())
 }
 
-/// Why a receive failed, and what had come.
-#[derive(Debug)]
-pub struct Failed {
-    pub why: &'static str,
-    pub partial: Vec<u8>,
-}
-
-/// Receive a file of at most `max` bytes from the terminal's sender
-/// (the last block's padding is kept, as XModem can't tell it apart).
-pub fn receive(its: &mut Its, check: Check, max: usize) -> Result<Vec<u8>, Failed> {
+/// Receive a file of at most `max` bytes from the terminal's sender (the
+/// last block's filler is kept, as XModem can't tell it apart); why not,
+/// and what had come.
+pub fn receive(its: &mut Its, check: Check, max: usize) -> Result<Vec<u8>, (Failed, Vec<u8>)> {
     let mut out = Vec::new();
-    let fail = |out: Vec<u8>| Failed { why: LOST, partial: out };
-    let start = if check == Check::Crc { CRC_START } else { NAK };
-    let mut expected: u8 = 1;
-    let mut answer = start;
+    match receive_to(its, check, max, &mut out) {
+        Ok(()) => Ok(out),
+        Err(f) => Err((f, out)),
+    }
+}
+
+fn receive_to(its: &mut Its, mut check: Check, max: usize, out: &mut Vec<u8>) -> Result<(), Failed> {
     let mut misses = 0;
-    loop {
-        if its.put_raw(&[answer]).is_err() {
-            return Err(fail(out));
+    let mut first = loop {
+        its.put_raw(&[if check == Check::Crc { CRC_START } else { NAK }]).map_err(|_| Failed::Lost)?;
+        if let Some(b) = within(its, WAIT)? {
+            break b;
         }
-        let first = match its.byte_within(WAIT) {
-            Ok(Some(b)) => b,
-            Ok(None) => {
-                misses += 1;
-                if misses >= TRIES {
-                    return Err(fail(out));
-                }
-                answer = if out.is_empty() && expected == 1 { start } else { NAK };
-                continue;
-            }
-            Err(_) => return Err(fail(out)),
-        };
+        misses += 1;
+        if misses >= TRIES {
+            return Err(give_up(its));
+        }
+        if misses >= CRC_TRIES {
+            check = Check::Sum;
+        }
+    };
+    let mut expected: u8 = 1;
+    let mut faults = 0;
+    loop {
         match first {
             EOT => {
                 let _ = its.put_raw(&[ACK]);
-                return Ok(out);
+                return Ok(());
             }
-            CAN => return Err(fail(out)),
-            SOH => {}
-            _ => {
-                answer = NAK;
-                continue;
-            }
+            CTRL_C => return Err(Failed::Stopped),
+            CAN => return Err(Failed::Lost),
+            _ => {}
         }
-        let len = 2 + BLOCK + if check == Check::Crc { 2 } else { 1 };
-        let mut b = Vec::with_capacity(len);
-        while b.len() < len {
-            match its.byte_within(Duration::from_secs(1)) {
-                Ok(Some(x)) => b.push(x),
-                _ => break,
+        let answer = match block_in(its, check)? {
+            Some((n, data)) if first == SOH && n == expected => {
+                if out.len() + BLOCK > max {
+                    let _ = its.put_raw(&[CAN]);
+                    return Err(Failed::TooLarge);
+                }
+                out.extend_from_slice(&data);
+                expected = expected.wrapping_add(1);
+                ACK
             }
+            // Sent again, our ACK lost: acknowledged and dropped.
+            Some((n, _)) if first == SOH && n == expected.wrapping_sub(1) && !out.is_empty() => ACK,
+            Some(_) if first == SOH => return Err(give_up(its)),
+            _ => NAK,
+        };
+        if answer == NAK {
+            faults += 1;
+            if faults >= TRIES {
+                return Err(give_up(its));
+            }
+        } else {
+            faults = 0;
         }
-        if b.len() < len || b[0] != 255 - b[1] {
-            answer = NAK;
+        its.put_raw(&[answer]).map_err(|_| Failed::Lost)?;
+        let mut misses = 0;
+        first = loop {
+            if let Some(b) = within(its, WAIT)? {
+                break b;
+            }
             misses += 1;
             if misses >= TRIES {
-                return Err(fail(out));
+                return Err(give_up(its));
             }
-            continue;
-        }
-        let data = &b[2..2 + BLOCK];
-        let good = match check {
-            Check::Sum => b[2 + BLOCK] == sum(data),
-            Check::Crc => u16::from_be_bytes([b[2 + BLOCK], b[3 + BLOCK]]) == crc16(data),
         };
-        if !good {
-            answer = NAK;
-            continue;
-        }
-        if b[0] == expected {
-            if out.len() + BLOCK > max {
-                let _ = its.put_raw(&[CAN, CAN]);
-                return Err(Failed { why: "File too large.", partial: out });
-            }
-            out.extend_from_slice(data);
-            expected = expected.wrapping_add(1);
-        }
-        // A block sent again (our ACK lost) is acknowledged and dropped.
-        misses = 0;
-        answer = ACK;
     }
+}
+
+/// The rest of a block: its number and data, None where it is cut short
+/// or its check does not fit.
+fn block_in(its: &mut Its, check: Check) -> Result<Option<(u8, Vec<u8>)>, Failed> {
+    let len = 2 + BLOCK + if check == Check::Crc { 2 } else { 1 };
+    let mut b = Vec::with_capacity(len);
+    while b.len() < len {
+        match within(its, Duration::from_secs(1))? {
+            Some(x) => b.push(x),
+            None => return Ok(None),
+        }
+    }
+    let data = &b[2..2 + BLOCK];
+    let good = match check {
+        Check::Sum => b[2 + BLOCK] == sum(data),
+        Check::Crc => b[2 + BLOCK..] == crc16(data).to_be_bytes(),
+    };
+    Ok((good && b[0] == 255 - b[1]).then(|| (b[0], data.to_vec())))
 }

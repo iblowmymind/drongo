@@ -17,11 +17,12 @@ This ledger shows, item by item, what Drongo has been checked against and what i
 | compu85.net documents | `stuff/xerox`, compared page by page with bitsavers, 2026-12-25 | Most booklets there are other printings of bitsavers' Services 10 and 11 manuals with the same text. New: five issues of Xerox Canada's customer bulletin "Password" (around 1988), the SCSC Troubleshooting Guide (October 1989), ViewPoint and VP Series product descriptions (January 1989) |
 | XDE 5.0 (project management floppies) | bitsavers `bits/Xerox/8010/xde_5.0.zip`, DMK floppies converted and read outside Drongo, BCDs disassembled with mesatools | **LibrarianService**, **AdobeService** (20 modules: AdobeServerControl, AdobeCourierServerImpl, AdobeServerInternals, ParseSystemDescriptionImpl, AdobeUpdaterImpl, AccessCHImpl, BackupImpl …, no symbols), the client tools LibrarianTool and Adobe; the Project Management Services System Administrator's Guide 610E00220 (`pdf/xerox/xde`) |
 | PARC Cedar Adobe | `_cdcsl_93-16_/1/cedar/release/{adobe,xnsadobe,crrpc}` | Adobe2.cr, the Sirocco stubs (AdobeP75V2ClientImpl hand-edited to talk to the XDE service), CrRPCBuggy (the service reads no sink descriptor), ARAccessImpl (AR files) |
+| Services 10.0 and 5.0 | `compu85.net/stuff/xerox/8000/SVCS/{10,5}`, IMD floppies unpacked outside Drongo, BCDs disassembled and decompiled with mesatools | Services 10.0: **InteractiveTerminalService** (40 modules and its messages), the Mail and NSPrint clients. Services 5: Clearinghouse, Mail, File, Print, External Communication, Server Monitor, Greeter, ITS 5.0, the base services. The damaged Services 5 disk 1 lost only its installer |
 | devhawala/dodo | read only, last resort | only the network number parsing was looked at |
 
 SDS 12's GVDS objects (SunOS a.out) carry module names but no procedure names, so the reading is done on SDS 14 and SDS 12 is compared by module. Every SDS 12 module is in SDS 14 (renamed only: `KCHSMessagesFileConfig` → `CHSMessagesFileConfig`, `Compactor` → `CompactorImpl`; `DAuthCHService` is the a.out's data part). SDS 14 adds: Common Software `LKAMImpl`, `LogDisplayImpl`, `MCHSupport`, `MSBucketsImpl`, `MSMessageFileConfig`, `MailServiceConfig`; Print `ForLocalPrinting`, `SEUIApplicationFolderImpl`, `StatusHandlerMsgConfig`, `StatusQueueImpl`; SE Core LogWatch (`LogWatch1*`, `SvsLogWatch1*`, `ServerCharWatchImpl`) and SendMsg 2 (`SendMsg2DescImpl`, `SendMsgClient2Impl`); Time `TimeServerMessagesImpl`; Network Initialization `GenesisUtil`. So what an SDS 12 server does is a subset of SDS 14's, and Drongo follows SDS 14 where they differ.
 
-These sources hold no code for the Remote Batch, Interactive Terminal and 850/860 Gateway Services; of the Internetwork Routing Service they hold the router (`INRImpl`, `InrRoutingTableImpl`, `IRSUtilityImpl`) but not its commands or its X.25 lines. There Drongo follows the manuals and the protocol specs, and says so in the rows.
+These sources hold no code for the Remote Batch and 850/860 Gateway Services; of the Internetwork Routing Service they hold the router (`INRImpl`, `InrRoutingTableImpl`, `IRSUtilityImpl`) but not its commands or its X.25 lines. There Drongo follows the manuals and the protocol specs, and says so in the rows.
 
 Missing pieces: Services 11 `ServicesCommonSoftware.messages` (the Executive's own message texts) is not on the partial floppy set, so messages printed by key in NSExec use the manuals' or SDS's words.
 
@@ -321,7 +322,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Domains | yes |  |  | checked (Services 11.2 ChSvcList 8; SDS 14 ChSvcList.ListDomains) |
 | List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on, System Administrator once enabled and Non System Administrator before, "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
 | List External Communication Services |  |  |  | checked (Services 11.2 ChSvcTop 20) |
-| List File Attributes | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| List File Attributes | yes |  |  | checked (ITS 10.0; Interactive Terminal Service user command) |
 | List File Drawers | yes |  |  | checked (SDS 14 FSListFileDrawers) |
 | List File Services |  |  |  | checked (Services 11.2 ChSvcTop 21) |
 | List Files | yes | yes |  | checked (SCSFileMgmtImpl entries 25 and 60: "*" offered, dates as `25-May-86 11:24:08`) |
@@ -390,7 +391,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Remove Monitored Server |  | yes |  | checked (Services 11.2 SMOperatorImpl 47) |
 | Remove Net Share |  |  |  | checked (Services 11.0 PCFileTTYExecAImpl 23) |
 | Remove User Notification |  | yes |  | checked (Services 11.2 SMOperatorImpl 32) |
-| Rename |  |  |  | done (from the manual, no code for it survives: Interactive Terminal Service, 1988 Maintenance Guide; ITS context, Maintenance Guide 1988 wording) |
+| Rename |  |  |  | checked (ITS 10.0 ITSOperatorImpl; ITS context) |
 | Release Job |  |  | yes | checked (SDS 14 PSExecCImpl.ReleaseJob; GVDS PS Executive `PSExecCImpl.ReleaseJob`; password hash comparison inferred) |
 | Rename Print Service |  |  |  | checked (SDS 14 PSExecAImpl.RenameService) |
 | Rename Service |  | yes |  | done (from the manual, no code for it survives: Remote Batch Service) |
@@ -417,15 +418,15 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Backup Path |  | yes |  | checked (Services 11.2 LibServControl 39) |
 | Set Banner | yes |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
 | Set Default Substitution Font |  |  |  | checked (SDS 14 PSCommandBImpl.ChangeSystemParametersInternal) |
-| Set Flow Control | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
-| Set Formatting Options | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| Set Flow Control | yes |  |  | checked (ITS 10.0; Interactive Terminal Service user command) |
+| Set Formatting Options | yes |  |  | checked (ITS 10.0; Interactive Terminal Service user command) |
 | Set Internet Mail |  |  |  | done (Drongo's own: Internet mail) |
 | Set Interpretation | yes |  |  | done (from the manual, no code for it survives: Remote Batch Service) |
 | Set Log Attributes | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Log Name | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Monitoring Profile | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Parameters | yes |  |  | checked (Services 11.0 PSExecCImpl 17) |
-| Set Printing Options | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; Interactive Terminal Service user command) |
+| Set Printing Options | yes |  |  | checked (ITS 10.0; Interactive Terminal Service user command) |
 | Set Protocol | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Set Readers |  | yes |  | checked (Services 11.2 LibServControl 35) |
 | Set Remote Directory | yes | yes |  | checked (Services 11.2 SCSFileMgmtImpl 22; coresident or another server's, found through the Clearinghouse) |
@@ -435,7 +436,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Start Time |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 54) |
 | Set Stop Time |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 49) |
 | Set Target Print Service | yes |  |  | done (from the manual, no code for it survives: Formatting Print Service) |
-| Set Tracing | yes |  |  | done (from the manual, no code for it survives: Interactive Terminal Service; ITS context) |
+| Set Tracing | yes |  |  | checked (ITS 10.0 ITSOperatorImpl; ITS context) |
 | Set Writers |  | yes |  | checked (Services 11.2 LibServControl 37) |
 | Show Accelerator Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 29) |
 | Show Addresses |  |  |  | done (Drongo's own: Web Service) |
@@ -903,14 +904,13 @@ The XNS External Mail Gateway. Services 11.0 has its code in `DistSvcConfig` (`M
 - File commands and remote directories obey this server's own access lists. Services 11.2 logs its programs on to the File Service here as the user (`NSFileDistImpl` 5 and 9), so the access checks hold as on another server, with page limits, locks and files in use; a drawer cannot be deleted with its host folder this way. The server's own jobs (Adobe, Librarian backup, Remote Batch) still go unchecked on this server.
 - A profile in the ITS User Profiles drawer is written over: the guide gives users read, write and add there, not remove, and Drongo stored a new version and deleted the old. The CMS needs full rights to the directory its logs go to, as the guide says.
 
-No ITS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so this follows the ITS User Guide 10.0 (610E0290), the ITS booklet (610E02890) and the Services Maintenance Guide (610E09050, chapter 12); the notes are in `docs/audit/its.md`. Code check: none possible; recorded as manual-sourced.
+Checked against ITS 10.0's own code, module by module; the results and the differences kept on purpose are in `docs/audit/its.md`. Tests `src/its/tests.rs`, `src/exec/its/tests.rs`.
 
 - Reached at the ITS Address (Telnet, default localhost:3336) or by GAP service 3 (`SERVICE_ITS`); registered in the Clearinghouse (interactiveTerminalService 10008) on the server's object, or under its own name after Rename.
-- User side: Logon/Logoff/Quit, Set Height/Width/Padding/Terminal/Flow Control, Help (15 topics), teletype line editing (BACKSPACE echoes `\c`, CTRL-W the word in parentheses), the field editor (CTRL-F find, CTRL-W, CTRL-R, ESC), "More text? (Y/N):" paging. Mail: List Mailbox, Display/Delete/Undelete Message, Create Message, Answer, Forward with the deliver menu and number lists (Current, Next, All, Deleted, Undeleted, `*`, Old, `x`, `ntom`, commas); messages are MailFormat 3 notes on this server's Mail Service; deletions at logoff. Filing: every directory and file command on coresident or remote File Services, XModem (checksum or CRC) Store/Retrieve. Printing: Interpress and text (converted with the formatting options' font, orientation and line formatting) to this server's printers.
-- Sessions: at most 8 (Set Resources), numbered 0-7 for tracing; idle warning at 9 minutes ("Command timed out. Type any character to maintain connection."), disconnect at 10 (booklet); Stop Service ends sessions ("Connection terminated by operator.").
-- Profile: a file named for the user in the "ITS User Profiles" drawer of their home File Service (booklet), else `its/config.db`.
-- Executive (ITS>): List Users, Rename, Set Tracing with the Maintenance Guide's texts; Set Resources (Drongo).
-- Not done: Xerox 860 and Memorywriter files (no file type numbers or formats in the sources; the 860's own documents, type 5120, are read since: docs/DOCUMENTS.md); "Send as Xerox 860"; printing to another server's Print Service (needs a Printing client); the note of a text file is asked for but not kept; the CTRL-F CTRL-F pattern key is a guess (the guide names the pattern prompt but not its key).
+- User side: every command of ITS 10.0, with its prompts, messages, completion, field editor, paging and flow control. Mail is made in the old format and read in it, from this server's Mail Service. Filing works on any File Service, with XModem. Printing goes to any Print Service.
+- Sessions: at most 8 (Set Resources), numbered 0-7 for tracing. A terminal left alone is warned and then disconnected (15 seconds each before a logon, 5 minutes after). Stop Service ends sessions.
+- Profile: a file named for the user in the "ITS User Profiles" drawer of their home File Service, in ITS's own format, else `its/config.db`.
+- Executive (ITS>): List Users, Rename, Set Tracing (up to four Executives); Set Resources (Drongo).
 
 ### Remote Batch Service
 

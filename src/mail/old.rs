@@ -275,6 +275,17 @@ fn decode(attributes: &[Attribute]) -> OldHeading {
     h
 }
 
+/// An old message's heading and its body's data.
+pub fn open(file: &[u8]) -> Option<(OldHeading, Vec<u8>)> {
+    let tree = read_file(file).ok()?;
+    Some((decode(&tree.attributes), tree.data))
+}
+
+/// An old message of this heading and body.
+pub fn compose(h: &OldHeading, data: Vec<u8>) -> Vec<u8> {
+    write_file(&Tree { attributes: from_new::attributes_of(h), data, ..Tree::default() })
+}
+
 /// The body part type an old body type becomes (`OldBodyTypeToNew`):
 /// folder, text file and document keep their numbers, the empty body
 /// has none, an 860 document is 0x15, anything else another NS file.

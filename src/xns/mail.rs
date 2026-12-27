@@ -884,7 +884,7 @@ pub mod interserver;
 pub(crate) mod log;
 pub mod moving;
 pub mod netmgt;
-mod old;
+pub(crate) mod old;
 pub(crate) mod report;
 pub mod routing;
 

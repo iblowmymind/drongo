@@ -212,7 +212,6 @@ impl Term for Telnet {
     }
 
     fn byte_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
-        self.after_cr = false;
         self.s.set_read_timeout(Some(wait.max(std::time::Duration::from_millis(1))))?;
         let r = loop {
             let b = match self.byte() {
@@ -237,6 +236,8 @@ impl Term for Telnet {
                 _ => {}
             }
         };
+        // `key_within` next drops what a client sends after a CR.
+        self.after_cr = matches!(r, Ok(Some(b'\r')));
         self.s.set_read_timeout(None)?;
         match r {
             Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => Ok(None),

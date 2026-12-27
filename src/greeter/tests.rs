@@ -100,7 +100,7 @@ fn a_name_that_is_no_service_is_refused_and_an_overlong_answer_asked_again() {
 fn a_port_for_the_local_its_takes_callers_straight_there() {
     let srv = server("auto");
     let out = greeted(&srv, &dial_in_port("", true), "\r");
-    assert!(out.starts_with(&format!("{BEGIN}\nInteractive Terminal Service")), "{out}");
+    assert!(out.starts_with(&format!("{BEGIN}\n\nInteractive Terminal Service")), "{out}");
     srv.stop_service(Service::InteractiveTerminal).unwrap();
     let out = greeted(&srv, &dial_in_port("", true), "\r");
     assert_eq!(out, format!("{BEGIN}\nConnection failed. Service is not available at this time.\n"));

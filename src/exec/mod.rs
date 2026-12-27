@@ -365,6 +365,7 @@ pub struct Session<'a> {
 
 impl Drop for Session<'_> {
     fn drop(&mut self) {
+        self.server.its.stop_tracing(its::mark(self));
         self.info.close();
     }
 }

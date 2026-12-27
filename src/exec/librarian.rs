@@ -253,7 +253,7 @@ fn recover(s: &mut Session) -> Outcome {
     s.server.log(Service::Librarian.name(), &format!("{}: recovery started.", d.name));
     let got = super::remote::resolve(s, path.trim_end_matches('/')).map_err(|e| e.to_string()).and_then(|mut place| {
         let r = match place.highest(&backup_file(&d.name)) {
-            Some(e) => place.read(&e),
+            Some(e) => place.read(&e).map_err(String::from),
             None => Err("Not found.".to_string()),
         };
         place.finish();

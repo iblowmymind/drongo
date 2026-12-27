@@ -1164,7 +1164,7 @@ fn the_interactive_terminal_services_resources_and_name_are_set_through_the_api(
     assert_eq!(st["sessions"], json!([]));
     let r = call(&s, &admin, "its.resources.set", json!({"users": 9, "pages": 100}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
-    let r = call(&s, &admin, "its.resources.set", json!({"users": 3, "pages": 1251}));
+    let r = call(&s, &admin, "its.resources.set", json!({"users": 3, "pages": 3334}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
     ok(call(&s, &admin, "its.resources.set", json!({"users": 3, "pages": 500})));
     assert_eq!(s.its.resources(), (3, 500));

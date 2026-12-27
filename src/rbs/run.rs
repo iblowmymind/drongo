@@ -537,7 +537,7 @@ fn file_received(server: &Server, p: &Partner, files: Vec<bsc::Received>) {
                 dir.store_typed(&name, &data, server.file_time(), None, Some(file_type))
             };
             dir.finish();
-            r
+            r.map_err(String::from)
         });
         let mut s = server.rbs.stats();
         match stored {

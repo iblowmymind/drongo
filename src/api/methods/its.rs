@@ -5,13 +5,13 @@ use super::{bad, refused, Call, Fault};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::exec::{its as exec, selfreg};
-use crate::its::{MAX_PAGES, MAX_SESSIONS};
+use crate::its::{max_pages, ALL_PAGES, MAX_SESSIONS};
 use crate::prefix::profile::SERVER;
 use crate::server::Run;
 use serde_json::{json, Value};
 
 /// its.status: what List Users shows, with the resources and the
-/// address terminals call.
+/// address terminals call; pagesLimit is all users' together.
 pub fn its_status(c: &Call) -> Result<Value, Fault> {
     let s = c.server;
     let (users, pages) = s.its.resources();
@@ -20,15 +20,17 @@ pub fn its_status(c: &Call) -> Result<Value, Fault> {
     Ok(json!({
         "name": name, "description": description, "renamed": s.its.name().is_some(),
         "address": s.profile(SERVER, "ITS Address"),
-        "maxUsers": users, "pagesPerUser": pages, "usersLimit": MAX_SESSIONS, "pagesLimit": MAX_PAGES,
+        "maxUsers": users, "pagesPerUser": pages, "usersLimit": MAX_SESSIONS, "pagesLimit": ALL_PAGES,
         "sessions": sessions,
     }))
 }
 
-/// its.resources.set: Set Resources {users (1-8), pages (0-1250)}.
+/// its.resources.set: Set Resources {users (1-8), pages (0 for no limit;
+/// all users' together at most 10,000)}.
 pub fn its_resources_set(c: &Call) -> Result<Value, Fault> {
     let users = c.number("users")?.and_then(|n| usize::try_from(n).ok()).filter(|n| (1..=MAX_SESSIONS).contains(n)).ok_or_else(|| bad(format!("\"users\" is a number from 1 to {MAX_SESSIONS}")))?;
-    let pages = c.number("pages")?.and_then(|n| u32::try_from(n).ok()).filter(|n| *n <= MAX_PAGES).ok_or_else(|| bad(format!("\"pages\" is a number from 0 to {MAX_PAGES}")))?;
+    let most = max_pages(users);
+    let pages = c.number("pages")?.and_then(|n| u32::try_from(n).ok()).filter(|n| *n <= most).ok_or_else(|| bad(format!("\"pages\" is a number from 0 to {most}")))?;
     c.server.its.set_resources(users, pages).map_err(|e| refused(format!("Failed: {e}")))?;
     Ok(json!({"maxUsers": users, "pagesPerUser": pages}))
 }

@@ -11,8 +11,7 @@ use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
 
-/// What each user may have, as edited; no file pages leaves it to the
-/// service.
+/// What each user may have, as edited; no file pages is no limit.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Resources {
     users: String,
@@ -26,10 +25,10 @@ impl Resources {
 
     /// The users and pages to set, when the service takes them.
     fn read(&self, s: &Terminal) -> Option<(u32, u32)> {
-        let users = self.users.trim().parse().ok().filter(|n| (1..=s.users_limit).contains(n))?;
+        let users: u32 = self.users.trim().parse().ok().filter(|n| (1..=s.users_limit).contains(n))?;
         let pages = match self.pages.trim() {
             "" => 0,
-            text => text.parse().ok().filter(|n| *n <= s.pages_limit)?,
+            text => text.parse().ok().filter(|n| *n <= s.pages_limit / users)?,
         };
         Some((users, pages))
     }
@@ -160,7 +159,7 @@ mod tests {
 
     #[test]
     fn resources_are_taken_only_within_what_the_service_allows() {
-        let s: Terminal = serde_json::from_value(json!({"name": "T:D:O", "maxUsers": 4, "pagesPerUser": 0, "usersLimit": 8, "pagesLimit": 1250, "sessions": []})).unwrap();
+        let s: Terminal = serde_json::from_value(json!({"name": "T:D:O", "maxUsers": 4, "pagesPerUser": 0, "usersLimit": 8, "pagesLimit": 10_000, "sessions": []})).unwrap();
         let mut r = Resources::of(&s);
         assert_eq!(r.read(&s), Some((4, 0)));
         r.users = "9".into();

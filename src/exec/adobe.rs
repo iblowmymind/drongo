@@ -192,7 +192,7 @@ fn description_file(s: &Session, name: &str) -> Option<Result<Vec<u8>, String>> 
         Err(e) => return Some(Err(e.message().to_string())),
     };
     let found = match place.highest(file) {
-        Some(e) => Some(place.read(&e)),
+        Some(e) => Some(place.read(&e).map_err(String::from)),
         None => {
             let folder = place.matching(file).is_ok_and(|all| all.iter().any(|e| e.is_dir));
             (!folder).then(|| Err(missing()))
@@ -801,7 +801,7 @@ impl Part {
 
     fn save(self, s: &Session, x: &System, to: &mut Place) -> Result<(), String> {
         match self.data(&s.server, x) {
-            Some(d) => to.store_version(self.file(), &d, s.server.file_time(), super::remote::filing_user(s), 1),
+            Some(d) => to.store_version(self.file(), &d, s.server.file_time(), super::remote::filing_user(s), 1).map_err(String::from),
             None => Ok(()),
         }
     }

@@ -13,7 +13,8 @@ disagree, then Services 11, then the PARC archive and the manuals. What was foun
 | [mail-interserver.md](mail-interserver.md) | how Mail Services pass mail to each other |
 | [gv23-sources.md](gv23-sources.md) | the GlobalView 2.3 sources, module by module |
 | [gvds.md](gvds.md) | how to decompile and read the SDS GVDS applications |
-| [its.md](its.md), [rbs.md](rbs.md) | the Interactive Terminal and Remote Batch Services, from the manuals |
+| [its.md](its.md) | the Interactive Terminal Service against ITS 10.0 |
+| [rbs.md](rbs.md) | the Remote Batch Service, from the manuals |
 
 ## Rules
 
@@ -34,7 +35,7 @@ Not copied from SDS on purpose:
 ## What cannot be checked
 
 No code survives for 850/860 Memorywriter documents, formatting in the Formatting Print Service, the X.25 driver and
-packet layer, or the Remote Batch and Interactive Terminal Services. Those follow the manuals, as do the Internetwork
+packet layer, or the Remote Batch Service. Those follow the manuals, as do the Internetwork
 Routing Service's X.25 commands; its router has code (`INRImpl`).
 
 SNA has code in Services 11.2 (`SNA*Impl` in RS232CCommon) that was read, but no counterpart in Drongo, where a TN3270

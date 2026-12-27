@@ -1,19 +1,42 @@
-//! ITS mail: the user's mailbox on this server's Mail Service, numbered
-//! for the session; deletions happen at logoff (ITS User Guide 10.0,
-//! chapters 3 and 4).
+//! ITS mail (ITS 10.0 `ITSRcvCmdsImpl`, `ITSSendCmdsImpl`,
+//! `ITSParseImpl`): the user's mailbox on this server's Mail Service,
+//! numbered for the session; what is marked for deletion goes at logoff.
+//! ITS speaks the older mail format, so a message is read, and made, in
+//! that form.
 
-use super::{Its, Outcome, Stop};
+use super::edit::MAX_TEXT;
+use super::files::text;
+use super::tty::{Answer, Kind, Show};
+use super::{x860, Its, Outcome, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
-use crate::mail::format::{self, Heading};
-use crate::mail::heading::*;
-use crate::server::Run;
+use crate::mail::heading::STANDARD_MESSAGE;
+use crate::mail::old::{self, OldHeading};
+use crate::mail::routing::{Recipient, Report};
+use crate::mail::Delivery;
+use crate::server::{Run, Server};
+use crate::time::{DateTime, HostZone};
+use crate::xns::filing::attributes::T_TEXT;
+use crate::xns::mail::routing::{Mail as Posting, Router};
+use crate::xns::mail::Invalid;
+use std::time::{Duration, Instant};
 
 /// The mail commands (open with a mailbox).
-pub const COMMANDS: &[&str] = &["list mailbox", "display message", "delete message", "undelete message", "create message", "answer", "forward"];
+pub const COMMANDS: &[&str] = &["List Mailbox", "Display Message", "Delete Message", "Undelete Message", "Create Message", "Answer", "Forward"];
 
-/// Only the first so many messages are reachable in a session.
-pub const MAX_SESSION: usize = 200;
+/// The body types ITS can show: an 860 document, none said, none there,
+/// text, and a file of no type of its own.
+const SHOWN: [u32; 5] = [super::files::T_860, 0, old::EMPTY_BODY, T_TEXT, 5];
+
+/// How often the mailbox is looked at for new mail.
+const POLL: Duration = Duration::from_secs(30);
+
+/// The longest note the Mail Service takes, and the most a field of
+/// names or the subject holds.
+const MAX_NOTE: usize = 8000;
+const MAX_TO: usize = 2500;
+const MAX_FROM: usize = 500;
+const MAX_SUBJECT: usize = 100;
 
 /// A message as the session numbers it.
 #[derive(Clone, Debug)]
@@ -21,13 +44,37 @@ pub struct Msg {
     /// Its index in the mailbox.
     pub index: u32,
     pub posted: i64,
-    pub heading: Heading,
-    /// The note's text; None when it is no note (a document, a folder).
-    pub text: Option<String>,
-    /// Characters, as List Mailbox shows them.
+    pub sender: String,
+    /// None for one that is not a standard message.
+    pub heading: Option<OldHeading>,
+    /// The body's text, where a terminal can show it.
+    pub content: Option<String>,
+    /// Its length, as List Mailbox shows it.
     pub size: usize,
     pub displayed: bool,
     pub deleted: bool,
+}
+
+impl Msg {
+    fn note(&self) -> &str {
+        self.heading.as_ref().map_or("", |h| &h.note)
+    }
+
+    fn list(&self, of: fn(&OldHeading) -> &Vec<String>) -> &[String] {
+        self.heading.as_ref().map_or(&[], |h| of(h))
+    }
+
+    /// Who it is from: those it says, or its sender.
+    fn from(&self) -> Vec<String> {
+        match self.list(|h| &h.from) {
+            [] => vec![self.sender.clone()],
+            f => f.to_vec(),
+        }
+    }
+
+    fn has_body(&self) -> bool {
+        self.heading.as_ref().is_none_or(|h| h.body_type != old::EMPTY_BODY)
+    }
 }
 
 /// The session's view of the mailbox.
@@ -37,483 +84,794 @@ pub struct Mail {
     pub open: bool,
     pub mailbox: String,
     pub msgs: Vec<Msg>,
-    /// The message last worked on (an index into msgs).
-    pub current: Option<usize>,
+    /// The number of the message last worked on (0: none yet).
+    pub current: usize,
+    looked: Option<Instant>,
 }
 
-fn read(server: &crate::server::Server, d: &crate::mail::Delivery) -> Msg {
+impl Mail {
+    pub fn marked(&self) -> usize {
+        self.msgs.iter().filter(|m| m.deleted).count()
+    }
+}
+
+fn read(server: &Server, d: &Delivery) -> Msg {
     let m = &d.message;
-    let part = |n: usize| server.mail.part(m, n).unwrap_or_default();
-    let mut heading = Heading::default();
-    let mut text = None;
-    if m.contents_type == STANDARD_MESSAGE {
-        for (n, (kind, _)) in m.parts.iter().enumerate() {
-            match *kind {
-                HEADING_PART if n == 0 => heading = Heading::decode(&part(0)),
-                MULTINATIONAL_NOTE | IA5_NOTE if text.is_none() => text = Some(format::note_text(&part(n)).replace('\r', "\n")),
-                _ => {}
-            }
-        }
-    }
-    if heading.originator.is_none() {
-        heading.originator = Some(m.originator.clone());
-    }
-    let size = text.as_ref().map_or_else(|| m.parts.iter().map(|p| p.1 as usize).sum(), String::len);
-    Msg { index: d.index, posted: m.posted, heading, text, size, displayed: d.known, deleted: false }
+    let parts = (0..m.parts.len()).map(|n| server.mail.part(m, n).unwrap_or_default()).collect();
+    let (heading, data) = if m.contents_type == STANDARD_MESSAGE || m.contents_type == crate::mail::heading::REPORT {
+        old::open(&crate::xns::mail::old::content(&server.chs, m, parts).file).unzip()
+    } else {
+        (None, None)
+    };
+    let heading = heading.map(|h| OldHeading { note: text(&bytes(&h.note)), ..h });
+    let data = data.unwrap_or_default();
+    let content = match &heading {
+        Some(h) if h.body_type == super::files::T_860 => x860::to_text(&data),
+        Some(h) if SHOWN.contains(&h.body_type) => Some(text(&data)),
+        _ => None,
+    };
+    let size = heading.as_ref().map_or_else(|| m.parts.iter().map(|p| p.1 as usize).sum(), |h| h.note.len().min(h.note.chars().count()) + data.len());
+    Msg { index: d.index, posted: m.posted, sender: m.originator.clone(), heading, content, size, displayed: d.known, deleted: false }
+}
+
+fn bytes(s: &str) -> Vec<u8> {
+    s.chars().map(|c| u8::try_from(c).unwrap_or(b'?')).collect()
 }
 
 /// At logon: find the mailbox and number its messages.
 pub fn open(its: &mut Its) -> Outcome {
     let Some(who) = its.who.clone() else { return Ok(()) };
     its.mail = Mail::default();
+    its.put("Checking your mailbox... ")?;
     if its.server.state(Service::Mail) != Some(Run::Started) {
-        return its.say("Failed: Could not find a mail service. Try later.");
+        return its.say("Could not find a mail service.  Try later.");
     }
     if !its.server.mail.has_mailbox(&who.user.name) {
-        return its.say("Failed: Could not find your mailbox.");
+        return its.say("Could not find your mailbox.");
     }
-    its.put("Checking your mail box.")?;
-    let deliveries = its.server.mail.deliveries(&who.user.name).unwrap_or_default();
-    let msgs: Vec<Msg> = deliveries.iter().take(MAX_SESSION).map(|d| read(&its.server, d)).collect();
-    its.mail = Mail { open: true, mailbox: who.user.name.clone(), msgs, current: None };
+    its.mail = Mail { open: true, mailbox: who.user.name.clone(), looked: Some(Instant::now()), ..Mail::default() };
+    look_for(its);
     if its.mail.msgs.is_empty() {
-        return its.say(" Your mail box is empty.");
+        return its.say("Your mailbox is empty.");
     }
-    let new: Vec<usize> = (0..its.mail.msgs.len()).filter(|&i| !its.mail.msgs[i].displayed).collect();
-    if new.is_empty() {
-        its.say("")?;
-        return list(its, &(0..its.mail.msgs.len()).collect::<Vec<_>>());
+    let Some(first) = its.mail.msgs.iter().position(|m| !m.displayed) else { return its.say("You have mail.") };
+    its.say("You have new mail.")?;
+    for n in first + 1..=its.mail.msgs.len() {
+        its.mail.current = n;
+        list(its, n)?;
     }
-    its.say(" You have new mail.")?;
-    list(its, &new)
-}
-
-/// At logoff: delete what was marked.
-pub fn close(its: &mut Its) -> Outcome {
-    if !its.mail.open {
-        return Ok(());
-    }
-    let marked: Vec<u32> = its.mail.msgs.iter().filter(|m| m.deleted).map(|m| m.index).collect();
-    for i in marked {
-        let _ = its.server.mail.delete(&its.mail.mailbox, i, i);
-    }
-    its.mail = Mail::default();
     Ok(())
 }
 
+/// Number what has come since; whether anything has.
+fn look_for(its: &mut Its) -> bool {
+    let last = its.mail.msgs.last().map_or(0, |m| m.index);
+    let new: Vec<Msg> = its.server.mail.deliveries(&its.mail.mailbox).unwrap_or_default().iter().filter(|d| d.index > last).map(|d| read(&its.server, d)).collect();
+    let any = !new.is_empty();
+    its.mail.msgs.extend(new);
+    any
+}
+
+/// Before a prompt: say so when mail has come.
+pub fn look(its: &mut Its) -> Outcome {
+    if !its.mail.open || its.mail.looked.is_some_and(|t| t.elapsed() < POLL) {
+        return Ok(());
+    }
+    its.mail.looked = Some(Instant::now());
+    if look_for(its) { its.say("You have new mail.") } else { Ok(()) }
+}
+
+/// At logoff: delete what was marked.  Whether it could be.
+pub fn close(its: &mut Its) -> bool {
+    let marked: Vec<u32> = its.mail.msgs.iter().filter(|m| m.deleted).map(|m| m.index).collect();
+    if !marked.is_empty() && its.server.state(Service::Mail) != Some(Run::Started) {
+        return false;
+    }
+    let done = marked.into_iter().all(|i| its.server.mail.delete(&its.mail.mailbox, i, i).is_ok());
+    if done {
+        its.mail = Mail::default();
+    }
+    done
+}
+
 pub fn command(its: &mut Its, c: &str) -> Outcome {
+    if its.server.state(Service::Mail) != Some(Run::Started) {
+        return Err(Stop::Failed("Mail Service unavailable.  Try later.".into()));
+    }
     match c {
-        "list mailbox" => {
-            let v = numbers(its, "Enter message number(s):", "All", Pick::Any)?;
-            list(its, &v)
+        "List Mailbox" => each(its, Offer::Nothing, false, list),
+        "Display Message" => display_all(its),
+        "Delete Message" => mark(its, true),
+        "Undelete Message" => mark(its, false),
+        "Create Message" => {
+            let me = me(its);
+            compose(its, Draft { from: me.clone(), reply_to: me, ..Draft::default() }, Make::New)
         }
-        "display message" => {
-            let v = numbers(its, "Enter message number(s):", "Next", Pick::Undeleted)?;
-            for i in v {
-                display(its, i)?;
-            }
+        "Answer" => {
+            each(its, Offer::Current, false, answer)?;
             Ok(())
         }
-        "delete message" => {
-            let d = its.mail.current.map(|i| (i + 1).to_string()).unwrap_or_default();
-            let v = numbers(its, "Enter message number(s):", &d, Pick::Undeleted)?;
-            let newly: Vec<usize> = v.into_iter().filter(|&i| !its.mail.msgs[i].deleted).collect();
-            for &i in &newly {
-                its.mail.msgs[i].deleted = true;
-                its.mail.current = Some(i);
-            }
-            match newly.len() {
-                0 => Ok(()),
-                1 => its.say(&format!("Message {} marked for deletion.", newly[0] + 1)),
-                n => its.say(&format!("{n} messages marked for deletion: {}.", joined(&newly))),
-            }
-        }
-        "undelete message" => {
-            let v = numbers(its, "Enter message number(s):", "Deleted", Pick::Any)?;
-            let back: Vec<usize> = v.into_iter().filter(|&i| its.mail.msgs[i].deleted).collect();
-            for &i in &back {
-                its.mail.msgs[i].deleted = false;
-            }
-            match back.len() {
-                0 => Ok(()),
-                1 => its.say(&format!("Message {} no longer marked for deletion.", back[0] + 1)),
-                n => its.say(&format!("{n} messages no longer marked for deletion: {}.", joined(&back))),
-            }
-        }
-        "create message" => create(its),
-        "answer" => answer(its),
         _ => forward(its),
     }
 }
 
-fn joined(v: &[usize]) -> String {
-    v.iter().map(|i| (i + 1).to_string()).collect::<Vec<_>>().join(", ")
+fn me(its: &Its) -> String {
+    its.who.as_ref().map(|w| w.user.name.clone()).unwrap_or_default()
 }
 
-/// Which messages a range takes.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Pick {
-    /// Ranges skip deleted messages.
+// --- Message numbers ---
+
+/// One of a message set's items.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Item {
+    Current,
+    Next,
+    All,
+    Deleted,
     Undeleted,
-    Any,
+    /// Undeleted ones not displayed yet, and displayed.
+    New,
+    Old,
+    /// Undeleted ones a terminal can't show.
+    Unshown,
+    Range(usize, usize),
 }
 
-/// A message number list (guide chapter 3): Current, Next, All, Deleted,
-/// Undeleted, `*`, Old, `x`, n, `ntom`, joined by commas; words may be
-/// shortened.  The messages, in the order named, or why not.
-pub fn parse_numbers(list: &str, msgs: &[Msg], current: Option<usize>, pick: Pick) -> Result<Vec<usize>, String> {
-    let mut out: Vec<usize> = Vec::new();
-    let n = msgs.len();
-    let take = |out: &mut Vec<usize>, i: usize| {
-        if !out.contains(&i) {
-            out.push(i);
+const WORDS: [(&str, Item); 8] = [
+    ("current", Item::Current),
+    ("next", Item::Next),
+    ("all", Item::All),
+    ("-", Item::Deleted),
+    ("undeleted", Item::Undeleted),
+    ("*", Item::New),
+    ("old", Item::Old),
+    ("x", Item::Unshown),
+];
+
+/// The most items a set has.
+const MAX_ITEMS: usize = 20;
+
+/// Read a message set: words, which may be shortened, numbers and ranges,
+/// between commas.  What is wrong with it if it can't be.
+pub fn parse_set(typed: &str) -> Result<Vec<Item>, Vec<String>> {
+    let items: Vec<&str> = typed.split(',').map(str::trim).filter(|s| !s.is_empty()).collect();
+    if items.is_empty() {
+        return Err(vec![" - No message specified.".into()]);
+    }
+    if items.len() > MAX_ITEMS {
+        return Err(vec![format!(" - Too many message sets, only {MAX_ITEMS} allowed.")]);
+    }
+    let mut out = Vec::new();
+    let mut wrong = Vec::new();
+    for item in items {
+        let lower = item.to_ascii_lowercase();
+        let number = |s: &str| (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().unwrap_or(usize::MAX));
+        match WORDS.iter().find(|w| w.0.starts_with(&lower)) {
+            Some((_, i)) => out.push(*i),
+            None => match (number(&lower), lower.split_once("to").and_then(|(a, b)| Some((number(a.trim())?, number(b.trim())?)))) {
+                (Some(n), _) => out.push(Item::Range(n, n)),
+                (_, Some((a, b))) => out.push(Item::Range(a, b)),
+                _ => wrong.push(format!("{item} is an invalid message set.")),
+            },
+        }
+    }
+    if wrong.is_empty() {
+        Ok(out)
+    } else {
+        wrong.push(" Type \"?\" for help.".into());
+        Err(wrong)
+    }
+}
+
+/// The messages an item but Current and Next names, in order; `deleted`
+/// takes the deleted ones of a range, not the others.
+pub fn named(item: Item, msgs: &[Msg], deleted: bool) -> Vec<usize> {
+    let fits = |n: &usize| {
+        let Some(m) = n.checked_sub(1).and_then(|n| msgs.get(n)) else { return false };
+        match item {
+            Item::Deleted => m.deleted,
+            Item::Undeleted => !m.deleted,
+            Item::New => !m.deleted && !m.displayed,
+            Item::Old => !m.deleted && m.displayed,
+            Item::Unshown => !m.deleted && m.content.is_none(),
+            Item::Range(a, b) if a != b => m.deleted == deleted,
+            _ => true,
         }
     };
-    let skip = |i: usize| pick == Pick::Undeleted && msgs[i].deleted;
-    for item in list.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        let lower = item.to_ascii_lowercase();
-        let word = |w: &str| w.starts_with(&lower);
-        if lower.chars().all(|c| c.is_ascii_digit()) {
-            let k: usize = lower.parse().map_err(|_| format!("Failed: {item}: message out of range."))?;
-            if k == 0 || k > n {
-                return Err(format!("Failed: {item}: message out of range."));
-            }
-            take(&mut out, k - 1);
-        } else if let Some((a, b)) = lower.split_once("to").filter(|(a, b)| !a.is_empty() && !b.is_empty() && a.chars().chain(b.chars()).all(|c| c.is_ascii_digit())) {
-            let (a, b): (usize, usize) = (a.parse().unwrap_or(0), b.parse().unwrap_or(0));
-            if a == 0 || b == 0 || a > n || b > n {
-                return Err(format!("Failed: {item}: message out of range."));
-            }
-            let range: Vec<usize> = if a <= b { (a - 1..b).collect() } else { (b - 1..a).rev().collect() };
-            for i in range.into_iter().filter(|&i| !skip(i)) {
-                take(&mut out, i);
-            }
-        } else if lower == "*" {
-            (0..n).filter(|&i| !msgs[i].displayed && !skip(i)).for_each(|i| take(&mut out, i));
-        } else if lower == "x" {
-            (0..n).filter(|&i| msgs[i].text.is_none() && !skip(i)).for_each(|i| take(&mut out, i));
-        } else if word("current") {
-            take(&mut out, current.ok_or_else(|| format!("Failed: {item}: message number reference invalid."))?);
-        } else if word("next") {
-            let from = current.map_or(0, |c| c + 1);
-            let i = (from..n).find(|&i| !msgs[i].deleted).ok_or_else(|| format!("Failed: {item}: message out of range."))?;
-            take(&mut out, i);
-        } else if word("all") {
-            (0..n).filter(|&i| !skip(i)).for_each(|i| take(&mut out, i));
-        } else if word("deleted") {
-            (0..n).filter(|&i| msgs[i].deleted).for_each(|i| take(&mut out, i));
-        } else if word("undeleted") {
-            (0..n).filter(|&i| !msgs[i].deleted).for_each(|i| take(&mut out, i));
-        } else if word("old") {
-            (0..n).filter(|&i| msgs[i].displayed && !skip(i)).for_each(|i| take(&mut out, i));
-        } else {
-            return Err(format!("Failed: {item}: message number reference invalid."));
-        }
+    let last = msgs.len();
+    match item {
+        Item::Range(a, b) if a > b => (b.max(1)..=a.min(last)).rev().filter(fits).collect(),
+        Item::Range(a, b) => (a.max(1)..=b.min(last)).filter(fits).collect(),
+        _ => (1..=last).filter(fits).collect(),
     }
-    Ok(out)
 }
 
-fn numbers(its: &mut Its, prompt: &str, default: &str, pick: Pick) -> Result<Vec<usize>, Stop> {
+/// What `Message number(s): ` offers.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Offer {
+    Nothing,
+    Current,
+}
+
+/// Ask for messages, and do `with` each.
+fn each(its: &mut Its, offer: Offer, deleted: bool, mut with: impl FnMut(&mut Its, usize) -> Outcome) -> Outcome {
     if its.mail.msgs.is_empty() {
-        its.say("Your mail box is empty.")?;
-        return Err(Stop::Cancel);
+        return its.say("Your mailbox is empty.");
     }
-    let typed = its.ask(prompt, default)?;
-    match parse_numbers(&typed, &its.mail.msgs, its.mail.current, pick) {
-        Ok(v) => Ok(v),
-        Err(why) => {
-            its.say(&why)?;
-            Err(Stop::Cancel)
+    let mut typed = if offer == Offer::Current { its.mail.current.to_string() } else { String::new() };
+    let items = loop {
+        its.field("Message number(s): ", &mut typed, Kind::Line, Show::Offer, 340)?;
+        if typed.ends_with('?') {
+            typed.pop();
+            its.fresh()?;
+            set_help(its)?;
+            continue;
         }
-    }
-}
-
-fn short_name(n: &str) -> &str {
-    n.split(':').next().unwrap_or(n)
-}
-
-fn date(unix: i64) -> String {
-    crate::exec::format::local_date(unix)
-}
-
-/// The List Mailbox line: number (`-` when marked for deletion), `*` if
-/// not yet displayed, date, sender (or `To:` for one's own), subject,
-/// length.
-fn line(its: &Its, i: usize) -> String {
-    let m = &its.mail.msgs[i];
-    let me = its.who.as_ref().map(|w| w.user.name.as_str()).unwrap_or("");
-    let from = m.heading.originator.clone().unwrap_or_default();
-    let who = if from.eq_ignore_ascii_case(me) { format!("To: {}", m.heading.to.first().map_or("", |t| short_name(t))) } else { short_name(&from).to_string() };
-    let day = date(m.posted);
-    let day = day.split(' ').next().unwrap_or("").to_string();
-    format!("{:>3}{}{} {day} {who} {} ({})", i + 1, if m.deleted { "-" } else { " " }, if m.displayed { " " } else { "*" }, m.heading.subject, m.size)
-}
-
-fn list(its: &mut Its, v: &[usize]) -> Outcome {
-    for &i in v {
-        let l = line(its, i);
-        its.say(&l)?;
+        match parse_set(&typed) {
+            Ok(items) => break items,
+            Err(wrong) => {
+                for w in wrong {
+                    if !w.starts_with(' ') {
+                        its.fresh()?;
+                    }
+                    its.say(&w)?;
+                }
+            }
+        }
+    };
+    its.fresh()?;
+    for item in items {
+        let out = |n: usize| Stop::Failed(format!("{n}: message out of range."));
+        let all = match item {
+            Item::Current | Item::Next => {
+                let n = its.mail.current + usize::from(item == Item::Next);
+                if n == 0 || n > its.mail.msgs.len() {
+                    return Err(out(n));
+                }
+                its.mail.current = n;
+                its.say(&format!("{n} is the {} message.", if item == Item::Next { "next" } else { "current" }))?;
+                vec![n]
+            }
+            Item::Range(n, m) if n == m && (n == 0 || n > its.mail.msgs.len()) => return Err(out(n)),
+            i => named(i, &its.mail.msgs, deleted),
+        };
+        for n in all {
+            its.mail.current = n;
+            with(its, n)?;
+        }
     }
     Ok(())
 }
 
-fn names(v: &[String]) -> String {
-    v.join(", ")
+fn set_help(its: &mut Its) -> Outcome {
+    its.say("Your response can take on any of the following forms:")?;
+    for (form, words) in [
+        ("Current", "the current message (the message that you last dealt with)"),
+        ("Next", "the message following the current message"),
+        ("All", "all your messages (both deleted and undeleted, displayed and not displayed)"),
+        ("-", "all your messages that are marked for deletion"),
+        ("Undeleted", "all your undeleted messages"),
+        ("*", "all your undeleted messages that have not been displayed"),
+        ("Old", "all your undeleted messages that have been displayed"),
+        ("X", "all your messages whose document field cannot be displayed at your terminal"),
+        ("<number>", "a single message number"),
+        ("<number>to<number>", "an inclusive range of message numbers, may be decreasing"),
+        ("<item>,<item>", "where <item> is any of the above"),
+    ] {
+        its.put(&format!("{form:<20}"))?;
+        its.set_margin(20);
+        let r = its.say(words);
+        its.set_margin(0);
+        r?;
+        its.fresh()?;
+    }
+    Ok(())
 }
 
-fn display(its: &mut Its, i: usize) -> Outcome {
-    its.mail.current = Some(i);
-    let m = its.mail.msgs[i].clone();
-    its.say(&format!("Message {}:", i + 1))?;
-    its.say(&format!("Date: {}", date(m.posted)))?;
-    its.say(&format!("To: {}", names(&m.heading.to)))?;
-    if !m.heading.copies.is_empty() {
-        its.say(&format!("Copies: {}", names(&m.heading.copies)))?;
+// --- Reading ---
+
+/// A name without the domain and organization it shares with the user.
+fn short(its: &Its, name: &str) -> String {
+    let me = Name::parse(&me(its), &Name::default());
+    let n = Name::parse(name, &Name::default());
+    let same = |a: &str, b: &str| a.eq_ignore_ascii_case(b);
+    match (same(&n.domain, &me.domain), same(&n.organization, &me.organization)) {
+        (true, true) => n.object,
+        (_, true) => format!("{}:{}", n.object, n.domain),
+        _ => n.to_string(),
     }
-    its.say(&format!("From: {}", m.heading.originator.clone().unwrap_or_default()))?;
-    its.say(&format!("Subject: {}", m.heading.subject))?;
-    if !m.heading.reply_to.is_empty() {
-        its.say(&format!("Answer to: {}", names(&m.heading.reply_to)))?;
+}
+
+fn shorts(its: &Its, names: &[String]) -> String {
+    names.iter().map(|n| short(its, n)).collect::<Vec<_>>().join(", ")
+}
+
+fn local(unix: i64) -> DateTime {
+    DateTime::from_unix(unix + HostZone::at(unix).east)
+}
+
+/// ` 10:05 am`
+fn clock(t: DateTime) -> String {
+    let h = match t.hour % 12 {
+        0 => 12,
+        h => h,
+    };
+    format!(" {h}:{:02} {}", t.minute, if t.hour < 12 { "am" } else { "pm" })
+}
+
+/// `Monday, 2 January, 1985 10:05 am`
+pub fn long_date(unix: i64) -> String {
+    const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    let t = local(unix);
+    // January 1, 1970 was a Thursday.
+    let day = (unix + HostZone::at(unix).east).div_euclid(86_400) + 3;
+    format!("{}, {} {}, {}{}", DAYS[day.rem_euclid(7) as usize], t.day, MONTHS[t.month as usize - 1], t.year, clock(t))
+}
+
+/// The width of a name in List Mailbox.
+const NAME: usize = 18;
+
+/// A message's line in List Mailbox: its number, what it is, when it came,
+/// who it is from (to, for one's own), its subject and length.
+fn line(its: &Its, n: usize) -> String {
+    let m = &its.mail.msgs[n - 1];
+    let Some(h) = &m.heading else { return format!("{n:>3} (ITS cannot process the attributes of this message)") };
+    let me = me(its);
+    let from = m.from();
+    let (label, names) = if from.iter().any(|f| f.eq_ignore_ascii_case(&me)) { ("To: ", h.to.clone()) } else { ("", from) };
+    let mut who = format!("{label}{}", names.first().map(|n| short(its, n)).unwrap_or_default());
+    if names.len() > 1 {
+        who.push_str(",...");
     }
-    match &m.text {
-        Some(t) => {
-            its.say("Note:")?;
-            for l in wrap(t, its.profile.number("width", 79)) {
-                its.say(&l)?;
+    let who: String = who.chars().take(NAME).collect();
+    let t = local(m.posted);
+    let day = if t.day < 10 { format!(" {}/ {}/{:02}", t.month, t.day, t.year.rem_euclid(100)) } else { format!(" {}/{}/{:02}", t.month, t.day, t.year.rem_euclid(100)) };
+    let flag = |set: bool, c: char| if set { c } else { ' ' };
+    let flags: String = [flag(!m.displayed, '*'), flag(m.deleted, '-'), flag(m.content.is_none(), 'X')].iter().collect();
+    format!("{n:>3} {flags}{day:<9}{:<10}{who:<w$}{} ({})", format!("{} ", clock(t)), h.subject, m.size, w = NAME + 1)
+}
+
+fn list(its: &mut Its, n: usize) -> Outcome {
+    its.fresh()?;
+    let l = line(its, n);
+    if its.profile.width > 59 || its.profile.width == 0 {
+        its.set_margin(45);
+    }
+    let r = its.put(&l);
+    its.set_margin(0);
+    r?;
+    its.fresh()
+}
+
+/// Display Message: CTRL-C stops one, and asks about those after it.
+fn display_all(its: &mut Its) -> Outcome {
+    let mut stopped = false;
+    each(its, Offer::Nothing, false, |its, n| {
+        if stopped {
+            its.put("...")?;
+            if !its.yes("  Continue to display next message? (Y/N): ")? {
+                return Err(Stop::Cancel);
             }
         }
-        None => its.say("This message cannot be displayed on a terminal.")?,
+        stopped = match display(its, n) {
+            Err(Stop::Cancel) => {
+                its.fresh()?;
+                true
+            }
+            r => {
+                r?;
+                false
+            }
+        };
+        Ok(())
+    })
+}
+
+/// A heading as it is shown, and as Forward puts it in.
+fn heading_lines(its: &Its, m: &Msg) -> Vec<String> {
+    let Some(h) = &m.heading else { return vec![format!("From: {}", short(its, &m.sender))] };
+    let mut out = Vec::new();
+    let mut put = |label: &str, value: String| {
+        if !value.is_empty() {
+            out.push(format!("{label}: {value}"));
+        }
+    };
+    put("To", shorts(its, &h.to));
+    put("Copies", shorts(its, &h.cc));
+    match h.from.as_slice() {
+        [] => put("From", short(its, &m.sender)),
+        [one] if one.eq_ignore_ascii_case(&m.sender) => put("From", short(its, one)),
+        from => {
+            put("Sender", short(its, &m.sender));
+            put("From", shorts(its, from));
+        }
+    }
+    put("Subject", h.subject.clone());
+    put("Answer to", shorts(its, &h.reply_to));
+    put("In reply to", h.in_reply_to.clone());
+    out
+}
+
+const UNSHOWN: &str = "The content portion of this message cannot be printed at your terminal.";
+
+fn display(its: &mut Its, n: usize) -> Outcome {
+    let m = its.mail.msgs[n - 1].clone();
+    its.newline()?;
+    its.say(&format!("Message {n}:"))?;
+    its.say(&format!("Date: {}", long_date(m.posted)))?;
+    for l in heading_lines(its, &m) {
+        its.say(&l)?;
+    }
+    if !m.note().is_empty() {
+        its.say("Note: ")?;
+        its.say(m.note())?;
+    }
+    if m.has_body() {
+        its.newline()?;
+        its.say("Content:")?;
+        its.say(m.content.as_deref().unwrap_or(UNSHOWN))?;
     }
     if !m.displayed {
-        its.mail.msgs[i].displayed = true;
+        its.mail.msgs[n - 1].displayed = true;
         let _ = its.server.mail.set_status(&its.mail.mailbox, m.index, None, true);
     }
     Ok(())
 }
 
-/// Break text at the terminal width (0: as it is).
-pub fn wrap(t: &str, width: usize) -> Vec<String> {
-    let mut out = Vec::new();
-    for line in t.split('\n') {
-        if width == 0 || line.len() <= width {
-            out.push(line.to_string());
-            continue;
-        }
-        let mut cur = String::new();
-        for word in line.split(' ') {
-            if !cur.is_empty() && cur.len() + 1 + word.len() > width {
-                out.push(std::mem::take(&mut cur));
-            }
-            if !cur.is_empty() {
-                cur.push(' ');
-            }
-            let mut w = word;
-            while w.len() > width {
-                let (a, b) = w.split_at(w.char_indices().nth(width).map_or(w.len(), |(i, _)| i));
-                out.push(a.to_string());
-                w = b;
-            }
-            cur.push_str(w);
-        }
-        out.push(cur);
+/// Delete Message, or Undelete Message.
+fn mark(its: &mut Its, delete: bool) -> Outcome {
+    if its.mail.msgs.is_empty() {
+        return its.say("Your mailbox is empty.");
     }
-    out
+    let mut done: Vec<String> = Vec::new();
+    let r = each(its, Offer::Current, !delete, |its, n| {
+        let m = &mut its.mail.msgs[n - 1];
+        if m.deleted == delete {
+            return its.say(&format!("Message {n} was {} marked for deletion.", if delete { "already" } else { "not" }));
+        }
+        m.deleted = delete;
+        done.push(n.to_string());
+        Ok(())
+    });
+    match r {
+        Err(Stop::Hangup) => return r,
+        // What was marked before is still told.
+        Err(Stop::Cancel) => its.say(" Cancelled.")?,
+        Err(Stop::Failed(why)) => its.say(&format!("Failed: {why}"))?,
+        Ok(()) => {}
+    }
+    let what = if delete { "marked for deletion" } else { "no longer marked for deletion" };
+    match done.as_slice() {
+        [] => its.say(if delete { "No messages were marked for deletion." } else { "No messages were undeleted." }),
+        [one] => its.say(&format!("Message {one} {what}.")),
+        all => its.say(&format!("{} messages {what}: {}", all.len(), all.join(", "))),
+    }
 }
 
-/// A message being made.
+// --- Making ---
+
+/// A message being made, its names as they are typed.
 #[derive(Clone, Debug, Default)]
 pub struct Draft {
-    pub to: Vec<String>,
-    pub copies: Vec<String>,
-    pub reply_to: Vec<String>,
+    pub to: String,
+    pub copies: String,
+    pub from: String,
+    pub reply_to: String,
     pub subject: String,
+    pub in_reply_to: String,
     pub text: String,
 }
 
-/// Names typed as a comma list, each in the user's domain unless it
-/// says otherwise; each must be a mailbox's.  The names, and those not
-/// found.
-fn recipients(its: &Its, typed: &str) -> (Vec<String>, Vec<String>) {
-    let (d, o) = its.server.domain();
-    let mut good = Vec::new();
-    let mut bad = Vec::new();
-    for n in typed.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        let name = Name::parse(n, &Name::new("", &d, &o));
-        match its.server.chs.distinguished(&name) {
-            Some(full) if its.server.mail.has_mailbox(&full.to_string()) => good.push(full.to_string()),
-            _ => bad.push(n.to_string()),
-        }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Make {
+    New,
+    /// To and the subject are what the message answered gives.
+    Answer,
+    /// The subject is the message forwarded's.
+    Forward,
+}
+
+/// Ask for what a message needs, then what to do with it.
+fn compose(its: &mut Its, mut d: Draft, make: Make) -> Outcome {
+    if make != Make::Answer {
+        d.to = its.ask("To: ", "", MAX_TO)?;
     }
-    (good, bad)
-}
-
-fn ask_names(its: &mut Its, prompt: &str, default: &str, required: bool) -> Result<Vec<String>, Stop> {
-    loop {
-        let typed = its.ask(prompt, default)?;
-        let (good, bad) = recipients(its, &typed);
-        if !bad.is_empty() {
-            for b in &bad {
-                its.say(&format!("{b} is not a valid recipient."))?;
-            }
-            if good.is_empty() || !its.yes("Send to the others anyway? (Y/N):")? {
-                continue;
-            }
-        }
-        if required && good.is_empty() {
-            continue;
-        }
-        return Ok(good);
+    its.field("Copies: ", &mut d.copies, Kind::Line, Show::Again, MAX_TO)?;
+    its.fresh()?;
+    if make == Make::New {
+        d.subject = its.ask("Subject: ", "", MAX_SUBJECT)?;
     }
+    if d.text.len() >= MAX_TEXT {
+        its.newline()?;
+        its.say("You may not enter commentary text.  The amount of text being forwarded already meets the maximum length for a document in ITS.")?;
+    } else {
+        let mut typed = String::new();
+        its.text(ESC_TEXT, &mut typed, MAX_TEXT - d.text.len())?;
+        its.fresh()?;
+        d.text.insert_str(0, &typed);
+    }
+    deliver(its, d)
 }
 
-fn create(its: &mut Its) -> Outcome {
-    let to = ask_names(its, "To:", "", true)?;
-    let copies = ask_names(its, "Copies:", "", false)?;
-    let subject = loop {
-        let s = its.ask("Subject:", "")?;
-        if !s.trim().is_empty() {
-            break s;
-        }
-    };
-    let text = its.read_text("Text (press ESC to terminate):")?;
-    deliver(its, Draft { to, copies, subject, text, ..Draft::default() }, "Cancel command without delivering message? (Y/N):")
+const ESC_TEXT: &str = "Text (press ESC to terminate): ";
+
+fn answer(its: &mut Its, n: usize) -> Outcome {
+    list(its, n)?;
+    let m = its.mail.msgs[n - 1].clone();
+    let me = me(its);
+    let from = shorts(its, &m.from());
+    let h = m.heading.clone().unwrap_or_default();
+    let mut d = Draft { from: me.clone(), reply_to: me.clone(), in_reply_to: format!("{from}'s message of {}", long_date(m.posted)), ..Draft::default() };
+    if h.reply_to.is_empty() {
+        d.to = from;
+        d.copies = [&h.to[..], &h.cc[..]].iter().map(|v| shorts(its, v)).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
+    } else {
+        d.to = shorts(its, &h.reply_to);
+        d.copies = me;
+    }
+    d.subject = headed("Re: ", &h.subject);
+    compose(its, d, Make::Answer)
 }
 
-fn answer(its: &mut Its) -> Outcome {
-    let d = its.mail.current.map(|i| (i + 1).to_string()).unwrap_or_default();
-    let v = numbers(its, "Enter message number(s):", &d, Pick::Undeleted)?;
-    let Some(&i) = v.first() else { return Ok(()) };
-    its.mail.current = Some(i);
-    let l = line(its, i);
-    its.say(&l)?;
-    let m = its.mail.msgs[i].clone();
-    let to: Vec<String> = if m.heading.reply_to.is_empty() { m.heading.originator.clone().into_iter().collect() } else { m.heading.reply_to.clone() };
-    let me = its.who.as_ref().map(|w| w.user.name.clone()).unwrap_or_default();
-    let copies = ask_names(its, "Copies:", short_name(&me), false)?;
-    let text = its.read_text("Enter message text (press ESC to terminate):")?;
-    let subject = if m.heading.subject.to_ascii_lowercase().starts_with("re:") { m.heading.subject.clone() } else { format!("Re: {}", m.heading.subject) };
-    deliver(its, Draft { to, copies, subject, text, ..Draft::default() }, "Cancel command without delivering message? (Y/N):")
+/// A subject under `label`, once.
+fn headed(label: &str, subject: &str) -> String {
+    let there = subject.to_ascii_lowercase().contains(label.trim_end().to_ascii_lowercase().as_str());
+    format!("{}{subject}", if there { "" } else { label }).chars().take(MAX_SUBJECT).collect()
 }
 
 fn forward(its: &mut Its) -> Outcome {
-    let d = its.mail.current.map(|i| (i + 1).to_string()).unwrap_or_default();
-    let v = numbers(its, "Message number(s):", &d, Pick::Undeleted)?;
-    for &i in &v {
-        let l = line(its, i);
-        its.say(&l)?;
+    if its.mail.msgs.is_empty() {
+        return its.say("Your mailbox is empty.");
     }
-    let to = ask_names(its, "To:", "", true)?;
-    let copies = ask_names(its, "Copies:", "", false)?;
-    let comment = its.read_text("Text (press ESC to terminate):")?;
-    let mut text = comment;
-    let mut subject = String::new();
-    for &i in &v {
-        let m = its.mail.msgs[i].clone();
-        if subject.is_empty() {
-            subject = m.heading.subject.clone();
+    let me = me(its);
+    let mut d = Draft { from: me.clone(), reply_to: me, ..Draft::default() };
+    let mut any = false;
+    each(its, Offer::Current, false, |its, n| {
+        list(its, n)?;
+        let m = its.mail.msgs[n - 1].clone();
+        if m.content.is_none() {
+            return its.say("This message cannot be forwarded because of its content type.");
         }
-        text.push_str(&format!("\n\n----- Forwarded message -----\nDate: {}\nFrom: {}\nTo: {}\nSubject: {}\n\n{}", date(m.posted), m.heading.originator.clone().unwrap_or_default(), names(&m.heading.to), m.heading.subject, m.text.unwrap_or_default()));
+        if !any {
+            d.subject = headed("Forwarding: ", m.heading.as_ref().map_or("", |h| &h.subject));
+        }
+        any = true;
+        d.text.push_str(&format!("\n\n------------------\nDate: {}\n{}", long_date(m.posted), heading_lines(its, &m).join("\n")));
+        if !m.note().is_empty() {
+            d.text.push_str(&format!("\nText: \n\n{}", m.note()));
+        }
+        if let Some(c) = m.content.as_ref().filter(|_| m.has_body()) {
+            d.text.push_str(&format!("\nContent:\n\n\n{c}"));
+        }
+        Ok(())
+    })?;
+    if d.text.chars().count() > MAX_TEXT {
+        d.text = d.text.chars().take(MAX_TEXT).collect();
     }
-    deliver(its, Draft { to, copies, subject, text, ..Draft::default() }, "Cancel Forward command? (Y/N):")
+    if !any {
+        return its.say("No messages to be forwarded.");
+    }
+    compose(its, d, Make::Forward)
 }
 
-const DELIVER: &[&str] = &["Display", "Append", "Edit", "Help", "Deliver"];
-const FIELDS: &[&str] = &["All", "Subject", "To", "From", "Copies", "Answer to", "Text", "Help"];
-
 /// The deliver menu: Display, Append, Edit, Help, or RETURN to deliver.
-fn deliver(its: &mut Its, mut d: Draft, cancel: &str) -> Outcome {
+fn deliver(its: &mut Its, mut d: Draft) -> Outcome {
     loop {
-        let a = match its.choose_or_return("(Display, Append, Edit, Help, or RETURN to Deliver):", DELIVER) {
+        let (option, help) = match its.menu("(Display, Append, Edit, Help, or RETURN to Deliver): ", &["Append", "Edit", "Display", "Help"], "Deliver") {
             Ok(a) => a,
             Err(Stop::Cancel) => {
-                if its.yes(cancel)? {
-                    return Ok(());
+                its.fresh()?;
+                if its.answer("Cancel command without delivering message? (Y/N): ", false)? != Answer::No {
+                    return Err(Stop::Cancel);
                 }
+                its.fresh()?;
                 continue;
             }
             Err(e) => return Err(e),
         };
-        match a {
-            "Display" => show_draft(its, &d)?,
-            "Append" => {
-                let more = its.read_text("Text (press ESC to terminate):")?;
-                if !d.text.is_empty() && !d.text.ends_with('\n') {
-                    d.text.push('\n');
-                }
-                d.text.push_str(&more);
-            }
-            "Edit" => edit(its, &mut d)?,
-            "Help" => its.say("Display shows the message; Append adds text; Edit changes a field; RETURN delivers it.")?,
-            _ => return send(its, &d),
+        // What is stopped on the way comes back here.
+        let r = match (option, help) {
+            ("", _) => its.say("For help with a specific option, type the option name followed by \"?\" and then RETURN."),
+            (o, true) => option_help(its, o),
+            ("Display", _) => show_draft(its, &d),
+            ("Append", _) => its.edit(ESC_TEXT, &mut d.text, true, MAX_TEXT),
+            ("Edit", _) => edit(its, &mut d),
+            ("Help", _) => ["Display", "Append", "Edit", "Deliver"].into_iter().try_for_each(|o| option_help(its, o)),
+            _ => match send(its, &d) {
+                Ok(true) => return Ok(()),
+                Ok(false) => Ok(()),
+                Err(e) => Err(e),
+            },
+        };
+        match r {
+            Err(Stop::Cancel) => its.say(" Cancelled.")?,
+            r => r?,
         }
     }
+}
+
+fn option_help(its: &mut Its, option: &str) -> Outcome {
+    let lines: &[&str] = match option {
+        "Display" => &["\"Display\" displays the message you typed for review."],
+        "Append" => &["\"Append\" allows you to add more text to the end of your message."],
+        "Edit" => &[
+            "\"Edit\" asks which field to change, and starts at the beginning of it. Press ESC when you are done.",
+            "What you type is put in where you are. BACKSPACE erases the character before, CTRL-W the word before.",
+            "CTRL-F moves forward: then a space, to the next space; a period, to the next end of a sentence; RETURN, to the next blank line; other text, to where that text is next.",
+            "CTRL-R shows the text again.",
+        ],
+        "Help" => &["\"Help\" tells of each option. For help with a specific option, type the option name followed by \"?\" and then RETURN."],
+        _ => &["Press RETURN to deliver your composed message."],
+    };
+    lines.iter().try_for_each(|l| its.say(l))
 }
 
 fn show_draft(its: &mut Its, d: &Draft) -> Outcome {
-    let me = its.who.as_ref().map(|w| w.user.name.clone()).unwrap_or_default();
-    its.say(&format!("To: {}", names(&d.to)))?;
-    if !d.copies.is_empty() {
-        its.say(&format!("Copies: {}", names(&d.copies)))?;
+    its.fresh()?;
+    for (label, value) in [("Subject", &d.subject), ("In reply to", &d.in_reply_to), ("To", &d.to), ("From", &d.from), ("Copies", &d.copies), ("Answer to", &d.reply_to)] {
+        if !value.is_empty() {
+            its.say(&format!("{label}: {value}"))?;
+        }
     }
-    its.say(&format!("From: {me}"))?;
-    its.say(&format!("Subject: {}", d.subject))?;
-    if !d.reply_to.is_empty() {
-        its.say(&format!("Answer to: {}", names(&d.reply_to)))?;
+    if !d.text.is_empty() {
+        its.say("Text: ")?;
+        its.say(&d.text)?;
     }
-    its.say("Note:")?;
-    for l in wrap(&d.text, its.profile.number("width", 79)) {
-        its.say(&l)?;
-    }
-    Ok(())
+    its.fresh()
 }
+
+const FIELDS: [&str; 8] = ["All", "Subject", "To", "From", "Copies", "Answer to", "Text", "Help"];
 
 fn edit(its: &mut Its, d: &mut Draft) -> Outcome {
     loop {
-        let f = its.choose("Field", FIELDS, "All")?;
-        match f {
-            "Help" => {
-                its.say("Choose the field to change; in it CTRL-F finds, CTRL-W deletes a word, CTRL-R redisplays, ESC ends.")?;
-                continue;
-            }
-            "Subject" => d.subject = its.edit_text(&d.subject)?,
-            "To" => d.to = ask_names(its, "To:", &d.to.join(", "), true)?,
-            "Copies" => d.copies = ask_names(its, "Copies:", &d.copies.join(", "), false)?,
-            "Answer to" => d.reply_to = ask_names(its, "Answer to:", &d.reply_to.join(", "), false)?,
-            "From" => its.say("The sender is the user logged on.")?,
-            "Text" => d.text = its.edit_text(&d.text)?,
-            _ => {
-                d.to = ask_names(its, "To:", &d.to.join(", "), true)?;
-                d.copies = ask_names(its, "Copies:", &d.copies.join(", "), false)?;
-                d.subject = its.edit_text(&d.subject)?;
-                d.text = its.edit_text(&d.text)?;
-            }
+        let (field, help) = its.menu("Field (All, Subject, To, From, Copies, Answer to, Text, Help): ", &FIELDS, "Help")?;
+        if help || field == "Help" {
+            option_help(its, "Edit")?;
+            continue;
         }
-        if !its.yes("Continue editing? (Y/N):")? {
+        for f in FIELDS[1..7].iter().filter(|f| field == "All" || field == **f) {
+            let (prompt, value, max) = match *f {
+                "Subject" => ("Subject (press ESC to terminate): ", &mut d.subject, MAX_SUBJECT),
+                "To" => ("To (press ESC to terminate): ", &mut d.to, MAX_TO),
+                "From" => ("From (press ESC to terminate): ", &mut d.from, MAX_FROM),
+                "Copies" => ("Copies (press ESC to terminate): ", &mut d.copies, MAX_TO),
+                "Answer to" => ("Answer To (press ESC to terminate): ", &mut d.reply_to, MAX_FROM),
+                _ => (ESC_TEXT, &mut d.text, MAX_TEXT),
+            };
+            its.fresh()?;
+            its.edit(prompt, value, false, max)?;
+        }
+        its.fresh()?;
+        if !its.yes("Continue editing? (Y/N): ")? {
             return Ok(());
         }
     }
 }
 
-const SEND_AS: &[&str] = &["Mail Note", "Text"];
+// --- Sending ---
 
-fn send(its: &mut Its, d: &Draft) -> Outcome {
-    let kind = its.choose("Send as", SEND_AS, "Text")?;
-    let me = its.who.as_ref().map(|w| w.user.name.clone()).unwrap_or_default();
-    its.put("Parsing... sending...")?;
-    let h = Heading { originator: Some(me.clone()), to: d.to.clone(), copies: d.copies.clone(), reply_to: d.reply_to.clone(), subject: d.subject.clone() };
-    let mut all: Vec<String> = d.to.iter().chain(&d.copies).cloned().collect();
-    all.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
-    let body_kind = if kind == "Mail Note" { MULTINATIONAL_NOTE } else { IA5_NOTE };
-    let text = d.text.replace('\n', "\r");
-    let sender = Name::parse(&me, &Name::default());
-    match crate::xns::mail::routing::send_note(&its.server, &h, Some(&sender), body_kind, &text, &all) {
-        Ok(_) => its.say(" message sent."),
-        Err(_) => its.say(" Failed: No room in Mail Service for your message."),
+/// The names of a list, each with the domain and organization it leaves
+/// out; None to not send after all.
+fn names(its: &mut Its, typed: &str) -> Result<Option<Vec<String>>, Stop> {
+    let me = Name::parse(&me(its), &Name::default());
+    let mut out: Vec<String> = Vec::new();
+    for n in typed.split([',', '\n']).map(str::trim).filter(|s| !s.is_empty()) {
+        if n.matches(':').count() > 2 {
+            its.fresh()?;
+            its.say(&format!("Too many separators in this name: {n}"))?;
+            if !its.yes("OK to skip this name? (Y/N): ")? {
+                return Ok(None);
+            }
+            continue;
+        }
+        out.push(Name::parse(n, &Name::new("", &me.domain, &me.organization)).to_string());
     }
+    Ok(Some(out))
+}
+
+/// Send it, asked how: whether it went.
+fn send(its: &mut Its, d: &Draft) -> Result<bool, Stop> {
+    let mut ready = true;
+    if d.subject.trim().is_empty() {
+        its.say("No subject specified, cannot deliver.")?;
+        ready = false;
+    }
+    if d.to.trim().is_empty() && d.copies.trim().is_empty() {
+        its.say("No recipients specified, cannot deliver.")?;
+        ready = false;
+    }
+    if !ready {
+        its.say("Please edit or type Control-C to cancel.")?;
+        return Ok(false);
+    }
+    let long = d.text.chars().count().saturating_sub(MAX_NOTE);
+    if long > 0 {
+        its.say(&format!("Message is {long} characters too long to send as a mail note."))?;
+        its.say("You may send it as a Xerox 860 document, a Text document or edit it to make it shorter and send as a Mail Note.")?;
+    }
+    let sent = its.option("Send as (Xerox 860, Mail Note, Text): ", &["Xerox 860", "Mail Note", "Text"], "Mail Note").and_then(|how| {
+        its.fresh()?;
+        if how == "Mail Note" && long > 0 {
+            return Ok(false);
+        }
+        post(its, d, how)
+    });
+    match sent {
+        Err(Stop::Cancel) => {
+            its.fresh()?;
+            its.say("Delivery cancelled.")?;
+            Ok(false)
+        }
+        r => r,
+    }
+}
+
+fn post(its: &mut Its, d: &Draft, how: &str) -> Result<bool, Stop> {
+    its.put("Parsing...")?;
+    let mut lists = Vec::new();
+    for typed in [&d.to, &d.copies, &d.from, &d.reply_to] {
+        lists.push(names(its, typed)?.ok_or(Stop::Cancel)?);
+    }
+    let [to, cc, from, reply_to] = <[Vec<String>; 4]>::try_from(lists).unwrap_or_default();
+    if to.is_empty() && cc.is_empty() {
+        its.fresh()?;
+        its.say("There are no recipients of this message. Not sent.")?;
+        return Ok(false);
+    }
+    its.put("sending...")?;
+    let me = me(its);
+    let text = d.text.replace('\n', "\r");
+    let (body_type, note, data) = match how {
+        "Mail Note" => (old::EMPTY_BODY, text, Vec::new()),
+        "Text" => (T_TEXT, String::new(), bytes(&text)),
+        _ => (super::files::T_860, String::new(), x860::from_text(&d.text)),
+    };
+    let mut all: Vec<Recipient> = Vec::new();
+    for n in to.iter().chain(&cc) {
+        let name = Name::parse(n, &Name::default());
+        if !all.iter().any(|r| r.name.same(&name)) {
+            all.push(Recipient { name, id: all.len() as u16, report: Report::NonDelivery });
+        }
+    }
+    let heading = OldHeading { from, to, cc, reply_to, subject: d.subject.clone(), in_reply_to: d.in_reply_to.clone(), note, body_size: data.len() as u32, body_type };
+    let server = its.server.clone();
+    let here = Name::parse(&server.name(), &Name::default());
+    let poster = Name::parse(&me, &Name::default());
+    let router = Router { store: &server.mail, db: &server.chs, here: &here, network: Some(&server.client) };
+    let refused: Vec<(Invalid, &Recipient)> = all.iter().filter_map(|r| Some((router.refusal(&poster, r, true)?, r))).collect();
+    if !refused.is_empty() {
+        its.fresh()?;
+        its.say("Invalid recipient(s) found.")?;
+        for (words, of) in [
+            ("Could not find mailboxes for these name(s): ", &[Invalid::NoSuchRecipient, Invalid::NoMailbox][..]),
+            ("These name(s) could not be validated: ", &[Invalid::NoDLsAllowed, Invalid::ReportNotAllowed][..]),
+            ("These name(s) are illegal: ", &[Invalid::IllegalName][..]),
+        ] {
+            let these: Vec<String> = refused.iter().filter(|(why, _)| of.contains(why)).map(|(_, r)| short(its, &r.name.to_string())).collect();
+            if !these.is_empty() {
+                its.say(&format!("{words}{}", these.join(", ")))?;
+            }
+        }
+        if !its.yes("Deliver anyway? (Y/N): ")? {
+            return Err(Stop::Cancel);
+        }
+        its.put("...retrying...sending...")?;
+    }
+    let bad: Vec<Name> = refused.iter().map(|(_, r)| r.name.clone()).collect();
+    let to: Vec<Recipient> = all.iter().filter(|r| !bad.iter().any(|b| b.same(&r.name))).cloned().collect();
+    let id = format!("{:016x}", u64::from_be_bytes(crate::prefix::secret::random().unwrap_or_default()));
+    let room = || Stop::Failed("No room in Mail Service for your message.".into());
+    let parts = old::to_new(&old::compose(&heading, data), &me, &id, "").map_err(|_| room())?;
+    let parts: Vec<(u32, crate::mail::Body)> = parts.into_iter().map(|(k, b)| (k, b.into())).collect();
+    let posting = Posting { originator: Some(&poster), return_to: Some(&poster), contents_type: STANDARD_MESSAGE, optional: &[0, 0], parts: &parts };
+    router.post(posting, &to).map_err(|_| room())?;
+    its.say("message sent.")?;
+    Ok(true)
 }
 
 /// A message for tests and robustness cases.
 #[cfg(test)]
-pub fn msg(text: Option<&str>, displayed: bool, deleted: bool) -> Msg {
-    Msg { index: 1, posted: 0, heading: Heading::default(), text: text.map(str::to_string), size: 0, displayed, deleted }
+pub fn msg(content: Option<&str>, displayed: bool, deleted: bool) -> Msg {
+    Msg { index: 1, posted: 0, sender: String::new(), heading: Some(OldHeading::default()), content: content.map(str::to_string), size: 0, displayed, deleted }
 }

@@ -496,7 +496,7 @@ fn restore(s: &mut Session) -> Result<bool, Stop> {
     let Some((path, mut place)) = location(s)? else { return Ok(false) };
     let r = match place.highest(BACKUP_FILE) {
         None => Err("The file is not found.".to_string()),
-        Some(e) => place.read(&e),
+        Some(e) => place.read(&e).map_err(String::from),
     };
     place.finish();
     match r.and_then(|data| s.server.sms.restore(&data)) {

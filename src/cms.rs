@@ -470,7 +470,7 @@ pub fn file_remote(server: &crate::server::Server, p: &Profile, remote: &Remote,
         });
         let r = place.store_typed(&file, text.as_bytes(), server.file_time(), filing_who, None);
         place.finish();
-        r
+        r.map_err(String::from)
     });
     match &r {
         Ok(_) => {

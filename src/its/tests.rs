@@ -1,6 +1,5 @@
-use super::mail::{msg, parse_numbers, Pick};
 use super::xmodem::{self, Check};
-use super::{parse_command, Its, Parsed};
+use super::Its;
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::exec::term::{Script, Term};
@@ -40,124 +39,197 @@ fn run(srv: &Arc<Server>, typed: &str) -> String {
     t.out
 }
 
-#[test]
-fn a_command_is_named_by_the_start_of_each_word() {
-    let all = super::COMMANDS;
-    assert_eq!(parse_command("li ma", all), Parsed::One("list mailbox"));
-    assert_eq!(parse_command("set h", all), Parsed::One("set height"));
-    assert_eq!(parse_command("q", all), Parsed::One("quit"));
-    assert!(matches!(parse_command("set", all), Parsed::Ambiguous(_)));
-    assert!(matches!(parse_command("list", all), Parsed::Ambiguous(_)));
-    assert_eq!(parse_command("frobnicate", all), Parsed::None);
+fn drawer(srv: &Arc<Server>) -> String {
+    format!("({})John Smith", srv.fs.shares()[0].server)
 }
 
 #[test]
-fn message_numbers_take_words_ranges_and_lists_as_the_guide_shows() {
-    let msgs = vec![msg(Some("a"), true, false), msg(Some("b"), false, false), msg(None, false, true), msg(Some("d"), true, false), msg(Some("e"), false, false)];
-    let p = |s: &str, pick| parse_numbers(s, &msgs, Some(1), pick);
-    assert_eq!(p("c", Pick::Any), Ok(vec![1]));
-    assert_eq!(p("n", Pick::Any), Ok(vec![3]));
-    assert_eq!(p("All", Pick::Undeleted), Ok(vec![0, 1, 3, 4]));
-    assert_eq!(p("*", Pick::Any), Ok(vec![1, 2, 4]));
-    assert_eq!(p("old", Pick::Any), Ok(vec![0, 3]));
-    assert_eq!(p("x", Pick::Any), Ok(vec![2]));
-    assert_eq!(p("d", Pick::Any), Ok(vec![2]));
-    assert_eq!(p("u", Pick::Any), Ok(vec![0, 1, 3, 4]));
-    assert_eq!(p("2to4", Pick::Undeleted), Ok(vec![1, 3]));
-    assert_eq!(p("4to2", Pick::Any), Ok(vec![3, 2, 1]));
-    assert_eq!(p("c,4to5,*", Pick::Undeleted), Ok(vec![1, 3, 4]));
-    assert_eq!(p("9", Pick::Any), Err("Failed: 9: message out of range.".into()));
-    assert_eq!(p("zz", Pick::Any), Err("Failed: zz: message number reference invalid.".into()));
+fn a_command_is_completed_from_the_start_of_each_word_and_a_wrong_one_is_kept_to_mend() {
+    let srv = server("commands");
+    let out = run(&srv, "?\rlig\x08\x08\x08set h\r40\rset hight\x17height\r\rl\x08quit\r");
+    assert!(out.contains("Type \"?\" and press RETURN to see the list of available commands.\n> ?\nPossible commands or options are: Help, Logon, Quit, Set Height, Set Width, \nSet Padding, Set Terminal, Set Flow Control\n> "), "{out}");
+    assert!(out.contains("> lig\\g\\i\\lset height\nNumber of lines per page (2 - 200, 0 for infinity): 24 _ 40\n"), "{out}");
+    assert!(out.contains("> set hight(hight)height\nNumber of lines per page (2 - 200, 0 for infinity): 40\n"), "{out}");
+    let out = run(&srv, "logoff\r\x17quit\r");
+    assert!(out.contains("> logoff - This command or option is not available.\n Type \"?\" for help.\n> logoff"), "{out}");
 }
 
 #[test]
-fn backspace_and_ctrl_w_echo_what_they_take_back_as_a_teletype_does() {
-    let srv = server("edit");
-    let out = run(&srv, "?\rlig\x08\x08\x08quit xyz\x17\r");
-    assert!(out.contains(">lig\\g\\i\\lquit xyz(xyz)"), "{out}");
-    assert!(out.contains("Possible commands are: help, logon, quit, set height"), "{out}");
-    assert!(out.contains("Good-bye."), "{out}");
+fn message_sets_take_words_ranges_and_lists_as_its_10_reads_them() {
+    use super::mail::{msg, named, parse_set, Item};
+    let msgs = [msg(Some("a"), true, false), msg(Some("b"), false, false), msg(None, false, true), msg(None, true, false), msg(Some("e"), false, false)];
+    let p = |s: &str| parse_set(s).unwrap().into_iter().map(|i| named(i, &msgs, false)).collect::<Vec<_>>();
+    assert_eq!(p("all"), [[1, 2, 3, 4, 5]]);
+    assert_eq!(p("-,u"), [vec![3], vec![1, 2, 4, 5]]);
+    assert_eq!(p("*, old,x"), [vec![2, 5], vec![1, 4], vec![4]]);
+    assert_eq!(p("2to4,4to2,3,4to99"), [vec![2, 4], vec![4, 2], vec![3], vec![4, 5]]);
+    assert_eq!(named(Item::Range(1, 5), &msgs, true), [3]);
+    assert_eq!(parse_set("C,next"), Ok(vec![Item::Current, Item::Next]));
+    assert_eq!(parse_set("1,zz"), Err(vec!["zz is an invalid message set.".into(), " Type \"?\" for help.".into()]));
+    assert_eq!(parse_set(","), Err(vec![" - No message specified.".into()]));
+    assert_eq!(parse_set(&"1,".repeat(21)), Err(vec![" - Too many message sets, only 20 allowed.".into()]));
 }
 
 #[test]
-fn the_list_of_commands_breaks_between_words_at_the_terminal_width() {
-    let srv = server("list");
-    let out = run(&srv, "?\rquit\r");
-    let list: Vec<&str> = out.lines().skip_while(|l| !l.starts_with("Possible commands are:")).take(2).collect();
-    assert_eq!(list, ["Possible commands are: help, logon, quit, set height, set width, set padding,", "set terminal, set flow control."], "{out}");
-}
-
-#[test]
-fn a_logon_shows_new_mail_and_a_message_is_sent_read_and_deleted_at_logoff() {
+fn a_message_is_sent_listed_shown_and_deleted_at_logoff() {
     let srv = server("mail");
-    let out = run(&srv, "logon\rJohn Smith\rsecret\rcreate message\rAnn Admin\r\rLunch\rAt noon?\x1b\r\r\rquit\r");
-    assert!(out.contains("Your password: ******"), "{out}");
-    assert!(out.contains("Checking your mail box. Your mail box is empty."), "{out}");
-    assert!(out.contains("Parsing... sending... message sent."), "{out}");
-    let out = run(&srv, "logon\rAnn Admin\rboss\rdisplay message\r\rdelete message\r\rlist mailbox\r\rquit\r");
-    assert!(out.contains("You have new mail."), "{out}");
-    assert!(out.contains("  1 * "), "{out}");
-    assert!(out.contains("John Smith Lunch (8)"), "{out}");
-    assert!(out.contains("Message 1:"), "{out}");
-    assert!(out.contains("From: John Smith:Drongo:Xerox"), "{out}");
-    assert!(out.contains("Subject: Lunch\nNote:\nAt noon?"), "{out}");
-    assert!(out.contains("Message 1 marked for deletion."), "{out}");
-    assert!(out.contains("  1-  "), "{out}");
+    let out = run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin, Nobody\r\rLunch\rAt noon?\x1b\r\ry\rquit\r");
+    assert!(out.contains("Your password: ******\nChecking your mailbox... Your mailbox is empty.\n> create message\nTo: Ann Admin, Nobody\nCopies: \nSubject: Lunch\nText (press ESC to terminate): At noon?\n(Display, Append, Edit, Help, or RETURN to Deliver): \nSend as (Xerox 860, Mail Note, Text): Mail Note\nParsing...sending...\nInvalid recipient(s) found.\nCould not find mailboxes for these name(s): Nobody\nDeliver anyway? (Y/N): y\n...retrying...sending...message sent.\n"), "{out}");
+    let out = run(&srv, "logon\rAnn Admin\rboss\rdisplay m\rc\rdelete m\r\rlist m\rall\rquit\r?\ry\r");
+    assert!(out.contains("Checking your mailbox... You have new mail.\n  1 *   "), "{out}");
+    assert!(out.contains(" John Smith         Lunch (8)\n> display message\nMessage number(s): c\n1 is the current message.\n\nMessage 1:\nDate: "), "{out}");
+    assert!(out.contains("\nTo: Ann Admin, Nobody\nFrom: John Smith\nSubject: Lunch\nAnswer to: John Smith\nNote: \nAt noon?\n> "), "{out}");
+    assert!(out.contains("Message number(s): 1\nMessage 1 marked for deletion.\n> list mailbox\nMessage number(s): all\n  1  -  "), "{out}");
+    assert!(out.contains("1 message will be deleted permanently.\nConfirm end of session? (Y/N): ?\nType \"Y\" to end your session.  Type \"N\" to continue your session.\n"), "{out}");
     assert!(srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap().is_empty(), "deleted at logoff");
 }
 
 #[test]
-fn an_answer_goes_back_to_the_sender_with_re_before_the_subject() {
+fn deletions_are_forgotten_where_the_session_is_cut_off() {
+    let srv = server("cut");
+    run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rLunch\rAt noon?\x1b\r\rquit\r");
+    run(&srv, "logon\rAnn Admin\rboss\rdelete m\r1\r");
+    assert_eq!(srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap().len(), 1);
+}
+
+#[test]
+fn an_answer_goes_where_the_message_asks_with_what_it_answers() {
     let srv = server("answer");
-    let h = crate::mail::format::Heading { originator: Some("John Smith:Drongo:Xerox".into()), to: vec!["Ann Admin:Drongo:Xerox".into()], subject: "Budget".into(), ..Default::default() };
-    srv.mail.post_note("John Smith:Drongo:Xerox", &h, crate::mail::heading::MULTINATIONAL_NOTE, "Numbers?", &["Ann Admin:Drongo:Xerox".to_string()]).unwrap();
-    let out = run(&srv, "logon\rAnn Admin\rboss\ranswer\r1\r\x08\x08\x08\x08\x08\x08\x08\x08\x08\rAttached.\x1b\r\rquit\r");
-    assert!(out.contains("message sent."), "{out}");
+    run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rBudget\rNumbers?\x1b\r\rquit\r");
+    let out = run(&srv, "logon\rAnn Admin\rboss\ranswer\r1\r\rAttached.\x1b\r\rquit\r");
+    assert!(out.contains("Copies: Ann Admin:Drongo:Xerox\n"), "{out}");
     let got = srv.mail.deliveries("John Smith:Drongo:Xerox").unwrap();
     assert_eq!(got.len(), 1);
     let h = crate::mail::format::Heading::decode(&srv.mail.part(&got[0].message, 0).unwrap());
-    assert_eq!(h.subject, "Re: Budget");
-    assert_eq!(h.originator.as_deref(), Some("Ann Admin:Drongo:Xerox"));
+    assert_eq!((h.subject.as_str(), h.originator.as_deref()), ("Re: Budget", Some("Ann Admin:Drongo:Xerox")));
+    let out = run(&srv, "logon\rJohn Smith\rsecret\rdisplay m\r1\rquit\r");
+    assert!(out.contains("Copies: Ann Admin\nFrom: Ann Admin\nSubject: Re: Budget\nAnswer to: Ann Admin\nIn reply to: John Smith's message of "), "{out}");
+}
+
+#[test]
+fn a_message_is_sent_as_an_860_document_or_text_and_forwarded_with_its_heading() {
+    use crate::mail::heading;
+    let srv = server("formats");
+    run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rDoc\rOne.\r\rTwo.\x1b\rx\rcreate m\rAnn Admin\r\rPlain\rThree.\x1b\rt\rquit\r");
+    let kinds: Vec<Vec<u32>> = srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap().iter().map(|d| d.message.parts.iter().map(|p| p.0).collect()).collect();
+    assert_eq!(kinds, [[heading::HEADING_PART, 0x15], [heading::HEADING_PART, 2]]);
+    let out = run(&srv, "logon\rAnn Admin\rboss\rset h\r0\rforward\r1to2\rJohn Smith\r\rSee these.\x1bd\r\r\rquit\r");
+    assert!(out.contains("Subject: Forwarding: Doc\nTo: John Smith\nFrom: Ann Admin:Drongo:Xerox\nAnswer to: Ann Admin:Drongo:Xerox\nText: \nSee these.\n\n------------------\nDate: "), "{out}");
+    assert!(out.contains("Subject: Doc\nAnswer to: John Smith\nContent:\n\n\nOne.\n\nTwo.\n\n------------------\nDate: "), "{out}");
+    assert!(out.contains("Content:\n\n\nThree.\n(Display"), "{out}");
+}
+
+#[test]
+fn ctrl_c_at_the_deliver_menu_asks_before_the_message_is_dropped() {
+    let srv = server("cancel");
+    let out = run(&srv, "logon\rJohn Smith\rsecret\rcreate m\r\r\r\rText\x1b\r\x03n\r\x03y\rquit\r");
+    assert!(out.contains("No subject specified, cannot deliver.\nNo recipients specified, cannot deliver.\nPlease edit or type Control-C to cancel.\n(Display"), "{out}");
+    assert!(out.contains("Cancel command without delivering message? (Y/N): n\n(Display, Append, Edit, Help, or RETURN to Deliver): \nCancel command without delivering message? (Y/N): y Cancelled.\n> quit"), "{out}");
+}
+
+#[test]
+fn a_note_too_long_for_mail_is_offered_as_a_document() {
+    let srv = server("long");
+    let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset h\r0\rcreate m\rAnn Admin\r\rLong\r{}\x1b\r\r\rx\rquit\r", "word ".repeat(1601)));
+    assert!(out.contains("Message is 5 characters too long to send as a mail note.\n"), "{out}");
+    assert!(out.contains("Send as (Xerox 860, Mail Note, Text): Mail Note\n(Display"), "{out}");
+    assert!(out.contains("Mail Note _ xerox 860\nParsing...sending...message sent.\n"), "{out}");
 }
 
 #[test]
 fn files_are_made_listed_shown_copied_and_deleted_in_the_current_directory() {
     let srv = server("files");
-    let fs = srv.fs.shares().first().map(|s| s.server.clone()).unwrap();
-    let typed = format!(
-        "logon\rJohn Smith\rsecret\rset current directory\r({fs})John Smith\rcreate directory\rNotes\rset current directory\r({fs})John Smith/Notes\rcreate file\rPlan\r\x1bFirst line\rSecond\x1b\r\rlist directory\r\rdisplay file\rPlan\rcopy file\rPlan\rPlan Copy\rlist file attributes\rPlan Copy\rdelete file\rPlan\rlist directory\r\rquit\r"
+    let at = drawer(&srv);
+    let out = run(
+        &srv,
+        &format!("logon\rJohn Smith\rsecret\rset cu\r{at}\rcreate d\rNotes\rset cu\rNotes\rcreate f\rPlan\ra note\x1bFirst line\rSecond\x1b\r\rlist d\r\rdisplay f\rPlan\rcopy f\rPlan\rPlan Copy\rlist f\rPlan Copy\rdelete f\rPlan\rlist d\r\rdisplay f\rPlan\rquit\r"),
     );
-    let out = run(&srv, &typed);
-    assert!(out.contains(&format!("Current Directory set to: ({fs})John Smith/Notes")), "{out}");
-    assert!(out.contains("Notes has been created."), "{out}");
-    assert!(out.contains("Plan has been created."), "{out}");
-    assert!(out.contains("Files:\n  Plan!1"), "{out}");
-    assert!(out.contains("First line\nSecond"), "{out}");
-    assert!(out.contains("Plan!1 has been copied to"), "{out}");
-    assert!(out.contains("File Type: Text"), "{out}");
-    assert!(out.contains("Content Size: 17 Bytes"), "{out}");
-    assert!(out.contains("Plan!1 has been deleted."), "{out}");
+    assert!(out.contains("Notes has been created.\n"), "{out}");
+    assert!(out.contains("Current directory set to (Drongo)John Smith/Notes\n"), "{out}");
+    assert!(out.contains("Note (press ESC to terminate): a note\nContent (press ESC to terminate): First line\nSecond\n(Display, Append, Edit, Store): Store\nStore file as a (Text, Xerox 860) file: Text\nPlan has been created.\n"), "{out}");
+    assert!(out.contains("Files:\n      Plan!1\n"), "{out}");
+    assert!(out.contains("Note: \na note\n\n\nContent: \nFirst line\nSecond\n"), "{out}");
+    assert!(out.contains("Plan has been copied to Plan Copy\n"), "{out}");
+    assert!(out.contains("File Name: Plan Copy!1\nFile Type: Text\nContent Size: 17 Bytes\n"), "{out}");
+    assert!(out.contains("Plan has been deleted.\n"), "{out}");
+    assert!(out.contains("Files:\n      Plan Copy!1\n"), "{out}");
     assert!(out.ends_with("Good-bye.\n"), "{out}");
-    assert!(out.contains("Files:\n  Plan Copy!1\n"), "{out}");
 }
 
 #[test]
 fn the_profile_is_kept_between_sessions() {
     let srv = server("profile");
-    run(&srv, "logon\rJohn Smith\rsecret\rset width\r\x0860\rquit\r");
-    assert_eq!(srv.its.profile("John Smith:Drongo:Xerox").get("width"), Some("60"));
+    run(&srv, "logon\rJohn Smith\rsecret\rset width\r60\rset flow\ry\ry\r2400\rquit\r");
+    let p = srv.its.profile("John Smith:Drongo:Xerox").unwrap();
+    assert_eq!((p.width, p.flow, p.delay), (60, true, (12, 1)));
 }
 
 #[test]
-fn a_text_file_is_printed_after_conversion_to_interpress() {
+fn a_text_file_is_printed_with_the_printing_and_formatting_options() {
     let srv = server("print");
     let printer = srv.spool.printers().unwrap()[0].name.clone();
-    let fs = srv.fs.shares().first().map(|s| s.server.clone()).unwrap();
-    let typed = format!("logon\rJohn Smith\rsecret\rset printing options\r{printer}\rHello\r\r\rset current directory\r({fs})John Smith\rcreate file\rMemo\r\x1bPrint me\x1b\r\rprint file\rMemo\rquit\r");
-    let out = run(&srv, &typed);
-    assert!(out.contains("File is being converted to Interpress format... sending to printer... sent."), "{out}");
+    let at = drawer(&srv);
+    let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset pri\rNo Such\r{printer}\rHello\rs\r2\r3\r4\ry\rset fo\rh\rj\rpi\rset cu\r{at}\rcreate f\rMemo\r\x1bPrint me\x1b\r\rprint f\rMemo\rquit\r"));
+    assert!(out.contains("Printer Name: No Such\nThe printer name specified could not be verified.\nPrinter Name: "), "{out}");
+    assert!(out.contains("Starting at: 1 _ 2\n Ending at: 32767 _ 3\nCopies to be printed: 1 _ 4\nPaper size set to: U.S. Letter\nTwo Sided Copying (Y/N): y\n"), "{out}");
+    assert!(out.contains("File is being converted to interpress format..sending to printer..sent.\n"), "{out}");
     let docs = srv.spool.documents(&printer, false).unwrap().into_iter().chain(srv.spool.documents(&printer, true).unwrap()).collect::<Vec<_>>();
-    assert!(docs.iter().any(|d| d.name.starts_with("Memo")), "{docs:?}");
+    let d = docs.iter().find(|d| d.name.starts_with("Memo")).unwrap_or_else(|| panic!("{docs:?}"));
+    assert_eq!((d.copies, d.options.pages, d.options.message.as_str(), d.options.two_sided), (Some(4), Some((2, 3)), "Hello", Some(true)));
+    let p = srv.its.profile("John Smith:Drongo:Xerox").unwrap();
+    assert_eq!((p.vertical, p.justify, p.font), (false, true, 3));
+}
+
+#[test]
+fn text_is_laid_out_as_the_formatting_options_say() {
+    use super::print::{lay_out, typing};
+    use super::Profile;
+    let words = "alpha beta gamma delta ".repeat(8);
+    let p = Profile { justify: false, auto_return: false, ..Profile::default() };
+    let plain = lay_out(&format!("{words}\nshort\u{c}\tnext page"), &p);
+    assert_eq!(plain.len(), 2);
+    assert_eq!(plain[0].iter().map(|l| l[0].1.trim_end().to_string()).collect::<Vec<_>>(), [words.trim_end(), "short"]);
+    assert_eq!(plain[1][0], [(0, "       next page".to_string())]);
+    // Elite: 12 characters to the inch, so 78 on a Letter line.
+    let broken = lay_out(&words, &Profile { auto_return: true, ..p.clone() });
+    assert!(broken[0].iter().all(|l| l[0].1.len() <= 78 && !l[0].1.ends_with("alph")), "{broken:?}");
+    let spread = lay_out(&words, &Profile { justify: true, ..p.clone() });
+    let (x, last) = spread[0][0].last().unwrap();
+    assert_eq!(x + 60 * last.len() as i32, typing(&p).line_width(), "the last word ends at the margin");
+    assert_eq!(lay_out(&"x\n".repeat(55), &p).len(), 2, "54 lines to a page");
+}
+
+#[test]
+fn a_file_from_the_terminal_is_printed_without_the_transfers_filler() {
+    let srv = server("print-local");
+    let printer = srv.spool.printers().unwrap()[0].name.clone();
+    let typed = format!("logon\rJohn Smith\rsecret\rset pri\r{printer}\r\r\r\rn\rprint l\rt\r");
+    let block = xmodem::block(1, b"From my computer\r\n", Check::Sum);
+    let mut w = Wire { input: [typed.as_bytes(), &block, &[xmodem::EOT], b"\rquit\r"].concat().into(), sent: Vec::new() };
+    {
+        let mut its = Its::new(srv.clone(), &mut w);
+        let _ = its.session();
+    }
+    let out = String::from_utf8_lossy(&w.sent).into_owned();
+    assert!(out.contains("Ready to transfer file, start sender."), "{out}");
+    assert!(out.contains("File transferred.\nFile is being converted to interpress format..sending to printer..sent.\n"), "{out}");
+}
+
+#[test]
+fn logoff_leaves_the_terminal_for_another_session_and_quit_disconnects() {
+    let srv = server("again");
+    assert!(srv.its.trace(1));
+    let mut t = Script::typing("logon\rJohn Smith\rsecret\rlogoff\rquit\r");
+    super::run(srv.clone(), &mut t);
+    assert_eq!(t.out.matches("Interactive Terminal Service ").count(), 2, "{}", t.out);
+    let told: Vec<String> = srv.its.take_trace(1).iter().map(|l| l.split_once(" Session ").unwrap().1.to_string()).collect();
+    assert_eq!(told, ["0 created.", "0 John Smith:Drongo:Xerox logged on.", "0 John Smith:Drongo:Xerox logged off.", "0 John Smith:Drongo:Xerox ended.", "0 created.", "0 ended."]);
+    assert!(srv.its.sessions().is_empty());
+}
+
+/// What an Executive or ITS makes of a refusal.
+fn told<T>(r: Result<T, crate::exec::remote::Why>) -> Result<(), String> {
+    r.map(|_| ()).map_err(String::from)
 }
 
 /// A terminal whose far end is an XModem program, fed from a script.
@@ -233,19 +305,19 @@ fn the_profile_goes_in_the_its_user_profiles_drawer_of_the_home_file_service() {
     let mut data = vec![0u16];
     data.extend(crate::chs::name_item(&Name::parse(&fs, &Name::default())));
     srv.chs.set_item(&user, crate::chs::property::USER_DATA, &data).unwrap();
-    run(&srv, "logon\rJohn Smith\rsecret\rset height\r\x0840\rlogoff\rquit\r");
-    let file = srv.fs.drawer_dir(&volume, super::profile::DRAWER).join("John Smith!1");
+    run(&srv, "logon\rJohn Smith\rsecret\rset height\r40\rlogoff\rquit\r");
+    let file = srv.fs.drawer_dir(&volume, super::profile::DRAWER).join("John Smith%3ADrongo%3AXerox!1");
     let text = std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
-    assert!(text.contains("height=40"), "{text}");
-    assert!(srv.its.profile("John Smith:Drongo:Xerox").get("height").is_none(), "not kept in the prefix as well");
+    assert_eq!(super::Profile::parse(&text).height, 40, "{text}");
+    assert!(srv.its.profile("John Smith:Drongo:Xerox").is_none(), "not kept in the prefix as well");
     let out = run(&srv, "logon\rJohn Smith\rsecret\rset height\r\rquit\r");
-    assert!(out.contains("Lines per page (2 to 200, or 0): 40"), "{out}");
+    assert!(out.contains("Number of lines per page (2 - 200, 0 for infinity): 40\n"), "{out}");
     // Kept again without the right to remove files: written over.
-    run(&srv, "logon\rJohn Smith\rsecret\rset height\r\x08\x0850\rlogoff\rquit\r");
-    assert!(std::fs::read_to_string(&file).unwrap().contains("height=50"));
+    run(&srv, "logon\rJohn Smith\rsecret\rset height\r50\rlogoff\rquit\r");
+    assert_eq!(super::Profile::parse(&std::fs::read_to_string(&file).unwrap()).height, 50);
     let kept = std::fs::read_dir(file.parent().unwrap()).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).count();
     assert_eq!(kept, 1);
-    assert!(srv.its.profile("John Smith:Drongo:Xerox").get("height").is_none());
+    assert!(srv.its.profile("John Smith:Drongo:Xerox").is_none());
 }
 
 #[test]
@@ -275,20 +347,20 @@ fn a_users_file_commands_obey_the_access_lists_of_this_servers_own_drawers() {
     assert_eq!(ann.read(file).unwrap(), b"all of them");
 
     let mut john = reach("John Smith:Drongo:Xerox");
-    assert_eq!(john.entries().map(|_| ()), refused);
-    assert_eq!(john.read(file).map(|_| ()), refused);
-    assert_eq!(john.serialize(folder).map(|_| ()), refused);
-    assert_eq!(john.delete(file), refused);
-    assert_eq!(john.delete_dir(folder), refused);
-    assert_eq!(john.make_dir("Mine", None), refused);
-    assert_eq!(john.store_typed("Note", b"x", 0, None, None), refused);
+    assert_eq!(told(john.entries()), refused);
+    assert_eq!(told(john.read(file)), refused);
+    assert_eq!(told(john.serialize(folder)), refused);
+    assert_eq!(told(john.delete(file)), refused);
+    assert_eq!(told(john.delete_dir(folder)), refused);
+    assert_eq!(told(john.make_dir("Mine", None)), refused);
+    assert_eq!(told(john.store_typed("Note", b"x", 0, None, None)), refused);
     assert!(dir.join("Salaries").is_file() && dir.join("Old/1986").is_file() && !dir.join("Mine").exists() && !dir.join("Note").exists());
 
     // One who may only add can store there without being able to look.
     srv.fs.set_access(&volume, "Payroll", "John Smith:Drongo:Xerox", rights::ADD).unwrap();
-    assert_eq!(reach("John Smith:Drongo:Xerox").store_typed("Note", b"x", 0, None, None), Ok(()));
-    assert_eq!(ann.delete(file), Ok(()));
-    assert_eq!(ann.delete_dir(folder), Ok(()));
+    assert!(reach("John Smith:Drongo:Xerox").store_typed("Note", b"x", 0, None, None).is_ok());
+    assert!(ann.delete(file).is_ok());
+    assert!(ann.delete_dir(folder).is_ok());
     assert!(!dir.join("Salaries").exists() && !dir.join("Old").exists());
     drop((ann, john));
     assert!(srv.filing_activity.connections().is_empty(), "the sessions end with the commands");
@@ -306,7 +378,7 @@ fn a_drawer_of_a_host_folder_keeps_the_folder_when_its_directory_is_deleted() {
     for by in [None, Some(crate::exec::User { name: "John Smith:Drongo:Xerox".into(), admin: false, key: None })] {
         let mut root = crate::exec::remote::resolve_for(&srv, by.as_ref(), &format!("({at})")).unwrap();
         let drawer = root.entries().unwrap().into_iter().find(|e| e.name == "Archive").unwrap();
-        assert_eq!(root.delete_dir(&drawer), Err("Access rights insufficient.".into()));
+        assert_eq!(told(root.delete_dir(&drawer)), Err("Access rights insufficient.".into()));
     }
     assert!(host.join("Kept").is_file());
     let _ = std::fs::remove_dir_all(&host);
@@ -320,7 +392,7 @@ fn an_answer_to_a_group_reaches_its_members() {
     srv.chs.add_group(&crew, crate::chs::property::MEMBERS, &[crate::chs::Name::new("John Smith", "Drongo", "Xerox")]).unwrap();
     let h = crate::mail::format::Heading { originator: Some(crew.to_string()), to: vec!["Ann Admin:Drongo:Xerox".into()], subject: "Budget".into(), ..Default::default() };
     srv.mail.post_note(&crew.to_string(), &h, crate::mail::heading::MULTINATIONAL_NOTE, "Numbers?", &["Ann Admin:Drongo:Xerox".to_string()]).unwrap();
-    let out = run(&srv, "logon\rAnn Admin\rboss\ranswer\r1\r\x08\x08\x08\x08\x08\x08\x08\x08\x08\rAttached.\x1b\r\rquit\r");
+    let out = run(&srv, "logon\rAnn Admin\rboss\ranswer\r1\r\rAttached.\x1b\r\rquit\r");
     assert!(out.contains("message sent."), "{out}");
     assert_eq!(srv.mail.deliveries("John Smith:Drongo:Xerox").unwrap().len(), 1);
 }
