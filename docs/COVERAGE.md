@@ -778,7 +778,7 @@ Checked against Services 11.0 (`PCFileServiceConfig`, `PCProtocolConfig`, `PCFil
 - Names: one that DOS can have is shown as it is, any other as eight characters, a point, a character for the rest and two digits of the version. Of several versions of a DOS name the highest keeps the plain name.
 - Files: the type of a new one comes from its extension; the attributes DOS keeps are in attribute 10006B; dates are the server's wall clock. The files are the File Service's own, through the same code, so a workstation sees what a PC wrote and the other way round.
 - Sharing: compatible, deny all, write, read or none; locked ranges belong to a PC's process and go when it closes the file or its connection ends.
-- Access is what the net share gives, with an optional password of up to eight characters. Access lists are not looked at: a PC tells no user.
+- Access is what the net share gives, with an optional password of up to eight characters. Access lists are not looked at: a PC tells no user, and the original turns the access checks of its session off (`PCProtocolDataImpl` 57). Drongo still looked at them when a PC gave a file a date or DOS attributes, or wrote over one, until 2026-12-27 (test `a_pc_dates_a_file_whatever_the_drawers_access_list_says`). A date, and the archive attribute, can be set through a net share that may only read, as in the original.
 - Limits: 1 to 20 sessions, 1000 net shares, 1000 files, 100 net shares and 100 searches a session, 1000 locks a file. A message no PC program sends ends the connection.
 - Off until it is started, with no net share and no name until they are given. Expunge Service deletes the net shares, the name and the limit.
 

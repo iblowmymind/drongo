@@ -318,7 +318,7 @@ PCProtocolDataImpl.42	PCProtocolConfig	glue	body: is this the process looked for
 PCProtocolDataImpl.20	PCProtocolConfig	glue	copies a list of names
 PCProtocolDataImpl.28	PCProtocolConfig	differs	an error when the called name is not ours; `called` does not answer such a call, so no session comes of it
 PCProtocolDataImpl.56	PCProtocolConfig	glue	body: is the share used by the called side
-PCProtocolDataImpl.57	PCProtocolConfig	match	a session that acts as the service, whatever the PC's name: `begin`, with `As` for the service itself
+PCProtocolDataImpl.57	PCProtocolConfig	fixed	a session that acts as the service, whatever the PC's name, with its access checks off: `begin`, with `As::Service`; changing attributes looked at the access list until 2026-12-27 (test a_pc_dates_a_file_whatever_the_drawers_access_list_says)
 PCProtocolDataImpl.43	PCProtocolConfig	glue	body: fills in a new session, for a PC that calls or one that is called
 PCProtocolDataImpl.24	PCProtocolConfig	differs	ends a session by the PC's name, for a machine that calls again; the new connection of a PC is one more session in Drongo and the old ends with its connection
 PCProtocolDataImpl.59	PCProtocolConfig	glue	body: ends a session and counts its length

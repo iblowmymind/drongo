@@ -99,6 +99,17 @@ impl Pc {
         self.fails(0x0B, &[file, data.len() as u16, at, 0, 0], &block)
     }
 
+    /// A file's DOS attributes and its date.
+    fn dated(&mut self, name: &str) -> (u16, u32) {
+        let w = self.ok(0x08, &[], &path(name)).words;
+        (w[0], u32::from(w[1]) | u32::from(w[2]) << 16)
+    }
+
+    /// Set Attributes: how it is answered.
+    fn set(&mut self, name: &str, attributes: u16, time: u32) -> (u8, u16) {
+        self.fails(0x09, &[attributes, time as u16, (time >> 16) as u16, 0, 0, 0, 0, 0], &path(name))
+    }
+
     fn put(&mut self, name: &str, data: &[u8]) {
         let file = self.ok(0x03, &[0, 0, 0], &path(name)).words[0];
         assert_eq!(self.write(file, 0, data), (0, 0));
@@ -280,6 +291,67 @@ fn a_pc_that_claims_a_name_without_repeating_it_is_heard() {
     assert!(!service.is_claimed());
 }
 
+/// The drawer's access list names Tom alone, neither the server nor anybody
+/// else.
+fn only_toms(srv: &Server) {
+    let volume = srv.fs.online().remove(0);
+    let drawer = srv.fs.drawers(&volume).unwrap().into_iter().find(|d| d.name == "Tom").unwrap();
+    for (name, _) in drawer.access {
+        srv.fs.set_access(&volume, "Tom", &name, 0).unwrap();
+    }
+    srv.fs.set_access(&volume, "Tom", "Tom:Drongo:Xerox", crate::volumes::rights::ALL).unwrap();
+}
+
+/// The service's session has its access checks off (`PCProtocolDataImpl`
+/// entry 57), for a file's attributes as for its bytes.
+#[test]
+fn a_pc_dates_a_file_whatever_the_drawers_access_list_says() {
+    let srv = server("dates", Rights::ReadWriteCreate);
+    only_toms(&srv);
+    let mut pc = Pc::connected(&srv, 1);
+    let (first, second, third) = (866_246_400, 900_000_000, 930_000_000);
+    // With the file made and closed with its date, as COPY does.
+    let file = pc.ok(0x03, &[0, 0, 0], &path("\\MEMO.TXT")).words[0];
+    assert_eq!(pc.write(file, 0, b"one"), (0, 0));
+    assert_eq!(pc.fails(0x04, &[file, first as u16, (first >> 16) as u16], &[]), (0, 0));
+    assert_eq!(pc.dated("\\MEMO.TXT"), (0x20, first));
+    // By Set Attributes, hidden too.
+    assert_eq!(pc.set("\\MEMO.TXT", 0x22, second), (0, 0));
+    assert_eq!(pc.dated("\\MEMO.TXT"), (0x22, second));
+    assert_eq!(pc.set("\\MEMO.TXT", 0x20, 0), (0, 0), "no time leaves the date");
+    assert_eq!(pc.dated("\\MEMO.TXT"), (0x20, second));
+    // In place of the file that is there.
+    let file = pc.ok(0x03, &[0, third as u16, (third >> 16) as u16], &path("\\MEMO.TXT")).words[0];
+    pc.ok(0x04, &[file, 0, 0], &[]);
+    assert_eq!(pc.dated("\\MEMO.TXT"), (0x20, third));
+    pc.put("\\MEMO.TXT", b"two");
+    assert_eq!(pc.get("\\MEMO.TXT"), b"two");
+    // The other changes to a file.
+    assert_eq!(pc.fails(0x07, &[0], &[path("\\MEMO.TXT"), path("\\NOTE.TXT")].concat()), (0, 0));
+    assert_eq!(pc.fails(0x06, &[0], &path("\\NOTE.TXT")), (0, 0));
+}
+
+/// What a PC may do is the net share's to say: one that may only read
+/// changes nothing but what the original lets it, the date.
+#[test]
+fn a_net_share_that_may_not_write_refuses_changes_to_a_file() {
+    let srv = server("dates-read", Rights::ReadWriteCreate);
+    only_toms(&srv);
+    Pc::connected(&srv, 1).put("\\MEMO.TXT", b"one");
+    assert!(srv.pcfs.shares.change(SHARE, "secret", Rights::Read).unwrap());
+    let mut pc = Pc::connected(&srv, 2);
+    let was = pc.dated("\\MEMO.TXT");
+    for attributes in [0x21, 0x22, 0x24] {
+        assert_eq!(pc.set("\\MEMO.TXT", attributes, 866_246_400), (2, 4), "{attributes:#x}");
+    }
+    let time = [866_246_400u32 as u16, (866_246_400u32 >> 16) as u16];
+    assert_eq!(pc.fails(0x03, &[0, time[0], time[1]], &path("\\MEMO.TXT")), (2, 4));
+    assert_eq!(pc.fails(0x02, &[1, 0], &path("\\MEMO.TXT")), (2, 4), "opened to write");
+    assert_eq!(pc.dated("\\MEMO.TXT"), was);
+    // A date alone needs no right to create (`PCFileOpsAImpl` entry 15).
+    assert_eq!(pc.set("\\MEMO.TXT", 0x20, 866_246_400), (0, 0));
+}
+
 /// A PC whose workstation entry has a Clock Offset dates files by its own
 /// clock, and other machines by the server's.
 #[test]
@@ -290,9 +362,6 @@ fn a_pc_with_a_clock_offset_gives_and_gets_a_files_date_by_it() {
     let mut entry = crate::chs::workstation::Workstation { processor: Some([1; 6]), workarounds: vec![crate::chs::workstation::Workaround::ClockOffset], clock: None };
     assert!(entry.set_offset(crate::time::ClockOffset::Y2K, crate::store::now_unix()));
     srv.chs.set_workstation(&name, srv.here().net, &entry).unwrap();
-    // The service changes a file's attributes as the server's own object.
-    let volume = srv.fs.online().remove(0);
-    srv.fs.set_access(&volume, "Tom", &srv.name(), crate::volumes::rights::ALL).unwrap();
     let (mut old, mut new) = (Pc::connected(&srv, 1), Pc::connected(&srv, 2));
     old.put("\\MEMO.TXT", b"x");
     // Set Attributes: the time is its second and third words.

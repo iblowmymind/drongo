@@ -1748,16 +1748,11 @@ impl Service {
         Ok(rest)
     }
 
-    /// ChangeAttributes (SDS FS_ChangeAttributes): a name or version the
-    /// file already has is no change; the rights each change needs; a
-    /// rename of what is open elsewhere is AccessError `[fileInUse]`.
-    fn change_attributes(&self, n: &Node, h: u32, mut attrs: Vec<Attribute>, s: u32) -> Result<()> {
+    /// Whether the session's user may change these attributes of `n`, a
+    /// child of `parent`.
+    fn may_change(&self, n: &Node, parent: Option<&Node>, h: u32, attrs: &[Attribute], s: u32) -> Result<()> {
         use crate::volumes::rights::{OWNER, WRITE};
-        let _held = self.tree().hold_meta(n);
-        let current = |k| self.attribute(n, k, None);
-        attrs.retain(|a| !matches!(a.kind, NAME | VERSION) || current(a.kind).as_ref() != Some(&a.value));
-        let parent = self.tree().parent(n);
-        let on_parent = |need| parent.as_ref().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(p, s, need));
+        let on_parent = |need| parent.ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(p, s, need));
         // Write on the file always, even for its access lists alone.
         self.effective(h, n, s, WRITE)?;
         if attrs.iter().any(|a| matches!(a.kind, NAME | VERSION | SUBTREE_SIZE_LIMIT | POSITION)) {
@@ -1765,6 +1760,22 @@ impl Service {
         }
         if attrs.iter().any(|a| matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST)) && self.effective(h, n, s, OWNER).is_err() {
             on_parent(WRITE)?;
+        }
+        Ok(())
+    }
+
+    /// ChangeAttributes (SDS FS_ChangeAttributes): a name or version the
+    /// file already has is no change; the rights each change needs, through
+    /// the handle `h`; a rename of what is open elsewhere is AccessError
+    /// `[fileInUse]`.  With no `h` no access list is looked at, as for a
+    /// session with its access checks off (Services 11.2 FileOpsCImpl 10).
+    fn change_attributes(&self, n: &Node, h: Option<u32>, mut attrs: Vec<Attribute>, s: u32) -> Result<()> {
+        let _held = self.tree().hold_meta(n);
+        let current = |k| self.attribute(n, k, None);
+        attrs.retain(|a| !matches!(a.kind, NAME | VERSION) || current(a.kind).as_ref() != Some(&a.value));
+        let parent = self.tree().parent(n);
+        if let Some(h) = h {
+            self.may_change(n, parent.as_ref(), h, &attrs, s)?;
         }
         let unique = |d: &Node| self.attribute(d, CHILDREN_UNIQUELY_NAMED, None).is_some_and(|v| v.first().is_some_and(|w| *w != 0));
         let duplicates = |d: &Node| {
@@ -2445,7 +2456,7 @@ impl Service {
                 try_!(forbidden::check(forbidden::CHANGE, &attrs));
                 let n = try_!(self.handle(h, s, false));
                 try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref()], s, true));
-                try_!(self.change_attributes(&n, h, attrs, s));
+                try_!(self.change_attributes(&n, Some(h), attrs, s));
                 Done::Return(empty())
             }
             // Copy [file, destinationDirectory, attributes, controls, session] -> newFile.

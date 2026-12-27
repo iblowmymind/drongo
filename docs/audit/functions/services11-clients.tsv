@@ -220,8 +220,8 @@ NSFileDistImpl.38	ServicesBaseConfig	differs	Sets bits of a local file's record 
 NSFileDistImpl.45	ServicesBaseConfig	differs	What entry 38 runs, refused for a remote file. No such bits, so nothing to refuse.
 NSFileDistImpl.19	ServicesBaseConfig	differs	Move without the access check, for the server's own programs on this machine. No Drongo program moves a file so.
 NSFileDistImpl.58	ServicesBaseConfig	differs	What entry 19 runs, refused when either end is remote. As there, no such move.
-NSFileDistImpl.14	ServicesBaseConfig	differs	Turns access checks off for a session's local part. filing/local.rs chooses once, by who the directory is reached for.
-NSFileDistImpl.15	ServicesBaseConfig	differs	Turns access checks on again for a session's local part. Choice is made once in Drongo, never changed.
+NSFileDistImpl.14	ServicesBaseConfig	differs	Turns access checks on again for a session's local part. Choice is made once in Drongo, never changed.
+NSFileDistImpl.15	ServicesBaseConfig	differs	Turns access checks off for a session's local part, as the server's own programs do. filing/local.rs chooses once, by who the directory is reached for.
 NSFileDistImpl.32	ServicesBaseConfig	differs	UnifyAccessLists, for a local or remote file. No server command of Drongo asks for it.
 NSFileDistImpl.71	ServicesBaseConfig	differs	What entry 32 runs. No such command, see entry 32.
 NSFileDistImpl.2	ServicesBaseConfig	differs	Ends a content stream nobody used after an error. Client calls hold their bytes in memory.
@@ -291,10 +291,10 @@ DistributedSessionImpl.33	ServicesBaseConfig	differs	Puts a new handle in the ta
 DistributedSessionImpl.12	ServicesBaseConfig	match	Looks for a service among a call's attributes (attribute 22), the default service when it is there empty. Drongo's paths carry the service in front and resolve_as takes it off.
 DistributedSessionImpl.31	ServicesBaseConfig	differs	Lets others use the session while a call moves its data. Each command has its own.
 DistributedSessionImpl.34	ServicesBaseConfig	differs	Takes the session back once the data has moved, waiting for others. Nothing shared, nothing to take back.
-DistributedSessionImpl.18	ServicesBaseConfig	differs	Turns the access checks of the local part off, and for later local parts. As::Server is chosen at the start.
-DistributedSessionImpl.39	ServicesBaseConfig	differs	Body of entry 18, for a local part. See As::Server.
-DistributedSessionImpl.19	ServicesBaseConfig	differs	Turns the access checks of the local part on again, and for later ones. No change after the start.
-DistributedSessionImpl.41	ServicesBaseConfig	differs	Body of entry 19, for a local part. See entry 19.
+DistributedSessionImpl.18	ServicesBaseConfig	differs	Turns the access checks of the local part on again, and for later ones. No change after the start.
+DistributedSessionImpl.39	ServicesBaseConfig	differs	Body of entry 18, for a local part. See entry 18.
+DistributedSessionImpl.19	ServicesBaseConfig	differs	Turns the access checks of the local part off, and for later local parts. As::Service and As::Server are chosen at the start.
+DistributedSessionImpl.41	ServicesBaseConfig	differs	Body of entry 19, for a local part. See As::Service.
 DistributedSessionImpl.20	ServicesBaseConfig	differs	Drops a service from a session, its handles first. finish drops the one.
 DistributedSessionImpl.35	ServicesBaseConfig	differs	Body of entry 20: a handle on the service that goes becomes void. The handles go with the connection.
 DistributedSessionImpl.13	ServicesBaseConfig	differs	Goes through a session's handles with a procedure. No table of handles.

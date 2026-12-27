@@ -153,7 +153,9 @@ impl Local {
         forbidden::check(forbidden::CHANGE, &attrs)?;
         let s = self.session();
         self.filing.implicit(&[Some(n), self.tree().parent(n).as_ref()], s, true)?;
-        self.filing.change_attributes(n, 0, attrs, s)
+        // The null handle has every right the user has.
+        let checked = matches!(self.worker, Worker::User(_)).then_some(0);
+        self.filing.change_attributes(n, checked, attrs, s)
     }
 
     /// Copy `n` into `dir`, as Filing's Copy does; the copy.

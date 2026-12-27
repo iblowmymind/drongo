@@ -104,7 +104,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services110-foreign-gateway](services110-foreign-gateway.tsv) | 174 | 0 | 0 | 0 | 0 | 70 | 104 | 0 |
 | [services110-interpress](services110-interpress.tsv) | 585 | 0 | 0 | 251 | 1 | 52 | 244 | 37 |
 | [services110-mail-service](services110-mail-service.tsv) | 144 | 0 | 0 | 71 | 3 | 7 | 63 | 0 |
-| [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 0 | 0 | 137 | 0 | 49 | 192 | 0 |
+| [services110-pc-file-service](services110-pc-file-service.tsv) | 378 | 0 | 0 | 136 | 1 | 49 | 192 | 0 |
 | [services110-print-service](services110-print-service.tsv) | 686 | 0 | 0 | 201 | 0 | 62 | 274 | 149 |
 | [services110-printer-engines](services110-printer-engines.tsv) | 202 | 0 | 0 | 0 | 0 | 0 | 10 | 192 |
 | [services110-system](services110-system.tsv) | 178 | 0 | 0 | 0 | 0 | 0 | 178 | 0 |
@@ -118,4 +118,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 41391 | 0 | 0 | 11899 | 1101 | 6605 | 19210 | 2576 |
+| Total | 41391 | 0 | 0 | 11898 | 1102 | 6605 | 19210 | 2576 |

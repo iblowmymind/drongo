@@ -633,8 +633,8 @@ FileOpsCImpl.25	ServicesBaseConfig	match	gives attributes as a client wants them
 FileOpsCImpl.4	ServicesBaseConfig	differs	a stub that returns; nothing to compare
 FileOpsCImpl.9	ServicesBaseConfig	differs	a program on the server may be told of each refusal, with user and file; nobody asks for it in Drongo
 FileOpsCImpl.6	ServicesBaseConfig	match	AccessError [accessRightsInsufficient] when a right is known to be missing, [accessRightsIndeterminate] when it is not known: require (the second was never given until 2026-12-21)
-FileOpsCImpl.18	ServicesBaseConfig	differs	turns a session's access checks off, for the server's own programs; those use the volumes directly (exec/fs.rs)
-FileOpsCImpl.15	ServicesBaseConfig	differs	turns a session's access checks back on; Drongo has no session without checks
+FileOpsCImpl.18	ServicesBaseConfig	differs	turns a session's access checks back on; a session's are on or off from its start in filing/local.rs
+FileOpsCImpl.15	ServicesBaseConfig	differs	turns a session's access checks off, for the server's own programs; those use the volumes directly (exec/fs.rs) or are As::Service and As::Server in filing/local.rs
 FileOpsCImpl.21	ServicesBaseConfig	match	an unknown service on SetService, ServiceError 4 [serviceUnknown]: serve procedure 21
 FileOpsCImpl.22	ServicesBaseConfig	differs	Logon with a name and password's conversation, for a program on the server; Drongo's own programs need no session
 FileOpsCImpl.3	ServicesBaseConfig	differs	picks the volume of a Logon: no name is the default volume, none at all serviceUnavailable; Tree::volume_named, which SDS bears out
@@ -1032,13 +1032,13 @@ FilingSessionAImpl.6	ServicesBaseConfig	differs	Logon's session: an unknown volu
 FilingSessionAImpl.1	ServicesBaseConfig	differs	makes the File Service's part of a session: the user's conversation, volume, handles; serve procedure 0 makes Session, the handles are in one map
 FilingSessionAImpl.16	ServicesBaseConfig	match	the session's user name, for createdBy and its like: Service::user
 FilingSessionAImpl.19	ServicesBaseConfig	differs	the session's number from its part; Handle.session
-FilingSessionAImpl.15	ServicesBaseConfig	differs	whether a session is without access checks; none in Drongo
+FilingSessionAImpl.15	ServicesBaseConfig	differs	whether a session is without access checks; Worker in filing/local.rs
 FilingSessionAImpl.14	ServicesBaseConfig	differs	takes the session back after 8; not needed
 FilingSessionAImpl.8	ServicesBaseConfig	differs	lets the session's other calls run (NSSessionImpl 32); Drongo holds nothing while it sends
 FilingSessionAImpl.9	ServicesBaseConfig	differs	goes through the sessions for a program on the server; Activity::connections and on_volume give them
 FilingSessionAImpl.22	ServicesBaseConfig	differs	9's step, the data of the session at hand; a Vec in Drongo
 FilingSessionAImpl.13	ServicesBaseConfig	differs	the address a session came from; Drongo shows user, volume and times (Connection), as Show Connections does
-FilingSessionAImpl.10	ServicesBaseConfig	differs	marks a session as one without access checks; none in Drongo
+FilingSessionAImpl.10	ServicesBaseConfig	differs	marks a session as one with or without access checks; Worker in filing/local.rs
 FilingSessionAImpl.17	ServicesBaseConfig	match	ends every session on a volume and waits for calls under way, before it goes off-line: Activity::disconnect
 FilingSessionAImpl.21	ServicesBaseConfig	differs	17's second look whether any is left; Activity::end takes them all under one lock
 FilingSessionAImpl.20	ServicesBaseConfig	match	17's step, one session on the volume ends: disconnect's filter by Connection.volume
