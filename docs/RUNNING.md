@@ -41,21 +41,21 @@ the server starts again. One to the web client lasts 7 days.
 
 ## The Manager from another computer
 
-The Manager Service answers at `localhost:3335`, which is reached only from the
+The Manager Service answers at `localhost:3336`, which is reached only from the
 server's own computer. It serves the Manager as a program and in a browser. Its
 page in the Manager, or Set Addresses in the Executive's Manager Service context,
-changes the address at once. `0.0.0.0:3335` is every address of
+changes the address at once. `0.0.0.0:3336` is every address of
 the computer.
 
 It speaks plain HTTP, so on another address anyone on the network between could
 read the passwords. An SSH tunnel is safe:
 
 ```
-ssh -L 3335:localhost:3335 user@server
+ssh -L 3336:localhost:3336 user@server
 ```
 
-and open `http://localhost:3335`. For regular use, put a web server with HTTPS in
-front, passing requests on to `localhost:3335` with the `Host` header unchanged.
+and open `http://localhost:3336`. For regular use, put a web server with HTTPS in
+front, passing requests on to `localhost:3336` with the `Host` header unchanged.
 
 ## The Manager is not reached
 
@@ -89,8 +89,8 @@ The name, pictures, colors, screen fonts and icons set on the Web Service page a
 | | First | Second | Third |
 |---|---|---|---|
 | Executive (Telnet) | 3334 | 3344 | 3354 |
-| Manager Service | 3335 | 3345 | 3355 |
-| Interactive Terminal Service | 3336 | 3346 | 3356 |
+| Interactive Terminal Service | 3335 | 3345 | 3355 |
+| Manager Service | 3336 | 3346 | 3356 |
 | Web Service | 3337 | 3347 | 3357 |
 
 A new Drongo looks for these when it starts on a prefix that is not set up yet.

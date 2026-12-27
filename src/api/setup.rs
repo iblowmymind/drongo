@@ -445,9 +445,9 @@ mod tests {
         let (a, _) = new("one");
         let (b, p) = new("two");
         let port = |s: &Setup| s.addr.port();
-        assert_eq!((port(&a) % 10, port(&b) % 10), (5, 5));
+        assert_eq!((port(&a) % 10, port(&b) % 10), (6, 6));
         assert!(port(&b) > port(&a), "{} then {}", a.addr, b.addr);
-        let on = |n: u16| format!("localhost:{}", port(&b) - 5 + n);
-        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [on(4), on(6), on(5), on(7)]);
+        let on = |n: u16| format!("localhost:{}", port(&b) - 6 + n);
+        assert_eq!(LISTENS.map(|(s, e)| p.get(s, e).unwrap()), [on(4), on(5), on(6), on(7)]);
     }
 }

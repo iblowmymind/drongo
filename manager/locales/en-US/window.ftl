@@ -51,7 +51,7 @@ window-server-name = Name
 window-server-address = Address
 window-add = Add
 window-save = Save
-window-bad-address = The address is host:port, such as localhost:3335.
+window-bad-address = The address is host:port, such as localhost:3336.
 window-server-name-taken = A server is already called { $server }.
 
 ## Remove Server

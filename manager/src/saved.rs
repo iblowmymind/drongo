@@ -136,7 +136,7 @@ mod tests {
         let p = dir.join("settings.json");
         let _ = std::fs::remove_file(&p);
         assert_eq!(load(&p), Ok(Settings::default()));
-        let s = Settings { servers: vec![SavedServer { label: "A".into(), address: "localhost:3335".into(), user: "Alice Ames".into(), name: "A:D:O".into() }], interval: 9, ..Settings::default() };
+        let s = Settings { servers: vec![SavedServer { label: "A".into(), address: "localhost:3336".into(), user: "Alice Ames".into(), name: "A:D:O".into() }], interval: 9, ..Settings::default() };
         save(&p, &s).unwrap();
         assert_eq!(load(&p), Ok(s));
         let _ = std::fs::remove_dir_all(dir);

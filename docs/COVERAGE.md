@@ -906,7 +906,7 @@ The XNS External Mail Gateway. Services 11.0 has its code in `DistSvcConfig` (`M
 
 Checked against ITS 10.0's own code, module by module; the results and the differences kept on purpose are in `docs/audit/its.md`. Tests `src/its/tests.rs`, `src/exec/its/tests.rs`.
 
-- Reached at the ITS Address (Telnet, default localhost:3336) or by GAP service 3 (`SERVICE_ITS`); registered in the Clearinghouse (interactiveTerminalService 10008) on the server's object, or under its own name after Rename.
+- Reached at the ITS Address (Telnet, default localhost:3335) or by GAP service 3 (`SERVICE_ITS`); registered in the Clearinghouse (interactiveTerminalService 10008) on the server's object, or under its own name after Rename.
 - User side: every command of ITS 10.0, with its prompts, messages, completion, field editor, paging and flow control. Mail is made in the old format and read in it, from this server's Mail Service. Filing works on any File Service, with XModem. Printing goes to any Print Service.
 - Sessions: at most 8 (Set Resources), numbered 0-7 for tracing. A terminal left alone is warned and then disconnected (15 seconds each before a logon, 5 minutes after). Stop Service ends sessions.
 - Profile: a file named for the user in the "ITS User Profiles" drawer of their home File Service, in ITS's own format, else `its/config.db`.
@@ -1150,7 +1150,7 @@ Drongo's own; no Xerox service is like it, so there is nothing to compare it wit
 Drongo's own as well: the management API and the web Manager. No Courier program is behind it.
 
 - The only service active in a new prefix, as the others are started from the Manager. It also runs at the interrupt before running services, where Proceed can be given in the Manager's Executive; Install Service does not count it among the services that have been run.
-- It answers at each of its `Addresses` (section `Manager Service`, default `localhost:3335`), as the Web Service does at its own.
+- It answers at each of its `Addresses` (section `Manager Service`, default `localhost:3336`), as the Web Service does at its own.
 - Moving it logs nobody off. A request that stops or moves it is still answered.
 
 ### Server, Executive and clients

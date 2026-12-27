@@ -839,7 +839,7 @@ impl App {
         widgets::dialog(&title, &mut open).default_width(420.).show(ctx, |ui| {
             widgets::form(ui, "add-server", |ui| {
                 widgets::row(ui, &t!("window-server-name"), |ui| ui.add(widgets::text_edit(&mut a.label).desired_width(260.)));
-                widgets::row(ui, &t!("window-server-address"), |ui| ui.add(widgets::text_edit(&mut a.address).hint_text("localhost:3335").desired_width(260.)));
+                widgets::row(ui, &t!("window-server-address"), |ui| ui.add(widgets::text_edit(&mut a.address).hint_text("localhost:3336").desired_width(260.)));
             });
             if let Some(e) = &a.error {
                 widgets::warning(ui, e);

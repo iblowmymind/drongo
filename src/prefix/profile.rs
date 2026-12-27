@@ -80,7 +80,7 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Local Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Remote Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Executive Address", "localhost:3334", Kind::Address),
-    e(SERVER, "ITS Address", "localhost:3336", Kind::Address),
+    e(SERVER, "ITS Address", "localhost:3335", Kind::Address),
     // A user or a group who may run services, and one who may only look.
     e(SERVER, "Management Operators", "", Kind::Text),
     e(SERVER, "Management Viewers", "", Kind::Text),
@@ -95,7 +95,7 @@ pub const PROFILE: &[Entry] = &[
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
     e(WEB, ADDRESSES, "localhost:3337", Kind::Addresses),
-    e(MANAGER, ADDRESSES, "localhost:3335", Kind::Addresses),
+    e(MANAGER, ADDRESSES, "localhost:3336", Kind::Addresses),
 ];
 
 /// The known entry `section`/`entry`, by any case.
@@ -237,9 +237,8 @@ mod tests {
     }
 
     #[test]
-    fn what_the_server_listens_on_by_default_shares_no_port() {
-        let mut all: Vec<String> = LISTENS.iter().chain(&[(NETWORK, "NetHub Address")]).flat_map(|(s, e)| addresses(find(s, e).unwrap().default)).collect();
-        all.sort();
+    fn by_default_the_nethub_executive_terminals_manager_and_client_are_at_ports_3333_to_3337() {
+        let all: Vec<String> = [(NETWORK, "NetHub Address")].iter().chain(&LISTENS).flat_map(|(s, e)| addresses(find(s, e).unwrap().default)).collect();
         assert_eq!(all, [3333, 3334, 3335, 3336, 3337].map(|port| format!("localhost:{port}")));
     }
 

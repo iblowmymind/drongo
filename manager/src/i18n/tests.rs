@@ -269,7 +269,7 @@ fn words_in_code(text: &str) -> Vec<&str> {
 fn no_word_on_screen_is_written_in_the_code() {
     assert_eq!(words_in_code("ui.label(\"Stop it\"); ui.label(format!(\"{a} · {b}\")); quiet(ui, &format!(\"{n} left\"))"), ["Stop it", "{n} left"]);
     // The form of an address, not a word.
-    const VALUES: [&str; 1] = ["localhost:3335"];
+    const VALUES: [&str; 1] = ["localhost:3336"];
     let mut files = Vec::new();
     for program in ["src", "../client/src"] {
         sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join(program), &mut files);

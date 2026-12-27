@@ -251,7 +251,7 @@ mod tests {
         assert!(check(&Kind::Name, "Drongo:Xerox").is_some());
         assert_eq!(check(&Kind::Name, "Drongo:Drongo:Xerox"), None);
         assert!(check(&Kind::Address, "localhost").is_some());
-        assert_eq!(check(&Kind::Address, "localhost:3335"), None);
+        assert_eq!(check(&Kind::Address, "localhost:3336"), None);
         assert_eq!(check(&Kind::Choice { choices: vec!["ASCII".into(), "VT100".into()] }, "vt100"), None);
     }
 }
