@@ -77,7 +77,7 @@ pub enum Page {
 
 impl Page {
     /// In the order they are listed: the server's own, then the services'.
-    /// The Services page keeps to it too, by `place`.
+    /// The Services page and Overview's services keep to it too, by `place`.
     pub const ALL: [Page; 24] = [
         Page::Overview,
         Page::Services,
@@ -383,7 +383,7 @@ mod tests {
     }
 
     #[test]
-    fn the_services_page_lists_every_service_in_the_sidebars_order() {
+    fn the_lists_of_services_have_every_one_in_the_sidebars_order() {
         let mut all: Vec<&str> = Service::ALL.into_iter().map(Service::acronym).collect();
         all.insert(0, "NEW");
         all.sort_by_key(|a| Page::place(a));

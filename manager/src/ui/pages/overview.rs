@@ -12,7 +12,7 @@ use eframe::egui::{self, RichText};
 
 #[derive(Default)]
 pub struct State {
-    /// The server's own order until a heading is clicked.
+    /// The sidebar's order until a heading is clicked.
     sort: Option<Sort>,
 }
 
@@ -81,6 +81,7 @@ fn alarms(ui: &mut egui::Ui, here: &mut Here) {
 fn services(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let alarm = |here: &Here, a: &str| here.alarms.iter().any(|x| x.condition.service() == Some(a));
     let mut rows: Vec<_> = here.snap.services.iter().map(|s| (Health::of(s, alarm(here, &s.acronym)), s.clone())).filter(|(h, _)| *h != Health::Disabled).collect();
+    rows.sort_by_key(|(_, s)| Page::place(&s.acronym));
     if let Some(sort) = st.sort {
         sort.apply(&mut rows, |(h, s), c| match c {
             0 => kit::SortKey::Number(f64::from(*h as u8)),
