@@ -174,6 +174,15 @@ Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the ma
 
 ## Changelog
 
+**v1.1.1 (12/27/2026)**
+- Open and print Star 5 documents, ViewCards and books
+- Rework Interactive Terminal Service to match ITS 10.0, set its addresses in the Manager
+- Add clock offsets for individual workstations
+- Support servers and clients of Services 5.0
+- Create missing volumes when mirroring from PARC Archive
+- Move default ports to 3335 for ITS and 3336 for the Manager (existing servers keep theirs)
+- Fix file dates and overwriting from PCs in PC File Service
+
 **v1.1.0 (12/26/2026)**
 - Add Drongo Client for files, mail, documents and printing (Windows, macOS, Linux and web)
 - Open and print ViewPoint, XWS and GlobalView documents, spreadsheets, record files and canvases
