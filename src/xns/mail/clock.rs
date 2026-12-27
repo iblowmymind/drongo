@@ -88,7 +88,8 @@ impl<'a> Walk<'a> {
         if self.r.word()? == 1 {
             for _ in 0..self.r.word()? {
                 RName::read(&mut self.r)?;
-                (self.r.word()?, self.r.word()?);
+                self.r.word()?;
+                self.r.word()?;
                 self.time(found)?;
             }
         }

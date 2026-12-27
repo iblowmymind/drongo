@@ -433,3 +433,24 @@ fn relations_a_field_type_does_not_have_and_unbounded_fields_are_refused() {
         assert_eq!(out, refused, "{field}");
     }
 }
+
+#[test]
+fn a_systems_start_time_is_kept_by_the_servers_clock_and_told_by_the_callers() {
+    let (s, _) = service("star-clock");
+    put(&s, &personnel());
+    let sys = "Personnel Records:Domain:Organization";
+    let star = Shift::seconds(-3600);
+    let call = |clock, procedure, t: Option<u32>| {
+        let mut w = Writer::default();
+        w.string(sys).word(0);
+        if let Some(t) = t {
+            w.long(t);
+        }
+        returned(s.call(clock, 2, procedure, &w.done()))
+    };
+    let t = 3_900_000_000 / 86_400 * 86_400 + 43_200;
+    call(star, 19, Some(t));
+    let told = |clock| Reader::new(&call(clock, 20, None)).long().unwrap();
+    assert_eq!(told(star) % 86_400, t % 86_400);
+    assert_eq!(told(Shift::NONE), told(star) + 3600);
+}

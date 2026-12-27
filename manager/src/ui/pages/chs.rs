@@ -8,6 +8,7 @@ use super::super::kit::{self, Fetch, Here};
 use super::super::{frame, style, widgets};
 use crate::model::{ChObject, Domain, Found, Keeper, Property, Reach, Rights, Workstation};
 use crate::saved::{Search, Tab};
+use drongo::time::ClockOffset;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -44,6 +45,7 @@ pub const PROPERTIES: &[(u32, &str)] = &[
     (20101, t_id!("clearinghouse-property-user-password")),
     (30005, t_id!("clearinghouse-property-associated-workstation")),
     (0x4452_0001, t_id!("clearinghouse-property-workarounds")),
+    (0x4452_0002, t_id!("clearinghouse-property-clock-offset")),
 ];
 
 pub fn property_name(n: u32) -> String {
@@ -243,7 +245,12 @@ struct Edit {
     /// A workstation's: which machine it is, and its workarounds.
     processor: String,
     workarounds: BTreeSet<String>,
+    /// How far its clock is from the server's, while `CLOCK_OFFSET` is on.
+    clock: ClockOffset,
 }
+
+/// The workaround with a value of its own.
+const CLOCK_OFFSET: &str = "Clock Offset";
 
 impl Edit {
     fn of(o: &ChObject, machine: Option<&Workstation>) -> Edit {
@@ -252,6 +259,7 @@ impl Edit {
             home: o.home.clone().unwrap_or_default(),
             processor: machine.and_then(|m| m.processor.clone()).unwrap_or_default(),
             workarounds: machine.iter().flat_map(|m| m.workarounds.iter().cloned()).collect(),
+            clock: machine.and_then(|m| ClockOffset::parse(m.clock_offset.as_deref()?)).unwrap_or(ClockOffset::Y2K),
         }
     }
 
@@ -261,12 +269,21 @@ impl Edit {
         processor_or_blank(&self.processor) && (self.workarounds.is_empty() || !self.processor.trim().is_empty())
     }
 
+    /// Its clock offset, if it has one.
+    fn offset(&self) -> Option<ClockOffset> {
+        self.workarounds.contains(CLOCK_OFFSET).then_some(self.clock)
+    }
+
     /// What `chs.workstation.set` is sent, if anything of it changed.
     fn machine(&self, was: &Edit, name: &str) -> Option<Value> {
         let processor = self.processor.trim();
-        (processor != was.processor || self.workarounds != was.workarounds).then(|| {
+        (processor != was.processor || self.workarounds != was.workarounds || self.offset() != was.offset()).then(|| {
             let processor = if processor.is_empty() { Value::Null } else { json!(processor) };
-            json!({"name": name, "processor": processor, "workarounds": self.workarounds})
+            let mut set = json!({"name": name, "processor": processor, "workarounds": self.workarounds});
+            if let (Some(offset), Some(set)) = (self.offset(), set.as_object_mut()) {
+                set.insert("clockOffset".into(), json!(offset.to_string()));
+            }
+            set
         })
     }
 }
@@ -591,6 +608,9 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
                         }
                     }
                 });
+                if w == CLOCK_OFFSET && st.edit.offset().is_some() {
+                    clock_offset(ui, &mut st.edit.clock, may);
+                }
             }
         }
         if user || o.password {
@@ -612,11 +632,34 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
     });
 }
 
+/// The six parts of a clock offset, each with its sign: two rows of the
+/// form, the labels of one as wide as those over them.
+fn clock_offset(ui: &mut egui::Ui, o: &mut ClockOffset, enabled: bool) {
+    let date = [t!("clearinghouse-clock-years"), t!("clearinghouse-clock-months"), t!("clearinghouse-clock-days")];
+    let time = [t!("clearinghouse-clock-hours"), t!("clearinghouse-clock-minutes"), t!("clearinghouse-clock-seconds")];
+    let wide = |label: &str| egui::WidgetText::from(label).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body).size().x.ceil();
+    let widths: Vec<f32> = date.iter().zip(&time).map(|(a, b)| wide(a).max(wide(b))).collect();
+    for (labels, parts) in [(date, [&mut o.years, &mut o.months, &mut o.days]), (time, [&mut o.hours, &mut o.minutes, &mut o.seconds])] {
+        widgets::row(ui, "", |ui| {
+            for ((label, n), &width) in labels.into_iter().zip(parts).zip(&widths) {
+                let left = egui::Layout::left_to_right(egui::Align::Center);
+                let label = ui.allocate_ui_with_layout(egui::vec2(width, style::CONTROL), left, |ui| {
+                    ui.set_min_width(width);
+                    ui.label(label).id
+                });
+                let signed = egui::DragValue::new(n).speed(0.1).custom_formatter(|n, _| format!("{n:+.0}")).custom_parser(|s| s.trim().parse::<i64>().ok().map(|n| n as f64));
+                ui.add_enabled_ui(enabled, |ui| ui.add_sized([56., style::CONTROL], signed).labelled_by(label.inner));
+            }
+        });
+    }
+}
+
 /// What a workaround does, for those the manager knows.
 fn workaround_text(name: &str) -> Option<String> {
     match name {
         "Hide Clearinghouse" => Some(t!("clearinghouse-workaround-hide-clearinghouse")),
         "Fix Color Canvas" => Some(t!("clearinghouse-workaround-fix-color-canvas")),
+        CLOCK_OFFSET => Some(t!("clearinghouse-workaround-clock-offset")),
         _ => None,
     }
 }
@@ -1120,6 +1163,48 @@ mod tests {
         assert!(!e.complete(), "nothing says which machine");
         e.workarounds.clear();
         assert_eq!(e.machine(&was, "Dolphin"), Some(json!({"name": "Dolphin", "processor": null, "workarounds": []})));
+    }
+
+    #[test]
+    fn a_clock_offset_is_sent_while_its_workaround_is_ticked() {
+        let o: ChObject = serde_json::from_value(json!({"name": "Star", "aliases": [], "properties": [], "password": false})).unwrap();
+        let m = Workstation { processor: Some("00-00-AA-00-15-2D".into()), workarounds: vec![CLOCK_OFFSET.into()], clock_offset: Some("-28y +3d".into()) };
+        let was = Edit::of(&o, Some(&m));
+        assert_eq!(was.offset().map(|o| (o.years, o.days)), Some((-28, 3)));
+        let mut e = was.clone();
+        assert_eq!(e.machine(&was, "Star"), None);
+        e.clock.hours = -1;
+        assert_eq!(e.machine(&was, "Star").unwrap()["clockOffset"], "-28y +3d -1h");
+        e.workarounds.clear();
+        assert_eq!(e.machine(&was, "Star"), Some(json!({"name": "Star", "processor": "00-00-AA-00-15-2D", "workarounds": []})));
+        // Unticked, a changed box is no change; ticked first, it is 28 years.
+        let was = Edit::of(&o, Some(&Workstation::default()));
+        let mut e = was.clone();
+        e.clock.days = 1;
+        assert_eq!(e.machine(&was, "Star"), None);
+        assert_eq!(was.clock, ClockOffset::Y2K);
+    }
+
+    #[test]
+    fn a_clock_offset_is_six_signed_boxes() {
+        fn texts(s: &egui::Shape, out: &mut Vec<String>) {
+            if let egui::Shape::Text(t) = s {
+                out.push(t.galley.text().to_string());
+            } else if let egui::Shape::Vec(v) = s {
+                v.iter().for_each(|s| texts(s, out));
+            }
+        }
+        let ctx = egui::Context::default();
+        let mut o = ClockOffset { days: 3, ..ClockOffset::Y2K };
+        let mut shown = Vec::new();
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| widgets::form(ui, "form", |ui| clock_offset(ui, &mut o, true)));
+            out.textures_delta.clear();
+            shown.clear();
+            out.shapes.iter().for_each(|s| texts(&s.shape, &mut shown));
+            shown.retain(|t| !t.is_empty());
+        }
+        assert_eq!(shown, ["Years", "-28", "Months", "+0", "Days", "+3", "Hours", "+0", "Minutes", "+0", "Seconds", "+0"]);
     }
 
     #[test]

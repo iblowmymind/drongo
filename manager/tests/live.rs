@@ -125,9 +125,9 @@ fn clearinghouse_objects_added_by_kind_read_back_with_description_home_and_group
     c.call("chs.group.add", json!({"name": "Staff", "description": "Everyone"})).unwrap();
     c.call("chs.workstation.add", json!({"name": "Lab", "description": "6085"})).unwrap();
     let all = model::parse::<Vec<String>>("chs.workarounds", c.call("chs.workarounds", json!({})).unwrap()).unwrap();
-    c.call("chs.workstation.set", json!({"name": "Lab", "processor": "00-00-00-00-50-7D", "workarounds": all})).unwrap();
+    c.call("chs.workstation.set", json!({"name": "Lab", "processor": "00-00-00-00-50-7D", "workarounds": all, "clockOffset": "-28y"})).unwrap();
     let w = model::parse::<model::Workstation>("chs.workstation", c.call("chs.workstation", json!({"name": "Lab"})).unwrap()).unwrap();
-    assert_eq!((w.processor.as_deref(), w.workarounds), (Some("00-00-00-00-50-7D"), all));
+    assert_eq!((w.processor.as_deref(), w.clock_offset.as_deref(), w.workarounds), (Some("00-00-00-00-50-7D"), Some("-28y"), all));
     let lab = model::parse::<model::ChObject>("chs.object", c.call("chs.object", json!({"name": "Lab"})).unwrap()).unwrap();
     assert_eq!(lab.kind.as_deref(), Some("Workstation"), "the page shows them for this kind");
     c.call("chs.member.add", json!({"name": "Staff", "property": 3, "member": "AA"})).unwrap();

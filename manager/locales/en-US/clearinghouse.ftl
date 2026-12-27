@@ -31,6 +31,7 @@ clearinghouse-property-rs232c-data = RS-232-C Data
 clearinghouse-property-user-password = User Password
 clearinghouse-property-associated-workstation = Associated Workstation
 clearinghouse-property-workarounds = Workarounds
+clearinghouse-property-clock-offset = Clock Offset
 # A property with no well-known name; $number is its number.
 clearinghouse-property-unknown = Property { $number }
 # In the property menu: $name is the property's name, $number its number.
@@ -125,6 +126,14 @@ clearinghouse-processor-label = Processor Number
 clearinghouse-workarounds-label = Workarounds
 clearinghouse-workaround-hide-clearinghouse = For Tajo 11 on a Dolphin
 clearinghouse-workaround-fix-color-canvas = For GlobalView for Windows
+clearinghouse-workaround-clock-offset = For software that needs an earlier date. It is on top of the server's own Clock Offset.
+# The boxes of a workstation's clock offset, each a signed number.
+clearinghouse-clock-years = Years
+clearinghouse-clock-months = Months
+clearinghouse-clock-days = Days
+clearinghouse-clock-hours = Hours
+clearinghouse-clock-minutes = Minutes
+clearinghouse-clock-seconds = Seconds
 clearinghouse-password-label = Password
 clearinghouse-aliases-title = Aliases
 # Under a volume's aliases. "Installation Server" is the name workstations look for: never translate it.

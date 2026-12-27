@@ -800,3 +800,12 @@ fn list_services_shows_each_service_by_its_own_name() {
     let print = out.lines().find(|l| l.starts_with("Print Service: ")).expect("a print service");
     assert!(print.contains("Laser") && print.contains("Color") && !print.contains(":Drongo"), "{print}");
 }
+
+#[test]
+fn a_date_typed_at_a_workstation_with_a_clock_offset_is_by_its_clock() {
+    let srv = server("star-answers");
+    let mut t = Script::typing("4/25/85 1:00 PM\r");
+    let typed = super::format::for_clock(crate::time::Shift::seconds(-86_400), || Session::new(srv, &mut t, "test".into(), false).ask_date("When", None).ok());
+    let there = crate::xtime::parse("25-Apr-85 13:00", crate::time::host_utc_offset()).unwrap();
+    assert_eq!(typed, Some(Some(there + 86_400)));
+}

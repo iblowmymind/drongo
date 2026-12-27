@@ -1058,3 +1058,46 @@ fn an_xns_packet_with_a_bad_checksum_or_length_is_dropped() {
     }
     assert_eq!(answers, 1, "only the good request answered");
 }
+
+/// LookupFile and FTP's dates for a workstation that has a Clock Offset, on
+/// the 10 Mb Ethernet, where its frames say which machine it is.
+#[test]
+fn a_looked_up_file_has_its_date_by_the_askers_clock() {
+    let dir = std::env::temp_dir().join(format!("drongo-lookup-clock-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("Memo.txt"), b"x").unwrap();
+    let db = Arc::new(chs::Database::memory(chs::Name::new("", "Drongo", "Xerox")));
+    db.create_organization("Xerox").unwrap();
+    db.create_domain("Xerox", "Drongo").unwrap();
+    let name = chs::Name::new("Star", "Drongo", "Xerox");
+    xns::add_workstation(&db, &name, "").unwrap();
+    let (star, other) = ([0, 0, 0xaa, 1, 2, 3], [0, 0, 0xaa, 1, 2, 4]);
+    let mut entry = chs::workstation::Workstation { processor: Some(star), workarounds: vec![chs::workstation::Workaround::ClockOffset], clock: None };
+    assert!(entry.set_offset(time::ClockOffset::Y2K, store::now_unix()));
+    db.set_workstation(&name, [0, 0, 0, 1], &entry).unwrap();
+    let share = store::Share { server: String::new(), volume: "Drawer".into(), dir: dir.clone() };
+    let s = services::Services { file_server: true, shares: vec![share], directory: Some(db), ..Default::default() };
+    let mut l = LocalLink::shared(s, 0);
+    let mut date = |me: [u8; 6], host| {
+        let p = Pup { ptype: 0o200, id: 9, dst: PupAddr { net: 0, host: 0, socket: 0o61 }, src: PupAddr { net: 0, host, socket: 0o777 }, data: b"<Drawer>Memo.txt".to_vec() };
+        let mut f = vec![0xff; 6];
+        f.extend_from_slice(&me);
+        f.extend_from_slice(&ET_PUP);
+        f.extend(make_pup(&p));
+        l.send(&f);
+        for _ in 0..200 {
+            if let Some(q) = l.poll().filter(|r| r[..6] == me).and_then(|r| parse_pup(&r[14..])) {
+                assert_eq!(q.ptype, 0o201);
+                return u32::from_be_bytes(q.data[2..6].try_into().unwrap());
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("no answer")
+    };
+    let now = (store::now_unix() + SECONDS_1901_TO_1970) as u32;
+    let (there, here) = (date(star, 0o100), date(other, 0o101));
+    assert!(here.abs_diff(now) < 60);
+    assert_eq!(there, here - 10_227 * 86_400);
+    let _ = std::fs::remove_dir_all(&dir);
+}

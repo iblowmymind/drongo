@@ -600,3 +600,16 @@ fn a_mailbox_items_time_is_the_callers_and_kept_by_the_servers_clock() {
     };
     assert_eq!((told(&star), told(&dir)), (t, t + YEARS));
 }
+
+#[test]
+fn the_time_in_an_old_port_record_is_the_callers() {
+    let dir = directory();
+    let star = Arc::new(Directory { shift: crate::time::Shift::seconds(-86_400), ..Directory::clone(&dir) });
+    dir.db.create_object(&name("Vax")).unwrap();
+    dir.db.set_item(&name("Vax"), property::RS232C_PORT, &chs::string_item("")).unwrap();
+    let now = (crate::store::now_unix() + crate::xns::filing::tree::XEROX_EPOCH) as u32;
+    let near = |v: &[u8], t: u32| v.chunks(2).collect::<Vec<_>>().windows(2).any(|w| u32::from_be_bytes([w[0][0], w[0][1], w[1][0], w[1][1]]).abs_diff(t) < 60);
+    let (there, here) = (retrieve(&star, "Vax", 27), retrieve(&dir, "Vax", 27));
+    assert!(near(&here, now) && !near(&here, now - 86_400));
+    assert!(near(&there, now - 86_400) && !near(&there, now));
+}

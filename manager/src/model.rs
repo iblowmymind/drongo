@@ -188,6 +188,10 @@ pub struct ChObject {
 pub struct Workstation {
     pub processor: Option<String>,
     pub workarounds: Vec<String>,
+    /// How far its clock is from the server's (`-28y +3d`), while that
+    /// workaround is on.
+    #[serde(default, rename = "clockOffset")]
+    pub clock_offset: Option<String>,
 }
 
 /// A volume's state (`fs.volumes`).

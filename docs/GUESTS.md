@@ -268,7 +268,9 @@ used here had the WD8003E added to it.
 - **Clock Offset** (profile section Time Service) puts the network in the
   years the software knows. Used here: Star OS 5.2 -28y, ViewPoint
   2.0 and XWS 3.2 -29y, XDE 5.0 and Harmony -40y, GVWin and GVX none. Start
-  Dunnock with the same `--tod`.
+  Dunnock with the same `--tod`. Guests that need different years share one
+  Drongo with the workaround Clock Offset on each one's workstation entry
+  instead ([audit/workstation-clock.md](audit/workstation-clock.md)).
 - **Software options.** ViewPoint and XWS take their option passwords only
   while the clock is in December 1997. Type the password in Set Software
   Options, choose Set Options, turn on the options of each Product Group and

@@ -495,3 +495,38 @@ fn a_connection_is_not_opened_with_a_group_of_machines() {
     assert_eq!(opened(me, group), 0);
     assert_eq!(opened(me, ws), 1);
 }
+
+/// The services know whose clock to go by from the packet a call came in,
+/// and other servers' calls go by the real one.
+#[test]
+fn a_call_is_answered_by_the_clock_of_the_machine_it_came_from() {
+    const DAY: u32 = 86_400;
+    let x = xns();
+    let db = &x.programs.dir.db;
+    let name = Name::new("Star", "Dunnock", "Xerox");
+    add_workstation(db, &name, "").unwrap();
+    let (star, other) = ([0, 0, 0xaa, 0, 0x12, 0x34], [0, 0, 0xaa, 0, 0x12, 0x35]);
+    let mut entry = chs::workstation::Workstation { processor: Some(star), workarounds: vec![Workaround::ClockOffset], clock: None };
+    assert!(entry.set_offset(crate::time::ClockOffset { days: -1, ..Default::default() }, crate::store::now_unix()));
+    db.set_workstation(&name, [0, 0, 0, 1], &entry).unwrap();
+    let from = |host| Addr { net: [0, 0, 0, 1], host, socket: 3000 };
+    // Network Management's times: when it started, and now.
+    let started = |host| {
+        let call = Call { tid: 0, program: netmgt::PROGRAM, version: 0, procedure: 1, args: Vec::new() };
+        let Outcome::Return(r) = x.programs.call_from(&call, Some(from(host)), crate::SERVER_MAC) else { panic!("times") };
+        Reader::new(&r).long().unwrap()
+    };
+    assert_eq!(started(star), started(other) - DAY);
+    // Workstation information's pilotInfo: when it started is its second time.
+    let (net, wire) = network();
+    let ask = Writer::default().long(1).word(0).word(3).word(3).word(0).word(0).long(23).word(6).word(1).word(2).done();
+    let started = |host: [u8; 6]| {
+        let mut f = [net.here.host, host].concat();
+        f.extend_from_slice(&crate::ET_XNS);
+        f.extend(idp::build(idp::PEX, Addr { net: net.here.net, host: net.here.host, socket: wsinfo::SOCKET }, from(host), &ask));
+        assert!(x.receive(&net, &f));
+        let f = wire.try_recv().unwrap();
+        u32::from_be_bytes(f[14 + 30 + 22..][..4].try_into().unwrap())
+    };
+    assert_eq!(started(star), started(other) - DAY);
+}
