@@ -31,7 +31,7 @@ pub(super) struct Block {
     /// If its text can go on in the next block.
     pub flows: bool,
     /// If a new page or column begins after it.
-    pub breaks: bool,
+    pub breaks: Option<Break>,
     /// Whether its first lines keep the indent of a paragraph tab in the
     /// block before.
     pub hung: bool,
@@ -54,6 +54,15 @@ pub(super) enum Holder {
     Other,
 }
 
+/// Why a new page or column begins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Break {
+    /// The text says so.
+    Asked,
+    /// The frame of its last anchor had no room, and a space is before that.
+    Moved,
+}
+
 impl Block {
     /// The block a node is, at a place.
     pub fn read(node: Node<'_>, x: i32, y: i32) -> Result<Block> {
@@ -64,7 +73,7 @@ impl Block {
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: false, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), holder: Holder::Other, prints: true })
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: None, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), holder: Holder::Other, prints: true })
     }
 }
 
@@ -307,34 +316,36 @@ impl<'a> Placing<'a> {
         })
     }
 
-    /// If a new page or column begins after a block: it is the last of its
-    /// column and ends with an anchor more than frames follow it. ViewPoint
+    /// If a new page or column begins after a block, and why: it is the last of
+    /// its column and ends with an anchor more than frames follow it. ViewPoint
     /// prints one before an equation the same way.
-    fn breaks(&self, node: Node<'_>) -> Result<bool> {
+    fn breaks(&self, node: Node<'_>) -> Result<Option<Break>> {
         let is_viewpoint = self.layout.text.form.is_viewpoint();
         let above = node.link(0)?.map(|above| self.zone.node(above)).transpose()?;
         if above.is_none_or(|above| above.kind != Kind::List) {
-            return Ok(false);
+            return Ok(None);
         }
         // One without a word begins a page only if text is on it.
         let on_page = |at| self.zone.node(at).ok()?.link(0).ok()?.and_then(|above| self.zone.node(above).ok()).filter(|above| above.kind == Kind::List);
         if self.layout.text.is_empty(node.at) && self.layout.text.following(node.at).and_then(on_page).is_none() {
-            return Ok(false);
+            return Ok(None);
         }
         let mut frames = 0;
         let mut next = node.link(1)?;
         while let Some(after) = next.map(|next| self.zone.node(next)).transpose()? {
             if after.kind != Kind::Anchored {
-                return Ok(false);
+                return Ok(None);
             }
             let held = after.child()?.map(|held| self.zone.node(held)).transpose()?;
             if is_viewpoint && held.is_some_and(|held| held.kind == Kind::Framed(Content::Equation)) {
-                return Ok(true);
+                return Ok(Some(Break::Asked));
             }
             frames += 1;
             next = after.link(1)?;
         }
-        Ok(self.layout.text.anchors(node.at) > frames)
+        let anchors = self.layout.text.anchors(node.at);
+        let moved = |at: Ref| !is_viewpoint && self.layout.text.ends_with_space(node.at) && self.zone.node(at).is_ok_and(|frame| frame.kind == Kind::Anchored);
+        Ok((anchors.len() > frames).then(|| if anchors.first().copied().flatten().is_some_and(moved) { Break::Moved } else { Break::Asked }))
     }
 
     pub fn text(&mut self, node: Node<'_>, x: i32, y: i32) -> Result<()> {

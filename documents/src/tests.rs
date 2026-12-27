@@ -682,6 +682,27 @@ pub(crate) mod made {
         with_runs(tree.page(block), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
     }
 
+    /// A paragraph that ends its page with an anchor whose frame is not on it.
+    pub fn before_a_moved_frame(content: &str, lines: u16) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let below = tree.node(53, &[0, 0, 0, 30, 1, 0, 0, 0, 0, 100, 30, 0, 0, 0, 0]);
+        let block = tree.node(53, &[0, 0, 0, 0, lines, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0]);
+        let held = tree.node(4, &[0, 0, 0, 0, 60, 100, block]);
+        tree.0[usize::from(block >> 3) + 2] = held;
+        let frame = tree.node(54, &[0; 19]);
+        let mut record = vec![4, 3];
+        record.extend(frame.to_be_bytes());
+        let runs = [
+            (BLOCK, block, Vec::new()),
+            (CHARACTERS, 1, text(content)),
+            (MARK, 1, vec![0x11]),
+            (CHARACTERS, 0, record),
+            (BLOCK, below, Vec::new()),
+            (CHARACTERS, 1, text("|ef")),
+        ];
+        with_runs(tree.page(held), &runs, 1, (JUSTIFIED, RIGHT_TAB), [0; 4])
+    }
+
     /// The same with a mark at the beginning of the block below.
     pub fn flowing_to_a_mark(content: &str, lines: u16, next: &str) -> Vec<u8> {
         divided(content, lines, 0, &[(MARK, 1, vec![0x11])], next)

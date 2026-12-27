@@ -9,7 +9,7 @@ use super::super::{Cards, Document, Resources, ScreenFonts};
 use super::flat::{self, Flat};
 use super::master::op;
 use super::press::{Press, Writer};
-use super::{typeface, Colors, Printing};
+use super::{bound, typeface, Colors, Printing};
 
 /// What a master says, an operator and what it takes on each line. A vector
 /// of pixels is shown as its bytes.
@@ -344,6 +344,14 @@ fn a_space_before_an_anchor_stays_when_a_space_follows_it_and_keeps_its_width() 
     let first = |next| fitted(&made::flowing_with_an_anchor("|ab cd ", 1, next)).into_iter().take_while(|line| !line.contains("ef")).collect::<Vec<_>>();
     assert_eq!(first("ef")[1..3], ["2543/246 18 ISET", "\"ab cd\" SHOW"]);
     assert_eq!(first(" ef")[1..5], ["2297/246 18 ISET", "\"ab cd\" SHOW", "1 18 ISET", "\" \" SHOW"]);
+}
+
+#[test]
+fn a_space_before_an_anchor_whose_frame_is_on_the_next_page_leaves_its_paragraph_open() {
+    let printed = |content, lines| fitted(&made::before_a_moved_frame(content, lines));
+    assert_eq!(printed("|ab cd", 1), ["\"ab cd\" SHOW"]);
+    assert_eq!(printed("|ab cd ", 1), ["1476 0 SETCORRECTMEASURE", "\"ab cd \" SHOW"]);
+    assert_eq!(printed("|ab cd ", 2), ["3527 0 SETCORRECTMEASURE", "2543/246 18 ISET", "\"ab cd\" SHOW", "0 0 SETCORRECTMEASURE"]);
 }
 
 #[test]
@@ -885,4 +893,19 @@ fn a_curve_on_a_card_leaves_its_frame_as_it_is() {
     stack.card(stack::FIRST, stack::SPATIAL, "", &[Frame { area: [0, 0, 30, 30], border: 1, content: Content::Graphics(vec![(3, curve)]) }]);
     // The curve is drawn large and made smaller.
     assert_eq!(carded(stack, &["15 ISET"]), ["35 15 ISET", "35 15 ISET", "35 15 ISET", "35 15 ISET", "801 15 ISET"]);
+}
+
+#[test]
+fn a_books_master_is_that_of_each_document_in_turn_without_what_it_says_of_itself() {
+    let printing = Printing { name: b"One", sender: b"Tom", colors: Colors::Black };
+    let canvas = Canvas::open(&made::canvas(3, 2, |x, y| (x, y) == (0, 0))).unwrap().interpress(printing);
+    let document = Document::open(&made::older("|ab")).unwrap().interpress(&Resources::default(), printing).unwrap();
+    let operator = |number: u16| (0xA000 | number).to_be_bytes();
+    let block = |master: &[u8]| master[master.windows(2).position(|w| w == operator(op::BEGIN)).unwrap()..].to_vec();
+    let book = bound(&[canvas.clone(), document.clone()]).unwrap();
+    let shared = [op::BEGIN, op::LBRACE, op::RBRACE].map(operator).concat();
+    assert_eq!(book, [b"Interpress/Xerox/3.0 ".to_vec(), shared, block(&canvas), block(&document), operator(op::END).to_vec()].concat());
+    for len in 0..canvas.len() {
+        assert_eq!(bound(&[document.clone(), canvas[..len].to_vec()]), None);
+    }
 }

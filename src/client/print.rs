@@ -8,12 +8,12 @@
 use super::letters::typed_name;
 use super::Client;
 use crate::chs::Name;
-use super::documents::{self, Chapter, Which};
+use super::documents::{self, Which};
 use crate::preview;
 use crate::print::spooler::{Document, Fineness, NoPreview, Options, Preview, Release, Submitted};
 use crate::print::text::Texts;
 use crate::print::Paper;
-use xerox_documents::{Colors, Printing};
+use xerox_documents::{bound, Colors, Printing};
 
 /// Why something was not done.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,20 +56,16 @@ pub struct How {
     pub two_sided: Option<bool>,
 }
 
-/// The documents of a book that print, each with its own share of `pages`,
-/// which count through the whole book as it is shown.
-fn parts(chapters: &[Chapter], pages: Option<(u16, u16)>) -> Vec<(&Chapter, Option<(u16, u16)>)> {
-    let mut before = 0;
-    let mut out = Vec::new();
-    for c in chapters {
-        let count = u16::try_from(c.sizes.len()).unwrap_or(u16::MAX);
-        let share = pages.map(|(first, last)| (first.saturating_sub(before).max(1), last.saturating_sub(before).min(count)));
-        before = before.saturating_add(count);
-        if c.prints && share.is_none_or(|(first, last)| first <= last) {
-            out.push((c, share));
-        }
+/// Of a book's documents, each with its pages and whether it prints: which
+/// of the pages that print `pages` are, which count through the whole
+/// book as it is shown; none if they are of documents that do not print.
+fn printed(chapters: &[(usize, bool)], (first, last): (u16, u16)) -> Option<(u16, u16)> {
+    let before = |page: u16| chapters.iter().flat_map(|&(pages, prints)| std::iter::repeat_n(prints, pages)).take(page.into()).filter(|prints| *prints).count();
+    let (first, last) = (before(first.saturating_sub(1)) + 1, before(last));
+    if first > last {
+        return None;
     }
-    out
+    Some((u16::try_from(first).ok()?, u16::try_from(last).ok()?))
 }
 
 impl Client {
@@ -85,44 +81,37 @@ impl Client {
             .collect())
     }
 
-    /// Queue a file, one attached to a letter, or what a book holds, each
-    /// document by itself and in order: the documents' IDs.
-    pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<Vec<i64>> {
+    /// Queue a file, one attached to a letter, or what a book holds as one
+    /// document, as GlobalView prints a book: the document's ID.
+    pub fn print(&self, which: &Which, name: &str, how: &How) -> documents::Result<i64> {
         let printer = self.server.spool.printer(&how.printer).map_err(|_| Problem::Failed)?.ok_or(Problem::NotFound)?;
         let colors = if printer.model.has_color() { Colors::All } else { Colors::Black };
         let sender = self.user.to_string();
         let master = |which: &Which, name: &str| -> documents::Result<Vec<u8>> {
             Ok(self.contents(which)?.master(&self.server, Printing { name: &typed_name(name), sender: &typed_name(&sender), colors })?)
         };
-        // Every master is made before the first is queued: a book is
-        // printed whole or not at all.
-        let masters = match self.book(which)? {
-            None => vec![(name.to_string(), how.pages, master(which, name)?)],
-            Some((place, chapters)) => parts(&chapters, how.pages)
-                .into_iter()
-                .map(|(c, pages)| Ok((c.entry.name.clone(), pages, master(&Which::File(place.child(&c.entry.key)), &c.entry.name)?)))
-                .collect::<documents::Result<_>>()?,
-        };
-        if masters.is_empty() {
-            return Err(preview::Problem::UnknownType.into());
-        }
-        let mut ids = Vec::new();
-        for (name, pages, master) in &masters {
-            let options = Options { pages: *pages, two_sided: how.two_sided, paper: how.paper, ..Options::default() };
-            let why = match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &sender, Some(how.copies), &options) {
-                Ok(Submitted::Queued(id)) => {
-                    ids.push(id);
-                    continue;
+        let (master, pages) = match self.book(which)? {
+            None => (master(which, name)?, how.pages),
+            Some((place, chapters)) => {
+                let none = preview::Problem::UnknownType;
+                let pages = how.pages.map(|pages| printed(&chapters.iter().map(|c| (c.sizes.len(), c.prints)).collect::<Vec<_>>(), pages).ok_or(none)).transpose()?;
+                let masters = chapters
+                    .iter()
+                    .filter(|c| c.prints)
+                    .map(|c| master(&Which::File(place.child(&c.entry.key)), &c.entry.name))
+                    .collect::<documents::Result<Vec<_>>>()?;
+                if masters.is_empty() {
+                    return Err(none.into());
                 }
-                Ok(Submitted::QueueFull) => Problem::QueueFull,
-                Err(_) => Problem::Failed,
-            };
-            for id in ids {
-                let _ = self.server.spool.cancel(id);
+                (bound(&masters).ok_or(none)?, pages)
             }
-            return Err(why.into());
+        };
+        let options = Options { pages, two_sided: how.two_sided, paper: how.paper, ..Options::default() };
+        match self.server.spool.submit_with(&how.printer, master.as_slice(), name, &sender, Some(how.copies), &options) {
+            Ok(Submitted::Queued(id)) => Ok(id),
+            Ok(Submitted::QueueFull) => Err(Problem::QueueFull.into()),
+            Err(_) => Err(Problem::Failed.into()),
         }
-        Ok(ids)
     }
 
     /// Whether a document is the person's.  A sender given without a
@@ -182,5 +171,20 @@ impl Client {
             Release::WrongPassword => Err(Problem::WrongPassword),
             Release::NotHeld => Err(Problem::TooLate),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::printed;
+
+    #[test]
+    fn pages_of_what_does_not_print_are_passed_over() {
+        let book = [(2, true), (3, false), (4, true)];
+        assert_eq!(printed(&book, (1, 9)), Some((1, 6)));
+        assert_eq!(printed(&book, (2, 6)), Some((2, 3)));
+        assert_eq!(printed(&book, (3, 5)), None);
+        assert_eq!(printed(&book, (4, 40)), Some((3, 6)));
+        assert_eq!(printed(&book, (10, 12)), None);
     }
 }

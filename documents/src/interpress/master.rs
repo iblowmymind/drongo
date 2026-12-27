@@ -96,6 +96,11 @@ impl Master {
         self.0
     }
 
+    /// Adds what is written already.
+    pub fn raw(&mut self, bytes: &[u8]) {
+        self.0.extend(bytes);
+    }
+
     pub fn op(&mut self, operator: u16) {
         const LONG: u16 = 32;
         if operator < LONG {

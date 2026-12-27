@@ -458,7 +458,7 @@ fn an_interpress_master_is_printed_as_told_and_only_by_who_may_read_it() {
     };
     let (master, memo) = (store("Master", crate::preview::INTERPRESS), store("Memo", T_TEXT));
     let how = print::How { printer: VOLUME.into(), copies: 3, pages: Some((2, 4)), paper: None, two_sided: Some(true) };
-    let id = tom.print(&master, "Master", &how).unwrap()[0];
+    let id = tom.print(&master, "Master", &how).unwrap();
     let queue = tom.documents().unwrap().queue;
     assert_eq!(queue.iter().map(|d| (d.id, d.name.as_str(), d.sender.as_str())).collect::<Vec<_>>(), [(id, "Master", "Tom:Drongo:Xerox")]);
     assert_eq!(tom.print(&memo, "Memo", &how).unwrap_err(), documents::Problem::Preview(crate::preview::Problem::UnknownType));
@@ -480,7 +480,7 @@ fn a_canvas_is_shown_and_goes_to_a_printer() {
     assert_eq!(tom.page(&canvas, 1, false).unwrap().png, shown);
     assert_eq!(tom.page(&canvas, 2, false).err(), Some(documents::Problem::Preview(crate::preview::Problem::NoSuchPage)));
     let how = print::How { printer: VOLUME.into(), copies: 1, pages: None, paper: None, two_sided: None };
-    let id = tom.print(&canvas, "Two", &how).unwrap()[0];
+    let id = tom.print(&canvas, "Two", &how).unwrap();
     assert_eq!(tom.preview(id, 1, crate::print::spooler::Fineness::Screen).map(|p| p.pages).ok(), Some(1));
 }
 
@@ -501,7 +501,7 @@ fn the_small_picture_of_a_book_is_its_first_page() {
 }
 
 #[test]
-fn a_book_is_printed_a_document_at_a_time_and_its_pages_count_through() {
+fn a_book_is_printed_as_one_document_and_its_pages_count_through() {
     let s = server("book-print");
     let tom = client(&s, "Tom");
     let f = tom.files();
@@ -521,12 +521,14 @@ fn a_book_is_printed_a_document_at_a_time_and_its_pages_count_through() {
     let how = |pages| print::How { printer: VOLUME.into(), copies: 1, pages, paper: None, two_sided: None };
     assert_eq!(tom.print(&which, "Fences", &how(None)).unwrap_err(), documents::Problem::Preview(crate::preview::Problem::UnknownType), "a folder");
     f.change(&fence().child(&key), &Change { file_type: Some(4534), ..Change::default() }).unwrap();
-    let names = |ids: Vec<i64>| {
+    let sent = |pages| {
+        let id = tom.print(&which, "Fences", &how(pages)).unwrap();
         let queue = tom.documents().unwrap().queue;
-        ids.iter().map(|id| queue.iter().find(|d| d.id == *id).unwrap().name.clone()).collect::<Vec<_>>()
+        let document = queue.iter().find(|d| d.id == id).unwrap();
+        (document.name.clone(), tom.preview(id, 1, crate::print::spooler::Fineness::Screen).unwrap().pages)
     };
-    assert_eq!(names(tom.print(&which, "Fences", &how(None)).unwrap()), ["One", "Two", "Zebra"]);
-    assert_eq!(names(tom.print(&which, "Fences", &how(Some((2, 3)))).unwrap()), ["Two", "Zebra"]);
+    assert_eq!(sent(None), ("Fences".to_string(), 3));
+    assert_eq!(sent(Some((2, 3))), ("Fences".to_string(), 2));
     assert!(tom.print(&which, "Fences", &how(Some((4, 9)))).is_err());
 }
 
@@ -549,9 +551,8 @@ fn a_stack_of_cards_is_opened_and_printed_as_one_document() {
     let documents::Opened::File(crate::preview::Opened::Pages { sizes, prints: true }) = tom.open(&which).unwrap() else { panic!() };
     assert_eq!(sizes.len(), 2);
     let how = print::How { printer: VOLUME.into(), copies: 1, pages: None, paper: None, two_sided: None };
-    let ids = tom.print(&which, "Cards", &how).unwrap();
-    let queue = tom.documents().unwrap().queue;
-    assert_eq!(ids.iter().map(|id| queue.iter().find(|d| d.id == *id).unwrap().name.as_str()).collect::<Vec<_>>(), ["Cards"]);
+    let id = tom.print(&which, "Cards", &how).unwrap();
+    assert_eq!(tom.documents().unwrap().queue.iter().map(|d| (d.id, d.name.as_str())).collect::<Vec<_>>(), [(id, "Cards")]);
 }
 
 #[test]

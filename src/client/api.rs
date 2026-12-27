@@ -393,7 +393,7 @@ fn print_document(c: &Client, p: &Params) -> Answer {
         paper: given("paper").then(|| Paper::parse(p.text("paper")?).ok_or_else(|| bad("\"paper\" is no paper's name"))).transpose()?,
         two_sided: given("sides").then(|| p.text("sides").map(|s| s == "two")).transpose()?,
     };
-    Ok(json!({"ids": c.print(&p.which()?, p.text("name")?, &how)?}))
+    Ok(json!({"id": c.print(&p.which()?, p.text("name")?, &how)?}))
 }
 
 fn summary(s: &mail::Summary) -> Value {

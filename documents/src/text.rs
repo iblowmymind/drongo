@@ -1,5 +1,6 @@
 //! A document's text: one stream of characters and marks in which every
 //! block has its beginning, with the styles the characters refer to.
+use super::layout::SPACE;
 use super::xchar::Run;
 use super::zone::{Ref, Zone};
 use super::{interim, palette, xchar, word, DocumentError, Face, Result};
@@ -263,6 +264,8 @@ pub(super) struct Text {
     /// How dark each color prints, in ten thousandths.
     tones: Vec<Tone>,
     blocks: HashMap<Ref, usize>,
+    /// The frames that hang on anchors, by the place after each.
+    frames: HashMap<usize, Ref>,
 }
 
 /// How the tables tell where something is.
@@ -503,7 +506,7 @@ impl Text {
             LOOSE_SEAL if zone.is_older() => Tables::loose(&words)?,
             _ => return Err(DocumentError::NotADocument),
         };
-        let mut text = Text { form: tables.form, items: Vec::new(), listed: tables.styles.len(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new() };
+        let mut text = Text { form: tables.form, items: Vec::new(), listed: tables.styles.len(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new(), frames: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);
@@ -595,6 +598,9 @@ impl Text {
                     }
                 }
                 (CHARACTERS, _) if style == 0 => {
+                    if let (Some(Waiting { kind: ANCHOR, .. }), &[_, _, high, low, ..]) = (&mark, run) {
+                        self.frames.insert(self.items.len(), Ref(u16::from_be_bytes([high, low])));
+                    }
                     if let (Some(Waiting { style, paragraph, .. }), Some(string)) = (mark.take(), shown_by(run)) {
                         self.characters(&mut Run::OneSet(0), &zone.string(string)?, style, paragraph);
                     }
@@ -745,9 +751,18 @@ impl Text {
         self.block(block).iter().all(|i| matches!(i, Item::Mark(..) | Item::Character { code: NEW_PARAGRAPH, .. }))
     }
 
-    /// How many anchors a block ends with.
-    pub fn anchors(&self, block: Ref) -> usize {
-        self.block(block).iter().rev().take_while(|i| matches!(i, Item::Mark(Mark::Anchor | Mark::Bare, _))).count()
+    /// If the last character of a block is a space.
+    pub fn ends_with_space(&self, block: Ref) -> bool {
+        let last = self.block(block).iter().rfind(|i| matches!(i, Item::Character { .. }));
+        matches!(last, Some(Item::Character { code: SPACE, .. }))
+    }
+
+    /// The anchors a block ends with, each with the frame that hangs on it.
+    pub fn anchors(&self, block: Ref) -> Vec<Option<Ref>> {
+        let text = self.block(block);
+        let end = self.blocks.get(&block).map_or(0, |begin| begin + text.len());
+        let count = text.iter().rev().take_while(|i| matches!(i, Item::Mark(Mark::Anchor | Mark::Bare, _))).count();
+        (0..count).map(|n| self.frames.get(&(end - n)).copied()).collect()
     }
 
     /// If the last thing in a block is what an anchored frame hangs on.

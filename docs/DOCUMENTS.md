@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: documents of every version from Star 5 on, spreadsheets, record files, canvases and ViewCards open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. How a book prints was not compared yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
+**Today: documents of every version from Star 5 on, books, spreadsheets, record files, canvases and ViewCards open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -28,7 +28,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Record file (Records, List Manager, List) | S | - | S M | S R D | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
-| Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
+| Book and Shared Book | - | - | S M | S | S | S | S R P | S | S | S |
 | ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) R D P | - | S | S |
 | DocuTeam project and organization charts | - | - | - | S D | - | - | - | - | - | - |
 | Office Accessories calendar, Clock | - | - | S M | S | - | - | - | S | - | - |
@@ -169,6 +169,12 @@ Star 5.2 was run on an 8010 with its own fonts. It printed the other 539 to Dron
 On the screen the first window of each was photographed, 606 by 704 pixels of its first page: 528 are the same in every pixel. The other 11 are documents whose window opens with their structure or their marks shown, which we never show. In three of them nothing else differs; in eight the marks also move the text, so those say nothing about it. Not compared: what is further down, further to the right or on later pages.
 
 A document that was never paginated has another form of text, which is read too. It was not seen in Star.
+
+### Books
+
+A book is a folder that keeps the order of its documents, and each can be there in several versions. The newest of each is shown, one after another in the book's order, with the page numbers each document has stored; so does the workstation, whose window lists them.
+
+GVWin 2.2 prints a book as one job unless told to print separate ones: a master whose pages are those of each document's own master in turn. A shared book of ten documents in 20 versions, with charts, tables, footnotes, a table of contents and an index, was printed there and is the same as ours byte for byte. The web client prints a book the same way, and counts the pages of a choice through the whole book. What prints nothing by itself, such as a plain text, is left out. Not compared: books of ViewPoint, XWS and GVX, and one that holds other things than documents.
 
 ### ViewCards
 

@@ -61,7 +61,7 @@ pub use beside::Beside;
 pub use cards::{Cards, STACK};
 pub use canvas::{Canvas, CANVAS, COLOR_CANVAS};
 pub use draw::{Picture, View};
-pub use interpress::{Colors, Printing};
+pub use interpress::{bound, Colors, Printing};
 pub use lexicon::Lexicon;
 pub use records::{Records, BASE_VIEW, VIEW, VIEW_NUMBER};
 pub use sheet::{Purpose, Sheet, SPREADSHEET};

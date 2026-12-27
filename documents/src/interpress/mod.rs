@@ -1,6 +1,7 @@
 //! Documents as Interpress masters, written as GlobalView writes them.
 //! Unlike the screen's, all places are in micas, and text is as wide as the
 //! printer's own fonts.
+mod book;
 mod canvas;
 mod conic;
 mod dashes;
@@ -19,6 +20,7 @@ mod tests;
 mod typeface;
 mod x_imager;
 
+pub use book::bound;
 pub(super) use master::op;
 
 use super::frame::{Edge, Inside};
@@ -218,7 +220,7 @@ impl Press {
                 }
                 break;
             }
-            self.line(line, block.x, lines.len() == 1 && !block.breaks);
+            self.line(line, block.x, lines.len() == 1 && block.breaks.is_none());
         }
         Ok(())
     }

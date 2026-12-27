@@ -6,7 +6,7 @@ use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
-use super::place::{Block, Holder};
+use super::place::{Block, Break, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
 use std::collections::HashSet;
@@ -343,7 +343,7 @@ impl<'a> Layout<'a> {
             let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
-                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || self.text.form.is_viewpoint() && block.breaks || bare && !self.text.form.is_viewpoint() { End::Ended } else { End::Full };
+                end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || self.text.form.is_viewpoint() && block.breaks.is_some() || bare && !self.text.form.is_viewpoint() { End::Ended } else { End::Full };
                 // On Star the text of a frame between them is what comes next.
                 if !(matches!(self.text.form, Form::Star) && self.text.ends_with_anchor(block.at)) {
                     self.hyphened(&mut line, text.last(), self.text.after(block.at));
@@ -375,7 +375,7 @@ impl<'a> Layout<'a> {
             let ends = last && next == text.len() || runs_on && self.text.after(block.at) == Some(NEW_LINE);
             // An anchor behind a tab ends the line as well.
             let anchored = matches!(text[next - 1].code, TAB | PARAGRAPH_TAB) && matches!(self.text.block(block.at), [.., Item::Mark(Mark::Anchor | Mark::Bare, _)]);
-            let open = ends && !block.breaks && text[next - 1].code != NEW_LINE && !anchored;
+            let open = ends && (block.breaks.is_none() || block.breaks == Some(Break::Moved) && !bare) && text[next - 1].code != NEW_LINE && !anchored;
             // A new line at the end of a paragraph leaves an empty one, which
             // has the new line's look.
             let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
@@ -410,7 +410,7 @@ impl<'a> Layout<'a> {
             lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper, form: self.text.form });
             y += height;
             if leaves {
-                let open = !block.breaks && next == text.len();
+                let open = block.breaks.is_none() && next == text.len();
                 let mut empty = self.empty(block, paragraph, y, hung, if open { End::Open } else { End::Ended });
                 empty.paper.looks = self.looks(&[], &text, shown..next);
                 lines.push(empty);
@@ -424,7 +424,7 @@ impl<'a> Layout<'a> {
             at = next;
         }
         // ViewPoint puts out the line between the new lines of two blocks.
-        if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint() && !block.breaks, lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
+        if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint() && block.breaks.is_none(), lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
             let mut empty = self.empty(block, self.paragraph(last)?, y, hung, End::Full);
             if matches!(self.text.form, Form::Star) {
                 empty.paper.looks = self.looks(&[], std::slice::from_ref(last), 0..1);
@@ -435,8 +435,14 @@ impl<'a> Layout<'a> {
         if let (Form::Star, true, true, Some(last)) = (self.text.form, lines.len() + 1 == block.lines, self.text.ends_with_anchor(block.at), text.last()) {
             lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Ended));
         }
-        // Two anchors that ask for a new page have a line of their own.
-        if let (true, [.., Item::Mark(Mark::Anchor | Mark::Bare, _), Item::Mark(Mark::Anchor | Mark::Bare, _)], Some(last)) = (block.breaks && lines.len() + 1 == block.lines, self.text.block(block.at), text.last()) {
+        // Two anchors that ask for a new page have a line of their own, and so
+        // has one whose frame is on the next page.
+        let least = match block.breaks {
+            None => usize::MAX,
+            Some(Break::Asked) => 2,
+            Some(Break::Moved) => 1,
+        };
+        if let (true, Some(last)) = (lines.len() + 1 == block.lines && self.text.anchors(block.at).len() >= least, text.last()) {
             lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Full));
         }
         let height = y - block.y - block.top;
