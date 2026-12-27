@@ -270,6 +270,11 @@ impl Item {
     pub fn application(&self) -> bool {
         matches!(&self.source, Source::Server(e) | Source::Floppy(e, _) if e.is_directory && e.file_type == Some(file_types::APPLICATION))
     }
+
+    /// A book of a volume.
+    pub fn book(&self) -> bool {
+        matches!(&self.source, Source::Server(e) if e.is_directory && e.file_type.is_some_and(|t| file_types::BOOKS.contains(&t)))
+    }
 }
 
 /// An entry of a server folder; `top` when it is a volume's drawer.
@@ -1646,6 +1651,10 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         if ui.add_enabled(item.folder || preview::readable(item), egui::Button::new(t!("file-manager-open"))).clicked() {
             open_item(st, side, item);
         }
+        // A book opens as a folder, and is read as a whole.
+        if item.book() && ui.button(t!("file-manager-read")).clicked() {
+            read_item(st, side, item);
+        }
         ui.separator();
         let can_cut = st.pane(side).place.fixed().is_none();
         if ui.add_enabled(can_cut, egui::Button::new(t!("file-manager-cut"))).clicked() {
@@ -1714,10 +1723,14 @@ fn open_item(st: &mut State, side: Side, item: &Item) {
     if let Some(place) = place.opened(item) {
         st.pane_mut(side).go(place);
     } else if preview::readable(item) {
-        let reading = preview::Reading::new(side, place, item);
-        st.pane_mut(side).error = reading.as_ref().err().cloned();
-        st.reading = reading.ok();
+        read_item(st, side, item);
     }
+}
+
+fn read_item(st: &mut State, side: Side, item: &Item) {
+    let reading = preview::Reading::new(side, st.pane(side).place.clone(), item);
+    st.pane_mut(side).error = reading.as_ref().err().cloned();
+    st.reading = reading.ok();
 }
 
 /// Ask before deleting the selection of a server pane.

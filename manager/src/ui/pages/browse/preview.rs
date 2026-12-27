@@ -14,6 +14,7 @@ pub struct Reading {
     side: Side,
     place: Place,
     name: String,
+    book: bool,
     params: Value,
     fetch: Fetch<Preview>,
     open: Option<Open>,
@@ -49,7 +50,7 @@ impl Reading {
             (Source::Server(_), Place::Server { volume, path }) => server_params(volume, path, item),
             (Source::Server(_), Place::Host(_) | Place::Floppy { .. }) => return Err(t!("file-manager-preview-none", name = item.name)),
         };
-        Ok(Reading { side, place, name: item.name.clone(), params, fetch: Fetch::default(), open: None })
+        Ok(Reading { side, place, name: item.name.clone(), book: item.book(), params, fetch: Fetch::default(), open: None })
     }
 
     /// What is being opened, until it is.
@@ -105,6 +106,7 @@ fn opened(here: &mut Here, r: &mut Reading) -> Result<Option<Open>, String> {
     Ok(Some(match shown {
         Previewed::Text { text } => Open::Text(Box::new(Plain::new(text))),
         Previewed::Picture { picture } => pages(Viewer::new(Kind::Picture, [picture])),
+        Previewed::Pages { pages: sizes } if r.book => pages(Viewer::book(sizes)),
         Previewed::Pages { pages: sizes } => pages(Viewer::new(Kind::Pages, sizes)),
     }))
 }

@@ -14,7 +14,6 @@ use crate::xns::filing::{position, serial};
 use crate::xns::filing::tree::{Child, Node, Tree, User};
 use crate::xns::filing::{AccessProblem, Fail, HandleProblem, InsertionProblem, SpaceProblem};
 use crate::xns::spool::Spool;
-use std::collections::HashMap;
 
 /// The attribute GlobalView keeps an icon's place in: how far its left is
 /// from the right of the desktop and its top from the bottom, in pixels,
@@ -311,16 +310,9 @@ impl Files<'_> {
         for e in self.list(place)? {
             let child = tree.children(&dir).into_iter().find(|c| c.host == e.key);
             let stands = tree.child_node(&dir, &e.key).and_then(|n| self.local.attribute(&n, fa::POSITION, child.as_ref()));
-            all.push((stands.and_then(|v| position::words(&v).map(<[u16]>::to_vec)), e));
+            all.push((stands.and_then(|v| position::words(&v).map(<[u16]>::to_vec)), e.name.clone(), e.version, e));
         }
-        let newest: HashMap<String, u16> = all.iter().fold(HashMap::new(), |mut m, (_, e)| {
-            let v = m.entry(e.name.to_lowercase()).or_default();
-            *v = e.version.max(*v);
-            m
-        });
-        all.retain(|(_, e)| newest.get(&e.name.to_lowercase()) == Some(&e.version));
-        all.sort_by(|(a, _), (b, _)| a.cmp(b));
-        Ok(all.into_iter().map(|(_, e)| e).collect())
+        Ok(crate::preview::chapters(all))
     }
 
     /// Every drawer of a volume, also those the person has no access to, as

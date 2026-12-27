@@ -111,6 +111,7 @@ file-manager-selection = { $kind ->
 ## An entry's menu
 
 file-manager-open = Open
+file-manager-read = Read
 file-manager-copy-to-other-side = Copy to the Other Side
 file-manager-move-to-other-side = Move to the Other Side
 file-manager-copy-name = Copy Name

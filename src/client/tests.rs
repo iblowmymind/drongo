@@ -467,16 +467,13 @@ fn an_interpress_master_is_printed_as_told_and_only_by_who_may_read_it() {
     assert_eq!(tom.print(&master, "Master", &nowhere).unwrap_err(), documents::Problem::Print(print::Problem::NotFound));
 }
 
-/// A canvas of two dots, the left one black.
-const CANVAS_OF_TWO: &[u8] = b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\x66\xC4\x04\0\x01\x0B\xB8\xA0\xB5\x0F\xA2\xA1\x1B\x0F\xA2\x0F\xA1\xC9\x08\0\x01\0\x02\x80\0\0\0\xA0\x67";
-
 #[test]
 fn a_canvas_is_shown_and_goes_to_a_printer() {
     let s = server("canvas");
     let tom = client(&s, "Tom");
     let f = tom.files();
     let mut up = f.upload(&fence()).unwrap();
-    up.write(CANVAS_OF_TWO).unwrap();
+    up.write(crate::preview::CANVAS_OF_TWO).unwrap();
     let canvas = documents::Which::File(fence().child(&f.store(up, "Two", xerox_documents::CANVAS).unwrap().key));
     assert_eq!(tom.open(&canvas).unwrap(), documents::Opened::File(crate::preview::Opened::Pages { sizes: vec![(2, 1)], prints: true }));
     let shown = crate::print::spooler::picture(2, 1, |x, _| [if x == 0 { 0 } else { 255 }; 3]);
@@ -516,10 +513,10 @@ fn a_book_is_printed_a_document_at_a_time_and_its_pages_count_through() {
         f.store(up, name, file_type).unwrap();
     };
     for name in ["One", "Two"] {
-        store(name, xerox_documents::CANVAS, CANVAS_OF_TWO);
+        store(name, xerox_documents::CANVAS, crate::preview::CANVAS_OF_TWO);
     }
     store("Words", T_TEXT, b"Not printed");
-    store("Zebra", xerox_documents::CANVAS, CANVAS_OF_TWO);
+    store("Zebra", xerox_documents::CANVAS, crate::preview::CANVAS_OF_TWO);
     let which = documents::Which::File(book);
     let how = |pages| print::How { printer: VOLUME.into(), copies: 1, pages, paper: None, two_sided: None };
     assert_eq!(tom.print(&which, "Fences", &how(None)).unwrap_err(), documents::Problem::Preview(crate::preview::Problem::UnknownType), "a folder");

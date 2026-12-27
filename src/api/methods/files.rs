@@ -15,7 +15,7 @@ use crate::chs::Name;
 use crate::floppy::incomplete;
 use crate::floppy::parts::{Contents as PartContents, Mismatch, Parts};
 use crate::pcfa::{self, Item};
-use crate::preview::{Contents, Problem};
+use crate::preview::{self, Contents, Problem, BOOKS};
 use crate::store::Share;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::serial;
@@ -226,20 +226,30 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
         Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), payload(c, "data")?, Beside::default())
     } else {
         let (d, parts) = open(c)?;
-        let (_, entry) = walk(&d, &parts)?;
-        let entry = entry.filter(|e| !e.is_dir).ok_or_else(|| not(Problem::UnknownType))?;
+        let (node, entry) = walk(&d, &parts)?;
+        let entry = entry.filter(|e| !e.is_dir || e.meta.file_type.is_some_and(|t| BOOKS.contains(&t))).ok_or_else(|| not(Problem::UnknownType))?;
         let read = |entry: &Child| {
             if entry.size > MAX_PAYLOAD as u64 {
                 return Err(not(Problem::TooLarge));
             }
             std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&entry.name()))))
         };
+        let contents = |entry: &Child| Ok::<_, Fault>(Contents::of(entry.meta.file_type.unwrap_or(fa::T_UNSPECIFIED), read(entry)?, Beside::read(|number| entry.meta.extra.get(&number).cloned())));
         match (entry.meta.file_type, parts.split_last()) {
+            _ if entry.is_dir => {
+                let all = d.tree.children(&node).into_iter().filter(|e| !e.is_dir);
+                let all = all.map(|e| (e.position().map(<[u16]>::to_vec), String::from_utf8_lossy(&e.name()).into_owned(), e.version(), e)).collect();
+                let all = preview::chapters(all);
+                if all.iter().map(|e| e.size).sum::<u64>() > MAX_PAYLOAD as u64 {
+                    return Err(not(Problem::TooLarge));
+                }
+                Contents::book(all.iter().filter_map(|e| contents(e).ok()?.ok()), c.server)
+            }
             (Some(VIEW), Some((_, folder))) => {
                 let base = d.tree.children(&walk(&d, folder)?.0).into_iter().find(|e| e.meta.file_type == Some(BASE_VIEW)).ok_or_else(|| refused("The record file has no Base View."))?;
                 Contents::view(read(&base)?, entry.meta.extra.get(&VIEW_NUMBER).cloned())
             }
-            (file_type, _) => Contents::of(file_type.unwrap_or(fa::T_UNSPECIFIED), read(&entry)?, Beside::read(|number| entry.meta.extra.get(&number).cloned())),
+            _ => contents(&entry)?,
         }
     }.map_err(not)?;
     let mut answer = contents.open(c.server).map_err(not)?.json();

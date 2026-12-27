@@ -3,15 +3,12 @@
 
 use super::files::{self, Entry, Kind, Place};
 use super::{letters, mail, print, Client};
-use crate::preview::{self, Contents, Page, PageSize};
+use crate::preview::{self, BOOKS, Contents, Page, PageSize};
 use crate::print::text::Texts;
 use crate::xns::xchar;
 use xerox_documents::icon::Dot;
 use xerox_documents::{Beside, BASE_VIEW, VIEW, VIEW_NUMBER};
 
-/// Books and shared books of ViewPoint and of GlobalView, and the shared
-/// ones as they stand in a drawer.
-const BOOKS: [u32; 5] = [4444, 4534, 4531, 5152, 5640];
 /// In baskets, without new mail and with it.
 const IN_BASKETS: [u32; 3] = [4225, 4355, 4416];
 

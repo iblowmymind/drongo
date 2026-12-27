@@ -111,7 +111,7 @@ fn damaged_and_cut_files_are_refused_and_never_panic() {
 #[test]
 fn the_files_opened_longest_ago_are_let_go() {
     let kept = Kept::default();
-    let add = |n: usize| kept.add(Contents { kind: Kind::Text, data: vec![b'x'; n], beside: Beside::default() }).unwrap();
+    let add = |n: usize| kept.add(Contents { kind: Kind::Text, data: vec![b'x'; n], beside: Beside::default(), chapters: Vec::new() }).unwrap();
     let first = add(1);
     let second = add(1);
     let more: Vec<String> = (2..MOST_KEPT).map(|_| add(1)).collect();

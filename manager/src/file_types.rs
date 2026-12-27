@@ -330,6 +330,9 @@ pub const APPLICATION: u64 = 4387;
 /// The types the desktop opens to show what is inside (ShowInsides).
 pub const CONTAINERS: &[u64] = &[1, 4355, 4416, 4417, 6277, 4444, 4534, 4386, 4551, 4552, 4553, 4398, 4368, 4473, 4535, 4547];
 
+/// Books and shared books, which the server shows whole.
+pub const BOOKS: &[u64] = &[4444, 4534, 4531, 5152, 5640];
+
 /// A type's name in the language shown, or its number when it has none.
 pub fn name(t: u64) -> String {
     NAMES.iter().find(|(n, _)| *n == t).map_or_else(|| t.to_string(), |(_, id)| crate::i18n::text(id, None))

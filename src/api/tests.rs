@@ -610,6 +610,33 @@ fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
 }
 
 #[test]
+fn a_book_is_looked_at_as_the_pages_of_all_it_holds_in_its_own_order() {
+    use crate::api::methods::more::base64;
+    let s = server("book-preview");
+    let admin = caller("Admin", Scope::Admin);
+    let ask = |method: &str, params: Value| call(&s, &admin, method, params);
+    ask("fs.volume.create", json!({"name": "Vol"}));
+    ask("fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    ask("fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": "Guide"}));
+    let put = |name: &str, file_type: u32, data: &[u8]| ask("fs.file.put", json!({"volume": "Vol", "path": "Ada/Guide", "name": name, "data": base64(data), "type": file_type}));
+    put("Two", xerox_documents::CANVAS, crate::preview::CANVAS_OF_TWO);
+    put("Notes", 2, b"not a page");
+    put("Two", xerox_documents::CANVAS, crate::preview::CANVAS_OF_TWO);
+    put("Zebra", crate::preview::INTERPRESS, &crate::print::pages::test_pattern("Alignment Grid").unwrap());
+    let book = json!({"volume": "Vol", "path": "Ada/Guide"});
+    assert_eq!(ask("fs.file.preview", book.clone())["error"]["message"], "There is no preview of this kind of file.", "a folder");
+    ask("fs.file.attributes.set", json!({"volume": "Vol", "path": "Ada/Guide", "type": 4534}));
+    let shown = ask("fs.file.preview", book);
+    assert_eq!(shown["result"]["pages"], json!([[2, 1], [612, 792]]), "the newest Two and Zebra: {shown}");
+    let page = |page: usize| ask("fs.preview.page", json!({"id": shown["result"]["id"], "page": page}));
+    assert_eq!((&page(1)["result"]["page"], &page(2)["result"]["page"], &page(2)["result"]["pages"]), (&json!(1), &json!(2), &json!(2)));
+    assert_ne!(page(1)["result"]["png"], page(2)["result"]["png"]);
+    assert_eq!(page(3)["error"]["message"], "There is no such page.");
+    let said = ask("fs.preview.text", json!({"id": shown["result"]["id"], "page": 2}));
+    assert_eq!((&said["result"]["pages"], &said["result"]["texts"][0][0]["text"]), (&json!([[2.0, 1.0], [612.0, 792.0]]), &json!("Alignment Grid")), "{said}");
+}
+
+#[test]
 fn a_file_of_a_volume_or_one_that_is_sent_is_opened_to_look_at() {
     use crate::api::methods::more::{base64, unbase64};
     let s = server("previews");

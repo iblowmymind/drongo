@@ -20,7 +20,7 @@ use crate::print::text::Texts;
 use crate::server::Server;
 use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
 use xerox_documents::{x860, Beside, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, BASE_VIEW, CANVAS, COLOR_CANVAS, SPREADSHEET};
 
@@ -28,6 +28,9 @@ use xerox_documents::{x860, Beside, Canvas, Document, DocumentError, Picture, Pr
 pub const DOCUMENT: u32 = 4353;
 pub const INTERPRESS: u32 = 4361;
 pub const MAIL_NOTE: u32 = 4;
+/// Books and shared books of ViewPoint and of GlobalView, and the shared
+/// ones as they stand in a drawer.
+pub const BOOKS: [u32; 5] = [4444, 4534, 4531, 5152, 5640];
 /// What an Interpress master starts with.
 const MASTER: &[u8] = b"Interpress/Xerox/";
 /// The most text shown, in bytes.
@@ -105,6 +108,8 @@ pub enum Kind {
     /// A PNG or a JPEG of this size.
     Picture(PageSize),
     Text,
+    /// What a book holds, one after another.
+    Book,
 }
 
 impl Kind {
@@ -280,9 +285,65 @@ pub struct Contents {
     data: Vec<u8>,
     /// What a document's software keeps beside it.
     beside: Beside,
+    /// The documents of a book, each with its pages counted.
+    chapters: Vec<(Contents, usize)>,
+}
+
+/// What a book shows of all it holds, each with its position, its name and
+/// its version: the newest version of each, in the book's own order. The
+/// workstation keeps the order as Filing positions.
+pub fn chapters<T>(mut all: Vec<(Option<Vec<u16>>, String, u16, T)>) -> Vec<T> {
+    let mut newest: HashMap<String, u16> = HashMap::new();
+    for (_, name, version, _) in &mut all {
+        *name = name.to_lowercase();
+        let last = newest.entry(name.clone()).or_default();
+        *last = (*version).max(*last);
+    }
+    all.retain(|(_, name, version, _)| newest.get(name) == Some(version));
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    all.into_iter().map(|(.., of)| of).collect()
 }
 
 impl Contents {
+    /// Of a book, by what it holds in order. What has no pages is left out.
+    pub fn book(all: impl Iterator<Item = Contents>, server: &Server) -> Result<Contents> {
+        let pages = |c: Contents| match c.open(server) {
+            Ok(Opened::Pages { sizes, .. }) => Some((c, sizes.len())),
+            Ok(Opened::Picture(_) | Opened::Text(_)) | Err(_) => None,
+        };
+        let chapters: Vec<_> = all.filter_map(pages).collect();
+        if chapters.is_empty() {
+            return Err(Problem::UnknownType);
+        }
+        Ok(Contents { kind: Kind::Book, data: Vec::new(), beside: Beside::default(), chapters })
+    }
+
+    /// The document of a book that page `page` is of, and which of its own
+    /// it is.
+    fn chapter(&self, mut page: usize) -> Result<(&Contents, usize)> {
+        for (chapter, pages) in &self.chapters {
+            if page <= *pages {
+                return Ok((chapter, page));
+            }
+            page -= pages;
+        }
+        Err(Problem::NoSuchPage)
+    }
+
+    fn book_sizes(&self, server: &Server) -> Result<Vec<PageSize>> {
+        let mut all = Vec::new();
+        for (chapter, _) in &self.chapters {
+            if let Opened::Pages { sizes, .. } = chapter.open(server)? {
+                all.extend(sizes);
+            }
+        }
+        Ok(all)
+    }
+
+    fn bytes(&self) -> usize {
+        self.data.len() + self.chapters.iter().map(|(c, _)| c.data.len()).sum::<usize>()
+    }
+
     /// Of a file of this type; one wrapped for PC File Access is what is in
     /// it.
     pub fn of(file_type: u32, data: Vec<u8>, beside: Beside) -> Result<Contents> {
@@ -294,7 +355,7 @@ impl Contents {
             },
             Err(_) => (file_type, data, beside),
         };
-        Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data, beside })
+        Ok(Contents { kind: Kind::of(file_type, &data).ok_or(Problem::UnknownType)?, data, beside, chapters: Vec::new() })
     }
 
     /// Of a view of a record file, whose own file is empty: the Base View's
@@ -302,7 +363,7 @@ impl Contents {
     /// [`xerox_documents::VIEW_NUMBER`].
     pub fn view(base_view: Vec<u8>, number: Option<Vec<u16>>) -> Result<Contents> {
         let view = number.and_then(|words| words.first().copied()).ok_or(Problem::Damaged)?.into();
-        Ok(Contents { kind: Kind::Records { view }, data: base_view, beside: Beside::default() })
+        Ok(Contents { kind: Kind::Records { view }, data: base_view, beside: Beside::default(), chapters: Vec::new() })
     }
 
     fn document(&self) -> Result<Document> {
@@ -338,6 +399,7 @@ impl Contents {
             Kind::Picture((w, h)) if w.max(h) > MAX_SIDE => Err(Problem::TooLarge),
             Kind::Picture(size) => Ok(Opened::Picture(size)),
             Kind::Text => Ok(Opened::Text(text(&self.data))),
+            Kind::Book => Ok(Opened::Pages { sizes: self.book_sizes(server)?, prints: false }),
         }
     }
 
@@ -349,7 +411,7 @@ impl Contents {
             Kind::Canvas => Ok(Canvas::open(&self.data)?.interpress(printing)),
             Kind::Spreadsheet => Ok(Sheet::read(&self.data, Purpose::Paper)?.interpress(&server.web.fonts.resources().fonts)),
             Kind::Records { view } => Ok(Records::read(&self.data)?.interpress(&server.web.fonts.resources().fonts, view)?),
-            Kind::Document860 | Kind::Picture(_) | Kind::Text => Err(Problem::UnknownType),
+            Kind::Document860 | Kind::Picture(_) | Kind::Text | Kind::Book => Err(Problem::UnknownType),
         }
     }
 
@@ -372,6 +434,10 @@ impl Contents {
             Kind::Interpress => {
                 let v = server.spool.preview_master(&self.data, page)?;
                 Ok(Page { page, pages: v.pages, png: v.png })
+            }
+            Kind::Book => {
+                let (chapter, of) = self.chapter(page)?;
+                Ok(Page { page, pages: self.chapters.iter().map(|(_, n)| n).sum(), ..chapter.page(server, of, small)? })
             }
             Kind::Picture(_) if page == 1 => Ok(Page { page, pages: 1, png: self.data.clone() }),
             Kind::Canvas | Kind::Spreadsheet | Kind::Records { .. } | Kind::Picture(_) | Kind::Text => Err(Problem::NoSuchPage),
@@ -407,6 +473,11 @@ impl Contents {
             }
             Kind::Picture(size) => Texts::from(vec![points(size)], page, |_| Vec::new()),
             Kind::Text => None,
+            // As far as its document goes.
+            Kind::Book => {
+                let (chapter, of) = self.chapter(page)?;
+                Some(Texts { pages: self.book_sizes(server)?.into_iter().map(points).collect(), ..chapter.text(server, of)? })
+            }
         };
         texts.ok_or(Problem::NoSuchPage)
     }
@@ -427,7 +498,7 @@ impl Kept {
         let id: String = crate::prefix::secret::random::<16>()?.iter().map(|b| format!("{b:02x}")).collect();
         let mut all = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         all.push_back((id.clone(), Arc::new(contents)));
-        while all.len() > MOST_KEPT || (all.len() > 1 && all.iter().map(|(_, c)| c.data.len()).sum::<usize>() > MOST_BYTES) {
+        while all.len() > MOST_KEPT || (all.len() > 1 && all.iter().map(|(_, c)| c.bytes()).sum::<usize>() > MOST_BYTES) {
             all.pop_front();
         }
         Ok(id)
@@ -443,6 +514,10 @@ impl Kept {
         Some(contents)
     }
 }
+
+/// A canvas of two dots, the left one black.
+#[cfg(test)]
+pub const CANVAS_OF_TWO: &[u8] = b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\x66\xC4\x04\0\x01\x0B\xB8\xA0\xB5\x0F\xA2\xA1\x1B\x0F\xA2\x0F\xA1\xC9\x08\0\x01\0\x02\x80\0\0\0\xA0\x67";
 
 #[cfg(test)]
 mod tests;
