@@ -5,7 +5,7 @@ use super::accent::{self, Both, Letter, Places};
 use super::breaks;
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
@@ -14,7 +14,7 @@ use std::collections::HashSet;
 pub(super) const SPACE: u16 = 0x20;
 const HYPHEN: u16 = 0x2D;
 /// Shows, as a hyphen, only at the end of a line.
-const SOFT_HYPHEN: u16 = 0xEF23;
+pub(super) const SOFT_HYPHEN: u16 = 0xEF23;
 /// What stands around the contents of a field.
 const FIELD_BEGIN: u16 = 0x8E;
 const FIELD_END: u16 = 0x8F;
@@ -23,7 +23,7 @@ const MARK: u16 = 0x87;
 const FIRST_DIRECTION: u16 = 0xE0FC;
 const LAST_DIRECTION: u16 = 0xE0FE;
 /// A hyphen no line ends at.
-const FAST_HYPHEN: u16 = 0xEF22;
+pub(super) const FAST_HYPHEN: u16 = 0xEF22;
 pub(super) const POINT: u16 = 0x2E;
 /// What the keyboard's hyphen is shown and measured by.
 const SHOWN_HYPHEN: u16 = 0x213E;
@@ -81,6 +81,8 @@ pub(super) enum Role {
     Tab { dots: bool },
     /// One of those dots, after the line's own characters.
     Dot,
+    /// A box that stands for a link. Paper has only its room, at the line's end.
+    Link,
 }
 
 /// A character of a block, still to be placed.
@@ -91,7 +93,7 @@ struct Character {
     paragraph: u16,
     fresh: bool,
     /// Whether a mark, as of a field or an anchor, stands before it.
-    marked: bool,
+    marked: Option<Mark>,
     stands: Stands,
 }
 
@@ -151,10 +153,12 @@ pub(super) struct Look {
     pub face: Face,
     /// Pixels it is raised above the line.
     pub raised: i32,
-    /// If a page of the text's segment begins with it.
+    /// If a page of the text's segment begins with it, on Star any run.
     pub fresh: bool,
     /// If lines go under it or through it.
     pub ruled: bool,
+    /// Whether one goes under it and one through it, which Star has with the font.
+    pub rules: [bool; 2],
     pub language: u16,
 }
 
@@ -227,17 +231,6 @@ impl Block {
     }
 }
 
-/// Micas in a thousand points.
-const MICAS: i32 = 35_277;
-
-fn micas(points: i32) -> i32 {
-    (i64::from(points) * i64::from(MICAS) / 1000) as i32
-}
-
-fn points(micas: i32) -> i32 {
-    (i64::from(micas) * 1000 / i64::from(MICAS)) as i32
-}
-
 /// Micas and pixels from the left limit.
 #[derive(Clone, Copy, Default)]
 struct Along {
@@ -246,9 +239,22 @@ struct Along {
 }
 
 /// How wide the box is that stands for a character no font has.
-fn missing(style: &Style) -> i32 {
+pub(super) fn missing(style: &Style) -> i32 {
     i32::from(style.face.size) / 2 + 2
 }
+
+/// Whether Star's screen spreads a character of a full line as it does a
+/// space: one of the sets that Japanese is written in.
+fn spread(code: u16) -> bool {
+    match (code >> 8, code & 0xFF) {
+        (0x21, code) => matches!(code, 33..=60 | 86..=89),
+        (0x24 | 0x25 | 0x74 | 0x30..=0xDF, code) => code < 0xFF,
+        _ => false,
+    }
+}
+
+/// How wide the box of a link is.
+pub(super) const LINK_WIDTH: i32 = 16;
 
 /// The keyboard's hyphen and dollar are shown by other characters, and so is
 /// the hyphen no line ends at.
@@ -327,49 +333,70 @@ impl<'a> Layout<'a> {
             let paragraph = self.paragraph(&text[at])?;
             let first = text[at].code == NEW_PARAGRAPH;
             let limits = block.limits(paragraph);
-            let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
+            let start = self.micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
             let (mut line, next, mut end) = self.line(&text, at, paragraph, limits, &mut hung)?;
             let bare = first && next == at + 1;
+            let lost = line.is_empty() && end == End::Full;
             // A block counts one line more than its text fills when only an
             // anchor is left for its last line, after a space.
-            let anchors_follow = lines.len() + 2 == block.lines && self.text.ends_with_anchor(block.at) && text.last().is_some_and(|c| c.code == SPACE);
+            let anchors_follow = !matches!(self.text.form, Form::Star) && lines.len() + 2 == block.lines && self.text.ends_with_anchor(block.at) && text.last().is_some_and(|c| c.code == SPACE);
             let runs_on = block.flows && next == text.len() && (anchors_follow || self.text.runs_on(block.at));
             if runs_on {
                 // The next block's first character can be the new line that ends this one.
                 end = if self.text.after(block.at) == Some(NEW_LINE) || text.last().is_some_and(|c| c.code == NEW_LINE) || self.text.form.is_viewpoint() && block.breaks || bare && !self.text.form.is_viewpoint() { End::Ended } else { End::Full };
-                self.hyphened(&mut line, text.last(), self.text.after(block.at));
+                // On Star the text of a frame between them is what comes next.
+                if !(matches!(self.text.form, Form::Star) && self.text.ends_with_anchor(block.at)) {
+                    self.hyphened(&mut line, text.last(), self.text.after(block.at));
+                }
                 // Spaces on both sides of an anchor are not at the line's end.
                 let parted = self.text.ends_with_anchor(block.at) && self.text.after(block.at) == Some(SPACE);
                 if end == End::Full && !parted && !self.text.form.is_viewpoint() {
                     line = Self::trimmed(line, 2);
                 }
             }
-            if self.text.form.is_viewpoint() && next == text.len() && text[next - 1].code != NEW_LINE && matches!(self.text.block(block.at), [.., Item::Character { .. }]) {
+            // Star keeps the spaces of the last line if it has only one or two
+            // characters, or no more than one without them. Marks count too, and so
+            // does the new line before it.
+            let spaces = text[at..next].iter().rev().take(2).take_while(|c| c.code == SPACE).count();
+            let count = usize::from(at > 0 && text[at - 1].code == NEW_LINE) + text[at..next].iter().map(|c| 1 + usize::from(c.marked.is_some())).sum::<usize>();
+            let few = matches!(self.text.form, Form::Star) && (count <= 2 || count - spaces <= 1);
+            if self.text.form.is_viewpoint() && !few && next == text.len() && text[next - 1].code != NEW_LINE && matches!(self.text.block(block.at), [.., Item::Character { .. }]) {
                 line = Self::trimmed(line, self.passed(&text, next));
             }
             if text.get(next).is_some_and(|c| c.code == NEW_PARAGRAPH) {
                 hung = None;
             }
-            let last = !runs_on && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
+            // On Star a line that only its last spaces fill is full, even if
+            // nothing else of its paragraph is left.
+            let filled = matches!(self.text.form, Form::Star) && end == End::Full && next < text.len();
+            let last = !runs_on && !filled && text.get(next).is_none_or(|c| c.code == NEW_PARAGRAPH);
             let end = if last { End::Ended } else { end };
             // Only what comes after the block tells that its paragraph has ended.
             let ends = last && next == text.len() || runs_on && self.text.after(block.at) == Some(NEW_LINE);
             // An anchor behind a tab ends the line as well.
-            let anchored = matches!(text[next - 1].code, TAB | PARAGRAPH_TAB) && matches!(self.text.block(block.at), [.., Item::Mark(Mark::Anchor, _)]);
+            let anchored = matches!(text[next - 1].code, TAB | PARAGRAPH_TAB) && matches!(self.text.block(block.at), [.., Item::Mark(Mark::Anchor | Mark::Bare, _)]);
             let open = ends && !block.breaks && text[next - 1].code != NEW_LINE && !anchored;
             // A new line at the end of a paragraph leaves an empty one, which
             // has the new line's look.
             let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
             let shown = if leaves { next - 1 } else { next };
-            let mut paper = Paper { looks: self.looks(&line, &text, at..shown), ..Self::printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
+            // On Star a new line begins the line it makes.
+            let went = if matches!(self.text.form, Form::Star) {
+                let is_new_line = |at: usize| usize::from(text[at].code == NEW_LINE);
+                let from = at - at.checked_sub(1).map_or(0, is_new_line);
+                if lost { from..from } else { from..next - is_new_line(next - 1) }
+            } else {
+                at..shown
+            };
+            let mut paper = Paper { looks: self.looks(&line, &text, went), ..self.printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
             // ViewPoint makes a full line without spaces as wide as its room.
             if let (true, true, End::Full, Some(width), None, Some(last)) = (self.text.form.is_viewpoint(), paragraph.justified, end, paper.width.as_mut(), paper.spaces, line.last()) {
-                *width += (micas(limits.right) - last.paper).max(0);
+                *width += (self.micas(limits.right) - last.paper).max(0);
             }
             // A word between a tab and the line's end is as wide as its room.
             let tabbed = line.iter().any(|c| matches!(c.role, Role::Tab { .. }));
             if let (End::Full, Some(width), None, SPACE, Some(last @ Placed { role: Role::Text, .. })) = (end, paper.width.as_mut().filter(|_| tabbed), paper.spaces, text[next - 1].code, line.last()) {
-                *width += (micas(limits.right) - last.paper).max(0);
+                *width += (self.micas(limits.right) - last.paper).max(0);
             }
             self.align(&mut line, paragraph, limits.right, end);
             let dots = self.dots(&line);
@@ -389,17 +416,27 @@ impl<'a> Layout<'a> {
                 lines.push(empty);
                 y += height;
             }
-            if last {
+            // There is none after an empty line with a bare anchor.
+            let bare = leaves && text.get(next).is_some_and(|c| c.marked == Some(Mark::Bare));
+            if last && !bare {
                 y += paragraph.after;
             }
             at = next;
         }
         // ViewPoint puts out the line between the new lines of two blocks.
         if let (true, true, Some(NEW_LINE), Some(last @ Character { code: NEW_LINE, .. })) = (self.text.form.is_viewpoint() && !block.breaks, lines.len() + 1 == block.lines, self.text.after(block.at), text.last()) {
-            lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Full));
+            let mut empty = self.empty(block, self.paragraph(last)?, y, hung, End::Full);
+            if matches!(self.text.form, Form::Star) {
+                empty.paper.looks = self.looks(&[], std::slice::from_ref(last), 0..1);
+            }
+            lines.push(empty);
+        }
+        // On Star an anchor behind a full line has one, too.
+        if let (Form::Star, true, true, Some(last)) = (self.text.form, lines.len() + 1 == block.lines, self.text.ends_with_anchor(block.at), text.last()) {
+            lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Ended));
         }
         // Two anchors that ask for a new page have a line of their own.
-        if let (true, [.., Item::Mark(Mark::Anchor, _), Item::Mark(Mark::Anchor, _)], Some(last)) = (block.breaks && lines.len() + 1 == block.lines, self.text.block(block.at), text.last()) {
+        if let (true, [.., Item::Mark(Mark::Anchor | Mark::Bare, _), Item::Mark(Mark::Anchor | Mark::Bare, _)], Some(last)) = (block.breaks && lines.len() + 1 == block.lines, self.text.block(block.at), text.last()) {
             lines.push(self.empty(block, self.paragraph(last)?, y, hung, End::Full));
         }
         let height = y - block.y - block.top;
@@ -420,18 +457,21 @@ impl<'a> Layout<'a> {
     /// A line with nothing in it.
     fn empty(&self, block: &Block, paragraph: &Paragraph, y: i32, hung: Option<Along>, end: End) -> Line<'a> {
         let limits = block.limits(paragraph);
-        let start = micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
+        let start = self.micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
         let height = paragraph.line_height;
-        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: Self::printed(&[], start, paragraph, limits.right, end), form: self.text.form }
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: self.printed(&[], start, paragraph, limits.right, end), form: self.text.form }
     }
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {
         let (face, raised) = self.placed(style);
-        Look { before, face, raised, fresh, ruled: style.underline != Underline::None || style.strikeout, language: style.language }
+        Look { before, face, raised, fresh, ruled: style.underline != Underline::None || style.strikeout, rules: [style.underline != Underline::None, style.strikeout], language: style.language }
     }
 
-    /// The looks of the marks that a block begins with.
+    /// The looks of the marks that a block begins with. Star passes them over.
     fn marks(&self, block: &[Item]) -> Vec<Look> {
+        if matches!(self.text.form, Form::Star) {
+            return Vec::new();
+        }
         let styles = block.iter().map_while(|item| if let Item::Mark(_, style) = item { Some(*style) } else { None });
         styles.flatten().filter_map(|style| Some(self.look(self.text.styles.get(usize::from(style))?, 0, false))).collect()
     }
@@ -440,7 +480,9 @@ impl<'a> Layout<'a> {
     /// character are left out: they are not printed.
     fn looks(&self, line: &[Placed<'a>], text: &[Character], passed: std::ops::Range<usize>) -> Vec<Look> {
         let mut before = 0;
-        passed.filter_map(|at| {
+        // Star steps over what begins a paragraph, and over links.
+        let star = matches!(self.text.form, Form::Star);
+        passed.filter(|&at| !(star && matches!(text[at].code, NEW_PARAGRAPH | LINK | DEAD_LINK))).filter_map(|at| {
             before += line[before..].iter().take_while(|c| c.at.is_none_or(|own| own < at)).count();
             if before == line.len() && (before > 0 || self.text.form.is_viewpoint()) && text[at].code == SPACE {
                 return None;
@@ -451,28 +493,32 @@ impl<'a> Layout<'a> {
 
     /// A line as it is printed, from how it was laid out before `align`.
     /// Its text can begin at `start`.
-    fn printed(line: &[Placed<'a>], start: i32, paragraph: &Paragraph, right: i32, end: End) -> Paper {
+    fn printed(&self, line: &[Placed<'a>], start: i32, paragraph: &Paragraph, right: i32, end: End) -> Paper {
         let first = line.first().map_or(start, |c| c.from);
         let last = line.last().map_or(start, |c| c.paper);
         let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
-        let extra = micas(right) - last;
+        let extra = self.micas(right) - last;
         let after = line.get(begin).map_or(last, |c| c.from);
         let hangs = end == End::Full && line.len() > begin && line.last().is_some_and(|c| c.role == Role::Pad);
         let stretched = line.len() - usize::from(hangs);
         let spaces: i32 = line[begin..stretched].iter().filter(|c| c.role == Role::Pad).map(|c| c.paper - c.from).sum();
         let spread = paragraph.justified && end == End::Full && spaces > 0;
         let wide = last - after + if spread { extra } else { extra.min(0) };
-        let lost = first > micas(right);
+        let lost = first > self.micas(right);
+        // Star puts a line to its right or middle whole, and corrects every
+        // line of a justified paragraph, its last too.
+        let star = matches!(self.text.form, Form::Star);
+        let short = i32::from(!star);
         Paper {
             begin: first,
             shift: match paragraph.alignment {
-                _ if spread => 0,
+                _ if spread || star && paragraph.justified && end == End::Full => 0,
                 Alignment::Left => 0,
-                Alignment::Center => (extra.max(0) / 2 - 1).max(0),
-                Alignment::Right => (extra - 1).max(0),
+                Alignment::Center => (extra.max(0) / 2 - short).max(0),
+                Alignment::Right => (extra - short).max(0),
             },
             // The width of a lost one is counted in 16 bits.
-            width: (paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right).then_some(if lost { wide & 0xFFFF } else { wide }),
+            width: (if star { paragraph.justified } else { paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right }).then_some(if lost { wide & 0xFFFF } else { wide }),
             spaces: spread.then_some((spaces + extra, spaces)),
             hangs,
             lost,
@@ -491,7 +537,7 @@ impl<'a> Layout<'a> {
             let end = tab.x + tab.width;
             let first = (tab.x.div_euclid(CELL) + 2) * CELL;
             let last = (end.div_euclid(CELL) - 1) * CELL;
-            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: micas(x), paper: micas(x + CELL), glyph, ascent: self.ascent(&style), style, raised, role: Role::Dot, mark: Marked::None }));
+            dots.extend((first..last).step_by(CELL as usize).map(|x| Placed { code: POINT, at: None, x, width: CELL, from: self.micas(x), paper: self.micas(x + CELL), glyph, ascent: self.ascent(&style), style, raised, role: Role::Dot, mark: Marked::None }));
         }
         dots
     }
@@ -513,7 +559,7 @@ impl<'a> Layout<'a> {
         // A line at the right keeps a mica free, see `paper`.
         let free = |line: &Line<'_>| i32::from(line.paper.width.is_some());
         let widest = laid.lines.iter().filter_map(|line| Some(line.characters.iter().map(|c| c.paper).max()? + free(line))).max().unwrap_or(0);
-        let width = points(widest) + i32::from(micas(points(widest)) < widest);
+        let width = self.points(widest) + i32::from(self.micas(self.points(widest)) < widest);
         Ok(Block {
             size: Size {
                 width: if block.fits_width { width } else { block.size.width },
@@ -542,15 +588,15 @@ impl<'a> Layout<'a> {
     /// The characters of a block that take part in its lines.
     fn characters(&self, items: &[Item], holder: Holder) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
-        let mut marked = false;
+        let mut marked = None;
         let mut add = |code, style, paragraph, fresh, marked| characters.push(Character { code, style, paragraph, fresh, marked, stands: Stands::Alone });
         for &item in items {
             match item {
-                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false, false)),
+                Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false, None)),
                 Item::Character { code, style, paragraph, fresh } => add(code, style, paragraph, fresh, marked),
                 Item::Block | Item::End | Item::Mark(..) => {}
             }
-            marked = matches!(item, Item::Mark(..));
+            marked = if let Item::Mark(mark, _) = item { Some(mark) } else { None };
         }
         self.joined(&characters)
     }
@@ -630,17 +676,36 @@ impl<'a> Layout<'a> {
             Placement::SuperSuper => (2, 4, (9 * s + 5) / 10 - 2 * d),
         };
         let face = self.resources.fonts.smaller(style.face, steps);
-        (face, if s <= 12 { small } else { large })
+        // Star raises large letters no more than small ones.
+        (face, if s <= 12 || matches!(self.text.form, Form::Star) { small } else { large })
+    }
+
+    fn micas(&self, points: i32) -> i32 {
+        self.text.form.micas(points)
+    }
+
+    fn points(&self, micas: i32) -> i32 {
+        self.text.form.points(micas)
+    }
+
+    /// If a line may end between two characters, neither of them a space. Star
+    /// asks nothing of the next one, but lets lines end behind any mark.
+    fn may_end_between(&self, last: u16, next: &Character) -> bool {
+        match self.text.form {
+            // Star knows nothing of Chinese and Japanese words.
+            Form::Star => last == HYPHEN || next.marked.is_some() || breaks::may_end_after_hyphen(last, next.code),
+            _ => breaks::may_end_between(last, next.code),
+        }
     }
 
     /// One line from `begin`: its characters, where the next line begins
     /// and how this one ended. `hung` is where a paragraph tab has the
     /// paragraph's further lines begin.
     fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, Limits { column, right }: Limits, hung: &mut Option<Along>) -> Result<(Vec<Placed<'a>>, usize, End)> {
-        let limit = micas(right);
+        let limit = self.micas(right);
         let left = column + paragraph.left;
         let mut line: Vec<Placed<'a>> = Vec::new();
-        let mut now = Along { mica: micas(left), pixel: left };
+        let mut now = Along { mica: self.micas(left), pixel: left };
         if let Some(hung) = hung.filter(|h| h.mica > now.mica) {
             now = hung;
         }
@@ -662,7 +727,7 @@ impl<'a> Layout<'a> {
                 NEW_PARAGRAPH => return Ok((line, at, End::Ended)),
                 NEW_LINE => return Ok((line, at + 1, End::Ended)),
                 TAB | PARAGRAPH_TAB => {
-                    let ((kind, there), dots) = Self::tab(paragraph, column, now);
+                    let ((kind, there), dots) = self.tab(paragraph, column, now);
                     if code == PARAGRAPH_TAB && hung.is_none_or(|h| h.mica < there.mica) {
                         *hung = Some(there);
                     }
@@ -676,7 +741,7 @@ impl<'a> Layout<'a> {
                     let next = if paragraph.alignment == Alignment::Left {
                         self.led(&text[at + 1..], kind, there, reached)?
                     } else {
-                        Along { mica: now.mica + micas(SHOWN), pixel: now.pixel + SHOWN }
+                        Along { mica: now.mica + self.micas(SHOWN), pixel: now.pixel + SHOWN }
                     };
                     let (glyph, raised) = self.glyph(&style, SPACE);
                     line.push(Placed { code, at: Some(at), x: now.pixel, width: next.pixel - now.pixel, from: now.mica, paper: next.mica, glyph, ascent: self.ascent(&style), style, raised, role: Role::Tab { dots }, mark: Marked::None });
@@ -694,7 +759,7 @@ impl<'a> Layout<'a> {
             }
             if code == SOFT_HYPHEN {
                 at += 1;
-                let ends = text.get(at).is_none_or(|next| breaks::may_end_between(code, next.code));
+                let ends = text.get(at).is_none_or(|next| self.may_end_between(code, next));
                 if ends && now.mica + self.hyphen(&style) <= limit && !line.is_empty() {
                     fold = Some(Fold { count: line.len(), next: at, hyphen: Some(style) });
                 }
@@ -703,6 +768,11 @@ impl<'a> Layout<'a> {
             let (glyph, raised) = self.glyph(&style, code);
             let (width, mica) = self.widths(&text[at])?;
             let end = now.mica + mica;
+            // Star shows no character that is wider than the whole line. One
+            // that begins a paragraph has a line behind the paragraph's first.
+            if matches!(self.text.form, Form::Star) && end > limit && line.is_empty() {
+                return Ok((line, at.max(begin + 1), End::Full));
+            }
             if end > limit && !line.is_empty() {
                 // Two spaces at the end of a full line are passed over, and
                 // no more. One right behind accents on a letter is not,
@@ -719,12 +789,16 @@ impl<'a> Layout<'a> {
                     let new_line = usize::from(text.get(end + spaces).is_some_and(|c| c.code == NEW_LINE));
                     return Ok((line, end + spaces + new_line, End::Full));
                 }
+                // On Star a line never ends behind the spaces it begins with.
+                let fold = fold.filter(|fold| !matches!(self.text.form, Form::Star) || line[..fold.count].iter().any(|c| c.role != Role::Pad));
                 if let Some(Fold { count, next, hyphen }) = self.divide(text, begin, fold, &ends, paragraph, limit).or(fold) {
                     line.truncate(count);
                     if let (Some(style), Some(last)) = (hyphen, line.last()) {
                         let (glyph, raised) = self.glyph(&style, HYPHEN);
                         let width = glyph.map_or(0, |g| g.width);
-                        line.push(Placed { code: HYPHEN, at: None, x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(&style), style, raised, role: Role::Text, mark: Marked::None });
+                        // Star prints the one that was typed.
+                        let typed = matches!(self.text.form, Form::Star) && text[next - 1].code == SOFT_HYPHEN;
+                        line.push(Placed { code: if typed { SOFT_HYPHEN } else { HYPHEN }, at: typed.then(|| next - 1), x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(&style), style, raised, role: Role::Text, mark: Marked::None });
                     }
                     return Ok((Self::trimmed(line, self.passed(text, next)), next, End::Full));
                 }
@@ -732,7 +806,11 @@ impl<'a> Layout<'a> {
                 line.truncate(count);
                 return Ok((line, ends.get(count).map_or(at, |&(next, _)| next), End::Full));
             }
-            let role = if code == SPACE { Role::Pad } else { Role::Text };
+            let role = match code {
+                SPACE => Role::Pad,
+                LINK | DEAD_LINK => Role::Link,
+                _ => Role::Text,
+            };
             // What is no letter has accents over its middle, but only on paper.
             for accent in line.iter_mut().rev().take(if stands == Stands::Over { 0 } else { accents }) {
                 let printed = accent.glyph.map_or(0, |g| g.mica);
@@ -745,7 +823,7 @@ impl<'a> Layout<'a> {
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
             at += 1;
-            if code == SPACE || text.get(at).is_some_and(|next| breaks::may_end_between(code, next.code)) {
+            if code == SPACE || text.get(at).is_some_and(|next| self.may_end_between(code, next)) {
                 fold = Some(Fold { count: line.len(), next: at, hyphen: None });
             }
         }
@@ -806,19 +884,19 @@ impl<'a> Layout<'a> {
     /// The stop after `now`: one of the paragraph's, or the next multiple of
     /// its default. Both count from the column's own edge, in whole micas for
     /// each distance.
-    fn tab(paragraph: &Paragraph, column: i32, now: Along) -> ((TabKind, Along), bool) {
-        let along = |mica: i32| Along { mica, pixel: points(mica) };
-        let edge = micas(column);
+    fn tab(&self, paragraph: &Paragraph, column: i32, now: Along) -> ((TabKind, Along), bool) {
+        let along = |mica: i32| Along { mica, pixel: self.points(mica) };
+        let edge = self.micas(column);
         let mut at = edge;
         let mut before = 0;
         for tab in &paragraph.tabs {
-            at += micas(tab.at - before);
+            at += self.micas(tab.at - before);
             before = tab.at;
             if at > now.mica {
                 return ((tab.kind, along(at)), tab.dots);
             }
         }
-        let each = micas(paragraph.default_tab).max(1);
+        let each = self.micas(paragraph.default_tab).max(1);
         ((TabKind::Left, along(edge + ((now.mica - edge) / each + 1) * each)), paragraph.default_dots)
     }
 
@@ -848,9 +926,9 @@ impl<'a> Layout<'a> {
         Ok(if before.mica <= room {
             Along { mica: stop.mica - before.mica, pixel: (stop.pixel - before.pixel).max(0) }
         } else if kind == TabKind::Center {
-            Along { mica: reached.mica, pixel: stop.pixel - points(room * 2) / 2 }
+            Along { mica: reached.mica, pixel: stop.pixel - self.points(room * 2) / 2 }
         } else {
-            Along { mica: reached.mica, pixel: points(reached.mica) }
+            Along { mica: reached.mica, pixel: self.points(reached.mica) }
         })
     }
 
@@ -859,8 +937,11 @@ impl<'a> Layout<'a> {
         if c.stands == Stands::Over || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
             return Ok((0, 0));
         }
+        if matches!(c.code, LINK | DEAD_LINK) {
+            return Ok((LINK_WIDTH, self.micas(LINK_WIDTH)));
+        }
         let style = self.text.styles.get(usize::from(c.style)).ok_or(DocumentError::Damaged("a character style"))?;
-        let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| [missing(style), micas(missing(style))], |g| [g.width, g.mica]);
+        let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| [missing(style), self.micas(missing(style))], |g| [g.width, g.mica]);
         let [width, mica] = if let Stands::Under(accents) = c.stands { self.places(style, c.code, accents, [width, mica]).width } else { [width, mica] };
         Ok((width, mica))
     }
@@ -869,7 +950,7 @@ impl<'a> Layout<'a> {
     /// line. ViewPoint keeps those before a mark.
     fn passed(&self, text: &[Character], next: usize) -> usize {
         const MOST: usize = 2;
-        let marked = |back: &usize| next.checked_sub(*back).and_then(|at| text.get(at)).is_some_and(|c| c.marked);
+        let marked = |back: &usize| next.checked_sub(*back).and_then(|at| text.get(at)).is_some_and(|c| c.marked.is_some());
         if self.text.form.is_viewpoint() { (0..MOST).find(marked).unwrap_or(MOST) } else { MOST }
     }
 
@@ -886,17 +967,18 @@ impl<'a> Layout<'a> {
         let Some(last) = line.last() else { return };
         let extra = right - (last.x + last.width);
         let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
-        // In ViewPoint a space that ends the line stays as wide as it is.
-        let hangs = self.text.form.is_viewpoint() && end == End::Full && line.last().is_some_and(|c| c.role == Role::Pad);
+        // In ViewPoint, but not Star, a space that ends the line stays as wide as it is.
+        let hangs = self.text.form == Form::Short && end == End::Full && line.last().is_some_and(|c| c.role == Role::Pad);
         let stretched = line.len() - usize::from(hangs);
-        let pads = line[begin..stretched].iter().filter(|c| c.role == Role::Pad).count() as i32;
+        let is_pad = |c: &Placed<'_>| c.role == Role::Pad || self.text.form == Form::Star && c.role == Role::Text && spread(c.code);
+        let pads = line[begin..stretched].iter().filter(|c| is_pad(c)).count() as i32;
         if pads > 0 && (extra < 0 || paragraph.justified && end == End::Full) {
             let (each, more) = (extra.div_euclid(pads), extra.rem_euclid(pads));
             let mut moved = 0;
             let mut pad = 0;
             for c in &mut line[begin..] {
                 c.x += moved;
-                if c.role == Role::Pad && pad < pads {
+                if is_pad(c) && pad < pads {
                     // The first pads take the pixels left over.
                     let wider = each + i32::from(pad < more);
                     c.width += wider;
@@ -906,10 +988,11 @@ impl<'a> Layout<'a> {
             }
             return;
         }
+        let short = i32::from(!matches!(self.text.form, Form::Star));
         let shift = match paragraph.alignment {
             Alignment::Left => 0,
-            Alignment::Center => (extra.max(0) / 2 - 1).max(0),
-            Alignment::Right => (extra - 1).max(0),
+            Alignment::Center => (extra.max(0) / 2 - short).max(0),
+            Alignment::Right => (extra - short).max(0),
         };
         for c in line {
             c.x += shift;

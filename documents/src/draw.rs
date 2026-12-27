@@ -1,9 +1,9 @@
 //! Pictures of pages.
-use super::layout::{Line, Marked, Placed, Role};
+use super::layout::{missing, Line, LINK_WIDTH, Marked, Placed, Role, SOFT_HYPHEN};
 use super::palette;
 use super::screen_font::Glyph;
 use super::stroke::Area;
-use super::text::{Color, Form, Underline, BLACK};
+use super::text::{Color, Form, Underline, BLACK, LINK};
 use super::Size;
 
 /// What besides the printed page is shown.
@@ -150,23 +150,51 @@ impl Picture {
         }
     }
 
+    /// A black box with a white question or exclamation mark in it.
+    fn link(&mut self, c: &Placed<'_>, baseline: i32) {
+        const HEIGHT: i32 = 14;
+        const ABOVE: i32 = 11;
+        /// Where the mark begins in the box.
+        const MARK: (i32, i32) = (5, 3);
+        const QUESTION: [u8; 8] = [0b0111_1000, 0b1100_1100, 0b1100_1100, 0b0001_1000, 0b0011_0000, 0, 0b0011_0000, 0b0011_0000];
+        const EXCLAMATION: [u8; 8] = [0b0011_0000, 0b0011_0000, 0b0011_0000, 0b0011_0000, 0b0011_0000, 0, 0b0011_0000, 0b0011_0000];
+        let white = if c.code == LINK { QUESTION } else { EXCLAMATION };
+        for y in 0..HEIGHT {
+            let round = i32::from(y == 0 || y == HEIGHT - 1);
+            for x in round..LINK_WIDTH - round {
+                let bit = |row: u8| (0..8).contains(&(x - MARK.0)) && row >> (7 - (x - MARK.0)) & 1 == 1;
+                let is_white = usize::try_from(y - MARK.1).ok().and_then(|row| white.get(row)).is_some_and(|&row| bit(row));
+                self.set(c.x + x, baseline - ABOVE + y, if is_white { WHITE } else { BLACK });
+            }
+        }
+    }
+
     /// A picture that goes past the end of the strip goes on where the strip's
     /// next row begins. What is before the beginning is lost, but ViewPoint
     /// shows it at the end of the row above.
     fn character(&mut self, c: &Placed<'_>, baseline: i32, &Line { ref rows, ref strip, form, .. }: &Line<'_>) {
+        if c.role == Role::Link {
+            return self.link(c, baseline);
+        }
         let Some(glyph) = &c.glyph else {
             return if !matches!(c.role, Role::Tab { .. }) { self.missing(c, baseline) };
         };
         let kept = |x: i32| x >= strip.start || form.is_viewpoint();
-        let mut show = |glyph: &Glyph<'_>, x: i32, top: i32| {
+        let mut dot = |x: i32, y: i32| {
             let across = (strip.end - strip.start).max(1);
+            let past = (x - strip.start).div_euclid(across);
+            if rows.contains(&y) && rows.contains(&(y + past)) {
+                self.set(x - past * across, y + past, c.style.color);
+            }
+        };
+        if form == Form::Star && c.code == SOFT_HYPHEN {
+            // The same in every font.
+            return (c.x + 1..=c.x + 3).for_each(|x| dot(x, baseline - 4));
+        }
+        let mut show = |glyph: &Glyph<'_>, x: i32, top: i32| {
             for row in 0..glyph.height {
                 for column in glyph.columns().filter(|&column| kept(x + column) && glyph.black(column, row)) {
-                    let past = (x + column - strip.start).div_euclid(across);
-                    let y = top + row;
-                    if rows.contains(&y) && rows.contains(&(y + past)) {
-                        self.set(x + column - past * across, y + past, c.style.color);
-                    }
+                    dot(x + column, top + row);
                 }
             }
         };
@@ -181,13 +209,18 @@ impl Picture {
     fn missing(&mut self, c: &Placed<'_>, baseline: i32) {
         let size = i32::from(c.style.face.size);
         for y in baseline - (size - size / 4)..=baseline {
-            for x in c.x + 1..c.x + c.width - 1 {
+            for x in c.x + 1..c.x + missing(&c.style) - 1 {
                 self.set(x, y, BLACK);
             }
         }
     }
 
     fn rules(&mut self, c: &Placed<'_>, &Line { baseline, ref rows, ref strip, form, .. }: &Line<'_>) {
+        // Star's fonts for text with a line have it in their characters, and
+        // a tab is none.
+        if form == Form::Star && matches!(c.role, Role::Tab { .. }) {
+            return;
+        }
         let ascent = c.ascent + c.raised;
         let under: &[i32] = match c.style.underline {
             Underline::None => &[],
@@ -195,7 +228,7 @@ impl Picture {
             Underline::Double => &[0, 2],
         };
         let below = match form {
-            Form::Short => 0,
+            Form::Star | Form::Short => 0,
             Form::Words | Form::Bytes if c.style.face.size == 18 => 3,
             Form::Words | Form::Bytes => ascent / 3 - 1,
         };

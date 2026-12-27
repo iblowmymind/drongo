@@ -1,4 +1,4 @@
-//! The workstation's screen fonts (.NovaFont files): faces of one size
+//! The workstation's screen fonts (.NovaFont files, and Star's .StarFont): faces of one size
 //! each, with a picture for every character. Drongo has none of its own;
 //! they come from the software they shipped in.
 use super::store::{FontStyle, Fonts, Pictures, Script};
@@ -202,6 +202,18 @@ const WIDTHS: usize = MICAS + 256;
 const RASTERS: usize = WIDTHS + 128;
 /// Where the micas are in a character set without pictures.
 const MICAS_ALONE: usize = 12;
+/// The version of a character set of Star's, which has each character's
+/// picture and mica beside each other.
+const STAR: u16 = 0x100;
+
+/// Where a character set names a character's picture and its mica.
+fn places(words: &[u16], kind: Kind, c: usize) -> Result<(usize, usize)> {
+    Ok(match kind {
+        Kind::Widths => (MICAS_ALONE + c, MICAS_ALONE + c),
+        Kind::Pictures if word(words, VERSION)? == STAR => (PICTURES + 2 * c, PICTURES + 2 * c + 1),
+        Kind::Pictures => (PICTURES + c, MICAS + c),
+    })
+}
 const NOT_THERE: u16 = 0xFFFF;
 /// A character set's number is a byte.
 const MOST_SETS: usize = 256;
@@ -358,7 +370,7 @@ impl ScreenFonts {
         let &CharacterSet { file, at, kind, .. } = self.sets.get(&(face, set))?;
         let words = self.files[file].get(at..)?;
         if code == WILD_CARD {
-            let mica = (*words.get(if kind == Kind::Pictures { MICAS } else { MICAS_ALONE } + usize::from(c))?).into();
+            let mica = (*words.get(places(words, kind, c.into()).ok()?.1)?).into();
             return Some(Glyph { width: 13, mica, left: 0, right: 16, ascent: 9, height: 12, raster: &WILD_CARD_PICTURE });
         }
         match kind {
@@ -380,8 +392,9 @@ const WILD_CARD_PICTURE: [u16; 12] = [0x7FF0, 0x4010, 0x58D0, 0x58D0, 0x4D90, 0x
 
 /// A character of a character set with pictures.
 fn pictured(words: &[u16], c: usize) -> Option<Glyph<'_>> {
-    let mica = *words.get(MICAS + c).filter(|&&m| m != NOT_THERE)?;
-    let picture = *words.get(PICTURES + c)?;
+    let (picture, mica) = places(words, Kind::Pictures, c).ok()?;
+    let mica = *words.get(mica).filter(|&&m| m != NOT_THERE)?;
+    let picture = *words.get(picture)?;
     let width = words.get(WIDTHS + c / 2)?.to_be_bytes()[c % 2].into();
     Some(Glyph {
         width,
@@ -397,16 +410,13 @@ fn pictured(words: &[u16], c: usize) -> Option<Glyph<'_>> {
 /// How the workstation weighs a font: by the letters and accents of its
 /// first character set. One that lacks some of them comes last.
 fn sample(words: &[u16], face: Face, kind: Kind) -> Result<Sample> {
-    let (there, micas) = match kind {
-        Kind::Pictures => (PICTURES, MICAS),
-        Kind::Widths => (MICAS_ALONE, MICAS_ALONE),
-    };
     let (mut width, mut whole) = (0, true);
     for c in (b'a'..=b'z').chain([0o301, 0o302, 0o303, 0o361, 0o366, 0o371, 0o372]).map(usize::from) {
-        if word(words, there + c)? == 0 {
+        let (there, mica) = places(words, kind, c)?;
+        if word(words, there)? == 0 {
             whole = false;
         } else {
-            width += u32::from(word(words, micas + c)?);
+            width += u32::from(word(words, mica)?);
         }
     }
     let width = if whole || kind == Kind::Widths { width } else { u32::MAX - width };

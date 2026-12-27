@@ -75,11 +75,6 @@ fn toward(from: Point, to: Point) -> Option<Point> {
     unit(i64::from(to.x - from.x), i64::from(to.y - from.y))
 }
 
-/// So many eighths in a direction.
-fn along(direction: Point, len: i32) -> Point {
-    point((direction.x * len) >> 10, (direction.y * len) >> 10)
-}
-
 /// A direction turned a quarter to the side.
 fn aside(direction: Point) -> Point {
     point(-direction.y, direction.x)
@@ -157,13 +152,16 @@ impl Dashes {
     }
 
     /// Where the dashes and dots of a straight line begin and end.
-    fn along(&self, len: i32) -> Vec<(i32, i32)> {
+    /// What stands in for one that is too short for it is whole pixels, but
+    /// not on Star.
+    fn along(&self, len: i32, form: Form) -> Vec<(i32, i32)> {
+        let half = |v: i32| if form == Form::Star { v / 2 } else { v / 16 * 8 };
         let Dashes { dash, space, dotted, shortest } = *self;
         let (first, last, between) = if 2 * shortest + space > len {
-            let first = len / 16 * 8;
+            let first = half(len);
             return vec![(0, first), (first, len)];
         } else if 2 * dash + space > len {
-            let first = (len - space) / 16 * 8;
+            let first = half(len - space);
             (first, len - space - first, 0)
         } else {
             let step = dash + space;
@@ -361,14 +359,22 @@ struct Step {
     undone: bool,
 }
 
+/// What 32 bits hold of a number.
+fn long(number: i64) -> i64 {
+    i64::from(number as i32)
+}
+
 impl Conic {
     /// At its start, whatever its direction.
     pub fn start(e: Equation, divide: Divide) -> Conic {
+        let e = Equation { a: long(e.a), b: long(e.b), c: long(e.c), u: long(e.u), v: long(e.v) };
         let k1 = e.a * 2;
         let k2 = e.b * 2 + k1;
         let k3 = e.c * 2 + k2 + e.b * 2;
         let b = e.v * 2 - e.a - e.b;
-        Conic { b, d: b - e.u - divide(e.c, 4), a: e.u * 2 - b, k: [k1, k2, k3], octant: 2, turns: 0, divide }
+        let mut conic = Conic { b, d: b - e.u - divide(e.c, 4), a: e.u * 2 - b, k: [k1, k2, k3], octant: 2, turns: 0, divide };
+        conic.wrap();
+        conic
     }
 
     /// At its start, turned into the octant it goes to.
@@ -389,16 +395,24 @@ impl Conic {
         conic
     }
 
+    /// A sum too large for the workstation's 32 bits loses its upper ones, and
+    /// the curve goes another way.
+    fn wrap(&mut self) {
+        (self.a, self.b, self.d) = (long(self.a), long(self.b), long(self.d));
+        self.k = self.k.map(long);
+    }
+
     /// Turns into the octant that has the same slanting step.
     fn slanting(&mut self) {
         let divide = self.divide;
         let [k1, k2, k3] = self.k;
-        let w = k2 * 2 - k3;
-        self.k = [w - k1, k2 - k3, -k3];
+        let w = long(k2 * 2 - k3);
+        self.k = [w - k1, k2 - k3, -k3].map(long);
         let [_, k2, k3] = self.k;
         self.b += self.a - k2 / 2;
         self.d = self.b - divide(self.a, 2) - self.d + divide(k3, 8);
         self.a = w / 2 - self.a;
+        self.wrap();
         self.octant = [1, 0, 3, 2, 5, 4, 7, 6][self.octant];
         self.turns += 1;
     }
@@ -411,6 +425,7 @@ impl Conic {
         self.b = -self.b - w;
         self.d = self.b - self.a - self.d;
         self.a -= self.b * 2 + w;
+        self.wrap();
         self.octant = [7, 2, 1, 4, 3, 6, 5, 0][self.octant];
         self.turns += 1;
     }
@@ -446,6 +461,7 @@ impl Conic {
             self.a += k3;
             self.d -= self.a;
         }
+        self.wrap();
     }
 
     /// The steps of a curve.
@@ -585,16 +601,22 @@ impl Tracer<'_> {
     fn tips(&self) -> Mark {
         match self.form {
             Form::Bytes => Mark::Square,
-            Form::Short | Form::Words => Mark::Round,
+            Form::Star | Form::Short | Form::Words => Mark::Round,
         }
     }
 
-    /// Toward 0 on GlobalView for X, down elsewhere.
+    /// Toward 0 on Star and on GlobalView for X, down elsewhere.
     fn divide(&self) -> Divide {
         match self.form {
-            Form::Bytes => |a, b| a / b,
+            Form::Star | Form::Bytes => |a, b| a / b,
             Form::Short | Form::Words => i64::div_euclid,
         }
+    }
+
+    /// So many eighths in a direction.
+    fn along(&self, direction: Point, len: i32) -> Point {
+        let part = |v: i32| if self.form == Form::Star { v * len / 1024 } else { (v * len) >> 10 };
+        point(part(direction.x), part(direction.y))
     }
 
     fn fill(&mut self, area: Area, paint: Paint) {
@@ -612,7 +634,7 @@ impl Tracer<'_> {
     /// has just been opened: the workstation lays patterns from the corner of
     /// its screen.
     fn pattern(&self, fill: Fill) -> Paint {
-        Paint::Pattern { bits: fill.pattern, color: (self.color)(fill.color), ground: fill.ground.map(self.color), origin: (3, 3) }
+        Paint::Pattern { bits: fill.pattern, color: (self.color)(fill.color), ground: fill.ground.map(self.color), origin: if self.form == Form::Star { (1, 0) } else { (3, 3) } }
     }
 
     fn solid(&self, color: u16) -> Paint {
@@ -693,7 +715,7 @@ impl Tracer<'_> {
     fn straight(&mut self, from: Point, to: Point, direction: Point, line: Line) {
         let paint = self.solid(line.color);
         let width = brush_width(line);
-        let side = along(aside(direction), width * 8);
+        let side = self.along(aside(direction), width * 8);
         let level = from.x == to.x || from.y == to.y;
         match line.pattern {
             Pattern::Solid => self.stretch(from, to, side, width, WHOLE, paint),
@@ -708,10 +730,10 @@ impl Tracer<'_> {
             Pattern::Dashed | Pattern::Dotted | Pattern::Broken => {
                 let len = (to.x - from.x).abs().max((to.y - from.y).abs());
                 let unit = (width * 8 * direction.x.abs().max(direction.y.abs())) >> 10;
-                let dashes = Dashes::of(line.pattern, unit).map(|d| d.along(len)).unwrap_or_default();
+                let dashes = Dashes::of(line.pattern, unit).map(|d| d.along(len, self.form)).unwrap_or_default();
                 let part = |whole: i32, at: i32| i32::try_from(i64::from(whole) * i64::from(at) / i64::from(len)).unwrap_or(0);
                 let place = |at: i32| point(from.x + part(to.x - from.x, at), from.y + part(to.y - from.y, at));
-                if matches!(dashes[..], [(_, end), (start, _)] if start == end) && self.form.is_viewpoint() {
+                if matches!(dashes[..], [(_, end), (start, _)] if start == end) && self.form == Form::Short {
                     // Too short for a gap.
                     return self.stretch(from, to, side, width, FULL, paint);
                 }
@@ -737,12 +759,12 @@ impl Tracer<'_> {
             Head::Pointed => 1,
             Head::Notched => 2,
         };
-        let side = along(aside(direction), HALF[row][column] * 2);
-        let tip = plus(tip, along(direction, 4 * width));
-        let back = plus(tip, along(direction, LEN[row][column] * 2));
+        let side = self.along(aside(direction), HALF[row][column] * 2);
+        let tip = plus(tip, self.along(direction, 4 * width));
+        let back = plus(tip, self.along(direction, LEN[row][column] * 2));
         let (triangles, start) = match head {
             Head::Notched => {
-                let notch = plus(tip, along(direction, NOTCH[row] * 2));
+                let notch = plus(tip, self.along(direction, NOTCH[row] * 2));
                 (vec![[tip, plus(back, side), notch], [tip, notch, minus(back, side)]], notch)
             }
             Head::Wide | Head::Pointed => (vec![[tip, plus(back, side), minus(back, side)]], back),
@@ -774,7 +796,7 @@ impl Tracer<'_> {
                 End::Arrow(head) => *place = self.head(*place, head, inward, width, Some(paint)),
                 End::Square => {
                     let thick = if line.pattern == Pattern::Double { 24 * width } else { 8 * width };
-                    let more = along(direction, thick / 2);
+                    let more = self.along(direction, thick / 2);
                     *place = if inward == direction { minus(*place, more) } else { plus(*place, more) };
                 }
             }
@@ -874,9 +896,9 @@ impl Tracer<'_> {
     fn square_end(&mut self, control: Point, tip: Point, line: Line) {
         if let Some(direction) = toward(control, tip) {
             let width = line.width.min(WIDEST) * 8;
-            let side = along(aside(direction), width);
+            let side = self.along(aside(direction), width);
             let near = eighths(tip);
-            let far = plus(near, half(along(direction, width)));
+            let far = plus(near, half(self.along(direction, width)));
             self.quad(near, side, far, side, self.solid(line.color));
         }
     }
@@ -935,7 +957,7 @@ impl Tracer<'_> {
                     End::Flush => {
                         let outer = if i == 0 { toward(from, control) } else { toward(control, to) };
                         if let (Some(outer), Some(here)) = (outer, equation.direction(minus(at, from))) {
-                            let [outer, here] = [outer, here].map(|d| along(aside(d), width * 8));
+                            let [outer, here] = [outer, here].map(|d| self.along(aside(d), width * 8));
                             self.quad(eighths(tip), outer, eighths(at), here, paint);
                         }
                     }

@@ -14,13 +14,14 @@ fn point(micas: i32) -> i32 {
     -(-i64::from(micas) * 1000).div_euclid(35_277) as i32
 }
 
-/// Micas for a pixel of an older equation: for its middle.
-fn older(pixel: i32) -> i32 {
-    ((i64::from(pixel) * 2540 + 1270) / 72) as i32
-}
 
 impl Document {
-    pub(super) fn print_equation(&self, press: &mut Press, layout: &Layout<'_>, number: u16, corner: Point) -> Result<()> {
+    pub(super) fn print_equation(&self, press: &mut Press, layout: &Layout<'_>, number: u16, mut corner: Point) -> Result<()> {
+        if press.is_star() {
+            // Printed it is as far from the edges as a frame's text, which
+            // it is not on the screen.
+            corner = Point { x: corner.x + 4, y: corner.y + 4 };
+        }
         for piece in self.equations.pieces(number, corner, Unit::Micas, layout.fonts()) {
             match piece {
                 Piece::Text(node, at) => {
@@ -37,11 +38,16 @@ impl Document {
                 }
                 Piece::Letter { face, code, at, .. } => {
                     press.look((face, 0), 0);
-                    press.place(older(at.x), older(at.y));
+                    let (x, y) = press.older(at.x, at.y);
+                    press.place(x, y);
                     press.character(printed(code));
                     press.show();
                 }
-                Piece::Bar(area) => press.area_of((older(area.x), older(area.y)), (Grid::POINTS.micas(area.width), Grid::POINTS.micas(area.height))),
+                Piece::Bar(area) if press.is_star() => {
+                    let micas = |points: i32| points * 3528 / 100;
+                    press.area_of((micas(area.x), micas(area.y)), (micas(area.width), micas(area.height)));
+                }
+                Piece::Bar(area) => press.area_of(press.older(area.x, area.y), (Grid::POINTS.micas(area.width), Grid::POINTS.micas(area.height))),
                 Piece::Slash { area, thick } => {
                     press.width(thick);
                     press.ends(Ends::Round);
@@ -56,6 +62,13 @@ impl Document {
 }
 
 impl Press {
+    /// The place for a pixel of an older equation: for its middle, or on Star
+    /// for its corner.
+    fn older(&self, x: i32, y: i32) -> (i32, i32) {
+        let middle = |pixel: i32| ((i64::from(pixel) * 2540 + 1270) / 72) as i32;
+        if self.is_star() { (self.micas(x), self.micas(y)) } else { (middle(x), middle(y)) }
+    }
+
     /// A black line across or down.
     fn rule(&mut self, thick: i32, ends: Ends, [from, to]: [(i32, i32); 2]) {
         self.width(thick);

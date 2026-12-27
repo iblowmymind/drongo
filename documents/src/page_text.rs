@@ -22,7 +22,7 @@ fn spelled(code: u16) -> char {
 /// inside `clip`.
 fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Option<Line> {
     let inside = |c: &&Placed<'_>| c.x < clip.x + clip.width && c.x + c.width > clip.x;
-    let kept: Vec<_> = characters.iter().filter(|c| c.role != Role::Dot).filter(inside).collect();
+    let kept: Vec<_> = characters.iter().filter(|c| !matches!(c.role, Role::Dot | Role::Link)).filter(inside).collect();
     let first = kept.iter().position(|c| c.role != Role::Pad)?;
     let kept = &kept[first..=kept.iter().rposition(|c| c.role != Role::Pad)?];
     let begin = kept[0].x;

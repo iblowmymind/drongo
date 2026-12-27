@@ -23,7 +23,7 @@ pub(super) use master::op;
 
 use super::frame::{Edge, Inside};
 use super::image::IMAGE_COLOR;
-use super::layout::{shown, Layout, Line, Marked, Placed, Role};
+use super::layout::{shown, Layout, Line, Look, Marked, Placed, Role};
 use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Form, Style, Underline};
@@ -50,20 +50,16 @@ pub enum Colors {
     All,
 }
 
-/// Micas from the page's edge, for whole points.
-pub(super) fn micas(points: i32) -> i32 {
-    (i64::from(points) * 35_277 / 1000) as i32
-}
-
 impl Document {
     /// The whole document as an Interpress master.
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
         let writer = match self.text.form {
             Form::Words => Writer::Windows,
+            Form::Star => Writer::Star,
             Form::Short => Writer::ViewPoint,
             Form::Bytes => Writer::X(Flat::default()),
         };
-        let mut press = Press::new(writer, printing, self.text.tones().to_vec(), self.text.styles.iter().map(|s| (s.face, s.language)));
+        let mut press = Press::new(writer, printing, self.text.tones().to_vec(), self.text.styles.iter().take(self.text.listed).map(|s| (s.face, s.language)));
         for n in 0..self.pages() {
             let size = self.page_size(n)?;
             let layout = |further: usize| Layout::new(&self.text, resources, (usize::from(self.pages[n].number) + further).to_string(), self.sizes);
@@ -127,7 +123,7 @@ impl Document {
                     press.count_from(rule.from);
                     press.table_rule(&rule, clip);
                 }
-                Item::Shape { shape, x, y } => {
+                Item::Shape { shape, x, y, .. } => {
                     press.count_from((x, y));
                     press.shape(&shape, (x, y), clip);
                 }
@@ -209,11 +205,11 @@ impl Style {
 
 impl Press {
     /// A frame's text prints lines until one ends below its block, in ViewPoint
-    /// all but the headings of pages.
+    /// all but the headings of pages. Star prints all.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
-        let bottom = if block.holder == Holder::Frame || self.is_viewpoint() && block.holder != Holder::Page { block.y + block.size.height } else { i32::MAX };
+        let bottom = if !self.is_star() && (block.holder == Holder::Frame || self.is_viewpoint() && block.holder != Holder::Page) { block.y + block.size.height } else { i32::MAX };
         // ViewPoint lays out a frame's text again, however many lines it had.
-        let again = self.is_viewpoint() && block.holder == Holder::Frame && !block.fits_width;
+        let again = self.is_viewpoint() && !self.is_star() && block.holder == Holder::Frame && !block.fits_width;
         let lines = layout.block(&Block { lines: if again { usize::MAX } else { block.lines }, ..*block })?;
         for line in lines.iter().take_while(|line| line.top <= bottom) {
             if line.paper.lost && !self.is_viewpoint() {
@@ -229,10 +225,10 @@ impl Press {
 
     /// `alone` is a line without which its block, which ends here, has none.
     fn line(&mut self, line: &Line<'_>, left: i32, alone: bool) {
-        let x = micas(left);
+        let x = self.micas(left);
         let paper = &line.paper;
         self.evenly();
-        self.line_at(x + paper.shift + paper.begin, micas(line.baseline));
+        self.line_at(x + paper.shift + paper.begin, self.micas(line.baseline));
         let after = line.characters.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         self.characters(line, 0..after, left);
         if let Some(width) = paper.width {
@@ -250,39 +246,68 @@ impl Press {
         // They are lost where fitting the line to its width ends.
         let len = line.characters.len();
         for look in line.paper.looks.iter().filter(|look| look.before >= len && (paper.width.is_none() || len == 0)) {
-            self.look((look.face, look.language), micas(look.raised));
+            if look.fresh {
+                self.begin_run(false);
+            }
+            self.look_of(look);
+        }
+    }
+
+    /// What comes next looks like this.
+    fn look_of(&mut self, look: &Look) {
+        let (face, raised) = ((look.face, look.language), self.micas(look.raised));
+        if self.is_star() {
+            self.star_look(face, raised, look.rules);
+        } else {
+            self.look(face, raised);
         }
     }
 
     fn characters(&mut self, line: &Line<'_>, part: std::ops::Range<usize>, left: i32) {
-        let x = micas(left);
+        self.rise_again();
+        let x = self.micas(left);
         let mut looks = line.paper.looks.iter().filter(|look| part.contains(&look.before) && look.before < line.characters.len()).peekable();
         let end = part.end.min(line.characters.len());
         let mut next = part.start;
+        let mut raised: Option<&Look> = None;
         while next < end {
-            while let Some(look) = looks.next_if(|look| look.before <= next) {
-                if look.fresh && look.raised != 0 {
-                    self.show();
-                }
-                self.look((look.face, look.language), micas(look.raised));
-            }
+            self.rise_again();
             let first = &line.characters[next];
+            // On Star raised text also begins anew with every character set.
+            if let Some(last) = raised.filter(|_| self.is_star() && next > part.start && line.characters[next - 1].code >> 8 != first.code >> 8) {
+                if !looks.clone().take_while(|look| look.before <= next).any(|look| look.fresh || look.raised != last.raised) {
+                    self.begin_run(true);
+                    self.look_of(last);
+                }
+            }
+            while let Some(look) = looks.next_if(|look| look.before <= next) {
+                if look.fresh {
+                    self.begin_run(look.raised != 0);
+                }
+                self.look_of(look);
+                raised = Some(look).filter(|look| look.raised != 0);
+            }
+            if first.role == Role::Link {
+                next += 1;
+                continue;
+            }
             if first.role == Role::Dot {
                 break;
             }
             if let Role::Tab { dots } = first.role {
                 self.tint(first.style.ink);
-                let end = (x + line.paper.shift + first.paper, micas(line.baseline));
+                let end = (x + line.paper.shift + first.paper, self.micas(line.baseline));
                 if self.has_colors() && first.style.highlight.is_some() {
                     self.highlight_to(first.style.ground, line.height, end);
                 }
-                self.ruled(&first.style, |press| {
+                let style = if self.is_star() { Style { underline: Underline::None, strikeout: false, ..first.style } } else { first.style };
+                self.ruled(&style, |press| {
                     if dots {
-                        press.leader(first.from, first.x - left + first.width, x, micas(line.baseline));
+                        press.leader(first.from, first.x - left + first.width, x, press.micas(line.baseline));
                     } else {
                         press.ink(first.style.ink);
                     }
-                    press.place(end.0, end.1);
+                    press.tab(end.0, end.1);
                 });
                 next += 1;
                 continue;
@@ -290,14 +315,20 @@ impl Press {
             // Characters that look the same have their lines drawn at once, as
             // far as they are of one character set and on one page of the
             // text's segment.
-            let end = looks.clone().find(|look| look.fresh).map_or(end, |look| end.min(look.before));
+            let star = self.is_star();
+            // Star has a line under text stop where a run of its own begins
+            // another character set.
+            let changes = |at: usize| at > next && line.characters.get(at).is_some_and(|c| shown(c.code) >> 8 != shown(line.characters[at - 1].code) >> 8);
+            let end = looks.clone().find(|look| look.fresh && (look.raised != 0 || !star || look.ruled && changes(look.before))).map_or(end, |look| end.min(look.before));
             let hanging = if line.paper.hangs && !self.is_viewpoint() { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
             let end = hanging.filter(|&at| at > next).map_or(end, |at| end.min(at));
-            let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (!first.style.ruled() || shown(c.code) >> 8 == shown(first.code) >> 8));
+            let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (star || !first.style.ruled() || shown(c.code) >> 8 == shown(first.code) >> 8));
             // So have a letter with its accents, by itself.
             let marks = |c: &&Placed<'_>| !matches!(c.mark, Marked::None);
             let alone = first.style.ruled() && marks(&first);
             let run = run.take_while(|c| alone || !first.style.ruled() || !marks(c)).take(if alone { 1 } else { usize::MAX });
+            let whole = !star || raised.is_none();
+            let run = run.take_while(|c| whole || c.code >> 8 == first.code >> 8);
             let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
             next += run.clone().count();
             self.tint(first.style.ink);
@@ -313,7 +344,7 @@ impl Press {
             });
         }
         for look in looks {
-            self.look((look.face, look.language), micas(look.raised));
+            self.look_of(look);
         }
     }
 

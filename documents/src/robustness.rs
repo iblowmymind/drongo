@@ -4,7 +4,7 @@ use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, Ink, Shade, Window};
 use super::pen::{Cap, Join, Line, Path, Step};
 use super::stroke::Area;
-use super::{extract::extract, tests::made, Beside, Canvas, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
+use super::{extract::extract, tests::{made, star}, Beside, Canvas, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -21,7 +21,7 @@ impl Random {
 #[test]
 fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_panic() {
     let mut random = Random(0x3c6e_f372_fe94_f82b);
-    let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(0x6DB0), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c"), made::every_form(), made::in_bytes(&made::every_form()), made::long_table(false), made::equation()];
+    let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(0x6DB0), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c"), made::every_form(), made::in_bytes(&made::every_form()), made::long_table(false), made::equation(), star::of_star(&made::older("|ab c")), star::unpaginated(&star::of_star(&made::older("|ab c|d"))), star::table(b"\x1Dab\xFF\xFF\x0A\xFD\x0C\x40\x40\x02\x40\x00\x00\x00c")];
     for _ in 0..3000 {
         let [pictures, widths, lexicon, documents @ ..] = whole.clone().map(|mut file| {
             for _ in 0..random.next() % 6 {
@@ -130,6 +130,7 @@ fn a_damaged_record_file_is_refused_or_drawn_and_never_a_panic() {
 #[test]
 fn a_damaged_older_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
     use super::equation::{older_tests::every_part, Equations, Unit};
+    use super::older::Maker;
     use super::{shape::Point, Picture, Size};
     let mut random = Random(0xbb67_ae85_84ca_a73b);
     let (whole, at) = every_part();
@@ -142,7 +143,7 @@ fn a_damaged_older_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
             words[at] = random.next() as u16 >> (random.next() % 16);
         }
         let mut picture = Picture::new(Size { width: 612, height: 792 });
-        for piece in Equations::Older(words).pieces(at, Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
+        for piece in Equations::Older(words, Maker::Star).pieces(at, Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
             piece.draw(&mut picture, &fonts);
         }
     }

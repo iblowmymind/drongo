@@ -991,7 +991,7 @@ pub(crate) mod made {
         stored(&[(0, &zone[..]), (1, &words[..])].into_iter().chain(drawings).collect::<Vec<_>>())
     }
 
-    fn stored(segments: &[(u16, &[u16])]) -> Vec<u8> {
+    pub fn stored(segments: &[(u16, &[u16])]) -> Vec<u8> {
         let mut out = vec![segments.len() as u16];
         for (id, words) in segments {
             let len = words.len() * 2;
@@ -1157,6 +1157,8 @@ pub fn opened(document: &[u8]) -> Document {
 }
 
 /// What is kept beside a document that this version of ViewPoint stored.
+pub mod star;
+
 fn stored_by(version: u16) -> Beside {
     Beside::read(|number| (number == 4376).then(|| vec![0, 0, version]))
 }
@@ -1698,7 +1700,7 @@ fn the_last_corner_of_a_table_within_a_dotted_border_is_there() {
 
 #[test]
 fn a_double_border_has_its_outer_corners() {
-    let border = Stroke { width: 2, pattern: Pattern::Double, color: 0 }.around(Area { x: 10, y: 10, width: 30, height: 20 });
+    let border = Stroke { width: 2, pattern: Pattern::Double, color: 0 }.around(Area { x: 10, y: 10, width: 30, height: 20 }, text::Form::Short);
     let covered = |x, y| border.iter().any(|a| (a.x..a.x + a.width).contains(&x) && (a.y..a.y + a.height).contains(&y));
     // From outside: line, gap, line. The gap ends where the lines cross.
     for (x, y) in [(7, 7), (42, 7), (7, 32), (42, 32)] {
@@ -1709,7 +1711,7 @@ fn a_double_border_has_its_outer_corners() {
 
 #[test]
 fn the_dashes_of_a_border_are_counted_clockwise_from_its_upper_left_corner() {
-    let border = Stroke { width: 2, pattern: Pattern::Dashed, color: 0 }.around(Area { x: 0, y: 0, width: 39, height: 39 });
+    let border = Stroke { width: 2, pattern: Pattern::Dashed, color: 0 }.around(Area { x: 0, y: 0, width: 39, height: 39 }, text::Form::Short);
     let across = |y| border.iter().filter(|a| a.y == y && a.width > 2).map(|a| (a.x, a.x + a.width)).collect::<Vec<_>>();
     let [mut upper, mut lower] = [-1, 38].map(across);
     upper.sort_unstable();

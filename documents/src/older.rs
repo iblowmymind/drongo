@@ -2,8 +2,9 @@
 //! the later software turns such a document when it opens one.
 //!
 //! A place in the old tree is that of a word, and nodes are of the same
-//! classes, but their parts are shorter and stand elsewhere.
-use super::{image::IMAGE_COLOR, stroke::BLACK, word, zone::{Content, Kind, Node, Ref}, DocumentError, Result};
+//! classes, but their parts are shorter and stand elsewhere. Star's is
+//! turned into ViewPoint's first (`star`).
+use super::{image::IMAGE_COLOR, stroke::BLACK, word, star, zone::{Content, Kind, Node, Page, Ref}, DocumentError, Result};
 use std::collections::HashMap;
 
 pub(super) const SEAL: u16 = 0xA57E;
@@ -14,11 +15,21 @@ type Later = (u16, Vec<u16>);
 /// The tree and the old words, which still hold the strings.
 pub(super) struct Tree {
     words: Vec<u16>,
+    pub maker: Maker,
     nodes: HashMap<Ref, Later>,
+    /// What a text says that the tree has itself.
+    texts: Vec<(Ref, Vec<u8>)>,
+}
+
+/// Whose tree it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Maker {
+    ViewPoint,
+    Star,
 }
 
 /// A part of a node: where it was, where it is now, and how long it is.
-type Part = (usize, usize, usize);
+pub(super) type Part = (usize, usize, usize);
 
 /// The length of a node of the later form, and the parts it takes over.
 fn parts(class: u16) -> Option<(usize, &'static [Part])> {
@@ -59,19 +70,35 @@ fn parts(class: u16) -> Option<(usize, &'static [Part])> {
 
 
 impl Tree {
-    /// The tree under these pages.
-    pub fn open(words: Vec<u16>, pages: impl Iterator<Item = Ref>) -> Result<Tree> {
-        let mut tree = Tree { words, nodes: HashMap::new() };
-        let mut waiting: Vec<Ref> = pages.collect();
+    /// The tree, and its pages.
+    pub fn open(words: Vec<u16>) -> Result<(Tree, Vec<Page>)> {
+        let root = usize::from(word(&words, 1)?);
+        let (maker, pages) = if word(&words, root)? == star::ROOT {
+            (Maker::Star, star::pages(&words, root)?)
+        } else {
+            const TABLE: usize = 5;
+            (Maker::ViewPoint, super::zone::pages(words.get(root + TABLE..).unwrap_or(&[]))?)
+        };
+        let mut tree = Tree { words, maker, nodes: HashMap::new(), texts: Vec::new() };
+        let mut waiting: Vec<Ref> = pages.iter().map(|p| p.at).collect();
         while let Some(at) = waiting.pop() {
             if tree.nodes.contains_key(&at) {
                 continue;
+            }
+            if maker == Maker::Star {
+                tree.texts.extend(star::text(&tree.words, at)?.map(|text| (at, text)));
+                star::rename(&mut tree.words, at)?;
             }
             let node = tree.later(at)?;
             waiting.extend(tree.follow(at, &node)?);
             tree.nodes.insert(at, node);
         }
-        Ok(tree)
+        Ok((tree, pages))
+    }
+
+    /// The texts the tree has itself, each of a node.
+    pub fn texts(&self) -> &[(Ref, Vec<u8>)] {
+        &self.texts
     }
 
     pub fn words(&self) -> &[u16] {
@@ -122,7 +149,8 @@ impl Tree {
     fn later(&self, at: Ref) -> Result<Later> {
         let class = word(&self.words, at.0.into())?;
         let old = |i: usize| self.old(at, 1 + i);
-        let Some((len, parts)) = parts(class) else {
+        let own = if self.maker == Maker::Star { star::parts(class) } else { None };
+        let Some((len, parts)) = own.or_else(|| parts(class)) else {
             // Its neighbors are all that is known of it.
             return Ok((class, vec![old(0), old(1)]));
         };

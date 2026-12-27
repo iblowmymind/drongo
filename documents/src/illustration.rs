@@ -305,7 +305,7 @@ impl Illustrations {
     /// damage is.
     pub fn draw(&self, picture: &mut Picture, points: &Points, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
         match self.form {
-            Form::Short => self.draw_in(Screen::viewpoint(picture, area, points), area, drawn, show),
+            Form::Star | Form::Short => self.draw_in(Screen::viewpoint(picture, area, points), area, drawn, show),
             Form::Words => self.draw_in(Screen::new(picture, area, points), area, drawn, show),
             Form::Bytes => self.draw_in(GvxScreen::new(picture, area, points), area, drawn, show),
         }

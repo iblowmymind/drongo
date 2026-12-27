@@ -1,6 +1,8 @@
 //! Lines as the workstation draws them: solid, broken in several ways or
 //! double, each a row of filled rectangles.
 
+use super::text::Form;
+
 /// Black, in the table of colors every document has.
 pub(super) const BLACK: u16 = 1;
 pub(super) const WHITE: u16 = 0;
@@ -95,14 +97,15 @@ fn dashes(len: i32, dash: i32, gap: i32, shortest: i32) -> Vec<(i32, i32)> {
 
 impl Stroke {
     /// The rectangles of a line that goes `len` points from a point.
-    pub fn line(&self, x: i32, y: i32, direction: Direction, len: i32) -> Vec<Area> {
+    pub fn line(&self, x: i32, y: i32, direction: Direction, len: i32, form: Form) -> Vec<Area> {
         let width = self.width;
         // Its parts: how far from the line, and from where to where along it.
         let parts: Vec<(i32, i32, i32)> = match self.pattern {
             Pattern::Solid => vec![(-(width / 2), 0, len)],
             Pattern::Double => [-(width * 3 / 2), -(width * 3 / 2) + 2 * width].map(|side| (side, 0, len)).to_vec(),
-            // Every other pixel of a page, counted from its corner.
-            Pattern::Dotted if width == 1 => (0..len).filter(|at| (x + y + at) % 2 == 0).map(|at| (0, at, at + 1)).collect(),
+            // Every other pixel of a page, counted from its corner, or on Star
+            // from the pixel beside it: the corner of the screen.
+            Pattern::Dotted if width == 1 => (0..len).filter(|at| (x + y + at) % 2 == i32::from(form == Form::Star)).map(|at| (0, at, at + 1)).collect(),
             Pattern::Dotted => Self::beside(width, dashes(len, width, 2 * width, width)),
             Pattern::Dashed => Self::beside(width, dashes(len, 4 * width, 2 * width, 4 * width)),
             Pattern::Broken => {
@@ -123,11 +126,11 @@ impl Stroke {
 
     /// The four lines around an area, centered on its edges and meeting
     /// at the corners. A double line has squares at its outer corners.
-    pub fn around(&self, area: Area) -> Vec<Area> {
+    pub fn around(&self, area: Area, form: Form) -> Vec<Area> {
         if self.pattern != Pattern::Double {
-            return self.meeting(area, self.width);
+            return self.meeting(area, self.width, form);
         }
-        let mut parts = self.meeting(area, 2 * (self.width / 2));
+        let mut parts = self.meeting(area, 2 * (self.width / 2), form);
         let out = self.width * 3 / 2;
         for x in [area.x - out, area.x + area.width - out + 2 * self.width] {
             for y in [area.y - out, area.y + area.height - out + 2 * self.width] {
@@ -139,13 +142,13 @@ impl Stroke {
 
     /// The same around a table, where the last corner of a line of odd
     /// width stays a pixel short.
-    pub fn around_table(&self, area: Area) -> Vec<Area> {
-        self.meeting(area, 2 * (self.width / 2))
+    pub fn around_table(&self, area: Area, form: Form) -> Vec<Area> {
+        self.meeting(area, 2 * (self.width / 2), form)
     }
 
     /// Four lines around an area, each longer than its side by `corner`.
     /// The dashes of the lower and the left one count from their other end.
-    fn meeting(&self, area: Area, corner: i32) -> Vec<Area> {
+    fn meeting(&self, area: Area, corner: i32, form: Form) -> Vec<Area> {
         let half = self.width / 2;
         let even = self.width == 1 && self.pattern == Pattern::Dotted;
         let Area { x, y, width, height } = area;
@@ -156,7 +159,7 @@ impl Stroke {
             (x + width, y - half, Direction::Down, height, false),
         ].into_iter().flat_map(|(x, y, direction, len, back)| {
             let len = len + corner;
-            self.line(x, y, direction, len).into_iter().map(move |a| match (back, direction) {
+            self.line(x, y, direction, len, form).into_iter().map(move |a| match (back, direction) {
                 (true, Direction::Across) => Area { x: 2 * x + len - a.x - a.width, ..a },
                 (true, Direction::Down) => Area { y: 2 * y + len - a.y - a.height, ..a },
                 (false, _) => a,
@@ -165,9 +168,9 @@ impl Stroke {
     }
 
     /// The border of a button: a line along its edge with its corners cut.
-    pub fn button(&self, area: Area) -> Vec<Area> {
+    pub fn button(&self, area: Area, form: Form) -> Vec<Area> {
         if self.pattern != Pattern::Solid {
-            return self.around(area);
+            return self.around(area, form);
         }
         let line = self.width;
         let Area { x, y, width, height } = area;

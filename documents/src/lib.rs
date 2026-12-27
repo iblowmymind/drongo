@@ -22,6 +22,7 @@ pub mod icon;
 mod illustration;
 mod image;
 mod imager;
+mod interim;
 mod interpress;
 mod layout;
 mod letters;
@@ -39,6 +40,7 @@ mod screen_font;
 mod shape;
 mod sheet;
 mod sheets;
+mod star;
 pub mod store;
 mod stroke;
 mod symbols;
@@ -312,7 +314,7 @@ impl Document {
                 Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) => {}
                 Item::Background { area, color, .. } => picture.fill(area, self.text.color(color)),
                 Item::Border(border) => picture.areas(border.areas(self.text.form), self.text.color(border.stroke.color)),
-                Item::Rule(rule) => picture.areas(rule.areas(), self.text.color(rule.stroke.color)),
+                Item::Rule(rule) => picture.areas(rule.areas(self.text.form), self.text.color(rule.stroke.color)),
                 Item::Corner(Point { x, y }, color) => picture.set(x, y, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
                 Item::Illustration { area, drawn } => self.illustrations.draw(&mut picture, &resources.points, area, drawn, &mut |picture, held| {
@@ -336,7 +338,8 @@ impl Document {
                     }
                 }
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
-                Item::Shape { shape, x, y } => {
+                Item::Shape { shape, x, y, shown } => {
+                    picture.cut(shown);
                     Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), form: self.text.form }.draw(&shape);
                 }
             }

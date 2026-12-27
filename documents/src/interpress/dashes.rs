@@ -34,8 +34,9 @@ impl Dashes {
         Some(Dashes { gap, space, dash, gaps, first: ends / 2, last: ends - ends / 2 })
     }
 
-    /// Shares a distance out: where each part begins and ends.
-    pub fn share(&self, distance: i32) -> Vec<(i32, i32)> {
+    /// Shares a distance out: where each part begins and ends. With `back` a
+    /// space without any room goes back instead.
+    pub fn share(&self, distance: i32, back: bool) -> Vec<(i32, i32)> {
         let Dashes { gap, space, dash, gaps, first, last } = *self;
         let total = first + last + if gaps > 0 { gap * gaps + (gaps - 1) * dash } else { 0 };
         let part = |n: i32| (i64::from(n) * i64::from(distance) + i64::from(total / 2)).checked_div(i64::from(total)).unwrap_or(0) as i32;
@@ -55,7 +56,7 @@ impl Dashes {
             rest = steps - rest;
         }
         let more = if over < 0 { -(over.abs() / steps) - 1 } else { more };
-        if step == 0 && more < 0 {
+        if step == 0 && more < 0 && !back {
             rest = 0;
         } else {
             step += more;

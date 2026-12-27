@@ -77,6 +77,7 @@ const STRING: u8 = 1;
 const INTEGER: u8 = 2;
 const RATIONAL: u8 = 4;
 const IDENTIFIER: u8 = 5;
+const LARGE_VECTOR: u8 = 8;
 const PACKED_PIXELS: u8 = 9;
 
 /// The Interpress of the last ones.
@@ -171,6 +172,12 @@ impl Master {
     pub fn pixels(&mut self, bits: u16, width: u16, rows: impl Iterator<Item = u8>) {
         let vector: Vec<u8> = bits.to_be_bytes().into_iter().chain(width.to_be_bytes()).chain(rows).collect();
         self.sequence(PACKED_PIXELS, &vector);
+    }
+
+    /// Small numbers, each in a byte.
+    pub fn bytes(&mut self, numbers: impl Iterator<Item = u8>) {
+        let vector: Vec<u8> = std::iter::once(1).chain(numbers).collect();
+        self.sequence(LARGE_VECTOR, &vector);
     }
 
     /// Numbers and what is done with them.

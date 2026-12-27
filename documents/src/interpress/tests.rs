@@ -1,5 +1,5 @@
 use super::super::Canvas;
-use super::super::tests::{made, opened};
+use super::super::tests::{made, opened, star};
 use super::super::imager::{Imager, Shade};
 use super::super::screen_font::Face;
 use super::super::nib;
@@ -13,7 +13,8 @@ use super::{typeface, Colors, Printing};
 /// What a master says, an operator and what it takes on each line. A vector
 /// of pixels is shown as its bytes.
 fn said(master: &[u8]) -> Vec<String> {
-    let mut rest = master.strip_prefix(b"Interpress/Xerox/3.0 ").or(master.strip_prefix(b"Interpress/Xerox/2.2 ")).unwrap();
+    let (header, mut rest) = master.split_at(21);
+    assert!(header.starts_with(b"Interpress/Xerox/") && header.ends_with(b" "));
     let mut take = |n: usize| {
         let (taken, after) = rest.split_at(n);
         rest = after;
@@ -831,4 +832,19 @@ fn viewpoint_prints_every_dash_of_an_arc_apart_and_its_square_ends_go_on_around(
     let strokes: Vec<_> = printed.iter().filter(|piece| piece.ends_with("MASKSTROKE")).collect();
     // It begins at 705 1763, half of a point and 8 micas further on.
     assert_eq!((strokes[0].as_str(), strokes.len()), ("706 1789, 705 1755, MASKSTROKE", 8));
+}
+
+#[test]
+fn an_equation_of_star_is_printed_further_from_its_frames_corner_than_it_is_shown() {
+    let document = made::older_equation();
+    let [star, viewpoint] = [&star::of_star(&document), &document].map(|document| lines(document, &["SETXY"]));
+    // By four points, less the half that ViewPoint's stand in the middle of theirs.
+    assert_eq!((&star[..1], &viewpoint[..1]), (&["1552 1023 SETXY".to_string()][..], &["1428 899 SETXY".to_string()][..]));
+}
+
+#[test]
+fn only_the_sides_of_a_table_of_star_go_around_its_corners() {
+    let printed = lines(&star::table(b"\x1Dab"), &["MOVETO", "LINETO", "MASKRECTANGLE"]);
+    // The upper line's half beyond the sheet, the lower one, and both sides.
+    assert_eq!(printed[1..6], ["0 0 2822 18 MASKRECTANGLE", "0 846 MOVETO", "2822 846 LINETO", "2805 0 35 863 MASKRECTANGLE", "0 0 18 863 MASKRECTANGLE"]);
 }

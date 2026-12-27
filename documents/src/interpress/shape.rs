@@ -334,7 +334,7 @@ impl Press {
         }
     }
 
-    fn rectangle_line(&mut self, area: Area, line: Line, clip: Area) {
+    pub fn rectangle_line(&mut self, area: Area, line: Line, clip: Area) {
         self.around(area, pen(self.grid(), line, clip));
     }
 

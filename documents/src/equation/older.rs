@@ -194,6 +194,16 @@ pub(super) fn pieces(words: &[u16], at: u16, corner: Point, fonts: &ScreenFonts)
     walk.pieces
 }
 
+/// Star shows a letter whose picture begins further left than its room was made
+/// for from where the room begins.
+pub(super) fn begin_in_room(piece: &mut Piece, fonts: &ScreenFonts) {
+    if let Piece::Letter { face, code, at, room } = piece {
+        if let Some(glyph) = glyph(fonts, *face, *code) {
+            at.x = at.x.max(room.0 - glyph.columns().start.min(0));
+        }
+    }
+}
+
 impl Walk<'_> {
     fn node(&mut self, node: Node<'_>, corner: Point, depth: usize) -> Result<()> {
         if depth > DEEPEST || self.pieces.len() > MOST || !self.seen.insert(node.at) {

@@ -1,5 +1,5 @@
 //! What a page being written has set so far, so that nothing is set twice.
-use super::super::layout::{Marked, Placed};
+use super::super::layout::{FAST_HYPHEN, Marked, Placed, SOFT_HYPHEN};
 use super::super::screen_font::Face;
 use super::super::imager::Shade;
 use super::super::palette;
@@ -25,6 +25,8 @@ const MAP: i32 = 48;
 pub(super) struct Set {
     /// A font by its number and size.
     font: Option<Lettering>,
+    /// Whether it has lines under and through it. Only Star looks at it.
+    rules: [bool; 2],
     /// How many fonts there are.
     fonts: usize,
     /// The pattern kept to be used again.
@@ -45,7 +47,7 @@ pub(super) struct Set {
 
 impl Set {
     /// What a page begins with.
-    const NONE: Set = Set { font: None, fonts: 0, tile: None, color: Some([0; 3]), spaces: (1, 1), stroke: None, ends: None, joint: Some(0), paint: Some(Kept::Gray(1.0)) };
+    const NONE: Set = Set { font: None, rules: [false; 2], fonts: 0, tile: None, color: Some([0; 3]), spaces: (1, 1), stroke: None, ends: None, joint: Some(0), paint: Some(Kept::Gray(1.0)) };
 }
 
 /// A pattern of black pixels, 16 by 16.
@@ -110,6 +112,8 @@ pub(super) enum Writer {
     Windows,
     /// ViewPoint 2.0, which GVWin's comes from.
     ViewPoint,
+    /// Star 5, which ViewPoint comes from.
+    Star,
     /// GlobalView for X, with the path that is being made.
     X(Flat),
 }
@@ -141,6 +145,10 @@ pub(super) struct Press {
     raised: i32,
     /// How many of them GlobalView for X has gone already.
     lifted: i32,
+    /// If a run of Star's text begins, which goes up from the line anew.
+    run: bool,
+    /// How far text behind a tab of Star's is to be raised again.
+    again: i32,
     text: Vec<u8>,
     /// The color of the text, by its number.
     tint: u16,
@@ -212,9 +220,10 @@ impl Press {
         let out = match writer {
             Writer::Windows => begun(printing),
             Writer::ViewPoint => bare("2.2"),
+            Writer::Star => bare("1.0"),
             Writer::X(_) => bare(NEWEST),
         };
-        let mut press = Press { out, writer, fonts: Vec::new(), shared: Vec::new(), used: Vec::new(), set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, face: None, ruling: None, raised: 0, lifted: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors, from: (0, 0) };
+        let mut press = Press { out, writer, fonts: Vec::new(), shared: Vec::new(), used: Vec::new(), set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, face: None, ruling: None, raised: 0, lifted: 0, run: false, again: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors, from: (0, 0) };
         let mut styles = 0;
         for face in fonts.take(MOST_STYLES) {
             press.font(face);
@@ -286,7 +295,7 @@ impl Press {
         const POINTS: i32 = 18;
         let size = i32::from(size) * MICAS;
         match self.writer {
-            Writer::Windows | Writer::ViewPoint => {
+            Writer::Windows | Writer::ViewPoint | Writer::Star => {
                 self.out.ratio(size, POINTS);
                 self.out.ratio(-size, POINTS);
             }
@@ -303,7 +312,7 @@ impl Press {
         self.out.ratio(1, 100_000);
         self.out.op(op::SCALE);
         self.out.op(op::CONCATT);
-        if width > height {
+        if width > height || self.is_star() && width == height {
             self.out.put(&[90], op::ROTATE);
         } else {
             self.out.put(&[0, height * 35 + height * 278 / 1000], op::TRANSLATE);
@@ -314,7 +323,7 @@ impl Press {
         self.out.op(op::SCALE2);
         self.out.op(op::CONCATT);
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
+            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
             Writer::X(flat) => *flat = Flat::default(),
         }
         self.set = Set::NONE;
@@ -356,7 +365,20 @@ impl Press {
     }
 
     pub fn is_viewpoint(&self) -> bool {
-        matches!(self.writer, Writer::ViewPoint)
+        matches!(self.writer, Writer::ViewPoint | Writer::Star)
+    }
+
+    /// Micas from the page's edge, for whole points.
+    pub fn micas(&self, points: i32) -> i32 {
+        if self.is_star() {
+            points * 35 + points * 278 / 1000
+        } else {
+            (i64::from(points) * 35_277 / 1000) as i32
+        }
+    }
+
+    pub fn is_star(&self) -> bool {
+        matches!(self.writer, Writer::Star)
     }
 
     pub fn is_x(&self) -> bool {
@@ -366,7 +388,7 @@ impl Press {
     /// A number that is no whole one.
     pub fn ratio(&mut self, above: i32, below: i32) {
         match self.writer {
-            Writer::Windows | Writer::ViewPoint => self.out.ratio(above, below),
+            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.ratio(above, below),
             Writer::X(_) => self.out.real(above as f32 / below as f32),
         }
     }
@@ -375,7 +397,7 @@ impl Press {
     pub fn grid(&self) -> Grid {
         match self.writer {
             Writer::Windows | Writer::X(_) => Grid::POINTS,
-            Writer::ViewPoint => Grid { from: self.from, ..Grid::LARGER },
+            Writer::ViewPoint | Writer::Star => Grid { from: self.from, ..Grid::LARGER },
         }
     }
 
@@ -458,7 +480,7 @@ impl Press {
 
     fn dark(&mut self, (above, below): (i32, i32)) {
         match self.writer {
-            Writer::Windows | Writer::ViewPoint => {
+            Writer::Windows | Writer::ViewPoint | Writer::Star => {
                 self.out.ratio(above, below);
                 self.out.op(op::SETGRAY);
             }
@@ -556,7 +578,7 @@ impl Press {
 
     pub fn seen(&self) -> Window {
         match &self.writer {
-            Writer::Windows | Writer::ViewPoint => Flat::default().window,
+            Writer::Windows | Writer::ViewPoint | Writer::Star => Flat::default().window,
             Writer::X(flat) => flat.window,
         }
     }
@@ -571,7 +593,7 @@ impl Press {
     /// The outlines of the path made, as far as they are seen.
     pub fn outlines(&mut self) -> Vec<Part> {
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint => Vec::new(),
+            Writer::Windows | Writer::ViewPoint | Writer::Star => Vec::new(),
             Writer::X(flat) => flat.outlines(),
         }
     }
@@ -795,7 +817,11 @@ impl Press {
     }
 
     fn dot_rows(&mut self, dots: Dots) {
-        self.out.pixels(1, 16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
+        if self.is_star() {
+            self.out.bytes(dots.iter().flat_map(|row| (0..16).rev().map(move |bit| (row >> bit & 1) as u8)));
+        } else {
+            self.out.pixels(1, 16, dots.iter().flat_map(|row| [row.to_be_bytes(), [0; 2]].concat()));
+        }
         self.out.op(op::MAKEPIXELARRAY);
     }
 
@@ -873,14 +899,14 @@ impl Press {
     pub fn move_to(&mut self, (x, y): (i32, i32)) {
         self.figure();
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint => self.out.put(&[x, y], op::MOVETO),
+            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.put(&[x, y], op::MOVETO),
             Writer::X(flat) => flat.go(Step::Start([x as f32, y as f32])),
         }
     }
 
     pub fn line_to(&mut self, (x, y): (i32, i32)) {
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint => self.out.put(&[x, y], op::LINETO),
+            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.put(&[x, y], op::LINETO),
             Writer::X(flat) => flat.go(Step::Line([x as f32, y as f32])),
         }
     }
@@ -924,7 +950,7 @@ impl Press {
     /// The lines that GlobalView for X makes of the path, if there is one.
     pub fn lines(&mut self) -> Option<Vec<Part>> {
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint => None,
+            Writer::Windows | Writer::ViewPoint | Writer::Star => None,
             Writer::X(flat) => flat.lines(),
         }
     }
@@ -950,7 +976,7 @@ impl Press {
     /// Makes the lines since the first `move_to` one outline.
     pub fn outline(&mut self, parts: i32) {
         let parts = match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint => parts,
+            Writer::Windows | Writer::ViewPoint | Writer::Star => parts,
             Writer::X(flat) => {
                 let parts = flat.outlines();
                 parts.iter().for_each(|part| self.part(part));
@@ -975,9 +1001,9 @@ impl Press {
         self.out.op(op::DOSAVESIMPLEBODY);
         self.out.op(op::LBRACE);
         let fonts = self.fonts.clone();
-        let (Set { font, color, spaces, stroke, ends, paint, .. }, width) = (self.set, self.width);
+        let (Set { font, rules, color, spaces, stroke, ends, paint, .. }, width) = (self.set, self.width);
         let window = match &self.writer {
-            Writer::Windows | Writer::ViewPoint => None,
+            Writer::Windows | Writer::ViewPoint | Writer::Star => None,
             Writer::X(flat) => Some(flat.window),
         };
         inside(self);
@@ -988,7 +1014,9 @@ impl Press {
         self.at = None;
         self.fonts = fonts;
         self.out.op(op::RBRACE);
-        self.set = Set { font, color, spaces, stroke, ends, paint, ..Set::NONE };
+        // Star goes on with the pattern it kept.
+        let tile = self.set.tile.filter(|_| self.is_star());
+        self.set = Set { font, rules, tile, color, spaces, stroke, ends, paint, ..Set::NONE };
         self.width = width.filter(|_| !self.is_viewpoint());
     }
 
@@ -1078,6 +1106,59 @@ impl Press {
         }
     }
 
+    /// A run of text begins, which is raised or not.
+    pub fn begin_run(&mut self, raised: bool) {
+        self.run = true;
+        if raised {
+            self.show();
+        }
+    }
+
+    /// Goes to a tab's stop, on Star along the line itself.
+    pub fn tab(&mut self, x: i32, y: i32) {
+        let lifted = if self.is_star() { self.lifted } else { 0 };
+        if lifted != 0 {
+            self.show();
+            self.go();
+            self.lower(lifted);
+        }
+        self.place(x, y);
+        self.again = lifted;
+    }
+
+    /// Goes up again behind a tab in raised text.
+    pub fn rise_again(&mut self) {
+        let again = std::mem::take(&mut self.again);
+        if again != 0 {
+            self.open();
+            self.lower(-again);
+            self.lifted = again;
+        }
+    }
+
+    /// Star goes back to the line and up again before it looks at the font, for
+    /// each run of text. It sets the font also where only its lines are others.
+    pub fn star_look(&mut self, face: Lettering, raised: i32, rules: [bool; 2]) {
+        let lifted = std::mem::replace(&mut self.lifted, raised);
+        let known = self.set.font == Some(face) && self.set.rules == rules;
+        if !std::mem::take(&mut self.run) && lifted == raised && known {
+            return;
+        }
+        if lifted != 0 || raised != 0 {
+            self.show();
+            self.open();
+            self.go();
+            self.lower(lifted);
+            self.lower(-raised);
+        }
+        if !known {
+            self.show();
+            self.set.font = None;
+        }
+        self.set.rules = rules;
+        self.set_font(face);
+    }
+
     pub fn set_font(&mut self, font @ (face, _): Lettering) {
         if self.set.font.is_none_or(|set| !self.alike(set, font) || set.0.size != face.size) {
             let number = self.font(font);
@@ -1161,8 +1242,7 @@ impl Press {
 
     /// Draws a line as high as this many points, a quarter of it below.
     fn band(&mut self, height: i32) {
-        let micas = |points: i32| points * 35_277 / 1000;
-        self.out.put(&[-micas(height / 4), micas(height)], op::MASKUNDERLINE);
+        self.out.put(&[-self.micas(height / 4), self.micas(height)], op::MASKUNDERLINE);
     }
 
     /// Sets how wide what is corrected gets.
@@ -1253,7 +1333,8 @@ impl Press {
 
     /// A character of a line, with its accents.
     pub fn placed(&mut self, c: &Placed<'_>) {
-        let code = printed(c.code);
+        // Star has a character of its own for a hyphen no line ends at.
+        let code = if self.is_star() && matches!(c.code, FAST_HYPHEN | SOFT_HYPHEN) { c.code } else { printed(c.code) };
         if self.is_x() && !matches!(c.mark, Marked::None) {
             self.show();
             self.begin();
@@ -1271,8 +1352,8 @@ impl Press {
                 for (x, code) in [(*to, Some(code)), (-c.glyph.map_or(0, |g| g.mica), None), (*on, None)] {
                     match self.writer {
                         Writer::X(_) if x != 0 || code.is_none() => self.out.put(&[x], op::SETXREL),
-                        Writer::Windows | Writer::ViewPoint if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
-                        Writer::X(_) | Writer::Windows | Writer::ViewPoint => {}
+                        Writer::Windows | Writer::ViewPoint | Writer::Star if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
+                        Writer::X(_) | Writer::Windows | Writer::ViewPoint | Writer::Star => {}
                     }
                     if let Some(code) = code {
                         self.character(code);
@@ -1376,6 +1457,9 @@ impl Press {
     /// Before what is to be underlined or struck out.
     pub fn begin_rule(&mut self) {
         self.show();
+        if self.is_star() {
+            self.open();
+        }
         self.go();
         self.out.op(op::STARTUNDERLINE);
     }
@@ -1423,7 +1507,9 @@ impl Press {
             Underline::Single => &[-8],
             Underline::Double => &[-8, second],
         };
-        for line in lines.iter().chain(strikeout.then_some(&10)) {
+        // Star strikes out a little higher.
+        let through = if self.is_star() { 12 } else { 10 };
+        for line in lines.iter().chain(strikeout.then_some(&through)) {
             self.out.put(&[line * size, 3 * size], op::MASKUNDERLINE);
         }
     }

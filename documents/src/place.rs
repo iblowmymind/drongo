@@ -92,8 +92,8 @@ pub(super) enum Item {
     Rule(Rule),
     /// A pixel the screen has where a dotted table and its frame meet.
     Corner(Point, u16),
-    /// A drawn shape with its box's corner.
-    Shape { shape: Shape, x: i32, y: i32 },
+    /// A drawn shape with its box's corner. The screen keeps it in `shown`.
+    Shape { shape: Shape, x: i32, y: i32, shown: Area },
     Image(Framed),
     /// A drawing with its number.
     Illustration { area: Area, drawn: (Artist, u16) },
@@ -167,6 +167,8 @@ pub(super) struct Placing<'a> {
     pub items: Vec<(Item, Area)>,
     /// The frame whose contents are being placed.
     clip: Area,
+    /// The part of that the screen has for what is drawn.
+    shown: Area,
     /// What is shown of the table being placed, if not all.
     pub part: Option<Part>,
 }
@@ -184,7 +186,8 @@ impl<'a> Placing<'a> {
     }
 
     pub fn new(zone: &'a Zone, layout: &'a Layout<'a>, size: Size) -> Placing<'a> {
-        Placing { zone, layout, seen: HashSet::new(), items: Vec::new(), clip: Area { x: 0, y: 0, width: size.width, height: size.height }, part: None }
+        let whole = Area { x: 0, y: 0, width: size.width, height: size.height };
+        Placing { zone, layout, seen: HashSet::new(), items: Vec::new(), clip: whole, shown: whole, part: None }
     }
 
     /// The first column of a page with text or frames, and where they begin.
@@ -389,7 +392,17 @@ impl<'a> Placing<'a> {
                         if unfilled && !placing.layout.text.form.is_viewpoint() {
                             placing.add(Item::Caption(Area { x: area.x + margin, y, width, height }));
                         }
+                        let from = placing.items.len();
                         placing.text(block, area.x + margin, y)?;
+                        // What names a remote image on Star is not printed.
+                        const NAMES_IMAGE: u16 = 0x4000;
+                        if looks & NAMES_IMAGE != 0 && matches!(placing.layout.text.form, Form::Star) {
+                            for (item, _) in &mut placing.items[from..] {
+                                if let Item::Text(block) = item {
+                                    block.prints = false;
+                                }
+                            }
+                        }
                         y += height;
                     }
                     Ok(())
@@ -400,7 +413,11 @@ impl<'a> Placing<'a> {
                 let (area, border) = self.frame(node, node.size()?, x, y, inside)?;
                 // What is drawn in a frame counts from its corner with the captions.
                 let children = self.children(node)?;
-                self.within(area, |placing| {
+                // On Star's paper its lines may go into the captions.
+                let size = node.size()?;
+                let within = if matches!(self.layout.text.form, Form::Star) { Area { x, y, width: size.width, height: size.height } } else { area };
+                self.within(within, |placing| {
+                    placing.shown = area.within(placing.clip);
                     for &shape in &children {
                         placing.shape(shape, x, y, Inside::Frame, deeper)?;
                     }
@@ -409,7 +426,7 @@ impl<'a> Placing<'a> {
                 self.border(border);
                 // ViewPoint shows none in a button.
                 let is_bare = self.layout.text.form.is_viewpoint() && node.kind == Kind::Button;
-                if let Some(mut grid) = Grid::read(node)?.filter(|_| !is_bare) {
+                if let Some(mut grid) = Grid::read(node, self.layout.text.form)?.filter(|_| !is_bare) {
                     grid.hidden = children.into_iter().filter_map(|child| self.covered(child, x, y).transpose()).collect::<Result<_>>()?;
                     self.add(Item::Grid(Point { x, y }, area, grid));
                 }
@@ -538,7 +555,7 @@ impl<'a> Placing<'a> {
             }
             Kind::Drawn(figure) => {
                 if let (Inside::Frame, Some(shape)) = (inside, Shape::read(figure, node)?) {
-                    self.add(Item::Shape { shape, x, y });
+                    self.add(Item::Shape { shape, x, y, shown: self.shown });
                 }
             }
             Kind::Column | Kind::Filler | Kind::List | Kind::Page | Kind::Text | Kind::Anchored | Kind::Table | Kind::TableColumn
@@ -557,17 +574,19 @@ impl<'a> Placing<'a> {
 
     /// Places what is in a frame, none of which leaves its area.
     fn within(&mut self, area: Area, place: impl FnOnce(&mut Self) -> Result<()>) -> Result<()> {
-        let outer = self.clip;
-        self.clip = area.within(outer);
+        let outer = (self.clip, self.shown);
+        self.clip = area.within(outer.0);
+        self.shown = self.clip;
         place(self)?;
-        self.clip = outer;
+        (self.clip, self.shown) = outer;
         Ok(())
     }
 
     /// The area a frame in another frame hides, unless it is transparent.
     fn covered(&self, node: Node<'a>, x: i32, y: i32) -> Result<Option<Area>> {
         let Some((_, looks)) = node.frame() else { return Ok(None) };
-        if Looks::is_transparent(node, looks)? {
+        // On Star the grid stays out of one that shows what is below, too.
+        if !matches!(self.layout.text.form, Form::Star) && Looks::is_transparent(node, looks)? {
             return Ok(None);
         }
         let size = if node.kind == Kind::TextFrame { self.grown_text(node, &self.beside(node)?)? } else { node.size()? };
@@ -614,8 +633,12 @@ impl<'a> Placing<'a> {
         // GlobalView for X lets a table on several sheets reach farther right.
         let whole = if self.part.is_some() && matches!(self.layout.text.form, Form::Bytes) { Area { width: width + 1, ..whole } } else { whole };
         let border = looks.border.map(|stroke| Border { stroke, edge: Edge::of(node.kind), inside, area, whole });
+        // Star prints white below every text frame, also one that shows what is
+        // under it.
+        let star = matches!(self.layout.text.form, Form::Star) && node.kind == Kind::TextFrame;
+        let background = looks.background.or_else(|| star.then_some(WHITE));
         // White paper stays as it is below a table on several sheets.
-        if let Some(color) = looks.background.filter(|&color| self.part.is_none() || color != WHITE) {
+        if let Some(color) = background.filter(|&color| self.part.is_none() || color != WHITE) {
             self.add(Item::Background { area, whole, from: whole.corner(), border, color });
         }
         let is_viewpoint = self.layout.text.form.is_viewpoint();
@@ -634,7 +657,12 @@ impl<'a> Placing<'a> {
                 let block = self.node(text)?;
                 // On ViewPoint those have it that say so.
                 const EMPTY: u16 = 2;
-                if if is_viewpoint { block.word(13)? & EMPTY != 0 } else { inside == Inside::Frame } {
+                let left_out = match self.layout.text.form {
+                    Form::Star => false,
+                    Form::Short => block.word(13)? & EMPTY != 0,
+                    Form::Words | Form::Bytes => inside == Inside::Frame,
+                };
+                if left_out {
                     let Size { width, height } = block.size()?;
                     self.add(Item::Caption(Area { x, y, width, height }));
                 }
@@ -750,16 +778,23 @@ impl<'a> Placing<'a> {
         let rows = self.children(node)?;
         let shown = self.part.as_ref().filter(|part| part.list == node.at).map_or(0..rows.len(), |part| part.rows.clone());
         let mut y = y;
+        // On Star all their lines come before those in divided columns.
+        let is_star = matches!(self.layout.text.form, Form::Star);
+        let mut within = Vec::new();
         for (i, row) in rows.into_iter().enumerate().skip(shown.start).take(shown.len()) {
             let [above, _] = row.bytes(8)?;
             let next = y + self.row_with_margins(row)?;
             if i + 1 < shown.end {
                 table.line(Layer::Rows, Self::stroke(row, 8, table.color)?, (x, next), (Direction::Across, width), (x, y + above));
             }
-            self.row(row, y + above, table, deeper)?;
+            if is_star {
+                within.push((row, y + above));
+            } else {
+                self.row(row, y + above, table, deeper)?;
+            }
             y = next;
         }
-        Ok(())
+        within.into_iter().try_for_each(|(row, y)| self.row(row, y, table, deeper))
     }
 
     /// The nodes under a node, looked at before they are placed. One that
@@ -814,7 +849,9 @@ impl<'a> Placing<'a> {
                 }
                 Kind::Rows => {
                     let column = named(8)?;
-                    self.rows(part, column.x, y + (height - size.height) / 2, size.width, table, deeper)?;
+                    // Star has them at the top.
+                    let lead = if matches!(self.layout.text.form, Form::Star) { 0 } else { (height - size.height) / 2 };
+                    self.rows(part, column.x, y + lead, size.width, table, deeper)?;
                 }
                 _ => return Err(damaged()),
             }

@@ -87,6 +87,10 @@ fn ordered(from: Place, to: Place, cut: impl Fn(Place, Place) -> Option<(Place, 
     }
 }
 
+/// The window of a table's lines on Star. Only the sheet's left and upper edges
+/// cut off anything of them.
+const SHEET: Area = Area { x: 0, y: 0, width: i16::MAX as i32, height: i16::MAX as i32 };
+
 /// How a figure's line is drawn: its width in micas, and where it may go.
 #[derive(Clone, Copy)]
 pub(super) struct Pen {
@@ -113,11 +117,41 @@ impl Pen {
 
     /// A straight line as far as it is in the window.
     pub fn segment(&self, press: &mut Press, from: Place, to: Place) {
+        if press.is_star() {
+            return self.whole(press, from, to);
+        }
         if let Some((from, to)) = self.window.cut(from, to) {
             press.move_to(from);
             press.line_to(to);
             press.stroke();
         }
+    }
+
+    /// A straight line on Star: a level or upright one with flat ends that goes
+    /// out of the window is the part of its area in it, and any other is only
+    /// there if both its ends are.
+    fn whole(&self, press: &mut Press, from: Place, to: Place) {
+        let half = self.width / 2;
+        let upright = from.0 == to.0;
+        if press.set.ends == Some(Ends::Flat) && (upright || from.1 == to.1) {
+            let across = |a: i32, b: i32, flat: bool| if flat { (a - half, a - half + self.width) } else { (a.min(b), a.max(b)) };
+            let (x, y) = (across(from.0, to.0, upright), across(from.1, to.1, !upright));
+            let [first, last] = [self.window.first, self.window.last];
+            let near = |(a, b): (i32, i32), low: i32, high: i32| (a.min(high).max(low), b.min(high).max(low));
+            let (left, right) = near(x, first.0, last.0);
+            let (top, bottom) = near(y, first.1, last.1);
+            if ((left, right), (top, bottom)) != (x, y) {
+                if left != right && top != bottom {
+                    press.area_of((left, top), (right - left, bottom - top));
+                }
+                return;
+            }
+        } else if ![from, to].iter().all(|&end| self.window.holds(end, half)) {
+            return;
+        }
+        press.move_to(from);
+        press.line_to(to);
+        press.stroke();
     }
 
     /// A line in this pen's pattern.
@@ -135,7 +169,7 @@ impl Pen {
                 let (x, y) = (to.0 - from.0, to.1 - from.1);
                 let Some(dashes) = Dashes::new(self.pattern, length(x, y), self.width, false) else { return };
                 let up = if y < 0 { -1 } else { 1 };
-                for ((ax, bx), (ay, by)) in dashes.share(x).into_iter().zip(dashes.share(y.abs())) {
+                for ((ax, bx), (ay, by)) in dashes.share(x, press.is_star()).into_iter().zip(dashes.share(y.abs(), press.is_star())) {
                     self.segment(press, (from.0 + ax, from.1 + up * ay), (from.0 + bx, from.1 + up * by));
                 }
             }
@@ -391,10 +425,13 @@ impl Press {
         if area.misses(clip) {
             return;
         }
+        if self.is_star() && matches!(border.edge, Edge::Frame | Edge::TableFrame) {
+            self.count_from(whole.corner());
+        }
         let clip = match (border.inside, border.edge) {
             // ViewPoint cuts off nothing of a table's, but half a line of one
             // point at the left.
-            (Inside::Text, Edge::TableFrame) if self.is_viewpoint() => {
+            (Inside::Text, Edge::TableFrame) if self.is_viewpoint() && !self.is_star() => {
                 let before = stroke.width / 2;
                 Area { x: whole.x - before, y: whole.y - before, width: before + whole.width + stroke.width, height: before + whole.height + stroke.width }
             }
@@ -410,7 +447,7 @@ impl Press {
                 let Area { x, y, width, height } = area;
                 // The middle of the line, as near as whole points allow.
                 let half = if inside == Inside::Text { border.thickness() / 2 } else { 0 };
-                let middle = if self.is_viewpoint() && inside == Inside::Text { if border.edge == Edge::Frame { border.middle() } else { area } } else { Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half } };
+                let middle = if self.is_viewpoint() && inside == Inside::Text { if border.edge == Edge::Frame || self.is_star() { border.middle() } else { area } } else { Area { x: x + half, y: y + half, width: width - 2 * half, height: height - 2 * half } };
                 self.around(middle, Pen::new(self.grid(), stroke.width, stroke.pattern, stroke.color, clip));
             }
             (edge @ (Edge::Table | Edge::DottedTable), _) => {
@@ -420,11 +457,14 @@ impl Press {
                     let (stroke, area) = border.dotted();
                     (stroke.width, 1, area)
                 };
-                let pen = Pen::new(self.grid(), width, stroke.pattern, stroke.color, Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out });
+                let window = if self.is_star() { SHEET } else { Area { x: whole.x - out, y: whole.y - out, width: whole.width + 2 * out, height: whole.height + 2 * out } };
+                let pen = Pen::new(self.grid(), width, stroke.pattern, stroke.color, window);
                 let [top, bottom] = [y, y + height].map(|y| [Point { x, y }, Point { x: x + across, y }]);
                 let [right, left] = [x + across, x].map(|x| [Point { x, y }, Point { x, y: y + height }]);
-                for [from, to] in [top, bottom, right, left] {
-                    pen.alone(self, from, to, [End::Square; 2]);
+                // On Star only the sides go around the corners.
+                let across = if self.is_star() { End::Flush } else { End::Square };
+                for ([from, to], end) in [(top, across), (bottom, across), (right, End::Square), (left, End::Square)] {
+                    pen.alone(self, from, to, [end; 2]);
                 }
             }
         }
@@ -458,6 +498,7 @@ impl Press {
             return;
         }
         let (x, y) = rule.end();
-        Pen::new(self.grid(), rule.stroke.width, rule.stroke.pattern, rule.stroke.color, rule.framed.unwrap_or(clip)).alone(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
+        let window = if self.is_star() { SHEET } else { rule.framed.unwrap_or(clip) };
+        Pen::new(self.grid(), rule.stroke.width, rule.stroke.pattern, rule.stroke.color, window).alone(self, Point { x: rule.x, y: rule.y }, Point { x, y }, [End::Flush; 2]);
     }
 }

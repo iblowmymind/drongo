@@ -186,7 +186,7 @@ impl Node<'_> {
 pub(super) enum Zone {
     /// Of the software since ViewPoint 3.
     Later(Segments),
-    /// Of ViewPoint 1 and 2.
+    /// Of Star 5 and ViewPoint 1 and 2.
     Older(older::Tree),
 }
 
@@ -203,7 +203,7 @@ pub(super) struct Page {
 }
 
 /// The pages of a page table: their number, stored twice, then each.
-fn pages(table: &[u16]) -> Result<Vec<Page>> {
+pub(super) fn pages(table: &[u16]) -> Result<Vec<Page>> {
     let count = usize::from(word(table, 0)?);
     let pages = table.get(2..2 + 2 * count).ok_or(DocumentError::Damaged("the page table"))?;
     Ok(pages.as_chunks::<2>().0.iter().map(|&[at, number]| Page { at: Ref(at), number }).collect())
@@ -217,7 +217,7 @@ impl Zone {
     /// The equations of a document with this tree.
     pub fn equations(&self, segments: &[(u16, &[u8])]) -> Equations {
         match self {
-            Zone::Older(tree) => Equations::Older(tree.words().to_vec()),
+            Zone::Older(tree) => Equations::Older(tree.words().to_vec(), tree.maker),
             Zone::Later(_) => Equations::later(segments),
         }
     }
@@ -226,10 +226,8 @@ impl Zone {
     pub fn open(words: Vec<u16>) -> Result<(Zone, Vec<Page>)> {
         const OLDER_SEAL: usize = 2;
         if word(&words, OLDER_SEAL)? == older::SEAL && word(&words, 0)? != SEAL {
-            let root = usize::from(word(&words, 1)?);
-            const TABLE: usize = 5;
-            let pages = pages(words.get(root + TABLE..).unwrap_or(&[]))?;
-            return Ok((Zone::Older(older::Tree::open(words, pages.iter().map(|p| p.at))?), pages));
+            let (tree, pages) = older::Tree::open(words)?;
+            return Ok((Zone::Older(tree), pages));
         }
         if word(&words, 0)? != SEAL {
             return Err(DocumentError::NotADocument);
@@ -249,6 +247,14 @@ impl Zone {
         match self {
             Zone::Later(zone) => zone.node(at),
             Zone::Older(tree) => tree.node(at),
+        }
+    }
+
+    /// The texts that are in the tree and not with the others.
+    pub fn texts(&self) -> &[(Ref, Vec<u8>)] {
+        match self {
+            Zone::Later(_) => &[],
+            Zone::Older(tree) => tree.texts(),
         }
     }
 

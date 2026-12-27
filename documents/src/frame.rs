@@ -56,16 +56,16 @@ impl Border {
     pub fn areas(&self, form: Form) -> Vec<Area> {
         if self.edge == Edge::DottedTable && form.is_viewpoint() {
             let (stroke, area) = self.dotted();
-            return stroke.around_table(area);
+            return stroke.around_table(area, form);
         }
         let line = match (self.inside, self.edge) {
             (Inside::Text, Edge::Frame | Edge::TableFrame) => self.middle(),
             (Inside::Frame, _) | (_, Edge::Button | Edge::Table | Edge::DottedTable) => self.area,
         };
         match self.edge {
-            Edge::Button => self.stroke.button(line),
-            Edge::TableFrame | Edge::Table | Edge::DottedTable => self.stroke.around_table(line),
-            Edge::Frame => self.stroke.around(line),
+            Edge::Button => self.stroke.button(line, form),
+            Edge::TableFrame | Edge::Table | Edge::DottedTable => self.stroke.around_table(line, form),
+            Edge::Frame => self.stroke.around(line, form),
         }
     }
 
@@ -141,8 +141,8 @@ pub(super) struct Rule {
 }
 
 impl Rule {
-    pub fn areas(&self) -> Vec<Area> {
-        self.stroke.line(self.x, self.y, self.direction, self.len)
+    pub fn areas(&self, form: Form) -> Vec<Area> {
+        self.stroke.line(self.x, self.y, self.direction, self.len, form)
     }
 
     pub fn end(&self) -> (i32, i32) {

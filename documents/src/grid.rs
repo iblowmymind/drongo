@@ -4,6 +4,7 @@
 use super::draw::{Picture, Turning};
 use super::shape::Point;
 use super::stroke::Area;
+use super::text::Form;
 use super::zone::{Kind, Node};
 use super::Result;
 
@@ -25,11 +26,12 @@ pub(super) struct Grid {
     y: i32,
     /// The frames in the frame that hide the grid.
     pub hidden: Vec<Area>,
+    form: Form,
 }
 
 impl Grid {
     /// The grid of a frame, if it is shown.
-    pub fn read(node: Node<'_>) -> Result<Option<Grid>> {
+    pub fn read(node: Node<'_>, form: Form) -> Result<Option<Grid>> {
         const AT: usize = 24;
         const HIDDEN: u16 = 0x8000;
         let looks = node.word(AT)?;
@@ -43,7 +45,7 @@ impl Grid {
             _ => return Ok(None),
         };
         let step = node.points(AT + 1)?.max(1);
-        Ok(Some(Grid { style, step, x: node.points(AT + 2)?.rem_euclid(step), y: node.points(AT + 3)?.rem_euclid(step), hidden: Vec::new() }))
+        Ok(Some(Grid { style, step, x: node.points(AT + 2)?.rem_euclid(step), y: node.points(AT + 3)?.rem_euclid(step), hidden: Vec::new(), form }))
     }
 
     /// Draws the grid of a frame with its corner here, within the area its
@@ -101,6 +103,9 @@ impl Grid {
     }
 
     fn marks(&self, x: i32, y: i32) -> bool {
+        if self.form == Form::Star && self.style == Style::Pluses {
+            return self.crosses(x, y);
+        }
         let arm = match self.style {
             Style::Pluses if self.step <= 4 => 1,
             Style::Pluses => 2,
@@ -110,9 +115,37 @@ impl Grid {
         x == 0 && y <= arm || y == 0 && x <= arm
     }
 
+    /// The pluses of Star: none at the frame's edge. Of those so close that
+    /// they meet, the lines across are one, but the lines down, drawn one row
+    /// after another, turn each other back to white.
+    fn crosses(&self, x: i32, y: i32) -> bool {
+        const ARM: i32 = 2;
+        let near = |at: i32, first: i32| (at - ARM..=at + ARM).filter(|&middle| middle > 0 && (middle - first) % self.step == 0).collect::<Vec<_>>();
+        let (across, down) = (near(x, self.x), near(y, self.y));
+        if down.contains(&y) { !across.is_empty() } else { across.contains(&x) && down.len() % 2 == 1 }
+    }
+
     /// Where a side's marks are, but not on its beginning, and whether they
     /// are long.
     fn ticks(&self, first: i32, len: i32) -> impl Iterator<Item = (i32, bool)> + use<> {
         (first..len).step_by(self.step as usize).zip(0..).map(|(at, i)| (at, i % 5 == 0)).filter(|&(at, _)| at != 0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rows(form: Form, step: i32) -> [String; 9] {
+        let grid = Grid { style: Style::Pluses, step, x: 0, y: 0, hidden: Vec::new(), form };
+        std::array::from_fn(|y| (1..10).map(|x| if grid.marks(x, y as i32 + 1) { '#' } else { '.' }).collect())
+    }
+
+    #[test]
+    fn pluses_of_star_leave_the_edge_free_and_turn_each_other_back_where_they_meet() {
+        assert_eq!(rows(Form::Star, 8), [".........", ".........", ".........", ".........", ".........", ".......#.", ".......#.", ".....####", ".......#."]);
+        assert_eq!(rows(Form::Star, 4)[..5], [".........", "...#...#.", "...#...#.", ".########", "...#...#."]);
+        assert_eq!(rows(Form::Star, 4)[5], ".........");
+        assert_eq!(rows(Form::Short, 8)[0], ".......#.");
     }
 }

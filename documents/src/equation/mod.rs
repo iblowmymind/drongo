@@ -11,6 +11,7 @@ pub(super) use older::tests as older_tests;
 
 use super::draw::Picture;
 use super::interpress::figure::Grid;
+use super::older::Maker;
 use super::screen_font::{Face, ScreenFonts};
 use super::shape::Point;
 use super::stroke::Area;
@@ -177,7 +178,7 @@ fn ring(picture: &mut Picture, middle: Point, radius: i32) {
 pub(super) enum Equations {
     Later(Parts),
     /// The words of the page tree they are in.
-    Older(Vec<u16>),
+    Older(Vec<u16>, Maker),
 }
 
 /// The parts of the later equations.
@@ -253,7 +254,13 @@ impl Equations {
     /// What an equation is drawn with when its corner is at a pixel.
     pub fn pieces(&self, at: u16, corner: Point, unit: Unit, fonts: &ScreenFonts) -> Vec<Piece> {
         match self {
-            Equations::Older(words) => older::pieces(words, at, corner, fonts),
+            Equations::Older(words, maker) => {
+                let mut pieces = older::pieces(words, at, corner, fonts);
+                if (*maker, unit) == (Maker::Star, Unit::Pixels) {
+                    pieces.iter_mut().for_each(|piece| older::begin_in_room(piece, fonts));
+                }
+                pieces
+            },
             Equations::Later(parts) => parts.pieces(at, unit.corner(corner), unit, fonts),
         }
     }

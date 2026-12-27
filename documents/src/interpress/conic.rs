@@ -257,7 +257,7 @@ impl Way {
     /// Where the dashes of a line are.
     fn dashes(&self, line: Line) -> Option<Vec<(i32, i32)>> {
         let (steps, len) = self.len();
-        Some(Dashes::new(line.pattern, steps, wide(line.width), true)?.share(len))
+        Some(Dashes::new(line.pattern, steps, wide(line.width), true)?.share(len, false))
     }
 }
 
@@ -388,6 +388,10 @@ impl Press {
         let Area { x, y, width: across, height } = area;
         let half = (units(across) / 2, units(height) / 2);
         if half.0 < 2 || half.1 < 2 {
+            // Star prints one that small as a rectangle.
+            if let (true, Some(line)) = (self.is_star(), line) {
+                self.rectangle_line(area, line, clip);
+            }
             return;
         }
         let center = (units(x) + half.0, units(y) + half.1);

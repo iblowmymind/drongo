@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: documents of every version from ViewPoint 1.0 on, spreadsheets, record files and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. Books, ViewCards and Star's own documents are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
+**Today: documents of every version from Star 5 on, spreadsheets, record files and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. ViewCards are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -24,7 +24,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
-| Document: text, styles, page layout | S | M | S M | S M | S M | S M | S M R D P | S | S M | S M |
+| Document: text, styles, page layout | S R D P | M | S M | S M | S M | S M | S M R D P | S | S M | S M |
 | Record file (Records, List Manager, List) | S | - | S M | S R D | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
@@ -160,7 +160,15 @@ ViewPoint 2.0 printed the 194 samples in ViewPoint 1's form from a 6085, which a
 | GVX 1.x | 194 | 193 | 197 | 196 |
 | GVX 2.x | 88 | 88 | 88 | 83 |
 
-Star 5's documents are of another kind of file, which Drongo does not read yet.
+### Star 5
+
+Nine floppies of Help and Training that Xerox made for Star 5.0 hold 544 documents. Their form is an older one of ViewPoint 1's, with the text of headings and tables in the page tree, and is turned into ViewPoint's as it is read. All open. Five are forms of an older kind that stop Star 5.2's own printing, and were not compared.
+
+Star 5.2 was run on an 8010 with its own fonts. It printed the other 539 to Drongo, and 538 of the masters are the same as ours in every operator and every number. In the other one Star leaves out a caption at the top of a page on its side; why is not known.
+
+On the screen the first window of each was photographed, 606 by 704 pixels of its first page: 528 are the same in every pixel. The other 11 are documents whose window opens with their structure or their marks shown, which we never show. In three of them nothing else differs; in eight the marks also move the text, so those say nothing about it. Not compared: what is further down, further to the right or on later pages.
+
+A document that was never paginated has another form of text, which is read too. It was not seen in Star.
 
 ## Where the versions come from
 
