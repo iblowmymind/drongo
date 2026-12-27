@@ -207,7 +207,7 @@ impl Stored {
     }
 
     /// Everything but the count of changes is summed (`CHObjectHandler.36`).
-    fn describe(&self, object: &str) -> Described {
+    pub fn describe(&self, object: &str) -> Described {
         let stamp = self.0.get(2..).and_then(|b| Stamp::read(&mut Reader::new(b)).ok()).unwrap_or(Stamp { time: EARLIEST as u32, host: [0; 6] });
         Described { object: object.to_string(), checksum: crate::xns_checksum(self.0.get(2..).unwrap_or_default()), stamp }
     }

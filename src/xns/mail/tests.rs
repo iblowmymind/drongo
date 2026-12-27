@@ -459,7 +459,7 @@ fn interserver_query_up_answers_for_this_mail_service_only() {
     assert_eq!(returned(s.call_interserver(2, 1, &flush)), Vec::<u8>::new());
     assert_eq!(s.call_interserver(3, 4, &flush), Outcome::Reject(Reject::NoSuchProcedure));
     assert_eq!(s.call_interserver(2, 3, &flush), Outcome::Reject(Reject::NoSuchProcedure));
-    assert_eq!(s.call_interserver(4, 0, &flush), Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 3 }));
+    assert_eq!(s.call_interserver(4, 0, &flush), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 3 }));
     // ForwardMessage to another server's name: 10 (`DoForwardMessage`).
     assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&other, 10))), [0, 10]);
     let me = s.dir.server.clone();
@@ -551,11 +551,19 @@ fn interserver_forward_message_reads_slinfo_with_a_message_id() {
 /// 0x22): [AuthPair, sender's server, server, length hint, postmark
 /// server, postmark time, MessageID, old encoded list, source].
 fn forward2_args(server: &Name, hint: u32, source: bool) -> Vec<u8> {
+    forward_old_args("fence", Some((server, hint)), source)
+}
+
+/// The same, or without the server and the length hint, which version 1
+/// has not got (`MailCourierImpl` entry 17).
+fn forward_old_args(password: &str, to: Option<(&Name, u32)>, source: bool) -> Vec<u8> {
     let mut w = Writer::default();
-    agent(&mut w, "Tom Sawyer", "fence");
+    agent(&mut w, "Tom Sawyer", password);
     Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
-    server.write(&mut w);
-    w.long(hint);
+    if let Some((server, hint)) = to {
+        server.write(&mut w);
+        w.long(hint);
+    }
     Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
     w.long(0x9d00_0000);
     for x in [0x4D53, 0, 0, 0, 7] {
@@ -656,6 +664,23 @@ fn interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_
         assert!(heading.windows(4).any(|w| w == b"Raft"), "the subject is in the new heading");
     }
     assert_eq!(send(vec![0, 200, 1, 2]), [0, 20], "a segment that stops short is damage");
+
+    // Version 1, of Services before 5.0: the same stream; nothing answered
+    // when it is taken, an error when not.
+    let old = |data: &[u8]| give_bulk(s.call_interserver(1, 2, &forward_old_args("fence", None, true)), data);
+    assert_eq!(old(&stream(9)), Outcome::Return(Vec::new()));
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 2);
+    let error = |error, problem| Outcome::Abort { error, args: vec![0, problem] };
+    assert_eq!(old(&[0, 200, 1, 2]), error(3, 0));
+    assert_eq!(s.call_interserver(1, 2, &forward_old_args("wrong", None, true)), error(3, 0));
+    let taking = s.call_interserver(1, 2, &forward_old_args("fence", None, true));
+    assert_eq!(end_bulk(taking, Err(crate::xns::courier::Incomplete::Aborted)), error(2, 0), "the sender stopped");
+    s.store.policy.set(crate::mail::policy::Op::ServerInput, false, 5);
+    assert_eq!(s.call_interserver(1, 2, &forward_old_args("fence", None, true)), error(1, 2), "closed");
+    assert_eq!(returned(s.call_interserver(1, 0, &[])), [0, 0], "and not up for another");
+    s.store.policy.set(crate::mail::policy::Op::ServerInput, true, 5);
+    assert_eq!(returned(s.call_interserver(1, 0, &[])), [0, 1]);
+    assert_eq!(s.call_interserver(1, 3, &[]), Outcome::Reject(Reject::NoSuchProcedure));
 }
 
 /// A user whose mailboxes property names another Mail Service gets their

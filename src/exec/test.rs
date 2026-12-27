@@ -314,13 +314,18 @@ fn echo(s: &mut Session) -> Outcome {
         Some(f) => EchoTest::there(&ep, f.at, plan),
     };
     match test {
-        Ok(test) => match watch(s, &test)? {
+        Ok(test) => {
+            if !test.as_planned() {
+                s.say("The echo source uses its own parameters.")?;
+            }
+            match watch(s, &test)? {
             Ok(last) => {
                 s.term.put(&echo_results(&last, true))?;
                 s.say(DONE).map_err(Stop::from)
             }
             Err(f) => s.say(failure(&f)).map_err(Stop::from),
-        },
+            }
+        }
         Err(f) => s.say(failure(&f)).map_err(Stop::from),
     }
 }
@@ -395,7 +400,7 @@ fn watch(s: &mut Session, test: &EchoTest) -> Result<Result<Counts, Failure>, St
 /// What the Executive says when a test can't go on.
 fn failure(f: &Failure) -> &'static str {
     match f {
-        Failure::NotServed => "No diagnostic at remote or remote diagnostic has wrong version.",
+        Failure::NotServed | Failure::NotThisVersion => "No diagnostic at remote or remote diagnostic has wrong version.",
         Failure::Refused => client::filing::Failure::Protocol.message(),
         Failure::Net(e) => client::filing::Failure::Net(e.clone()).message(),
     }

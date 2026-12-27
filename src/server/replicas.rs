@@ -23,6 +23,9 @@ use std::time::{Duration, Instant};
 
 /// How often a server is compared with, though nothing changed here.
 const EVERY: Duration = Duration::from_secs(60);
+/// The same for one of Services 5.0, which sends every entry whole each
+/// time.
+const EVERY_WHOLE: Duration = Duration::from_secs(15 * 60);
 /// How soon it is again when something did, or it did not answer.
 const SOON: Duration = Duration::from_secs(5);
 const LOOK: Duration = Duration::from_secs(1);
@@ -57,18 +60,19 @@ impl Server {
 fn follow(me: &Weak<Server>, name: &Name) {
     let known = name.to_string();
     let mut met = Met::new();
-    let (mut compared, mut due) = (None, Instant::now());
+    let (mut compared, mut due, mut every) = (None, Instant::now(), EVERY);
     while let Some(s) = me.upgrade() {
         if !s.chs.admits_xerox() || !s.chs.xerox_servers().iter().any(|n| n.same(name)) {
             s.peers.lock().remove(&known);
             return;
         }
         let now = Instant::now();
-        if now >= due || (compared != Some(s.chs.counted()) && due.duration_since(now) < EVERY - SOON) {
+        if now >= due || (compared != Some(s.chs.counted()) && due.duration_since(now) < every - SOON) {
             let was = s.chs.counted();
-            due = now + EVERY;
             match round(&s, name, &mut met) {
-                Ok(changed) => {
+                Ok((changed, whole)) => {
+                    every = if whole { EVERY_WHOLE } else { EVERY };
+                    due = now + every;
                     if s.peers.note(&known, Reach::Up) {
                         s.log("Clearinghouse Service", &format!("{known} is up."));
                     }
@@ -127,14 +131,15 @@ impl From<crate::chs::Error> for Broken {
 }
 
 /// Compare every domain both servers keep, and take and give what differs:
-/// how many rows changed here.
-fn round(s: &Server, name: &Name, met: &mut Met) -> Result<usize, Broken> {
+/// how many rows changed here, and whether every entry had to come whole.
+fn round(s: &Server, name: &Name, met: &mut Met) -> Result<(usize, bool), Broken> {
     let clock = Clock(s.clock_offset());
     let mut r = Replica::open(&s.client, &s.chs, clock, address(&s.chs, name).ok_or(Broken::Nowhere)?)?;
     let here = clearinghouse_name(&s.full_name());
     let done = r.introduce(&here, s.courier_address()).map_err(Broken::from).and_then(|()| compare(&s.chs, &mut r, name, &here, clock, met));
+    let whole = r.lists_names_only();
     r.close();
-    done
+    Ok((done?, whole))
 }
 
 fn compare(chs: &Database, r: &mut Replica, server: &Name, here: &Name, clock: Clock, met: &mut Met) -> Result<usize, Broken> {

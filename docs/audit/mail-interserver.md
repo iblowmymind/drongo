@@ -5,7 +5,7 @@ How Mail Services pass mail to each other: what SDS 14 does, and what Drongo doe
 Services 11.2 exports program 126 versions 2 and 3 (`MSInterserverImpl` in DistSvcConfig), without names. SDS 14's
 GVDS Distributed Services Common Software (elf2) has the same code with names: `MSInterserverImpl` (server and
 client), `MSInterserverCourierImpl` (version 3's descriptions) and `MSInterserverBCImpl` (version 2, "BC" for older
-servers). Drongo serves both versions (`src/xns/mail/interserver.rs`) and sends both (`src/xns/mail/forward.rs`).
+servers). Services 5.0 (`ReceiveInput`) and 11.0 export 1 and 2. Drongo serves all three (`src/xns/mail/interserver.rs`) and sends 3 and 2 (`src/xns/mail/forward.rs`).
 Function by function: [functions/gvds-common-software.tsv](functions/gvds-common-software.tsv).
 
 No Xerox Mail Service has been tried against it: only Drongo servers with each other, and the tests.
@@ -25,7 +25,10 @@ No Xerox Mail Service has been tried against it: only Drongo servers with each o
   takes the descriptor at 0xa94cc (`DescribeForwardArgs`), case 3 the one at 0xa94bc (`DescribeRemoteCreateArgs`).
 - Version 2's QueryUp takes only the server's name, and its SendCacheFlush returns nothing
   (`MSInterserverBC.DescribeResults` has no case for 0x21).
-- QueryUp and SendCacheFlush also go over the Packet Exchange on the mail socket, in both versions
+- Version 1 (Services 5.0 `MailCourierDescriptions` 17 and 6): QueryUp has no arguments; ForwardMessage is version 2's
+  without the server's name and the length hint, returns nothing, and is refused with an error: 0 authentication, 1
+  service [1 busy, 2 closed, 3 no room], 2 transfer, 3 anything else.
+- QueryUp and SendCacheFlush also go over the Packet Exchange on the mail socket, in every version
   (`ExpeditedCheck`).
 - AuthPair is MailCommonCourier's credentials and verifier.
 - SLInfo (`DescribeSLInfo`) is [sender's server Name, LONG CARDINAL length hint, Postmark, MessageID, CARDINAL

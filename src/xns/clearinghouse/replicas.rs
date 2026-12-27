@@ -27,6 +27,9 @@ const DUMP_FOR: u16 = 28;
 const COMPARE: u16 = 29;
 const DESCRIBE: u16 = 43;
 
+/// Courier's reason for a procedure the program has not got.
+const NO_SUCH_PROCEDURE: u16 = 2;
+
 /// Words of an entry sent at a time.
 const BLOCK: usize = 256;
 const NEXT: u16 = 0;
@@ -215,6 +218,8 @@ pub enum Failure {
     Refused(u16),
     /// The server is there, its Clearinghouse is not.
     NotOffered,
+    /// Its Clearinghouse has no such procedure.
+    NoProcedure,
     Unreadable,
 }
 
@@ -223,6 +228,7 @@ impl std::fmt::Display for Failure {
         match self {
             Failure::Unreached(e) => write!(f, "{e}"),
             Failure::Refused(n) => write!(f, "it answered with error {n}"),
+            Failure::NoProcedure => f.write_str("its Clearinghouse is older than the question"),
             Failure::NotOffered => f.write_str("its Clearinghouse Service is not running"),
             Failure::Unreadable => f.write_str("its answer could not be read"),
         }
@@ -250,13 +256,14 @@ impl Failure {
 pub struct Replica {
     courier: Courier,
     conversation: Conversation,
+    lists_names_only: bool,
 }
 
 impl Replica {
     pub fn open(ep: &Arc<Endpoint>, db: &crate::chs::Database, clock: Clock, at: Addr) -> Result<Replica, Failure> {
         let me = clearinghouse_well_known();
         let conversation = Conversation::own(db, &me, &me, at.host, clock.0).ok_or(Failure::Unreadable)?;
-        Ok(Replica { courier: Courier::open(ep, at).map_err(Failure::Unreached)?, conversation })
+        Ok(Replica { courier: Courier::open(ep, at).map_err(Failure::Unreached)?, conversation, lists_names_only: false })
     }
 
     pub fn close(self) {
@@ -273,6 +280,7 @@ impl Replica {
         match self.courier.call(program, version, procedure, &args.done(), None).map_err(Failure::Unreached)? {
             Reply::Return { results, bulk } => Ok(bulk.unwrap_or(results)),
             Reply::Abort { error, .. } => Err(Failure::Refused(error)),
+            Reply::Reject { reason: NO_SUCH_PROCEDURE, .. } => Err(Failure::NoProcedure),
             Reply::Reject { .. } => Err(Failure::NotOffered),
         }
     }
@@ -321,14 +329,49 @@ impl Replica {
         self.ask_of(clearinghouse, procedure, &mut about(Some(&item))).map(drop)
     }
 
-    /// What it has in a domain.
+    /// Whether it could only be asked for whole entries, as one of Services
+    /// 5.0 can: see [`Replica::described`].
+    pub fn lists_names_only(&self) -> bool {
+        self.lists_names_only
+    }
+
+    /// What it has in a domain.  Services 5.0's `CHServerDispatcher` ends
+    /// at 42: such a server lists names, and what each entry is like is
+    /// told from the entry.
     pub fn described(&mut self, organization: &str, domain: &str) -> Result<Vec<Described>, Failure> {
-        let got = self.ask(DESCRIBE, Writer::default().string(organization).string(domain).word(1))?;
+        let got = match self.ask(DESCRIBE, Writer::default().string(organization).string(domain).word(1)) {
+            Err(Failure::NoProcedure) => {
+                self.lists_names_only = true;
+                return self.described_by_the_entries(organization, domain);
+            }
+            got => got?,
+        };
         let all = joined(&got)?;
         let r = &mut Reader::new(&all);
         let mut v = Vec::new();
         while !r.rest().is_empty() {
             v.push(Described::read(r)?);
+        }
+        Ok(v)
+    }
+
+    pub(crate) fn described_by_the_entries(&mut self, organization: &str, domain: &str) -> Result<Vec<Described>, Failure> {
+        let got = self.ask(ENUMERATE, Writer::default().string(organization).string(domain).word(1))?;
+        let r = &mut Reader::new(&got);
+        let mut names = Vec::new();
+        loop {
+            let last = r.word()? == LAST;
+            for _ in 0..r.word()? {
+                names.push(r.string()?);
+            }
+            if last {
+                break;
+            }
+        }
+        let mut v = Vec::with_capacity(names.len());
+        for object in names {
+            // One that went since then is told the next time.
+            v.extend(Failure::unless_refused(self.dump(&Name::new(&object, domain, organization)))?.map(|s| s.describe(&object)));
         }
         Ok(v)
     }

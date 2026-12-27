@@ -9,11 +9,15 @@ use std::sync::Arc;
 /// A call by `user` with strong credentials to this server, as a tool
 /// makes it.  Tom Sawyer administers the domain; John Smith does not.
 fn call(s: &Arc<Service>, user: &str, procedure: u16, args: impl FnOnce(&mut Writer)) -> Outcome {
+    call_in(2, s, user, procedure, args)
+}
+
+fn call_in(version: u16, s: &Arc<Service>, user: &str, procedure: u16, args: impl FnOnce(&mut Writer)) -> Outcome {
     let me = Name::new(user, "Dunnock", "Xerox");
     let mut w = Writer::default();
     w.bytes(&authentication::own_credentials(&s.dir.db, &me, &s.dir.server, s.dir.address.host, s.dir.clock_offset).unwrap());
     args(&mut w);
-    s.call_netmgt(2, procedure, &w.done())
+    s.call_netmgt(version, procedure, &w.done())
 }
 
 fn tom(s: &Arc<Service>, procedure: u16, args: impl FnOnce(&mut Writer)) -> Vec<u8> {
@@ -37,7 +41,7 @@ fn only_an_administrator_with_strong_credentials_manages_the_mail_service() {
     assert_eq!(s.call_netmgt(2, 10, &w.done()), fail(9), "simple credentials");
     assert_eq!(call(&s, "John Smith", 10, |_| ()), fail(10), "not an administrator");
     assert_eq!(tom(&s, 10, |_| ()), [0, 0], "logging is off");
-    assert_eq!(s.call_netmgt(1, 10, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 2 }));
+    assert_eq!(s.call_netmgt(3, 9, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }));
     assert_eq!(call(&s, "Tom Sawyer", 13, |_| ()), Outcome::Reject(Reject::NoSuchProcedure));
     assert_eq!(s.call_netmgt(2, 0, &[0, 1]), Outcome::Reject(Reject::InvalidArguments));
 }
@@ -65,6 +69,29 @@ fn get_mailboxes_lists_those_after_a_name_with_their_messages_and_pages() {
     assert_eq!(r.word().unwrap(), 1);
     assert!(Name::read(r).unwrap().same(&name("Tom Sawyer")));
     assert_eq!((r.word().unwrap(), r.long().unwrap()), (0, SIZE_UNKNOWN), "sizes were not asked for");
+}
+
+/// Services 5.0's `MSNetMgtCourierImpl` exports version 1 alone.
+#[test]
+fn version_1_lists_mailboxes_without_sizes_and_statistics_without_a_release() {
+    let s = service("netmgt-one");
+    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 2000].into())], &[JOHN.into()]).unwrap();
+    let tom = |procedure, args: &dyn Fn(&mut Writer)| returned(call_in(1, &s, "Tom Sawyer", procedure, |w| args(w)));
+    let both = tom(0, &|w| {
+        name("*").write(w);
+        name("").write(w);
+    });
+    let r = &mut Reader::new(&both);
+    assert_eq!(r.word().unwrap(), 2);
+    assert!(Name::read(r).unwrap().same(&name("John Smith")));
+    assert_eq!(r.word().unwrap(), 1, "one message");
+    assert!(Name::read(r).unwrap().same(&name("Tom Sawyer")));
+    assert_eq!((r.word().unwrap(), r.bool().unwrap(), r.rest()), (0, false, &[][..]));
+    let figures = tom(4, &|_| ());
+    let count = usize::from(u16::from_be_bytes([figures[0], figures[1]]));
+    assert_eq!(figures.len(), 2 + 18 * count, "nine words each and no more");
+    assert_eq!(call_in(1, &s, "John Smith", 4, |_| ()), fail(10), "not an administrator");
+    assert_eq!(call_in(1, &s, "Tom Sawyer", 10, |_| ()), Outcome::Reject(Reject::NoSuchProcedure));
 }
 
 #[test]

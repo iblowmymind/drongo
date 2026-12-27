@@ -648,8 +648,8 @@ impl Programs {
         if self.mail.is_some() {
             v.push(e(mail::TRANSPORT, (1, 5), "MailTransport"));
             v.push(e(mail::INBASKET, (1, 2), "Inbasket"));
-            v.push(e(mail::interserver::PROGRAM, (2, 3), "MailInterserver"));
-            v.push(e(mail::netmgt::PROGRAM, (mail::netmgt::VERSION, mail::netmgt::VERSION), "MSNetMgt"));
+            v.push(e(mail::interserver::PROGRAM, mail::interserver::VERSIONS, "MailInterserver"));
+            v.push(e(mail::netmgt::PROGRAM, mail::netmgt::VERSIONS, "MSNetMgt"));
         }
         v.push(e(gap::PROGRAM, (2, 3), "GAP"));
         if self.executives.is_some() {
@@ -675,7 +675,7 @@ impl Programs {
         }
         v.push(e(asyn::PROGRAM, asyn::VERSIONS, "AsynMessages"));
         if self.diagnostics.is_some() {
-            v.push(e(diagnostics::PROGRAM, (diagnostics::VERSION, diagnostics::VERSION), diagnostics::NAME));
+            v.push(e(diagnostics::PROGRAM, (diagnostics::OLDEST, diagnostics::VERSION), diagnostics::NAME));
         }
         v
     }

@@ -1,4 +1,4 @@
-//! Mail Service network management (Courier program 135, version 2): what
+//! Mail Service network management (Courier program 135, versions 1 and 2): what
 //! a network manager's tool asks of a Mail Service, as SDS 14 GVDS's
 //! `MSNetMgtServerImpl` serves it (arguments and results by
 //! `MSNetMgtCourierImpl`).  Mailboxes, the operations' limits and counts,
@@ -8,6 +8,12 @@
 //! that the caller administer the server's domain (or the user's, for
 //! CreateMailbox and DeleteMailbox), since the calls list everyone's
 //! mailboxes, delete them and can close the service.
+//!
+//! Version 1 is that of Services 5.0 (its `MSNetMgtCourierImpl`), which
+//! Services 11.0 and SDS still ask a server for that has no version 2: the
+//! first ten procedures, GetMailboxes with no sizes and GetStatistics with
+//! no release.  Services 5.0 looks at nobody's credentials, and its own
+//! client sends none; Drongo wants the same of a caller in either version.
 
 use super::super::courier::{Malformed, Outcome, Reader, Reject, Writer};
 use super::Service;
@@ -20,8 +26,8 @@ use crate::xns::authentication::{self, Credentials, Problem};
 use std::sync::atomic::Ordering;
 
 pub const PROGRAM: u32 = 135;
-/// The one version exported.
-pub const VERSION: u16 = 2;
+/// The versions exported.
+pub const VERSIONS: (u16, u16) = (1, 2);
 
 /// The program's errors, none with arguments.
 mod error {
@@ -133,13 +139,16 @@ fn fail(error: u16) -> Outcome {
 
 impl Service {
     pub fn call_netmgt(&self, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-        if version != VERSION {
-            return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
-        }
-        if procedure > 12 {
+        let (low, high) = VERSIONS;
+        let last = match version {
+            1 => 9,
+            2 => 12,
+            _ => return Outcome::Reject(Reject::NoSuchVersion { low, high }),
+        };
+        if procedure > last {
             return Outcome::Reject(Reject::NoSuchProcedure);
         }
-        self.manage(procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+        self.manage(version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
     }
 
     /// Who calls, by strong credentials.
@@ -157,7 +166,7 @@ impl Service {
         })
     }
 
-    fn manage(&self, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    fn manage(&self, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         let who = match self.manager(r)? {
             Ok(n) => n,
             Err(e) => return Ok(fail(e)),
@@ -178,7 +187,8 @@ impl Service {
         match procedure {
             // GetMailboxes [pattern, after, sizes] -> [mailboxes, more].
             0 => {
-                let (pattern, after, sizes) = (Name::read(r)?, Name::read(r)?, r.bool()?);
+                let (pattern, after) = (Name::read(r)?, Name::read(r)?);
+                let sizes = if version == 1 { None } else { Some(r.bool()?) };
                 if self.mailboxes(&mut w, &pattern, &after, sizes).is_err() {
                     return Ok(fail(error::OTHER));
                 }
@@ -203,7 +213,12 @@ impl Service {
                     w.word(how as u16);
                 }
             }
-            4 => self.statistics(&mut w),
+            4 => {
+                self.statistics(&mut w);
+                if version != 1 {
+                    w.string(RELEASE);
+                }
+            }
             // GetMessageLengths -> [key, percent].
             5 => {
                 w.word(LENGTHS.len() as u16);
@@ -282,8 +297,9 @@ impl Service {
     }
 
     /// The mailboxes `pattern` covers whose names come after `after`: each
-    /// name, how many messages it holds, and its size in pages.
-    fn mailboxes(&self, w: &mut Writer, pattern: &Name, after: &Name, sizes: bool) -> crate::mail::Result<()> {
+    /// name, how many messages it holds, and where `sizes` has a place
+    /// for it, its size in pages.
+    fn mailboxes(&self, w: &mut Writer, pattern: &Name, after: &Name, sizes: Option<bool>) -> crate::mail::Result<()> {
         let pattern = self.dir.db.complete(pattern);
         let after = if after.object.is_empty() { String::new() } else { self.dir.db.complete(after).to_string().to_lowercase() };
         let mut found: Vec<(Name, String)> = Vec::new();
@@ -299,13 +315,15 @@ impl Service {
         w.word(found.len() as u16);
         for (name, full) in found {
             let messages = self.store.deliveries(&full)?;
+            name.write(w);
+            w.word(messages.len() as u16);
+            let Some(sizes) = sizes else { continue };
             let size = if sizes && self.store.sessions.holder(&full).is_none() {
                 long(messages.iter().flat_map(|d| &d.message.parts).map(|p| u64::from(p.1)).sum::<u64>() / 512)
             } else {
                 SIZE_UNKNOWN
             };
-            name.write(w);
-            w.word(messages.len() as u16).long(size);
+            w.long(size);
         }
         w.bool(more);
         Ok(())
@@ -326,7 +344,7 @@ impl Service {
     }
 
     /// GetStatistics: [key, whether a percent, whether a count, smallest,
-    /// largest, now], then the release.  The figures of SDS's own memory
+    /// largest, now].  The figures of SDS's own memory
     /// and caches (heap, lookups) have nothing behind them here and are
     /// left out.
     fn statistics(&self, w: &mut Writer) {
@@ -365,7 +383,6 @@ impl Service {
             };
             w.word(key).bool(false).bool(count).long(long(min)).long(long(max)).long(long(now));
         }
-        w.string(RELEASE);
     }
 
     fn create_mailbox(&self, who: &Name, user: &Name, move_it: bool) -> Created {

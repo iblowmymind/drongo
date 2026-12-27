@@ -42,3 +42,24 @@ fn two_systems_that_keep_one_domain_take_each_others_changes_as_xeroxs_servers_d
     assert!(a.chs.xerox_servers().is_empty());
     assert!(round(&b, &one, &mut Met::new()).is_err(), "with the setting off, nobody is answered with a built-in key");
 }
+
+/// Services 5.0 has no EnumerateChecksumAndGts, only names and entries.
+#[test]
+fn what_an_older_clearinghouse_has_is_told_from_its_names_and_entries() {
+    let hub = hub();
+    let a = first("xerox-c", &hub, "One:PARC:Xerox", &[Service::Clearinghouse]);
+    let b = first("xerox-d", &hub, "Two:PARC:Xerox", &[Service::Clearinghouse]);
+    crate::xns::add_user(&a.chs, &name("Ada:PARC:Xerox"), "engine", None, "").unwrap();
+    let (_, one) = (admit(&a, &b), admit(&b, &a));
+    let asked = std::cell::RefCell::new(None);
+    soon("it is asked without a fault", || {
+        let Ok(mut r) = Replica::open(&b.client, &b.chs, Clock(b.clock_offset()), address(&b.chs, &one).unwrap()) else { return false };
+        let got = r.described("Xerox", "PARC").and_then(|new| Ok((new, r.described_by_the_entries("Xerox", "PARC")?))).ok();
+        r.close();
+        asked.replace(got);
+        asked.borrow().is_some()
+    });
+    let (new, old) = asked.take().unwrap();
+    assert!(new.iter().any(|d| d.object.eq_ignore_ascii_case("Ada")));
+    assert_eq!(old, new);
+}

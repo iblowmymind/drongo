@@ -375,14 +375,14 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         finish(mail.call_inbasket(1 + version % 2, procedure, &args), &mut random);
         // Half the network management calls come from the administrator.
         let managed = if round % 2 == 0 { [manager.as_slice(), &args].concat() } else { args.clone() };
-        let _ = mail.call_netmgt(2, procedure % 14, &managed);
+        let _ = mail.call_netmgt(1 + version % 2, procedure % 14, &managed);
         // Half the Librarian calls start with a valid session.
         let lib_args = if round % 2 == 0 { [lib_session.as_slice(), &args].concat() } else { args.clone() };
         let _ = lib.call(1 + version % 2, procedure % 14, &lib_args);
         // Half the Adobe calls name a system at its version.
         let adobe_args = if round % 2 == 0 { [adobe_target.as_slice(), &args].concat() } else { args.clone() };
         finish(adobe.call(1 + version % 2, procedure, &adobe_args), &mut random);
-        let _ = crate::xns::diagnostics::call(&diagnostics, Some(at), 0, 1, procedure % 9, &args);
+        let _ = crate::xns::diagnostics::call(&diagnostics, Some(at), 0, procedure / 9 % 2, procedure % 9, &args);
         let _ = attributes::read_scope(&mut Reader::new(&args));
         let _ = attributes::Filter::read(&mut Reader::new(&args));
         let _ = serial::read_stream(&mut Reader::new(&args), 1000);

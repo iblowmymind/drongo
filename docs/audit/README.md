@@ -14,12 +14,14 @@ disagree, then Services 11, then the PARC archive and the manuals. What was foun
 | [gv23-sources.md](gv23-sources.md) | the GlobalView 2.3 sources, module by module |
 | [gvds.md](gvds.md) | how to decompile and read the SDS GVDS applications |
 | [its.md](its.md) | the Interactive Terminal Service against ITS 10.0 |
+| [services5.md](services5.md) | the protocols of Services 5.0 against those of Services 11 and Drongo |
 | [rbs.md](rbs.md) | the Remote Batch Service, from the manuals |
 
 ## Rules
 
 - A difference from the original is fixed with a test that fails without the fix, or recorded with its reason.
-- Older clients keep working: Filing 4, older Clearinghouse property numbers, Authentication 1.
+- Older clients and servers keep working: Filing 2 to 4, older Clearinghouse property numbers, Authentication 1, what
+  Services 5.0 speaks. Where old and new cannot both be served, the new stays.
 - Software options and their licensing keys are out of scope.
 - Organization passwords are never implemented. SDS 14's Add Domain asks for one derived from the organization's name;
   Drongo does not ask for, derive, set or check any.

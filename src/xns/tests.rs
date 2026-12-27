@@ -57,7 +57,7 @@ fn the_expanding_ring_broadcast_finds_this_server() {
 /// the addresses the Clearinghouse gives; with no answer it says it
 /// could not contact any mail server.
 /// `MSInterserverImpl.ExpeditedCheck`: program 126 takes QueryUp (0) and
-/// SendCacheFlush (1) on the mail socket, in versions 2 and 3; ForwardMessage
+/// SendCacheFlush (1) on the mail socket, in every version; ForwardMessage
 /// needs a connection.
 #[test]
 fn a_mail_service_answers_interserver_query_up_on_the_mail_socket() {
@@ -69,14 +69,16 @@ fn a_mail_service_answers_interserver_query_up_on_the_mail_socket() {
     let call = |version: u16, procedure: u16| {
         let mut w = Writer::default();
         w.long(0x55aa).word(2).word(3).word(3).word(0).word(0).long(126).word(version).word(procedure);
-        crate::chs::Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
+        if version > 1 {
+            crate::chs::Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
+        }
         if version == 3 {
             crate::chs::Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
             w.bool(false);
         }
         w.done()
     };
-    for v in [2, 3] {
+    for v in 1..=3 {
         let reply = x.expedited(MAIL_SOCKET, ws(), &call(v, 0)).expect("QueryUp is answered on the mail socket");
         let mut r = Reader::new(&reply[10..]);
         assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 0), "a return for version {v}");

@@ -109,6 +109,29 @@ fn another_server_starts_a_test_reads_its_counts_and_stops_it() {
     assert_eq!(ask(START_ECHO, &args), refuse(ECHO_ERROR, NOT_STARTED));
 }
 
+/// Services 5.0's `DiagClient` names no plan and no test.
+#[test]
+fn a_caller_in_version_0_has_one_test_of_the_servers_own_plan() {
+    let a = server("lend-old", "00-00-AA-00-01-3C", None);
+    let s = a.diagnostics();
+    let nobody = |n: u8| Addr { host: [0, 0, 0xaa, 0, 2, n], ..at(&a) };
+    let ask = |from: u8, procedure, args: &[u8]| call(&s, Some(nobody(from)), 0, 0, procedure, args);
+    let start = Writer::default().bytes(&nobody(9).bytes()).bool(false).done();
+    let (still, stop) = (Writer::default().bool(false).done(), Writer::default().bool(true).done());
+    assert_eq!(ask(1, ECHO_RESULTS, &still), refuse(ECHO_ERROR, NO_SUCH_TEST));
+    for _ in 0..2 * MAX_TESTS {
+        assert_eq!(ask(1, START_ECHO, &start), Outcome::Return(Vec::new()), "in the place of the one before");
+    }
+    assert_eq!(a.echo_tests.running(), 1);
+    until(|| matches!(ask(1, ECHO_RESULTS, &still), Outcome::Return(r) if Counts::read(&mut Reader::new(&r)).unwrap().attempted >= 1));
+    assert_eq!(ask(2, ECHO_RESULTS, &stop), refuse(ECHO_ERROR, NO_SUCH_TEST), "another machine has none");
+    assert!(matches!(ask(1, ECHO_RESULTS, &stop), Outcome::Return(r) if r.len() == 2 * (36 + 1 + 52)));
+    assert_eq!(a.echo_tests.running(), 0);
+    assert_eq!(Plan::of_version_0(nobody(9)).words(), (1, 256));
+    let after = call(&s, None, 0, 2, ECHO_SERVER, &[]);
+    assert_eq!(after, Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 1 }));
+}
+
 #[test]
 fn the_ethernet_and_echo_counters_are_given_with_the_time() {
     let s = Served { tests: Arc::default(), client: Endpoint::new(), ethernet: Arc::default() };
@@ -128,5 +151,5 @@ fn the_ethernet_and_echo_counters_are_given_with_the_time() {
         assert_eq!(ask(p, &[]), refuse(RS232C_ERROR, NO_HARDWARE));
     }
     assert_eq!(ask(ECHO_EVENT, &[]), Outcome::Reject(Reject::NoSuchProcedure));
-    assert_eq!(call(&s, None, 5, 2, ECHO_SERVER, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 1 }));
+    assert_eq!(call(&s, None, 5, 2, ECHO_SERVER, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 1 }));
 }

@@ -1,9 +1,10 @@
-//! Mail interserver (Courier program 126, versions 2 and 3): how Mail
+//! Mail interserver (Courier program 126, versions 1 to 3): how Mail
 //! Services in one network ask whether another is up, flush a cached
 //! site, have another check a mailbox, and forward messages.  As SDS 14
 //! GVDS's `MSInterserverImpl` (version 3, arguments by
 //! `MSInterserverCourierImpl`) and `MSInterserverBCImpl` (version 2) serve
-//! it; see docs/audit/mail-interserver.md.
+//! it, and as Services 5.0 and 11.0 serve version 1 (`ReceiveInput`,
+//! `MSInterserverImpl`); see docs/audit/mail-interserver.md.
 //!
 //! Drongo serves QueryUp, SendCacheFlush, RemoteCreateMailbox and
 //! ForwardMessage, delivering what another Mail Service forwards to
@@ -25,6 +26,7 @@ use crate::store::now_unix;
 use crate::xns::authentication;
 
 pub const PROGRAM: u32 = 126;
+pub const VERSIONS: (u16, u16) = (1, 3);
 
 /// `DoForwardMessage`'s answers: a first name that is not this server, and
 /// the policy's refusals, closed and too busy.
@@ -80,10 +82,35 @@ pub(super) fn old_item(r: &mut Reader) -> Result<(u32, Vec<u8>), Malformed> {
 }
 
 /// Whether a procedure goes over the Packet Exchange on the mail socket
-/// (`MSInterserverImpl.ExpeditedCheck`: QueryUp and SendCacheFlush in both
-/// versions).
+/// (`MSInterserverImpl.ExpeditedCheck`: QueryUp and SendCacheFlush in
+/// every version).
 pub fn expedited(version: u16, procedure: u16) -> bool {
-    matches!((version, procedure), (2 | 3, 0 | 1))
+    matches!((version, procedure), (1..=3, 0 | 1))
+}
+
+/// How ForwardMessage answers in version 1, `ReceiveInput` entry 5's: with
+/// nothing once the message is taken, else with an error that says why, as
+/// MailTransport's do.
+fn answer_in_version_1(code: u16) -> Outcome {
+    const AUTHENTICATION: u16 = 0;
+    const SERVICE: u16 = 1;
+    const TRANSFER: u16 = 2;
+    const OTHER: u16 = 3;
+    let (error, problem) = match code {
+        ACCEPTED => return Outcome::Return(Vec::new()),
+        BAD_CREDENTIALS => (AUTHENTICATION, 0),
+        VERIFIER_EXPIRED => (AUTHENTICATION, 3),
+        TOO_BUSY => (SERVICE, 1),
+        REFUSED => (SERVICE, 2),
+        HEAP_SHORT | NO_ROOM | TOO_LONG => (SERVICE, 3),
+        STOPPED => (TRANSFER, 0),
+        _ => (OTHER, 0),
+    };
+    Outcome::Abort { error, args: Writer::default().word(problem).done() }
+}
+
+fn answer_in_a_word(code: u16) -> Outcome {
+    Outcome::Return(Writer::default().word(code).done())
 }
 
 /// `DoForwardMessage`'s answer for credentials that are refused.
@@ -328,19 +355,18 @@ impl Service {
     }
 
     pub fn call_interserver(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-        // ValidProcedureNumber: 0-3 in version 3, 0-2 in version 2.
-        match version {
-            2 | 3 => {}
-            _ => return Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 3 }),
+        // ValidProcedureNumber: 0-3 in version 3, 0-2 before.
+        let (low, high) = VERSIONS;
+        if !(low..=high).contains(&version) {
+            return Outcome::Reject(Reject::NoSuchVersion { low, high });
         }
         let r = &mut Reader::new(args);
         let result = match (version, procedure) {
-            (3, 0) => self.query_up(r, true),
-            (2, 0) => self.query_up(r, false),
+            (_, 0) => self.query_up(r, version),
             (3, 1) => Name::read(r).map(|_| Outcome::Return(Writer::default().word(0).done())),
-            (2, 1) => Name::read(r).map(|_| Outcome::Return(Vec::new())),
+            (1 | 2, 1) => Name::read(r).map(|_| Outcome::Return(Vec::new())),
             (3, 2) => self.forward3(r),
-            (2, 2) => self.forward2(r),
+            (1 | 2, 2) => self.forward2(r, version),
             (3, 3) => self.remote_create_mailbox(r),
             _ => return Outcome::Reject(Reject::NoSuchProcedure),
         };
@@ -356,12 +382,13 @@ impl Service {
         })
     }
 
-    /// QueryUp: version 3 [server, asker, BOOLEAN], version 2 `[server]`;
+    /// QueryUp: version 3 [server, asker, BOOLEAN], version 2 `[server]`, version
+    /// 1 none;
     /// TRUE when the server named is this one and it could take forwarded
     /// mail now (`DoQueryUp`).
-    fn query_up(&self, r: &mut Reader, v3: bool) -> Result<Outcome, Malformed> {
-        let server = Name::read(r)?;
-        if v3 {
+    fn query_up(&self, r: &mut Reader, version: u16) -> Result<Outcome, Malformed> {
+        let server = if version == 1 { self.dir.server.clone() } else { Name::read(r)? };
+        if version == 3 {
             Name::read(r)?;
             r.bool()?;
         }
@@ -391,7 +418,7 @@ impl Service {
         let arrival = Arrival { from, id, priority, report_all_bad };
         let caller = self.credentials(r)?;
         let source = r.bulk()?;
-        let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
+        let answer = answer_in_a_word;
         let running = match running {
             Ok(r) => r,
             Err(c) => return Ok(answer(c)),
@@ -408,7 +435,7 @@ impl Service {
         if source != Bulk::Immediate {
             return Ok(answer(TROUBLE));
         }
-        Ok(self.finish_forwarded(running, arrival, Service::accept_forwarded))
+        Ok(self.finish_forwarded(running, arrival, Service::accept_forwarded, answer))
     }
 
     /// Take a message another Mail Service forwarded, from its stream as
@@ -445,8 +472,8 @@ impl Service {
     }
 
     /// Take a ForwardMessage's stream once it is all there.
-    fn finish_forwarded(self: &Arc<Self>, running: Running, arrival: Arrival, accept: fn(&Service, &Arrival, &Body) -> Result<(), u16>) -> Outcome {
-        let answer = |taken: Result<(), u16>| Outcome::Return(Writer::default().word(taken.err().unwrap_or(ACCEPTED)).done());
+    fn finish_forwarded(self: &Arc<Self>, running: Running, arrival: Arrival, accept: fn(&Service, &Arrival, &Body) -> Result<(), u16>, answer: fn(u16) -> Outcome) -> Outcome {
+        let answer = move |taken: Result<(), u16>| answer(taken.err().unwrap_or(ACCEPTED));
         let Ok(spool) = self.store.receive() else { return answer(Err(NO_ROOM)) };
         let me = self.clone();
         SpoolFinish::outcome(spool, move |got| {
@@ -505,13 +532,14 @@ impl Service {
     /// at most 500, `DescribeOldEncodedList`), source].  `DoForwardMessage`
     /// answers 10 when the second name is not this server and 23 for a
     /// length hint past the limit, as version 3 does, and otherwise takes
-    /// the stream (`accept_forwarded_old`).
-    fn forward2(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
+    /// the stream (`accept_forwarded_old`).  Version 1 (`MailCourierImpl`
+    /// entry 17) has no server's name and no length hint among them, and
+    /// answers as `answer_in_version_1` does.
+    fn forward2(self: &Arc<Self>, r: &mut Reader, version: u16) -> Result<Outcome, Malformed> {
         let running = self.take_forwarded();
         let caller = self.credentials(r)?;
         let from = Name::read(r)?;
-        let server = Name::read(r)?;
-        let hint = r.long()?;
+        let (server, hint) = if version == 1 { (self.dir.server.clone(), 0) } else { (Name::read(r)?, r.long()?) };
         Name::read(r)?;
         r.long()?;
         let id = read_message_id(r)?;
@@ -519,7 +547,7 @@ impl Service {
         // Version 2 has no priority to say.
         let arrival = Arrival { from, id, priority: Priority::Unspecified, report_all_bad: false };
         let source = r.bulk()?;
-        let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
+        let answer = if version == 1 { answer_in_version_1 } else { answer_in_a_word };
         let running = match running {
             Ok(r) => r,
             Err(c) => return Ok(answer(c)),
@@ -536,7 +564,7 @@ impl Service {
         if source != Bulk::Immediate {
             return Ok(answer(TROUBLE));
         }
-        Ok(self.finish_forwarded(running, arrival, Service::accept_forwarded_old))
+        Ok(self.finish_forwarded(running, arrival, Service::accept_forwarded_old, answer))
     }
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]

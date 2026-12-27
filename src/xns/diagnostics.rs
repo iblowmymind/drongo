@@ -21,6 +21,10 @@
 //! Remote error 1 is a test that could not start (0) or is not, or no
 //! longer, here (2).
 //!
+//! Services 5.0 has version 0 of both (its `DiagServer` and `DiagClient`):
+//! the caller of 4 names no plan (`Plan::of_version_0` is its server's
+//! own) and no test is named anywhere, since a caller has only one.
+//!
 //! Program 51, which the caller of 4 answers if it asked for feedback: 8
 //! [event: CARDINAL, test] → [], something happened in the test.
 //!
@@ -41,6 +45,8 @@ use std::time::{Duration, Instant};
 pub const PROGRAM: u32 = 50;
 const FEEDBACK_PROGRAM: u32 = 51;
 pub const VERSION: u16 = 1;
+/// The oldest version, of Services 5.0.
+pub const OLDEST: u16 = 0;
 pub const NAME: &str = "CommOnlineDiags";
 
 const DIALER_TEST: u16 = 1;
@@ -132,6 +138,12 @@ impl Plan {
         };
         w.bool(feedback).word(self.count).long(u32::try_from(self.duration.as_millis()).unwrap_or(u32::MAX));
         w.plain(&[self.sizes.0, self.sizes.1, pattern, constant]).bool(wait).word(delay).bool(self.check).word(0);
+    }
+
+    /// What a server runs for a caller of version 0 (Services 5.0
+    /// `DiagServer`).
+    fn of_version_0(to: Addr) -> Plan {
+        Plan { to, count: u16::MAX, duration: Duration::from_secs(60), sizes: (2, 512), pattern: Pattern::Incrementing, pace: Pace::Answered, check: true }
     }
 
     /// The same read, with whether feedback is asked for.
@@ -405,6 +417,8 @@ fn keep(events: &mut Events, e: Event) {
 /// A test run for another server.
 struct Lent {
     running: Running,
+    /// The machine that asked in version 0, which names no test.
+    unnamed: Option<[u8; 6]>,
     /// When its server last asked.
     asked: Instant,
 }
@@ -420,24 +434,32 @@ pub struct Tests {
 }
 
 impl Tests {
-    /// Run a test for `from`.
-    fn lend(&self, served: &Served, from: Option<Addr>, plan: Plan, feedback: bool) -> Option<Handle> {
+    /// Run a test for `from`, who asked in `version`.  One in version 0
+    /// takes the place of the one that machine had.
+    fn lend(&self, served: &Served, from: Option<Addr>, version: u16, plan: Plan, feedback: bool) -> Option<Handle> {
+        let unnamed = from.filter(|_| version == OLDEST).map(|a| a.host);
         let mut lent = lock(&self.lent);
-        lent.1.retain(|_, l| l.asked.elapsed() < FORGOTTEN);
+        lent.1.retain(|_, l| l.asked.elapsed() < FORGOTTEN && (unnamed.is_none() || l.unnamed != unnamed));
         if lent.1.len() >= MAX_TESTS {
             return None;
         }
         lent.0 = lent.0.wrapping_add(1);
         let handle = [lent.0 as u16, (lent.0 >> 16) as u16];
-        let mut to = from.filter(|_| feedback).map(|a| Teller { ep: served.client.clone(), to: Addr { socket: crate::xns::COURIER_SOCKET, ..a }, test: handle, line: None });
+        let mut to = from.filter(|_| feedback).map(|a| Teller { ep: served.client.clone(), to: Addr { socket: crate::xns::COURIER_SOCKET, ..a }, version, test: handle, line: None });
         let running = Running::start(&served.client, plan, move |e| {
             if to.as_mut().is_some_and(|t| t.tell(e).is_none()) {
                 to = None;
             }
         })
         .ok()?;
-        lent.1.insert(handle, Lent { running, asked: Instant::now() });
+        lent.1.insert(handle, Lent { running, unnamed, asked: Instant::now() });
         Some(handle)
+    }
+
+    /// The test a machine asked for in version 0.
+    fn unnamed(&self, from: Option<Addr>) -> Option<Handle> {
+        let host = from?.host;
+        lock(&self.lent).1.iter().find(|(_, l)| l.unnamed == Some(host)).map(|(h, _)| *h)
     }
 
     /// How many tests run here for others.
@@ -463,6 +485,7 @@ impl Tests {
 struct Teller {
     ep: Arc<Endpoint>,
     to: Addr,
+    version: u16,
     test: Handle,
     line: Option<client::Courier>,
 }
@@ -473,8 +496,12 @@ impl Teller {
         if self.line.is_none() {
             self.line = Some(client::Courier::open(&self.ep, self.to).ok()?);
         }
-        let args = Writer::default().word(e as u16).plain(&self.test).done();
-        match self.line.as_mut()?.call(FEEDBACK_PROGRAM, VERSION, ECHO_EVENT, &args, None) {
+        let mut args = Writer::default();
+        args.word(e as u16);
+        if self.version != OLDEST {
+            args.plain(&self.test);
+        }
+        match self.line.as_mut()?.call(FEEDBACK_PROGRAM, self.version, ECHO_EVENT, &args.done(), None) {
             Ok(Reply::Return { .. }) => Some(()),
             Ok(Reply::Abort { .. } | Reply::Reject { .. }) | Err(_) => None,
         }
@@ -508,13 +535,13 @@ fn counters(c: EtherCount) -> [u32; 37] {
 
 /// A call of program 50 from `from`; `now` is the time in Unix seconds.
 pub fn call(s: &Served, from: Option<Addr>, now: i64, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-    if version != VERSION {
-        return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
+    if version > VERSION {
+        return Outcome::Reject(Reject::NoSuchVersion { low: OLDEST, high: VERSION });
     }
-    answer(s, from, now, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+    answer(s, from, now, version, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
-fn answer(s: &Served, from: Option<Addr>, now: i64, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+fn answer(s: &Served, from: Option<Addr>, now: i64, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
     let time = now.wrapping_add(XEROX_EPOCH) as u32;
     let mut w = Writer::default();
     match procedure {
@@ -531,15 +558,17 @@ fn answer(s: &Served, from: Option<Addr>, now: i64, procedure: u16, r: &mut Read
             w.long(c.echoed as u32).long(c.echo_bytes as u32).long(time);
         }
         START_ECHO => {
-            let (plan, feedback) = Plan::read(r)?;
-            match s.tests.lend(s, from, plan, feedback) {
+            let (plan, feedback) = if version == OLDEST { (Plan::of_version_0(r.address()?), r.bool()?) } else { Plan::read(r)? };
+            match s.tests.lend(s, from, version, plan, feedback) {
+                Some(_) if version == OLDEST => &mut w,
                 Some(test) => w.plain(&test),
                 None => return Ok(refuse(ECHO_ERROR, NOT_STARTED)),
             };
         }
         ECHO_RESULTS => {
             let stop = r.bool()?;
-            match s.tests.results([r.word()?, r.word()?], stop) {
+            let test = if version == OLDEST { s.tests.unnamed(from) } else { Some([r.word()?, r.word()?]) };
+            match test.and_then(|t| s.tests.results(t, stop)) {
                 Some(counts) => counts.write(&mut w),
                 None => return Ok(refuse(ECHO_ERROR, NO_SUCH_TEST)),
             }
@@ -555,6 +584,8 @@ pub enum Failure {
     Net(client::Error),
     /// No diagnostics there, or none of this version.
     NotServed,
+    /// Diagnostics of other versions only.
+    NotThisVersion,
     /// The test is not there, or something else is wrong with the answer.
     Refused,
 }
@@ -565,13 +596,14 @@ impl From<client::Error> for Failure {
     }
 }
 
-fn ask(ep: &Arc<Endpoint>, at: Addr, procedure: u16, args: &[u8]) -> Result<Vec<u8>, Failure> {
+fn ask(ep: &Arc<Endpoint>, at: Addr, version: u16, procedure: u16, args: &[u8]) -> Result<Vec<u8>, Failure> {
     let mut c = client::Courier::open(ep, Addr { socket: crate::xns::COURIER_SOCKET, ..at })?;
-    let reply = c.call(PROGRAM, VERSION, procedure, args, None)?;
+    let reply = c.call(PROGRAM, version, procedure, args, None)?;
     c.close();
     match reply {
         Reply::Return { results, .. } => Ok(results),
-        // No such program, version or procedure.
+        Reply::Reject { reason: 1, .. } => Err(Failure::NotThisVersion),
+        // No such program or procedure.
         Reply::Reject { reason: 0..=2, .. } => Err(Failure::NotServed),
         Reply::Reject { .. } | Reply::Abort { .. } => Err(Failure::Refused),
     }
@@ -581,7 +613,7 @@ fn ask(ep: &Arc<Endpoint>, at: Addr, procedure: u16, args: &[u8]) -> Result<Vec<
 /// to come from.
 pub enum EchoTest {
     Here(Local),
-    There { client: Arc<Endpoint>, at: Addr, test: [u16; 2] },
+    There { client: Arc<Endpoint>, at: Addr, version: u16, test: Handle },
 }
 
 /// A test run here, and what happened in it.
@@ -606,14 +638,30 @@ impl EchoTest {
 
     /// Have the server at `at` run one.  The Executive has no feedback of
     /// such a test (`EchoTestImpl` entry 20), so none is asked for and
-    /// nobody here answers program 51.
+    /// nobody here answers program 51.  A server of Services 5.0 runs its
+    /// own plan ([`EchoTest::as_planned`]).
     pub fn there(ep: &Arc<Endpoint>, at: Addr, plan: Plan) -> Result<EchoTest, Failure> {
         let mut w = Writer::default();
         plan.write(false, &mut w);
-        let results = ask(ep, at, START_ECHO, &w.done())?;
-        let mut r = Reader::new(&results);
-        let (Ok(a), Ok(b)) = (r.word(), r.word()) else { return Err(Failure::Refused) };
-        Ok(EchoTest::There { client: ep.clone(), at, test: [a, b] })
+        let (version, test) = match ask(ep, at, VERSION, START_ECHO, &w.done()) {
+            Err(Failure::NotThisVersion) => {
+                let args = Writer::default().bytes(&plan.to.bytes()).bool(false).done();
+                ask(ep, at, OLDEST, START_ECHO, &args)?;
+                (OLDEST, [0; 2])
+            }
+            results => {
+                let results = results?;
+                let mut r = Reader::new(&results);
+                let (Ok(a), Ok(b)) = (r.word(), r.word()) else { return Err(Failure::Refused) };
+                (VERSION, [a, b])
+            }
+        };
+        Ok(EchoTest::There { client: ep.clone(), at, version, test })
+    }
+
+    /// Whether the test is run as its plan says.
+    pub fn as_planned(&self) -> bool {
+        !matches!(self, EchoTest::There { version: OLDEST, .. })
     }
 
     /// What happened since the last time.
@@ -633,9 +681,13 @@ impl EchoTest {
                 }
                 Ok(l.running.counts())
             }
-            EchoTest::There { client, at, test } => {
-                let args = Writer::default().bool(stop).plain(test).done();
-                let results = ask(client, *at, ECHO_RESULTS, &args)?;
+            EchoTest::There { client, at, version, test } => {
+                let mut args = Writer::default();
+                args.bool(stop);
+                if *version != OLDEST {
+                    args.plain(test);
+                }
+                let results = ask(client, *at, *version, ECHO_RESULTS, &args.done())?;
                 Counts::read(&mut Reader::new(&results)).map_err(|_| Failure::Refused)
             }
         }
