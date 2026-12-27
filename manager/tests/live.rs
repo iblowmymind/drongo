@@ -609,7 +609,7 @@ fn the_server_monitor_terminal_and_librarian_pages_reads_parse_and_their_changes
     // The Interactive Terminal Service.
     call(&mut c, "its.resources.set", json!({"users": 4, "pages": 300}));
     let t = model::parse::<model::Terminal>("its.status", call(&mut c, "its.status", json!({}))).unwrap();
-    assert_eq!((t.max_users, t.pages_per_user, t.users_limit, t.pages_limit), (4, 300, 8, 1250));
+    assert_eq!((t.max_users, t.pages_per_user, t.users_limit, t.pages_limit), (4, 300, 8, 10_000));
     call(&mut c, "its.rename", json!({"name": "Terminals", "description": "Lab terminals"}));
     let t = model::parse::<model::Terminal>("its.status", call(&mut c, "its.status", json!({}))).unwrap();
     assert_eq!((t.name.as_str(), t.renamed), ("Terminals:Drongo:Xerox", true));

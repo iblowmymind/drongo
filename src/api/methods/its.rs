@@ -1,4 +1,4 @@
-//! The Interactive Terminal Service's methods: its name, address,
+//! The Interactive Terminal Service's methods: its name,
 //! resources and the sessions on it; Set Resources and Rename.
 
 use super::{bad, refused, Call, Fault};
@@ -6,12 +6,11 @@ use crate::catalog::Service;
 use crate::chs::Name;
 use crate::exec::{its as exec, selfreg};
 use crate::its::{max_pages, ALL_PAGES, MAX_SESSIONS};
-use crate::prefix::profile::SERVER;
 use crate::server::Run;
 use serde_json::{json, Value};
 
-/// its.status: what List Users shows, with the resources and the
-/// address terminals call; pagesLimit is all users' together.
+/// its.status: what List Users shows, with the resources;
+/// pagesLimit is all users' together.
 pub fn its_status(c: &Call) -> Result<Value, Fault> {
     let s = c.server;
     let (users, pages) = s.its.resources();
@@ -19,7 +18,6 @@ pub fn its_status(c: &Call) -> Result<Value, Fault> {
     let sessions: Vec<Value> = s.its.sessions().into_iter().map(|(n, slot)| json!({"session": n, "user": slot.user, "since": slot.since, "ending": slot.ending})).collect();
     Ok(json!({
         "name": name, "description": description, "renamed": s.its.name().is_some(),
-        "address": s.profile(SERVER, "ITS Address"),
         "maxUsers": users, "pagesPerUser": pages, "usersLimit": MAX_SESSIONS, "pagesLimit": ALL_PAGES,
         "sessions": sessions,
     }))

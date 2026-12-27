@@ -412,7 +412,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Save Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Scavenge | yes | yes |  | checked against NSFileSupportAImpl entries 24, 9 and 25: "Select Volume" only when there are several, "Normal scavenge?" with Y offered, what will be done, "Confirm", each stage with "done", "<n> files found.", the time it took, and "See scavenger log for problems found." only when there are some; test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Drongo checks its own volumes; logs in fs/scavenger/ |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
-| Set Addresses |  |  |  | done (Drongo's own: Web Service) |
+| Set Addresses |  |  |  | done (Drongo's own: Interactive Terminal, Manager and Web Service) |
 | Set Authentication Level |  | yes |  | checked (Services 11.2 LibServControl 33) |
 | Set Backup Parameters | yes |  |  | checked (Services 11.2 MSBackupImpl 16; SDS 14 MSBackupImpl.SetParameters; File Service: Services 11.0 BkTTYExecD2Impl 4 and BkTTYExecUtilityImpl 9) |
 | Set Backup Path |  | yes |  | checked (Services 11.2 LibServControl 39) |
@@ -439,7 +439,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Tracing | yes |  |  | checked (ITS 10.0 ITSOperatorImpl; ITS context) |
 | Set Writers |  | yes |  | checked (Services 11.2 LibServControl 37) |
 | Show Accelerator Activity |  |  |  | checked (Adobe Service: XDE 5.0 AdobeServerControlA 29) |
-| Show Addresses |  |  |  | done (Drongo's own: Web Service) |
+| Show Addresses |  |  |  | done (Drongo's own: Interactive Terminal, Manager and Web Service) |
 | Show Active Log | yes |  |  | done (from the manual, no code for it survives: Communications Monitoring Service) |
 | Show Activity | yes |  |  | checked (Services 11.2 MSExtInterfaceImpl 24; SDS 14 FSShowActivity; PC File Service: Services 11.0 PCFileTTYExecAImpl 28, 37, 42) |
 | Show Backstop Log |  | yes |  | checked (Services 11.2 ServerCmdsImpl 24) |
@@ -906,7 +906,7 @@ The XNS External Mail Gateway. Services 11.0 has its code in `DistSvcConfig` (`M
 
 Checked against ITS 10.0's own code, module by module; the results and the differences kept on purpose are in `docs/audit/its.md`. Tests `src/its/tests.rs`, `src/exec/its/tests.rs`.
 
-- Reached at the ITS Address (Telnet, default localhost:3335) or by GAP service 3 (`SERVICE_ITS`); registered in the Clearinghouse (interactiveTerminalService 10008) on the server's object, or under its own name after Rename.
+- Reached by Telnet at its `Addresses` (section `Interactive Terminal Service`, default `localhost:3335`), which move while it runs as the Web Service's do, or by GAP service 3 (`SERVICE_ITS`); registered in the Clearinghouse (interactiveTerminalService 10008) on the server's object, or under its own name after Rename.
 - User side: every command of ITS 10.0, with its prompts, messages, completion, field editor, paging and flow control. Mail is made in the old format and read in it, from this server's Mail Service. Filing works on any File Service, with XModem. Printing goes to any Print Service.
 - Sessions: at most 8 (Set Resources), numbered 0-7 for tracing. A terminal left alone is warned and then disconnected (15 seconds each before a logon, 5 minutes after). Stop Service ends sessions.
 - Profile: a file named for the user in the "ITS User Profiles" drawer of their home File Service, in ITS's own format, else `its/config.db`.

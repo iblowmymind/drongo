@@ -1,10 +1,10 @@
 //! The Interactive Terminal Service: the sessions on it, and below them
-//! the name it is registered by, how many users it takes and the file
-//! pages each has.
+//! the name it is registered by, how many users it takes, the file pages
+//! each has, and where terminals call it.
 
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here};
-use super::super::{frame, style, widgets};
+use super::super::{addresses::Addresses, frame, style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{RunState, Terminal, TerminalSession};
 use eframe::egui;
@@ -39,11 +39,18 @@ pub struct State {
     status: Fetch<Terminal>,
     resources: kit::Draft<Resources>,
     rename: Option<(String, String)>,
+    addresses: Addresses,
+    /// A change was sent, whose result is read when it is answered.
+    changed: bool,
     stale: bool,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     super::services::title(ui, here, "ITS", &t!("interactive-terminal-title"), |_, _| {});
+    if std::mem::replace(&mut st.changed, !here.settled()) && here.settled() {
+        st.addresses.expire();
+    }
+    st.addresses.follow(here, "ITS");
     let allowed = here.allowed("its.status");
     if allowed != Allowed::Yes {
         frame::padded(ui, |ui| kit::unavailable(ui, allowed));
@@ -62,12 +69,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     };
     let on = s.sessions.iter().filter(|x| x.user.is_some()).count();
     here.status.push(t!("interactive-terminal-status", count = s.sessions.len()));
-    let mut facts = vec![(t!("interactive-terminal-logged-on"), t!("interactive-terminal-users-of", on = on, max = s.max_users))];
-    if !s.address.is_empty() {
-        facts.push((t!("interactive-terminal-row-address"), s.address.clone()));
-    }
-    frame::facts(ui, &facts, |_| {});
-    frame::pane(ui, frame::At::Bottom, "its-settings", 130., |ui| settings(ui, here, st, &s));
+    frame::facts(ui, &[(t!("interactive-terminal-logged-on"), t!("interactive-terminal-users-of", on = on, max = s.max_users))], |_| {});
+    frame::pane(ui, frame::At::Bottom, "its-settings", 220., |ui| {
+        settings(ui, here, st, &s);
+        addresses(ui, here, &mut st.addresses);
+    });
     let now = here.snap.info.now;
     let columns = [Col::new(t!("interactive-terminal-col-session"), 74.).right(), Col::rest(t!("interactive-terminal-col-user")), Col::new(t!("interactive-terminal-col-since"), 90.).right(), Col::new(t!("interactive-terminal-col-time-on"), 110.).right(), Col::new(t!("interactive-terminal-col-state"), 140.)];
     Grid::new("its-sessions", &columns).show(ui, s.sessions.len(), |r, col, ui| {
@@ -126,6 +132,18 @@ fn settings(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Terminal) {
             }),
         });
     });
+}
+
+/// Where terminals call, and Save.
+fn addresses(ui: &mut egui::Ui, here: &mut Here, at: &mut Addresses) {
+    frame::band(ui, &t!("interactive-terminal-addresses"), |ui| {
+        frame::right(ui, |ui| {
+            if let Some(all) = at.buttons(ui, here) {
+                here.change(t!("interactive-terminal-moved"), "services.addresses.set", json!({"service": "ITS", "addresses": all}));
+            }
+        });
+    });
+    at.show(ui, here);
 }
 
 fn rename(ctx: &egui::Context, here: &mut Here, st: &mut State) {

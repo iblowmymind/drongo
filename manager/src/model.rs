@@ -1624,9 +1624,6 @@ pub struct Terminal {
     /// Registered under a name of its own (Rename), not the server's.
     #[serde(default)]
     pub renamed: bool,
-    /// Where terminals call (the profile's ITS Address).
-    #[serde(default)]
-    pub address: String,
     pub max_users: u32,
     pub pages_per_user: u32,
     pub users_limit: u32,

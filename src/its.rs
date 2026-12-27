@@ -1,7 +1,7 @@
 //! The Interactive Terminal Service (ITS): mail, filing and printing for
 //! a plain terminal, as ITS 10.0's own code has it (`ITServiceConfig`,
-//! read in docs/audit/its.md).  A terminal reaches it through the ITS
-//! address (a Telnet port), or from a workstation through GAP (service 3).
+//! read in docs/audit/its.md).  A terminal reaches it by Telnet at the
+//! service's addresses, or from a workstation through GAP (service 3).
 
 pub mod edit;
 pub mod files;
@@ -22,7 +22,12 @@ use rusqlite::{params, OptionalExtension};
 use std::collections::VecDeque;
 use std::io;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::net::TcpStream;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex, Weak};
+
+/// What a terminal that finds every session taken is told.
+const FULL: &str = "Unable to connect you; user threshold reached.\n";
 
 /// Why a command stopped early.
 #[derive(Debug)]
@@ -312,11 +317,34 @@ enum End {
     Quit,
 }
 
+/// What answers at the service's addresses.  It doesn't keep the server.
+struct Terminals(Weak<Server>);
+
+impl crate::web::Answers for Terminals {
+    fn talk(&self, conn: TcpStream, _: &AtomicBool) {
+        let Some(server) = self.0.upgrade() else { return };
+        if let Ok(mut term) = crate::exec::term::Telnet::new(conn) {
+            run(server, &mut term);
+        }
+    }
+
+    fn turn_away(&self, conn: TcpStream) {
+        if let Ok(mut term) = crate::exec::term::Telnet::new(conn) {
+            let _ = term.put(FULL);
+        }
+    }
+}
+
+/// What a terminal that calls one of the service's addresses reaches.
+pub(crate) fn terminals(server: &Arc<Server>) -> Arc<dyn crate::web::Answers> {
+    Arc::new(Terminals(Arc::downgrade(server)))
+}
+
 /// Serve a terminal: one session after another, until Quit or the
 /// terminal goes.
 pub fn run(server: Arc<Server>, term: &mut dyn Term) {
     let Some(n) = server.its.open_session() else {
-        let _ = term.put("Unable to connect you; user threshold reached.\n");
+        let _ = term.put(FULL);
         return;
     };
     let mut its = Its::on(server.clone(), term, Some(n));

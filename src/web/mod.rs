@@ -1,5 +1,6 @@
 //! What people reach over HTTP: a listener for each profile address, which
-//! gives every request to its `App`, and what those share.
+//! gives every request to its `App`, and what those share.  The Interactive
+//! Terminal Service answers at such addresses too, over Telnet.
 //!
 //! - `http`: requests and answers.
 //! - `sessions`: who is logged on, by cookie, and slowing down guesses.
@@ -36,12 +37,31 @@ const MAX_CONNECTIONS: usize = 64;
 /// How long a quiet connection is kept.
 const IDLE: Duration = Duration::from_secs(60);
 
-/// What answers at an address.
+/// What answers the connections to an address.
+pub trait Answers: Send + Sync + 'static {
+    /// Talk over one until it closes; `stop` is set once the address is
+    /// given up.
+    fn talk(&self, conn: TcpStream, stop: &AtomicBool);
+    /// There are too many already.
+    fn turn_away(&self, conn: TcpStream);
+}
+
+/// What answers the requests to an address.
 pub trait App: Send + Sync + 'static {
     fn answer(&self, req: &mut Request) -> io::Result<Answer>;
 }
 
-/// An app being served, until it is stopped or this is dropped.
+impl<A: App> Answers for A {
+    fn talk(&self, conn: TcpStream, stop: &AtomicBool) {
+        let _ = connection(self, conn, stop);
+    }
+
+    fn turn_away(&self, mut conn: TcpStream) {
+        let _ = Answer::refusal(Status::UNAVAILABLE, "Too many connections.").send(&mut conn, true, false);
+    }
+}
+
+/// An address being served, until this is dropped.
 pub struct Listening {
     pub addr: SocketAddr,
     stopped: Arc<AtomicBool>,
@@ -73,7 +93,7 @@ impl Drop for Listening {
 }
 
 /// Serve `app` at the listener's address, a thread to each connection.
-pub fn serve(name: &str, l: TcpListener, app: Arc<dyn App>) -> io::Result<Listening> {
+pub fn serve(name: &str, l: TcpListener, app: Arc<dyn Answers>) -> io::Result<Listening> {
     let addr = l.local_addr()?;
     let stopped = Arc::new(AtomicBool::new(false));
     let (stop, open, each) = (stopped.clone(), Arc::new(AtomicUsize::new(0)), name.to_string());
@@ -82,15 +102,15 @@ pub fn serve(name: &str, l: TcpListener, app: Arc<dyn App>) -> io::Result<Listen
             if stop.load(Ordering::SeqCst) {
                 return;
             }
-            let Ok(mut conn) = conn else { continue };
+            let Ok(conn) = conn else { continue };
             if open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
                 open.fetch_sub(1, Ordering::SeqCst);
-                let _ = Answer::refusal(Status::UNAVAILABLE, "Too many connections.").send(&mut conn, true, false);
+                app.turn_away(conn);
                 continue;
             }
             let (app, stop, ended) = (app.clone(), stop.clone(), open.clone());
             let spawned = std::thread::Builder::new().name(each.clone()).spawn(move || {
-                let _ = connection(app.as_ref(), conn, &stop);
+                app.talk(conn, &stop);
                 ended.fetch_sub(1, Ordering::SeqCst);
             });
             if spawned.is_err() {
@@ -102,7 +122,7 @@ pub fn serve(name: &str, l: TcpListener, app: Arc<dyn App>) -> io::Result<Listen
 }
 
 /// Answer one connection's requests until it closes.
-fn connection(app: &dyn App, conn: TcpStream, stop: &AtomicBool) -> io::Result<()> {
+fn connection(app: &impl App, conn: TcpStream, stop: &AtomicBool) -> io::Result<()> {
     conn.set_read_timeout(Some(IDLE))?;
     conn.set_write_timeout(Some(IDLE))?;
     conn.set_nodelay(true)?;

@@ -40,18 +40,19 @@ pub struct Entry {
 }
 
 pub const SERVER: &str = "Server";
-/// The section of a service people reach over HTTP is named as the service
+/// The section of a service people reach over TCP is named as the service
 /// is, and this is the entry that says where.
 pub const ADDRESSES: &str = "Addresses";
 /// The most addresses one entry holds.
 const MAX_ADDRESSES: usize = 16;
 /// Where the server listens for people, by section and entry.  Those that
 /// hold one address are read only when it starts.
-pub const LISTENS: [(&str, &str); 4] = [(SERVER, "Executive Address"), (SERVER, "ITS Address"), (MANAGER, ADDRESSES), (WEB, ADDRESSES)];
+pub const LISTENS: [(&str, &str); 4] = [(SERVER, "Executive Address"), (ITS, ADDRESSES), (MANAGER, ADDRESSES), (WEB, ADDRESSES)];
 pub const NETWORK: &str = "Network";
 pub const TIME: &str = "Time Service";
 pub const PUP: &str = "Pup Service";
 pub const CHS: &str = "Clearinghouse Service";
+pub const ITS: &str = "Interactive Terminal Service";
 pub const WEB: &str = "Web Service";
 pub const MANAGER: &str = "Manager Service";
 
@@ -80,7 +81,6 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Local Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Remote Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Executive Address", "localhost:3334", Kind::Address),
-    e(SERVER, "ITS Address", "localhost:3335", Kind::Address),
     // A user or a group who may run services, and one who may only look.
     e(SERVER, "Management Operators", "", Kind::Text),
     e(SERVER, "Management Viewers", "", Kind::Text),
@@ -94,6 +94,7 @@ pub const PROFILE: &[Entry] = &[
     e(TIME, "Daylight Savings End", "0", Kind::Number { min: 0, max: 366 }),
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
+    e(ITS, ADDRESSES, "localhost:3335", Kind::Addresses),
     e(WEB, ADDRESSES, "localhost:3337", Kind::Addresses),
     e(MANAGER, ADDRESSES, "localhost:3336", Kind::Addresses),
 ];

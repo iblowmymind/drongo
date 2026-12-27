@@ -1,4 +1,4 @@
-//! Where the services people reach over HTTP answer.
+//! Where the services people reach over HTTP or Telnet answer.
 
 use super::{bad, refused, Call, Fault};
 use crate::prefix::profile::{self, Kind, ADDRESSES};

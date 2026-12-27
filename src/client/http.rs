@@ -12,7 +12,7 @@ use crate::chs::{Keys, Name};
 use crate::server::Server;
 use crate::web::http::{Answer, Request, Status};
 use crate::web::sessions::{credentials, Guesses, Session, Sessions, MAX_LOGON};
-use crate::web::{page, App};
+use crate::web::{page, Answers, App};
 use serde_json::{json, Value};
 use std::io;
 use std::sync::{Arc, Weak};
@@ -75,7 +75,7 @@ impl App for Behind {
 }
 
 /// What the Web Service serves.
-pub fn app(server: &Arc<Server>) -> Arc<dyn App> {
+pub fn app(server: &Arc<Server>) -> Arc<dyn Answers> {
     Arc::new(Behind { server: Arc::downgrade(server), guesses: Arc::default() })
 }
 

@@ -1,4 +1,4 @@
-//! Where a service people reach over HTTP answers: a line for each of its
+//! Where a service people reach over HTTP or Telnet answers: a line for each of its
 //! addresses, with the port, and why one is not reached.
 
 use super::icons::Icon;

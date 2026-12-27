@@ -201,6 +201,8 @@ pub struct Server {
     pub clients: crate::client::http::Clients,
     /// Where the Web Service is reached.
     web_door: Door,
+    /// Where terminals reach the Interactive Terminal Service.
+    its_door: Door,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -250,7 +252,7 @@ pub enum StopServer {
     Requested,
 }
 
-/// An address of a service people reach over HTTP.
+/// An address of a service people reach over TCP.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Address {
     pub address: String,
@@ -360,6 +362,7 @@ impl Server {
             web,
             clients: Default::default(),
             web_door: Default::default(),
+            its_door: Default::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
             echo_tests: Arc::default(),
@@ -601,13 +604,14 @@ impl Server {
             return None;
         }
         match Service::parse(section)? {
+            Service::InteractiveTerminal => Some(&self.its_door),
             Service::Web => Some(&self.web_door),
             Service::Manager => Some(&self.management.door),
             _ => None,
         }
     }
 
-    /// The addresses of a service people reach over HTTP, by profile entry.
+    /// The addresses of a service people reach over TCP, by profile entry.
     pub fn addresses(&self, s: Service) -> Vec<(&'static str, Vec<Address>)> {
         let entries = profile::entries(s.name()).filter(|e| e.kind == profile::Kind::Addresses);
         entries
@@ -714,9 +718,12 @@ impl Server {
     /// installed.
     fn run_active(&self, st: &mut State) -> Vec<Service> {
         let v: Vec<Service> = self.prefix.active().into_iter().filter(|x| self.prefix.installed(*x)).collect();
-        for svc in &v {
-            self.starting(*svc, ServiceStartup::Normal);
-            st.run.insert(*svc, Run::Started);
+        // The Manager Service first: where two services have one address, an
+        // administrator still reaches the server and can move the other.
+        let (manager, others): (Vec<Service>, Vec<Service>) = v.iter().partition(|s| **s == Service::Manager);
+        for svc in manager.into_iter().chain(others) {
+            self.starting(svc, ServiceStartup::Normal);
+            st.run.insert(svc, Run::Started);
         }
         v
     }
@@ -952,6 +959,9 @@ impl Server {
                 let (users, pages) = self.its.resources();
                 self.log("Interactive Terminal Service", &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."));
                 self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
+                if let Some(me) = self.me.upgrade() {
+                    self.answer_at(s, &self.its_door, "its", crate::its::terminals(&me));
+                }
             }
             Service::RemoteBatch => self.rbs_starting(),
             Service::ExternalCommunication => {
@@ -1013,10 +1023,10 @@ impl Server {
     }
 
     /// Open a service's door at its addresses, and log where it is reached.
-    fn answer_at(&self, s: Service, door: &Door, name: &'static str, app: Arc<dyn crate::web::App>) {
+    fn answer_at(&self, s: Service, door: &Door, name: &'static str, app: Arc<dyn crate::web::Answers>) {
         for r in door.open(name, &profile::addresses(&self.profile(s.name(), profile::ADDRESSES)), app) {
             match r.at {
-                Ok(at) => self.log(s.name(), &format!("Reached at http://{at}.")),
+                Ok(at) => self.log(s.name(), &format!("Reached at {}{at}.", s.scheme())),
                 Err(why) => self.log_failure(s.name(), &format!("Not reached at {}: {why}", r.address)),
             }
         }
@@ -1095,6 +1105,9 @@ impl Server {
         }
         if s == Service::ExternalCommunication {
             self.ecs.stop_listening();
+        }
+        if s == Service::InteractiveTerminal {
+            self.its_door.close();
         }
         if s == Service::Web {
             self.web_door.close();
@@ -1582,30 +1595,6 @@ impl Server {
             for conn in l.incoming().flatten() {
                 let me = me.clone();
                 let _ = std::thread::Builder::new().name("executive".into()).spawn(move || me.remote_executive(conn));
-            }
-        })?;
-        Ok(local)
-    }
-
-    /// Listen for terminals at the profile's ITS Address; each is the
-    /// Interactive Terminal Service while it is started.
-    pub fn serve_its(self: &Arc<Self>) -> io::Result<std::net::SocketAddr> {
-        let addr = self.profile(SERVER, "ITS Address");
-        let l = std::net::TcpListener::bind(&addr)?;
-        let local = l.local_addr()?;
-        let me = self.clone();
-        std::thread::Builder::new().name("its listener".into()).spawn(move || {
-            for conn in l.incoming().flatten() {
-                let me = me.clone();
-                let _ = std::thread::Builder::new().name("its".into()).spawn(move || {
-                    let Ok(mut t) = crate::exec::term::Telnet::new(conn) else { return };
-                    if me.state(Service::InteractiveTerminal) != Some(Run::Started) {
-                        use crate::exec::term::Term;
-                        let _ = t.put("Interactive Terminal Service not available.\n");
-                        return;
-                    }
-                    crate::its::run(me, &mut t);
-                });
             }
         })?;
         Ok(local)

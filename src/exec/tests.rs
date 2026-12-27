@@ -217,24 +217,24 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
 #[test]
 fn change_profile_walks_sections_and_entries_and_checks_values() {
     let srv = server("profile");
-    let sections = "        Section to be changed\n        1    Clearinghouse Service\n        2    Manager Service\n        3    Network\n        4    Pup Service\n        5    Server\n        6    Time Service\n        7    Web Service\n        Enter choice number: ";
-    let out = session(&srv, "change profile\r5\r2\rOur server\r5\r99\r3\r\r\r", false);
+    let sections = "        Section to be changed\n        1    Clearinghouse Service\n        2    Interactive Terminal Service\n        3    Manager Service\n        4    Network\n        5    Pup Service\n        6    Server\n        7    Time Service\n        8    Web Service\n        Enter choice number: ";
+    let out = session(&srv, "change profile\r6\r2\rOur server\r5\r99\r3\r\r\r", false);
     assert!(out.contains(sections), "{out}");
     assert!(out.contains("Server Description:  Our server\n"), "{out}");
     assert!(out.contains("Number of Remote Execs:  99\nInvalid number.\nNumber of Remote Execs:  3\n"), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "Our server");
     assert_eq!(srv.profile("Server", "Number of Remote Execs"), "3");
-    let out = session(&srv, "show profile\r5\r\r", false);
+    let out = session(&srv, "show profile\r6\r\r", false);
     assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 3\n") && out.contains("Network Number: 0-001\n"), "{out}");
     assert!(out.contains("\nActive Service: Clearinghouse Service\n") && out.contains("Manager Service\nNumber of Remote Execs: "), "{out}");
     // UserProfileNSExecEditorImpl entry 19: the value is offered; rubbed
     // out, the entry has none.
-    let out = session(&srv, "change profile\r5\r2\r\r2\r\x18\r\r\r", false);
+    let out = session(&srv, "change profile\r6\r2\r\r2\r\x18\r\r\r", false);
     assert!(out.contains("Server Description:  Our server\n") && !out.contains("No changes made."), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "");
-    assert!(!session(&srv, "show profile\r5\r\r", false).contains("Server Description"), "an entry without a value is not shown");
-    let out = session(&srv, "change profile\r5\r9\rlocalhost:4335\r\r\r", false);
-    assert!(out.contains("The new ITS Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
+    assert!(!session(&srv, "show profile\r6\r\r", false).contains("Server Description"), "an entry without a value is not shown");
+    let out = session(&srv, "change profile\r6\r8\rlocalhost:4335\r\r\r", false);
+    assert!(out.contains("The new Executive Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
 }
 
 #[test]
@@ -249,6 +249,13 @@ fn set_addresses_moves_the_web_service_and_asks_again_for_one_it_cannot_have() {
     srv.stop_service(Service::Web).unwrap();
     let out = session(&srv, "web service\rshow addresses\r", false);
     assert!(out.contains("WS>Show Addresses\nAddresses:\n        127.0.0.1:0\nWS>"), "a stopped service is reached nowhere: {out:?}");
+}
+
+#[test]
+fn set_addresses_moves_the_interactive_terminal_service_too() {
+    let srv = server("addresses-its");
+    let out = session(&srv, "interactive terminal service\rset addresses\r127.0.0.1:0\rshow addresses\r", false);
+    assert_eq!(out.matches("Addresses:\n        127.0.0.1:0 (telnet 127.0.0.1:").count(), 2, "{out}");
 }
 
 #[test]
@@ -271,9 +278,9 @@ fn letting_xeroxs_servers_join_says_what_it_risks_and_asks_first() {
 #[test]
 fn questions_and_choices_are_laid_out_as_textinput_puts_them_and_question_mark_asks_again() {
     let srv = server("textinput");
-    let list = "        Section to be changed\n        1    Clearinghouse Service\n        2    Manager Service\n        3    Network\n        4    Pup Service\n        5    Server\n        6    Time Service\n        7    Web Service\n";
+    let list = "        Section to be changed\n        1    Clearinghouse Service\n        2    Interactive Terminal Service\n        3    Manager Service\n        4    Network\n        5    Pup Service\n        6    Server\n        7    Time Service\n        8    Web Service\n";
     let out = session(&srv, "change profile\r9\r?\x03", false);
-    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 7\n        Enter choice number: ?\n{list}        Enter choice number: ");
+    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 8\n        Enter choice number: ?\n{list}        Enter choice number: ");
     assert!(out.contains(&want), "{out}");
     let out = session(&srv, "logon\rTo?m\r\x03", false);
     assert!(out.contains("User name:  To?\nUser name:  m\n"), "a question mark ends the line and asks again: {out:?}");

@@ -1,7 +1,7 @@
 //! The addresses a service answers on, which an administrator can change
 //! while the server runs.
 
-use super::{serve, App, Listening};
+use super::{serve, Answers, Listening};
 use std::io;
 use std::net::{SocketAddr, TcpListener};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -13,7 +13,7 @@ pub struct Door(Mutex<Option<Open>>);
 
 struct Open {
     name: &'static str,
-    app: Arc<dyn App>,
+    app: Arc<dyn Answers>,
     places: Vec<Place>,
 }
 
@@ -54,7 +54,7 @@ impl Door {
     }
 
     /// Serve `app` at `addresses`: one that can't be had leaves the others.
-    pub fn open(&self, name: &'static str, addresses: &[String], app: Arc<dyn App>) -> Vec<Reached> {
+    pub fn open(&self, name: &'static str, addresses: &[String], app: Arc<dyn Answers>) -> Vec<Reached> {
         let mut door = self.lock();
         // What was open lets go of its addresses first.
         *door = None;
@@ -67,7 +67,7 @@ impl Door {
 
     /// Serve `app` where someone already listens for it, each under the
     /// address it was asked for.
-    pub fn open_at(&self, name: &'static str, bound: Vec<(String, TcpListener)>, app: Arc<dyn App>) -> Vec<Reached> {
+    pub fn open_at(&self, name: &'static str, bound: Vec<(String, TcpListener)>, app: Arc<dyn Answers>) -> Vec<Reached> {
         let mut open = Open { name, app, places: Vec::new() };
         open.places = bound.into_iter().map(|(a, l)| open.on(&a, Ok(l))).collect();
         *self.lock() = Some(open);
@@ -123,6 +123,7 @@ impl Door {
 #[cfg(test)]
 mod tests {
     use super::super::http::{Answer, Request, Status};
+    use super::super::App;
     use super::*;
     use std::io::{Read, Write};
     use std::net::TcpStream;

@@ -1,5 +1,5 @@
 //! Show Addresses and Set Addresses, of the services people reach over
-//! HTTP.  They are Drongo's own: no Xerox service has such an address.
+//! HTTP or Telnet.  They are Drongo's own: no Xerox service has such an address.
 
 use super::{always, Access, Command, Context, Outcome, Session};
 use crate::catalog::Service;
@@ -10,8 +10,10 @@ const fn cmd(words: &'static str, service: Service, access: Access, run: fn(&mut
 }
 
 pub static COMMANDS: &[Command] = &[
+    cmd("Set Addresses", Service::InteractiveTerminal, Access::Enabled, |s| set(s, Service::InteractiveTerminal)),
     cmd("Set Addresses", Service::Manager, Access::Enabled, |s| set(s, Service::Manager)),
     cmd("Set Addresses", Service::Web, Access::Enabled, |s| set(s, Service::Web)),
+    cmd("Show Addresses", Service::InteractiveTerminal, Access::Anyone, |s| show(s, Service::InteractiveTerminal)),
     cmd("Show Addresses", Service::Manager, Access::Anyone, |s| show(s, Service::Manager)),
     cmd("Show Addresses", Service::Web, Access::Anyone, |s| show(s, Service::Web)),
 ];
@@ -21,7 +23,7 @@ pub(super) fn show(s: &mut Session, service: Service) -> Outcome {
         s.say(&format!("{entry}:"))?;
         for p in places {
             s.indented(&match p.at {
-                Some(Ok(at)) => format!("{} (http://{at})", p.address),
+                Some(Ok(at)) => format!("{} ({}{at})", p.address, service.scheme()),
                 Some(Err(why)) => format!("{} (not reached: {why})", p.address),
                 None => p.address,
             })?;

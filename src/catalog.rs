@@ -86,6 +86,15 @@ impl Service {
         }
     }
 
+    /// What goes before an address the service is reached at: a browser
+    /// opens it, or for the Interactive Terminal Service a Telnet program.
+    pub const fn scheme(self) -> &'static str {
+        match self {
+            Service::InteractiveTerminal => "telnet ",
+            _ => "http://",
+        }
+    }
+
     /// The acronym before a context's prompt (`CHS>`).
     pub const fn acronym(self) -> &'static str {
         match self {

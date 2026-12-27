@@ -84,6 +84,11 @@ the server's address, such as `server:3337`.
 The name, pictures, colors, screen fonts and icons set on the Web Service page are in
 `<prefix>/web`.
 
+## The Interactive Terminal Service from another computer
+
+Terminals call it with Telnet, at `localhost:3335` until it is given another
+address, on its page or with Set Addresses. Telnet is not encrypted either.
+
 ## Ports of a second Drongo on one computer
 
 | | First | Second | Third |

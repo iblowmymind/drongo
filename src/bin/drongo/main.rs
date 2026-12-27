@@ -190,7 +190,6 @@ fn announce(server: &Arc<Server>) {
         });
     };
     at("Executive", "telnet ", server.serve_executives());
-    at("Interactive Terminal Service", "telnet ", server.serve_its());
 }
 
 /// The server's own Executive, on the process's terminal.

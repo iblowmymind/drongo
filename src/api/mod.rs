@@ -22,7 +22,7 @@ use crate::server::Server;
 use crate::web::http::{Answer, Request, Status};
 use crate::web::sessions::{credentials, Guesses, Session, Sessions, IDLE_HEADER, MAX_LOGON};
 use crate::web::door::Door;
-use crate::web::{call, page, App};
+use crate::web::{call, page, Answers, App};
 use caller::{Caller, Person, Scope, Who};
 use methods::Fault;
 use serde_json::{json, Value};
@@ -73,7 +73,7 @@ impl App for Behind {
 }
 
 /// What the Manager Service answers with.
-pub(crate) fn app(server: &Arc<Server>) -> Arc<dyn App> {
+pub(crate) fn app(server: &Arc<Server>) -> Arc<dyn Answers> {
     Arc::new(Behind(Arc::downgrade(server)))
 }
 

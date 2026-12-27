@@ -164,6 +164,59 @@ fn the_web_service_is_moved_and_stopped_while_the_server_runs_and_stays_where_it
 }
 
 #[test]
+fn the_interactive_terminal_service_moves_while_it_runs_and_whoever_is_on_stays_on() {
+    use std::io::{Read, Write};
+    let s = server("api-its-moves");
+    let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p));
+    let set = |all: &[&str]| ok("services.addresses.set", json!({"service": "ITS", "addresses": all}));
+    let free = || std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
+    let answers = |a: &str| std::net::TcpStream::connect(a).is_ok();
+    // What the terminal is told, until it has been told `what`.
+    let hears = |t: &mut std::net::TcpStream, what: &str| {
+        t.set_read_timeout(Some(std::time::Duration::from_secs(10))).unwrap();
+        let (mut said, mut some) = (String::new(), [0; 512]);
+        while !said.contains(what) {
+            let n = t.read(&mut some).unwrap_or(0);
+            assert!(n > 0, "{what}: {said:?}");
+            said.push_str(&String::from_utf8_lossy(&some[..n]));
+        }
+    };
+    let (a, b) = (free(), free());
+    set(&[&a]).unwrap();
+    let mut on = std::net::TcpStream::connect(&a).unwrap();
+    hears(&mut on, "Interactive Terminal Service");
+    let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    assert!(set(&[&taken.local_addr().unwrap().to_string()]).is_err());
+    assert!(answers(&a), "it stays where it was if it cannot move");
+    set(&[&b]).unwrap();
+    assert!(!answers(&a) && answers(&b));
+    on.write_all(b"logon\r").unwrap();
+    hears(&mut on, "Your name please");
+    ok("services.stop", json!({"service": "ITS"})).unwrap();
+    assert!(!answers(&b), "a stopped service is reached nowhere");
+    ok("services.start", json!({"service": "ITS"})).unwrap();
+    assert!(answers(&b));
+}
+
+#[test]
+fn where_another_service_has_the_manager_services_address_the_manager_service_gets_it() {
+    let d = std::env::temp_dir().join(format!("drongo-api-one-address-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let one = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
+    for (section, entry) in crate::prefix::profile::LISTENS {
+        p.set(section, entry, &one).unwrap();
+    }
+    p.set_active(crate::catalog::Service::InteractiveTerminal, true).unwrap();
+    let s = Server::start(p).unwrap();
+    assert_eq!(super::reached(&s).map(|a| a.to_string()), Ok(one));
+    let its = s.addresses(crate::catalog::Service::InteractiveTerminal);
+    assert!(its[0].1[0].at.as_ref().is_some_and(Result::is_err), "{its:?}");
+}
+
+#[test]
 fn the_web_clients_name_colors_and_logo_are_set_and_go_back_to_the_servers_own() {
     let s = server("api-web-look");
     let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p));
