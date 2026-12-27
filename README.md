@@ -134,7 +134,7 @@ In the Drongo Manager, File Service → Backup & Restore → Mirror from PARC Ar
 | `[IO]<Murray>DMT.boot` | A file |
 | `[Cyan]<Cedar6.1>Top>*.germ` | The files of a folder whose names match |
 
-They go to the volume chosen in To volume, or without one to the volumes of the same names.
+They go to the volume chosen in To volume, or without one to the volumes of the same names. Missing volumes are created.
 
 ## Supported services
 

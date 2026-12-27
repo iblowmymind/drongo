@@ -7,7 +7,7 @@ use super::file_backups::{Kind, Restored};
 use super::Server;
 use crate::parc::{self, Entry, Museum, Totals, Wanted};
 use crate::store::now_unix;
-use crate::volumes::{Existing, Progress, State, Stopped, Target};
+use crate::volumes::{volume_name_problem, Added, Existing, Progress, State, Stopped, Target, MAX_VOLUMES};
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -80,7 +80,8 @@ fn clash(files: &[Entry]) -> Option<(&Entry, &Entry)> {
 
 impl Server {
     /// Start mirroring `paths` onto `volume`, or each file onto the volume
-    /// named as PARC's; its number.  Err says why not.
+    /// named as PARC's, made if there is none; its number.  Err says why
+    /// not.
     pub fn start_parc_mirror(&self, museum: Arc<dyn Museum>, paths: &str, volume: Option<String>, existing: Existing) -> Result<u64, String> {
         let wanted = Wanted::parse(paths)?;
         let server = self.me.upgrade().ok_or("Server is stopping.")?;
@@ -143,6 +144,7 @@ impl Server {
         mirror.progress.check()?;
         self.set_last_restore(None);
 
+        let chosen = volume.is_some();
         let mut restored = 0;
         let mut problem = missing.first().map(|n| format!("{} of the files could not be downloaded, such as {}.", missing.len(), files[*n].shown()));
         for (from, volume) in to.iter().filter(|(v, _)| parc::place(dir, v).path().is_dir()) {
@@ -159,7 +161,27 @@ impl Server {
             };
             mirror.at(Stage::Restoring(Some(volume.clone())));
             mirror.progress.check()?;
+            // Not before: a mirror that ends earlier leaves no empty volume.
+            let made = match if chosen { Ok(Added::Exists) } else { self.fs.create(volume) } {
+                Ok(Added::Yes) => true,
+                Ok(Added::Exists) => false,
+                Ok(Added::Full) => {
+                    problem = Some("Volume limit exceeded.".into());
+                    break;
+                }
+                Err(e) => {
+                    problem = Some(format!("Volume {} could not be created: {e}.", short(volume)));
+                    break;
+                }
+            };
             let r = self.restore_held(&held, &[parc::place(dir, from)], &format!("[{from}] of the PARC archive"), "", existing);
+            if made && r.files > 0 {
+                self.log("File Service", &format!("Created volume {volume} for files of the PARC archive."));
+            } else if made {
+                if let Err(e) = self.delete_volume(volume) {
+                    self.log_failure("File Service", &format!("Volume {volume} was left empty: {e}"));
+                }
+            }
             restored += r.files;
             if let Some(why) = r.problem {
                 problem = Some(format!("{}: {why}.", short(volume)));
@@ -177,24 +199,35 @@ impl Server {
         Ok(())
     }
 
-    /// The volume here that each of PARC's goes to.
+    /// The volume here that each of PARC's goes to, whether it is there or
+    /// still to be made.
     fn mirrored_to(&self, files: &[Entry], volume: Option<&str>) -> Result<BTreeMap<String, String>, Stopped> {
         let failed = |why: String| Err(Stopped::Failed(why));
         let mut to = BTreeMap::new();
         let here = self.fs.volumes()?;
-        let mut gone = Vec::new();
+        let mut new = 0;
         for e in files {
-            if to.contains_key(&e.volume) || gone.contains(&e.volume) {
+            if to.contains_key(&e.volume) {
                 continue;
             }
-            match here.iter().find(|v| volume.map_or_else(|| short(&v.name).eq_ignore_ascii_case(&e.volume), |to| v.name.eq_ignore_ascii_case(to))) {
+            let name = match here.iter().find(|v| volume.map_or_else(|| short(&v.name).eq_ignore_ascii_case(&e.volume), |to| v.name.eq_ignore_ascii_case(to))) {
                 Some(v) if v.state == State::Closed => return failed(format!("Volume {} is closed.", short(&v.name))),
-                Some(v) => drop(to.insert(e.volume.clone(), v.name.clone())),
-                None => gone.push(e.volume.clone()),
-            }
+                Some(v) => v.name.clone(),
+                // The one chosen was there as the mirror started.
+                None if volume.is_some() => return failed(format!("There is no volume {} here.", volume.map_or("", short))),
+                None => {
+                    let name = self.qualify(&e.volume);
+                    if let Some(why) = volume_name_problem(&name) {
+                        return failed(format!("Volume {} cannot be created: {why}", e.volume));
+                    }
+                    new += 1;
+                    name
+                }
+            };
+            to.insert(e.volume.clone(), name);
         }
-        if !gone.is_empty() {
-            return failed(format!("There is no volume {} here. Add it, or choose one in To volume.", gone.join(", ")));
+        if here.len() + new > MAX_VOLUMES {
+            return failed("Volume limit exceeded.".into());
         }
         if let Some((a, b)) = clash(files).filter(|_| volume.is_some()) {
             return failed(format!("{} and {} would be the same file on one volume.", a.shown(), b.shown()));

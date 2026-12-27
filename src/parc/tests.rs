@@ -143,6 +143,11 @@ impl Here {
         }
     }
 
+    /// The volumes there are besides the server's own, by name.
+    fn volumes(&self) -> Vec<(String, State)> {
+        self.server.fs.volumes().unwrap().into_iter().filter(|v| v.name != self.server.name()).map(|v| (v.name, v.state)).collect()
+    }
+
     /// How the restore went: its volumes, files and problem.
     fn restored(&self) -> (String, u64, Option<String>) {
         let r = self.server.last_restore().unwrap();
@@ -188,14 +193,61 @@ fn each_file_goes_to_the_volume_named_as_its_own_or_all_to_the_one_chosen() {
 }
 
 #[test]
-fn nothing_is_downloaded_without_the_volumes_it_goes_to_or_over_another_file() {
+fn missing_volumes_are_created_in_the_archives_spelling_and_others_used_whatever_their_case() {
+    let (museum, h) = (Arc::new(Fake::new(&[CYAN[0], CYAN[1], CYAN[2], BOOT], &[])), Here::new("creates", &["io"]));
+    h.mirror(&museum, "[cyan], [IO]<Murray>", None);
+    assert_eq!(h.restored(), ("Cyan, io".into(), 4, None));
+    assert_eq!(h.volumes(), [(h.server.qualify("Cyan"), State::Open), ("io:D:O".into(), State::Online)], "open, as Create Volume leaves one");
+    h.mirror(&museum, "*", None);
+    assert_eq!((h.restored().2, h.volumes().len()), (None, 2));
+}
+
+#[test]
+fn a_mirror_that_restores_nothing_creates_no_volume() {
+    let (museum, h) = (Arc::new(Fake::new(&[GERM, BOOT], &[])), Here::new("creates-none", &["Cyan"]));
+    let only = [("Cyan:D:O".to_string(), State::Online)];
+    assert!(h.failure(&museum, "[IO]<Murray>, [IO]<Murry>", None).contains("does not have [IO]<Murry>"));
+    assert_eq!(h.volumes(), only);
+
+    *museum.cancels.lock().unwrap() = Some(h.server.clone());
+    h.mirror(&museum, "[IO]", None);
+    assert_eq!(h.volumes(), only, "cancelled as it downloads");
+    *museum.cancels.lock().unwrap() = None;
+
+    museum.set("io/murray/DMT.boot!3", Some(b"broken"));
+    h.failure(&museum, "[IO]", None);
+    assert_eq!(h.volumes(), only, "the download failed");
+
+    museum.set("io/murray/DMT.boot!3", None);
+    h.mirror(&museum, "[IO]", None);
+    assert_eq!((h.restored().1, h.volumes()), (0, only.to_vec()), "no file of it could be had");
+
+    museum.set("io/murray/DMT.boot!3", Some(b"boot"));
+    let held = h.server.hold_volume(crate::volumes::Target::volume("Cyan:D:O"), crate::server::file_backups::Kind::Backup).unwrap();
+    h.server.start_parc_mirror(museum.clone(), "*", None, Existing::KeepNewer).unwrap();
+    while h.server.parc_mirror().unwrap().stage() != Stage::Restoring(None) {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    assert!(h.server.cancel_parc_mirror());
+    while h.server.parc_mirror().unwrap().stage() != Stage::Ended {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    drop(held);
+    assert_eq!(h.volumes(), only, "cancelled as it waits for a backup of the first");
+}
+
+#[test]
+fn nothing_is_downloaded_for_a_volume_that_cannot_be_used_or_over_another_file() {
     let other: File = ("Indigo", "Murray", "dmt.boot!3", b"another", "Binary", "14-Jun-1986 09:15:50 PDT", "UNKNOWN");
-    let (museum, h) = (Arc::new(Fake::new(&[GERM, BOOT, other], &[])), Here::new("nowhere", &["IO", "Indigo", "Mine"]));
-    assert_eq!(h.failure(&museum, "*", None), "There is no volume Cyan here. Add it, or choose one in To volume.");
+    let odd: File = ("It's", "Murray", "DMT.boot!3", b"boot", "Binary", "14-Jun-1986 09:15:50 PDT", "UNKNOWN");
+    let (museum, h) = (Arc::new(Fake::new(&[GERM, BOOT, other, odd], &[])), Here::new("nowhere", &["IO", "Mine"]));
+    assert_eq!(h.failure(&museum, "*", None), "Volume It's cannot be created: Illegal character.");
     assert!(h.failure(&museum, "[I*]", Some("Mine")).ends_with("would be the same file on one volume."));
+    assert_eq!(h.failure(&museum, "[IO]", Some("Gone")), "There is no volume Gone here.");
     h.server.fs.set_state("IO:D:O", State::Closed).unwrap();
-    assert_eq!(h.failure(&museum, "[IO]", None), "Volume IO is closed.");
+    assert_eq!(h.failure(&museum, "[IO], [Cyan]", None), "Volume IO is closed.");
     assert!(museum.asked().is_empty() && !h.download().exists());
+    assert_eq!(h.volumes().len(), 2);
 }
 
 #[test]
