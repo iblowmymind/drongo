@@ -319,3 +319,14 @@ fn property_lists_of_any_bytes_are_read_or_refused() {
     assert!(Property::read(&mut Reader::new(&Writer::default().word(7).word(7).word(1).string("x").done())).is_ok());
     assert_ne!(p.choice, Vec::<u8>::new());
 }
+
+#[test]
+fn change_time_is_told_by_the_callers_clock() {
+    let s = service("star-clock");
+    let h = logon(&s, "Tom Sawyer", "fence");
+    assert_eq!(named(&s, 0, h, "Windows.df"), verifier_only());
+    let star = s.for_caller(&Arc::new(Directory { shift: Shift::seconds(-86_400), ..Directory::clone(&s.dir) }));
+    let time = |s: &Service| read(s, h, "Windows.df").0.into_iter().find(|p| p.atom == CHANGE_TIME).unwrap();
+    let t = Reader::new(&time(&s).choice[2..]).long().unwrap();
+    assert_eq!(time(&star), Property::long(CHANGE_TIME, t - 86_400));
+}

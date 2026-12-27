@@ -246,7 +246,7 @@ impl Session<'_> {
         let typed = default.map(format::local_date).unwrap_or_default();
         self.ask_until(prompt, &typed, |a| match a {
             "" => Ok(None),
-            a => crate::xtime::parse(a, crate::time::host_utc_offset()).map(Some).ok_or("Invalid date"),
+            a => crate::xtime::parse(a, crate::time::host_utc_offset()).map(|t| Some(format::clock().unix_back(t))).ok_or("Invalid date"),
         })
     }
 

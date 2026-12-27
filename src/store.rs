@@ -12,6 +12,7 @@
 //! and `dircase.tsv`; the Manager applies them when the files are imported,
 //! and here they are files like any other.
 
+use crate::time::Shift;
 use crate::xns::filing::hold::hold;
 use crate::xns::filing::tree::{change_sidecar, split_version, SIDECAR};
 use crate::xns::filing::tree::sidecar_of;
@@ -190,6 +191,7 @@ pub fn pup_date(local: i64) -> String {
 
 /// Seconds since 1970 of an FTP date (`02-Jul-86 13:16:20 PDT`,
 /// `02-Jul-1986 ...`); zone names as an IFS knows them, Pacific if none.
+/// Two digits are a year from 1950 to 2049.
 pub fn parse_date(s: &str) -> Option<i64> {
     let mut it = s.split_whitespace();
     let dmy = it.next()?;
@@ -202,7 +204,7 @@ pub fn parse_date(s: &str) -> Option<i64> {
     let m = MONTHS.iter().position(|x| mon.get(..3).is_some_and(|mon| x.eq_ignore_ascii_case(mon)))? as u32 + 1;
     let mut y: i64 = p.next()?.parse().ok()?;
     if y < 100 {
-        y += 1900;
+        y += if y < 50 { 2000 } else { 1900 };
     }
     if !(1..=31).contains(&d) || !(0..=9999).contains(&y) {
         return None;
@@ -493,6 +495,15 @@ impl FileStore {
     }
 }
 
+/// A file's date as a machine whose clock is `clock` from the server's is
+/// told it: one that cannot be read, as it is.
+pub fn shifted_date(date: &str, clock: Shift) -> String {
+    match parse_date(date) {
+        Some(t) if !clock.is_none() => ftp_date(clock.unix_out(t)),
+        _ => date.to_string(),
+    }
+}
+
 /// Seconds since 1901-01-01 GMT (the Pup and Alto time base) of an FTP date.
 pub fn pup_time(date: &str) -> u32 {
     parse_date(date).map_or(0, |t| (t + 2_177_452_800) as u32)
@@ -511,11 +522,20 @@ mod tests {
         assert_eq!(parse_date("02-Jul-86 13:16:20 PDT"), Some(520_719_380));
         assert_eq!(ftp_date(520_719_380), "02-Jul-86 13:16:20 PDT");
         assert_eq!(ftp_date(533_000_000), "21-Nov-86 15:33:20 PST");
-        assert_eq!(pup_time("01-Jan-01 00:00:00 GMT"), 0);
+        assert_eq!(pup_time("01-Jan-1901 00:00:00 GMT"), 0);
         // What a guest sends as a date need not be one (this one panicked).
         for not_a_date in ["5-4@\u{e9}\u{df}y 1:2", "1-Jan-99999999999 0:0", "1-Jan-86 999:0:0", "99-Jan-86 0:0", ""] {
             assert_eq!(parse_date(not_a_date), None, "{not_a_date}");
         }
+    }
+
+    #[test]
+    fn a_date_is_written_by_another_clock() {
+        let back = Shift::seconds(-10_227 * 86_400);
+        assert_eq!(shifted_date("14-Jun-25 16:00:00 PDT", back), "14-Jun-97 16:00:00 PDT");
+        assert_eq!(shifted_date("14-Jun-97 16:00:00 PDT", back.undone()), "14-Jun-25 16:00:00 PDT");
+        assert_eq!(shifted_date("whenever", back), "whenever");
+        assert_eq!(shifted_date("14-Jun-1997 1:2:3 GMT", Shift::NONE), "14-Jun-1997 1:2:3 GMT");
     }
 
     #[test]

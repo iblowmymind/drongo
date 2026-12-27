@@ -6,6 +6,7 @@ use crate::catalog::Service;
 use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem, Which};
 use crate::chs::workstation::{Workaround, Workstation};
 use crate::server::peers::Reach;
+use crate::time::ClockOffset;
 use crate::xns;
 use super::remote::Unreached;
 use groups::*;
@@ -761,6 +762,9 @@ fn add_workstation(s: &mut Session) -> Outcome {
     }
 }
 
+/// What Change Workstation asks after the Clock Offset workaround.
+pub(super) const OFFSET_PROMPT: &str = "Offset from the server's clock (y mo d h m s)";
+
 fn change_workstation(s: &mut Session) -> Outcome {
     s.manual_registration = false;
     let Some(n) = ask_kind(s, "Name", property::WORKSTATION)? else { return Ok(()) };
@@ -774,13 +778,24 @@ fn change_workstation(s: &mut Session) -> Outcome {
     let db = s.server.chs.clone();
     // Drongo's own: what its services do differently for the machine, known
     // to them by its processor number.
-    let mut workarounds = Vec::new();
-    if address.is_some() {
-        let had = db.workstation(&n).map(|w| w.workarounds).unwrap_or_default();
-        for &w in Workaround::ALL {
-            if s.confirm_default(&format!("{}?", w.name()), had.contains(&w))? {
-                workarounds.push(w);
+    let mut w = Workstation::default();
+    if let Some((_, host)) = address {
+        w = db.workstation(&n).unwrap_or_default();
+        w.processor = Some(host);
+        let had = std::mem::take(&mut w.workarounds);
+        for &a in Workaround::ALL {
+            if s.confirm_default(&format!("{}?", a.name()), had.contains(&a))? {
+                w.workarounds.push(a);
             }
+        }
+        if w.workarounds.contains(&Workaround::ClockOffset) {
+            let was = w.clock.map_or(ClockOffset::Y2K, |c| c.offset).to_string();
+            let now = s.server.now();
+            w.clock = s.ask_until(OFFSET_PROMPT, &was, |t| {
+                let mut new = w.clone();
+                let offset = ClockOffset::parse(t).ok_or("Invalid clock offset")?;
+                if new.set_offset(offset, now) { Ok(new.clock) } else { Err("Clock offset is too large") }
+            })?;
         }
     }
     if !s.confirm("Confirm this Workstation information?")? {
@@ -788,8 +803,8 @@ fn change_workstation(s: &mut Session) -> Outcome {
     }
     let changed = || {
         let n = db.set_item(&n, property::WORKSTATION, &chs::string_item(&new))?;
-        if let Some((net, host)) = address {
-            db.set_workstation(&n, net.to_be_bytes(), &Workstation { processor: Some(host), workarounds })?;
+        if let Some((net, _)) = address {
+            db.set_workstation(&n, net.to_be_bytes(), &w)?;
         }
         set_address(&db, &n, address)
     };

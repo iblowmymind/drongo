@@ -420,7 +420,7 @@ impl Store {
     /// auto-logging every Nth time copied to the remote directory.
     fn store_local(&self, p: &Profile, banner: &Banner, entries: &[Entry], n: u32) {
         let Some(server) = lock(&self.server).upgrade() else { return };
-        let when = crate::exec::format::local_date(crate::store::now_unix());
+        let when = crate::exec::format::kept_date(crate::store::now_unix());
         let text = render(banner, p, entries, p.format, &format!("{} {when}", p.log_name));
         if let Err(e) = server.boot.put(&p.log_name, text.as_bytes()) {
             server.log_failure(SOURCE, &format!("No attempt to perform remote filing operation. ({e})"));
@@ -455,7 +455,7 @@ pub const SOURCE: &str = "Communications Monitoring Service";
 /// off.  The stored file's name, or the reason.
 pub fn file_remote(server: &crate::server::Server, p: &Profile, remote: &Remote, banner: &Banner, entries: &[Entry], comment: Option<&str>) -> Result<String, String> {
     let saving = comment.is_some();
-    let stamp = crate::exec::format::local_date(crate::store::now_unix());
+    let stamp = crate::exec::format::kept_date(crate::store::now_unix());
     let file = format!("{}{stamp}", p.log_name);
     let mut shown = p.clone();
     if let Some(c) = comment {

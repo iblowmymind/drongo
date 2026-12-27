@@ -659,6 +659,11 @@ impl Server {
         crate::server_clock_offset(ClockOffset::parse(&self.profile(TIME, "Clock Offset")).unwrap_or_default())
     }
 
+    /// What the server's clock shows (Unix time).
+    pub fn now(&self) -> i64 {
+        crate::store::now_unix() + self.clock_offset()
+    }
+
     /// What the File Service dates a file made now.
     pub fn file_time(&self) -> u32 {
         crate::xns::filing::tree::now(self.clock_offset())
@@ -1778,13 +1783,14 @@ impl crate::xns::gap::Gateway for Gateway {
                 let (keys, key_rx) = std::sync::mpsc::channel();
                 let (out_tx, output) = std::sync::mpsc::channel();
                 let from = from.to_string();
+                let clock = crate::exec::format::clock();
                 std::thread::Builder::new()
                     .name("gap executive".into())
                     .spawn(move || {
                         let mut t = crate::exec::term::Channels { keys: key_rx, out: out_tx };
                         use crate::exec::term::Term;
                         let _ = t.put(&server.herald());
-                        crate::exec::Session::new(server.clone(), &mut t, from, true).run();
+                        crate::exec::format::for_clock(clock, || crate::exec::Session::new(server.clone(), &mut t, from, true).run());
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal::bytes(keys, output))
@@ -1796,11 +1802,12 @@ impl crate::xns::gap::Gateway for Gateway {
                 let (keys, key_rx) = std::sync::mpsc::channel();
                 let (out_tx, output) = std::sync::mpsc::channel();
                 server.log("Interactive Terminal Service", &format!("{from} connected"));
+                let clock = crate::exec::format::clock();
                 std::thread::Builder::new()
                     .name("gap its".into())
                     .spawn(move || {
                         let mut t = crate::exec::term::Channels { keys: key_rx, out: out_tx };
-                        crate::its::run(server, &mut t);
+                        crate::exec::format::for_clock(clock, || crate::its::run(server, &mut t));
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal::bytes(keys, output))

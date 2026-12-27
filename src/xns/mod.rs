@@ -42,7 +42,9 @@ pub mod spool;
 use super::{services::{LogLine, Services}, PupNet, ET_XNS};
 use crate::chs::system::Member;
 use crate::chs::workstation::Workaround;
+use crate::exec::format::for_clock;
 use crate::chs::{self, property, Name};
+use crate::time::Shift;
 use crate::print::interpress::CanvasPixels;
 use crate::pcfs::wire;
 use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, SpoolFinish, Writer};
@@ -60,7 +62,9 @@ const AUTHENTICATION_SOCKET: u16 = 21;
 pub const MAIL_SOCKET: u16 = 26;
 
 /// The Clearinghouse as the XNS programs reach it: the database, and
-/// this server's name and address in it.
+/// this server's name and address in it; and how the clock of whoever calls
+/// is from this server's.
+#[derive(Clone)]
 pub struct Directory {
     pub db: Arc<chs::Database>,
     /// The server's object, the recipient strong credentials are sealed for.
@@ -69,6 +73,11 @@ pub struct Directory {
     /// The server's clock as an offset from host time (seconds), which
     /// strong verifiers are checked against.
     pub clock_offset: i64,
+    /// How far the caller's clock is from the server's
+    /// (`Workaround::ClockOffset`).  Services keep their own times by the
+    /// server's clock (`server_now`), and tell and are told times by the
+    /// caller's.
+    pub shift: Shift,
     /// Calls and credential checks, for the management API's metrics.
     pub counters: Arc<Counters>,
 }
@@ -107,6 +116,22 @@ impl std::fmt::Debug for Refusals {
 }
 
 impl Directory {
+    /// The server's clock, in Unix time.
+    pub fn server_now(&self) -> i64 {
+        super::store::now_unix() + self.clock_offset
+    }
+
+    /// The caller's clock, in Unix time.
+    pub fn now(&self) -> i64 {
+        self.shift.unix_out(self.server_now())
+    }
+
+    /// This, for calls from the machine with processor number `host`.
+    pub fn for_caller(self: &Arc<Self>, host: [u8; 6]) -> Arc<Self> {
+        let shift = self.db.clock_of(host);
+        if shift == self.shift { self.clone() } else { Arc::new(Directory { shift, ..Directory::clone(self) }) }
+    }
+
     /// RetrieveAddresses' results: this server's address list.
     pub fn addresses(&self) -> Vec<u8> {
         address_list(&[self.address])
@@ -501,16 +526,17 @@ impl Dispatch for NameCalls<'_> {
 /// (0) and the older versions' MailPoll (7), Inbasket 1's MailCheck (6) and
 /// Inbasket 2's MailPoll (7).  Any other procedure is told to use
 /// Courier.
-struct MailPolls<'a>(&'a Programs);
+struct MailPolls<'a>(&'a Programs, Addr);
 
 impl Dispatch for MailPolls<'_> {
     fn call(&self, call: &Call) -> Outcome {
+        let answer = || self.0.call_from(call, Some(self.1), self.0.dir.address.host);
         match (call.program, call.procedure) {
-            (mail::TRANSPORT, 0 | 7) | (mail::INBASKET, 6 | 7) => self.0.call(call),
-            (mail::interserver::PROGRAM, p) if mail::interserver::expedited(call.version, p) => self.0.call(call),
+            (mail::TRANSPORT, 0 | 7) | (mail::INBASKET, 6 | 7) => answer(),
+            (mail::interserver::PROGRAM, p) if mail::interserver::expedited(call.version, p) => answer(),
             (mail::TRANSPORT, _) if (1..=5).contains(&call.version) => mail::transport_needs_courier(),
             (mail::INBASKET, _) if (1..=2).contains(&call.version) => mail::inbasket_needs_courier(),
-            (mail::TRANSPORT | mail::INBASKET, _) => self.0.call(call),
+            (mail::TRANSPORT | mail::INBASKET, _) => answer(),
             (mail::interserver::PROGRAM, _) => Outcome::Reject(Reject::NoSuchProcedure),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
@@ -710,37 +736,43 @@ impl Programs {
     }
 
     fn answer(&self, call: &Call, from: Option<Addr>, to: [u8; 6]) -> Outcome {
+        // Other servers are told and tell the real time; anyone else, time
+        // by their own clock.
+        let dir = match call.program {
+            clearinghouse::replicas::PROGRAM | peers::PROGRAM | mail::interserver::PROGRAM => self.dir.clone(),
+            _ => from.map_or_else(|| self.dir.clone(), |a| self.dir.for_caller(a.host)),
+        };
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM | clearinghouse::ACL_PROGRAM | authentication::PROGRAM, _) if !self.is_asked() => Outcome::Reject(Reject::NoSuchProgram),
             (clearinghouse::replicas::PROGRAM, _) if self.admits_xerox() => clearinghouse::replicas::call(&self.dir, call.version, call.procedure, &call.args),
             (peers::PROGRAM, _) => peers::call(&self.dir, call.version, call.procedure, &call.args),
-            (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, self.as_server(from), call.version, call.procedure, &call.args),
-            (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
-            (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
-            (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
-            (filing::SUBSET_PROGRAM, Some(f)) => f.call_subset(call.version, call.procedure, &call.args),
-            (mail::TRANSPORT, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_transport(call.version, call.procedure, &call.args)),
-            (mail::INBASKET, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_inbasket(call.version, call.procedure, &call.args)),
+            (clearinghouse::PROGRAM, _) => clearinghouse::call(&dir, self.as_server(from), call.version, call.procedure, &call.args),
+            (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&dir, call.version, call.procedure, &call.args),
+            (authentication::PROGRAM, _) => authentication::call(&dir, call.version, call.procedure, &call.args),
+            (filing::PROGRAM, Some(f)) => f.for_caller(&dir).call(call.version, call.procedure, &call.args),
+            (filing::SUBSET_PROGRAM, Some(f)) => f.for_caller(&dir).call_subset(call.version, call.procedure, &call.args),
+            (mail::TRANSPORT, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.for_caller(&dir).call_transport(call.version, call.procedure, &call.args)),
+            (mail::INBASKET, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.for_caller(&dir).call_inbasket(call.version, call.procedure, &call.args)),
             (mail::interserver::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_interserver(call.version, call.procedure, &call.args)),
-            (mail::netmgt::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_netmgt(call.version, call.procedure, &call.args)),
-            (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
+            (mail::netmgt::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.for_caller(&dir).call_netmgt(call.version, call.procedure, &call.args)),
+            (gap::PROGRAM, _) => for_clock(dir.shift, || gap::call(&dir, self.gateway.as_deref(), call.version, call.procedure, &call.args)),
             (salient::PROGRAM, _) => match (&self.executives, from) {
-                (Some(x), Some(from)) => salient::call(x.as_ref(), from, call.version, call.procedure, &call.args),
+                (Some(x), Some(from)) => for_clock(dir.shift, || salient::call(x.as_ref(), from, call.version, call.procedure, &call.args)),
                 _ => Outcome::Reject(Reject::NoSuchProgram),
             },
-            (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
-            (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
-            (printing::PROGRAM, _) => self.printing.at(to).map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(self.canvas_from(from), call.version, call.procedure, &call.args)),
+            (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.for_caller(&dir).call(call.version, call.procedure, &call.args)),
+            (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(dir.shift, call.version, call.procedure, &call.args)),
+            (printing::PROGRAM, _) => self.printing.at(to).map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(self.canvas_from(from), dir.shift, call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => {
                 let exported = self.exported();
-                let cx = netmgt::Context { started: self.started, now: super::store::now_unix() + self.dir.clock_offset, programs: &exported, host: self.netmgt.as_deref() };
+                let cx = netmgt::Context { started: self.started, now: self.dir.server_now(), clock: dir.shift, programs: &exported, host: self.netmgt.as_deref() };
                 netmgt::call(&cx, call.version, call.procedure, &call.args)
             }
-            (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&self.dir, e, from, call.version, call.procedure, &call.args)),
-            (esr::NOTIFICATION, _) if self.esr.is_some() => esr::notify(self.events.as_deref(), from, call.version, call.procedure, &call.args),
+            (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&dir, e, from, call.version, call.procedure, &call.args)),
+            (esr::NOTIFICATION, _) if self.esr.is_some() => esr::notify(self.events.as_deref(), from, dir.shift, call.version, call.procedure, &call.args),
             (asyn::PROGRAM, _) => asyn::call(self.events.as_deref(), from, call.version, call.procedure, &call.args),
-            (logwatch::PROGRAM, _) if self.logwatch.is_some() => self.logwatch.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| logwatch::call(l, from, self.mail.is_some(), call.version, call.procedure, &call.args)),
-            (diagnostics::PROGRAM, _) => self.diagnostics.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |d| diagnostics::call(d, from, super::store::now_unix() + self.dir.clock_offset, call.version, call.procedure, &call.args)),
+            (logwatch::PROGRAM, _) if self.logwatch.is_some() => self.logwatch.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| logwatch::call(l, from, dir.shift, self.mail.is_some(), call.version, call.procedure, &call.args)),
+            (diagnostics::PROGRAM, _) => self.diagnostics.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |d| diagnostics::call(d, from, dir.now(), call.version, call.procedure, &call.args)),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -876,7 +908,7 @@ impl Xns {
             let _ = set_print_color(&db, &Name::parse(&p.name, &server), p.model.has_color());
         }
         let printing = s.spooler.as_ref().map(|sp| printing::Printers::new(sp, &printers, &server, address.host)).unwrap_or_default();
-        let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), counters });
+        let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), shift: Shift::NONE, counters });
         let filing = s.xns_filing.then(|| {
             let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_volumes(&s.online_volumes).with_policy(&s.drawer_policy), dir.clone());
             Arc::new(match &s.filing_activity {
@@ -925,9 +957,9 @@ impl Xns {
             }
             (idp::PEX, wsinfo::SOCKET) => {
                 let pr = &self.programs;
-                let now = super::store::now_unix() + pr.dir.clock_offset;
+                let dir = pr.dir.for_caller(p.src.host);
                 let user = self.programs.netmgt.as_ref().and_then(|h| h.logged_on()).unwrap_or_default();
-                let info = wsinfo::Info { host: here.host, now, started: pr.started, built: netmgt::build_time(pr.started), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION"), user: &user };
+                let info = wsinfo::Info { host: here.host, now: dir.now(), started: dir.shift.unix_out(pr.started), built: dir.shift.unix_out(netmgt::build_time(pr.started)), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION"), user: &user };
                 if let Some(body) = wsinfo::answer(p.data, &info) {
                     net.frame(mac, ET_XNS, &idp::reply(&p, here, idp::PEX, true, &body));
                 }
@@ -1001,7 +1033,7 @@ impl Xns {
     fn expedited(&self, socket: u16, from: Addr, pex: &[u8]) -> Option<Vec<u8>> {
         match socket {
             CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET => courier::expedited(pex, &NameCalls { programs: self.programs.as_ref(), from }),
-            MAIL_SOCKET if self.programs.mail.is_some() => courier::expedited(pex, &MailPolls(self.programs.as_ref())),
+            MAIL_SOCKET if self.programs.mail.is_some() => courier::expedited(pex, &MailPolls(self.programs.as_ref(), from)),
             _ => None,
         }
     }

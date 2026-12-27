@@ -271,17 +271,37 @@ fn a_workstation_has_a_processor_number_and_workarounds() {
     let admin = caller("Admin", Scope::Admin);
     let get = || call(&s, &admin, "chs.workstation", json!({"name": "Dolphin"}))["result"].clone();
     call(&s, &admin, "chs.workstation.add", json!({"name": "Dolphin", "description": "Lab 1100"}));
-    assert_eq!(get(), json!({"processor": null, "workarounds": []}));
+    assert_eq!(get(), json!({"processor": null, "workarounds": [], "clockOffset": null}));
     let set = |v: Value| call(&s, &admin, "chs.workstation.set", v);
     assert!(set(json!({"name": "Dolphin", "workarounds": ["Hide Clearinghouse"]})).get("error").is_some(), "nothing says which machine");
     let r = set(json!({"name": "Dolphin", "processor": "00-00-00-00-50-7D", "workarounds": ["Hide Clearinghouse"]}));
     assert!(r.get("error").is_none(), "{r}");
-    assert_eq!(get(), json!({"processor": "00-00-00-00-50-7D", "workarounds": ["Hide Clearinghouse"]}));
+    assert_eq!(get(), json!({"processor": "00-00-00-00-50-7D", "workarounds": ["Hide Clearinghouse"], "clockOffset": null}));
     assert!(set(json!({"name": "Dolphin", "workarounds": ["Fly"]})).get("error").is_some());
     set(json!({"name": "Dolphin", "workarounds": []}));
-    assert_eq!(get(), json!({"processor": "00-00-00-00-50-7D", "workarounds": []}));
+    assert_eq!(get(), json!({"processor": "00-00-00-00-50-7D", "workarounds": [], "clockOffset": null}));
     call(&s, &admin, "chs.user.add", json!({"name": "Ada", "password": "engine"}));
     assert!(set(json!({"name": "Ada", "processor": "1"})).get("error").is_some(), "only a workstation has them");
+}
+
+#[test]
+fn a_workstations_clock_offset_is_kept_only_while_its_workaround_is_on() {
+    let s = server("workstationclock");
+    let admin = caller("Admin", Scope::Admin);
+    let get = || call(&s, &admin, "chs.workstation", json!({"name": "Star"}))["result"].clone();
+    call(&s, &admin, "chs.workstation.add", json!({"name": "Star", "description": "", "processor": "00-00-AA-00-15-2D"}));
+    let set = |v: Value| call(&s, &admin, "chs.workstation.set", v);
+    let on = json!(["Clock Offset"]);
+    assert!(set(json!({"name": "Star", "workarounds": on})).get("error").is_some(), "by how much?");
+    for wrong in ["later", "-9999y", ""] {
+        assert!(set(json!({"name": "Star", "workarounds": on, "clockOffset": wrong})).get("error").is_some(), "{wrong}");
+    }
+    assert_eq!(get()["workarounds"], json!([]), "nothing was changed");
+    let r = set(json!({"name": "Star", "workarounds": on, "clockOffset": "-28y +3d"}));
+    assert!(r.get("error").is_none(), "{r}");
+    assert_eq!(get(), json!({"processor": "00-00-AA-00-15-2D", "workarounds": ["Clock Offset"], "clockOffset": "-28y +3d"}));
+    set(json!({"name": "Star", "workarounds": []}));
+    assert_eq!(get()["clockOffset"], Value::Null);
 }
 
 #[test]
@@ -291,7 +311,7 @@ fn a_workstation_is_added_with_its_processor_number_and_a_wrong_number_adds_noth
     let add = |name: &str, processor: &str| call(&s, &admin, "chs.workstation.add", json!({"name": name, "description": "Lab 6085", "processor": processor}));
     let r = add("Marten", "2-852-132-141");
     assert_eq!(r["result"], "Marten:Drongo:Xerox", "{r}");
-    assert_eq!(call(&s, &admin, "chs.workstation", json!({"name": "Marten"}))["result"], json!({"processor": "00-00-AA-00-15-2D", "workarounds": []}));
+    assert_eq!(call(&s, &admin, "chs.workstation", json!({"name": "Marten"}))["result"], json!({"processor": "00-00-AA-00-15-2D", "workarounds": [], "clockOffset": null}));
     assert_eq!(add("Stoat", "the lab's")["error"]["code"], methods::INVALID_PARAMS);
     assert!(call(&s, &admin, "chs.object", json!({"name": "Stoat"})).get("error").is_some(), "nothing was added");
     assert!(add("Stoat", "")["error"].is_null(), "the number may be left blank");

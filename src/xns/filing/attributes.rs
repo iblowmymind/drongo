@@ -43,6 +43,10 @@ pub const SUBTREE_SIZE_LIMIT: u32 = 28;
 /// makes the caller and now unless the client gives them.
 pub const FILED_BY: u32 = 24;
 pub const FILED_ON: u32 = 25;
+/// Backed up on: uninterpreted too, and a time like the others.
+pub const BACKED_UP_ON: u32 = 23;
+/// The attributes that are times.
+pub const TIMES: [u32; 5] = [CREATED_ON, MODIFIED_ON, READ_ON, BACKED_UP_ON, FILED_ON];
 /// `allAttributeTypes`: a sequence holding only this asks for all.
 pub const ALL: u32 = 0xffff_ffff;
 
@@ -81,6 +85,15 @@ pub const VERSION_LOWEST: u16 = 0;
 pub struct Attribute {
     pub kind: u32,
     pub value: Vec<u16>,
+}
+
+impl Attribute {
+    /// Put it through `f` if it is a time.
+    pub fn shift(&mut self, f: impl Fn(u32) -> u32) {
+        if let (true, 2, Ok(t)) = (TIMES.contains(&self.kind), self.value.len(), read_long(&self.value)) {
+            self.value = long_value(f(t));
+        }
+    }
 }
 
 pub fn read_sequence(r: &mut Reader) -> Result<Vec<Attribute>, Malformed> {
@@ -477,6 +490,16 @@ fn user_string(value: &[u16]) -> Option<Vec<u8>> {
 }
 
 impl Filter {
+    /// Put every time it compares with through `f`.
+    pub fn shift(&mut self, f: &dyn Fn(u32) -> u32) {
+        match self {
+            Filter::Relation { attr, .. } | Filter::Matches(attr) => attr.shift(f),
+            Filter::And(all) | Filter::Or(all) => all.iter_mut().for_each(|x| x.shift(f)),
+            Filter::Not(x) => x.shift(f),
+            Filter::None | Filter::All => {}
+        }
+    }
+
     /// Whether it asks about an attribute anywhere.
     pub fn names(&self, kind: u32) -> bool {
         match self {

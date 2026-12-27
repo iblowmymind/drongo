@@ -230,6 +230,9 @@ impl Ether3 {
             return None;
         }
         wire.stations.insert(mac, from);
+        if let Some(pup) = &self.pup {
+            pup.know(from, mac);
+        }
         let mut f = if to == 0 { [0xff; 6] } else { net.here.host }.to_vec();
         f.extend_from_slice(&mac);
         f.extend_from_slice(&ET_XNS);

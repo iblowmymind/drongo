@@ -35,6 +35,7 @@
 
 use super::courier::{Outcome, Reader, Reject, Writer};
 use super::filing::tree::XEROX_EPOCH;
+use crate::time::Shift;
 use crate::catalog::Service;
 use crate::chs::property;
 
@@ -149,10 +150,19 @@ pub struct Context<'a> {
     pub started: i64,
     /// The server's time, Unix seconds.
     pub now: i64,
+    /// How far the caller's clock is from the server's.
+    pub clock: Shift,
     /// The Courier programs this server answers.
     pub programs: &'a [Exported],
     /// The server with its Executive; None when there is none.
     pub host: Option<&'a dyn Host>,
+}
+
+impl Context<'_> {
+    /// A time as the caller is told it.
+    fn time(&self, unix: i64) -> u32 {
+        self.clock.out(xerox_time(unix))
+    }
 }
 
 /// Unix seconds as a Courier time (seconds since 1901).
@@ -201,9 +211,9 @@ fn host_memory() -> Option<u64> {
 /// as they are (what the CARDINALs stand for is not read); the STRING,
 /// which Services fills with "D* Version 12.0", is Drongo's name and
 /// version; the start time is Drongo's, as procedure 1 gives it.
-fn software_version(started: i64) -> Vec<u8> {
+fn software_version(started: u32) -> Vec<u8> {
     let mut w = Writer::default();
-    w.word(2).word(3).string(&format!("Drongo Version {}", env!("CARGO_PKG_VERSION"))).long(NULL_TIME).long(xerox_time(started));
+    w.word(2).word(3).string(&format!("Drongo Version {}", env!("CARGO_PKG_VERSION"))).long(NULL_TIME).long(started);
     w.done()
 }
 
@@ -260,13 +270,13 @@ fn sessions(host: &dyn Host) -> Vec<u8> {
 /// one per service run.  The second LONG is not noted in Services'
 /// description, so it goes on the wire low word first; a service that
 /// registered no kind has none.
-fn services(host: &dyn Host, built: i64) -> Vec<u8> {
+fn services(host: &dyn Host, built: u32) -> Vec<u8> {
     let list = host.services();
     let mut w = Writer::default();
     w.word(list.len() as u16);
     for l in &list {
         let (kind, property) = registered(l.service);
-        let made = if kind == UNREGISTERED { 0 } else { xerox_time(built) };
+        let made = if kind == UNREGISTERED { 0 } else { built };
         w.string(&l.name).string(l.service.acronym()).word(kind).long(property);
         w.word(made as u16).word((made >> 16) as u16);
         w.bool(true).word(if l.started { STARTED } else { STOPPED }).string("");
@@ -281,10 +291,10 @@ pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome 
     }
     let bad = Outcome::Reject(Reject::InvalidArguments);
     match procedure {
-        TIMES => Outcome::Return(Writer::default().long(xerox_time(cx.started)).long(xerox_time(cx.now)).done()),
-        BUILD_TIME => Outcome::Return(Writer::default().long(xerox_time(build_time(cx.started))).done()),
+        TIMES => Outcome::Return(Writer::default().long(cx.time(cx.started)).long(cx.time(cx.now)).done()),
+        BUILD_TIME => Outcome::Return(Writer::default().long(cx.time(build_time(cx.started))).done()),
         MEMORY_SIZE => Outcome::Return(Writer::default().word(memory_kwords(host_memory())).done()),
-        SOFTWARE_VERSION => Outcome::Return(software_version(cx.started)),
+        SOFTWARE_VERSION => Outcome::Return(software_version(cx.time(cx.started))),
         PROGRAMS => Outcome::Return(programs(cx.programs)),
         // A diskless Services server (System 22 set) answers [0, 0xFFFF]:
         // no drive after any index.  Drongo has no drives.
@@ -329,7 +339,7 @@ pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome 
             let Some(h) = cx.host else { return Outcome::Abort { error: NO_EXECUTIVE, args: Writer::default().word(1).done() } };
             match procedure {
                 EXECUTIVE_SESSIONS => Outcome::Return(sessions(h)),
-                SERVICES => Outcome::Return(services(h, build_time(cx.started))),
+                SERVICES => Outcome::Return(services(h, cx.time(build_time(cx.started)))),
                 RUNS_KIND => match Reader::new(args).word() {
                     Ok(wanted) => Outcome::Return(Writer::default().bool(h.services().iter().any(|l| matches!(registered(l.service), (kind, _) if kind == wanted && kind != UNREGISTERED))).done()),
                     Err(_) => bad,

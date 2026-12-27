@@ -189,7 +189,7 @@ pub(super) fn reports_deliveries(m: &crate::mail::Message) -> bool {
 impl Service {
     /// The message as an old client sees it.
     fn old_content(&self, d: &Delivery) -> old::OldForm {
-        let parts = (0..d.message.parts.len()).map(|n| self.store.part(&d.message, n).unwrap_or_default()).collect();
+        let parts = (0..d.message.parts.len()).map(|n| self.part(&d.message, n).unwrap_or_default()).collect();
         content(&self.dir.db, &d.message, parts)
     }
 
@@ -271,7 +271,7 @@ impl Service {
                 for _ in 0..k {
                     optional.long(r.long()?).words(&r.words()?);
                 }
-                let optional = optional.done();
+                let optional = clock::envelope_back(self.dir.shift, optional.done());
                 let source = r.bulk()?;
                 let who = match who {
                     Ok(n) => n,
@@ -306,9 +306,9 @@ impl Service {
                     let parts: Vec<(u32, crate::mail::Body)> = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
                         // The unique string is the date and time, as a workstation
                         // writes its own; it shows it in a reply.
-                        let now = crate::time::DateTime::from_unix(crate::store::now_unix() + me.dir.clock_offset);
+                        let now = crate::time::DateTime::from_unix(me.dir.server_now());
                         match old::to_new(&data, &poster, &crate::exec::format::date(now, crate::time::HostZone::GMT), "") {
-                            Ok(p) => p.into_iter().map(|(t, b)| (t, b.into())).collect(),
+                            Ok(p) => p.into_iter().map(|(t, b)| (t, clock::part_back(me.dir.shift, t, b).into())).collect(),
                             Err(Malformed) => return abort(TRANSFER, &[0]),
                         }
                     } else {
@@ -437,7 +437,7 @@ impl Service {
     /// The messages at `positions`, each with its position; one that has
     /// left the mailbox since is passed over.
     fn at(&self, mailbox: &str, positions: &[(u16, u32)]) -> Vec<(u16, Delivery)> {
-        let all = self.store.deliveries(mailbox).unwrap_or_default();
+        let all = self.deliveries(mailbox);
         all.into_iter().filter_map(|d| positions.iter().find(|p| p.1 == d.index).map(|p| (p.0, d))).collect()
     }
 

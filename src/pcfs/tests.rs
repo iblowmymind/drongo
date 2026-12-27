@@ -279,3 +279,36 @@ fn a_pc_that_claims_a_name_without_repeating_it_is_heard() {
     service.forget_claims();
     assert!(!service.is_claimed());
 }
+
+/// A PC whose workstation entry has a Clock Offset dates files by its own
+/// clock, and other machines by the server's.
+#[test]
+fn a_pc_with_a_clock_offset_gives_and_gets_a_files_date_by_it() {
+    let srv = server("star-clock", Rights::ReadWriteCreate);
+    let name = crate::chs::Name::parse("PC", &srv.chs.default);
+    crate::xns::add_workstation(&srv.chs, &name, "").unwrap();
+    let mut entry = crate::chs::workstation::Workstation { processor: Some([1; 6]), workarounds: vec![crate::chs::workstation::Workaround::ClockOffset], clock: None };
+    assert!(entry.set_offset(crate::time::ClockOffset::Y2K, crate::store::now_unix()));
+    srv.chs.set_workstation(&name, srv.here().net, &entry).unwrap();
+    // The service changes a file's attributes as the server's own object.
+    let volume = srv.fs.online().remove(0);
+    srv.fs.set_access(&volume, "Tom", &srv.name(), crate::volumes::rights::ALL).unwrap();
+    let (mut old, mut new) = (Pc::connected(&srv, 1), Pc::connected(&srv, 2));
+    old.put("\\MEMO.TXT", b"x");
+    // Set Attributes: the time is its second and third words.
+    let in_1997 = 866_246_400u32;
+    old.ok(0x09, &[0x20, in_1997 as u16, (in_1997 >> 16) as u16, 0, 0, 0, 0, 0], &path("\\MEMO.TXT"));
+    let time = |pc: &mut Pc| {
+        let w = pc.ok(0x08, &[], &path("\\MEMO.TXT")).words;
+        u32::from(w[1]) | u32::from(w[2]) << 16
+    };
+    assert_eq!(time(&mut old), in_1997);
+    assert!(time(&mut new).abs_diff(in_1997 + 10_227 * 86_400) <= 3600, "the hour's zone may be another");
+    // A new file is of now, 28 years ago there.
+    old.put("\\NEW.TXT", b"x");
+    let now = |pc: &mut Pc| {
+        let w = pc.ok(0x08, &[], &path("\\NEW.TXT")).words;
+        u32::from(w[1]) | u32::from(w[2]) << 16
+    };
+    assert!((now(&mut new) - now(&mut old)).abs_diff(10_227 * 86_400) <= 3600);
+}

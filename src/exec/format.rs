@@ -7,7 +7,8 @@
 //! A host address is `network.processor.socket` in that form.  Dates are
 //! `06-Apr-87 14:01:51 PST`.
 
-use crate::time::{DateTime, HostZone};
+use crate::time::{DateTime, HostZone, Shift};
+use std::cell::Cell;
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -237,27 +238,64 @@ pub fn zoneless(t: DateTime) -> String {
     format!("{:02}-{}-{:02} {}:{:02}:{:02}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second)
 }
 
-/// A moment as [`date`] writes it, in the server's local time then.
+thread_local! {
+    /// How far the clock of the machine these dates are for is from the
+    /// server's (`chs::workstation::Workaround::ClockOffset`).
+    static CLOCK: Cell<Shift> = const { Cell::new(Shift::NONE) };
+}
+
+/// Do `work`, writing its dates for a machine whose clock is that far from
+/// the server's: those on a terminal it opened, or in what it is sent.
+pub fn for_clock<T>(clock: Shift, work: impl FnOnce() -> T) -> T {
+    struct Was(Shift);
+    impl Drop for Was {
+        fn drop(&mut self) {
+            CLOCK.set(self.0);
+        }
+    }
+    let _was = Was(CLOCK.replace(clock));
+    work()
+}
+
+/// The clock dates are written for here (`for_clock`).
+pub fn clock() -> Shift {
+    CLOCK.get()
+}
+
+/// A moment as [`date`] writes it, in the server's local time then, by the
+/// clock of the machine it is for.
 pub fn local_date(unix: i64) -> String {
+    kept_date(clock().unix_out(unix))
+}
+
+/// The same by the server's own clock, for what the server keeps: its
+/// logs, and the names of files it writes.
+pub fn kept_date(unix: i64) -> String {
     let zone = HostZone::at(unix);
     date(DateTime::from_unix(unix + zone.east), zone)
+}
+
+/// A moment as the machine these dates are for has it, in local time.
+pub fn local(unix: i64) -> DateTime {
+    let unix = clock().unix_out(unix);
+    DateTime::from_unix(unix + HostZone::at(unix).east)
 }
 
 /// ` 6-Apr-87  8:01:51 PST`: a local date as Pilot writes it (`Time.Append`,
 /// `Format`'s full form), with blanks for the noughts.
 pub fn pilot_date(unix: i64) -> String {
-    format!("{} {}", pilot_zoneless(unix), HostZone::at(unix).name())
+    format!("{} {}", pilot_zoneless(unix), HostZone::at(clock().unix_out(unix)).name())
 }
 
 /// The same without its zone.
 pub fn pilot_zoneless(unix: i64) -> String {
-    let t = DateTime::from_unix(unix + HostZone::at(unix).east);
+    let t = local(unix);
     format!("{:>2}-{}-{:02} {:>2}:{:02}:{:02}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second)
 }
 
 /// A moment's time of day alone, `8:01:51` (the template `<8>:<9>:<10>`).
 pub fn local_clock(unix: i64) -> String {
-    let t = DateTime::from_unix(unix + HostZone::at(unix).east);
+    let t = local(unix);
     format!("{}:{:02}:{:02}", t.hour, t.minute, t.second)
 }
 
@@ -327,6 +365,21 @@ pub fn show_time(t: DateTime, zone: HostZone) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dates_are_for_the_clock_of_whoever_reads_them_and_what_is_kept_is_not() {
+        let t = 1_766_800_000;
+        let real = local_date(t);
+        let by = Shift::seconds(-10_227 * 86_400);
+        for_clock(by, || {
+            assert_eq!(local_date(t), kept_date(t - 10_227 * 86_400));
+            assert_eq!(kept_date(t), real);
+            assert!(pilot_date(t).contains("-97 ") && real.contains("-25 "), "{real}");
+            for_clock(Shift::NONE, || assert_eq!(local_date(t), real));
+            assert_eq!(clock(), by);
+        });
+        assert_eq!(local_date(t), real);
+    }
 
     #[test]
     fn a_length_of_time_is_told_in_words_from_its_largest_unit() {

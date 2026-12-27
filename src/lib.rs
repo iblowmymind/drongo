@@ -274,6 +274,8 @@ pub struct PupNet {
     router: Option<Arc<dyn services::Router>>,
     /// The zone time answers give.
     zone: Option<time::Zone>,
+    /// The Clearinghouse, for the clocks its workstations run on.
+    directory: Option<Arc<chs::Database>>,
     /// Where frames in and out are counted.
     stats: Option<Arc<net::EtherStats>>,
     /// The 3 Mb Ethernet beside this one.
@@ -372,6 +374,14 @@ impl PupNet {
         let mac = if dst.host == 0 { Some([0xff; 6]) } else { self.st.lock().unwrap().macs.get(&dst.host).copied() };
         let Some(mac) = mac else { return };
         self.frame(mac, ET_PUP, &make_pup(&p));
+    }
+
+    /// How far the clock of the machine with Pup host number `host` is from
+    /// the server's, as its Clearinghouse entry has it.
+    pub fn clock_of(&self, host: u8) -> time::Shift {
+        let Some(db) = &self.directory else { return time::Shift::NONE };
+        let mac = self.st.lock().unwrap().macs.get(&host).copied();
+        mac.map_or_else(|| db.clock_of_pup(host), |m| db.clock_of(m))
     }
 
     fn host_for(&self, mac: [u8; 6]) -> u8 {
@@ -642,6 +652,7 @@ fn start_pup_services(
         logger,
         router: s.router.clone(),
         zone: s.zone,
+        directory: s.directory.clone(),
         stats: s.ethernet.clone(),
         wire3: Mutex::default(),
     });
@@ -842,6 +853,14 @@ pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool,
     Some(xns::idp::reply(&req, here, ptype, true, &body))
 }
 
+/// How far the clock of the workstation that asks for the time is from the
+/// server's, in seconds.  Another time server, which sets its own clock by
+/// the answer, has no workstation's entry.
+fn time_shift(net: &PupNet, idp: &[u8]) -> i64 {
+    let asked = xns::idp::Packet::parse(idp).filter(|p| p.dst.socket == XNS_TIME_SOCKET);
+    asked.zip(net.directory.as_ref()).map_or(0, |(p, db)| db.clock_of(p.src.host).as_seconds())
+}
+
 /// Periodic Gateway Information broadcast interval (30 s, per Pup Gateway
 /// Information Protocol / jdersch IFS).
 const GATEWAY_INFO_PERIOD_NS: u64 = 30_000_000_000;
@@ -903,7 +922,8 @@ impl Pup3 {
         let (dir, files, shares, stats) = (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone());
         let (tx, replies) = channel();
         let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, workstations);
-        let boot = boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
+        let clock_of = { let net = net.clone(); Box::new(move |host| net.clock_of(host)) };
+        let boot = boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset, clock_of)
             .with_hosts(net.ours.clone())
             .with_net(pup_net)
             .with_stats(stats)
@@ -915,6 +935,12 @@ impl Pup3 {
         for line in self.boot.log.drain(..) {
             self.net.log(catalog::Service::Boot.name(), line);
         }
+    }
+
+    /// The processor number of the workstation with host number `host`, as
+    /// its XNS packets tell it: its Clearinghouse entry has that.
+    fn know(&self, host: u8, mac: [u8; 6]) {
+        self.net.st.lock().unwrap().macs.insert(host, mac);
     }
 
     /// The servers' host numbers.
@@ -1095,7 +1121,7 @@ impl LocalLink {
                         }
                     } else if echo.receive(&net, here, f) {
                         // One of the echo server's connections.
-                    } else if let Some(reply) = xns_echo_or_time(&f[14..], here, xns_time, time_clock_offset, net.zone) {
+                    } else if let Some(reply) = xns_echo_or_time(&f[14..], here, xns_time, time_clock_offset + time_shift(&net, &f[14..]), net.zone) {
                         if reply.get(5) == Some(&IDP_ECHO) {
                             if let Some(st) = &net.stats {
                                 st.echo(reply.len());
@@ -1177,23 +1203,24 @@ fn misc(
     // MiscServices / jdersch IFS: clients learn their local network from
     // the reply's destination port).
     let dst = PupAddr { net: if p.src.net == 0 { net.pup_net } else { p.src.net }, ..p.src };
+    let now = || net.clock_of(p.src.host).unix_out(store::now_unix() + clock);
     match p.ptype {
         0o200 if pup_time => {
             // String time: raw ASCII "DD-MMM-YY HH:MM:SS", local time
             // without a zone.
-            let local = net.zone.unwrap_or(time::Zone::PACIFIC).local(store::now_unix() + clock);
+            let local = net.zone.unwrap_or(time::Zone::PACIFIC).local(now());
             net.send(0o201, p.id, dst, h, 4, store::pup_date(local).as_bytes());
         }
         0o204 if pup_time => {
             // Old Alto time: 32-bit seconds since 1901 GMT (Alto OS / NetExec).
-            let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
+            let t = (now() + SECONDS_1901_TO_1970) as u32;
             net.send(0o205, p.id, dst, h, 4, &t.to_be_bytes());
         }
         0o206 if pup_time => {
             // New Alto time: seconds since 1901 GMT, then the zone (a sign bit
             // set for east, the hours; the minutes) and the daylight-time
             // days (366, 366 when DST is not observed, per Pup MiscServices spec).
-            let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
+            let t = (now() + SECONDS_1901_TO_1970) as u32;
             let z = net.zone.unwrap_or(time::Zone::PACIFIC);
             let (east, hours, minutes) = z.parts();
             let (dst_start, dst_end) = if z.dst_start == 0 && z.dst_end == 0 { (366u16, 366u16) } else { (z.dst_start, z.dst_end) };

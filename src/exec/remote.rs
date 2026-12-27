@@ -502,6 +502,7 @@ pub(crate) fn filing_over(server: &crate::server::Server, tree: Tree) -> crate::
         server: Name::parse(&server.name(), &Name::default()),
         address: server.courier_address(),
         clock_offset: server.clock_offset(),
+        shift: crate::time::Shift::NONE,
         counters: std::sync::Arc::default(),
     };
     crate::xns::filing::Service::new(tree, std::sync::Arc::new(dir))

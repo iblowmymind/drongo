@@ -191,7 +191,8 @@ fn may_change(dir: &Directory, a: &Agent, name: &Name, prop: u32, myself: bool) 
 /// value in its old layout, built from the new properties as SDS 14 GVDS
 /// `CHEntryConvertImpl.LookupOldValueProperty` builds it (layouts:
 /// `OldCHEntriesImpl`).  `None`: the number is not an old one.
-fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Result<(Name, Vec<u16>)>> {
+fn old_value(dir: &Directory, pattern: &Name, prop: u32) -> Option<chs::Result<(Name, Vec<u16>)>> {
+    let db = &dir.db;
     let new = property::renumbered(prop)?;
     let words = |s: Option<String>| chs::string_item(&s.unwrap_or_default());
     Some(match prop {
@@ -230,7 +231,7 @@ fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Resul
         }),
         27 => db.retrieve_item(pattern, new).map(|(n, item)| {
             let data = db.retrieve_item(&n, property::RS232C_DATA).ok().map(|d| d.1);
-            (n, old_port(chs::item_string(&item), data.as_deref()))
+            (n, old_port(dir, chs::item_string(&item), data.as_deref()))
         }),
         28 => db.retrieve_item(pattern, new).map(|(n, item)| {
             let address = db.retrieve_item(&n, property::ADDRESS_LIST).ok().filter(|a| a.1.first() > Some(&0) && a.1.len() >= 7).map(|a| a.1[1..7].to_vec());
@@ -241,7 +242,7 @@ fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Resul
             let mut v = words(chs::item_string(&item));
             v.extend(words(None));
             v.push(0);
-            v.extend(now_words());
+            v.extend(now_words(dir));
             v.extend_from_slice(host);
             v.extend([*socket, 1, *net_high, *net_low]);
             (n, v)
@@ -258,10 +259,20 @@ fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Resul
     })
 }
 
-/// The time now, as two words of a Courier Time.
-fn now_words() -> [u16; 2] {
-    let t = (crate::store::now_unix() + crate::xns::filing::tree::XEROX_EPOCH) as u32;
+/// The time now by the caller's clock, as two words of a Courier Time.
+fn now_words(dir: &Directory) -> [u16; 2] {
+    let t = (dir.now() + crate::xns::filing::tree::XEROX_EPOCH) as u32;
     [(t >> 16) as u16, t as u16]
+}
+
+/// Put the time in a property's item through `f`: the mailboxes property
+/// starts with when it was set (`mail::registration`); no other known has
+/// one.
+fn shift_item(prop: u32, item: &mut [u16], f: impl Fn(u32) -> u32) {
+    if let (property::MAILBOXES, [high, low, ..]) = (prop, item) {
+        let t = f(u32::from(*high) << 16 | u32::from(*low));
+        (*high, *low) = ((t >> 16) as u16, t as u16);
+    }
 }
 
 /// An RS232C port as property 27 had it: [description, three strings of
@@ -269,7 +280,7 @@ fn now_words() -> [u16; 2] {
 /// preemption allowed, line, dialer, a CARDINAL of the old data, line
 /// type, duplexity, dialing hardware, character length, echoing, flow
 /// control type, line speed, parity, stop bits, port is DCE, now].
-fn old_port(description: Option<String>, data: Option<&[u16]>) -> Vec<u16> {
+fn old_port(dir: &Directory, description: Option<String>, data: Option<&[u16]>) -> Vec<u16> {
     let mut v = chs::string_item(&description.unwrap_or_default());
     v.extend([0; 3]);
     match data {
@@ -283,7 +294,7 @@ fn old_port(description: Option<String>, data: Option<&[u16]>) -> Vec<u16> {
         }
         _ => v.extend([0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
     }
-    v.extend(now_words());
+    v.extend(now_words(dir));
     v
 }
 
@@ -511,7 +522,8 @@ fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16
         13 => {
             let name = Name::read(r)?;
             let prop = r.long()?;
-            let item = r.words()?;
+            let mut item = r.words()?;
+            shift_item(prop, &mut item, |t| dir.shift.back(t));
             let a = agent!(r);
             gate!(db.property_creatable(&name, prop), may_change(dir, &a, &name, prop, false));
             result_name(db.add_item(&name, prop, &item))
@@ -552,10 +564,11 @@ fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16
             agent!(r);
             let found = match prop {
                 property::SALIENT_SERVER if as_server == AsServer::Salient && here(dir, &pattern) => db.lookup(&pattern).map(|n| (n, chs::string_item(SALIENT))),
-                _ => old_value(db, &pattern, prop).unwrap_or_else(|| db.retrieve_item(&pattern, prop)),
+                _ => old_value(dir, &pattern, prop).unwrap_or_else(|| db.retrieve_item(&pattern, prop)),
             };
             match found {
-                Ok((n, item)) => {
+                Ok((n, mut item)) => {
+                    shift_item(prop, &mut item, |t| dir.shift.out(t));
                     let mut w = Writer::default();
                     n.write(&mut w);
                     w.words(&item);
@@ -568,7 +581,8 @@ fn serve(dir: &Arc<Directory>, as_server: AsServer, version: u16, procedure: u16
         17 => {
             let name = Name::read(r)?;
             let prop = r.long()?;
-            let item = r.words()?;
+            let mut item = r.words()?;
+            shift_item(prop, &mut item, |t| dir.shift.back(t));
             let a = agent!(r);
             gate!(chs::check_changeable(prop).and_then(|()| db.property_target(&name, prop)), may_change(dir, &a, &name, prop, false));
             result_name(db.change_item(&name, prop, &item))

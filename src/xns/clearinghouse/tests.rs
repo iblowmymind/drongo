@@ -17,7 +17,7 @@ pub(crate) fn directory_with(users: &[(&str, &str)], offered: Offered) -> Arc<Di
     if let Some((u, _)) = users.first() {
         db.set_acl(&Scope::Domain("Xerox".into(), "Dunnock".into()), AccessList::Administrators, &Name::new(u, "Dunnock", "Xerox"), true).unwrap();
     }
-    Arc::new(Directory { db, server, address, clock_offset: 0, counters: Arc::default() })
+    Arc::new(Directory { db, server, address, clock_offset: 0, shift: crate::time::Shift::NONE, counters: Arc::default() })
 }
 
 pub(crate) fn directory() -> Arc<Directory> {
@@ -577,4 +577,26 @@ fn the_salient_server_property_is_there_only_for_a_workstation_advertised_to_as_
         b.chunks(2).collect::<Vec<_>>().windows(2).any(|w| w == [&[0, 0][..], &SALIENT.to_be_bytes()[2..]])
     };
     assert!(has(AsServer::Salient) && !has(AsServer::Services));
+}
+
+#[test]
+fn a_mailbox_items_time_is_the_callers_and_kept_by_the_servers_clock() {
+    const YEARS: u32 = 10_227 * 86_400;
+    let dir = directory();
+    let star = Arc::new(Directory { shift: crate::time::Shift::seconds(-i64::from(YEARS)), ..Directory::clone(&dir) });
+    let item = |t: u32| {
+        let mut w = Writer::default();
+        w.long(t).word(1);
+        name("Post").write(&mut w);
+        w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect::<Vec<u16>>()
+    };
+    let t = 866_246_400 + 2_177_452_800;
+    let o = call_as(&star, 13, |w| { name("John Smith").write(w); w.long(property::MAILBOXES).words(&item(t)); }, "Tom Sawyer", "fence");
+    assert!(matches!(o, Outcome::Return(_)), "{o:?}");
+    assert_eq!(dir.db.retrieve_item(&name("John Smith"), property::MAILBOXES).unwrap().1, item(t + YEARS));
+    let told = |dir: &Arc<Directory>| {
+        let v = retrieve(dir, "John Smith", property::MAILBOXES);
+        u32::from_be_bytes(v[..4].try_into().unwrap())
+    };
+    assert_eq!((told(&star), told(&dir)), (t, t + YEARS));
 }

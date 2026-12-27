@@ -112,13 +112,13 @@ fn change_workstation_shows_the_workstation_named_and_changes_it() {
     let d = Desktop::new("change");
     for (n, processor, workarounds) in [("Dolphin", [0, 0, 0, 0, 0x50, 0x7d], vec![Workaround::HideClearinghouse]), ("Sun", [8, 0, 0x20, 0, 0, 1], vec![])] {
         crate::xns::add_workstation(&d.server.chs, &d.name(n), "").unwrap();
-        d.server.chs.set_workstation(&d.name(n), [0; 4], &Workstation { processor: Some(processor), workarounds }).unwrap();
+        d.server.chs.set_workstation(&d.name(n), [0; 4], &Workstation { processor: Some(processor), workarounds, clock: None }).unwrap();
     }
     let form = d.execute("Change Workstation");
     assert!(matches!(form, Told::Page { all: false, .. }));
     assert_eq!(labels(&form), ["Name"]);
     let more = d.ask(Ask::Special(name(0, d.name("Dolphin"))));
-    assert_eq!(labels(&more), ["Network Number", "Processor Number", "Description", "Workarounds"]);
+    assert_eq!(labels(&more), ["Network Number", "Processor Number", "Description", "Workarounds", "Offset from the server's clock"]);
     let Told::Page { items, all: true, rc: Code::Confirm, .. } = more else { panic!("{more:?}") };
     assert_eq!(items[1].kind, Kind::Host { default: Some([0, 0, 0, 0, 0x50, 0x7d]) });
     let Told::Page { items, .. } = d.ask(Ask::Changed { all: vec![name(0, d.name("Dolphin"))], item: name(0, d.name("Sun")) }) else { panic!("no items") };
@@ -131,7 +131,7 @@ fn change_workstation_shows_the_workstation_named_and_changes_it() {
     assert!(matches!(d.ask(Ask::Verify(filled(0))), Told::Wrong { item: 1, .. }), "a processor number needs its network's");
     d.start(filled(7));
     let is = d.server.chs.workstation(&d.name("Sun")).unwrap();
-    assert_eq!(is, Workstation { processor: Some([8, 0, 0x20, 0, 0, 2]), workarounds: vec![Workaround::AdvertiseAsSalient] });
+    assert_eq!(is, Workstation { processor: Some([8, 0, 0x20, 0, 0, 2]), workarounds: vec![Workaround::AdvertiseAsSalient], clock: None });
 }
 
 /// The words of what a user's or group's property says.

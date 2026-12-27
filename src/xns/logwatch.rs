@@ -64,6 +64,7 @@
 
 use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
 use super::idp::Addr;
+use crate::time::Shift;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -159,6 +160,8 @@ struct Watcher {
     at: Addr,
     log: u16,
     kind: u16,
+    /// How far its clock is from the server's.
+    clock: Shift,
 }
 
 #[derive(Default)]
@@ -261,9 +264,9 @@ fn skip_authentication(r: &mut Reader) -> Result<(), Malformed> {
     Ok(())
 }
 
-/// Answer a call from `from`; `mail` says whether the Mail Service (and
+/// Answer a call from `from`, whose clock is `clock` from the server's; `mail` says whether the Mail Service (and
 /// so its log) is here.
-pub fn call(s: &Served, from: Option<Addr>, mail: bool, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+pub fn call(s: &Served, from: Option<Addr>, clock: Shift, mail: bool, version: u16, procedure: u16, args: &[u8]) -> Outcome {
     if !(VERSIONS.0..=VERSIONS.1).contains(&version) {
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
@@ -271,7 +274,7 @@ pub fn call(s: &Served, from: Option<Addr>, mail: bool, version: u16, procedure:
     let r = match procedure {
         CHARS_CALL_BACK => return Outcome::Abort { error: NOT_WATCHING, args: Vec::new() },
         CHECK_MY_ADDR => Ok(check_my_addr(&s.watchers, from)),
-        START_WATCHER => start_watcher(s, from, mail, args),
+        START_WATCHER => start_watcher(s, from, clock, mail, args),
         STOP_WATCHER => stop_watcher(s, from, args),
         CHECK_LOGGING => check_logging(&s.watchers, mail, args),
         SET_LOGGING => set_logging(&s.watchers, mail, args),
@@ -289,7 +292,7 @@ fn check_my_addr(w: &Watchers, from: Addr) -> Vec<u8> {
     Writer::default().bool(chars).bool(other).done()
 }
 
-fn start_watcher(s: &Served, from: Addr, mail: bool, args: &[u8]) -> Result<Vec<u8>, Malformed> {
+fn start_watcher(s: &Served, from: Addr, clock: Shift, mail: bool, args: &[u8]) -> Result<Vec<u8>, Malformed> {
     let mut r = Reader::new(args);
     skip_authentication(&mut r)?;
     let (log, kind, pages) = (r.word()?, r.word()?, r.word()?);
@@ -304,7 +307,7 @@ fn start_watcher(s: &Served, from: Addr, mail: bool, args: &[u8]) -> Result<Vec<
             return Ok(answer(DONE, w.id));
         }
         inner.last_id = inner.last_id.wrapping_add(1).max(1);
-        let w = Watcher { id: inner.last_id, at: from, log, kind };
+        let w = Watcher { id: inner.last_id, at: from, log, kind, clock };
         inner.list.insert(0, w.clone());
         w
     };
@@ -460,7 +463,7 @@ impl Sender {
     /// A sender for `w` starting at the log's end, with `pages` pages of
     /// text from before it.
     fn new(s: Served, w: Watcher, source: &'static str, pages: usize) -> Sender {
-        let offset = s.host.utc_offset();
+        let offset = w.clock.unix_out(s.host.utc_offset());
         let after = s.host.last_id();
         // A rendered line is 12 bytes or more.
         let before = s.host.newest(source, pages.min(MAX_PAGES) * PAGE / 12 + 1);
@@ -481,7 +484,7 @@ impl Sender {
             if let Some(l) = lines.last() {
                 self.after = l.id;
             }
-            let text = render(&lines, self.source, &mut self.date, self.s.host.utc_offset());
+            let text = render(&lines, self.source, &mut self.date, self.w.clock.unix_out(self.s.host.utc_offset()));
             self.pending.extend_from_slice(&text);
             while !self.pending.is_empty() {
                 let n = self.pending.len().min(PAGE);

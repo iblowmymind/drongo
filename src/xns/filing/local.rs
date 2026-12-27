@@ -188,6 +188,12 @@ impl Local {
         self.filing.now()
     }
 
+    /// How far the clock of the machine with processor number `host` is
+    /// from the server's.
+    pub fn clock_of(&self, host: [u8; 6]) -> crate::time::Shift {
+        self.filing.dir.db.clock_of(host)
+    }
+
     /// Whether a file of `bytes` may be made in `dir`.
     pub fn may_add(&self, dir: &Node, bytes: u64) -> Result<()> {
         self.require(dir, rights::ADD)?;

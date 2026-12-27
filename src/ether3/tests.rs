@@ -210,7 +210,7 @@ fn a_workstation_whose_entry_hides_the_clearinghouse_does_not_find_it() {
     let dolphin = [0, 0, 0, 0, 0x50, 0x7d];
     let name = Name::parse("Dolphin", &srv.chs.default);
     crate::xns::add_workstation(&srv.chs, &name, "").unwrap();
-    let needs = Entry { processor: Some(dolphin), workarounds: vec![Workaround::HideClearinghouse] };
+    let needs = Entry { processor: Some(dolphin), workarounds: vec![Workaround::HideClearinghouse], clock: None };
     srv.chs.set_workstation(&name, srv.here().net, &needs).unwrap();
     let mut finds = |host, socket| {
         let all = Addr { net: [0; 4], host: [0xff; 6], socket };
@@ -218,4 +218,44 @@ fn a_workstation_whose_entry_hides_the_clearinghouse_does_not_find_it() {
     };
     assert!(!finds(dolphin, 20) && !finds(dolphin, 21));
     assert!(finds([0, 0, 0, 0, 0x50, 0x7e], 20), "everyone else does");
+}
+
+/// The Star of `a_workstations_offset…`: its clock is 28 years back.
+const YEARS: u32 = 10_227 * 86_400;
+
+fn offset_back_28_years(srv: &Server, name: &str, processor: [u8; 6]) {
+    let name = Name::parse(name, &srv.chs.default);
+    crate::xns::add_workstation(&srv.chs, &name, "").unwrap();
+    let mut entry = Entry { processor: Some(processor), workarounds: vec![Workaround::ClockOffset], clock: None };
+    assert!(entry.set_offset(crate::time::ClockOffset::Y2K, crate::store::now_unix()));
+    srv.chs.set_workstation(&name, srv.here().net, &entry).unwrap();
+}
+
+fn now_1901() -> u32 {
+    (crate::store::now_unix() + crate::SECONDS_1901_TO_1970) as u32
+}
+
+#[test]
+fn a_workstation_with_a_clock_offset_is_told_the_time_by_it_in_xns_and_pup() {
+    let (srv, mut w) = network("offset", &[Service::Pup, Service::Time, Service::Clearinghouse]);
+    let (star, other) = ([0, 0, 0xaa, 0, 0x10, 0x20], [0, 0, 0xaa, 0, 0x10, 0x21]);
+    offset_back_28_years(&srv, "Star", star);
+    let mut xns_time = |host| {
+        let all = Addr { net: [0; 4], host: [0xff; 6], socket: 8 };
+        let ask = [0, 9, 0, 9, 0, 1, 0, 2, 0, 1];
+        let (_, p) = w.xns(0, &idp::build(idp::PEX, all, Addr { net: [0; 4], host, socket: 3000 }, &ask)).expect("the time");
+        u32::from_be_bytes(p[40..44].try_into().unwrap())
+    };
+    assert!(xns_time(other).abs_diff(now_1901()) < 5);
+    assert!(xns_time(star).abs_diff(now_1901() - YEARS) < 5);
+    // Its XNS packets said which machine has this Pup host number.
+    let mut pup_time = |host| {
+        w.host = host;
+        let (_, p) = w.pup(TIME_REQUEST, TIME_ANSWER, MISC, &[]).expect("the time");
+        u32::from_be_bytes(p.data[..4].try_into().unwrap())
+    };
+    assert!(pup_time(0o105).abs_diff(now_1901() - YEARS) < 5);
+    // One that has sent none is known by its processor number's last byte.
+    assert!(pup_time(0x20).abs_diff(now_1901() - YEARS) < 5);
+    assert!(pup_time(0x33).abs_diff(now_1901()) < 5);
 }

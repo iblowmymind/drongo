@@ -187,7 +187,7 @@ impl Store {
     /// number, who is on it, and what happened.
     pub fn note(&self, n: usize, what: &str) {
         let user = self.slots().get(n).and_then(|s| s.as_ref()?.user.clone()).map(|u| format!("{u} ")).unwrap_or_default();
-        let line = format!("ITS: {} Session {n} {user}{what}.", crate::exec::format::local_date(crate::store::now_unix()));
+        let line = format!("ITS: {} Session {n} {user}{what}.", crate::exec::format::kept_date(crate::store::now_unix()));
         for (_, q) in self.tracers().iter_mut() {
             if q.len() >= MAX_TRACE {
                 q.pop_front();

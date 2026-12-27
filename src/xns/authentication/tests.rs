@@ -336,3 +336,20 @@ fn credentials_whose_conversation_key_is_not_of_odd_parity_are_refused() {
     assert!(check(&dir, &sealed([1; 8])).is_ok());
     assert_eq!(check(&dir, &sealed([3; 8])), Err(Problem::CredentialsInvalid));
 }
+
+/// A Star whose own clock is 28 years back gets credentials of its own time,
+/// and its verifiers are fresh by that; nobody else's of then are.
+#[test]
+fn a_workstation_with_a_clock_offset_is_known_by_its_own_time() {
+    const YEARS: i64 = 10_227 * 86_400;
+    let dir = directory();
+    let star = Directory { shift: crate::time::Shift::seconds(-YEARS), ..Directory::clone(&dir) };
+    assert!((now(&star) + YEARS - now(&dir)).abs() < 5);
+    let c = strong(&star, "John Smith", "secret", 0);
+    assert_eq!(check(&star, &c).unwrap().name, Some(Name::new("John Smith", "Dunnock", "Xerox")));
+    assert_eq!(check(&dir, &c).map(|_| ()), Err(Problem::CredentialsExpired), "from a machine without one");
+    assert_eq!(check(&star, &strong(&star, "John Smith", "secret", -700)).map(|_| ()), Err(Problem::VerifierExpired));
+    assert!(check(&star, &strong(&star, "John Smith", "secret", YEARS)).is_err(), "the server's time is not its time");
+    let c = simple("John Smith", "secret");
+    assert!(check(&star, &c).is_ok(), "simple credentials have no time");
+}

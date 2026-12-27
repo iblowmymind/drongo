@@ -70,6 +70,11 @@ pub struct Conn {
 }
 
 impl Conn {
+    /// How far the other end's clock is from the server's.
+    pub fn clock(&self) -> crate::time::Shift {
+        self.net.clock_of(self.remote.host)
+    }
+
     fn on_packet(&self, p: &Pup) {
         let mut st = self.st.lock().unwrap();
         match p.ptype {

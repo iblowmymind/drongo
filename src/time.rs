@@ -43,6 +43,17 @@ impl ClockOffset {
         ClockOffset { days: rest / 86_400, hours: rest % 86_400 / 3600, minutes: rest % 3600 / 60, seconds: rest % 60, ..years }
     }
 
+    /// How far a clock that shows `unix` is moved, or None past what a
+    /// Xerox time can say.
+    pub fn shift(&self, unix: i64) -> Option<Shift> {
+        const MOST: i64 = 1 << 32;
+        if [self.years, self.months, self.days, self.hours, self.minutes, self.seconds].iter().any(|n| n.unsigned_abs() > MOST as u64) {
+            return None;
+        }
+        let by = self.apply(unix) - unix;
+        (by.abs() < MOST).then_some(Shift(by))
+    }
+
     /// "-28y", "+1d -3h", "2mo"...: signed numbers with units y, mo, d, h, m, s.
     pub fn parse(s: &str) -> Option<ClockOffset> {
         let mut o = ClockOffset::default();
@@ -76,6 +87,71 @@ impl ClockOffset {
             }
         }
         Some(o)
+    }
+}
+
+/// How many seconds one machine's clock is ahead of the server's (behind,
+/// if fewer than none): every time told it goes `out` through this, and
+/// every time it tells comes `back`.
+///
+/// It is one number of seconds for every date, so that each comes back as
+/// it went and two keep their order.  A calendar offset would not do: a
+/// year back from both the 28th and the 29th of February is the 28th.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Shift(i64);
+
+impl Shift {
+    pub const NONE: Shift = Shift(0);
+
+    /// Xerox times that say there is none, and not when: 0 is Filing's
+    /// `nullTime`, and the other Pilot's `System.gmtEpoch`, 1 January 1968.
+    const NEVER: [u32; 2] = [0, 0x7e05_9280];
+
+    pub const fn seconds(seconds: i64) -> Shift {
+        Shift(seconds)
+    }
+
+    pub const fn as_seconds(self) -> i64 {
+        self.0
+    }
+
+    pub const fn is_none(self) -> bool {
+        self.0 == 0
+    }
+
+    /// The same distance the other way.
+    pub const fn undone(self) -> Shift {
+        Shift(-self.0)
+    }
+
+    /// A Xerox time (seconds since 1901) as the machine is told it.  One
+    /// that is no time stays, and none becomes one: a time that would fall
+    /// on such a value is moved once more, and `back` knows.
+    pub fn out(self, xerox: u32) -> u32 {
+        let by = self.0 as u32;
+        if by == 0 || Shift::NEVER.contains(&xerox) {
+            return xerox;
+        }
+        let mut t = xerox.wrapping_add(by);
+        while Shift::NEVER.contains(&t) {
+            t = t.wrapping_add(by);
+        }
+        t
+    }
+
+    /// A Xerox time the machine tells, as the server keeps it.
+    pub fn back(self, xerox: u32) -> u32 {
+        self.undone().out(xerox)
+    }
+
+    /// Unix time as the machine is told it.
+    pub const fn unix_out(self, unix: i64) -> i64 {
+        unix.saturating_add(self.0)
+    }
+
+    /// Unix time the machine tells, as the server keeps it.
+    pub const fn unix_back(self, unix: i64) -> i64 {
+        unix.saturating_sub(self.0)
     }
 }
 
@@ -360,6 +436,31 @@ impl Zone {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shifted_time_comes_back_as_it_went_and_no_time_stays_none() {
+        for by in [-28 * 365 * 86_400 - 7 * 86_400, 3600, -1, 1, 86_400 * 365 * 100, 1 << 31, (1 << 32) - 1] {
+            let s = Shift::seconds(by);
+            let near = |at: u32| (0..5).map(move |n| at.wrapping_sub(2).wrapping_add(n));
+            let times = [0, 0x7e05_9280, 0xb880_0000, u32::MAX, (by as u32).wrapping_neg(), 0x7e05_9280u32.wrapping_sub(by as u32), by as u32, 0x7e05_9280u32.wrapping_add(by as u32)];
+            for t in times.into_iter().flat_map(near) {
+                assert_eq!(s.back(s.out(t)), t, "{by} {t:x}");
+                assert_eq!(s.out(s.back(t)), t, "{by} {t:x}");
+                assert_eq!(Shift::NEVER.contains(&s.out(t)), Shift::NEVER.contains(&t), "{by} {t:x}");
+            }
+        }
+        assert_eq!(Shift::seconds(-10).out(1000), 990);
+        assert_eq!(Shift::NONE.out(5), 5);
+    }
+
+    #[test]
+    fn twenty_eight_years_are_as_long_whatever_the_day() {
+        let at = |s: &str| ClockOffset::Y2K.shift(DateTime::parse(s).unwrap().unix_seconds()).unwrap();
+        assert_eq!(at("2026-12-27 12:00:00"), at("2028-02-29 00:00:00"));
+        assert_eq!(at("2026-12-27 12:00:00").as_seconds(), -10_227 * 86_400);
+        assert_eq!(ClockOffset { years: i64::MAX, ..ClockOffset::default() }.shift(0), None);
+        assert_eq!(ClockOffset { days: 60_000, ..ClockOffset::default() }.shift(0), None);
+    }
 
     #[test]
     fn the_offset_between_two_clocks_brings_one_to_the_other_to_the_minute() {

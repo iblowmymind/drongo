@@ -139,6 +139,9 @@ pub mod property {
     /// sequence of names.  Drongo's own, far from every number Xerox gave
     /// out, so that clients pass over it as any they don't know.
     pub const WORKAROUNDS: u32 = 0x4452_0001;
+    /// How far a machine's clock is from the server's
+    /// (`workstation::Clock`), beside the workaround that turns it on.
+    pub const CLOCK_OFFSET: u32 = 0x4452_0002;
 
     /// The number a property had before Services 10 renumbered the
     /// service types, as the new number.  A Services Clearinghouse still

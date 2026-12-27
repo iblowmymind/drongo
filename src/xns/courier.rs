@@ -137,6 +137,8 @@ pub struct FileSource {
     len: u64,
     sent: u64,
     lf_to_cr: bool,
+    /// What goes in place of the data's own bytes, and where, in order.
+    patches: std::collections::VecDeque<(u64, [u8; 4])>,
     /// A spool the data was made in, removed once it has been sent.
     _spool: Option<Spool>,
 }
@@ -171,7 +173,7 @@ impl From<Vec<u8>> for FileSource {
 
 impl FileSource {
     fn new(from: impl Read + Send + 'static, len: u64) -> FileSource {
-        FileSource { from: Box::new(from), len, sent: 0, lf_to_cr: false, _spool: None }
+        FileSource { from: Box::new(from), len, sent: 0, lf_to_cr: false, patches: Default::default(), _spool: None }
     }
 
     pub fn open(path: &std::path::Path, lf_to_cr: bool) -> std::io::Result<FileSource> {
@@ -200,6 +202,12 @@ impl FileSource {
     pub fn after(self, head: Vec<u8>) -> FileSource {
         let len = self.len + head.len() as u64;
         FileSource { from: Box::new(std::io::Cursor::new(head).chain(self.from)), len, ..self }
+    }
+
+    /// This with `patches` in place of the bytes from each one's place on;
+    /// they are in order, and none runs into the next.
+    pub fn patched(self, patches: Vec<(u64, [u8; 4])>) -> FileSource {
+        FileSource { patches: patches.into(), ..self }
     }
 
     /// What was written to a spool, which goes when this does.
@@ -235,6 +243,18 @@ impl FileSource {
                 }
             }
         }
+        while let Some(&(at, bytes)) = self.patches.front().filter(|p| p.0 < self.sent + want as u64) {
+            for (i, b) in (at..).zip(bytes) {
+                if let Some(to) = i.checked_sub(self.sent).and_then(|i| piece.get_mut(i as usize)) {
+                    *to = b;
+                }
+            }
+            // The rest of one goes into the next piece.
+            if at + 4 > self.sent + want as u64 {
+                break;
+            }
+            self.patches.pop_front();
+        }
         self.sent += want as u64;
         Ok((piece, self.sent == self.len))
     }
@@ -253,6 +273,14 @@ impl FileSource {
                 return Some(all);
             }
         }
+    }
+}
+
+impl Read for FileSource {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let (piece, _) = self.read_piece(buf.len())?;
+        buf[..piece.len()].copy_from_slice(&piece);
+        Ok(piece.len())
     }
 }
 

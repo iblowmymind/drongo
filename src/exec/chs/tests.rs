@@ -198,10 +198,10 @@ fn change_workstation_keeps_its_processor_number_and_workarounds() {
     session(&srv, GENESIS);
     crate::xns::add_workstation(&srv.chs, &crate::chs::Name::parse("Dolphin", &srv.chs.default), "Lab 1100").unwrap();
     let on = "logon\rTom Sawyer\rfence\renable\rclearinghouse\r";
-    let out = session(&srv, &format!("{on}change workstation\rDolphin\r1-034\r20605\r\ry\rn\rn\ry\rshow workstation\rDolphin\r"));
+    let out = session(&srv, &format!("{on}change workstation\rDolphin\r1-034\r20605\r\ry\rn\rn\ry\r-28y\ry\rshow workstation\rDolphin\r"));
     assert!(out.contains("Done.  Dolphin:Drongo:Xerox (Workstation) changed."), "{out}");
     let shown = out.rsplit("Full Name: ").next().unwrap();
-    assert!(shown.contains("Lab 1100") && shown.contains(&format!("Processor Number: {}", crate::exec::format::processor([0, 0, 0, 0, 0x50, 0x7d]))) && shown.contains("Workaround: Hide Clearinghouse") && !shown.contains("Fix Color Canvas"), "{out}");
+    assert!(shown.contains("Lab 1100") && shown.contains(&format!("Processor Number: {}", crate::exec::format::processor([0, 0, 0, 0, 0x50, 0x7d]))) && shown.contains("Workaround: Hide Clearinghouse") && shown.contains("Workaround: Clock Offset -28y") && !shown.contains("Fix Color Canvas"), "{out}");
 }
 
 /// Genesis, then Tom Sawyer logged on and enabled.
@@ -341,7 +341,7 @@ fn a_workstation_may_have_an_address_and_its_information_is_changed_and_shown() 
         &format!(
             "{GENESIS}{ENABLED}add workstation\rPlain\r\r\ry\ry\r\
              Daisy\r1-034\r2-852-126-854\rBy the door\ry\rn\r\
-             change workstation\rDaisy\r\r2-852-126-855\r\r\r\r\ry\r\
+             change workstation\rDaisy\r\r2-852-126-855\r\r\r\r\r\ry\r\
              show workstation\rDaisy\rlist workstations\r\r"
         ),
     );

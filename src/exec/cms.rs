@@ -352,9 +352,9 @@ pub fn begin_logging(server: &Server) -> Result<Began, crate::prefix::Error> {
         server.cms.set_profile(&p)?;
     }
     let log = server.cms.start_logging(banner(server, p.line)).map(|n| {
-        let when = super::format::local_date(crate::store::now_unix());
-        server.log(crate::cms::SOURCE, &format!("Log # {} started at {when}.", n + 1));
-        (n, when)
+        let now = crate::store::now_unix();
+        server.log(crate::cms::SOURCE, &format!("Log # {} started at {}.", n + 1, super::format::kept_date(now)));
+        (n, super::format::local_date(now))
     });
     Ok(Began { line_reset, log })
 }

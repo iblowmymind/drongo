@@ -12,7 +12,6 @@ use super::{format, Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::irs::{valid_line, x121_ok, Circuit, Kind, Snapshot, State, X25Network, MAX_SVCS, NETWORK_TYPES, SPEEDS, X25_SPEEDS};
 use crate::server::Run;
-use crate::time::{host_utc_offset, DateTime};
 use std::sync::atomic::Ordering::Relaxed;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
@@ -389,7 +388,7 @@ fn list_routes(s: &mut Session) -> Outcome {
 }
 
 fn date(unix: i64) -> String {
-    let t = DateTime::from_unix(unix + host_utc_offset());
+    let t = super::format::local(unix);
     format!("{} {}, {:02} {:02}:{:02}:{:02}", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][(t.month as usize).clamp(1, 12) - 1], t.day, t.year.rem_euclid(100), t.hour, t.minute, t.second)
 }
 

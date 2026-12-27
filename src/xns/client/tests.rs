@@ -199,7 +199,7 @@ fn each_filing_call_carries_the_callers_own_verifier() {
     assert_eq!(verifier(simple.session()), [key], "the hashed password");
     simple.logoff();
 
-    let dir = crate::xns::Directory { db: b.chs.clone(), server: volume.clone(), address: to, clock_offset: 0, counters: Arc::default() };
+    let dir = crate::xns::Directory { db: b.chs.clone(), server: volume.clone(), address: to, clock_offset: 0, shift: crate::time::Shift::NONE, counters: Arc::default() };
     let own = Conversation::own(&b.chs, &ada, &volume, host, 0).expect("B keeps its volume's key");
     let mut r = Reader::new(own.credentials());
     r.word().unwrap();

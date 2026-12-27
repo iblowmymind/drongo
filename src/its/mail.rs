@@ -15,7 +15,7 @@ use crate::mail::old::{self, OldHeading};
 use crate::mail::routing::{Recipient, Report};
 use crate::mail::{Delivery, RECEIVED};
 use crate::server::{Run, Server};
-use crate::time::{DateTime, HostZone};
+use crate::time::DateTime;
 use crate::xns::filing::attributes::T_TEXT;
 use crate::xns::mail::routing::{Mail as Posting, Router};
 use crate::xns::mail::Invalid;
@@ -396,10 +396,6 @@ fn shorts(its: &Its, names: &[String]) -> String {
     names.iter().map(|n| short(its, n)).collect::<Vec<_>>().join(", ")
 }
 
-fn local(unix: i64) -> DateTime {
-    DateTime::from_unix(unix + HostZone::at(unix).east)
-}
-
 /// ` 10:05 am`
 fn clock(t: DateTime) -> String {
     let h = match t.hour % 12 {
@@ -413,9 +409,9 @@ fn clock(t: DateTime) -> String {
 pub fn long_date(unix: i64) -> String {
     const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    let t = local(unix);
+    let t = crate::exec::format::local(unix);
     // January 1, 1970 was a Thursday.
-    let day = (unix + HostZone::at(unix).east).div_euclid(86_400) + 3;
+    let day = t.unix_seconds().div_euclid(86_400) + 3;
     format!("{}, {} {}, {}{} ", DAYS[day.rem_euclid(7) as usize], MONTHS[t.month as usize - 1], t.day, t.year, clock(t))
 }
 
@@ -435,7 +431,7 @@ fn line(its: &Its, n: usize) -> String {
         who.push_str(",...");
     }
     let who: String = who.chars().take(NAME).collect();
-    let t = local(m.posted);
+    let t = crate::exec::format::local(m.posted);
     let day = if t.day < 10 { format!(" {}/ {}/{:02}", t.month, t.day, t.year.rem_euclid(100)) } else { format!(" {}/{}/{:02}", t.month, t.day, t.year.rem_euclid(100)) };
     let flag = |set: bool, c: char| if set { c } else { ' ' };
     let flags: String = [flag(!m.displayed, '*'), flag(m.deleted, '-'), flag(m.content.is_none(), 'X')].iter().collect();

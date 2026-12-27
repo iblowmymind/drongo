@@ -3,6 +3,7 @@
 //! keys and the Executive's output; of the marks, Timing Mark is answered
 //! with Timing Mark Reply and Sync (the user's interrupt) types CTRL-C.
 
+use crate::exec::format::for_clock;
 use super::bsp::{self, Closed, Conn, Token};
 use super::xns::gap::{Caller, Gate, Gateway, Keys, Terminal};
 use super::PupNet;
@@ -21,7 +22,7 @@ pub(super) fn listen(net: &Arc<PupNet>, host: u8, gateway: Arc<dyn Gateway>) {
 
 fn serve(c: &Conn, gateway: &dyn Gateway) -> Result<(), Closed> {
     let from = format!("Pup {:o}#{:o}#", c.remote.net, c.remote.host);
-    let (keys, output) = match gateway.open(Gate::Executive, Caller::Unnamed(&from)) {
+    let (keys, output) = match for_clock(c.clock(), || gateway.open(Gate::Executive, Caller::Unnamed(&from))) {
         Ok(Terminal { keys: Keys::Bytes(keys), output }) => (keys, output),
         Ok(_) => {
             c.write(b"Executive not available.\r\n")?;

@@ -10,6 +10,7 @@ use super::interpress::CanvasPixels;
 use super::Paper;
 pub use super::settings::*;
 use crate::prefix::{secret::Sealer, Db, Error};
+use crate::time::Shift;
 use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
@@ -254,6 +255,9 @@ pub struct Options {
     pub paper: Option<Paper>,
     /// How the workstation it came from sends a color canvas.
     pub canvas: CanvasPixels,
+    /// How far that workstation's clock is from the server's: its banner
+    /// has the dates its sender sees.
+    pub clock: Shift,
 }
 
 /// What Release Job did.
@@ -389,7 +393,7 @@ impl Target {
 }
 
 /// The columns added since the tables were first made.
-const ADDED: [(&str, &str, &str); 27] = [
+const ADDED: [(&str, &str, &str); 28] = [
     ("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"),
     ("printers", "number", "INTEGER NOT NULL DEFAULT 0"),
     ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"),
@@ -414,6 +418,7 @@ const ADDED: [(&str, &str, &str); 27] = [
     ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535"),
     ("documents", "canvas_exchanged", "INTEGER NOT NULL DEFAULT 0"),
     ("documents", "created", "INTEGER"),
+    ("documents", "clock", "INTEGER NOT NULL DEFAULT 0"),
     ("documents", "comment", "TEXT NOT NULL DEFAULT ''"),
     ("documents", "staple", "INTEGER NOT NULL DEFAULT 0"),
     ("documents", "two_sided", "INTEGER NOT NULL DEFAULT 0"),
@@ -774,11 +779,12 @@ impl Spooler {
                 },
                 paper: Paper::parse(&r.get::<_, String>(19)?),
                 canvas: if r.get(15)? { CanvasPixels::Exchanged } else { CanvasPixels::AsSent },
+                clock: Shift::seconds(r.get(21)?),
             },
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, created";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, created, clock";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -833,7 +839,7 @@ impl Spooler {
             let mut c = self.db.lock();
             let t = c.transaction()?;
             t.execute(
-                &format!("INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, created, place) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16, ?17, {LAST_PLACE})"),
+                &format!("INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key, canvas_exchanged, comment, staple, two_sided, paper, created, clock, place) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, {LAST_PLACE})"),
                 params![
                     printer,
                     name,
@@ -855,7 +861,8 @@ impl Spooler {
                         Some(false) => 2,
                     },
                     o.paper.map_or(String::new(), |p| p.code()),
-                    o.created
+                    o.created,
+                    o.clock.as_seconds()
                 ],
             )?;
             let id = t.last_insert_rowid();

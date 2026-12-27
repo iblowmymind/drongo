@@ -85,6 +85,7 @@ struct Caller {
     verifier: Vec<u16>,
 }
 
+#[derive(Clone)]
 pub struct Service {
     pub store: Arc<Store>,
     pub dir: Arc<Directory>,
@@ -223,6 +224,11 @@ impl Service {
         Service { store, dir }
     }
 
+    /// This, for the caller `dir` is for.
+    pub fn for_caller(self: &Arc<Self>, dir: &Arc<Directory>) -> Arc<Service> {
+        if dir.shift == self.dir.shift { self.clone() } else { Arc::new(Service { store: self.store.clone(), dir: dir.clone() }) }
+    }
+
     /// End an Inbasket session (Logoff): its deletions become permanent.
     /// False if there is no such session.
     fn log_off(&self, t: u32) -> bool {
@@ -276,7 +282,7 @@ impl Service {
         if let Some(i) = held {
             let _ = self.store.delete(&mailbox, i, i);
         }
-        let next = self.store.deliveries(&mailbox).unwrap_or_default().into_iter().next();
+        let next = self.deliveries(&mailbox).into_iter().next();
         self.in_retrieval(t, |_, held| *held = next.as_ref().map(|d| d.index))?;
         Some(next)
     }
@@ -286,7 +292,7 @@ impl Service {
     fn being_retrieved(&self, t: u32) -> Result<Option<Delivery>, u16> {
         let (mailbox, held) = self.in_retrieval(t, |m, held| (m.clone(), *held)).ok_or(0u16)?;
         let held = held.ok_or(1u16)?;
-        Ok(self.store.deliveries(&mailbox).unwrap_or_default().into_iter().find(|d| d.index == held))
+        Ok(self.deliveries(&mailbox).into_iter().find(|d| d.index == held))
     }
 
     /// BeginRetrieval, in both versions: the mailbox is checked out, so
@@ -318,7 +324,7 @@ impl Service {
     /// deleted in it.
     fn session_messages(&self, t: u32) -> Option<(String, Vec<Delivery>)> {
         let (mailbox, deleted) = self.in_inbasket(t, |m, deleted| (m.clone(), deleted.clone()))?;
-        let all = self.store.deliveries(&mailbox).unwrap_or_default();
+        let all = self.deliveries(&mailbox);
         Some((mailbox, all.into_iter().filter(|d| !deleted.contains(&d.index)).collect()))
     }
 
@@ -458,7 +464,7 @@ impl Service {
                     r.long()?;
                     r.words()?;
                 }
-                let optional = start[..start.len() - r.rest().len()].to_vec();
+                let optional = clock::envelope_back(self.dir.shift, start[..start.len() - r.rest().len()].to_vec());
                 let who = self.caller(&Self::claim(r)?);
                 if n == 0 {
                     return Ok(abort(OTHER, &[MALFORMED]));
@@ -546,13 +552,14 @@ impl Service {
                     }
                 };
                 let sessions = self.store.sessions.clone();
+                let clock = self.dir.shift;
                 match source {
                     Bulk::Immediate => {
                         let Ok(spool) = self.store.receive() else { return Ok(abort(SERVICE, &[MEDIUM_FULL])) };
                         SpoolFinish::outcome(spool, move |got| {
                             let _in_call = in_call;
                             match got {
-                                Ok(d) => add(&sessions, d.into()),
+                                Ok(d) => clock::spool_back(clock, kind, d).map_or_else(|_| abort(SERVICE, &[MEDIUM_FULL]), |d| add(&sessions, d)),
                                 Err(Incomplete::Aborted) => abort(TRANSFER, &[0]),
                                 Err(Incomplete::DiskFull) => abort(SERVICE, &[MEDIUM_FULL]),
                             }
@@ -634,7 +641,7 @@ impl Service {
                     Ok(d) => d,
                     Err(p) => return Ok(abort(SESSION, &[p])),
                 };
-                let data = d.and_then(|d| self.store.content(&d.message, &[]).ok()).unwrap_or_else(|| Vec::new().into());
+                let data = d.and_then(|d| self.content(&d.message, &[]).ok()).unwrap_or_else(|| Vec::new().into());
                 match sink {
                     Bulk::Immediate => sent_whole(data, TRANSFER),
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -807,7 +814,7 @@ impl Service {
                 if parts.iter().any(|&p| p >= d.message.parts.len()) {
                     return Ok(abort(INDEX, &[1]));
                 }
-                let Ok(data) = self.store.content(&d.message, &parts) else { return Ok(abort(SERVICE, &[2])) };
+                let Ok(data) = self.content(&d.message, &parts) else { return Ok(abort(SERVICE, &[2])) };
                 match sink {
                     Bulk::Immediate => sent_whole(data, TRANSFER),
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -877,6 +884,7 @@ impl Service {
 }
 
 pub mod backup;
+mod clock;
 pub mod foreign;
 pub mod forward;
 pub mod gateway;

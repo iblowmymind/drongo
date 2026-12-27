@@ -161,7 +161,7 @@ fn reset_context(s: &mut Session) -> Outcome {
 /// Time Service's offset.
 fn server_now(s: &Session) -> DateTime {
     let offset = ClockOffset::parse(&s.server.profile(profile::TIME, "Clock Offset")).unwrap_or_default();
-    DateTime::from_unix(offset.apply(DateTime::now().unix_seconds()))
+    DateTime::from_unix(format::clock().unix_out(offset.apply(DateTime::now().unix_seconds())))
 }
 
 pub(super) fn local_date(unix: i64) -> String {

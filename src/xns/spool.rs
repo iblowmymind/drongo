@@ -74,6 +74,21 @@ impl Spool {
         &self.path
     }
 
+    /// Put `patches` in place of the bytes from each one's place on.
+    pub fn patch(&mut self, patches: &[(u64, [u8; 4])]) -> io::Result<()> {
+        use std::io::{Seek, SeekFrom};
+        self.close()?;
+        if patches.is_empty() {
+            return Ok(());
+        }
+        let mut f = File::options().write(true).open(&self.path)?;
+        for (at, bytes) in patches {
+            f.seek(SeekFrom::Start(*at))?;
+            f.write_all(bytes)?;
+        }
+        f.sync_all()
+    }
+
     /// Put the data at `to`, in place of anything there.
     pub fn keep(mut self, to: &Path) -> io::Result<()> {
         self.close()?;

@@ -179,17 +179,17 @@ fn an_irs_change_reads_back_and_makes_the_server_monitors_lines() {
 #[test]
 fn notify_hands_an_irs_change_on_and_says_what_is_wrong_with_other_events() {
     let n = Notices::default();
-    assert_eq!(notify(Some(&n), Some(at(1)), VERSION, NOTIFY, &report(2, 101, irs(0).write())), Outcome::Return(Vec::new()), "no results");
+    assert_eq!(notify(Some(&n), Some(at(1)), Shift::NONE, VERSION, NOTIFY, &report(2, 101, irs(0).write())), Outcome::Return(Vec::new()), "no results");
     let got = n.0.lock().unwrap().clone();
     assert_eq!(got, vec![(Some(at(1)), irs(0).lines().0, irs(0).lines().1)]);
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 102, vec![])), abort(NOTIFY_ERROR, NotifyProblem::NoSuchEventType as u16));
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(3, 101, irs(0).write())), abort(NOTIFY_ERROR, NotifyProblem::NoSuchClientEntity as u16));
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(7, 101, vec![])), abort(NOTIFY_ERROR, NotifyProblem::InvalidClientEntityId as u16));
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 0, vec![])), abort(NOTIFY_ERROR, NotifyProblem::InvalidEventTypeId as u16));
-    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 101, vec![1, 2])), abort(NOTIFY_ERROR, NotifyProblem::Unreadable as u16));
-    assert_eq!(notify(None, None, VERSION, NOTIFY, &report(2, 101, irs(0).write())), abort(NOTIFY_ERROR, NotifyProblem::NoSuchClientEntity as u16), "nobody here takes it");
-    assert_eq!(notify(Some(&n), None, VERSION, 1, &[]), Outcome::Reject(Reject::NoSuchProcedure));
-    assert_eq!(notify(Some(&n), None, 1, NOTIFY, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 0 }));
+    assert_eq!(notify(Some(&n), None, Shift::NONE, VERSION, NOTIFY, &report(2, 102, vec![])), abort(NOTIFY_ERROR, NotifyProblem::NoSuchEventType as u16));
+    assert_eq!(notify(Some(&n), None, Shift::NONE, VERSION, NOTIFY, &report(3, 101, irs(0).write())), abort(NOTIFY_ERROR, NotifyProblem::NoSuchClientEntity as u16));
+    assert_eq!(notify(Some(&n), None, Shift::NONE, VERSION, NOTIFY, &report(7, 101, vec![])), abort(NOTIFY_ERROR, NotifyProblem::InvalidClientEntityId as u16));
+    assert_eq!(notify(Some(&n), None, Shift::NONE, VERSION, NOTIFY, &report(2, 0, vec![])), abort(NOTIFY_ERROR, NotifyProblem::InvalidEventTypeId as u16));
+    assert_eq!(notify(Some(&n), None, Shift::NONE, VERSION, NOTIFY, &report(2, 101, vec![1, 2])), abort(NOTIFY_ERROR, NotifyProblem::Unreadable as u16));
+    assert_eq!(notify(None, None, Shift::NONE, VERSION, NOTIFY, &report(2, 101, irs(0).write())), abort(NOTIFY_ERROR, NotifyProblem::NoSuchClientEntity as u16), "nobody here takes it");
+    assert_eq!(notify(Some(&n), None, Shift::NONE, VERSION, 1, &[]), Outcome::Reject(Reject::NoSuchProcedure));
+    assert_eq!(notify(Some(&n), None, Shift::NONE, 1, NOTIFY, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 0 }));
 }
 
 #[test]
@@ -227,4 +227,13 @@ fn a_running_server_monitor_mails_an_irs_change_to_the_monitored_servers_users()
     let body = srv.mail.content(&got[0].message, &[1]).unwrap().whole();
     assert!(String::from_utf8_lossy(&body).contains(&line), "{}", String::from_utf8_lossy(&body));
     let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn an_irs_change_from_a_machine_with_a_clock_offset_is_logged_by_the_servers_clock() {
+    let n = Notices::default();
+    let c = IrsChange { time: crate::xns::netmgt::xerox_time(1_000_000 - 86_400), ..irs(0) };
+    notify(Some(&n), None, Shift::seconds(-86_400), VERSION, NOTIFY, &report(2, 101, c.write()));
+    let want = IrsChange { time: crate::xns::netmgt::xerox_time(1_000_000), ..irs(0) }.lines().0;
+    assert_eq!(n.0.lock().unwrap()[0].1, want);
 }

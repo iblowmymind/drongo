@@ -13,13 +13,13 @@ fn service(tag: &str) -> (Service, Arc<Store>) {
 fn call(s: &Service, procedure: u16, args: impl FnOnce(&mut Writer)) -> Outcome {
     let mut w = Writer::default();
     args(&mut w);
-    s.call(2, procedure, &w.done())
+    s.call(Shift::NONE, 2, procedure, &w.done())
 }
 
 fn call_1(s: &Service, procedure: u16, args: impl FnOnce(&mut Writer)) -> Outcome {
     let mut w = Writer::default();
     args(&mut w);
-    s.call(1, procedure, &w.done())
+    s.call(Shift::NONE, 1, procedure, &w.done())
 }
 
 fn returned(o: Outcome) -> Vec<u8> {
@@ -173,7 +173,7 @@ fn submit_numbers_versions_and_locations_answer_as_adobe2_says() {
     let r = returned(call(&s, 17, |_| {}));
     let mut r = Reader::new(&r);
     assert_eq!((r.word().unwrap(), r.string().unwrap()), (1, "Personnel Records".to_string()));
-    assert_eq!(s.call(3, 12, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }));
+    assert_eq!(s.call(Shift::NONE, 3, 12, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }));
 }
 
 #[test]
@@ -388,7 +388,7 @@ fn xde_5s_tools_are_answered_at_version_1_in_their_own_layouts() {
     }), Outcome::Abort { error: problem::UNKNOWN_SYSTEM, args: Vec::new() });
     // It changes no system over the network.
     for procedure in [10, 11, 13, 15, 19, 20, 23] {
-        assert_eq!(s.call(1, procedure, &[]), Outcome::Reject(Reject::NoSuchProcedure), "{procedure}");
+        assert_eq!(s.call(Shift::NONE, 1, procedure, &[]), Outcome::Reject(Reject::NoSuchProcedure), "{procedure}");
     }
 }
 

@@ -27,11 +27,11 @@ fn boot_list_files_coexist_with_folder_files_and_resolve_versions() {
         BootFile::parse("xns 10 missing").unwrap(),
         BootFile::parse(&format!("pup 201 {}", dir.join("New.boot!1").display())).unwrap(),
     ];
-    let b = Boot3::new(1, Some(dir.clone()), &files, FileStore::new(vec![share]), 0);
+    let b = Boot3::new(1, Some(dir.clone()), &files, FileStore::new(vec![share]), 0, Box::new(|_| Shift::NONE));
     assert_eq!(b.file(0o10), Some(vec![0x0102]));
     assert_eq!(b.file(0o200), Some(vec![0x0708]), "the newest version of a boot list file");
     assert_eq!(b.file(0o201), Some(vec![0x0506]));
-    let names: Vec<u8> = b.directory().into_iter().flatten().flat_map(u16::to_be_bytes).collect();
+    let names: Vec<u8> = b.directory(Shift::NONE).into_iter().flatten().flat_map(u16::to_be_bytes).collect();
     let names = String::from_utf8_lossy(&names);
     assert!(names.contains("NetExec.boot") && names.contains("New.boot"));
     assert!(!names.contains("Old.boot") && !names.contains("!1"), "the boot list's entry replaces the folder's");
@@ -44,7 +44,7 @@ fn microcode_goes_out_in_paced_3n_word_answers_after_its_first_256_words() {
     // Boot file 3000b + 5: 256 words of header, then 300 words.
     let words: Vec<u8> = (0..556u16).flat_map(u16::to_be_bytes).collect();
     std::fs::write(dir.join("3005.eb"), words).unwrap();
-    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0);
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0, Box::new(|_| Shift::NONE));
     assert!(b.receive(&request(MICROCODE_REQUEST, MISC_SOCKET, [7, 5]), 0));
     let mut answers = Vec::new();
     let mut now = 0;
@@ -70,7 +70,7 @@ fn microcode_goes_out_in_paced_3n_word_answers_after_its_first_256_words() {
 fn eftp_sends_each_packet_after_the_last_is_acknowledged_and_resends_when_it_is_not() {
     let dir = folder("eftp");
     std::fs::write(dir.join("10.boot"), vec![9u8; 600]).unwrap();
-    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0);
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0, Box::new(|_| Shift::NONE));
     assert!(b.receive(&request(BOOT_FILE_REQUEST, MISC_SOCKET, [0, 0o10]), 0));
     assert_eq!(b.poll(EFTP_TURNAROUND_NS - 1), None, "a turnaround before the first packet");
     let first = b.poll(EFTP_TURNAROUND_NS).unwrap();
@@ -99,7 +99,7 @@ fn machines_that_boot_at_the_same_moment_each_get_their_whole_file() {
     std::fs::write(dir.join("10.boot"), vec![9u8; 1200]).unwrap();
     std::fs::write(dir.join("11.boot"), vec![8u8; 2000]).unwrap();
     std::fs::write(dir.join("3005.eb"), vec![7u8; 512 + 4 * 2 * CHUNK]).unwrap();
-    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0);
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0, Box::new(|_| Shift::NONE));
     let ask = |from: u16, ptype, n| {
         let mut f = request(ptype, MISC_SOCKET, [0, n]);
         f[0] = (1 << 8) | from;
@@ -308,5 +308,19 @@ fn local_link_bridges_ether3_beef_frames_only_when_pup_is_enabled() {
     let mut quiet = crate::LocalLink::shared(xns_only, 0);
     quiet.send(&make_req(0o206, 9, 4, &[]));
     assert!(quiet.wait(std::time::Duration::from_millis(80)).is_none(), "XNS-only link must ignore 0xBEEF");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn the_boot_directory_has_its_dates_by_the_askers_clock() {
+    let dir = folder("dates");
+    std::fs::write(dir.join("BootDirectory"), "10 NetExec.boot\n").unwrap();
+    std::fs::write(dir.join("10.boot"), [1, 2]).unwrap();
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0, Box::new(|host| if host == 0o105 { Shift::seconds(-86_400) } else { Shift::NONE }));
+    let real = b.directory(Shift::NONE)[0].clone();
+    assert!(b.receive(&request(BOOT_DIRECTORY_REQUEST, MISC_SOCKET, [0, 1]), 0));
+    let reply = b.poll(2_000_000).expect("a boot directory reply");
+    let time = |w: &[u16]| u32::from(w[1]) << 16 | u32::from(w[2]);
+    assert_eq!(time(&reply[12..]), time(&real) - 86_400);
     std::fs::remove_dir_all(dir).unwrap();
 }

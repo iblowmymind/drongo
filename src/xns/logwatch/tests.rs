@@ -111,14 +111,14 @@ fn returned(o: Outcome) -> Vec<u8> {
 
 /// StartWatcher from `from`: [status, id].
 fn start(s: &Served, from: Addr, log: u16, kind: u16, pages: u16, mail: bool) -> (u16, u32) {
-    let r = returned(call(s, Some(from), mail, 1, START_WATCHER, &start_args(log, kind, pages)));
+    let r = returned(call(s, Some(from), Shift::NONE, mail, 1, START_WATCHER, &start_args(log, kind, pages)));
     assert_eq!(r.len(), 6, "an enumeration and a LONG");
     let mut r = Reader::new(&r);
     (r.word().unwrap(), r.long().unwrap())
 }
 
 fn stop(s: &Served, from: Addr, kind: u16, id: u32) {
-    assert_eq!(call(s, Some(from), false, 1, STOP_WATCHER, &Writer::default().word(kind).long(id).done()), Outcome::Return(Vec::new()), "no results");
+    assert_eq!(call(s, Some(from), Shift::NONE, false, 1, STOP_WATCHER, &Writer::default().word(kind).long(id).done()), Outcome::Return(Vec::new()), "no results");
 }
 
 fn words(r: &[u8]) -> Vec<u16> {
@@ -129,13 +129,13 @@ fn words(r: &[u8]) -> Vec<u16> {
 fn versions_0_and_1_take_procedures_1_to_6_and_charscallback_is_refused_here() {
     let f = Fake::new();
     let s = f.served();
-    assert_eq!(call(&s, Some(ws(1)), false, 2, CHECK_MY_ADDR, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 1 }));
+    assert_eq!(call(&s, Some(ws(1)), Shift::NONE, false, 2, CHECK_MY_ADDR, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 1 }));
     for p in [0, 7, 8] {
-        assert_eq!(call(&s, Some(ws(1)), false, 1, p, &[]), Outcome::Reject(Reject::NoSuchProcedure), "procedure {p}");
+        assert_eq!(call(&s, Some(ws(1)), Shift::NONE, false, 1, p, &[]), Outcome::Reject(Reject::NoSuchProcedure), "procedure {p}");
     }
-    assert_eq!(call(&s, Some(ws(1)), false, 0, CHECK_MY_ADDR, &[]), Outcome::Return(vec![0, 0, 0, 0]), "version 0 is the same");
+    assert_eq!(call(&s, Some(ws(1)), Shift::NONE, false, 0, CHECK_MY_ADDR, &[]), Outcome::Return(vec![0, 0, 0, 0]), "version 0 is the same");
     let back = chars_args(7, b"hi", true);
-    assert_eq!(call(&s, Some(ws(1)), false, 1, CHARS_CALL_BACK, &back), Outcome::Abort { error: NOT_WATCHING, args: Vec::new() }, "a server that watches nothing: remote error 0");
+    assert_eq!(call(&s, Some(ws(1)), Shift::NONE, false, 1, CHARS_CALL_BACK, &back), Outcome::Abort { error: NOT_WATCHING, args: Vec::new() }, "a server that watches nothing: remote error 0");
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn startwatcher_answers_5_for_a_log_that_is_not_here() {
     assert_eq!(start(&s, ws(1), EVERY_LOG, TEXT, 0, true).0, NO_SUCH_LOG, "every log only for characters");
     assert_eq!(start(&s, ws(1), EVERY_LOG, CHARACTERS, 0, true).0, DONE);
     assert_eq!(f.w.list().len(), 2, "only the two that were here");
-    assert_eq!(call(&s, Some(ws(1)), true, 1, START_WATCHER, &start_args(1, 0, 0)[..10]), Outcome::Reject(Reject::InvalidArguments), "without pages");
+    assert_eq!(call(&s, Some(ws(1)), Shift::NONE, true, 1, START_WATCHER, &start_args(1, 0, 0)[..10]), Outcome::Reject(Reject::InvalidArguments), "without pages");
 }
 
 #[test]
@@ -184,7 +184,7 @@ fn a_text_watcher_writes_obsv_started_in_its_log_and_a_character_watcher_does_no
 fn checkmyaddr_says_whether_the_calling_host_has_a_character_watcher_and_one_of_another_kind() {
     let f = Fake::new();
     let s = f.served();
-    let check = |from| returned(call(&s, Some(from), false, 1, CHECK_MY_ADDR, &[]));
+    let check = |from| returned(call(&s, Some(from), Shift::NONE, false, 1, CHECK_MY_ADDR, &[]));
     assert_eq!(check(ws(1)), [0, 0, 0, 0]);
     start(&s, ws(1), CH, TEXT, 0, false);
     assert_eq!(check(ws(1)), [0, 0, 0, 1], "text: the second");
@@ -213,15 +213,15 @@ fn stopwatcher_takes_the_calling_hosts_watcher_of_that_kind_and_id() {
     stop(&s, ws(1), CHARACTERS, chars);
     assert!(f.w.list().is_empty());
     assert_eq!(f.messages(CH_SOURCE).len(), 2, "a character watcher writes nothing");
-    assert_eq!(call(&s, Some(ws(1)), false, 1, STOP_WATCHER, &[0, 0, 0, 1]), Outcome::Reject(Reject::InvalidArguments));
+    assert_eq!(call(&s, Some(ws(1)), Shift::NONE, false, 1, STOP_WATCHER, &[0, 0, 0, 1]), Outcome::Reject(Reject::InvalidArguments));
 }
 
 #[test]
 fn checklogging_and_setlogging_turn_a_logs_lines_off_and_on() {
     let f = Fake::new();
     let s = f.served();
-    let check = |log| words(&returned(call(&s, Some(ws(1)), false, 1, CHECK_LOGGING, &logging_args(log, false))));
-    let set = |log, on| words(&returned(call(&s, Some(ws(1)), false, 1, SET_LOGGING, &logging_args(log, on))));
+    let check = |log| words(&returned(call(&s, Some(ws(1)), Shift::NONE, false, 1, CHECK_LOGGING, &logging_args(log, false))));
+    let set = |log, on| words(&returned(call(&s, Some(ws(1)), Shift::NONE, false, 1, SET_LOGGING, &logging_args(log, on))));
     assert_eq!(check(CH), [DONE, 1, 0], "on when the server starts");
     assert_eq!(set(CH, false), [DONE, 0, 0]);
     assert_eq!(check(CH), [DONE, 0, 0]);
@@ -241,11 +241,11 @@ fn checklogging_and_setlogging_turn_a_logs_lines_off_and_on() {
     assert!(f.w.keeps("Mail Service"), "a log not here is not turned off");
     // Services 11.2 describes these arguments as 8 words.
     let eight = auth(&mut Writer::default()).word(CH).bool(false).word(0).done();
-    assert_eq!(words(&returned(call(&s, Some(ws(1)), false, 1, SET_LOGGING, &eight))), [DONE, 0, 0]);
+    assert_eq!(words(&returned(call(&s, Some(ws(1)), Shift::NONE, false, 1, SET_LOGGING, &eight))), [DONE, 0, 0]);
     assert!(!f.w.keeps(CH_SOURCE));
     let short = auth(&mut Writer::default()).word(CH).done();
-    assert_eq!(call(&s, Some(ws(1)), false, 1, SET_LOGGING, &short), Outcome::Reject(Reject::InvalidArguments), "SetLogging needs its BOOLEAN");
-    assert_eq!(words(&returned(call(&s, Some(ws(1)), false, 1, CHECK_LOGGING, &short))), [DONE, 0, 0], "CheckLogging does not");
+    assert_eq!(call(&s, Some(ws(1)), Shift::NONE, false, 1, SET_LOGGING, &short), Outcome::Reject(Reject::InvalidArguments), "SetLogging needs its BOOLEAN");
+    assert_eq!(words(&returned(call(&s, Some(ws(1)), Shift::NONE, false, 1, CHECK_LOGGING, &short))), [DONE, 0, 0], "CheckLogging does not");
 }
 
 fn line(id: i64, time: i64, source: &str, message: &str) -> Line {
@@ -509,4 +509,17 @@ fn the_server_serves_logwatch_and_turning_a_logs_logging_off_keeps_its_lines_out
     assert_eq!(on, Outcome::Return(vec![0; 6]));
     a.log(CH_SOURCE, "while on");
     assert!(log_has(&a, CH_SOURCE, "while on"));
+}
+
+#[test]
+fn a_watcher_with_a_clock_offset_gets_the_log_by_its_own_clock() {
+    let f = Fake::new();
+    let s = f.served();
+    let r = returned(call(&s, Some(ws(1)), Shift::seconds(3600), false, 1, START_WATCHER, &start_args(CH, TEXT, 0)));
+    assert_eq!(words(&r)[0], 0);
+    let mut sender = f.sender();
+    f.log(CH_SOURCE, "after");
+    assert_eq!(sender.round(), Round::Sent);
+    let text = String::from_utf8_lossy(&f.called()[0].4).into_owned();
+    assert!(text.ends_with("11:00:00  after\r"), "{text}");
 }

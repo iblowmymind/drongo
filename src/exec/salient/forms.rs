@@ -7,6 +7,7 @@ use super::super::{format, Command, Session};
 use super::{about::about, needs};
 use crate::catalog::Service;
 use crate::chs::workstation::Workaround;
+use crate::time::ClockOffset;
 use crate::chs::{item_string, property, Name};
 use crate::mail::backup::Automatic;
 use crate::mail::registration::servers_of;
@@ -515,6 +516,7 @@ fn clearinghouse(s: &Session, words: &str) -> Option<Form> {
                 .add("Processor Number", Kind::Host { default: at.map(|a| a.1).or(is.processor) }, &["Processor Number"])
                 .add("Description", text(0, 100, &description(s, named.as_ref(), property::WORKSTATION)), &["Description"])
                 .add("Workarounds", ticks(&names, &on), &names)
+                .add("Offset from the server's clock", text(1, 60, &is.clock.map_or(ClockOffset::Y2K, |c| c.offset).to_string()), &[super::super::chs::OFFSET_PROMPT])
                 .confirm("Confirm changing Workstation")
         }),
         "Delete" => f.add("Name", name(), &["Name"]).confirm("Confirm deleting Object"),

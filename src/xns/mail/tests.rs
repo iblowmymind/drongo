@@ -76,7 +76,7 @@ fn begin_post(s: &Arc<Service>, to: &[&str], post_anyway: bool) -> Outcome {
 }
 
 /// PostOneBodyPart.
-fn post_part(s: &Arc<Service>, sess: &[u8], kind: u32, data: &[u8]) -> Outcome {
+pub(super) fn post_part(s: &Arc<Service>, sess: &[u8], kind: u32, data: &[u8]) -> Outcome {
     let mut w = Writer::default();
     w.bytes(sess).long(kind).word(1);
     match s.call_transport(5, 8, &w.done()) {
@@ -85,7 +85,7 @@ fn post_part(s: &Arc<Service>, sess: &[u8], kind: u32, data: &[u8]) -> Outcome {
     }
 }
 
-fn end_post(s: &Arc<Service>, sess: &[u8], abort: bool) -> Outcome {
+pub(super) fn end_post(s: &Arc<Service>, sess: &[u8], abort: bool) -> Outcome {
     let mut w = Writer::default();
     w.bytes(sess).bool(abort);
     s.call_transport(5, 9, &w.done())
@@ -98,7 +98,7 @@ fn post_hello(s: &Arc<Service>, to: &[&str]) {
     returned(end_post(s, &sess, false));
 }
 
-fn session_of(b: &[u8]) -> Vec<u8> {
+pub(super) fn session_of(b: &[u8]) -> Vec<u8> {
     let mut w = Writer::default();
     w.bytes(&b[..4]).word(0);
     w.done()

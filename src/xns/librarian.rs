@@ -34,6 +34,7 @@ use super::authentication::{self, Agent, Credentials};
 use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
 use crate::chs::{property, Name};
+use crate::time::Shift;
 use crate::librarian::{Store, CHANGE_TIME, CHECK_OUT_USER};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -162,6 +163,16 @@ struct Property {
 impl Property {
     fn tag(&self) -> u16 {
         Reader::new(&self.choice).word().unwrap_or_default()
+    }
+
+    /// As a caller whose clock is `clock` from the server's is told it:
+    /// ChangeTime is the one time the Librarian knows for one.
+    fn for_clock(self, clock: Shift) -> Property {
+        let mut r = Reader::new(&self.choice);
+        match (self.atom, r.word(), r.long()) {
+            (CHANGE_TIME, Ok(1), Ok(t)) => Property::long(CHANGE_TIME, clock.out(t)),
+            _ => self,
+        }
     }
 
     /// As version 1 has it (LibBCImpl entry 26): CheckOutUser a STRING,
@@ -340,29 +351,36 @@ enum After {
     LetGo,
 }
 
+#[derive(Clone)]
 pub struct Service {
     store: Arc<Store>,
     dir: Arc<Directory>,
     trace: Trace,
-    sessions: Mutex<Vec<Option<Open>>>,
+    sessions: Arc<Mutex<Vec<Option<Open>>>>,
     /// This run of the server: a session from an earlier run is refused.
     instance: u16,
-    next_stamp: Mutex<u16>,
+    next_stamp: Arc<Mutex<u16>>,
 }
 
 fn abort(code: u16) -> Outcome {
     Outcome::Abort { error: code, args: Vec::new() }
 }
 
-/// The XNS time now (seconds since 1901), for ChangeTime.
+/// The XNS time now (seconds since 1901) by the server's clock, for the
+/// ChangeTime it keeps.
 fn xns_now(dir: &Directory) -> u32 {
-    (crate::store::now_unix() + dir.clock_offset + super::filing::tree::XEROX_EPOCH) as u32
+    (dir.server_now() + super::filing::tree::XEROX_EPOCH) as u32
 }
 
 impl Service {
     pub fn new(store: Arc<Store>, dir: Arc<Directory>, trace: Trace) -> Service {
         let t = crate::store::now_unix() as u16;
-        Service { store, dir, trace, sessions: Mutex::new((0..MAX_SESSIONS).map(|_| None).collect()), instance: t | 1, next_stamp: Mutex::new(t.rotate_left(7) | 1) }
+        Service { store, dir, trace, sessions: Arc::new(Mutex::new((0..MAX_SESSIONS).map(|_| None).collect())), instance: t | 1, next_stamp: Arc::new(Mutex::new(t.rotate_left(7) | 1)) }
+    }
+
+    /// This, for the caller `dir` is for.
+    pub fn for_caller(&self, dir: &Arc<Directory>) -> Service {
+        Service { dir: dir.clone(), ..self.clone() }
     }
 
     pub fn call(&self, version: u16, procedure: u16, args: &[u8]) -> Outcome {
@@ -451,6 +469,7 @@ impl Service {
                                 Version::One => ps.into_iter().map(Property::in_version_1).collect::<Result<Vec<_>, _>>()?,
                                 Version::Two => ps,
                             };
+                            let ps: Vec<Property> = ps.into_iter().map(|p| p.for_clock(self.dir.shift)).collect();
                             write_list(&mut w, &ps);
                             w.bool(locked);
                             Ok(())

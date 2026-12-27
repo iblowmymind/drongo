@@ -50,6 +50,7 @@ use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
 use super::idp::Addr;
 use super::Directory;
 use crate::chs::Name;
+use crate::time::Shift;
 use crate::esr::{Failed, Problem, Recipient, Store};
 
 pub const REGISTRATION: u32 = 139;
@@ -300,8 +301,9 @@ impl IrsChange {
     }
 }
 
-/// Answer a program 140 call from `from`: an IRS change goes to `events`.
-pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+/// Answer a program 140 call from `from`, whose clock is `clock` from this
+/// server's: an IRS change goes to `events`.
+pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, clock: Shift, version: u16, procedure: u16, args: &[u8]) -> Outcome {
     if version != VERSION {
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
     }
@@ -317,7 +319,8 @@ pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, version: u
         (_, IRS_PHONELINE_CHANGE) => {}
         _ => return refuse(NotifyProblem::NoSuchEventType),
     }
-    let Ok(change) = IrsChange::read(&report.data) else { return refuse(NotifyProblem::Unreadable) };
+    let Ok(mut change) = IrsChange::read(&report.data) else { return refuse(NotifyProblem::Unreadable) };
+    change.time = clock.back(change.time);
     let (long, short) = change.lines();
     match events {
         Some(e) if e.event_notice(from, &long, &short) => Outcome::Return(Vec::new()),

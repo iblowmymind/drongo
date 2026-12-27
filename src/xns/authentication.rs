@@ -197,9 +197,10 @@ impl Credentials {
     }
 }
 
-/// The server's clock in XNS time (seconds since 1901).
+/// The caller's clock in XNS time (seconds since 1901): the one its
+/// verifiers are by, and its credentials end by.
 fn now(dir: &Directory) -> i64 {
-    crate::store::now_unix() + dir.clock_offset + crate::xns::filing::tree::XEROX_EPOCH
+    dir.now() + crate::xns::filing::tree::XEROX_EPOCH
 }
 
 /// Check credentials: who is calling, or why not.

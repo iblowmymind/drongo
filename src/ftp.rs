@@ -3,7 +3,8 @@
 
 use super::bsp::{Closed, Conn, Token};
 use super::services::LogLine;
-use super::store::{now_unix, ftp_date, pup_time, Entry, FileStore, Request};
+use super::store::{now_unix, ftp_date, pup_time, shifted_date, Entry, FileStore, Request};
+use super::time::Shift;
 use super::xns::courier::FileSource;
 use super::xns::spool::Spool;
 use super::{Pup, PupNet};
@@ -72,15 +73,16 @@ fn quote(v: &str) -> String {
     v.chars().flat_map(|c| if "()'".contains(c) { vec!['\'', c] } else { vec![c] }).collect()
 }
 
-pub(crate) fn plist_for(e: &Entry, desired: &[String]) -> Vec<u8> {
+pub(crate) fn plist_for(e: &Entry, desired: &[String], clock: Shift) -> Vec<u8> {
+    let date = shifted_date(&e.date, clock);
     let items: Vec<(&str, String)> = vec![
         ("Server-Filename", e.full()),
         ("Directory", e.dirs.join(">")),
         ("Name-Body", e.name.clone()),
         ("Version", e.version.to_string()),
-        ("Creation-Date", e.date.clone()),
-        ("Write-Date", e.date.clone()),
-        ("Read-Date", e.date.clone()),
+        ("Creation-Date", date.clone()),
+        ("Write-Date", date.clone()),
+        ("Read-Date", date),
         ("Type", e.file_type().to_string()),
         ("Byte-Size", "8".into()),
         ("Size", e.size.to_string()),
@@ -203,7 +205,7 @@ impl Ftp {
             M_NEW_ENUMERATE => {
                 c.mark(M_HERE_IS_PLIST)?;
                 for f in &files {
-                    c.write(&plist_for(f, &desired))?;
+                    c.write(&plist_for(f, &desired, c.clock()))?;
                 }
                 c.mark(M_EOC)?;
                 c.flush()
@@ -211,7 +213,7 @@ impl Ftp {
             M_ENUMERATE => {
                 for f in &files {
                     c.mark(M_HERE_IS_PLIST)?;
-                    c.write(&plist_for(f, &desired))?;
+                    c.write(&plist_for(f, &desired, c.clock()))?;
                 }
                 c.mark(M_EOC)?;
                 c.flush()
@@ -219,7 +221,7 @@ impl Ftp {
             M_DELETE => {
                 for f in &files {
                     c.mark(M_HERE_IS_PLIST)?;
-                    c.write(&plist_for(f, &[]))?;
+                    c.write(&plist_for(f, &[], c.clock()))?;
                     c.mark(M_EOC)?;
                     c.flush()?;
                     let m = read_mark(c)?;
@@ -240,7 +242,7 @@ impl Ftp {
             _ => {
                 for f in &files {
                     c.mark(M_HERE_IS_PLIST)?;
-                    c.write(&plist_for(f, &[]))?;
+                    c.write(&plist_for(f, &[], c.clock()))?;
                     c.mark(M_EOC)?;
                     c.flush()?;
                     let m = read_mark(c)?;
@@ -284,13 +286,13 @@ impl Ftp {
             send_cmd(c, M_NO, R_ACCESS_DENIED, "Access denied", true)?;
             return c.flush();
         };
-        entry.date = prop(pl, "creation-date").map(str::to_string).unwrap_or_else(|| ftp_date(now_unix() + self.clock_offset));
+        entry.date = prop(pl, "creation-date").map(|d| shifted_date(d, c.clock().undone())).unwrap_or_else(|| ftp_date(now_unix() + self.clock_offset));
         entry.author = prop(pl, "user-name").unwrap_or("Unknown").to_string();
         let ftype = prop(pl, "type").unwrap_or("Binary");
         entry.ftype = Some(if ftype.eq_ignore_ascii_case("text") { "Text" } else { "Binary" });
         if mark == M_NEW_STORE {
             c.mark(M_HERE_IS_PLIST)?;
-            c.write(&plist_for(&entry, &[]))?;
+            c.write(&plist_for(&entry, &[], c.clock()))?;
         } else {
             c.mark(M_YES)?;
             c.write(b"\0Ready")?;
@@ -335,7 +337,7 @@ pub fn lookup_file(net: &Arc<PupNet>, host: u8, store: Arc<FileStore>, server: O
         if hits.len() == 1 {
             let f = &hits[0];
             let mut d = (f.version as u16).to_be_bytes().to_vec();
-            d.extend_from_slice(&pup_time(&f.date).to_be_bytes());
+            d.extend_from_slice(&net2.clock_of(p.src.host).out(pup_time(&f.date)).to_be_bytes());
             d.extend_from_slice(&(f.size as u32).to_be_bytes());
             net2.send(0o201, p.id, p.src, host, 0o61, &d);
         } else {

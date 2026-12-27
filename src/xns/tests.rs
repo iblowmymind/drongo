@@ -33,6 +33,7 @@ fn network() -> (crate::PupNet, std::sync::mpsc::Receiver<Vec<u8>>) {
         logger: None,
         router: None,
         zone: None,
+        directory: None,
         stats: None,
         wire3: std::sync::Mutex::default(),
     };
@@ -461,7 +462,7 @@ fn only_print_jobs_from_a_workstation_with_fix_color_canvas_are_printed_so() {
     let name = Name::new("Windows PC", "Dunnock", "Xerox");
     add_workstation(db, &name, "").unwrap();
     let windows = [2, 0, 0xaa, 0, 0x12, 0x34];
-    let entry = chs::workstation::Workstation { processor: Some(windows), workarounds: vec![Workaround::FixColorCanvas] };
+    let entry = chs::workstation::Workstation { processor: Some(windows), workarounds: vec![Workaround::FixColorCanvas], clock: None };
     db.set_workstation(&name, [0, 0, 0, 1], &entry).unwrap();
     // Print [immediate source, no attributes, no options].
     let call = Call { tid: 0, program: printing::PROGRAM, version: printing::VERSION, procedure: 0, args: Writer::default().word(1).word(0).word(0).done() };

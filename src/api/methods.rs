@@ -4,6 +4,7 @@
 use super::caller::{Caller, Person, Scope};
 use crate::catalog::Service;
 use crate::chs::workstation::{Workaround, Workstation};
+use crate::time::ClockOffset;
 use crate::chs::{self, property, Name};
 use crate::exec::format;
 use crate::prefix::profile::{self, format_processor, Kind};
@@ -303,8 +304,8 @@ pub static METHODS: &[Method] = &[
     did("sms.server.remove", Scope::Admin, told::REMOVE, "monitored server {name}", "Stop monitoring a server, as Remove Monitored Server {name} -> {warning}.", sms::sms_server_remove),
     did("sms.server.rate", Scope::Admin, told::CHANGE, "the sampling rate of {name} to {rate} minutes", "Change a monitored server's sampling rate {name, rate (minutes, 1-1440)}.", sms::sms_server_rate),
     did("sms.server.verify", Scope::Operate, told::CHECK, "the monitored servers[: {name}]", "Poll a monitored server now and register with it again, or every one with no name, while the Server Monitor is started {name?} -> [{name, result}].", sms::sms_server_verify),
-    m("chs.workstation", Scope::Read, "A workstation's processor number and workarounds {name}.", chs_workstation),
-    did("chs.workstation.set", Scope::Admin, told::CHANGE, "workstation {name}", "Set a workstation's processor number and workarounds {name, processor?, workarounds?: [name]}; one left out stays, a null processor removes it.", chs_workstation_set),
+    m("chs.workstation", Scope::Read, "A workstation's processor number, workarounds and clock offset from the server's (null without the Clock Offset workaround) {name}.", chs_workstation),
+    did("chs.workstation.set", Scope::Admin, told::CHANGE, "workstation {name}", "Set a workstation's processor number and workarounds {name, processor?, workarounds?: [name], clockOffset?: how far its clock is from the server's with the Clock Offset workaround (\"-28y\", \"+1mo -2d 3h\"; units y mo d h m s)}; one left out stays, a null processor removes it.", chs_workstation_set),
     m("chs.workarounds", Scope::Read, "The names of the workarounds a workstation can have.", chs_workarounds),
     did("sms.notification.add", Scope::Admin, told::ADD, "{user} to those told about {server}", "Tell a user when a monitored server goes up or down {server, user, workstation?}.", sms::sms_notification_add),
     did("sms.notification.remove", Scope::Admin, told::REMOVE, "{user} from those told about {server}", "Stop telling a user about a monitored server {server, user}.", sms::sms_notification_remove),
@@ -755,7 +756,7 @@ fn chs_workstation_add(c: &Call) -> Result<Value, Fault> {
     let db = &c.server.chs;
     let n = crate::xns::add_workstation(db, &c.name("name")?, c.text_or("description", "")?).map_err(|e| ch(&e))?;
     if processor.is_some() {
-        db.set_workstation(&n, c.server.here().net, &Workstation { processor, workarounds: Vec::new() }).map_err(|e| ch(&e))?;
+        db.set_workstation(&n, c.server.here().net, &Workstation { processor, ..Workstation::default() }).map_err(|e| ch(&e))?;
     }
     done(Ok(n))
 }
@@ -769,6 +770,7 @@ fn chs_workstation(c: &Call) -> Result<Value, Fault> {
     Ok(json!({
         "processor": w.processor.map(format_processor),
         "workarounds": w.workarounds.iter().map(|w| w.name()).collect::<Vec<_>>(),
+        "clockOffset": w.clock.map(|c| c.offset.to_string()),
     }))
 }
 
@@ -785,6 +787,17 @@ fn chs_workstation_set(c: &Call) -> Result<Value, Fault> {
     }
     if w.processor.is_none() && !w.workarounds.is_empty() {
         return Err(bad("A workstation with workarounds needs its processor number."));
+    }
+    if w.workarounds.contains(&Workaround::ClockOffset) {
+        if let Some(offset) = c.params.get("clockOffset").filter(|v| !v.is_null()) {
+            let offset = offset.as_str().and_then(ClockOffset::parse).ok_or_else(|| bad("\"clockOffset\" must be a clock offset, such as \"-28y\" or \"+1mo -2d 3h\""))?;
+            if !w.set_offset(offset, c.server.now()) {
+                return Err(bad("That clock offset is too large."));
+            }
+        }
+        if w.clock.is_none() {
+            return Err(bad("The Clock Offset workaround needs its \"clockOffset\"."));
+        }
     }
     done(db.set_workstation(&n, c.server.here().net, &w))
 }

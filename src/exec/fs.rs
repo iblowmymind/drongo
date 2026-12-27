@@ -882,7 +882,7 @@ fn report_disk_usage(s: &mut Session) -> Outcome {
         return refused(s, NO_RIGHTS);
     }
     let now = crate::store::now_unix();
-    let title = format!("Disk Usage Report-{}", super::format::pilot_zoneless(now));
+    let title = format!("Disk Usage Report-{}", super::format::for_clock(crate::time::Shift::NONE, || super::format::pilot_zoneless(now)));
     let usage = s.server.fs.disk_usage(&v, &pattern, min.into(), now);
     for u in &usage {
         s.indented(&format!("{}...", u.drawer))?;

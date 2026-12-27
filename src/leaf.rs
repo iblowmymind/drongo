@@ -7,6 +7,7 @@
 //! IFS declarations (`IfsLeaf.decl`) and Jeffrey Mogul's Leaf specification.
 
 use super::store::{ftp_date, now_unix, pup_time, Entry, FileStore, Request};
+use super::time::Shift;
 use super::{Pup, PupAddr, PupNet};
 use std::collections::HashMap;
 use std::io::{Seek, SeekFrom, Write};
@@ -62,6 +63,8 @@ struct Conn {
     next_handle: u16,
     handles: HashMap<u16, OpenFile>,
     last_answer: Option<(u8, Vec<u8>)>,
+    /// How far the machine's clock is from the server's.
+    clock: Shift,
 }
 
 struct OpenFile {
@@ -145,9 +148,9 @@ fn bcpl_string(out: &mut [u8], off: usize, max: usize, s: &str) {
 }
 
 /// The 2048-byte IFS leader page exposed at negative Leaf addresses.
-fn leader_page(e: &Entry) -> Vec<u8> {
+fn leader_page(e: &Entry, clock: Shift) -> Vec<u8> {
     let mut out = vec![0u8; LEADER_BYTES];
-    let t = pup_time(&e.date);
+    let t = clock.out(pup_time(&e.date));
     for off in [0, 4, 8] {
         out[off..off + 4].copy_from_slice(&t.to_be_bytes());
     }
@@ -187,9 +190,9 @@ fn parse_file_name(name: &str) -> Option<Request> {
 }
 
 impl OpenFile {
-    fn open(entry: Entry, writable: bool) -> std::io::Result<OpenFile> {
+    fn open(entry: Entry, writable: bool, clock: Shift) -> std::io::Result<OpenFile> {
         let data = std::fs::read(&entry.path)?;
-        let leader = leader_page(&entry);
+        let leader = leader_page(&entry, clock);
         Ok(OpenFile {
             entry,
             data,
@@ -348,7 +351,7 @@ impl Leaf {
             } else {
                 return Err(ERR_FILE_NOT_FOUND);
             };
-            OpenFile::open(entry, write).map_err(|_| ERR_FILE_NOT_FOUND)
+            OpenFile::open(entry, write, conn.clock).map_err(|_| ERR_FILE_NOT_FOUND)
         })();
         match opened {
             Ok(file) => {
@@ -411,7 +414,7 @@ impl Leaf {
         let Some(file) = conn.handles.get_mut(&handle) else {
             return vec![error_answer(request_op, handle, ERR_BAD_HANDLE)];
         };
-        match file.write_at(addr, &body[10..10 + requested], eof, self.now()) {
+        match file.write_at(addr, &body[10..10 + requested], eof, conn.clock.unix_out(self.now())) {
             Ok(_) => {
                 let mut out = Vec::with_capacity(12);
                 put16(&mut out, op_word(OP_WRITE, true, 12));
@@ -566,6 +569,7 @@ impl Leaf {
             conns.remove(&key);
         }
         let conn = conns.entry(key).or_default();
+        conn.clock = net.clock_of(p.src.host);
         match control {
             SEQUIN_OPEN | SEQUIN_CLOSE | SEQUIN_DATA => {
                 if send_seq == conn.recv_seq {
@@ -810,7 +814,7 @@ mod tests {
             ftype: Some("Binary"),
             share: 0,
         };
-        let l = leader_page(&e);
+        let l = leader_page(&e, Shift::NONE);
         assert_eq!(u16::from_be_bytes([l[680], l[681]]), 2);
         assert_eq!(l[636], 10);
         assert_eq!(&l[637..647], b"Shrager.pa");
@@ -818,6 +822,17 @@ mod tests {
             l[512] as usize,
             "<LISP>Lyric>LIBRARY>FILEBROWSER.LCOM!1".len()
         );
+    }
+
+    #[test]
+    fn a_leader_page_has_its_dates_by_the_machines_clock() {
+        let e = Entry { server: String::new(), dirs: vec!["LISP".into()], name: "A".into(), version: 1, path: "/nonexistent".into(), size: 0, date: "14-Jun-25 16:00:00 PDT".into(), author: String::new(), ftype: None, share: 0 };
+        let real = pup_time("14-Jun-2025 16:00:00 PDT");
+        let time = |l: &[u8], at: usize| u32::from_be_bytes(l[at..at + 4].try_into().unwrap());
+        for at in [0, 4, 8, 676] {
+            assert_eq!(time(&leader_page(&e, Shift::NONE), at), real);
+            assert_eq!(time(&leader_page(&e, Shift::seconds(-10_227 * 86_400)), at), pup_time("14-Jun-1997 16:00:00 PDT"));
+        }
     }
 
     #[test]

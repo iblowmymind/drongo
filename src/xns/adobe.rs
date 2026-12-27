@@ -35,6 +35,7 @@
 
 use super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use crate::adobe::{dependency, expand, read_field, read_fields, runs, with_nil, write_field, Field, Info, Item, Kind, Possibility, Store, System, Value, MAX_FIELDS, MAX_ITEMS, MAX_USER_FILE, NIL};
+use crate::time::Shift;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -322,7 +323,9 @@ impl Service {
         Service { store }
     }
 
-    pub fn call(&self, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    /// A call from a machine whose clock is `clock` from the server's.  The
+    /// times of an AR's fields are what its text says, and pass as they are.
+    pub fn call(&self, clock: Shift, version: u16, procedure: u16, args: &[u8]) -> Outcome {
         let (low, high) = VERSIONS;
         if !(low..=high).contains(&version) {
             return Outcome::Reject(Reject::NoSuchVersion { low, high });
@@ -332,7 +335,7 @@ impl Service {
         }
         self.store.client(true);
         let mut r = Reader::new(args);
-        let out = match self.dispatch(version, procedure, &mut r) {
+        let out = match self.dispatch(clock, version, procedure, &mut r) {
             // Version 1 has an error for each problem.
             Ok(Outcome::Abort { error: ERROR, args }) if version == 1 => Outcome::Abort { error: Reader::new(&args).word().unwrap_or(problem::OTHERS), args: Vec::new() },
             Ok(o) => o,
@@ -370,7 +373,7 @@ impl Service {
         }
     }
 
-    fn dispatch(&self, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    fn dispatch(&self, clock: Shift, version: u16, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         // GetResidentSystems is the one procedure without a target.
         if procedure == 17 {
             let systems = self.store.systems();
@@ -385,12 +388,12 @@ impl Service {
             return Ok(Outcome::Reject(Reject::NoSuchProcedure));
         }
         let target = r.string()?;
-        Ok(match self.procedure(version, procedure, &target, r)? {
+        Ok(match self.procedure(clock, version, procedure, &target, r)? {
             Ok(o) | Err(o) => o,
         })
     }
 
-    fn procedure(&self, protocol: u16, procedure: u16, target: &str, r: &mut Reader) -> Result<Result<Outcome, Outcome>, Malformed> {
+    fn procedure(&self, clock: Shift, protocol: u16, procedure: u16, target: &str, r: &mut Reader) -> Result<Result<Outcome, Outcome>, Malformed> {
         let store = &self.store;
         Ok(match procedure {
             // GetNextSubmitNumber
@@ -579,19 +582,19 @@ impl Service {
                 let which = r.word()?;
                 let t = r.long()?;
                 self.system(target).map(|s| {
-                    let clock = if t == 0 { 0 } else { (i64::from(t) - crate::xns::filing::tree::XEROX_EPOCH + crate::time::host_utc_offset()).rem_euclid(86_400) as u32 };
-                    Self::done(store.set_time(&s.name, which == 0, clock))
+                    let of_day = if t == 0 { 0 } else { (i64::from(clock.back(t)) - crate::xns::filing::tree::XEROX_EPOCH + crate::time::host_utc_offset()).rem_euclid(86_400) as u32 };
+                    Self::done(store.set_time(&s.name, which == 0, of_day))
                 })
             }
             // GetStartOrStopTime: today's time of day, as Xerox time.
             20 => {
                 let which = r.word()?;
                 self.system(target).map(|s| {
-                    let clock = if which == 0 { s.start } else { s.stop };
-                    let t = if clock == 0 { 0 } else {
+                    let of_day = if which == 0 { s.start } else { s.stop };
+                    let t = if of_day == 0 { 0 } else {
                         let now = crate::store::now_unix() + crate::time::host_utc_offset();
                         let midnight = now - now.rem_euclid(86_400);
-                        (midnight + i64::from(clock) - crate::time::host_utc_offset() + crate::xns::filing::tree::XEROX_EPOCH) as u32
+                        clock.out((midnight + i64::from(of_day) - crate::time::host_utc_offset() + crate::xns::filing::tree::XEROX_EPOCH) as u32)
                     };
                     Outcome::Return(Writer::default().long(t).done())
                 })

@@ -83,12 +83,13 @@ impl crate::xns::salient::Executives for Executives {
         server.salient.open.lock().unwrap_or_else(|p| p.into_inner()).insert(handle, Open { host: from.host, jobs, cancel: cancel.clone() });
         let line = Line { server: Arc::downgrade(&server), to: from, caller, handle };
         let list = services.clone();
+        let clock = super::format::clock();
         std::thread::Builder::new()
             .name("form executive".into())
             .spawn({
                 let server = server.clone();
                 move || {
-                    serve(&server, line, &list, rx, cancel);
+                    super::format::for_clock(clock, || serve(&server, line, &list, rx, cancel));
                     server.salient.open.lock().unwrap_or_else(|p| p.into_inner()).remove(&handle);
                 }
             })

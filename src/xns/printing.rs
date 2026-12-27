@@ -10,6 +10,7 @@ use super::courier::{Bulk, Incomplete, Malformed, Outcome, Reader, Reject, Spool
 use crate::print::interpress::CanvasPixels;
 use super::idp::{self, Addr};
 use crate::chs::Name;
+use crate::time::Shift;
 use crate::print::spooler::{Options, Printer, Priority, Spooler, Status, Submitted, Switch};
 use crate::print::Paper;
 use std::collections::HashMap;
@@ -36,12 +37,12 @@ const TRANSFER_ERROR: u16 = 12;
 /// the "XNS Printing Protocol" messages): a pending request tells whether
 /// the service is printing, one in progress its pages so far, a finished
 /// one when it finished; any other says nothing.
-fn status_message(d: &crate::print::spooler::Document, printing: bool) -> String {
+fn status_message(d: &crate::print::spooler::Document, printing: bool, clock: Shift) -> String {
     match d.status {
         Status::Pending if printing => "Service Status: started.  ".into(),
         Status::Pending => "Service Status: stopped.  ".into(),
         Status::InProgress => format!("Total Pages: {}", d.pages),
-        s if s.is_final() => format!("Completion Date: {}", crate::exec::format::local_date(d.finished)),
+        s if s.is_final() => format!("Completion Date: {}", crate::exec::format::kept_date(clock.unix_out(d.finished))),
         _ => String::new(),
     }
 }
@@ -275,19 +276,20 @@ impl Service {
         self.spooler.target(&self.printer).ok().flatten().map_or((false, true), |t| (t.staple, t.two_sided))
     }
 
-    /// A call from a machine whose color canvases come as `canvas` says.
-    pub fn call(self: &Arc<Self>, canvas: CanvasPixels, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    /// A call from a machine whose color canvases come as `canvas` says, and
+    /// whose clock is `clock` from the server's.
+    pub fn call(self: &Arc<Self>, canvas: CanvasPixels, clock: Shift, version: u16, procedure: u16, args: &[u8]) -> Outcome {
         if version != VERSION {
             return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
         }
         let mut r = Reader::new(args);
-        match self.serve(canvas, procedure, &mut r) {
+        match self.serve(canvas, clock, procedure, &mut r) {
             Ok(o) => o,
             Err(Malformed) => Outcome::Reject(Reject::InvalidArguments),
         }
     }
 
-    fn serve(self: &Arc<Self>, canvas: CanvasPixels, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    fn serve(self: &Arc<Self>, canvas: CanvasPixels, clock: Shift, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         let Ok(Some(printer)) = self.spooler.printer(&self.printer) else { return Ok(abort(SERVICE_UNAVAILABLE)) };
         Ok(match procedure {
             // Print [master, printAttributes, printOptions] -> printRequestID.
@@ -295,6 +297,8 @@ impl Service {
                 let source = r.bulk()?;
                 let Some(mut q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
                 q.options.canvas = canvas;
+                q.options.clock = clock;
+                q.options.created = q.options.created.map(|t| clock.back(t));
                 let Some(client) = Client::take(&self.clients) else { return Ok(abort(TOO_MANY_CLIENTS)) };
                 if !printer.queuing.is_started() {
                     return Ok(abort(SPOOLING_DISABLED));
@@ -361,7 +365,7 @@ impl Service {
                 let id: Vec<u16> = (0..5).map(|_| r.word()).collect::<Result<_, _>>()?;
                 let doc = if id[0] == 0x4452 { self.spooler.document(i64::from(id[3]) << 16 | i64::from(id[4])).ok().flatten() } else { None };
                 let printing = printer.printing.is_started();
-                let (status, message) = doc.map_or((Status::Unknown, String::new()), |d| (d.status, status_message(&d, printing)));
+                let (status, message) = doc.map_or((Status::Unknown, String::new()), |d| (d.status, status_message(&d, printing, clock)));
                 let mut w = Writer::default();
                 w.word(2).word(0).word(status as u16).word(1).string(&message);
                 Outcome::Return(w.done())

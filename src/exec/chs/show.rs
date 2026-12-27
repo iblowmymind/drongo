@@ -123,8 +123,10 @@ pub(super) fn show<const PROPERTY: u32>(s: &mut Session) -> Outcome {
     let Some(n) = ask_kind(s, "Name", PROPERTY)? else { return Ok(()) };
     let mut out = heading(s, &n, PROPERTY) + &authentication(s, &n);
     if PROPERTY == property::WORKSTATION {
-        for w in s.server.chs.workstation(&n).map(|w| w.workarounds).unwrap_or_default() {
-            out.push_str(&format!("Workaround: {}\n", w.name()));
+        let is = s.server.chs.workstation(&n).unwrap_or_default();
+        for w in is.workarounds {
+            let by = is.clock.filter(|_| w == Workaround::ClockOffset).map(|c| format!(" {}", c.offset)).unwrap_or_default();
+            out.push_str(&format!("Workaround: {}{by}\n", w.name()));
         }
     }
     s.term.put(&out).map_err(Stop::from)

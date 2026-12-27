@@ -10,7 +10,7 @@ use super::names;
 use super::sharing::{Opening, Program, Users};
 use super::smb::{attributes as dos, Access, Answer, Creation, Device, Entry, Fail, From, Mode, Request, Resume, Sharing};
 use super::{NetShare, Shares};
-use crate::time::HostZone;
+use crate::time::{HostZone, Shift};
 use crate::xns::filing::attributes::{long_value, Attribute, CREATED_ON, TYPE};
 use crate::xns::filing::local::Local;
 use crate::xns::filing::tree::{Child, Node, XEROX_EPOCH};
@@ -137,6 +137,8 @@ struct Found {
 }
 
 struct Session {
+    /// The PC's processor number.
+    host: [u8; 6],
     active: Active,
     /// The name the PC called the service by.
     called: String,
@@ -240,24 +242,24 @@ fn asked_for(has: u8, asked: u8) -> bool {
 }
 
 /// When a file was made, as a PC counts it: seconds since 1970 by the
-/// clock on the server's wall.
-fn pc_time(created: u32) -> u32 {
-    let unix = i64::from(created) - XEROX_EPOCH;
+/// clock on the server's wall, or by its own when that is `clock` from it.
+fn pc_time(clock: Shift, created: u32) -> u32 {
+    let unix = i64::from(clock.out(created)) - XEROX_EPOCH;
     u32::try_from(unix + HostZone::at(unix).east).unwrap_or(0)
 }
 
-fn xerox_time(pc: u32) -> Option<u32> {
+fn xerox_time(clock: Shift, pc: u32) -> Option<u32> {
     if matches!(pc, 0 | NO_TIME) {
         return None;
     }
     let wall = i64::from(pc);
     // The zone at that hour, looked for from the zone near it.
     let unix = wall - HostZone::at(wall).east;
-    u32::try_from(wall - HostZone::at(unix).east + XEROX_EPOCH).ok()
+    u32::try_from(wall - HostZone::at(unix).east + XEROX_EPOCH).ok().map(|t| clock.back(t))
 }
 
-fn time_of(c: &Child) -> u32 {
-    pc_time(super::created_on(c))
+fn time_of(clock: Shift, c: &Child) -> u32 {
+    pc_time(clock, super::created_on(c))
 }
 
 fn size_of(c: &Child) -> u32 {
@@ -340,7 +342,7 @@ impl Service {
         st.next += 1;
         let (id, now) = (st.next, crate::store::now_unix());
         let active = Active { name: call.caller, start: now, last: now };
-        st.sessions.insert(id, Session { active, called: call.called, trees: BTreeMap::new(), searches: BTreeMap::new(), last_id: 0 });
+        st.sessions.insert(id, Session { host, active, called: call.called, trees: BTreeMap::new(), searches: BTreeMap::new(), last_id: 0 });
         Some(id)
     }
 
@@ -485,7 +487,7 @@ impl Service {
         if let Some(v) = volumes.get(usize::from(place.volume)) {
             st.volumes.entry(v.to_ascii_lowercase()).or_insert_with(|| Statistics { since: st.all.since, ..Statistics::default() }).operations.count(r);
         }
-        let at = At { root: place.root.clone(), volume: place.volume, share: place.share.clone(), tree };
+        let at = At { root: place.root.clone(), volume: place.volume, share: place.share.clone(), tree, clock: self.files.clock_of(s.host) };
         // The directory of the net share may have been deleted since.
         if !matches!(r, Request::Disconnect | Request::Close { .. }) && !self.files.tree().is_dir(&at.root) {
             return Err(Fail::BadDevice);
@@ -569,7 +571,7 @@ impl Service {
                 if let (Some(n), true) = (&n, changed) {
                     self.files.written(n).map_err(failed)?;
                 }
-                if let (Some(n), Some(t)) = (&n, xerox_time(time)) {
+                if let (Some(n), Some(t)) = (&n, xerox_time(at.clock, time)) {
                     self.files.change(n, vec![Attribute { kind: CREATED_ON, value: long_value(t) }]).map_err(failed)?;
                 }
                 self.close(st, |o, _| o.by.session == by.session && o.file == file);
@@ -589,7 +591,7 @@ impl Service {
                 let Some((_, c)) = self.file(&at.root, &parts)? else {
                     return Ok(Answer::Attributes { attributes: dos::DIRECTORY, time: 0, size: 0 });
                 };
-                Ok(Answer::Attributes { attributes: dos_attributes(&c), time: time_of(&c), size: size_of(&c) })
+                Ok(Answer::Attributes { attributes: dos_attributes(&c), time: time_of(at.clock, &c), size: size_of(&c) })
             }
             Request::SetAttributes { attributes, time, path } => {
                 if attributes & (dos::DIRECTORY | dos::VOLUME) != 0 {
@@ -602,7 +604,7 @@ impl Service {
                 }
                 self.unused(st, &n)?;
                 let mut changes = vec![dos_attribute(attributes)];
-                changes.extend(xerox_time(time).map(|t| Attribute { kind: CREATED_ON, value: long_value(t) }));
+                changes.extend(xerox_time(at.clock, time).map(|t| Attribute { kind: CREATED_ON, value: long_value(t) }));
                 self.files.change(&n, changes).map_err(failed)?;
                 Ok(Answer::Done)
             }
@@ -747,7 +749,7 @@ impl Service {
             Some(file) => file,
             None => self.hold(st, at, &n, Opening { by, file: 0, access, sharing })?,
         };
-        Ok(Answer::Opened { file, attributes, time: time_of(&c), size: size_of(&c), access: granted })
+        Ok(Answer::Opened { file, attributes, time: time_of(at.clock, &c), size: size_of(&c), access: granted })
     }
 
     fn create(&self, st: &mut Inner, by: Program, at: &At, how: Creation, attributes: u8, time: u32, path: &[u8]) -> Result<Answer> {
@@ -766,7 +768,7 @@ impl Service {
         };
         let dir = self.directory(&at.root, &parts)?;
         let mut attrs = vec![dos_attribute(attributes | dos::ARCHIVE)];
-        attrs.extend(xerox_time(time).map(|t| Attribute { kind: CREATED_ON, value: long_value(t) }));
+        attrs.extend(xerox_time(at.clock, time).map(|t| Attribute { kind: CREATED_ON, value: long_value(t) }));
         let n = match self.find(&dir, &name) {
             Some(_) if how == Creation::New => return Err(Fail::Exists),
             Some((n, c)) => {
@@ -933,9 +935,9 @@ impl Service {
     /// All a search in `dir` can find: the two entries DOS has in every
     /// directory but the top one, and the files.
     fn find_all(&self, at: &At, dir: &Node) -> Vec<Found> {
-        let own = pc_time(self.files.now());
+        let own = pc_time(at.clock, self.files.now());
         let dots = [&b"."[..], b".."].into_iter().filter(|_| *dir != at.root).map(|name| Found { name: name.to_vec(), attributes: dos::DIRECTORY, time: own, size: 0 });
-        dots.chain(listed(self.files.children(dir)).into_iter().map(|(_, c, name)| Found { attributes: dos_attributes(&c), time: time_of(&c), size: size_of(&c), name })).collect()
+        dots.chain(listed(self.files.children(dir)).into_iter().map(|(_, c, name)| Found { attributes: dos_attributes(&c), time: time_of(at.clock, &c), size: size_of(&c), name })).collect()
     }
 
     /// The volume's name, as a PC lists a disk's label.
@@ -952,7 +954,7 @@ impl Service {
         }
         // Nothing comes after it: search 0 is none.
         let resume = Resume { pattern: spread(pattern), attributes: dos::VOLUME, index: 0, search: 0, client: [0; 5] };
-        Ok(Answer::Found(vec![Entry { resume, attributes: dos::VOLUME | dos::ARCHIVE, time: pc_time(self.files.now()), size: 0, name }]))
+        Ok(Answer::Found(vec![Entry { resume, attributes: dos::VOLUME | dos::ARCHIVE, time: pc_time(at.clock, self.files.now()), size: 0, name }]))
     }
 }
 
@@ -962,6 +964,8 @@ struct At {
     volume: u16,
     share: NetShare,
     tree: u16,
+    /// How far the PC's clock is from the server's.
+    clock: Shift,
 }
 
 /// A pattern as a directory entry holds a name, blanks after its parts and

@@ -397,6 +397,7 @@ const DESKTOP_RIGHTS: u8 = {
 };
 
 /// The file service.
+#[derive(Clone)]
 pub struct Service {
     /// The drawers it serves, unless `activity` follows the server's volumes.
     fixed: Arc<Tree>,
@@ -721,9 +722,37 @@ impl Service {
         Service { fixed: Arc::new(tree), dir, activity: Arc::default() }
     }
 
-    /// The time files are dated by now: the server's clock.
+    /// The time files are dated by now: the server's clock, whoever calls.
     pub fn now(&self) -> u32 {
         tree::now(self.dir.clock_offset)
+    }
+
+    /// This, for the caller `dir` is for.
+    pub fn for_caller(self: &Arc<Self>, dir: &Arc<Directory>) -> Arc<Service> {
+        if dir.shift == self.dir.shift { self.clone() } else { Arc::new(Service { dir: dir.clone(), ..Service::clone(self) }) }
+    }
+
+    /// How far the caller's clock is from the server's.
+    fn clock(&self) -> crate::time::Shift {
+        self.dir.shift
+    }
+
+    /// Attributes as a call of `version` gives them, its times by the
+    /// server's clock (see [`attrs_in`]).
+    fn given(&self, version: u16, attrs: Vec<Attribute>) -> Vec<Attribute> {
+        let mut attrs = attrs_in(version, attrs);
+        attrs.iter_mut().for_each(|a| a.shift(|t| self.dir.shift.back(t)));
+        attrs
+    }
+
+    /// A scope as a call gives it, the times it filters on by the server's
+    /// clock.
+    fn scope(&self, version: u16, r: &mut Reader) -> Result<std::result::Result<Scope, ScopeProblem>, Malformed> {
+        let mut scope = read_scope_for(version, r)?;
+        if let Ok(s) = &mut scope {
+            s.filter.shift(&|t| self.dir.shift.back(t));
+        }
+        Ok(scope)
     }
 
     /// The drawers and volumes as they are now.
@@ -1378,6 +1407,7 @@ impl Service {
     /// address (Services 11.2 NSFileCourierUtilityAImpl5 34, 36).
     fn told(&self, version: u16, session: u32, n: &Node, types: &[u32], child: Option<&Child>) -> Vec<Attribute> {
         let mut attrs = self.attributes(n, types, child);
+        attrs.iter_mut().for_each(|a| a.shift(|t| self.dir.shift.out(t)));
         if version > 4 {
             return attrs;
         }
@@ -2261,7 +2291,7 @@ impl Service {
                 let dir = read_handle(r)?;
                 let controls = read_controls(version, r)?;
                 let s = session!();
-                let attrs = attrs_in(version, if version < 4 { try_!(self.open_volume(s, attrs)) } else { attrs });
+                let attrs = self.given(version, if version < 4 { try_!(self.open_volume(s, attrs)) } else { attrs });
                 let controls = try_!(controls);
                 let base = try_!(self.handle(dir, s, true));
                 let n = try_!(self.identify(dir, &base, &attrs));
@@ -2281,7 +2311,7 @@ impl Service {
             // Create [directory, attributes, controls, session] -> file.
             4 => {
                 let dir = read_handle(r)?;
-                let attrs = sized(version, procedure, attrs_in(version, read_sequence(r)?));
+                let attrs = sized(version, procedure, self.given(version, read_sequence(r)?));
                 let controls = read_controls(version, r)?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::CREATE, &attrs));
@@ -2410,7 +2440,7 @@ impl Service {
             // ChangeAttributes [file, attributes, session].
             9 => {
                 let h = read_handle(r)?;
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = self.given(version, read_sequence(r)?);
                 let s = session!();
                 try_!(forbidden::check(forbidden::CHANGE, &attrs));
                 let n = try_!(self.handle(h, s, false));
@@ -2422,7 +2452,7 @@ impl Service {
             10 => {
                 let h = read_handle(r)?;
                 let dest = read_handle(r)?;
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = self.given(version, read_sequence(r)?);
                 let controls = read_controls(version, r)?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::COPY, &attrs));
@@ -2445,7 +2475,7 @@ impl Service {
             11 => {
                 let h = read_handle(r)?;
                 let dest = read_handle(r)?;
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = self.given(version, read_sequence(r)?);
                 let s = session!();
                 try_!(forbidden::check(forbidden::COPY, &attrs));
                 let n = try_!(self.handle(h, s, false));
@@ -2468,7 +2498,7 @@ impl Service {
             // Deserialize [directory, attributes, controls, serializedFile, session] -> file.
             12 | 16 => {
                 let dir = read_handle(r)?;
-                let attrs = sized(version, procedure, attrs_in(version, read_sequence(r)?));
+                let attrs = sized(version, procedure, self.given(version, read_sequence(r)?));
                 let controls = read_controls(version, r)?;
                 let source = r.bulk()?;
                 let s = session!();
@@ -2544,7 +2574,7 @@ impl Service {
             // FS_Replace); an aborted transfer keeps the old content.
             14 => {
                 let h = read_handle(r)?;
-                let attrs = sized(version, procedure, attrs_in(version, read_sequence(r)?));
+                let attrs = sized(version, procedure, self.given(version, read_sequence(r)?));
                 let source = r.bulk()?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::REPLACE, &attrs));
@@ -2581,7 +2611,7 @@ impl Service {
             // Find [directory, scope, controls, session] -> file.
             17 => {
                 let dir = read_handle(r)?;
-                let scope = read_scope_for(version, r)?;
+                let scope = self.scope(version, r)?;
                 let controls = read_controls(version, r)?;
                 let s = session!();
                 let controls = try_!(controls);
@@ -2600,7 +2630,7 @@ impl Service {
             18 => {
                 let dir = read_handle(r)?;
                 let types = read_types(r)?;
-                let scope = read_scope_for(version, r)?;
+                let scope = self.scope(version, r)?;
                 let sink = r.bulk()?;
                 let s = session!();
                 // SDS FS_List: read access, the sink, a directory, then the scope.

@@ -8,7 +8,7 @@ use std::sync::Arc;
 /// A context started at `started`, `now` a minute later, answering
 /// `programs`.
 fn cx(started: i64, programs: &[Exported]) -> Context<'_> {
-    Context { started, now: started + 60, programs, host: None }
+    Context { started, now: started + 60, clock: crate::time::Shift::NONE, programs, host: None }
 }
 
 /// A server with two Executives, Ann logged on to the second, the File
@@ -289,4 +289,12 @@ fn a_servers_executives_services_and_log_answer_network_management() {
         q.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().flatten().collect()
     };
     assert_eq!(logged, [("Network Management".to_string(), "Shutting down at noon".to_string())], "Show Server Log shows it");
+}
+
+#[test]
+fn a_workstation_with_a_clock_offset_is_told_the_times_by_it() {
+    let cx = Context { clock: crate::time::Shift::seconds(-86_400), ..cx(1_000_000, &[]) };
+    let Outcome::Return(r) = call(&cx, VERSION, TIMES, &[]) else { panic!("procedure 1 returns") };
+    let mut r = Reader::new(&r);
+    assert_eq!((r.long().unwrap(), r.long().unwrap()), (xerox_time(1_000_000 - 86_400), xerox_time(1_000_060 - 86_400)));
 }

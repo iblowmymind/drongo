@@ -20,6 +20,7 @@
 
 use crate::boot_service::requests::{Asker, Outcome};
 use crate::store::FileStore;
+use crate::time::Shift;
 use crate::BootFile;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -88,6 +89,9 @@ struct Eftp {
     tries: u32,
 }
 
+/// A workstation's own clock, by its Pup host number.
+pub type ClockOf = Box<dyn Fn(u8) -> Shift + Send>;
+
 pub struct Boot3 {
     pub host: u8,
     hosts: Vec<u8>,
@@ -101,6 +105,8 @@ pub struct Boot3 {
     /// Seconds the network's clock runs from the host's: boot file dates
     /// in the host's era are moved by it.
     clock_offset: i64,
+    /// How far the machine with a host number has its clock from the server's.
+    clock_of: ClockOf,
     pending: Vec<Due>,
     /// One transfer for each machine, so machines can boot together.
     eftp: BTreeMap<u8, Eftp>,
@@ -160,7 +166,7 @@ pub(crate) fn requested(frame: &[u16]) -> Option<u16> {
 impl Boot3 {
     /// The boot server for host `host`: the Pup boot files (`xns` false)
     /// of `files`, found through `store`, and those in `dir`.
-    pub fn new(host: u8, dir: Option<PathBuf>, files: &[BootFile], store: FileStore, clock_offset: i64) -> Boot3 {
+    pub fn new(host: u8, dir: Option<PathBuf>, files: &[BootFile], store: FileStore, clock_offset: i64, clock_of: ClockOf) -> Boot3 {
         let mut by_number = BTreeMap::new();
         for f in files.iter().filter(|f| !f.xns) {
             if let Ok(n) = u16::try_from(f.number) {
@@ -183,6 +189,7 @@ impl Boot3 {
             stats: Default::default(),
             on: true,
             clock_offset,
+            clock_of,
             pending: Vec::new(),
             eftp: BTreeMap::new(),
             bol,
@@ -270,7 +277,7 @@ impl Boot3 {
 
     /// The boot directory, as the replies' data: for each boot file, its
     /// number, creation date and BCPL name, at most 532 bytes a reply.
-    pub fn directory(&self) -> Vec<Vec<u16>> {
+    pub fn directory(&self, clock: Shift) -> Vec<Vec<u16>> {
         let text = self.dir.as_ref().and_then(|d| std::fs::read_to_string(d.join("BootDirectory")).ok()).unwrap_or_default();
         let mut entries: Vec<(u16, String)> = Vec::new();
         for line in text.lines() {
@@ -304,7 +311,7 @@ impl Boot3 {
             let unix = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
             // Dates already in the network's era (mirrored archives) stand.
             let shifted = unix + self.clock_offset;
-            let t = (if self.clock_offset < 0 && unix < -self.clock_offset { unix } else { shifted.max(0) } + EPOCH_1901_TO_1970) as u32;
+            let t = clock.out((if self.clock_offset < 0 && unix < -self.clock_offset { unix } else { shifted.max(0) } + EPOCH_1901_TO_1970) as u32);
             out.extend_from_slice(&[bfn, (t >> 16) as u16, t as u16]);
             let mut b = vec![name.len() as u8];
             b.extend_from_slice(name);
@@ -356,7 +363,7 @@ impl Boot3 {
                 // A directory longer than one Pup goes out as several
                 // replies, 5 ms apart; the NetExec takes every reply that
                 // comes while it listens.
-                let packets = self.directory();
+                let packets = self.directory((self.clock_of)(from));
                 for (k, data) in packets.into_iter().enumerate() {
                     let f = self.pup(src_host, dst_net, from, socket, MISC_SOCKET, BOOT_DIRECTORY_REPLY, [frame[4], frame[5]], &data);
                     self.pending.push(Due { at: now + 2_000_000 + k as u64 * 5_000_000, frame: f, eftp: false });

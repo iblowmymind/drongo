@@ -11,7 +11,8 @@ use super::{AccessProblem, Fail, Result, Service, SpaceProblem, TransferProblem}
 use crate::pcfa::{Item, EXTENDED};
 use crate::xns::courier::{FileSource, Malformed, Reader, Writer};
 use crate::xns::spool::Spool;
-use std::io::{BufRead, Write};
+use std::cell::Cell;
+use std::io::{BufRead, Read, Write};
 use std::path::Path;
 
 /// The serialized-file versions the SDS File Service writes and reads
@@ -138,7 +139,14 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     // MergeAttributeSequences): 23 is kept and stored as given.
     let kept = version.kept();
     kinds.extend(me.tree().meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k) && !kept.contains(k)));
-    let attrs: Vec<Attribute> = me.present(n, &kinds).into_iter().map(|a| carried(a, version)).collect();
+    let attrs: Vec<Attribute> = me.present(n, &kinds)
+        .into_iter()
+        .map(|a| {
+            let mut a = carried(a, version);
+            a.shift(|t| me.clock().out(t));
+            a
+        })
+        .collect();
     let attrs: Vec<Attribute> = match version {
         Version::Two => attrs.into_iter().map(to_v4).collect(),
         Version::Three => attrs,
@@ -443,6 +451,64 @@ pub fn write(it: &Item, fallback: &User) -> Vec<u8> {
     w.done()
 }
 
+/// Where each time in a serialized file's attributes is, those of the files
+/// in it too, and what it is; None if it is not one, or something follows
+/// it.
+pub fn times(r: &mut dyn BufRead) -> Option<Vec<(u64, u32)>> {
+    /// `r`, counting what is read.
+    struct Counted<'a> {
+        r: &'a mut dyn BufRead,
+        n: &'a Cell<u64>,
+    }
+    impl Read for Counted<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let n = self.r.read(buf)?;
+            self.n.set(self.n.get() + n as u64);
+            Ok(n)
+        }
+    }
+    impl BufRead for Counted<'_> {
+        fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
+            self.r.fill_buf()
+        }
+        fn consume(&mut self, n: usize) {
+            self.n.set(self.n.get() + n as u64);
+            self.r.consume(n);
+        }
+    }
+    fn node(i: &mut In, n: &Cell<u64>, found: &mut Vec<(u64, u32)>, depth: usize) -> Option<()> {
+        if depth > MAX_DEPTH {
+            return None;
+        }
+        for _ in 0..i.word().ok()? {
+            let (kind, len) = (i.long().ok()?, i.word().ok()?);
+            if len == 2 {
+                let at = n.get();
+                let value = i.long().ok()?;
+                if TIMES.contains(&kind) {
+                    found.push((at, value));
+                }
+            } else {
+                (0..len).try_for_each(|_| i.word().ok().map(drop))?;
+            }
+        }
+        i.content(&mut |_| Ok(())).ok()?;
+        i.word().ok()?;
+        (0..i.word().ok()?).try_for_each(|_| node(i, n, found, depth + 1))
+    }
+    let n = Cell::new(0);
+    let mut r = Counted { r, n: &n };
+    let mut found = Vec::new();
+    {
+        let mut i = In { r: &mut r };
+        if !matches!(i.long().ok()?, 2 | 3) {
+            return None;
+        }
+        node(&mut i, &n, &mut found, 0)?;
+    }
+    r.fill_buf().ok()?.is_empty().then_some(found)
+}
+
 /// The attributes of a serialized file itself, every one it has there.
 pub fn attributes(data: &[u8]) -> Option<Vec<Attribute>> {
     let mut rest = data.get(4..)?;
@@ -490,7 +556,8 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     if depth > MAX_DEPTH {
         return Err(bad(Malformed));
     }
-    let attrs = i.attributes().map_err(bad)?;
+    let mut attrs = i.attributes().map_err(bad)?;
+    attrs.iter_mut().for_each(|a| a.shift(|t| me.clock().back(t)));
     let attrs: Vec<Attribute> = match form {
         Version::Two => attrs.into_iter().map(from_v4).collect(),
         Version::Three => attrs,
