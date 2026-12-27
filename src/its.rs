@@ -532,9 +532,7 @@ impl<'a> Its<'a> {
     /// Set Terminal: ASCII is the only type there is without a file that
     /// describes others.
     fn set_terminal(&mut self) -> Outcome {
-        self.say("Available terminal types: ")?;
-        self.say("           1  ASCII")?;
-        self.number("Enter choice number: ", None, 1, 1)?;
+        self.choice("Available terminal types: ", &["ASCII"], "Enter choice number: ", 1)?;
         Ok(())
     }
 
@@ -569,12 +567,8 @@ impl<'a> Its<'a> {
 
     fn help(&mut self) -> Outcome {
         loop {
-            self.newline()?;
-            self.say("Available help options are:")?;
-            for (i, (title, _)) in HELP.iter().enumerate() {
-                self.say(&format!("{:>4}  {title}", i + 1))?;
-            }
-            let n = self.number("Enter choice number (or enter 0 to exit): ", None, 1, HELP.len())?;
+            let titles: Vec<&str> = HELP.iter().map(|h| h.0).collect();
+            let n = self.choice("Available help options are:", &titles, "Enter choice number (or enter 0 to exit): ", 0)?;
             let Some((_, words)) = n.checked_sub(1).and_then(|n| HELP.get(n)) else { return Ok(()) };
             self.newline()?;
             self.say(words)?;
@@ -587,15 +581,15 @@ impl<'a> Its<'a> {
 const HELP: &[(&str, &str)] = &[
     ("General information on dealing with ITS", "ITS lets you send and read mail, file and print from a terminal.\nType a command at the > prompt; type ? to see the commands you can use.\nYou need only type enough of each word to tell the command apart.\nBACKSPACE takes back a character, CTRL-W a word, CTRL-C a command."),
     ("How messages are organized", "Your messages are numbered when you log on; the numbers stay the same\nuntil you log off. Where ITS asks for message numbers, type Current, Next,\nAll, Deleted, Undeleted, * (not yet displayed), Old (displayed), a number,\na range such as 2to5, or several of these separated by commas."),
-    ("Logon, Logoff, and Quit commands", "Logon asks for your name and password, then checks your mailbox.\nLogoff ends your session and deletes the messages you marked; Quit\nlogs off and disconnects."),
-    ("Set Height, Set Width, Set Padding, and Set Terminal commands", "Set Height sets the lines on a page (0: no end), Set Width the characters\non a line (0: no limit), Set Padding the characters sent after each line\nfor hardcopy terminals. ITS keeps them in your user profile."),
+    ("Logon, Logoff and Quit commands", "Logon asks for your name and password, then checks your mailbox.\nLogoff ends your session and deletes the messages you marked; Quit\nlogs off and disconnects."),
+    ("Set Height, Set Width, Set Padding and Set Terminal commands", "Set Height sets the lines on a page (0: no end), Set Width the characters\non a line (0: no limit), Set Padding the characters sent after each line\nfor hardcopy terminals. ITS keeps them in your user profile."),
     ("Check your mail: List Mailbox and Display Message commands", "List Mailbox lists messages: number, * if not yet displayed, - if marked\nfor deletion, date, sender, subject and length. Display Message shows them."),
     ("Deleting and undeleting messages", "Delete Message marks messages for deletion; they go when you log off.\nUndelete Message takes the mark away."),
-    ("Creating messages to send: Create Message, Answer, and Forward commands", "Create Message asks for the recipients, copies, subject and text; end the\ntext with ESC. Answer replies to a message; Forward sends messages on\nwith your comment."),
-    ("Editing, displaying, or appending to a message before delivery", "Before delivery: Display shows the message, Append adds text, Edit\nchanges a field (CTRL-F finds, CTRL-W deletes a word, CTRL-R redisplays,\nESC ends), RETURN delivers it."),
+    ("Creating messages to send: Create, Answer and Forward commands", "Create Message asks for the recipients, copies, subject and text; end the\ntext with ESC. Answer replies to a message; Forward sends messages on\nwith your comment."),
+    ("Editing, Displaying, or Appending to a message before delivery", "Before delivery: Display shows the message, Append adds text, Edit\nchanges a field (CTRL-F finds, CTRL-W deletes a word, CTRL-R redisplays,\nESC ends), RETURN delivers it."),
     ("Basics about files and directories", "A pathname is (File Service:Domain:Organization)directory/directory/file.\nOnce Set Current Directory has set a directory, names are taken in it.\nA file's versions are name!1, name!2 and so on."),
-    ("Creating, editing, displaying, and copying files", "Create File asks for a name, a note and the content. Edit File, Display\nFile, Copy File, Move File and Delete File work on the highest version\n(Delete on the lowest) unless you name one."),
-    ("Creating, copying, and listing directories", "Create Directory, Copy Directory, Move Directory, Delete Directory and\nList Directory work on directories; List Directory starts with the\ncurrent one."),
+    ("Creating, Editing, Displaying and Copying files", "Create File asks for a name, a note and the content. Edit File, Display\nFile, Copy File, Move File and Delete File work on the highest version\n(Delete on the lowest) unless you name one."),
+    ("Creating, Copying and Listing directories", "Create Directory, Copy Directory, Move Directory, Delete Directory and\nList Directory work on directories; List Directory starts with the\ncurrent one."),
     ("Transfer file from terminal", "Store File and Retrieve File move files between your computer and a File\nService with XModem. Set XModem Options chooses CRC or checksum."),
     ("Basics about printing", "Set Printing Options names the Print Service and sets the banner message,\npages, copies and paper. Set Formatting Options sets how text is laid out."),
     ("Printing files", "Print File prints an Interpress or text file from a File Service."),

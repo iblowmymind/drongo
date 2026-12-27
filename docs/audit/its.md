@@ -25,7 +25,7 @@ used for what is outside the code. The guide's wording differs from the code in 
   commands.` The prompt is `> `.
 - A command's words may be shortened. SPACE or ESC completes a word, RETURN runs the command once it is the only one
   left. `?` lists what fits what was typed. A command that can't be read stays after the prompt, to be mended.
-- BACKSPACE shows `\` and the character taken back; CTRL-W the word in parentheses; CTRL-R shows the line again; CTRL-X
+- BACKSPACE or DEL shows `\` and the character taken back; CTRL-W the word in parentheses; CTRL-R shows the line again; CTRL-X
   drops it (`XXX`); CTRL-C cancels the command (` Cancelled.`). What is offered stands until something is typed over it.
 - A page is Set Height lines, then `More text? (Y/N): `. A key counts from the last page on.
 - CTRL-C stops output between lines. With flow control on, CTRL-S holds it and CTRL-Q lets it go. A line delay writes
@@ -53,7 +53,9 @@ used for what is outside the code. The guide's wording differs from the code in 
 
 ## Filing
 
-- `(File Service:Domain:Organization)dir/dir/file!version`; `'` quotes a character. Delete File takes the lowest
+- `(File Service:Domain:Organization)dir/dir/file!version`; `'` quotes a character. The current directory is shown as the
+  File Service names it, with versions, and the service's domain and organization are left out where they are the user's:
+  `(FS:)Notes!1`. A directory made again is another version. Delete File takes the lowest
   version unless one is named, the rest the highest.
 - A file is stored as text or as an 860 document, with its note.
 - XModem options: checksum or CRC, and whether an incomplete file is kept.
@@ -67,13 +69,27 @@ used for what is outside the code. The guide's wording differs from the code in 
   None, a long line runs off the page.
 - Interpress, text, 860 and Memorywriter files print. Errors that may pass are tried again every 15 seconds.
 
+## Beside the real one
+
+Services 10.0 with ITS 10.0 ran on an 8010 in Dunnock on Drongo's network, reached through an External Communication
+Service port (see [GUESTS.md](../GUESTS.md)), and the same keys were typed to it and to Drongo's ITS: logon, logoff,
+settings, help, every mail command, every file command but the transfers, Set Printing Options, Set Formatting Options
+and Print File. Both used Drongo's Clearinghouse, Mail, File and Print Services. What the two showed is now the same but
+for the version in the banner and what is listed below. The files of the two profiles have the same lines.
+
+What the code alone had not shown: an offered value and its replacement stand apart as ` | `; a list to choose from is
+shown again after a wrong answer; a yes-or-no answer ends at its twentieth character; mail is new until a logon lists
+it, and `*` until it is displayed; a message's length counts its file and its note; dates are written out
+(`Saturday, December 27, 1997 10:11 am`).
+
+XModem, Print Local File and the idle warnings were not tried there.
+
 ## Where Drongo differs, on purpose
 
-- DEL takes back a character as BACKSPACE does. ITS's help says so; its code ignores the key.
 - A text file can be edited. ITS's help says so; its code refuses.
-- ` _ ` shows that an offered value was replaced, as the guide prints it. The code writes Xerox's left arrow.
 - XModem's filler at the end of a text file is dropped.
-- The profile is written over. ITS deletes it and makes it again, which the guide's access list doesn't allow.
+- The profile is written over. ITS deletes it and makes it again, so the real one needs the right to remove files from
+  the drawer, which the guide doesn't give: without it the second logoff says `Storing user information...failed`.
 - The help texts are shorter.
 - `ASCII` is the only terminal type. ITS reads others from a terminal description file, which no source has.
 - Mail is read from this server's Mail Service only.

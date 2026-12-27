@@ -48,7 +48,7 @@ fn a_command_is_completed_from_the_start_of_each_word_and_a_wrong_one_is_kept_to
     let srv = server("commands");
     let out = run(&srv, "?\rlig\x08\x08\x08set h\r40\rset hight\x17height\r\rl\x08quit\r");
     assert!(out.contains("Type \"?\" and press RETURN to see the list of available commands.\n> ?\nPossible commands or options are: Help, Logon, Quit, Set Height, Set Width, \nSet Padding, Set Terminal, Set Flow Control\n> "), "{out}");
-    assert!(out.contains("> lig\\g\\i\\lset height\nNumber of lines per page (2 - 200, 0 for infinity): 24 _ 40\n"), "{out}");
+    assert!(out.contains("> lig\\g\\i\\lset height\nNumber of lines per page (2 - 200, 0 for infinity): 24 | 40\n"), "{out}");
     assert!(out.contains("> set hight(hight)height\nNumber of lines per page (2 - 200, 0 for infinity): 40\n"), "{out}");
     let out = run(&srv, "logoff\r\x17quit\r");
     assert!(out.contains("> logoff - This command or option is not available.\n Type \"?\" for help.\n> logoff"), "{out}");
@@ -74,14 +74,62 @@ fn message_sets_take_words_ranges_and_lists_as_its_10_reads_them() {
 fn a_message_is_sent_listed_shown_and_deleted_at_logoff() {
     let srv = server("mail");
     let out = run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin, Nobody\r\rLunch\rAt noon?\x1b\r\ry\rquit\r");
-    assert!(out.contains("Your password: ******\nChecking your mailbox... Your mailbox is empty.\n> create message\nTo: Ann Admin, Nobody\nCopies: \nSubject: Lunch\nText (press ESC to terminate): At noon?\n(Display, Append, Edit, Help, or RETURN to Deliver): \nSend as (Xerox 860, Mail Note, Text): Mail Note\nParsing...sending...\nInvalid recipient(s) found.\nCould not find mailboxes for these name(s): Nobody\nDeliver anyway? (Y/N): y\n...retrying...sending...message sent.\n"), "{out}");
+    assert!(out.contains("Your password: ******\nChecking your mailbox...Your mailbox is empty.\n> create message\nTo: Ann Admin, Nobody\nCopies: \nSubject: Lunch\nText (press ESC to terminate): At noon?\n(Display, Append, Edit, Help, or RETURN to Deliver): \nSend as (Xerox 860, Mail Note, Text): Mail Note\nParsing...sending...\nInvalid recipient(s) found.\nCould not find mailboxes for these name(s): Nobody\nDeliver anyway? (Y/N): y\n...retrying...sending...message sent.\n"), "{out}");
     let out = run(&srv, "logon\rAnn Admin\rboss\rdisplay m\rc\rdelete m\r\rlist m\rall\rquit\r?\ry\r");
-    assert!(out.contains("Checking your mailbox... You have new mail.\n  1 *   "), "{out}");
-    assert!(out.contains(" John Smith         Lunch (8)\n> display message\nMessage number(s): c\n1 is the current message.\n\nMessage 1:\nDate: "), "{out}");
+    assert!(out.contains("Checking your mailbox...You have new mail.\n  1 *   "), "{out}");
+    assert!(out.contains(" John Smith         Lunch (204)\n> display message\nMessage number(s): c\n1 is the current message.\n\nMessage 1:\nDate: "), "{out}");
     assert!(out.contains("\nTo: Ann Admin, Nobody\nFrom: John Smith\nSubject: Lunch\nAnswer to: John Smith\nNote: \nAt noon?\n> "), "{out}");
     assert!(out.contains("Message number(s): 1\nMessage 1 marked for deletion.\n> list mailbox\nMessage number(s): all\n  1  -  "), "{out}");
-    assert!(out.contains("1 message will be deleted permanently.\nConfirm end of session? (Y/N): ?\nType \"Y\" to end your session.  Type \"N\" to continue your session.\n"), "{out}");
+    assert!(out.contains("1 message will be deleted permanently.\nConfirm end of session? (Y/N): ?Type \"Y\" to end your session.  Type \"N\" \nto continue your session.\n"), "{out}");
     assert!(srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap().is_empty(), "deleted at logoff");
+}
+
+#[test]
+fn a_message_is_new_until_a_logon_lists_it_and_unread_until_it_is_shown() {
+    let srv = server("new");
+    run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rLunch\rAt noon?\x1b\r\rquit\r");
+    let told = |typed: &str| run(&srv, &format!("logon\rAnn Admin\rboss\r{typed}list m\rall\rquit\r"));
+    let (first, second, third) = (told(""), told("display m\r1\r"), told(""));
+    assert!(first.contains("...You have new mail.\n  1 *   "), "{first}");
+    assert!(second.contains("...You have mail.\n> display"), "{second}");
+    assert!(second.contains("Message number(s): all\n  1     "), "{second}");
+    assert!(third.contains("...You have mail.\n> list"), "{third}");
+    assert!(third.contains("Message number(s): all\n  1     "), "{third}");
+}
+
+#[test]
+fn a_message_out_of_range_and_what_was_marked_are_told_on_one_line() {
+    let srv = server("range");
+    run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rLunch\rAt noon?\x1b\r\rquit\r");
+    let out = run(&srv, "logon\rAnn Admin\rboss\rdelete m\r9\rquit\r");
+    assert!(out.contains("Failed: 9: message out of range.No messages were marked for deletion.\n"), "{out}");
+}
+
+#[test]
+fn a_list_to_choose_from_is_shown_again_after_a_wrong_answer() {
+    let srv = server("choice");
+    let out = run(&srv, "set t\r999\r\x171\rquit\r");
+    let first = out.split("> set terminal\n").nth(1).unwrap_or_else(|| panic!("{out}"));
+    let title = first.lines().find(|l| !l.is_empty()).unwrap();
+    assert_eq!(first.matches(title).count(), 2, "{out}");
+}
+
+#[test]
+fn a_yes_or_no_answer_ends_with_the_character_it_has_no_room_for() {
+    let srv = server("long-answer");
+    let out = run(&srv, "logon\rJohn Smith\rsecret\rset flow\rset formatting options\rn\rquit\r");
+    assert!(out.contains(": set formatting optio - Invalid option.\nType \"Y\", \"N\", or Control-C to cancel command.\n"), "{out}");
+    assert!(!out.contains("maximum length"), "{out}");
+}
+
+#[test]
+fn a_directory_made_again_is_another_version() {
+    let srv = server("dirs");
+    let at = drawer(&srv);
+    let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset cu\r{at}\rcreate d\rNotes\rcreate d\rNotes\rlist d\r\rset cu\rNotes\rquit\r"));
+    assert_eq!(out.matches("Notes has been created.\n").count(), 2, "{out}");
+    assert!(out.contains("Directories:\n      Notes!1\n      Notes!2\n      \n> "), "{out}");
+    assert!(out.contains("Current directory set to (Drongo:)John Smith!1/Notes!2\n"), "{out}");
 }
 
 #[test]
@@ -97,7 +145,7 @@ fn an_answer_goes_where_the_message_asks_with_what_it_answers() {
     let srv = server("answer");
     run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rBudget\rNumbers?\x1b\r\rquit\r");
     let out = run(&srv, "logon\rAnn Admin\rboss\ranswer\r1\r\rAttached.\x1b\r\rquit\r");
-    assert!(out.contains("Copies: Ann Admin:Drongo:Xerox\n"), "{out}");
+    assert!(out.contains("Copies: Ann Admin\n"), "{out}");
     let got = srv.mail.deliveries("John Smith:Drongo:Xerox").unwrap();
     assert_eq!(got.len(), 1);
     let h = crate::mail::format::Heading::decode(&srv.mail.part(&got[0].message, 0).unwrap());
@@ -114,9 +162,9 @@ fn a_message_is_sent_as_an_860_document_or_text_and_forwarded_with_its_heading()
     let kinds: Vec<Vec<u32>> = srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap().iter().map(|d| d.message.parts.iter().map(|p| p.0).collect()).collect();
     assert_eq!(kinds, [[heading::HEADING_PART, 0x15], [heading::HEADING_PART, 2]]);
     let out = run(&srv, "logon\rAnn Admin\rboss\rset h\r0\rforward\r1to2\rJohn Smith\r\rSee these.\x1bd\r\r\rquit\r");
-    assert!(out.contains("Subject: Forwarding: Doc\nTo: John Smith\nFrom: Ann Admin:Drongo:Xerox\nAnswer to: Ann Admin:Drongo:Xerox\nText: \nSee these.\n\n------------------\nDate: "), "{out}");
+    assert!(out.contains("Subject: Forwarding: Doc\nTo: John Smith\nFrom: Ann Admin\nAnswer to: Ann Admin\nText: \nSee these.\n\n------------------\nDate: "), "{out}");
     assert!(out.contains("Subject: Doc\nAnswer to: John Smith\nContent:\n\n\nOne.\n\nTwo.\n\n------------------\nDate: "), "{out}");
-    assert!(out.contains("Content:\n\n\nThree.\n(Display"), "{out}");
+    assert!(out.contains("Content:\n\n\nThree.\n\n(Display"), "{out}");
 }
 
 #[test]
@@ -133,7 +181,7 @@ fn a_note_too_long_for_mail_is_offered_as_a_document() {
     let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset h\r0\rcreate m\rAnn Admin\r\rLong\r{}\x1b\r\r\rx\rquit\r", "word ".repeat(1601)));
     assert!(out.contains("Message is 5 characters too long to send as a mail note.\n"), "{out}");
     assert!(out.contains("Send as (Xerox 860, Mail Note, Text): Mail Note\n(Display"), "{out}");
-    assert!(out.contains("Mail Note _ xerox 860\nParsing...sending...message sent.\n"), "{out}");
+    assert!(out.contains("Mail Note | xerox 860\nParsing...sending...message sent.\n"), "{out}");
 }
 
 #[test]
@@ -145,9 +193,9 @@ fn files_are_made_listed_shown_copied_and_deleted_in_the_current_directory() {
         &format!("logon\rJohn Smith\rsecret\rset cu\r{at}\rcreate d\rNotes\rset cu\rNotes\rcreate f\rPlan\ra note\x1bFirst line\rSecond\x1b\r\rlist d\r\rdisplay f\rPlan\rcopy f\rPlan\rPlan Copy\rlist f\rPlan Copy\rdelete f\rPlan\rlist d\r\rdisplay f\rPlan\rquit\r"),
     );
     assert!(out.contains("Notes has been created.\n"), "{out}");
-    assert!(out.contains("Current directory set to (Drongo)John Smith/Notes\n"), "{out}");
+    assert!(out.contains("Current directory set to (Drongo:)John Smith!1/Notes!1\n"), "{out}");
     assert!(out.contains("Note (press ESC to terminate): a note\nContent (press ESC to terminate): First line\nSecond\n(Display, Append, Edit, Store): Store\nStore file as a (Text, Xerox 860) file: Text\nPlan has been created.\n"), "{out}");
-    assert!(out.contains("Files:\n      Plan!1\n"), "{out}");
+    assert!(out.contains("Files:\n      Plan!1\n      \n> "), "{out}");
     assert!(out.contains("Note: \na note\n\n\nContent: \nFirst line\nSecond\n"), "{out}");
     assert!(out.contains("Plan has been copied to Plan Copy\n"), "{out}");
     assert!(out.contains("File Name: Plan Copy!1\nFile Type: Text\nContent Size: 17 Bytes\n"), "{out}");
@@ -171,7 +219,7 @@ fn a_text_file_is_printed_with_the_printing_and_formatting_options() {
     let at = drawer(&srv);
     let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset pri\rNo Such\r{printer}\rHello\rs\r2\r3\r4\ry\rset fo\rh\rj\rpi\rset cu\r{at}\rcreate f\rMemo\r\x1bPrint me\x1b\r\rprint f\rMemo\rquit\r"));
     assert!(out.contains("Printer Name: No Such\nThe printer name specified could not be verified.\nPrinter Name: "), "{out}");
-    assert!(out.contains("Starting at: 1 _ 2\n Ending at: 32767 _ 3\nCopies to be printed: 1 _ 4\nPaper size set to: U.S. Letter\nTwo Sided Copying (Y/N): y\n"), "{out}");
+    assert!(out.contains("Starting at: 1 | 2\n Ending at: 32767 | 3\nCopies to be printed: 1 | 4\nPaper size set to: U.S. Letter\nTwo Sided Copying (Y/N): y\n"), "{out}");
     assert!(out.contains("File is being converted to interpress format..sending to printer..sent.\n"), "{out}");
     let docs = srv.spool.documents(&printer, false).unwrap().into_iter().chain(srv.spool.documents(&printer, true).unwrap()).collect::<Vec<_>>();
     let d = docs.iter().find(|d| d.name.starts_with("Memo")).unwrap_or_else(|| panic!("{docs:?}"));

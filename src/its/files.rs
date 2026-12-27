@@ -370,25 +370,41 @@ fn shown(its: &Its, p: &Path) -> String {
     } else if !same(&s.domain, &user.domain) {
         format!("{}:{}", s.object, s.domain)
     } else {
-        s.object.clone()
+        format!("{}:", s.object)
     };
     format!("({service}){}", p.whole().strip_prefix(&p.service).unwrap_or_default())
+}
+
+/// The directory `p` as its File Service names it, each directory on the way
+/// with its version.  A file is told from a directory by its directory's
+/// list.
+fn versioned(its: &Its, p: &Path) -> Got<String> {
+    let mut at = Path { service: p.service.clone(), dirs: Vec::new(), name: String::new(), version: Version::Any };
+    let mut named = shown(its, &at);
+    let names = p.dirs.iter().map(|d| (d, Version::Any)).chain((!p.name.is_empty()).then_some((&p.name, p.version)));
+    for (n, (name, version)) in names.enumerate() {
+        let mut place = reach(its, &at.whole())?;
+        let next = Path { service: String::new(), dirs: Vec::new(), name: name.clone(), version };
+        let e = pick(&mut place, &next, Version::Highest);
+        place.finish();
+        let e = e?;
+        if !e.is_dir {
+            return Err("Directory name required.");
+        }
+        named.push_str(&format!("{}{}!{}", if n == 0 { "" } else { "/" }, e.name, e.version));
+        if !at.name.is_empty() {
+            at.dirs.push(std::mem::take(&mut at.name));
+        }
+        at.name.clone_from(name);
+    }
+    reach(its, &at.whole())?.finish();
+    Ok(named)
 }
 
 /// Make `typed` the current directory; its name as it is shown.
 pub fn set_directory(its: &mut Its, typed: &str) -> Got<String> {
     let p = path(typed, its.profile.directory.as_deref(), &me(its))?;
-    // A file is told from a directory by its directory's list.
-    if !p.name.is_empty() {
-        let mut place = reach(its, &p.dir())?;
-        let e = pick(&mut place, &p, Version::Highest);
-        place.finish();
-        if !e?.is_dir {
-            return Err("Directory name required.");
-        }
-    }
-    reach(its, &p.whole())?.finish();
-    let name = shown(its, &p);
+    let name = versioned(its, &p)?;
     its.profile.directory = Some(name.clone());
     Ok(name)
 }
@@ -410,7 +426,7 @@ fn create_dir(its: &mut Its) -> Outcome {
         return Err(failed("File or directory already exists."));
     }
     let mut place = reach(its, &p.dir()).map_err(failed)?;
-    let r = place.make_dir(&p.name, Some(owner(its)));
+    let r = place.make_dir_beside(&p.name, Some(owner(its)));
     place.finish();
     r?;
     its.say(&format!("{typed} has been created."))
@@ -561,6 +577,9 @@ fn list_dir(its: &mut Its) -> Outcome {
                 its.say(&format!("  {head}"))?;
             }
             its.say(&format!("      {}!{}", e.name, e.version))?;
+        }
+        if !first {
+            its.say("      ")?;
         }
     }
     if v.is_empty() {

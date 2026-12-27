@@ -9,6 +9,9 @@ The Interactive Terminal Service 5.0 is in [its.md](its.md).
 The question was whether a Services 5.0 server or client gets along with Drongo, not whether Drongo works like it: where
 the two differ in what a person sees, Drongo follows SDS and Services 11.
 
+No Services 5.0 server was started: it does not run its services without option passwords. All of this is from its code
+and Drongo's own tests.
+
 ## What it exports
 
 | Program | Services 5.0 | Services 11.2 | Drongo |

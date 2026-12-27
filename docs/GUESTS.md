@@ -42,6 +42,14 @@ in the Directory. Star, XWS and GVX printed on each of them, ViewPoint and
 GVWin on the second. The break page and the error page came out with
 the documents.
 
+**Services 10.0.** Xerox's own server, with ITS 10.0, runs on an 8010 in
+Dunnock beside Drongo, as a second server of the same domain. It takes the time
+and its network number from Drongo, registers itself and its ITS in Drongo's
+Clearinghouse. Its ITS, called from a port of
+Drongo's External Communication Service, logs users on, and reads, sends, answers
+and forwards mail, keeps files and prints, all on Drongo's services. Its other
+services were not started.
+
 **The web client.** Letters written in its Mail Manager were read in ViewPoint
 2.0, XWS 3.2 and GVX 2.3.3, accents, dashes, quotes and fractions with them,
 and it read the answers of the first two. It opened the desktops those
@@ -268,6 +276,10 @@ used here had the WD8003E added to it.
   XWS leave XWS Standalone and XWS RemoteCom off, and turn on XWS NetCom: the
   Directory has no Network without it. Star OS 5.2 takes them from the Customer
   Configuration Utility and stops at MP 7505 without them.
+- **Services 10.0** needs its option passwords too, in December 1997: Clock
+  Offset -29y and Dunnock with `--tod -29y --realtime`. Leave the 8010 its
+  default memory, or it stops at MP 0900. For its ITS, give users the right to
+  read, write, add and remove in the "ITS User Profiles" drawer.
 - **Never set the clock back after that.** Star and XWS delete their options
   when the clock is earlier than the day they were stored.
 - Remote System Administration, TTY and 3270 are in the Directory only while

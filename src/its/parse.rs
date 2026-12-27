@@ -120,9 +120,14 @@ impl Its<'_> {
         }
     }
 
+    /// A menu's options, of which `?` is one.
+    fn list_menu(&mut self, options: &[&'static str]) -> Result<(), Stop> {
+        self.list_options(&[options, &["?"]].concat())
+    }
+
     /// One of a menu's options (ITS 10.0 `ITSParseImpl` entry 18), and
-    /// whether help on it is asked for (`?` after it; with none, on the
-    /// menu); RETURN alone is `empty`.
+    /// whether help on it is asked for (`?` after it; with none, the
+    /// options are listed); RETURN alone is `empty`.
     pub fn menu(&mut self, prompt: &str, options: &[&'static str], empty: &'static str) -> Result<(&'static str, bool), Stop> {
         let mut typed = String::new();
         loop {
@@ -133,6 +138,9 @@ impl Its<'_> {
             }
             if typed.is_empty() {
                 self.fresh()?;
+                if help {
+                    self.list_menu(options)?;
+                }
                 return Ok((if help { "" } else { empty }, help));
             }
             let f = find(&typed, options);
@@ -145,7 +153,7 @@ impl Its<'_> {
                 self.fresh()?;
                 self.say(" - This command or option is not available.")?;
                 typed.clear();
-                self.list_options(options)?;
+                self.list_menu(options)?;
                 continue;
             }
             typed.push_str(&f.more);

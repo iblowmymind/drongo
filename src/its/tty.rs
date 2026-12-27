@@ -41,6 +41,8 @@ pub enum Kind {
     Word,
     /// RETURN ends it.
     Line,
+    /// RETURN ends it, and so does the character it has no room for.
+    Answer,
     /// ESC ends it, and a RETURN is part of it.
     Text,
 }
@@ -71,6 +73,17 @@ pub enum Answer {
     No,
     Cancel,
     Help,
+}
+
+/// A number as Mesa reads one: of sixteen bits, a negative one counted down
+/// from the top.
+fn cardinal(typed: &str) -> Option<usize> {
+    let (negative, digits) = match typed.trim().strip_prefix('-') {
+        Some(d) => (true, d),
+        None => (false, typed.trim()),
+    };
+    let n: u16 = digits.parse().ok()?;
+    Some(usize::from(if negative { n.wrapping_neg() } else { n }))
 }
 
 /// Where the text before a word taken back by CTRL-W ends: what is no
@@ -320,7 +333,8 @@ impl Its<'_> {
         let mut k = self.key()?;
         let edits = matches!(k, BS | DEL | CTRL_W | CTRL_R | CTRL_X | b' ' | b'\r' | ESC | CTRL_C);
         if show == Show::Offer && !buf.is_empty() && !edits {
-            self.put(" _ ")?;
+            // Xerox's left arrow, which this terminal does not have.
+            self.put(" \u{2190} ")?;
             buf.clear();
         }
         let mut told = false;
@@ -362,6 +376,8 @@ impl Its<'_> {
                     if buf.chars().count() < max {
                         buf.push(c);
                         self.echo(c, kind)?;
+                    } else if kind == Kind::Answer {
+                        return Ok(Ended::Return);
                     } else if !std::mem::replace(&mut told, true) {
                         self.put("\n\nThe maximum length for this field has been reached.  The contents of the field will be truncated.")?;
                         self.fresh()?;
@@ -404,7 +420,7 @@ impl Its<'_> {
     pub fn answer(&mut self, question: &str, help: bool) -> Result<Answer, Stop> {
         loop {
             let mut a = String::new();
-            match self.field(question, &mut a, Kind::Line, Show::Offer, 20) {
+            match self.field(question, &mut a, Kind::Answer, Show::Offer, 20) {
                 Err(Stop::Cancel) => return Ok(Answer::Cancel),
                 r => r?,
             };
@@ -440,12 +456,16 @@ impl Its<'_> {
     pub fn yes_or_help(&mut self, question: &str, help: &str) -> Result<bool, Stop> {
         loop {
             let a = self.answer(question, true)?;
+            // The help goes on after the `?`.
+            if a == Answer::Help {
+                self.say(help)?;
+                continue;
+            }
             self.fresh()?;
             match a {
                 Answer::Yes => return Ok(true),
-                Answer::No => return Ok(false),
                 Answer::Cancel => return Err(Stop::Cancel),
-                Answer::Help => self.say(help)?,
+                _ => return Ok(false),
             }
         }
     }
@@ -455,13 +475,34 @@ impl Its<'_> {
         let mut a = offered.map(|n| n.to_string()).unwrap_or_default();
         loop {
             self.field(prompt, &mut a, Kind::Line, Show::Offer, 10)?;
-            match a.trim().parse::<usize>() {
-                Err(_) => self.say(" - Invalid parameter. Number expected.")?,
-                Ok(n) if n == 0 || (low..=high).contains(&n) => {
+            match cardinal(&a) {
+                None => self.say(" - Invalid parameter. Number expected.")?,
+                Some(n) if n == 0 || (low..=high).contains(&n) => {
                     self.fresh()?;
                     return Ok(n);
                 }
-                Ok(_) => self.say(" - Number out of range.")?,
+                Some(_) => self.say(" - Number out of range.")?,
+            }
+        }
+    }
+
+    /// One of `items` by its number, from `low`; the list is shown again
+    /// after an answer that is none of them.
+    pub fn choice(&mut self, title: &str, items: &[&str], prompt: &str, low: usize) -> Result<usize, Stop> {
+        let mut a = low.to_string();
+        loop {
+            self.say(title)?;
+            for (i, item) in items.iter().enumerate() {
+                self.say(&format!("{:>12}{}{item}", i + 1, if items.len() > 9 { "   " } else { "  " }))?;
+            }
+            self.field(prompt, &mut a, Kind::Line, Show::Offer, 10)?;
+            match cardinal(&a) {
+                None => self.say(" - Invalid parameter. Number expected.")?,
+                Some(n) if (low..=items.len()).contains(&n) => {
+                    self.fresh()?;
+                    return Ok(n);
+                }
+                Some(_) => self.say(" - Number out of range.")?,
             }
         }
     }

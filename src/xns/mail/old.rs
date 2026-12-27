@@ -9,6 +9,7 @@
 use super::*;
 use crate::mail::old;
 use crate::mail::routing::optional_item;
+use crate::mail::RECEIVED;
 use crate::mail::sessions::{NoSuchPosition, Seen, INBASKET_IDLE};
 
 /// Inbasket 1's remote errors.
@@ -51,13 +52,12 @@ fn old_reason(why: Invalid) -> u16 {
     }
 }
 
-/// A message's status as Inbasket 1 says it (`ConvertToOldStatus`): the
-/// received mark (user status bit 0x4000) first, then known, else new.
-const RECEIVED_BIT: u16 = 0x4000;
 /// The user status bit of a message an old client deleted without having
 /// been given all of it: it stays for newer clients, and version 1
 /// sessions no longer see it (`DeleteIt`, `SetInvisibleStatus`).
 const INVISIBLE_BIT: u16 = 0x8000;
+/// A message's status as Inbasket 1 says it (`ConvertToOldStatus`): the
+/// received mark first, then known, else new.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum OldStatus {
     New = 0,
@@ -67,7 +67,7 @@ enum OldStatus {
 
 impl OldStatus {
     fn of(d: &Delivery) -> OldStatus {
-        if d.user_status & RECEIVED_BIT != 0 {
+        if d.user_status & RECEIVED != 0 {
             OldStatus::Received
         } else if d.known {
             OldStatus::Known
@@ -558,7 +558,7 @@ impl Service {
                     // "received" is kept beside that: nothing makes a
                     // message new again.
                     Some(s) => self.at(&m, &chosen).iter().try_for_each(|(_, d)| {
-                        let user = (s == OldStatus::Received).then_some(d.user_status | RECEIVED_BIT);
+                        let user = (s == OldStatus::Received).then_some(d.user_status | RECEIVED);
                         self.store.set_status(&m, d.index, user, true)
                     }),
                 };

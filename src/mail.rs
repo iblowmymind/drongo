@@ -94,6 +94,10 @@ impl Message {
     }
 }
 
+/// The user status bit of a message a client of Inbasket 1 has shown its
+/// owner (`ConvertToOldStatus`'s received).
+pub const RECEIVED: u16 = 0x4000;
+
 /// A message as one mailbox holds it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Delivery {

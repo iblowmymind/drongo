@@ -377,15 +377,26 @@ impl Place {
 
     /// Make a directory `name` in this one.
     pub fn make_dir(&mut self, name: &str, who: Option<tree::User>) -> Result<(), Why> {
+        if let Place::Local(f) = self {
+            if child(&f.files.tree(), &f.dir, name.as_bytes()).is_some() {
+                return Err(exists());
+            }
+        }
+        self.make_dir_beside(name, who)
+    }
+
+    /// Make a directory, as another version where the name is taken.
+    pub fn make_dir_beside(&mut self, name: &str, who: Option<tree::User>) -> Result<(), Why> {
+        let version = match self {
+            Place::Local(_) => self.entries()?.iter().filter(|e| e.name.eq_ignore_ascii_case(name)).map(|e| e.version).max().map_or(1, |v| v.saturating_add(1)),
+            Place::Remote { .. } => 1,
+        };
         match self {
             Place::Local(f) => {
                 f.files.may_add(&f.dir, 0).map_err(refused)?;
                 let tree = f.files.tree();
                 let _held = tree.hold(&[&f.dir]);
-                if child(&tree, &f.dir, name.as_bytes()).is_some() {
-                    return Err(exists());
-                }
-                let host = tree.new_host_name(&f.dir, name.as_bytes(), 1, true, None).ok_or_else(exists)?;
+                let host = tree.new_host_name(&f.dir, name.as_bytes(), version, true, None).ok_or_else(exists)?;
                 let dir = tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
                 std::fs::create_dir(dir.join(&host)).map_err(|e| Why::from(e.to_string()))?;
                 let now = f.files.now();

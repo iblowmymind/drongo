@@ -13,7 +13,7 @@ use crate::chs::Name;
 use crate::mail::heading::STANDARD_MESSAGE;
 use crate::mail::old::{self, OldHeading};
 use crate::mail::routing::{Recipient, Report};
-use crate::mail::Delivery;
+use crate::mail::{Delivery, RECEIVED};
 use crate::server::{Run, Server};
 use crate::time::{DateTime, HostZone};
 use crate::xns::filing::attributes::T_TEXT;
@@ -49,9 +49,14 @@ pub struct Msg {
     pub heading: Option<OldHeading>,
     /// The body's text, where a terminal can show it.
     pub content: Option<String>,
-    /// Its length, as List Mailbox shows it.
+    /// What List Mailbox shows as its length: the bytes of its file, heading
+    /// and all, and its note's again.
     pub size: usize,
     pub displayed: bool,
+    /// Whether a logon has told its owner of it.
+    known: bool,
+    /// The mailbox's user status, of which that is a bit.
+    status: u16,
     pub deleted: bool,
 }
 
@@ -98,10 +103,13 @@ impl Mail {
 fn read(server: &Server, d: &Delivery) -> Msg {
     let m = &d.message;
     let parts = (0..m.parts.len()).map(|n| server.mail.part(m, n).unwrap_or_default()).collect();
-    let (heading, data) = if m.contents_type == STANDARD_MESSAGE || m.contents_type == crate::mail::heading::REPORT {
-        old::open(&crate::xns::mail::old::content(&server.chs, m, parts).file).unzip()
+    let (size, heading, data) = if m.contents_type == STANDARD_MESSAGE || m.contents_type == crate::mail::heading::REPORT {
+        let file = crate::xns::mail::old::content(&server.chs, m, parts).file;
+        let (heading, data) = old::open(&file).unzip();
+        let note = heading.as_ref().map_or(0, |h| h.note.len());
+        (file.len() + note, heading, data)
     } else {
-        (None, None)
+        (m.parts.iter().map(|p| p.1 as usize).sum(), None, None)
     };
     let heading = heading.map(|h| OldHeading { note: text(&bytes(&h.note)), ..h });
     let data = data.unwrap_or_default();
@@ -110,8 +118,7 @@ fn read(server: &Server, d: &Delivery) -> Msg {
         Some(h) if SHOWN.contains(&h.body_type) => Some(text(&data)),
         _ => None,
     };
-    let size = heading.as_ref().map_or_else(|| m.parts.iter().map(|p| p.1 as usize).sum(), |h| h.note.len().min(h.note.chars().count()) + data.len());
-    Msg { index: d.index, posted: m.posted, sender: m.originator.clone(), heading, content, size, displayed: d.known, deleted: false }
+    Msg { index: d.index, posted: m.posted, sender: m.originator.clone(), heading, content, size, displayed: d.user_status & RECEIVED != 0, known: d.known, status: d.user_status, deleted: false }
 }
 
 fn bytes(s: &str) -> Vec<u8> {
@@ -122,7 +129,7 @@ fn bytes(s: &str) -> Vec<u8> {
 pub fn open(its: &mut Its) -> Outcome {
     let Some(who) = its.who.clone() else { return Ok(()) };
     its.mail = Mail::default();
-    its.put("Checking your mailbox... ")?;
+    its.put("Checking your mailbox...")?;
     if its.server.state(Service::Mail) != Some(Run::Started) {
         return its.say("Could not find a mail service.  Try later.");
     }
@@ -134,11 +141,14 @@ pub fn open(its: &mut Its) -> Outcome {
     if its.mail.msgs.is_empty() {
         return its.say("Your mailbox is empty.");
     }
-    let Some(first) = its.mail.msgs.iter().position(|m| !m.displayed) else { return its.say("You have mail.") };
+    let Some(first) = its.mail.msgs.iter().position(|m| !m.known) else { return its.say("You have mail.") };
     its.say("You have new mail.")?;
     for n in first + 1..=its.mail.msgs.len() {
         its.mail.current = n;
         list(its, n)?;
+        let m = &mut its.mail.msgs[n - 1];
+        m.known = true;
+        let _ = its.server.mail.set_status(&its.mail.mailbox, m.index, None, true);
     }
     Ok(())
 }
@@ -184,7 +194,7 @@ pub fn command(its: &mut Its, c: &str) -> Outcome {
         "Delete Message" => mark(its, true),
         "Undelete Message" => mark(its, false),
         "Create Message" => {
-            let me = me(its);
+            let me = short(its, &me(its));
             compose(its, Draft { from: me.clone(), reply_to: me, ..Draft::default() }, Make::New)
         }
         "Answer" => {
@@ -399,14 +409,14 @@ fn clock(t: DateTime) -> String {
     format!(" {h}:{:02} {}", t.minute, if t.hour < 12 { "am" } else { "pm" })
 }
 
-/// `Monday, 2 January, 1985 10:05 am`
+/// `Monday, January 2, 1985 10:05 am `
 pub fn long_date(unix: i64) -> String {
     const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     let t = local(unix);
     // January 1, 1970 was a Thursday.
     let day = (unix + HostZone::at(unix).east).div_euclid(86_400) + 3;
-    format!("{}, {} {}, {}{}", DAYS[day.rem_euclid(7) as usize], t.day, MONTHS[t.month as usize - 1], t.year, clock(t))
+    format!("{}, {} {}, {}{} ", DAYS[day.rem_euclid(7) as usize], MONTHS[t.month as usize - 1], t.day, t.year, clock(t))
 }
 
 /// The width of a name in List Mailbox.
@@ -514,7 +524,7 @@ fn display(its: &mut Its, n: usize) -> Outcome {
     }
     if !m.displayed {
         its.mail.msgs[n - 1].displayed = true;
-        let _ = its.server.mail.set_status(&its.mail.mailbox, m.index, None, true);
+        let _ = its.server.mail.set_status(&its.mail.mailbox, m.index, Some(m.status | RECEIVED), true);
     }
     Ok(())
 }
@@ -538,7 +548,8 @@ fn mark(its: &mut Its, delete: bool) -> Outcome {
         Err(Stop::Hangup) => return r,
         // What was marked before is still told.
         Err(Stop::Cancel) => its.say(" Cancelled.")?,
-        Err(Stop::Failed(why)) => its.say(&format!("Failed: {why}"))?,
+        // ITS goes on on the same line.
+        Err(Stop::Failed(why)) => its.put(&format!("Failed: {why}"))?,
         Ok(()) => {}
     }
     let what = if delete { "marked for deletion" } else { "no longer marked for deletion" };
@@ -599,7 +610,7 @@ const ESC_TEXT: &str = "Text (press ESC to terminate): ";
 fn answer(its: &mut Its, n: usize) -> Outcome {
     list(its, n)?;
     let m = its.mail.msgs[n - 1].clone();
-    let me = me(its);
+    let me = short(its, &me(its));
     let from = shorts(its, &m.from());
     let h = m.heading.clone().unwrap_or_default();
     let mut d = Draft { from: me.clone(), reply_to: me.clone(), in_reply_to: format!("{from}'s message of {}", long_date(m.posted)), ..Draft::default() };
@@ -624,7 +635,7 @@ fn forward(its: &mut Its) -> Outcome {
     if its.mail.msgs.is_empty() {
         return its.say("Your mailbox is empty.");
     }
-    let me = me(its);
+    let me = short(its, &me(its));
     let mut d = Draft { from: me.clone(), reply_to: me, ..Draft::default() };
     let mut any = false;
     each(its, Offer::Current, false, |its, n| {
@@ -658,7 +669,7 @@ fn forward(its: &mut Its) -> Outcome {
 /// The deliver menu: Display, Append, Edit, Help, or RETURN to deliver.
 fn deliver(its: &mut Its, mut d: Draft) -> Outcome {
     loop {
-        let (option, help) = match its.menu("(Display, Append, Edit, Help, or RETURN to Deliver): ", &["Append", "Edit", "Display", "Help"], "Deliver") {
+        let (option, help) = match its.menu("(Display, Append, Edit, Help, or RETURN to Deliver): ", &["append", "Edit", "Display", "Help"], "Deliver") {
             Ok(a) => a,
             Err(Stop::Cancel) => {
                 its.fresh()?;
@@ -672,12 +683,16 @@ fn deliver(its: &mut Its, mut d: Draft) -> Outcome {
         };
         // What is stopped on the way comes back here.
         let r = match (option, help) {
-            ("", _) => its.say("For help with a specific option, type the option name followed by \"?\" and then RETURN."),
-            (o, true) => option_help(its, o),
+            ("", _) => its.newline().and_then(|()| its.say("For help with a specific option, type the option name followed by \"?\" and then RETURN.")),
+            // Whoever stops the help drops the message.
+            (o, true) => match option_help(its, o) {
+                Err(Stop::Cancel) => return Err(Stop::Cancel),
+                r => r,
+            },
             ("Display", _) => show_draft(its, &d),
-            ("Append", _) => its.edit(ESC_TEXT, &mut d.text, true, MAX_TEXT),
+            ("append", _) => its.edit(ESC_TEXT, &mut d.text, true, MAX_TEXT),
             ("Edit", _) => edit(its, &mut d),
-            ("Help", _) => ["Display", "Append", "Edit", "Deliver"].into_iter().try_for_each(|o| option_help(its, o)),
+            ("Help", _) => ["Display", "append", "Edit", "Deliver"].into_iter().try_for_each(|o| option_help(its, o)),
             _ => match send(its, &d) {
                 Ok(true) => return Ok(()),
                 Ok(false) => Ok(()),
@@ -694,7 +709,7 @@ fn deliver(its: &mut Its, mut d: Draft) -> Outcome {
 fn option_help(its: &mut Its, option: &str) -> Outcome {
     let lines: &[&str] = match option {
         "Display" => &["\"Display\" displays the message you typed for review."],
-        "Append" => &["\"Append\" allows you to add more text to the end of your message."],
+        "append" => &["\"Append\" allows you to add more text to the end of your message."],
         "Edit" => &[
             "\"Edit\" asks which field to change, and starts at the beginning of it. Press ESC when you are done.",
             "What you type is put in where you are. BACKSPACE erases the character before, CTRL-W the word before.",
@@ -717,26 +732,30 @@ fn show_draft(its: &mut Its, d: &Draft) -> Outcome {
     if !d.text.is_empty() {
         its.say("Text: ")?;
         its.say(&d.text)?;
+        its.newline()?;
     }
     its.fresh()
 }
 
-const FIELDS: [&str; 8] = ["All", "Subject", "To", "From", "Copies", "Answer to", "Text", "Help"];
+const FIELDS: [&str; 8] = ["All", "subject", "to", "from", "copies", "answer to", "text", "Help"];
 
 fn edit(its: &mut Its, d: &mut Draft) -> Outcome {
     loop {
         let (field, help) = its.menu("Field (All, Subject, To, From, Copies, Answer to, Text, Help): ", &FIELDS, "Help")?;
+        if field.is_empty() {
+            continue;
+        }
         if help || field == "Help" {
             option_help(its, "Edit")?;
             continue;
         }
         for f in FIELDS[1..7].iter().filter(|f| field == "All" || field == **f) {
             let (prompt, value, max) = match *f {
-                "Subject" => ("Subject (press ESC to terminate): ", &mut d.subject, MAX_SUBJECT),
-                "To" => ("To (press ESC to terminate): ", &mut d.to, MAX_TO),
-                "From" => ("From (press ESC to terminate): ", &mut d.from, MAX_FROM),
-                "Copies" => ("Copies (press ESC to terminate): ", &mut d.copies, MAX_TO),
-                "Answer to" => ("Answer To (press ESC to terminate): ", &mut d.reply_to, MAX_FROM),
+                "subject" => ("Subject (press ESC to terminate): ", &mut d.subject, MAX_SUBJECT),
+                "to" => ("To (press ESC to terminate): ", &mut d.to, MAX_TO),
+                "from" => ("From (press ESC to terminate): ", &mut d.from, MAX_FROM),
+                "copies" => ("Copies (press ESC to terminate): ", &mut d.copies, MAX_TO),
+                "answer to" => ("Answer To (press ESC to terminate): ", &mut d.reply_to, MAX_FROM),
                 _ => (ESC_TEXT, &mut d.text, MAX_TEXT),
             };
             its.fresh()?;
@@ -790,7 +809,7 @@ fn send(its: &mut Its, d: &Draft) -> Result<bool, Stop> {
         its.say(&format!("Message is {long} characters too long to send as a mail note."))?;
         its.say("You may send it as a Xerox 860 document, a Text document or edit it to make it shorter and send as a Mail Note.")?;
     }
-    let sent = its.option("Send as (Xerox 860, Mail Note, Text): ", &["Xerox 860", "Mail Note", "Text"], "Mail Note").and_then(|how| {
+    let sent = its.option("Send as (Xerox 860, Mail Note, Text): ", &["Mail Note", "Text", "Xerox 860"], "Mail Note").and_then(|how| {
         its.fresh()?;
         if how == "Mail Note" && long > 0 {
             return Ok(false);
@@ -873,5 +892,5 @@ fn post(its: &mut Its, d: &Draft, how: &str) -> Result<bool, Stop> {
 /// A message for tests and robustness cases.
 #[cfg(test)]
 pub fn msg(content: Option<&str>, displayed: bool, deleted: bool) -> Msg {
-    Msg { index: 1, posted: 0, sender: String::new(), heading: Some(OldHeading::default()), content: content.map(str::to_string), size: 0, displayed, deleted }
+    Msg { index: 1, posted: 0, sender: String::new(), heading: Some(OldHeading::default()), content: content.map(str::to_string), size: 0, displayed, known: displayed, status: 0, deleted }
 }
