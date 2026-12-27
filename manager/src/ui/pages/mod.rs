@@ -76,31 +76,33 @@ pub enum Page {
 }
 
 impl Page {
+    /// In the order they are listed: the server's own, then the services'.
+    /// The Services page keeps to it too, by `place`.
     pub const ALL: [Page; 24] = [
         Page::Overview,
         Page::Services,
-        Page::Clearinghouse,
-        Page::Files,
-        Page::PcFiles,
-        Page::Print,
-        Page::Mail,
-        Page::Web,
-        Page::Communication,
-        Page::Routing,
-        Page::Boot,
-        Page::ServerMonitor,
-        Page::InteractiveTerminal,
-        Page::Librarian,
-        Page::RemoteBatch,
-        Page::Gateway,
-        Page::CommsMonitoring,
-        Page::Adobe,
-        Page::Manager,
         Page::Network,
         Page::Configuration,
         Page::Executive,
-        Page::Log,
         Page::Security,
+        Page::Log,
+        Page::Clearinghouse,
+        Page::Files,
+        Page::Print,
+        Page::Mail,
+        Page::Boot,
+        Page::Communication,
+        Page::Manager,
+        Page::Web,
+        Page::InteractiveTerminal,
+        Page::Routing,
+        Page::PcFiles,
+        Page::ServerMonitor,
+        Page::CommsMonitoring,
+        Page::Librarian,
+        Page::Adobe,
+        Page::RemoteBatch,
+        Page::Gateway,
     ];
 
     pub fn label(self) -> String {
@@ -187,6 +189,18 @@ impl Page {
     /// The page about a service, by the server's own acronym.
     pub fn of_service(acronym: &str) -> Option<Page> {
         Page::ALL.into_iter().find(|p| p.service() == Some(acronym))
+    }
+
+    /// Where a service is listed: at its page's place.  The two with no
+    /// page, Time and Pup, follow Boot; one this manager doesn't know
+    /// comes after them all.
+    pub fn place(acronym: &str) -> (usize, u8) {
+        let (page, after) = match acronym {
+            "TS" => (Some(Page::Boot), 1),
+            "PUP" => (Some(Page::Boot), 2),
+            _ => (Page::of_service(acronym), 0),
+        };
+        (Page::ALL.into_iter().position(|p| Some(p) == page).unwrap_or(Page::ALL.len()), after)
     }
 
     /// Whether to leave a page out of the inventory: the server isn't
@@ -329,4 +343,53 @@ pub fn search_entries(servers: &[Managed]) -> Vec<Entry> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use drongo::catalog::Service;
+
+    #[test]
+    fn the_sidebar_lists_the_servers_own_pages_then_the_services() {
+        let labels = Page::ALL.map(Page::label);
+        let expected = [
+            "Overview",
+            "Services",
+            "Network & Sessions",
+            "Configuration",
+            "Executive",
+            "Security",
+            "Event Log",
+            "Clearinghouse",
+            "File Service",
+            "Print Service",
+            "Mail Service",
+            "Boot Service",
+            "External Communication",
+            "Manager Service",
+            "Web Service",
+            "Interactive Terminal",
+            "Internetwork Routing",
+            "PC File Service",
+            "Server Monitor",
+            "Comms Monitoring",
+            "Librarian",
+            "Adobe",
+            "Remote Batch",
+            "850/860 Gateway",
+        ];
+        assert_eq!(labels, expected);
+    }
+
+    #[test]
+    fn the_services_page_lists_every_service_in_the_sidebars_order() {
+        let mut all: Vec<&str> = Service::ALL.into_iter().map(Service::acronym).collect();
+        all.insert(0, "NEW");
+        all.sort_by_key(|a| Page::place(a));
+        let expected = [
+            "CHS", "FS", "PS", "MS", "BS", "TS", "PUP", "ECS", "MGR", "WS", "ITS", "IRS", "PCFS", "SMS", "CMS", "LS", "Adobe", "RBS", "GWS", "NEW",
+        ];
+        assert_eq!(all, expected, "one the manager doesn't know is last, not missing");
+    }
 }

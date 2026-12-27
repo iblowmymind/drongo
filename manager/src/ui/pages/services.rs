@@ -15,7 +15,7 @@ use serde_json::json;
 pub struct State {
     /// The service chosen, by acronym.
     chosen: Option<String>,
-    /// The server's own order, the enabled ones first, until a heading is
+    /// The sidebar's order, the enabled ones first, until a heading is
     /// clicked.
     sort: Option<kit::Sort>,
 }
@@ -98,7 +98,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let snap = here.snap.clone();
     let alarm = |a: &str| here.alarms.iter().any(|x| x.condition.service() == Some(a));
     let mut rows: Vec<(Health, Service)> = snap.services.iter().map(|s| (Health::of(s, alarm(&s.acronym)), s.clone())).collect();
-    rows.sort_by_key(|(h, _)| *h == Health::Disabled);
+    rows.sort_by_key(|(h, s)| (*h == Health::Disabled, Page::place(&s.acronym)));
     if let Some(sort) = st.sort {
         sort.apply(&mut rows, |(h, s), c| match c {
             0 => kit::SortKey::Number(f64::from(*h as u8)),
