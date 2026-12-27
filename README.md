@@ -82,6 +82,7 @@ The first run is Genesis, which creates the domain, the server and its administr
 | `localhost:3333` | NetHub |
 | `localhost:3334` | Executive (Telnet) |
 | `localhost:3335` | Drongo Manager, also in a browser |
+| `localhost:3336` | Interactive Terminal Service (Telnet), when it is enabled |
 | `localhost:3337` | Drongo Client, when the Web Service is enabled |
 
 ## Features
