@@ -45,6 +45,13 @@ impl Face {
         Face { family: SIGNS << 1, ..Face::classic(size, look) }
     }
 
+    /// The font of a text on a card, by its family's number.
+    pub(super) fn of_card(family: u16, size: u8, is_bold: bool, is_italic: bool) -> Face {
+        const WEIGHT: u8 = 0x40;
+        const ITALIC: u8 = 0x20;
+        Face { size, look: if is_bold { 2 * WEIGHT } else { WEIGHT } | if is_italic { ITALIC } else { 0 }, family: family << 1, width: 0 }
+    }
+
     /// Classic with the weight and emphasis of this one.
     pub(super) fn in_classic(self, size: u8) -> Face {
         Face::classic(size, self.look)
@@ -202,15 +209,13 @@ const WIDTHS: usize = MICAS + 256;
 const RASTERS: usize = WIDTHS + 128;
 /// Where the micas are in a character set without pictures.
 const MICAS_ALONE: usize = 12;
-/// The version of a character set of Star's, which has each character's
-/// picture and mica beside each other.
-const STAR: u16 = 0x100;
-
-/// Where a character set names a character's picture and its mica.
+/// Where a character set names a character's picture and its mica. Star has
+/// the two beside each other. The first characters have no picture there but a
+/// mica, and nothing at all in the others.
 fn places(words: &[u16], kind: Kind, c: usize) -> Result<(usize, usize)> {
     Ok(match kind {
         Kind::Widths => (MICAS_ALONE + c, MICAS_ALONE + c),
-        Kind::Pictures if word(words, VERSION)? == STAR => (PICTURES + 2 * c, PICTURES + 2 * c + 1),
+        Kind::Pictures if word(words, PICTURES + 1)? != 0 => (PICTURES + 2 * c, PICTURES + 2 * c + 1),
         Kind::Pictures => (PICTURES + c, MICAS + c),
     })
 }
@@ -362,6 +367,18 @@ impl ScreenFonts {
     pub(super) fn system(&self) -> Option<Face> {
         let face = Face { size: 12, look: 0x40, family: 0x0002, width: 0 };
         self.sets.contains_key(&(face, 0)).then_some(face)
+    }
+
+    /// How far a font's highest and lowest letters are apart, over all of its
+    /// character sets, and how far the lowest reach below the baseline.
+    pub(super) fn line_height(&self, face: Face) -> (i32, i32) {
+        let sets = self.sets.iter().filter(|(key, set)| key.0 == face && set.kind == Kind::Pictures);
+        let (above, below) = sets.fold((0, 0), |(above, below), (_, set)| {
+            let words = &self.files[set.file][set.at..];
+            let [height, ascent] = [HEIGHT, ASCENT].map(|at| words.get(at).map_or(0, |&word| i32::from(word as i16)));
+            (above.max(ascent), below.max(height - ascent))
+        });
+        (above + below, below)
     }
 
     pub(super) fn glyph(&self, face: Face, code: u16) -> Option<Glyph<'_>> {

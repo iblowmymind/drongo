@@ -637,6 +637,30 @@ fn a_book_is_looked_at_as_the_pages_of_all_it_holds_in_its_own_order() {
 }
 
 #[test]
+fn a_stack_of_cards_is_looked_at_as_the_cards_of_its_newer_file() {
+    use crate::api::methods::more::base64;
+    let s = server("stack-preview");
+    let admin = caller("Admin", Scope::Admin);
+    let ask = |method: &str, params: Value| call(&s, &admin, method, params);
+    ask("fs.volume.create", json!({"name": "Vol"}));
+    ask("fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    ask("fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": "Stack"}));
+    ask("fs.file.attributes.set", json!({"volume": "Vol", "path": "Ada/Stack", "type": xerox_documents::STACK}));
+    let put = |name: &str, (file_type, data): (u32, Vec<u8>), made: u32| {
+        ask("fs.file.put", json!({"volume": "Vol", "path": "Ada/Stack", "name": name, "data": base64(&data), "type": file_type}));
+        ask("fs.file.attributes.set", json!({"volume": "Vol", "path": format!("Ada/Stack/{name}"), "createdOn": made}));
+    };
+    let look = || ask("fs.file.preview", json!({"volume": "Vol", "path": "Ada/Stack"}));
+    assert!(look()["error"].is_object(), "no cards yet");
+    put("a", crate::preview::cards(2), 800_000_000);
+    put("b", crate::preview::cards(3), 700_000_000);
+    let shown = look();
+    assert_eq!(shown["result"]["pages"].as_array().map(Vec::len), Some(2), "{shown}");
+    let page = ask("fs.preview.page", json!({"id": shown["result"]["id"], "page": 2}));
+    assert_eq!((&page["result"]["page"], &page["result"]["pages"]), (&json!(2), &json!(2)), "{page}");
+}
+
+#[test]
 fn a_file_of_a_volume_or_one_that_is_sent_is_opened_to_look_at() {
     use crate::api::methods::more::{base64, unbase64};
     let s = server("previews");

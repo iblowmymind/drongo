@@ -1,7 +1,8 @@
 //! Files drawn to be read: Star, ViewPoint and GlobalView documents as the
-//! workstation's screen shows them, canvases, spreadsheets, record files, and
-//! documents of the 860 word processor as they print (all `xerox_documents`), Interpress masters as
-//! they print, pictures and plain text.  The web client and the Manager
+//! workstation's screen shows them, canvases, spreadsheets, record files,
+//! stacks of cards, and documents of the 860 word processor as they print
+//! (all `xerox_documents`), Interpress masters as they print, pictures and
+//! plain text.  The web client and the Manager
 //! both show what is drawn here.
 //!
 //! Pages leave here as pictures and text as text, so nothing in a file can
@@ -22,7 +23,7 @@ use crate::xns::filing::attributes::{T_TEXT, T_UNSPECIFIED};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
-use xerox_documents::{x860, Beside, Canvas, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, BASE_VIEW, CANVAS, COLOR_CANVAS, SPREADSHEET};
+use xerox_documents::{x860, Beside, Canvas, Cards, Document, DocumentError, Picture, Printing, Purpose, Records, Sheet, Size, View, BASE_VIEW, CANVAS, COLOR_CANVAS, SPREADSHEET, STACK};
 
 /// The file types that say what is in a file.
 pub const DOCUMENT: u32 = 4353;
@@ -108,6 +109,8 @@ pub enum Kind {
     /// A PNG or a JPEG of this size.
     Picture(PageSize),
     Text,
+    /// The cards of a ViewCards stack, from the file of this type in it.
+    Cards { file_type: u32 },
     /// What a book holds, one after another.
     Book,
 }
@@ -348,6 +351,9 @@ impl Contents {
     /// it.
     pub fn of(file_type: u32, data: Vec<u8>, beside: Beside) -> Result<Contents> {
         let (file_type, data, beside) = match pcfa::parse(&data) {
+            Ok(item) if item.is_dir && item.file_type == STACK => {
+                return Contents::stack(item.children.into_iter().map(|c| (c.file_type, c.created, c.data)));
+            }
             Ok(item) if item.is_dir => return Err(Problem::UnknownType),
             Ok(mut item) => {
                 let beside = Beside::read(|number| item.extended.remove(&number));
@@ -366,6 +372,15 @@ impl Contents {
         Ok(Contents { kind: Kind::Records { view }, data: base_view, beside: Beside::default(), chapters: Vec::new() })
     }
 
+    /// Of a stack of cards, which is a folder of two files: its software
+    /// writes the older one and then clears the type of the other. `all` has
+    /// the type of each, when it was made and what is in it.
+    pub fn stack(all: impl Iterator<Item = (u32, u32, Vec<u8>)>) -> Result<Contents> {
+        let newest = all.filter(|(file_type, ..)| Cards::holds(*file_type)).max_by_key(|(_, created, _)| *created);
+        let (file_type, _, data) = newest.ok_or(Problem::Damaged)?;
+        Ok(Contents { kind: Kind::Cards { file_type }, data, beside: Beside::default(), chapters: Vec::new() })
+    }
+
     fn document(&self) -> Result<Document> {
         Ok(Document::open(&self.data)?.with(&self.beside))
     }
@@ -382,6 +397,12 @@ impl Contents {
             Kind::Records { view } => {
                 let records = Records::read(&self.data)?;
                 Ok(Opened::Pages { sizes: vec![whole(records.size(&server.web.fonts.resources().fonts, view)?)], prints: records.prints(view) })
+            }
+            Kind::Cards { file_type } => {
+                let cards = Cards::read(file_type, &self.data)?;
+                let fonts = &server.web.fonts.resources().fonts;
+                server.web.note_missing(cards.missing(fonts));
+                Ok(Opened::Pages { sizes: sizes(cards.len(), |n| cards.size(fonts, n))?, prints: true })
             }
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
@@ -411,6 +432,10 @@ impl Contents {
             Kind::Canvas => Ok(Canvas::open(&self.data)?.interpress(printing)),
             Kind::Spreadsheet => Ok(Sheet::read(&self.data, Purpose::Paper)?.interpress(&server.web.fonts.resources().fonts)),
             Kind::Records { view } => Ok(Records::read(&self.data)?.interpress(&server.web.fonts.resources().fonts, view)?),
+            Kind::Cards { file_type } => {
+                let cards = Cards::read(file_type, &self.data)?;
+                Ok(cards.interpress(&server.web.fonts.resources().fonts, 0..cards.len())?)
+            }
             Kind::Document860 | Kind::Picture(_) | Kind::Text | Kind::Book => Err(Problem::UnknownType),
         }
     }
@@ -427,6 +452,10 @@ impl Contents {
             Kind::Canvas if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Canvas::open(&self.data)?.draw()?, small) }),
             Kind::Spreadsheet if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Sheet::read(&self.data, Purpose::Window)?.draw(&server.web.fonts.resources().fonts)?, small) }),
             Kind::Records { view } if page == 1 => Ok(Page { page, pages: 1, png: drawn(&Records::read(&self.data)?.draw(&server.web.fonts.resources().fonts, view)?, small) }),
+            Kind::Cards { file_type } => {
+                let cards = Cards::read(file_type, &self.data)?;
+                Ok(Page { page, pages: cards.len(), png: drawn(&cards.draw(&server.web.fonts.resources().fonts, index(page)?)?, small) })
+            }
             Kind::Document860 => {
                 let d = x860::Document::open(&self.data)?;
                 Ok(Page { page, pages: d.pages(), png: drawn(&d.draw(index(page)?)?, small) })
@@ -470,6 +499,11 @@ impl Contents {
                 let records = Records::read(&self.data)?;
                 let resources = server.web.fonts.resources();
                 Texts::from(vec![points(whole(records.size(&resources.fonts, view)?))], page, |_| records.text(&resources.fonts, view).unwrap_or_default())
+            }
+            Kind::Cards { file_type } => {
+                let cards = Cards::read(file_type, &self.data)?;
+                let fonts = &server.web.fonts.resources().fonts;
+                Texts::from(sizes(cards.len(), |n| cards.size(fonts, n))?.into_iter().map(points).collect(), page, |n| cards.text(fonts, n - 1).unwrap_or_default())
             }
             Kind::Picture(size) => Texts::from(vec![points(size)], page, |_| Vec::new()),
             Kind::Text => None,
@@ -521,3 +555,17 @@ pub const CANVAS_OF_TWO: &[u8] = b"Interpress/Xerox/2.1/RasterEncoding/1.0 \xA0\
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[path = "../documents/src/tests/stack.rs"]
+pub mod stack;
+
+/// The type and the file of a stack of so many blank cards.
+#[cfg(test)]
+pub fn cards(count: u16) -> (u32, Vec<u8>) {
+    let mut stack = stack::Stack::new();
+    for card in 0..count {
+        stack.card(stack::FIRST + card, stack::SPATIAL, "", &[]);
+    }
+    stack.stored()
+}

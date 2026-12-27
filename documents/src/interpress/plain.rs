@@ -3,8 +3,10 @@
 //! corner.
 
 use super::super::letters::{Letters, DOLLAR};
+use super::super::screen_font::Face;
 use super::super::xchar::stands_over;
 use super::master::{op, Master, NEWEST};
+use super::typeface;
 
 /// How the paper lies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,17 +22,29 @@ pub(crate) struct Plain<'a> {
 
 impl<'a> Plain<'a> {
     /// Begins one with a font of this size in micas, a fraction.
-    pub fn new(letters: Letters<'a>, (above, below): (i32, i32)) -> Plain<'a> {
+    pub fn new(letters: Letters<'a>, size: (i32, i32)) -> Plain<'a> {
+        Plain::with(letters, size, &[])
+    }
+
+    /// Begins one with other fonts too, which are numbered from 1 on.
+    pub fn with(letters: Letters<'a>, size: (i32, i32), others: &[Face]) -> Plain<'a> {
+        /// The micas and the points of an inch.
+        const MICAS: i32 = 2540;
+        const POINTS: i32 = 72;
         let mut out = Master::new(NEWEST);
         out.op(op::BEGIN);
         out.op(op::LBRACE);
-        out.name(&["Xerox", "XC1-1-1", "Modern"]);
-        out.op(op::FINDFONT);
-        out.ratio(above, below);
-        out.ratio(-above, below);
-        out.op(op::SCALE2);
-        out.op(op::MODIFYFONT);
-        out.put(&[0], op::FSET);
+        let own = [(("XC1-1-1", String::from("Modern")), size)];
+        let others = others.iter().map(|&face| (typeface::name(face), (i32::from(face.size) * MICAS, POINTS)));
+        for (number, ((library, name), (above, below))) in (0..).zip(own.into_iter().chain(others)) {
+            out.name(&["Xerox", library, &name]);
+            out.op(op::FINDFONT);
+            out.ratio(above, below);
+            out.ratio(-above, below);
+            out.op(op::SCALE2);
+            out.op(op::MODIFYFONT);
+            out.put(&[number], op::FSET);
+        }
         out.op(op::RBRACE);
         Plain { out, letters }
     }

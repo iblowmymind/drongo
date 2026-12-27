@@ -531,6 +531,30 @@ fn a_book_is_printed_a_document_at_a_time_and_its_pages_count_through() {
 }
 
 #[test]
+fn a_stack_of_cards_is_opened_and_printed_as_one_document() {
+    let s = server("stack-print");
+    let tom = client(&s, "Tom");
+    let f = tom.files();
+    let key = f.add_folder(&fence(), "Cards").unwrap().key;
+    let stack = fence().child(&key);
+    f.change(&stack, &Change { file_type: Some(xerox_documents::STACK), ..Change::default() }).unwrap();
+    let (file_type, data) = crate::preview::cards(2);
+    // Its software empties the type of the file it wrote before.
+    for (name, file_type) in [("a", 0), ("b", file_type)] {
+        let mut up = f.upload(&stack).unwrap();
+        up.write(&data).unwrap();
+        f.store(up, name, file_type).unwrap();
+    }
+    let which = documents::Which::File(stack);
+    let documents::Opened::File(crate::preview::Opened::Pages { sizes, prints: true }) = tom.open(&which).unwrap() else { panic!() };
+    assert_eq!(sizes.len(), 2);
+    let how = print::How { printer: VOLUME.into(), copies: 1, pages: None, paper: None, two_sided: None };
+    let ids = tom.print(&which, "Cards", &how).unwrap();
+    let queue = tom.documents().unwrap().queue;
+    assert_eq!(ids.iter().map(|id| queue.iter().find(|d| d.id == *id).unwrap().name.as_str()).collect::<Vec<_>>(), ["Cards"]);
+}
+
+#[test]
 fn a_file_says_what_is_on_each_of_its_pages_or_nothing() {
     let s = server("page-text");
     let tom = client(&s, "Tom");

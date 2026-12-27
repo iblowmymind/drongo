@@ -24,7 +24,7 @@ use crate::xns::filing::tree::{Child, Meta, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
-use xerox_documents::{Beside, BASE_VIEW, VIEW, VIEW_NUMBER};
+use xerox_documents::{Beside, BASE_VIEW, STACK, VIEW, VIEW_NUMBER};
 
 /// A drawer opened for the browser: its tree and the drawer's node.
 struct Drawer {
@@ -227,7 +227,7 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
     } else {
         let (d, parts) = open(c)?;
         let (node, entry) = walk(&d, &parts)?;
-        let entry = entry.filter(|e| !e.is_dir || e.meta.file_type.is_some_and(|t| BOOKS.contains(&t))).ok_or_else(|| not(Problem::UnknownType))?;
+        let entry = entry.filter(|e| !e.is_dir || e.meta.file_type.is_some_and(|t| t == STACK || BOOKS.contains(&t))).ok_or_else(|| not(Problem::UnknownType))?;
         let read = |entry: &Child| {
             if entry.size > MAX_PAYLOAD as u64 {
                 return Err(not(Problem::TooLarge));
@@ -236,6 +236,11 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
         };
         let contents = |entry: &Child| Ok::<_, Fault>(Contents::of(entry.meta.file_type.unwrap_or(fa::T_UNSPECIFIED), read(entry)?, Beside::read(|number| entry.meta.extra.get(&number).cloned())));
         match (entry.meta.file_type, parts.split_last()) {
+            (Some(STACK), _) if entry.is_dir => {
+                let all = d.tree.children(&node).into_iter().filter(|e| !e.is_dir);
+                let all = all.filter_map(|e| Some((e.meta.file_type?, e.meta.created_on.unwrap_or(e.mtime), read(&e).ok()?)));
+                Contents::stack(all)
+            }
             _ if entry.is_dir => {
                 let all = d.tree.children(&node).into_iter().filter(|e| !e.is_dir);
                 let all = all.map(|e| (e.position().map(<[u16]>::to_vec), String::from_utf8_lossy(&e.name()).into_owned(), e.version(), e)).collect();

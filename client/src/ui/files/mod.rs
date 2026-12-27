@@ -65,7 +65,7 @@ impl Item {
     pub fn is_folder(&self) -> bool {
         match self.entry.kind {
             EntryKind::Drawer => true,
-            EntryKind::Folder => !matches!(self.icon(), Xerox::Book | Xerox::SharedBook),
+            EntryKind::Folder => !matches!(self.icon(), Xerox::Book | Xerox::SharedBook | Xerox::Cards),
             EntryKind::File => false,
         }
     }

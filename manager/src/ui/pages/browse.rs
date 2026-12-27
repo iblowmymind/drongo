@@ -271,9 +271,22 @@ impl Item {
         matches!(&self.source, Source::Server(e) | Source::Floppy(e, _) if e.is_directory && e.file_type == Some(file_types::APPLICATION))
     }
 
+    /// The type of a folder of a volume.
+    fn folder_type(&self) -> Option<u64> {
+        match &self.source {
+            Source::Server(e) if e.is_directory => e.file_type,
+            Source::Server(_) | Source::Host(_) | Source::Floppy(..) => None,
+        }
+    }
+
     /// A book of a volume.
     pub fn book(&self) -> bool {
-        matches!(&self.source, Source::Server(e) if e.is_directory && e.file_type.is_some_and(|t| file_types::BOOKS.contains(&t)))
+        self.folder_type().is_some_and(|t| file_types::BOOKS.contains(&t))
+    }
+
+    /// A folder that is read as a whole.
+    fn whole(&self) -> bool {
+        self.book() || self.folder_type() == Some(file_types::STACK)
     }
 }
 
@@ -1651,8 +1664,7 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         if ui.add_enabled(item.folder || preview::readable(item), egui::Button::new(t!("file-manager-open"))).clicked() {
             open_item(st, side, item);
         }
-        // A book opens as a folder, and is read as a whole.
-        if item.book() && ui.button(t!("file-manager-read")).clicked() {
+        if item.whole() && ui.button(t!("file-manager-read")).clicked() {
             read_item(st, side, item);
         }
         ui.separator();

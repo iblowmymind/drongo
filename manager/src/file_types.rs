@@ -333,6 +333,9 @@ pub const CONTAINERS: &[u64] = &[1, 4355, 4416, 4417, 6277, 4444, 4534, 4386, 45
 /// Books and shared books, which the server shows whole.
 pub const BOOKS: &[u64] = &[4444, 4534, 4531, 5152, 5640];
 
+/// A stack of ViewCards, a folder that the server shows as its cards.
+pub const STACK: u64 = 6120;
+
 /// A type's name in the language shown, or its number when it has none.
 pub fn name(t: u64) -> String {
     NAMES.iter().find(|(n, _)| *n == t).map_or_else(|| t.to_string(), |(_, id)| crate::i18n::text(id, None))

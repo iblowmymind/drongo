@@ -47,6 +47,8 @@ pub enum Xerox {
     RecordFile,
     Book,
     SharedBook,
+    /// A stack of cards.
+    Cards,
     Canvas,
     Interpress,
     MailNote,
@@ -99,6 +101,7 @@ impl Xerox {
             4428 => Xerox::Canvas,
             4444 | 4534 => Xerox::Book,
             4531 | 5152 | 5640 => Xerox::SharedBook,
+            6120 => Xerox::Cards,
             4361 => Xerox::Interpress,
             4 | 5 | 4418 => Xerox::MailNote,
             2 | 4226 => Xerox::Text,
@@ -130,6 +133,7 @@ impl Xerox {
             Xerox::RecordFile => include_str!("../icons/table.svg"),
             Xerox::Book => include_str!("../icons/book.svg"),
             Xerox::SharedBook => include_str!("../icons/shared.svg"),
+            Xerox::Cards => include_str!("../icons/cards.svg"),
             Xerox::Canvas => include_str!("../icons/canvas.svg"),
             Xerox::Interpress => include_str!("../icons/print.svg"),
             Xerox::MailNote => include_str!("../icons/note.svg"),
@@ -162,6 +166,7 @@ impl Xerox {
             Xerox::RecordFile => include_str!("../icons/small-table.svg"),
             Xerox::Book => include_str!("../icons/small-book.svg"),
             Xerox::SharedBook => include_str!("../icons/small-shared.svg"),
+            Xerox::Cards => include_str!("../icons/small-cards.svg"),
             Xerox::Canvas => include_str!("../icons/small-canvas.svg"),
             Xerox::Interpress | Xerox::PostScript | Xerox::Printer => include_str!("../icons/small-print.svg"),
             Xerox::MailNote | Xerox::InBasket | Xerox::NewMail | Xerox::OutBasket => include_str!("../icons/small-note.svg"),
@@ -179,6 +184,7 @@ impl Xerox {
             Xerox::Spreadsheet => (15.5, 22., 43., 38.),
             Xerox::Book => (12., 24., 43., 37.),
             Xerox::SharedBook => (12., 29., 43., 32.),
+            Xerox::Cards => (5., 29., 44., 32.),
             Xerox::Canvas => (5., 30., 54., 31.),
             Xerox::Text => (5., 32., 54., 29.),
             Xerox::Dictionary => (5., 24., 54., 36.),
@@ -412,7 +418,7 @@ mod tests {
     #[test]
     fn every_icon_draws_and_takes_the_colors_given() {
         use Xerox as X;
-        let files = [X::Folder, X::Document, X::Spreadsheet, X::RecordFile, X::Book, X::SharedBook, X::Canvas, X::Interpress, X::MailNote, X::Text, X::Dictionary, X::Drawer];
+        let files = [X::Folder, X::Document, X::Spreadsheet, X::RecordFile, X::Book, X::SharedBook, X::Cards, X::Canvas, X::Interpress, X::MailNote, X::Text, X::Dictionary, X::Drawer];
         let apps = [App::Files, App::Mail, App::Print, App::Desktop, App::Settings];
         let red = Color32::from_rgb(200, 10, 20);
         for (svg, from) in files.iter().flat_map(|x| [(x.svg(), INK), (x.small(), INK)]).chain(apps.iter().map(|a| (a.svg(), "#1A56A8"))) {

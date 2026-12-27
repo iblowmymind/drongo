@@ -2,7 +2,7 @@
 //! empty row to fill in, and the records.
 
 use super::super::draw::Picture;
-use super::super::letters::{Letters, Side};
+use super::super::letters::{lines, Letters, Side};
 use super::super::reading;
 use super::super::screen_font::ScreenFonts;
 use super::super::stroke::Area;
@@ -19,8 +19,6 @@ const MARGIN: i32 = 2;
 const LEAD: i32 = 3;
 /// From one line of text to the next.
 const LEADING: i32 = 16;
-/// What begins a new line in a text.
-const NEW: [u16; 2] = [0x0D, 0x1D];
 /// The most pixels of a table.
 const TALLEST: i32 = 60_000;
 
@@ -109,20 +107,4 @@ impl Records {
         let size = Size { width: across.last().map_or(0, |x| x + LINE), height: y + LINE };
         Ok(Table { size, across, down, cells })
     }
-}
-
-/// A text in lines. `fits` is how much of a text one has.
-pub(super) fn lines(text: &[u16], fits: impl Fn(&[u16]) -> usize) -> Vec<Vec<u16>> {
-    let mut lines = Vec::new();
-    for mut paragraph in text.split(|code| NEW.contains(code)) {
-        loop {
-            let (line, rest) = paragraph.split_at(fits(paragraph).max(1).min(paragraph.len()));
-            lines.push(line.to_vec());
-            if rest.is_empty() {
-                break;
-            }
-            paragraph = rest;
-        }
-    }
-    lines
 }

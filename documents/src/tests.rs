@@ -1054,7 +1054,11 @@ pub(crate) mod made {
 
     fn with_sets(family: u16, sets: &[usize], width: u8, mica: u16) -> Vec<u8> {
         let mut set = vec![0, 0, 0x200, 0, 0, 1, 1, 0, 0, 0, 0, 0];
-        set.extend((0..256).map(|c| if c == 0x20 { 2 } else { 1 }));
+        set.extend((0..256).map(|c| match c {
+            0..0x20 => 0,
+            0x20 => 2,
+            _ => 1,
+        }));
         set.extend((0..256).map(|c| if c == 0x7E { 0xFFFF } else { mica }));
         set.extend([u16::from_be_bytes([width; 2]); 128]);
         let row = !(u32::MAX >> (width - 4));
@@ -1156,9 +1160,11 @@ pub fn opened(document: &[u8]) -> Document {
     Document::open(document).unwrap().with(&stored_by(1))
 }
 
-/// What is kept beside a document that this version of ViewPoint stored.
+pub mod cards;
+pub mod stack;
 pub mod star;
 
+/// What is kept beside a document that this version of ViewPoint stored.
 fn stored_by(version: u16) -> Beside {
     Beside::read(|number| (number == 4376).then(|| vec![0, 0, version]))
 }

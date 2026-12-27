@@ -11,6 +11,7 @@ mod arc;
 mod beside;
 mod breaks;
 mod canvas;
+mod cards;
 mod draw;
 mod equation;
 mod extract;
@@ -57,6 +58,7 @@ mod robustness;
 mod tests;
 
 pub use beside::Beside;
+pub use cards::{Cards, STACK};
 pub use canvas::{Canvas, CANVAS, COLOR_CANVAS};
 pub use draw::{Picture, View};
 pub use interpress::{Colors, Printing};

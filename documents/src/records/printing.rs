@@ -4,10 +4,9 @@
 
 use super::super::interpress::master::op;
 use super::super::interpress::plain::{Plain, Way};
-use super::super::letters::Letters;
+use super::super::letters::{lines, Letters};
 use super::super::screen_font::ScreenFonts;
 use super::super::{DocumentError, Result};
-use super::drawing::lines;
 use super::{Records, View};
 
 /// The font's size in micas.

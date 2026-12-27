@@ -51,6 +51,7 @@ pub(crate) mod op {
     pub const MASKSTROKECLOSED: u16 = 440;
     pub const MASKDASHEDSTROKE: u16 = 442;
     pub const SETGRAY: u16 = 424;
+    pub const MAKEGRAY: u16 = 425;
     pub const MASKFILL: u16 = 409;
     pub const MAKEOUTLINE: u16 = 417;
     pub const COPY: u16 = 183;

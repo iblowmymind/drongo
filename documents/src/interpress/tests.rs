@@ -1,10 +1,11 @@
 use super::super::Canvas;
+use super::super::tests::stack::{self, Content, Frame, Stack};
 use super::super::tests::{made, opened, star};
 use super::super::imager::{Imager, Shade};
 use super::super::screen_font::Face;
 use super::super::nib;
 use super::super::stroke::Area;
-use super::super::{Document, Resources};
+use super::super::{Cards, Document, Resources, ScreenFonts};
 use super::flat::{self, Flat};
 use super::master::op;
 use super::press::{Press, Writer};
@@ -847,4 +848,41 @@ fn only_the_sides_of_a_table_of_star_go_around_its_corners() {
     let printed = lines(&star::table(b"\x1Dab"), &["MOVETO", "LINETO", "MASKRECTANGLE"]);
     // The upper line's half beyond the sheet, the lower one, and both sides.
     assert_eq!(printed[1..6], ["0 0 2822 18 MASKRECTANGLE", "0 846 MOVETO", "2822 846 LINETO", "2805 0 35 863 MASKRECTANGLE", "0 0 18 863 MASKRECTANGLE"]);
+}
+
+/// The lines of the master of a stack's first card that end with one of these.
+fn carded(stack: Stack, ends: &[&str]) -> Vec<String> {
+    let (kind, bytes) = stack.stored();
+    let master = Cards::read(kind, &bytes).unwrap().interpress(&ScreenFonts::default(), 0..1).unwrap();
+    said(&master).into_iter().filter(|line| ends.iter().any(|end| line.ends_with(end))).collect()
+}
+
+#[test]
+fn a_picture_on_a_card_is_printed_whole_a_column_at_a_time_from_below() {
+    let mut stack = Stack::new();
+    let content = Content::Raster { rows: vec!["10", "01", "11"], colors: Vec::new() };
+    stack.card(stack::FIRST, stack::SPATIAL, "", &[Frame { area: [0, 0, 2, 2], border: 0, content }]);
+    assert_eq!(carded(stack, &["MAKEPIXELARRAY"]), ["[00, 01, 00, 20, a0, 00, 00, 00, c0, 00, 00, 00] MAKEPIXELARRAY"]);
+}
+
+#[test]
+fn the_lines_beside_another_in_a_browser_are_printed_without_arrowheads_too() {
+    const SHOWN: u16 = 0x4000;
+    const BARE: u16 = 2 << 12;
+    let mut stack = Stack::new();
+    stack.card(stack::FIRST, stack::BROWSER, "", &[]);
+    let edge = |beside| [SHOWN | beside, 0, 0, 72, 0, 1, 0, 0, 0, 0, 0, 0];
+    let edges = [vec![0, 0, 0, 2], edge(0).to_vec(), edge(1).to_vec()].concat();
+    stack.own(stack::FIRST, &[(0, edges), (4, vec![0, 0, BARE, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0])]);
+    assert_eq!(carded(stack, &["LINETO"]), ["2540 141 LINETO", "1270 494 LINETO", "2540 141 LINETO"]);
+}
+
+#[test]
+fn a_curve_on_a_card_leaves_its_frame_as_it_is() {
+    let mut stack = Stack::new();
+    // From 0,0 to 20,0, drawn toward 10,10, three pixels wide.
+    let curve = vec![0, 0, 0x8000, 0, 20, 0, 0x8000, 0, 10, 10, 1, 0, 3, 1 << 8, 0, 0, 0];
+    stack.card(stack::FIRST, stack::SPATIAL, "", &[Frame { area: [0, 0, 30, 30], border: 1, content: Content::Graphics(vec![(3, curve)]) }]);
+    // The curve is drawn large and made smaller.
+    assert_eq!(carded(stack, &["15 ISET"]), ["35 15 ISET", "35 15 ISET", "35 15 ISET", "35 15 ISET", "801 15 ISET"]);
 }

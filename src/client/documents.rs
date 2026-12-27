@@ -1,13 +1,14 @@
 //! Files opened for reading (`crate::preview`): one of a volume, one
-//! attached to a letter, or a book with all it holds.
+//! attached to a letter, or a book or a stack of cards with all it holds.
 
 use super::files::{self, Entry, Kind, Place};
 use super::{letters, mail, print, Client};
 use crate::preview::{self, BOOKS, Contents, Page, PageSize};
 use crate::print::text::Texts;
+use crate::xns::filing::attributes as fa;
 use crate::xns::xchar;
 use xerox_documents::icon::Dot;
-use xerox_documents::{Beside, BASE_VIEW, VIEW, VIEW_NUMBER};
+use xerox_documents::{Beside, BASE_VIEW, STACK, VIEW, VIEW_NUMBER};
 
 /// In baskets, without new mail and with it.
 const IN_BASKETS: [u32; 3] = [4225, 4355, 4416];
@@ -108,6 +109,16 @@ impl Client {
     pub(super) fn contents(&self, which: &Which) -> Result<Contents> {
         Ok(match which {
             Which::File(place) => {
+                let of = self.files().find_entry(place)?;
+                if of.kind == Kind::Folder && of.file_type == STACK {
+                    let made = |place: &Place| self.files().attribute(place, fa::CREATED_ON).and_then(|v| fa::read_long(&v).ok()).unwrap_or(0);
+                    let mut all = Vec::new();
+                    for e in self.files().list(place)?.iter().filter(|e| e.kind == Kind::File) {
+                        let place = place.child(&e.key);
+                        all.push((e.file_type, made(&place), self.bytes(&place)?.1));
+                    }
+                    return Ok(Contents::stack(all.into_iter())?);
+                }
                 let (entry, bytes) = self.bytes(place)?;
                 if entry.file_type == VIEW {
                     let folder = place.parent().ok_or(files::Problem::NotFound)?;
@@ -132,12 +143,15 @@ impl Client {
         })
     }
 
-    /// Where a book is and what it holds, in order; none for a file, and
-    /// any other folder is not opened.
+    /// Where a book is and what it holds, in order; none for a file or a
+    /// stack of cards, and any other folder is not opened.
     pub(super) fn book<'a>(&self, which: &'a Which) -> Result<Option<(&'a Place, Vec<Chapter>)>> {
         let Which::File(place) = which else { return Ok(None) };
         let e = self.files().find_entry(place)?;
         if e.kind != Kind::Folder {
+            return Ok(None);
+        }
+        if e.file_type == STACK {
             return Ok(None);
         }
         if !BOOKS.contains(&e.file_type) {

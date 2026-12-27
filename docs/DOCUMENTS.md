@@ -2,7 +2,7 @@
 
 Drongo is to open every kind of Star, ViewPoint and GlobalView document, read only, draw it pixel for pixel as the workstation does and make the Interpress the workstation would. This ledger shows what that covers, version by version, and what is left. A commit that adds or checks a cell updates it.
 
-**Today: documents of every version from Star 5 on, spreadsheets, record files and canvases open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. ViewCards are not read yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
+**Today: documents of every version from Star 5 on, spreadsheets, record files, canvases and ViewCards open, are drawn and are printed; what was compared with the real software, and what still differs, is counted below. How a book prints was not compared yet.** The renderer is a crate of its own, `documents/`. The web client and the Manager show what it draws, and the web client prints what it writes.
 
 ## How to read a cell
 
@@ -29,7 +29,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
 | Book and Shared Book | - | - | S M | S | S | S | S | S | S | S |
-| ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) | - | S | S |
+| ViewCards, with Graphics and TableCard options | - | - | - | - | S | S | (S) R D P | - | S | S |
 | DocuTeam project and organization charts | - | - | - | S D | - | - | - | - | - | - |
 | Office Accessories calendar, Clock | - | - | S M | S | - | - | - | S | - | - |
 | Mail note, cover sheet | S | - | S M | S | S | S | S | S | S | S |
@@ -169,6 +169,23 @@ Star 5.2 was run on an 8010 with its own fonts. It printed the other 539 to Dron
 On the screen the first window of each was photographed, 606 by 704 pixels of its first page: 528 are the same in every pixel. The other 11 are documents whose window opens with their structure or their marks shown, which we never show. In three of them nothing else differs; in eight the marks also move the text, so those say nothing about it. Not compared: what is further down, further to the right or on later pages.
 
 A document that was never paginated has another form of text, which is read too. It was not seen in Star.
+
+### ViewCards
+
+No sample of ViewCards came with the software, so seven stacks of our own were made in GVWin 2.1's ViewCards, run on 2.2, with cards of every kind: text with looks, tabs and fields, graphics cards with lines, curves, boxes, ellipses, pictures and links to other cards, browsers, searches, table cards, stars, and trees of cards open and closed. Reader, screen and paper follow the decompiled program.
+
+| Compared | Result |
+|---|---|
+| Cards on the screen | the same in every pixel within the card, but for the border of a frame with a colored background or beside a colored picture |
+| Cards on paper, 14 of every kind | the same in every operator and number, but for frames that hold a curve |
+
+Three things are not done as there, because they look like faults of the program:
+
+- On paper the border of a frame with a curve in it is drawn with the curve's width.
+- On paper links that lie beside each other in a browser are not there at all if they have no arrowheads.
+- On the screen a border is mixed with a colored background or a colored picture below it, so that it is hidden or changes its color. On paper it is there.
+
+The program prints only the card that is open. Here a stack prints whole, one card after another. Pictures with 256 colors are drawn and printed from the program's code alone, as none could be made. Not compared: ViewCards of GVWin 1.x and of GVX.
 
 ## Where the versions come from
 

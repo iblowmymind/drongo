@@ -4,7 +4,7 @@ use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, Ink, Shade, Window};
 use super::pen::{Cap, Join, Line, Path, Step};
 use super::stroke::Area;
-use super::{extract::extract, tests::{made, star}, Beside, Canvas, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
+use super::{extract::extract, tests::{cards::{outlined, tabled}, made, stack::{self, Content, Frame, Stack}, star}, Beside, Canvas, Cards, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -44,6 +44,47 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
                 }
             }
         }
+    }
+}
+
+#[test]
+fn a_damaged_stack_of_cards_is_refused_or_drawn_and_printed_never_a_panic() {
+    let mut random = Random(0x1f83_d9ab_fb41_bd6b);
+    let fonts = {
+        let mut resources = Resources::default();
+        resources.fonts.add(&made::system(10)).unwrap();
+        resources.fonts
+    };
+    let frame = |content| Frame { area: [10, 20, 60, 40], border: 5, content };
+    let shapes = vec![
+        (1, vec![5, 5, 3, 0, 0, 0, 0]),
+        (2, vec![0, 0, 0, 0, 30, 20, 0x4000, 0, 2, 2 << 8, 0, 0, 0]),
+        (3, vec![0, 0, 0, 0, 20, 0, 0x4000, 0, 10, 10, 1, 0, 3, 3 << 8, 0, 0, 0]),
+        (5, [vec![2, 2, 30, 20, 0, 0, 2, 5 << 8, 0, 0, 0, 0, 2 << 8, 0, 0xF800], vec![0; 24]].concat()),
+        (6, [vec![2, 2, 30, 20, 9, 30, 2, 1 << 8, 0, 0, 0, 0, 4 << 8, 0, 0], vec![0; 24]].concat()),
+        (7, [vec![2, 2, 30, 20, 2, 4 << 8, 0, 0, 0, 0, 1 << 8, 0, 0x8000], vec![0; 24]].concat()),
+    ];
+    let pictures = || [vec![], vec![[10_000, 0, 0], [0; 3]]].map(|colors| frame(Content::Raster { rows: vec!["0101", "1100"], colors }));
+    let mut stack = Stack::new();
+    let (first, second) = (stack::FIRST, stack::FIRST + 1);
+    let [bits, bytes] = pictures();
+    stack.card(first, stack::SPATIAL, "ab", &[frame(Content::Text("ab c")), frame(Content::Graphics(shapes)), frame(Content::Link { to: second, kind: 1 }), bits, bytes]);
+    stack.card(second, stack::BROWSER, "b", &[frame(Content::Link { to: first, kind: 1 })]);
+    let edge = [0x4001, 10, 10, 72, 40, 1, 0, 0, 0, 0, 0, 0].to_vec();
+    stack.own(second, &[(0, [vec![0, 0, 0, 1], edge].concat()), (4, vec![0, 0, 0, 0, 0, 0, 0, 1, 1, 0x4000, 0, 0, 0, 0])]);
+    let stacks = [stack, outlined(), tabled()].map(Stack::stored);
+    for turn in 0..900 {
+        let (kind, mut file) = stacks[turn % stacks.len()].clone();
+        for _ in 0..1 + random.next() % 6 {
+            let at = random.next() as usize % file.len();
+            file[at] = random.next() as u8;
+        }
+        let Ok(cards) = Cards::read(kind, &file) else { continue };
+        for card in 0..cards.len() {
+            let _ = cards.draw(&fonts, card);
+            let _ = cards.text(&fonts, card);
+        }
+        let _ = cards.interpress(&fonts, 0..cards.len());
     }
 }
 

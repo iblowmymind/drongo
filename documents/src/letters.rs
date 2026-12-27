@@ -46,6 +46,25 @@ pub fn word(text: &[u16], over: usize) -> Option<usize> {
     text[..=over].iter().rposition(|&code| code == u16::from(b' ')).map(|space| space + 1)
 }
 
+/// What begins a new line in a text.
+const NEW: [u16; 2] = [0x0D, 0x1D];
+
+/// A text in lines. `fits` is how much of a text one has.
+pub fn lines(text: &[u16], fits: impl Fn(&[u16]) -> usize) -> Vec<Vec<u16>> {
+    let mut lines = Vec::new();
+    for mut paragraph in text.split(|code| NEW.contains(code)) {
+        loop {
+            let (line, rest) = paragraph.split_at(fits(paragraph).max(1).min(paragraph.len()));
+            lines.push(line.to_vec());
+            if rest.is_empty() {
+                break;
+            }
+            paragraph = rest;
+        }
+    }
+    lines
+}
+
 /// How many characters of a text are on its line, and how many the screen
 /// begins: of the last ones it shows what reaches back into the others.
 pub struct Fitting {
@@ -77,10 +96,23 @@ impl<'a> Letters<'a> {
         self.fonts.glyph(self.face?, if code == CURRENCY { DOLLAR } else { code })
     }
 
+    /// The pixels from one line to the next where the font alone decides, and
+    /// how many of them are below the baseline.
+    pub fn line_height(self) -> (i32, i32) {
+        self.face.map_or((0, 0), |face| self.fonts.line_height(face))
+    }
+
     /// The pixels a text takes on the screen and the micas on paper.
     pub fn measure(self, text: &[u16]) -> (i32, i32) {
         let glyphs = text.iter().enumerate().filter(|&(at, _)| !over_letter(text, at)).filter_map(|(_, &code)| self.glyph(code));
         glyphs.fold((0, 0), |(width, micas), glyph| (width + glyph.width, micas + glyph.mica))
+    }
+
+    /// The place of a line of text by where its baseline begins, as wide as
+    /// the text.
+    pub fn at(self, text: &[u16], (x, baseline): (i32, i32)) -> Area {
+        let (height, _) = self.line_height();
+        Area { x, y: baseline - self.glyph(u16::from(b'A')).map_or(0, |a| a.ascent), width: self.measure(text).0 + 1, height }
     }
 
     /// How many characters of a text a line on the screen has, this many
