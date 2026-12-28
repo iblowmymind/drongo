@@ -126,7 +126,7 @@ clearinghouse-processor-label = Processor Number
 clearinghouse-workarounds-label = Workarounds
 clearinghouse-workaround-hide-clearinghouse = For Tajo 11 on a Dolphin
 clearinghouse-workaround-fix-color-canvas = For GlobalView for Windows
-clearinghouse-workaround-clock-offset = For software that needs an earlier date. It is on top of the server's own Clock Offset.
+clearinghouse-workaround-clock-offset = For software that needs an earlier date, applied on top of the server's own Clock Offset
 # The boxes of a workstation's clock offset, each a signed number.
 clearinghouse-clock-years = Years
 clearinghouse-clock-months = Months
