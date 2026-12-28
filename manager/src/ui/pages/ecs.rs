@@ -18,6 +18,10 @@ const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
 const PARITIES: &[&str] = &["none", "odd", "even"];
 const STOP_BITS: &[&str] = &["one", "two"];
 const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet"];
+/// The terminal types offered: none, those of ViewPoint 2.0's emulators
+/// (Host Interfaces Reference, volume 9: a KSR35 teletype, VT100 with its
+/// VT52 mode, VT640, Tektronix 4014) and VT220.
+const TERMINAL_TYPES: &[&str] = &["", "TTY35", "VT52", "VT100", "VT220", "VT640", "TEK4014"];
 // The settings above and below are sent to the server as they are; only
 // their labels (from the functions after them) are shown.
 const SPEEDS: &[&str] = &["50 bps", "75 bps", "110 bps", "134.5 bps", "150 bps", "300 bps", "600 bps", "1200 bps", "2400 bps", "3600 bps", "4800 bps", "7200 bps", "9600 bps", "19200 bps", "28800 bps", "38400 bps", "48000 bps", "56000 bps", "57600 bps"];
@@ -70,6 +74,22 @@ fn protocol_label(protocol: &str) -> String {
         "Telnet" => t!("external-communication-protocol-telnet"),
         other => other.to_string(),
     }
+}
+
+/// A terminal type's label: its name, as a host is told it.
+fn terminal_type_label(name: &str) -> String {
+    if name.is_empty() {
+        t!("external-communication-terminal-type-none")
+    } else {
+        name.to_string()
+    }
+}
+
+/// The terminal types to choose from, with the port's own `now` when it is
+/// another, set in the Executive or through the API.
+fn terminal_types(now: &str) -> Vec<&str> {
+    let other = Some(now).filter(|n| !TERMINAL_TYPES.contains(n));
+    TERMINAL_TYPES.iter().copied().chain(other).collect()
 }
 
 /// A line speed's label ("9600 bps").
@@ -156,7 +176,7 @@ impl Edit {
             "dataBits": self.data_bits, "parity": self.parity, "stopBits": self.stop_bits, "speed": self.speed,
             "fullDuplex": self.full_duplex, "flow": if self.flow { json!({"xon": 17, "xoff": 19}) } else { Value::Null },
             "dce": self.dce, "autodialer": self.autodialer, "access": self.access, "autoIts": self.auto_its, "host": self.host.trim(),
-            "protocol": self.protocol, "terminalType": self.terminal_type.trim(),
+            "protocol": self.protocol, "terminalType": self.terminal_type,
         })
     }
 }
@@ -346,7 +366,10 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
                 ui.checkbox(&mut e.auto_its, t!("external-communication-auto-its"))
             });
             if e.may_be_telnet() {
-                widgets::row(ui, &t!("external-communication-row-terminal-type"), |ui| ui.add(widgets::text_edit(&mut e.terminal_type).hint_text(t!("external-communication-terminal-type-hint")).desired_width(WIDE)));
+                widgets::row(ui, &t!("external-communication-row-terminal-type"), |ui| {
+                    let now = e.terminal_type.clone();
+                    frame::setting(ui, &format!("{id}-terminal"), WIDE, &mut e.terminal_type, &terminal_types(&now), terminal_type_label)
+                });
             }
         }),
     });
@@ -440,5 +463,12 @@ mod tests {
         assert_eq!(asked(USES[0], "Raw TCP"), (true, false));
         assert_eq!(asked(USES[1], "Automatic"), (false, false));
         assert_eq!(asked("IBM 3270 SNA Emulation", "Automatic"), (false, false));
+    }
+
+    #[test]
+    fn a_terminal_type_set_elsewhere_stays_among_those_to_choose_from() {
+        assert_eq!(terminal_types(""), TERMINAL_TYPES);
+        assert_eq!(terminal_types("VT220"), TERMINAL_TYPES);
+        assert_eq!(terminal_types("xterm").split_last(), Some((&"xterm", TERMINAL_TYPES)));
     }
 }

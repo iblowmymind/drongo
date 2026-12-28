@@ -73,9 +73,9 @@ external-communication-xon-xoff = XON/XOFF
 external-communication-dce = DCE
 external-communication-autodialer = Autodialer
 external-communication-auto-its = Auto ITS
-# What a Telnet host is told the terminal is; the hint is for an empty field.
+# What a Telnet host is told the terminal is; "none" tells it nothing.
 external-communication-row-terminal-type = Terminal
-external-communication-terminal-type-hint = none (e.g. VT220)
+external-communication-terminal-type-none = none
 external-communication-add-button = Add
 external-communication-saved-port = Saved port { $name }
 
