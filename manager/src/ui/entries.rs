@@ -66,7 +66,17 @@ impl Tab {
                 "Librarian Service",
                 "Adobe Service",
             ],
-            Tab::Connections => &["RS232C Port"],
+            Tab::Connections => &[
+                "RS232C Port",
+                "TCP-IP Service",
+                "IBM 3270 Host",
+                "Siemens 9750 Host",
+                "Fujitsu 6650 Host",
+                "Hitachi 560 Host",
+                "Nec 6300 Host",
+                "Univac 50 Host",
+                "Communication Interface Unit",
+            ],
         }
     }
 
@@ -601,7 +611,7 @@ mod tests {
         let kinds = [("User", 40), ("File Service", 3), ("Authentication Service", 2), ("Mail Service", 1), ("IBM 3270 Host", 5), ("Other", 7)];
         let found = SearchPage { kinds: kinds.map(|(kind, count)| KindCount { kind: kind.into(), count }).to_vec(), ..SearchPage::default() };
         let counts = Tab::ALL.map(|t| t.count(&found));
-        assert_eq!(counts, [58, 40, 0, 0, 0, 3, 0, 3, 0]);
+        assert_eq!(counts, [58, 40, 0, 0, 0, 3, 0, 3, 5]);
     }
 
     #[test]

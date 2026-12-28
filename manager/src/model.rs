@@ -668,7 +668,50 @@ pub struct Port {
     /// The terminal type a Telnet host is given; none when empty.
     #[serde(default)]
     pub terminal_type: String,
+    #[serde(default)]
+    pub nrzi: bool,
+    #[serde(default)]
+    pub idle_flags: bool,
     pub statistics: PortStatistics,
+}
+
+/// One host family from `ecs.hosts` (such as "IBM 3270").
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct HostFamily {
+    pub family: String,
+    pub emulating: bool,
+    pub sessions: u32,
+    pub hosts: Vec<EmulatedHost>,
+}
+
+/// One emulated host from `ecs.hosts`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct EmulatedHost {
+    pub name: String,
+    pub description: String,
+    pub port: String,
+    #[serde(default)]
+    pub phone: String,
+    #[serde(default)]
+    pub address: String,
+    #[serde(default)]
+    pub default: bool,
+    #[serde(default)]
+    pub controllers: Vec<HostController>,
+}
+
+/// One emulated cluster controller of a host from `ecs.hosts`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct HostController {
+    pub address: u8,
+    #[serde(default)]
+    pub xid: String,
+    pub buffer: u16,
+    pub ports: u8,
+    #[serde(default)]
+    pub access: Vec<String>,
+    #[serde(default)]
+    pub language: String,
 }
 
 /// `ecs.tcp`, when there is one: the entry VP TCP's terminals reach TCP

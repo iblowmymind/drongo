@@ -394,6 +394,7 @@ pub const KINDS: &[(u32, &str)] = &[
     (property::ADOBE_SERVICE, "Adobe Service"),
     (property::AUTHENTICATION_SERVICE, "Authentication Service"),
     (property::RS232C_PORT, "RS232C Port"),
+    (property::TCP_IP_SERVICE, "TCP-IP Service"),
     (property::COMMUNICATIONS_INTERFACE_UNIT, "Communication Interface Unit"),
     (property::IBM3270_HOST, "IBM 3270 Host"),
     (property::SIEMENS_9750_HOST, "Siemens 9750 Host"),

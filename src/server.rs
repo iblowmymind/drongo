@@ -1484,6 +1484,31 @@ impl Server {
         r
     }
 
+    /// Keep an emulated host's configuration (replacing the host named
+    /// `was`) and register its Clearinghouse entry (its family property,
+    /// controller data, server address, and backing port for IBM 3270).
+    /// A renamed host's old entry goes.  The outer error is the
+    /// configuration's, the inner one the Clearinghouse's.
+    pub fn put_host(&self, was: Option<&str>, h: &crate::ecs::hosts::Host) -> Result<crate::chs::Result<()>, crate::prefix::Error> {
+        self.ecs.put_host(was, h)?;
+        if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&h.name)) {
+            let _ = self.chs.delete_object(&Name::parse(w, &Name::default()));
+        }
+        let bsc = self.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.bsc());
+        Ok(crate::ecs::hosts::register(&self.chs, h, bsc, self.courier_address()))
+    }
+
+    /// Delete an emulated host, any default-host binding, and its
+    /// Clearinghouse entry if it has one; the error is the Clearinghouse's,
+    /// when the entry stays.
+    pub fn delete_host(&self, name: &str) -> crate::chs::Result<()> {
+        let n = Name::parse(name, &Name::default());
+        let entered = self.chs.lookup(&n).is_ok();
+        let r = if entered { self.chs.delete_object(&n).map(|_| ()) } else { Ok(()) };
+        let _ = self.ecs.delete_host(name);
+        r
+    }
+
     /// Keep the TCP-IP Services entry and register it in the
     /// Clearinghouse; a renamed entry's old one goes.  The error is what
     /// an administrator is told.

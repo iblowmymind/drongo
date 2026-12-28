@@ -282,6 +282,11 @@ pub static METHODS: &[Method] = &[
     did("ecs.tcp.put", Scope::Admin, told::CHANGE, "TCP-IP Services {name}", "Set the TCP-IP Services entry while the service is stopped {name, description}.", ecs_tcp_put),
     did("ecs.tcp.delete", Scope::Admin, told::DELETE, "TCP-IP Services", "Delete the TCP-IP Services entry while the service is stopped.", ecs_tcp_delete),
     m("ecs.hosts", Scope::Read, "The emulated hosts of every family, with their controllers, default ports and whether each family's emulation runs.", ecs_hosts),
+    did("ecs.host.put", Scope::Admin, told::CHANGE, "emulated host {host.name}", "Add or change an emulated host while its family's emulation is stopped {host, was?}.", ecs_host_put),
+    did("ecs.host.delete", Scope::Admin, told::DELETE, "emulated host {name}", "Delete an emulated host while its family's emulation is stopped {name}.", ecs_host_delete),
+    did("ecs.host.default", Scope::Admin, told::CHANGE, "default host of {port}", "Assign a port's default host for a family while its emulation is stopped {port, host, family?}.", ecs_host_default),
+    did("ecs.emulation.start", Scope::Operate, told::START, "{family} emulation", "Start a host family's emulation while the service runs {family?}.", ecs_emulation_start),
+    did("ecs.emulation.stop", Scope::Operate, told::STOP, "{family} emulation", "Stop a host family's emulation {family?, disconnect?}.", ecs_emulation_stop),
     m("irs.circuits", Scope::Read, "Internetwork Routing Service circuits, their state and traffic.", irs_circuits),
     m("irs.routes", Scope::Read, "Networks reached through circuits.", irs_routes),
     did("irs.circuit.put", Scope::Admin, told::CHANGE, "circuit {circuit.description}", "Add or change a stopped circuit {circuit: {id?, description, kind, autostart, speed, fullDuplex, line, phones, clusternet}}.", irs_circuit_put),
@@ -938,26 +943,259 @@ fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
     })
 }
 
+fn host_json(server: &Server, h: &crate::ecs::hosts::Host) -> Value {
+    use crate::ecs::hosts::LANGUAGES;
+    let controllers: Vec<Value> = h
+        .controllers
+        .iter()
+        .map(|k| json!({"address": k.address, "xid": k.xid, "buffer": k.buffer, "ports": k.ports, "access": k.access, "language": LANGUAGES.get(usize::from(k.language)).copied().unwrap_or("")}))
+        .collect();
+    let default = server.ecs.default_host(&h.port, h.family).ok().flatten().is_some_and(|d| d.eq_ignore_ascii_case(&h.name));
+    json!({"name": h.name, "description": h.description, "port": h.port, "phone": h.phone, "address": h.address, "default": default, "controllers": controllers})
+}
+
+fn host_family(name: Option<&str>) -> Result<crate::ecs::hosts::Family, Fault> {
+    use crate::ecs::hosts::Family;
+    match name {
+        None => Ok(Family::Ibm3270),
+        Some(n) => Family::ALL
+            .into_iter()
+            .find(|f| f.name().eq_ignore_ascii_case(n.trim()))
+            .ok_or_else(|| bad(format!("\"family\" is one of: {}", Family::ALL.map(Family::name).join(", ")))),
+    }
+}
+
+fn emulation_stopped(c: &Call, f: crate::ecs::hosts::Family) -> Result<(), Fault> {
+    if c.server.state(Service::ExternalCommunication) == Some(Run::Started)
+        && (c.server.ecs.emulating(f) || c.server.ecs.sessions(f).active() > 0)
+    {
+        return Err(refused(format!("Stop {} Emulation before changing its hosts.", f.name())));
+    }
+    Ok(())
+}
+
+fn make_backing_port(c: &Call, host_name: &str, link: &str) -> Result<crate::ecs::Port, Fault> {
+    use crate::ecs::{Port, BSC, LAST_LOCAL_LINE, SNA};
+    ecs_stopped(c)?;
+    let usage = if link.eq_ignore_ascii_case("SNA") {
+        SNA
+    } else if link.eq_ignore_ascii_case("BSC") {
+        BSC
+    } else {
+        return Err(bad("\"createPort\" is \"BSC\" or \"SNA\""));
+    };
+    let ports = c.server.ecs.ports().map_err(|e| refused(e.to_string()))?;
+    let line = (0..=LAST_LOCAL_LINE)
+        .find(|n| !ports.iter().any(|p| p.line == *n))
+        .ok_or_else(|| refused("No free local RS-232-C line (0 to 63)."))?;
+    let base = format!("{}Port", host_name.split(':').next().unwrap_or(host_name));
+    let mut name = c.server.qualify(&base);
+    let mut n = 2u32;
+    while c.server.ecs.port(&name).map_err(|e| refused(e.to_string()))?.is_some()
+        || c.server.chs.lookup(&crate::chs::Name::parse(&name, &crate::chs::Name::default())).is_ok()
+    {
+        name = c.server.qualify(&format!("{base}{n}"));
+        n += 1;
+    }
+    let port = Port {
+        name,
+        description: format!("{} port for {}", if usage == SNA { "SNA" } else { "BSC" }, host_name.split(':').next().unwrap_or(host_name)),
+        line,
+        usage,
+        speed: 12,
+        full_duplex: true,
+        idle_flags: true,
+        ..Port::default()
+    };
+    match c.server.put_port(None, &port) {
+        Err(e) => Err(refused(e.to_string())),
+        Ok(Err(e)) => Err(refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))),
+        Ok(Ok(())) => Ok(port),
+    }
+}
+
+fn controllers_from_json(v: &Value, f: crate::ecs::hosts::Family, bsc: bool) -> Result<Vec<crate::ecs::hosts::Controller>, Fault> {
+    use crate::ecs::hosts::{Controller, BUFFERS, LANGUAGES, MAX_CONTROLLERS, PORTS, SIEMENS_ADDRESSES, xid_ok};
+    let arr = v.as_array().ok_or_else(|| bad("\"controllers\" must be an array"))?;
+    if arr.is_empty() || arr.len() > MAX_CONTROLLERS {
+        return Err(bad(format!("\"controllers\" has 1 to {MAX_CONTROLLERS} entries")));
+    }
+    let mut out = Vec::with_capacity(arr.len());
+    for item in arr {
+        let obj = item.as_object().ok_or_else(|| bad("each controller must be an object"))?;
+        let base = Controller::offered(f, bsc);
+        let addr_range = match (f, bsc) {
+            (crate::ecs::hosts::Family::Siemens9750, _) => SIEMENS_ADDRESSES,
+            (_, true) => 0..=31,
+            (_, false) => 1..=255,
+        };
+        let address = match obj.get("address") {
+            Some(a) => a.as_u64().and_then(|n| u8::try_from(n).ok()).filter(|n| addr_range.contains(n)).ok_or_else(|| bad(format!("\"address\" must be in {}..={}", addr_range.start(), addr_range.end())))?,
+            None => base.address.clamp(*addr_range.start(), *addr_range.end()),
+        };
+        let ports = match obj.get("ports") {
+            Some(p) => p.as_u64().and_then(|n| u8::try_from(n).ok()).filter(|n| PORTS.contains(n)).ok_or_else(|| bad(format!("\"ports\" must be in {}..={}", PORTS.start(), PORTS.end())))?,
+            None => base.ports,
+        };
+        let buffer = match obj.get("buffer") {
+            Some(b) => b.as_u64().and_then(|n| u16::try_from(n).ok()).filter(|n| BUFFERS.contains(n)).ok_or_else(|| bad(format!("\"buffer\" must be in {}..={}", BUFFERS.start(), BUFFERS.end())))?,
+            None => base.buffer,
+        };
+        let xid = match obj.get("xid") {
+            Some(x) => {
+                let s = x.as_str().ok_or_else(|| bad("\"xid\" must be a string"))?.trim();
+                if !s.is_empty() && !xid_ok(s) {
+                    return Err(bad("\"xid\" must be 5 hex digits or empty"));
+                }
+                s.to_ascii_uppercase()
+            }
+            None => String::new(),
+        };
+        let language = match obj.get("language") {
+            Some(l) => {
+                let s = l.as_str().ok_or_else(|| bad("\"language\" must be a string"))?.trim();
+                LANGUAGES.iter().position(|x| x.eq_ignore_ascii_case(s)).and_then(|i| u8::try_from(i).ok()).ok_or_else(|| bad("\"language\" is not a known controller language"))?
+            }
+            None => base.language,
+        };
+        let access = match obj.get("access") {
+            Some(a) => a.as_array().ok_or_else(|| bad("\"access\" must be an array of group names"))?.iter().take(usize::from(ports)).map(|g| Ok(g.as_str().ok_or_else(|| bad("each access entry must be a string"))?.trim().to_string())).collect::<Result<Vec<_>, Fault>>()?,
+            None => vec![String::new(); usize::from(ports)],
+        };
+        out.push(Controller { address, xid, buffer, ports, access, language });
+    }
+    Ok(out)
+}
+
 fn ecs_hosts(c: &Call) -> Result<Value, Fault> {
-    use crate::ecs::hosts::{Family, LANGUAGES};
+    use crate::ecs::hosts::Family;
     let mut families = Vec::new();
     for f in Family::ALL {
         let hosts = c.server.ecs.hosts(f).map_err(|e| refused(e.to_string()))?;
-        let hosts: Vec<Value> = hosts
-            .iter()
-            .map(|h| {
-                let controllers: Vec<Value> = h
-                    .controllers
-                    .iter()
-                    .map(|k| json!({"address": k.address, "xid": k.xid, "buffer": k.buffer, "ports": k.ports, "access": k.access, "language": LANGUAGES.get(usize::from(k.language)).copied().unwrap_or("")}))
-                    .collect();
-                let default = c.server.ecs.default_host(&h.port, f).ok().flatten().is_some_and(|d| d.eq_ignore_ascii_case(&h.name));
-                json!({"name": h.name, "description": h.description, "port": h.port, "phone": h.phone, "address": h.address, "default": default, "controllers": controllers})
-            })
-            .collect();
+        let hosts: Vec<Value> = hosts.iter().map(|h| host_json(c.server, h)).collect();
         families.push(json!({"family": f.name(), "emulating": c.server.ecs.emulating(f), "sessions": c.server.ecs.sessions(f).active(), "hosts": hosts}));
     }
     Ok(Value::Array(families))
+}
+
+fn ecs_host_put(c: &Call) -> Result<Value, Fault> {
+    use crate::ecs::hosts::{Family, Host};
+    let v = c.params.get("host").and_then(Value::as_object).ok_or_else(|| bad("\"host\" (an object) is required"))?;
+    let was = match c.params.get("was") {
+        None | Some(Value::Null) => None,
+        Some(_) => Some(c.name("was")?.to_string()),
+    };
+    let base = match &was {
+        Some(w) => c.server.ecs.any_host(w).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No host {w}.")))?,
+        None => Host { family: Family::Ibm3270, name: String::new(), description: String::new(), port: String::new(), phone: String::new(), controllers: Vec::new(), address: String::new() },
+    };
+    let text = |k: &str| -> Result<Option<&str>, Fault> { v.get(k).map(|x| x.as_str().ok_or_else(|| bad(format!("\"{k}\" must be a string")))).transpose() };
+    let f = match text("family")? {
+        Some(n) => host_family(Some(n))?,
+        None => base.family,
+    };
+    emulation_stopped(c, f)?;
+    if was.is_some() {
+        emulation_stopped(c, base.family)?;
+    }
+    let name = match text("name")? {
+        Some(n) => c.server.qualify(n.trim()),
+        None => base.name.clone(),
+    };
+    if name.is_empty() || name.starts_with(':') {
+        return Err(bad("\"name\" is required"));
+    }
+    let renamed = was.as_deref().is_none_or(|w| !w.eq_ignore_ascii_case(&name));
+    if renamed && c.server.ecs.any_host(&name).map_err(|e| refused(e.to_string()))?.is_some() {
+        return Err(refused("Duplicate name."));
+    }
+    let description = text("description")?.map_or_else(|| base.description.clone(), |d| d.chars().take(100).collect());
+    let phone = text("phone")?.map_or_else(|| base.phone.clone(), |p| p.trim().to_string());
+    if !phone.is_empty() && !crate::ecs::hosts::phone_ok(&phone) {
+        return Err(bad("\"phone\" may contain only digits and # * = < > (up to 50 characters)"));
+    }
+    let address = text("address")?.map_or_else(|| base.address.clone(), |a| a.trim().to_string());
+    let (port_name, bsc) = match text("createPort")? {
+        Some(link) if !link.trim().is_empty() => {
+            if f != Family::Ibm3270 {
+                return Err(bad("\"createPort\" is only supported for IBM 3270 hosts"));
+            }
+            let p = make_backing_port(c, &name, link.trim())?;
+            let bsc = p.bsc();
+            (p.name, bsc)
+        }
+        _ => {
+            let p_name = match text("port")? {
+                Some(p) => c.server.qualify(p.trim()),
+                None => base.port.clone(),
+            };
+            if p_name.is_empty() || p_name.starts_with(':') {
+                return Err(bad("\"port\" or \"createPort\" is required"));
+            }
+            let p = c.server.ecs.port(&p_name).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No port {p_name}.")))?;
+            if p.family() != Some(f) {
+                return Err(bad(format!("Port {} is not configured for {} Emulation.", p.name, f.name())));
+            }
+            let bsc = p.bsc();
+            (p.name, bsc)
+        }
+    };
+    let controllers = match v.get("controllers") {
+        Some(cs) => controllers_from_json(cs, f, bsc)?,
+        None if !base.controllers.is_empty() => base.controllers.clone(),
+        None => vec![crate::ecs::hosts::Controller::offered(f, bsc)],
+    };
+    let h = Host { family: f, name, description, port: port_name, phone, controllers, address };
+    match c.server.put_host(was.as_deref(), &h) {
+        Err(e) => return Err(refused(e.to_string())),
+        Ok(Err(e)) => return Err(refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))),
+        Ok(Ok(())) => {}
+    }
+    if v.get("default").and_then(Value::as_bool) == Some(true) {
+        c.server.ecs.set_default_host(&h.port, f, &h.name).map_err(|e| refused(e.to_string()))?;
+    }
+    Ok(host_json(c.server, &h))
+}
+
+fn ecs_host_delete(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?.to_string();
+    let h = c.server.ecs.any_host(&n).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No host {n}.")))?;
+    emulation_stopped(c, h.family)?;
+    c.server.delete_host(&h.name).map_err(|e| ch(&e))?;
+    Ok(Value::Null)
+}
+
+fn ecs_host_default(c: &Call) -> Result<Value, Fault> {
+    let f = host_family(c.params.get("family").and_then(Value::as_str))?;
+    emulation_stopped(c, f)?;
+    let port = c.name("port")?.to_string();
+    let host = c.name("host")?.to_string();
+    let p = c.server.ecs.port(&port).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No port {port}.")))?;
+    let h = c.server.ecs.host(f, &host).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No {} Host {host}.", f.name())))?;
+    c.server.ecs.set_default_host(&p.name, f, &h.name).map_err(|e| refused(e.to_string()))?;
+    Ok(host_json(c.server, &h))
+}
+
+fn ecs_emulation_start(c: &Call) -> Result<Value, Fault> {
+    let f = host_family(c.params.get("family").and_then(Value::as_str))?;
+    if c.server.state(Service::ExternalCommunication) != Some(Run::Started) {
+        return Err(refused("Start External Communication Service first."));
+    }
+    if c.server.ecs.sessions(f).active() > 0 && !c.server.ecs.emulating(f) {
+        return Err(refused(format!("{} Emulation is quiescing.", f.name())));
+    }
+    c.server.ecs.set_emulating(f, true).map_err(|e| refused(e.to_string()))?;
+    Ok(json!({"family": f.name(), "emulating": true, "sessions": c.server.ecs.sessions(f).active()}))
+}
+
+fn ecs_emulation_stop(c: &Call) -> Result<Value, Fault> {
+    let f = host_family(c.params.get("family").and_then(Value::as_str))?;
+    let disconnect = c.params.get("disconnect").and_then(Value::as_bool).unwrap_or(false);
+    c.server.ecs.set_emulating(f, false).map_err(|e| refused(e.to_string()))?;
+    if disconnect {
+        c.server.ecs.sessions(f).stop();
+    }
+    Ok(json!({"family": f.name(), "emulating": false, "sessions": c.server.ecs.sessions(f).active()}))
 }
 
 fn ecs_ports(c: &Call) -> Result<Value, Fault> {

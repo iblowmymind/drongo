@@ -73,6 +73,7 @@ fn every_part_of_a_poll_parses_from_a_real_server() {
         ("databases", snap.databases.is_some()),
         ("mailboxes", snap.mailboxes.is_some()),
         ("ports", snap.ports.is_some()),
+        ("hosts", snap.hosts.is_some()),
         ("circuits", snap.circuits.is_some()),
         ("routes", snap.routes.is_some()),
         ("boot", snap.boot.is_some()),
@@ -97,6 +98,7 @@ fn the_reads_the_pages_make_parse_too() {
     model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     model::parse::<Vec<model::MethodInfo>>("system.methods", call(&mut c, "system.methods", json!({}))).unwrap();
     assert_eq!(model::parse::<Option<model::TcpEntry>>("ecs.tcp", call(&mut c, "ecs.tcp", json!({}))).unwrap(), None);
+    model::parse::<Vec<model::HostFamily>>("ecs.hosts", call(&mut c, "ecs.hosts", json!({}))).unwrap();
     call(&mut c, "services.stop", json!({"service": "ECS"}));
     call(&mut c, "ecs.port.put", json!({"port": {"name": "Vax", "line": 2, "host": "vax:23", "protocol": "Telnet", "terminalType": "VT220"}}));
     let ports = model::parse::<Vec<model::Port>>("ecs.ports", call(&mut c, "ecs.ports", json!({}))).unwrap();

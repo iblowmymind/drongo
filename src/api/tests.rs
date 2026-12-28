@@ -423,8 +423,63 @@ fn the_tcp_ip_services_entry_is_set_and_deleted_through_the_api() {
     let set = json!({"name": "Internet:Drongo:Xerox", "description": "TCP hosts"});
     assert_eq!(call(&s, &admin, "ecs.tcp.put", json!({"name": "Internet", "description": "TCP hosts"}))["result"], set);
     assert_eq!(call(&s, &admin, "ecs.tcp", json!({}))["result"], set);
+    let found = call(&s, &admin, "chs.search", json!({"text": "Internet"}));
+    let kinds = found["result"]["objects"].as_array().unwrap();
+    assert!(kinds.iter().any(|i| i["name"] == "Internet:Drongo:Xerox" && i["kind"] == "TCP-IP Service"), "{found}");
     call(&s, &admin, "ecs.tcp.delete", json!({}));
     assert_eq!(call(&s, &admin, "ecs.tcp", json!({}))["result"], json!(null));
+}
+
+#[test]
+fn ibm_3270_hosts_and_emulation_are_managed_through_the_api() {
+    let s = server("ecs-hosts");
+    let admin = caller("Admin", Scope::Admin);
+    if s.state(crate::catalog::Service::ExternalCommunication).is_none() {
+        s.run_service(crate::catalog::Service::ExternalCommunication).unwrap();
+    }
+    let _ = s.stop_service(crate::catalog::Service::ExternalCommunication);
+
+    // One-step create with createPort: "BSC" creates both the backing RS-232-C port and the IBM 3270 Host entry.
+    let r = call(
+        &s,
+        &admin,
+        "ecs.host.put",
+        json!({"host": {"name": "VM370", "description": "Mainframe", "createPort": "BSC", "address": "127.0.0.1:3270", "controllers": [{"address": 1, "buffer": 256, "ports": 8, "language": "English (US)"}]}}),
+    );
+    assert_eq!(r["result"]["name"], "VM370:Drongo:Xerox", "{r}");
+    assert_eq!(r["result"]["port"], "VM370Port:Drongo:Xerox", "{r}");
+    assert_eq!(r["result"]["default"], true, "{r}");
+    let chs_name = crate::chs::Name::new("VM370", "Drongo", "Xerox");
+    assert!(s.chs.retrieve_item(&chs_name, crate::chs::property::IBM3270_HOST).is_ok());
+    assert!(s.chs.retrieve_item(&chs_name, crate::chs::property::IBM3270_HOST_DATA).is_ok());
+    assert!(s.chs.retrieve_item(&chs_name, crate::chs::property::IBM3270_HOST_BACK).is_ok());
+    assert!(s.chs.retrieve_item(&chs_name, crate::chs::property::ADDRESS_LIST).is_ok());
+
+    // A second host sharing the same backing port works and can be made default.
+    let r2 = call(
+        &s,
+        &admin,
+        "ecs.host.put",
+        json!({"host": {"name": "MVS", "port": "VM370Port", "address": "127.0.0.1:3271", "controllers": [{"address": 2, "buffer": 256, "ports": 4, "language": "English (US)"}]}}),
+    );
+    assert_eq!(r2["result"]["name"], "MVS:Drongo:Xerox", "{r2}");
+    let r3 = call(&s, &admin, "ecs.host.default", json!({"port": "VM370Port", "host": "MVS"}));
+    assert_eq!(r3["result"]["default"], true, "{r3}");
+
+    // Starting emulation requires ECS started; once running, edits are refused until stopped.
+    assert!(call(&s, &admin, "ecs.emulation.start", json!({}))["error"].is_object());
+    let _ = s.start_service(crate::catalog::Service::ExternalCommunication);
+    let started = call(&s, &admin, "ecs.emulation.start", json!({"family": "IBM 3270"}));
+    assert_eq!(started["result"]["emulating"], true, "{started}");
+    let refused = call(&s, &admin, "ecs.host.delete", json!({"name": "MVS"}));
+    assert!(refused["error"]["message"].as_str().unwrap_or("").contains("Stop IBM 3270 Emulation"), "{refused}");
+    let stopped = call(&s, &admin, "ecs.emulation.stop", json!({"family": "IBM 3270", "disconnect": true}));
+    assert_eq!(stopped["result"]["emulating"], false, "{stopped}");
+
+    // Deleting removes both DB entry and Clearinghouse object.
+    assert_eq!(call(&s, &admin, "ecs.host.delete", json!({"name": "MVS"}))["result"], json!(null));
+    assert!(s.ecs.any_host("MVS:Drongo:Xerox").unwrap().is_none());
+    assert!(s.chs.lookup(&crate::chs::Name::new("MVS", "Drongo", "Xerox")).is_err());
 }
 
 #[test]
