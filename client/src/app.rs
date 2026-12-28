@@ -53,6 +53,10 @@ pub fn title() -> String {
 
 #[cfg(not(target_family = "wasm"))]
 pub fn viewport() -> egui::ViewportBuilder {
+    // On macOS the app bundle's own icon stands.
+    #[cfg(target_os = "macos")]
+    let icon = egui::IconData::default();
+    #[cfg(not(target_os = "macos"))]
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("ui/icon-256.png")).unwrap_or_default();
     egui::ViewportBuilder::default().with_app_id("drongo-client").with_title(title()).with_inner_size([1280., 800.]).with_min_inner_size([360., 480.]).with_icon(icon)
 }

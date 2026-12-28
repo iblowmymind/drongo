@@ -5,7 +5,7 @@
 #   packaging/icon.res   the Windows program's, as a compiled resource that
 #                        manager/build.rs hands to the linker
 #
-# and Drongo Client's, the same bird on blue: packaging/client.icns,
+# and Drongo Client's, the same bird on red: packaging/client.icns,
 # packaging/client.res and client/src/ui/icon-256.png.
 #
 # Needs rsvg-convert and Python with Pillow.
@@ -63,10 +63,10 @@ with open(f"packaging/{name}.res", "wb") as f:
 }
 
 # The colors of the ground, from its top to its bottom.
-blue() {
-  sed -e 's/rgb(158,189,145)/rgb(122,164,222)/' -e 's/rgb(52,99,45)/rgb(20,66,148)/' scripts/icon.svg
+red() {
+  sed -e 's/rgb(158,189,145)/rgb(206,74,70)/' -e 's/rgb(52,99,45)/rgb(140,0,14)/' scripts/icon.svg
 }
 
 rsvg-convert -w 1024 -h 1024 scripts/icon.svg | icons icon
-blue | rsvg-convert -w 1024 -h 1024 | icons client
-blue | rsvg-convert -w 256 -h 256 -o client/src/ui/icon-256.png
+red | rsvg-convert -w 1024 -h 1024 | icons client
+red | rsvg-convert -w 256 -h 256 -o client/src/ui/icon-256.png
