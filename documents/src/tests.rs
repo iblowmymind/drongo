@@ -1073,7 +1073,7 @@ pub(crate) mod made {
         with_sets(family, &[0], width, mica)
     }
 
-    fn with_sets(family: u16, sets: &[usize], width: u8, mica: u16) -> Vec<u8> {
+    pub fn with_sets(family: u16, sets: &[usize], width: u8, mica: u16) -> Vec<u8> {
         let mut set = vec![0, 0, 0x200, 0, 0, 1, 1, 0, 0, 0, 0, 0];
         set.extend((0..256).map(|c| match c {
             0..0x20 => 0,
@@ -1893,6 +1893,17 @@ fn the_store_finds_fonts_and_dictionaries_anywhere_in_a_file_and_keeps_them() {
         pictures: Pictures::Own,
     }));
     assert_eq!(std::fs::read(folder.0.join("Modern 10")).unwrap(), pictures(1, 10, TEN));
+}
+
+#[test]
+fn the_fonts_a_family_has_for_another_script_say_so() {
+    let folder = Folder::new("scripts");
+    let store = Store::open(&folder.0).unwrap();
+    let sets: [&[usize]; 6] = [&[0, 0x21, 0x26, 0xF0], &[0x24, 0x25, 0x74, 0x76], &[0x30, 0x7E], &[0xA1, 0xD4], &[0xE0], &[0xE1]];
+    store.install(&sets.map(|sets| made::with_sets(1, sets, 10, TEN)).concat()).unwrap();
+    let scripts: Vec<_> = store.list().into_iter().filter_map(|i| if let Content::Fonts(f) = i.content { Some((i.name, f.script)) } else { None }).collect();
+    let expected = [("Modern 10", Script::Latin), ("Modern Arabic 10", Script::Arabic), ("Modern Chinese 10", Script::Chinese), ("Modern Hebrew 10", Script::Hebrew), ("Modern Kana 10", Script::Kana), ("Modern Kanji 10", Script::Kanji)];
+    assert_eq!(scripts, expected.map(|(name, script)| (name.to_string(), script)));
 }
 
 #[test]

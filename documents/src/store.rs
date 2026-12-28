@@ -46,6 +46,19 @@ pub enum Script {
     Kanji,
 }
 
+impl std::fmt::Display for Script {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Script::Latin => "Latin",
+            Script::Arabic => "Arabic",
+            Script::Hebrew => "Hebrew",
+            Script::Chinese => "Chinese",
+            Script::Kana => "Kana",
+            Script::Kanji => "Kanji",
+        })
+    }
+}
+
 /// What a file of screen fonts has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fonts {
@@ -172,7 +185,7 @@ fn name(content: &Content) -> String {
             };
             match script {
                 Script::Latin => {}
-                Script::Arabic | Script::Hebrew | Script::Chinese | Script::Kana | Script::Kanji => name += &format!(" {script:?}"),
+                Script::Arabic | Script::Hebrew | Script::Chinese | Script::Kana | Script::Kanji => name += &format!(" {script}"),
             }
             match &styles[..] {
                 [FontStyle::Regular] => {}

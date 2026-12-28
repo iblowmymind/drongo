@@ -232,6 +232,31 @@ fn the_web_clients_name_colors_and_logo_are_set_and_go_back_to_the_servers_own()
 }
 
 #[test]
+fn a_screen_font_tells_which_script_it_is_for_and_is_deleted_alone() {
+    let s = server("api-web-fonts");
+    let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p)).unwrap();
+    // Classic of 12 points with one character set, of widths alone.
+    let font = |set: u16| {
+        let (font, sets) = (14, set + 1);
+        let mut words = vec![0; usize::from(font + 12 + 2 * sets)];
+        (words[2], words[3], words[12]) = (0xFFFF, 1, font);
+        words[usize::from(font + 3)] = sets;
+        words[usize::from(font + 12 + 2 * set)] = 12 + 2 * sets + 5;
+        words.extend([0, 12 << 8 | 0x40, 0x4000, 0, 0]);
+        words.extend([0, 0, 0x2FF, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        words.extend([300; 256]);
+        words[10] = words.len() as u16 - font;
+        words.into_iter().flat_map(u16::to_be_bytes).collect::<Vec<u8>>()
+    };
+    let scripts = || ok("webClient.fonts", json!({}))["installed"].as_array().unwrap().iter().map(|f| (f["name"].as_str().unwrap().to_string(), f["families"][0].clone(), f["script"].clone())).collect::<Vec<_>>();
+    ok("webClient.font.add", json!({"data": methods::base64(&[font(0), font(0x24), font(0x30)].concat())}));
+    let row = |name: &str, script: &str| (name.to_string(), json!("Classic"), json!(script));
+    assert_eq!(scripts(), [row("Classic Kana Widths", "Kana"), row("Classic Kanji Widths", "Kanji"), row("Classic Widths", "Latin")]);
+    ok("webClient.font.delete", json!({"name": "Classic Kanji Widths"}));
+    assert_eq!(scripts(), [row("Classic Kana Widths", "Kana"), row("Classic Widths", "Latin")]);
+}
+
+#[test]
 fn profile_changes_are_checked_as_change_profile_checks_them() {
     let s = server("profile");
     let admin = caller("Admin", Scope::Admin);

@@ -17,6 +17,9 @@ struct File {
     name: String,
     #[serde(default)]
     families: Vec<String>,
+    /// The characters its fonts are for. An older server does not say.
+    #[serde(default)]
+    script: String,
     #[serde(default)]
     sizes: Vec<u16>,
     #[serde(default)]
@@ -49,7 +52,7 @@ enum Kind {
     Icons,
 }
 
-/// A family, of all the files that have it, or all the icons.
+/// A family in one language, of all the files that have it, or all the icons.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Row {
     name: String,
@@ -65,13 +68,25 @@ struct Row {
     added: i64,
 }
 
+/// A family as Xerox named its fonts for other languages: Japanese Classic.
+/// They have the kana and the kanji in files of their own.
+fn named(family: &str, script: &str) -> String {
+    match script {
+        "Arabic" => t!("web-service-arabic", family = family),
+        "Hebrew" => t!("web-service-hebrew", family = family),
+        "Chinese" => t!("web-service-chinese", family = family),
+        "Kana" | "Kanji" => t!("web-service-japanese", family = family),
+        _ => family.to_string(),
+    }
+}
+
 fn rows(all: &Installed) -> Vec<Row> {
     let mut rows: BTreeMap<(String, Kind), Row> = BTreeMap::new();
     for f in &all.installed {
         let (name, kind) = match (&f.language, f.icons) {
             (Some(l), _) => (l.clone(), Kind::Dictionary),
             (None, Some(_)) => (t!("web-service-icons-row"), Kind::Icons),
-            (None, None) => (f.families.join(", "), Kind::Family),
+            (None, None) => (named(&f.families.join(", "), &f.script), Kind::Family),
         };
         let row = rows.entry((name.clone(), kind)).or_insert_with(|| Row { name, kind, ..Row::default() });
         row.files.push(f.name.clone());
@@ -232,5 +247,23 @@ mod tests {
             ("Icons", String::new(), String::new(), 2),
         ]);
         assert_eq!((rows[1].bytes, rows[1].added, rows[2].kind, rows[3].kind, rows[3].icons), (200, 12, Kind::Dictionary, Kind::Icons, 226));
+    }
+
+    #[test]
+    fn a_family_has_a_row_for_each_language_with_the_files_of_that_language() {
+        let font = |name: &str, script: &str, sizes: &[u16]| json!({"name": name, "families": ["Classic"], "script": script, "sizes": sizes, "styles": ["Regular"], "bytes": 100, "added": 1});
+        let all: Installed = serde_json::from_value(json!({
+            "installed": [font("Classic 12", "Latin", &[12]), font("Classic Arabic", "Arabic", &[8]), font("Classic Chinese", "Chinese", &[24]), font("Classic Hebrew", "Hebrew", &[10]), font("Classic Kana", "Kana", &[8, 12]), font("Classic Kanji", "Kanji", &[8, 14])],
+            "missing": [],
+        }))
+        .unwrap();
+        let rows = rows(&all);
+        assert_eq!(rows.iter().map(|r| (r.name.as_str(), listed(&r.sizes), r.files.join(", "))).collect::<Vec<_>>(), [
+            ("Arabic Classic", "8".into(), "Classic Arabic".into()),
+            ("Chinese Classic", "24".into(), "Classic Chinese".into()),
+            ("Classic", "12".into(), "Classic 12".into()),
+            ("Hebrew Classic", "10".into(), "Classic Hebrew".into()),
+            ("Japanese Classic", "8, 12, 14".into(), "Classic Kana, Classic Kanji".into()),
+        ]);
     }
 }

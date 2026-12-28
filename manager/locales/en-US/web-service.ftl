@@ -63,6 +63,11 @@ web-service-col-added = Added
 # A document asked for a font in $sizes that is not installed.
 web-service-missing = Missing: { $sizes }
 web-service-hyphenation = Hyphenation
+# The fonts of a script for $family, as Xerox named them: Japanese Classic.
+web-service-arabic = Arabic { $family }
+web-service-hebrew = Hebrew { $family }
+web-service-chinese = Chinese { $family }
+web-service-japanese = Japanese { $family }
 web-service-icons-row = Icons
 web-service-icon-count = { $count ->
     [one] { $count } icon

@@ -72,7 +72,7 @@ pub fn fonts(c: &Call) -> Answer {
             let (bytes, added) = web.font_file(&f.name);
             let mut v = match f.content {
                 Content::Fonts(x) => {
-                    json!({"families": x.families, "sizes": x.sizes, "styles": x.styles.iter().map(ToString::to_string).collect::<Vec<_>>(), "borrowed": x.pictures == Pictures::Borrowed})
+                    json!({"families": x.families, "script": x.script.to_string(), "sizes": x.sizes, "styles": x.styles.iter().map(ToString::to_string).collect::<Vec<_>>(), "borrowed": x.pictures == Pictures::Borrowed})
                 }
                 Content::Dictionary(language) => json!({ "language": language }),
                 Content::Icons(count) => json!({ "icons": count }),
