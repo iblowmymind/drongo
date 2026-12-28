@@ -5,9 +5,10 @@ use super::super::entries::{self, Takes};
 use super::super::grid::{Clicked, Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
-use super::{backup, browse};
+use super::{backup, browse, chs};
 use crate::fleet::Allowed;
-use crate::model::{Drawer, DrawerLine, Entries, Rights, Volume, VolumeState};
+use crate::host::Instant;
+use crate::model::{ChObject, Drawer, DrawerLine, Entries, Rights, Session, Volume, VolumeState};
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::time::Duration;
@@ -28,10 +29,24 @@ enum Dialog {
     NewVolume { name: String },
     /// A volume's description, state and Delete.
     Volume { was: String, description: String, state: VolumeState },
+    Aliases { volume: String, alias: String },
     NewDrawer { name: String, owner: String, limit: u64 },
     Drawer(Edit),
     Access { drawer: String, member: String, rights: u8 },
 }
+
+/// A volume that is to be taken off-line, while the server is asked who is
+/// connected to it.
+struct Leaving {
+    volume: String,
+    to: VolumeState,
+    sessions: Fetch<Vec<Session>>,
+    since: Instant,
+}
+
+/// How long the answer may take: one that comes later, as when another page
+/// was shown meanwhile, does nothing.
+const LEAVING: Duration = Duration::from_secs(15);
 
 /// A drawer's properties as edited, and as the server had them.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -106,6 +121,9 @@ pub struct State {
     /// The member chosen on the chosen drawer's access list.
     member: Option<String>,
     access: AccessTab,
+    /// The Clearinghouse entry of the volume whose aliases are shown.
+    entry: Fetch<ChObject>,
+    leaving: Option<Leaving>,
     dialog: Dialog,
     /// Read again once the changes asked for are made.
     reread: bool,
@@ -135,7 +153,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.drawers.expire();
         st.detail.expire();
         st.access.found.expire();
+        st.entry.expire();
     }
+    leave_online(here, st);
     let tabs = [
         frame::Tab::new(Tab::Volumes, t!("file-service-tab-volumes")),
         frame::Tab::new(Tab::Access, t!("file-service-tab-access")),
@@ -156,7 +176,7 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
     if st.volume.as_ref().is_none_or(|v| !volumes.iter().any(|x| x.name == *v)) {
         st.volume = volumes.first().map(|v| v.name.clone());
     }
-    frame::pane(ui, frame::At::Left, "fs-volumes", 340., |ui| volume_list(ui, st, volumes));
+    frame::pane(ui, frame::At::Left, "fs-volumes", 340., |ui| volume_list(ui, here, st, volumes));
     let Some(v) = volumes.iter().find(|v| Some(&v.name) == st.volume.as_ref()) else { return };
     if st.drawers_of.as_ref() != Some(&v.name) {
         st.drawers = Fetch::default();
@@ -176,7 +196,7 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
         }
         frame::right(ui, |ui| {
             if ui.button(t!("file-service-properties")).clicked() {
-                st.dialog = Dialog::Volume { was: v.name.clone(), description: v.description.clone().unwrap_or_default(), state: v.state };
+                st.dialog = properties(v);
             }
             if here.button(ui, "fs.drawer.add", &t!("file-service-add-drawer")) {
                 st.dialog = Dialog::NewDrawer { name: String::new(), owner: String::new(), limit: 0 };
@@ -227,7 +247,11 @@ fn everyone(ui: &mut egui::Ui, rights: Rights) {
     }
 }
 
-fn volume_list(ui: &mut egui::Ui, st: &mut State, volumes: &[Volume]) {
+fn properties(v: &Volume) -> Dialog {
+    Dialog::Volume { was: v.name.clone(), description: v.description.clone().unwrap_or_default(), state: v.state }
+}
+
+fn volume_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
     frame::bar(ui, |ui| kit::filter(ui, &mut st.filter, &t!("file-service-filter-volumes"), f32::INFINITY));
     let offline = volumes.iter().filter(|v| v.state != VolumeState::Online).count();
     let tabs = [frame::Tab::new(Which::All, t!("file-service-volumes-all")).count(volumes.len()), frame::Tab::new(Which::Offline, t!("file-service-volumes-offline")).count(offline)];
@@ -240,11 +264,135 @@ fn volume_list(ui: &mut egui::Ui, st: &mut State, volumes: &[Volume]) {
     const ROW: f32 = 40.;
     egui::ScrollArea::vertical().id_salt("volumes").auto_shrink([false, false]).show_rows(ui, ROW, rows.len(), |ui, range| {
         for v in rows.get(range).unwrap_or_default() {
-            if volume_row(ui, v, Some(&v.name) == st.volume.as_ref(), ROW).clicked() {
+            let r = volume_row(ui, v, Some(&v.name) == st.volume.as_ref(), ROW);
+            if r.clicked() || r.secondary_clicked() {
                 st.volume = Some(v.name.clone());
             }
+            r.context_menu(|ui| volume_menu(ui, here, st, v));
         }
     });
+}
+
+/// What can be done with a volume: its state, the present one marked, and
+/// what the page has buttons for.
+fn volume_menu(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume) {
+    let allowed = here.allowed("fs.volume.state");
+    for (state, text) in [(VolumeState::Online, t!("file-service-volume-online")), (VolumeState::Open, t!("file-service-menu-open")), (VolumeState::Closed, t!("file-service-menu-closed"))] {
+        let r = ui.add_enabled(allowed == Allowed::Yes, egui::RadioButton::new(v.state == state, text));
+        let r = match kit::why_not(allowed) {
+            None => r,
+            Some(why) => r.on_disabled_hover_text(why),
+        };
+        if r.clicked() && v.state != state {
+            set_state(here, st, v, state);
+        }
+    }
+    ui.separator();
+    // A volume's aliases are of its Clearinghouse entry, which it has once
+    // it was online.
+    let unregistered = v.description.is_none().then(|| t!("file-service-aliases-unregistered"));
+    if menu_item(ui, here.allowed("chs.object"), unregistered, t!("file-service-aliases")) {
+        st.entry = Fetch::default();
+        st.dialog = Dialog::Aliases { volume: v.name.clone(), alias: String::new() };
+    }
+    if menu_item(ui, here.allowed("fs.drawer.add"), None, t!("file-service-add-drawer")) {
+        st.dialog = Dialog::NewDrawer { name: String::new(), owner: String::new(), limit: 0 };
+    }
+    let online = (v.state == VolumeState::Online).then(|| t!("file-service-delete-volume-online"));
+    if menu_item(ui, here.allowed("fs.volume.delete"), online, t!("file-service-delete-volume")) {
+        delete_volume(here, v);
+    }
+    ui.separator();
+    if ui.button(t!("file-service-properties")).clicked() {
+        st.dialog = properties(v);
+    }
+}
+
+/// A row of the menu for a method: off, saying why, when the person may not
+/// call it or `unless` says something.
+fn menu_item(ui: &mut egui::Ui, allowed: Allowed, unless: Option<String>, text: String) -> bool {
+    let why = kit::why_not(allowed).or(unless);
+    let r = ui.add_enabled(why.is_none(), egui::Button::new(text));
+    match why {
+        None => r.clicked(),
+        Some(why) => {
+            r.on_disabled_hover_text(why);
+            false
+        }
+    }
+}
+
+/// Bring a volume to a state.  One that leaves online is asked about first
+/// when somebody is connected to it, as the Executive's Offline Volume does.
+fn set_state(here: &mut Here, st: &mut State, v: &Volume, to: VolumeState) {
+    if v.state == VolumeState::Online && to != VolumeState::Online {
+        st.leaving = Some(Leaving { volume: v.name.clone(), to, sessions: Fetch::default(), since: Instant::now() });
+    } else {
+        let (done, params) = state_change(&v.name, to);
+        here.change(done, "fs.volume.state", params);
+    }
+}
+
+fn state_change(volume: &str, to: VolumeState) -> (String, serde_json::Value) {
+    (t!("file-service-set-volume-state", name = volume, state = to.text()), json!({"name": volume, "state": to.api()}))
+}
+
+/// Take the volume `leaving` off-line once the server said who is connected
+/// to it: at once if nobody is, else when the person agrees.
+fn leave_online(here: &mut Here, st: &mut State) {
+    let Some(l) = &mut st.leaving else { return };
+    if l.since.elapsed() > LEAVING {
+        st.leaving = None;
+        return;
+    }
+    let known = here.may("server.sessions");
+    if known && !l.sessions.poll(here.conn) {
+        if !l.sessions.loading() {
+            l.sessions.request(here.conn, "server.sessions", json!({}));
+        }
+        return;
+    }
+    let (done, params) = state_change(&l.volume, l.to);
+    let text = match l.sessions.ok().map(|all| connected(all, &l.volume)) {
+        Some(users) if users.is_empty() => None,
+        Some(users) => Some(t!("file-service-disconnect-text", name = short(&l.volume), users = listed(&users))),
+        None => Some(t!("file-service-disconnect-unknown", name = short(&l.volume))),
+    };
+    st.leaving = None;
+    match text {
+        None => here.change(done, "fs.volume.state", params),
+        Some(text) => here.confirm(&t!("file-service-disconnect-title"), text, &t!("file-service-disconnect-button"), true, done, vec![("fs.volume.state", params)]),
+    }
+}
+
+/// Who has a File Service session on a volume, each once.
+fn connected(sessions: &[Session], volume: &str) -> Vec<String> {
+    let on = |s: &&Session| s.service == "File Service" && s.peer.as_deref().is_some_and(|p| p.eq_ignore_ascii_case(volume));
+    let mut users: Vec<String> = sessions.iter().filter(on).map(|s| s.user.clone().unwrap_or_default()).collect();
+    users.sort();
+    users.dedup();
+    users
+}
+
+/// The first few names, and how many more there are.
+fn listed(users: &[String]) -> String {
+    const SHOWN: usize = 6;
+    let mut names: Vec<String> = users.iter().take(SHOWN).map(|u| short(u).to_string()).collect();
+    if users.len() > SHOWN {
+        names.push(t!("file-service-more-users", count = users.len() - SHOWN));
+    }
+    names.join(&t!("shared-list-separator"))
+}
+
+fn delete_volume(here: &mut Here, v: &Volume) {
+    here.confirm(
+        &t!("file-service-delete-volume-title"),
+        t!("file-service-delete-volume-text", name = v.name, count = v.drawers),
+        &t!("file-service-delete-button"),
+        true,
+        t!("file-service-deleted-volume", name = v.name),
+        vec![("fs.volume.delete", json!({"name": v.name, "force": true}))],
+    );
 }
 
 /// What a volume's description adds to its name.
@@ -430,6 +578,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     let mut rename = None;
+    let mut to = None;
     match &mut st.dialog {
         Dialog::None => return,
         Dialog::NewVolume { name } => {
@@ -461,14 +610,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     let online = v.state == VolumeState::Online;
                     let r = ui.add_enabled_ui(!online, |ui| here.button(ui, "fs.volume.delete", &t!("file-service-delete-volume")));
                     if r.inner {
-                        here.confirm(
-                            &t!("file-service-delete-volume-title"),
-                            t!("file-service-delete-volume-text", name = v.name, count = v.drawers),
-                            &t!("file-service-delete-button"),
-                            true,
-                            t!("file-service-deleted-volume", name = v.name),
-                            vec![("fs.volume.delete", json!({"name": v.name, "force": true}))],
-                        );
+                        delete_volume(here, &v);
                         close = true;
                     }
                     if online {
@@ -483,7 +625,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                             here.change(t!("file-service-described-volume", name = v.name), "chs.description.set", json!({"name": v.name, "description": description.trim()}));
                         }
                         if *state != v.state {
-                            here.change(t!("file-service-set-volume-state", name = v.name, state = state.text()), "fs.volume.state", json!({"name": v.name, "state": state.api()}));
+                            to = Some((v.clone(), *state));
                         }
                         close = true;
                     }
@@ -491,6 +633,10 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     None => {}
                 }
             });
+        }
+        Dialog::Aliases { volume, alias } => {
+            st.entry.keep_fresh(here.conn, "chs.object", json!({"name": volume}), Duration::from_secs(15));
+            st.reread |= chs::aliases_dialog(ctx, here, &mut open, volume, &st.entry, alias);
         }
         Dialog::NewDrawer { name, owner, limit } => {
             widgets::dialog(&t!("file-service-add-drawer-title"), &mut open).show(ctx, |ui| {
@@ -572,6 +718,9 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             }
         }
     }
+    if let Some((v, state)) = to {
+        set_state(here, st, &v, state);
+    }
     if let Some(name) = rename {
         // It is shown under its new name once the server has it.
         st.drawer = Some(name);
@@ -589,4 +738,30 @@ fn drawer_fields(ui: &mut egui::Ui, here: &mut Here, name: &mut String, owner: &
     widgets::row(ui, &t!("file-service-row-page-limit"), |ui| {
         ui.add(egui::DragValue::new(limit).range(0..=u32::MAX).custom_formatter(|n, _| if n == 0. { t!("file-service-limit-none") } else { format!("{n:.0}") }));
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn session(service: &str, user: &str, peer: &str) -> Session {
+        serde_json::from_value(json!({"service": service, "protocol": "Filing", "user": user, "peer": peer, "since": 0})).unwrap()
+    }
+
+    #[test]
+    fn those_connected_to_a_volume_are_named_once_and_others_not_at_all() {
+        let all = [
+            session("File Service", "Bob Bell:D:O", "Cyan:D:O"),
+            session("File Service", "Ann Ames:D:O", "cyan:d:o"),
+            session("File Service", "Bob Bell:D:O", "Cyan:D:O"),
+            session("File Service", "Cy Cole:D:O", "Teal:D:O"),
+            session("Executive", "Di Dunn:D:O", "Cyan:D:O"),
+        ];
+        let users = connected(&all, "Cyan:D:O");
+        assert_eq!(users, ["Ann Ames:D:O", "Bob Bell:D:O"]);
+        assert_eq!(listed(&users), "Ann Ames, Bob Bell");
+        assert!(connected(&all, "Pink:D:O").is_empty());
+        let many: Vec<String> = (1..=8).map(|n| format!("U{n}:D:O")).collect();
+        assert_eq!(listed(&many), "U1, U2, U3, U4, U5, U6, 2 more");
+    }
 }

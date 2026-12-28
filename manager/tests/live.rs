@@ -636,6 +636,41 @@ fn the_server_monitor_terminal_and_librarian_pages_reads_parse_and_their_changes
 }
 
 #[test]
+fn a_volumes_menu_sets_its_state_and_its_aliases_name_it_in_the_clearinghouse() {
+    let (s, ep) = server("volume-menu", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    let volume = |c: &mut Client| model::parse::<Vec<model::Volume>>("fs.volumes", call(c, "fs.volumes", json!({}))).unwrap().into_iter().find(|v| v.name == "Cyan:Drongo:Xerox").unwrap();
+    call(&mut c, "fs.volume.create", json!({"name": "Cyan"}));
+    let v = volume(&mut c);
+    assert_eq!((v.state, v.description), (model::VolumeState::Open, None), "one that was never online has no entry an alias could be of");
+    assert!(c.call("chs.alias.add", json!({"alias": "Installation Server:Drongo:Xerox", "name": v.name})).is_err());
+
+    for state in [model::VolumeState::Closed, model::VolumeState::Open, model::VolumeState::Online] {
+        call(&mut c, "fs.volume.state", json!({"name": v.name, "state": state.api()}));
+        assert_eq!(volume(&mut c).state, state);
+    }
+    assert!(volume(&mut c).description.is_some());
+    call(&mut c, "chs.alias.add", json!({"alias": "Installation Server:Drongo:Xerox", "name": v.name}));
+    let entry = |c: &mut Client| model::parse::<model::ChObject>("chs.object", call(c, "chs.object", json!({"name": v.name}))).unwrap();
+    let o = entry(&mut c);
+    assert_eq!((o.kind.as_deref(), o.aliases), (Some("File Service"), vec!["Installation Server:Drongo:Xerox".to_string()]));
+
+    // Who is connected is told by the volume's name, and offline ends it.
+    s.filing_activity.opened(1, "Ann Ames:Drongo:Xerox".into(), v.name.clone());
+    let sessions = |c: &mut Client| model::parse::<Vec<model::Session>>("server.sessions", call(c, "server.sessions", json!({}))).unwrap();
+    let open = sessions(&mut c);
+    assert_eq!(open.iter().map(|x| (x.service.as_str(), x.user.as_deref(), x.peer.as_deref())).collect::<Vec<_>>(), [("File Service", Some("Ann Ames:Drongo:Xerox"), Some("Cyan:Drongo:Xerox"))]);
+    call(&mut c, "fs.volume.state", json!({"name": v.name, "state": "Open"}));
+    assert!(sessions(&mut c).is_empty());
+
+    // It keeps its aliases while it is offline.
+    assert_eq!(entry(&mut c).aliases.len(), 1);
+    call(&mut c, "chs.alias.delete", json!({"alias": "Installation Server:Drongo:Xerox"}));
+    assert!(entry(&mut c).aliases.is_empty());
+}
+
+#[test]
 fn the_remote_batch_gateway_monitoring_and_adobe_pages_reads_parse_and_their_changes_take_the_pages_parameters() {
     let (s, ep) = server("svc-b", Scope::Admin);
     let mut c = Client::new(ep);

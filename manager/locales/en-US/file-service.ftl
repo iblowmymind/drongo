@@ -20,6 +20,16 @@ file-service-filter-volumes = Filter volumes
 file-service-volumes-all = All
 file-service-volumes-offline = Offline
 
+## The menu of a volume. Its three states are Xerox's: Online Volume and
+## Offline Volume in the Executive go between online and open, Open Volume
+## and Close Volume between open and closed.
+
+file-service-menu-open = Open (offline)
+file-service-menu-closed = Closed (offline)
+file-service-aliases = Aliases…
+# Why Aliases is off for a volume that was never online.
+file-service-aliases-unregistered = Bring the volume online first
+
 ## A volume's drawers
 
 file-service-drawer-count = { $count ->
@@ -85,6 +95,14 @@ file-service-delete-volume-text = { $count ->
    *[other] Delete the volume { $name } with its { $count } drawers and every file in them? This cannot be undone.
 }
 file-service-deleted-volume = Deleted volume { $name }
+# Asked before a volume in use goes offline. $users are the names of those
+# connected, as "Ann Ames, Bob Bell".
+file-service-disconnect-title = Take Volume Offline
+file-service-disconnect-text = { $name } is in use by { $users }. Taking it offline disconnects them.
+file-service-disconnect-unknown = Taking { $name } offline disconnects anyone who is using it.
+file-service-disconnect-button = Disconnect
+# Ends a list of names: how many are not in it.
+file-service-more-users = { $count } more
 file-service-add-drawer-title = Add Drawer
 file-service-added-drawer = Added drawer { $name }
 file-service-changed-drawer = Changed drawer { $drawer }

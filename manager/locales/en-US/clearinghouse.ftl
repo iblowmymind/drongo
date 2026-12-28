@@ -135,7 +135,8 @@ clearinghouse-clock-hours = Hours
 clearinghouse-clock-minutes = Minutes
 clearinghouse-clock-seconds = Seconds
 clearinghouse-password-label = Password
-clearinghouse-aliases-title = Aliases
+# $name is the object they are of.
+clearinghouse-aliases-title = Aliases of { $name }
 # Under a volume's aliases. "Installation Server" is the name workstations look for: never translate it.
 clearinghouse-aliases-installation-hint = To use an Installation Drawer from a volume, give it the alias "Installation Server".
 clearinghouse-members-title = Members

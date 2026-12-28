@@ -318,6 +318,38 @@ fn a_user_of_one_domain_uses_a_drawer_on_the_other_domains_server_as_a_group_all
     });
 }
 
+/// As a workstation goes about it: the alias's entry gives the volume's own
+/// name and where it is, and the volume is logged on to by that name.
+#[test]
+fn a_volume_is_found_by_its_alias_and_logged_on_to_from_another_server() {
+    use crate::xns::authentication::Conversation;
+    use crate::xns::client::clearinghouse::locate;
+    use crate::xns::client::filing::{Filing, Identity};
+    let hub = hub();
+    let a = first("alias-a", &hub, "One:PARC:Xerox", &[Service::Clearinghouse]);
+    let b = another("alias-b", &hub, "Two:PARC:Xerox", "Blue", &[Service::File]);
+    let (aqua, alias, blue) = (name("Aqua:PARC:Xerox"), name("Installation Server:PARC:Xerox"), name("Blue:PARC:Xerox"));
+    for v in ["Aqua:PARC:Xerox", "Teal:PARC:Xerox"] {
+        b.fs.create(v).unwrap();
+        b.fs.set_state(v, crate::volumes::State::Online).unwrap();
+        b.fs.add_drawer(v, &format!("On {}", &v[..4]), "Blue:PARC:Xerox", 0).unwrap();
+    }
+    b.refresh_services();
+    soon("the Clearinghouse has the volume", || a.chs.retrieve_item(&aqua, property::FILE_SERVICE).is_ok());
+    assert!(locate(&b.client, &b.chs, &alias, None).is_none());
+    a.chs.create_alias(&alias, &aqua).unwrap();
+
+    let (found, at) = locate(&b.client, &b.chs, &alias, None).unwrap();
+    assert_eq!((found.to_string().as_str(), at.host), ("Aqua:PARC:Xerox", b.processor()));
+    let ticket = Conversation::own(&a.chs, &blue, &found, at.host, 0).unwrap();
+    let mut f = Filing::logon(&a.client, at, &found, Identity::Strong(Box::new(ticket))).unwrap();
+    assert!(f.open("On Aqua").is_ok() && f.open("On Teal").is_err(), "the volume the alias is of, not the other");
+    f.logoff();
+
+    a.chs.delete_alias(&alias).unwrap();
+    soon("a deleted alias finds nothing", || locate(&b.client, &b.chs, &alias, None).is_none());
+}
+
 #[test]
 fn a_document_is_printed_on_another_servers_printer_by_its_name() {
     let hub = hub();

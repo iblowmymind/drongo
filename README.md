@@ -117,7 +117,7 @@ For an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_
 
 For the network Installers (InstallerNSDove, Duke, DLion, TriDLion):
 
-1. In the Clearinghouse Service, Add Alias `Installation Server` for your File Service, in the domain users log on to.
+1. In the Clearinghouse Service, Add Alias `Installation Server` for your File Service, in the domain users log on to; or right-click the volume on the Drongo Manager's File Service page and choose Aliases….
 2. Add the file drawers `Installation Drawer` and `VP Applications`, and make them readable to `*:*:*`.
 3. Copy the boot files of the Services 11.2 etherboot floppies ([Bitsavers](https://bitsavers.org/bits/Xerox/Services/)) to a volume.
 4. On the Boot Service page, add the mappings from their BootService.profile.

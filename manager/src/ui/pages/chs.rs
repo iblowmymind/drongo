@@ -905,13 +905,49 @@ fn add_form(ui: &mut egui::Ui, here: &mut Here, f: &mut AddForm, domains: &[(Str
     });
 }
 
+/// The aliases of an object, to see, add to and remove from; `alias` is the
+/// one being typed.  True when a change was asked for.
+pub(super) fn aliases_dialog(ctx: &egui::Context, here: &mut Here, open: &mut bool, name: &str, object: &Fetch<ChObject>, alias: &mut String) -> bool {
+    let mut changed = false;
+    widgets::dialog(&t!("clearinghouse-aliases-title", name = short(name)), open).default_width(420.).show(ctx, |ui| {
+        let Some(o) = object.show(ui) else { return };
+        for a in &o.aliases {
+            ui.horizontal(|ui| {
+                ui.label(widgets::strong(ui, a));
+                frame::right(ui, |ui| {
+                    if here.button(ui, "chs.alias.delete", &t!("clearinghouse-remove-button")) {
+                        here.change(t!("clearinghouse-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a}));
+                        changed = true;
+                    }
+                });
+            });
+        }
+        ui.add_space(4.);
+        let full = qualified(alias, domain_part(name));
+        ui.horizontal(|ui| {
+            ui.add(widgets::text_edit(alias).desired_width(280.));
+            ui.add_enabled_ui(!full.is_empty(), |ui| {
+                if here.button(ui, "chs.alias.add", &t!("clearinghouse-add-button")) {
+                    here.change(t!("clearinghouse-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name}));
+                    alias.clear();
+                    changed = true;
+                }
+            });
+        });
+        if o.kind.as_deref().is_some_and(|k| Tab::Volumes.kinds().contains(&k)) {
+            ui.add_space(4.);
+            widgets::hint(ui, &t!("clearinghouse-aliases-installation-hint"));
+        }
+    });
+    changed
+}
+
 fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let name = st.selected.clone().unwrap_or_default();
     let mut open = true;
     let mut close = false;
     let domain = domain_part(&name).to_string();
     let qualify = |n: &str| qualified(n, &domain);
-    let object = st.object.ok().cloned();
     // A simple dialog: one form (`form` is its id), one button; `send`
     // gives the change when confirmed.
     let mut simple = |here: &mut Here, form: &str, title: &str, confirm: &str, ok: bool, fields: &mut dyn FnMut(&mut egui::Ui, &mut Here), send: &mut dyn FnMut() -> Vec<Change>| {
@@ -996,39 +1032,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 &mut || vec![(t!("clearinghouse-joined-network"), "chs.join", send.clone())],
             );
         }
-        Dialog::Aliases { alias } => {
-            let volume = object.as_ref().and_then(|o| o.kind.as_deref()).is_some_and(|k| Tab::Volumes.kinds().contains(&k));
-            let aliases = object.map(|o| o.aliases).unwrap_or_default();
-            widgets::dialog(&t!("clearinghouse-aliases-title"), &mut open).default_width(420.).show(ctx, |ui| {
-                for a in &aliases {
-                    ui.horizontal(|ui| {
-                        ui.label(widgets::strong(ui, a));
-                        frame::right(ui, |ui| {
-                            if here.button(ui, "chs.alias.delete", &t!("clearinghouse-remove-button")) {
-                                here.change(t!("clearinghouse-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a}));
-                                st.reread = true;
-                            }
-                        });
-                    });
-                }
-                ui.add_space(4.);
-                let full = qualify(alias);
-                ui.horizontal(|ui| {
-                    ui.add(widgets::text_edit(alias).desired_width(280.));
-                    ui.add_enabled_ui(!full.is_empty(), |ui| {
-                        if here.button(ui, "chs.alias.add", &t!("clearinghouse-add-button")) {
-                            here.change(t!("clearinghouse-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name}));
-                            alias.clear();
-                            st.reread = true;
-                        }
-                    });
-                });
-                if volume {
-                    ui.add_space(4.);
-                    widgets::hint(ui, &t!("clearinghouse-aliases-installation-hint"));
-                }
-            });
-        }
+        Dialog::Aliases { alias } => st.reread |= aliases_dialog(ctx, here, &mut open, &name, &st.object, alias),
         Dialog::Join { names, group } => {
             let full = qualify(group);
             let send = names.clone();
