@@ -4,7 +4,7 @@
 
 use super::super::{Session, Stop};
 use super::{pick, short};
-use crate::ecs::{ciu_slot, Dialer, Port, BSC, CIU_PORTS, DATA_BITS, LAST_LOCAL_LINE, PARITIES, SNA, SPEEDS, STOP_BITS, USES};
+use crate::ecs::{ciu_slot, terminal_type_fits, Dialer, Port, Protocol, BSC, CIU_PORTS, DATA_BITS, LAST_LOCAL_LINE, PARITIES, PROTOCOLS, SNA, SPEEDS, STOP_BITS, USES};
 
 /// The parities as the menu gives them, by their numbers.
 const PARITY_MENU: [u8; 3] = [2, 1, 0];
@@ -153,11 +153,27 @@ fn ask_asynchronous(s: &mut Session, p: &mut Port, was: Option<&Port>, on_ciu: b
     } else {
         String::new()
     };
-    // Drongo's: where the line goes, and where dial-in callers come in.
+    // Drongo's: where the line goes and how it talks there, and where
+    // dial-in callers come in.
     p.host = if p.emulation() { s.ask_default("Host address (host:port)", was.map_or("", |w| w.host.as_str()))? } else { String::new() };
+    (p.protocol, p.terminal_type) = if p.host.is_empty() { Default::default() } else { ask_protocol(s, was)? };
     p.dial_in = if p.dial_in() { s.ask_default("Dial-in address (host:port)", was.map_or("", |w| w.dial_in.as_str()))? } else { String::new() };
     (p.nrzi, p.idle_flags) = (false, false);
     Ok(())
+}
+
+/// How the port talks to its host, and unless that is raw TCP the terminal
+/// type a Telnet host is given.
+fn ask_protocol(s: &mut Session, was: Option<&Port>) -> Result<(Protocol, String), Stop> {
+    let current = was.map_or(Protocol::Automatic, |w| w.protocol);
+    let protocol = Protocol::at(pick(s, "Select protocol of the host", PROTOCOLS, Some(current as u8))?).unwrap_or_default();
+    if protocol == Protocol::Raw {
+        return Ok((protocol, String::new()));
+    }
+    let name = s.ask_until("Terminal type given to a Telnet host", was.map_or("", |w| w.terminal_type.as_str()), |a| {
+        if terminal_type_fits(a) { Ok(a.to_string()) } else { Err("A terminal type is up to 40 characters, with no spaces.") }
+    })?;
+    Ok((protocol, name))
 }
 
 /// A host emulation port's line.  Only an SNA one of the server's own is
@@ -171,5 +187,6 @@ fn ask_synchronous(s: &mut Session, p: &mut Port, was: Option<&Port>, on_ciu: bo
     p.full_duplex = on_ciu || ask_duplex(s, was)?;
     p.speed = ask_speed(s, was, LOWEST_SYNCHRONOUS, if on_ciu { HIGHEST_ON_CIU } else { HIGHEST_SYNCHRONOUS })?;
     (p.flow, p.dce, p.access, p.host, p.dial_in) = (None, false, String::new(), String::new(), String::new());
+    (p.protocol, p.terminal_type) = Default::default();
     Ok(())
 }

@@ -33,9 +33,9 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
 
     srv.stop_service(Service::ExternalCommunication).unwrap();
     // Name, line 2, use 1, description, 8 bits, one stop bit, no parity, no
-    // dialer, XOn/XOff, full duplex, 9600, no access control, host;
-    // confirm; no more.
-    let typed = format!("external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\ry\r21\r23\r1\r12\rn\r{host}\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\r");
+    // dialer, XOn/XOff, full duplex, 9600, no access control, host, Telnet,
+    // a terminal type that is refused and one that is not; confirm; no more.
+    let typed = format!("external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\ry\r21\r23\r1\r12\rn\r{host}\r3\rVT 220\rVT220\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\r");
     let out = run(&srv, &typed);
     assert!(out.contains("        Type of use for which port is intended\n        1    Asynchronous Terminal Emulation\n"), "{out}");
     assert!(out.contains("Clearinghouse update complete\nDone.  RS232C port Vax has been added.\n"), "{out}");
@@ -43,6 +43,9 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     let described = "Name: Vax,  Line Number: 2.\nLine speed: 9600 bps,  Local port: 2.\nDescription: The VAX.\nPort duplex: full duplex,  Synchronous capability: asynchronous.\nPort use: Asynchronous Terminal Emulation.\n\
                      Data bits/character: eight,  Stop bits: one,  Parity: none.\nAutodialer: none.\nAccess control: World.\nPort type: terminal (DTE).\nFlow control: XOff/XOn, XOn: 21B, XOff: 23B.\n";
     assert!(out.contains(described), "{out}");
+    assert!(out.contains("        Select protocol of the host\n        1    Automatic\n        2    Raw TCP\n        3    Telnet\n"), "{out}");
+    assert!(out.contains("A terminal type is up to 40 characters, with no spaces.\n"), "{out}");
+    assert!(out.contains(&format!("Host address: {host}.\nProtocol: Telnet, Terminal type: VT220.\n")), "{out}");
     let vax = Name::new("Vax", "Drongo", "Xerox");
     let data = srv.chs.retrieve_item(&vax, property::RS232C_DATA).unwrap();
     assert_eq!(data.1[3..5], [2, 2], "the line and its dialer's number in rs232CData");
@@ -64,6 +67,9 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     assert!(matches!(gw.open(Gate::Line(3), Caller::Unnamed("WS")), Err(Refusal::NoCommunicationHardware)));
     let t = gw.open(Gate::Line(2), Caller::Unnamed("WS")).unwrap();
     let (mut c, _) = l.accept().unwrap();
+    let mut offers = [0u8; 12];
+    c.read_exact(&mut offers).unwrap();
+    assert_eq!(offers[..3], [255, 251, 24], "a Telnet port speaks first");
     assert!(matches!(gw.open(Gate::Line(2), Caller::Unnamed("WS2")), Err(Refusal::TransmissionMediumUnavailable)));
     c.write_all(b"VMS login: ").unwrap();
     let shown = t.output.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
@@ -94,7 +100,7 @@ fn ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_unde
     assert!(out.contains("Local Ports\nNone\nPorts on CIU: Lab873\nNone\n"), "{out}");
     // A port on its board B, second port: a modem for dial-in and terminal
     // emulation, always full duplex and no faster than 9600 bps.
-    let typed = "external communication service\radd rs232c port\rLabPort\r1\r1\r6\r3\rn\rOn the CIU\r1\r4\r1\r3\ry\r2\rn\r12\rn\rlocalhost:23\r\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\rdelete communication interface unit\r1\r";
+    let typed = "external communication service\radd rs232c port\rLabPort\r1\r1\r6\r3\rn\rOn the CIU\r1\r4\r1\r3\ry\r2\rn\r12\rn\rlocalhost:23\r\r\r\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\rdelete communication interface unit\r1\r";
     let out = run(&srv, typed);
     assert!(out.contains("        Port is connected to\n        1    a Xerox 873 Communication Interface unit\n        2    a Xerox 8000 Processor\n"), "{out}");
     assert!(out.contains("        Select port number\n        1    A1\n        2    A2\n        3    A3\n        4    A4\n        5    B1\n        6    B2\n        7    B3\n        8    B4\n"), "{out}");
@@ -120,15 +126,17 @@ const ECS: &str = "external communication service\r";
 fn a_port_not_confirmed_is_asked_about_again_with_the_answers_given() {
     let srv = server("again");
     srv.stop_service(Service::ExternalCommunication).ok();
-    let out = run(&srv, &format!("{ECS}add rs232c port\rVax\r2\r1\rThe VAX\r3\r2\r1\ry\r3\rn\r2\r8\rn\rhost:23\rn\r\r\r\r\r\r\r\r\r\r\r\r\rn\r\ry\rn\r"));
+    let out = run(&srv, &format!("{ECS}add rs232c port\rVax\r2\r1\rThe VAX\r3\r2\r1\ry\r3\rn\r2\r8\rn\rhost:23\r2\rn\r\r\r\r\r\r\r\r\r\r\r\r\rn\r\r\ry\rn\r"));
     assert_eq!(out.matches("Enter RS-232-C port name").count(), 2, "{out}");
     assert!(out.contains("        Select parity\n        1    even\n        2    odd\n        3    none\n"), "{out}");
     assert!(out.contains("        Select line speed\n        1    75 bps\n") && out.contains("        13   19200 bps\n        Enter"), "{out}");
     assert!(!out.contains("RS366"), "only port 0 has an RS366: {out}");
     let p = srv.ecs.port("Vax:Drongo:Xerox").unwrap().unwrap();
     assert_eq!((p.data_bits, p.stop_bits, p.parity, p.dialer, p.full_duplex, p.speed, p.flow), (2, 1, 2, crate::ecs::Dialer::V25bis, false, 8, None));
+    assert_eq!((p.host.as_str(), p.protocol), ("host:23", crate::ecs::Protocol::Raw));
+    assert!(!out.contains("Terminal type given"), "raw TCP has no terminal type: {out}");
     // Change's No only ends the command.
-    let out = run(&srv, &format!("{ECS}change rs232c port\r1\rUnix\r\r\r\r\r\r\r\r\r\r\r\rn\r\rn\r"));
+    let out = run(&srv, &format!("{ECS}change rs232c port\r1\rUnix\r\r\r\r\r\r\r\r\r\r\r\rn\r\r\rn\r"));
     assert_eq!(out.matches("Enter RS-232-C port name").count(), 1, "{out}");
     assert!(srv.ecs.port("Unix:Drongo:Xerox").unwrap().is_none());
 }
@@ -195,7 +203,7 @@ pub(super) fn server(tag: &str) -> Arc<Server> {
 fn an_unused_line_has_no_session_statistics_and_all_ports_shows_each() {
     let srv = server("stats");
     srv.stop_service(Service::ExternalCommunication).ok();
-    run(&srv, "external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\rn\r1\r12\rn\rlocalhost:23\ry\rn\r");
+    run(&srv, "external communication service\radd rs232c port\rVax\r2\r1\rThe VAX\r4\r1\r3\rn\rn\r1\r12\rn\rlocalhost:23\r\r\ry\rn\r");
     let out = run(&srv, "external communication service\rshow rs232c port statistics\r2\r");
     assert!(out.contains("Name: Vax, Description: The VAX.\nCurrent state: idle\nNo session statistics available.\nSince boot: Total time: "), "{out}");
     assert!(out.contains("Total characters sent: 0. Total characters received: 0.\n        Parity errors: 0. Percentage of characters with parity error: 0%.\n"), "{out}");

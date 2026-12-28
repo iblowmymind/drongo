@@ -97,6 +97,10 @@ fn the_reads_the_pages_make_parse_too() {
     model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     model::parse::<Vec<model::MethodInfo>>("system.methods", call(&mut c, "system.methods", json!({}))).unwrap();
     assert_eq!(model::parse::<Option<model::TcpEntry>>("ecs.tcp", call(&mut c, "ecs.tcp", json!({}))).unwrap(), None);
+    call(&mut c, "services.stop", json!({"service": "ECS"}));
+    call(&mut c, "ecs.port.put", json!({"port": {"name": "Vax", "line": 2, "host": "vax:23", "protocol": "Telnet", "terminalType": "VT220"}}));
+    let ports = model::parse::<Vec<model::Port>>("ecs.ports", call(&mut c, "ecs.ports", json!({}))).unwrap();
+    assert_eq!(ports.iter().map(|p| (p.protocol.as_str(), p.terminal_type.as_str())).collect::<Vec<_>>(), [("Telnet", "VT220")]);
     let names = model::parse::<Vec<String>>("chs.objects", call(&mut c, "chs.objects", json!({"pattern": "*"}))).unwrap();
     let name = names.first().expect("the server's own object").clone();
     model::parse::<model::ChObject>("chs.object", call(&mut c, "chs.object", json!({"name": name}))).unwrap();

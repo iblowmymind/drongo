@@ -17,6 +17,8 @@ pub(crate) fn port(name: &str, line: u16, host: &str) -> Port {
         access: String::new(),
         auto_its: false,
         host: host.into(),
+        protocol: Protocol::Automatic,
+        terminal_type: String::new(),
         dial_in: String::new(),
         nrzi: false,
         idle_flags: false,
@@ -34,9 +36,11 @@ fn ports_are_kept_by_name_and_line_and_a_line_is_had_once() {
     assert!(ports.put(None, &port("Other:Drongo:Xerox", 1, "")).is_err(), "line 1 is taken");
     let mut p = ports.port("VAX:Drongo:Xerox").unwrap().unwrap();
     assert_eq!(p.flow, Some((0o21, 0o23)));
+    assert_eq!((p.protocol, p.terminal_type.as_str()), (Protocol::Automatic, ""));
     p.name = "Unix:Drongo:Xerox".into();
+    (p.protocol, p.terminal_type) = (Protocol::Telnet, "DEC-VT220".into());
     ports.put(Some("Vax:Drongo:Xerox"), &p).unwrap();
-    assert_eq!(ports.by_line(1).unwrap().unwrap().name, "Unix:Drongo:Xerox");
+    assert_eq!(ports.by_line(1).unwrap(), Some(p));
     assert!(ports.delete("unix:drongo:xerox").unwrap());
     assert!(ports.ports().unwrap().is_empty());
     let _ = std::fs::remove_dir_all(&d);
@@ -59,7 +63,7 @@ fn a_bridged_session_reaches_its_host_and_telnet_options_are_answered_not_shown(
     let (out, output) = std::sync::mpsc::channel();
     let stats = Arc::new(Statistics::default());
     let s2 = stats.clone();
-    let t = std::thread::spawn(move || bridge(host, key_rx, out, s2, crate::cms::Tap::default()));
+    let t = std::thread::spawn(move || bridge(&port("Vax", 1, &host), key_rx, out, s2, crate::cms::Tap::default()));
     let shown: Vec<u8> = output.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
     assert_eq!(shown, b"login:");
     keys.send(b'm').unwrap();
@@ -74,10 +78,134 @@ fn a_bridged_session_reaches_its_host_and_telnet_options_are_answered_not_shown(
 }
 
 #[test]
+fn a_port_kept_before_there_were_protocols_is_automatic() {
+    let d = std::env::temp_dir().join(format!("drongo-ecs-before-protocols-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let ports = Ports::open(&d).unwrap();
+    ports.put(None, &port("Vax:Drongo:Xerox", 1, "localhost:23")).unwrap();
+    ports.db.lock().execute_batch("ALTER TABLE ports DROP COLUMN protocol; ALTER TABLE ports DROP COLUMN terminal_type;").unwrap();
+    drop(ports);
+    assert_eq!(Ports::open(&d).unwrap().ports().unwrap(), [port("Vax:Drongo:Xerox", 1, "localhost:23")]);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// A session with a host through a port of `protocol`: the host's end, the
+/// keys, and what is shown.
+fn session(protocol: Protocol, terminal_type: &str) -> (std::net::TcpStream, std::sync::mpsc::Sender<u8>, std::sync::mpsc::Receiver<Vec<u8>>) {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let p = Port { protocol, terminal_type: terminal_type.into(), ..port("Vax", 1, &l.local_addr().unwrap().to_string()) };
+    let (keys, key_rx) = std::sync::mpsc::channel();
+    let (out, output) = std::sync::mpsc::channel();
+    std::thread::spawn(move || bridge(&p, key_rx, out, Arc::default(), crate::cms::Tap::default()));
+    let (c, _) = l.accept().unwrap();
+    c.set_read_timeout(Some(std::time::Duration::from_secs(3))).unwrap();
+    (c, keys, output)
+}
+
+fn shown(output: &std::sync::mpsc::Receiver<Vec<u8>>, length: usize) -> Vec<u8> {
+    let mut all = Vec::new();
+    while all.len() < length {
+        all.extend(output.recv_timeout(std::time::Duration::from_secs(3)).unwrap());
+    }
+    all
+}
+
+fn heard<const N: usize>(c: &mut std::net::TcpStream) -> [u8; N] {
+    let mut b = [0u8; N];
+    c.read_exact(&mut b).unwrap();
+    b
+}
+
+/// The host sends nothing more: what was not answered is not answered
+/// late either.
+fn hears_no_more(mut c: std::net::TcpStream) {
+    c.set_read_timeout(Some(std::time::Duration::from_millis(300))).unwrap();
+    assert!(c.read(&mut [0u8; 1]).is_err(), "nothing more goes to the host");
+}
+
+#[test]
+fn a_raw_host_sends_and_gets_every_character_as_it_is() {
+    let (mut c, keys, output) = session(Protocol::Raw, "VT220");
+    // What a Telnet host would mean by an option request.
+    let sent = [b'a', IAC, DO, TERMINAL_TYPE, IAC, IAC, IAC, b'z'];
+    c.write_all(&sent).unwrap();
+    assert_eq!(shown(&output, sent.len()), sent);
+    for k in [IAC, b'\r', b'x'] {
+        keys.send(k).unwrap();
+    }
+    assert_eq!(heard(&mut c), [IAC, b'\r', b'x']);
+    hears_no_more(c);
+}
+
+#[test]
+fn a_telnet_host_that_waits_is_spoken_to_first() {
+    let (mut c, keys, output) = session(Protocol::Telnet, "DEC-VT220");
+    assert_eq!(heard(&mut c), [IAC, WILL, TERMINAL_TYPE, IAC, WILL, SUPPRESS_GO_AHEAD, IAC, DO, SUPPRESS_GO_AHEAD, IAC, DO, ECHO]);
+    // Typed before the host has said a word: Telnet data already.
+    keys.send(b'\r').unwrap();
+    assert_eq!(heard(&mut c), [b'\r', 0]);
+    // Its yeses and its no are not answered; a request of its own is.
+    c.write_all(&[IAC, DO, TERMINAL_TYPE, IAC, DO, SUPPRESS_GO_AHEAD, IAC, WILL, SUPPRESS_GO_AHEAD, IAC, WONT, ECHO, IAC, DO, 31]).unwrap();
+    assert_eq!(heard(&mut c), [IAC, WONT, 31]);
+    c.write_all(&[IAC, SB, TERMINAL_TYPE, SEND, IAC, SE, b'%']).unwrap();
+    assert_eq!(&heard::<15>(&mut c), b"\xFF\xFA\x18\x00DEC-VT220\xFF\xF0");
+    assert_eq!(shown(&output, 1), b"%");
+    hears_no_more(c);
+}
+
+#[test]
+fn a_telnet_port_without_a_terminal_type_offers_and_gives_none() {
+    let (mut c, _keys, _output) = session(Protocol::Telnet, "");
+    assert_eq!(heard(&mut c), [IAC, WILL, SUPPRESS_GO_AHEAD, IAC, DO, SUPPRESS_GO_AHEAD, IAC, DO, ECHO]);
+    c.write_all(&[IAC, DO, TERMINAL_TYPE, IAC, SB, TERMINAL_TYPE, SEND, IAC, SE]).unwrap();
+    assert_eq!(heard(&mut c), [IAC, WONT, TERMINAL_TYPE]);
+    hears_no_more(c);
+}
+
+#[test]
+fn an_automatic_port_says_nothing_first_and_gives_its_terminal_type_to_a_host_that_speaks_telnet() {
+    let (mut c, keys, _output) = session(Protocol::Automatic, "VT220");
+    keys.send(b'\r').unwrap();
+    keys.send(IAC).unwrap();
+    assert_eq!(heard(&mut c), [b'\r', IAC], "raw until the host sends a command");
+    c.write_all(&[IAC, DO, TERMINAL_TYPE]).unwrap();
+    assert_eq!(heard(&mut c), [IAC, WILL, TERMINAL_TYPE]);
+    // Asked twice, it is the last of a list of one (RFC 1091).
+    for _ in 0..2 {
+        c.write_all(&[IAC, SB, TERMINAL_TYPE, SEND, IAC, SE]).unwrap();
+        assert_eq!(&heard::<11>(&mut c), b"\xFF\xFA\x18\x00VT220\xFF\xF0");
+    }
+    keys.send(b'\r').unwrap();
+    assert_eq!(heard(&mut c), [b'\r', 0]);
+    hears_no_more(c);
+}
+
+#[test]
+fn a_host_that_turns_echo_off_and_on_is_answered_each_time_and_repeats_are_not() {
+    let mut t = Telnet::new("");
+    let mut said = |verb| t.filter(&[IAC, verb, ECHO]).1;
+    assert_eq!(said(WILL), [IAC, DO, ECHO]);
+    assert!(said(WILL).is_empty());
+    assert_eq!(said(WONT), [IAC, DONT, ECHO]);
+    assert!(said(WONT).is_empty());
+    assert_eq!(said(WILL), [IAC, DO, ECHO]);
+}
+
+#[test]
+fn a_terminal_type_is_up_to_forty_characters_without_spaces() {
+    for good in ["", "DEC-VT220", "xterm-256color", "vt100+", &"A".repeat(40)] {
+        assert!(terminal_type_fits(good), "{good}");
+    }
+    for bad in ["VT 220", "vt\u{e9}", "VT\r", &"A".repeat(41)] {
+        assert!(!terminal_type_fits(bad), "{bad:?}");
+    }
+}
+
+#[test]
 fn an_unreachable_host_is_reported_and_the_session_ends() {
     let (_keys, key_rx) = std::sync::mpsc::channel();
     let (out, output) = std::sync::mpsc::channel();
-    bridge("127.0.0.1:1".into(), key_rx, out, Arc::default(), crate::cms::Tap::default());
+    bridge(&port("Vax", 1, "127.0.0.1:1"), key_rx, out, Arc::default(), crate::cms::Tap::default());
     let said: Vec<u8> = output.iter().flatten().collect();
     assert!(String::from_utf8_lossy(&said).contains("medium connection failed"));
 }

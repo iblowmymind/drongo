@@ -635,6 +635,10 @@ pub struct Flow {
     pub xoff: u8,
 }
 
+fn automatic() -> String {
+    "Automatic".into()
+}
+
 /// `ecs.ports`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -657,6 +661,13 @@ pub struct Port {
     pub auto_its: bool,
     /// Where the line goes, `host:port`.
     pub host: String,
+    /// How it talks to that host: "Automatic", "Raw TCP" or "Telnet"; the
+    /// first where the server is older than the choice.
+    #[serde(default = "automatic")]
+    pub protocol: String,
+    /// The terminal type a Telnet host is given; none when empty.
+    #[serde(default)]
+    pub terminal_type: String,
     pub statistics: PortStatistics,
 }
 

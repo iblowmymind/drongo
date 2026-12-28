@@ -933,7 +933,7 @@ fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
         "use": label(USES, p.usage), "dataBits": label(DATA_BITS, p.data_bits), "parity": label(PARITIES, p.parity),
         "stopBits": label(STOP_BITS, p.stop_bits), "speed": label(SPEEDS, p.speed), "fullDuplex": p.full_duplex,
         "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.dialer != crate::ecs::Dialer::None, "autodialerType": p.dialer.label(),
-        "access": p.access, "autoIts": p.auto_its, "host": p.host, "nrzi": p.nrzi, "idleFlags": p.idle_flags,
+        "access": p.access, "autoIts": p.auto_its, "host": p.host, "protocol": p.protocol.label(), "terminalType": p.terminal_type, "nrzi": p.nrzi, "idleFlags": p.idle_flags,
         "statistics": {"sent": stats.sent.load(Relaxed), "received": stats.received.load(Relaxed), "connections": stats.connections.load(Relaxed), "denied": stats.denied.load(Relaxed), "inUse": stats.in_use.load(Relaxed)},
     })
 }
@@ -967,7 +967,7 @@ fn ecs_ports(c: &Call) -> Result<Value, Fault> {
 
 /// A port from JSON: what is not given keeps `base`'s value.
 fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&str) -> String) -> Result<crate::ecs::Port, Fault> {
-    use crate::ecs::{Dialer, DATA_BITS, LAST_LOCAL_LINE, PARITIES, SPEEDS, STOP_BITS, USES};
+    use crate::ecs::{Dialer, Protocol, DATA_BITS, LAST_LOCAL_LINE, PARITIES, PROTOCOLS, SPEEDS, STOP_BITS, USES};
     let is_new = base.name.is_empty();
     let mut p = base;
     let text = |k: &str| -> Result<Option<&str>, Fault> { v.get(k).map(|x| x.as_str().ok_or_else(|| bad(format!("\"{k}\" must be a string")))).transpose() };
@@ -1016,6 +1016,14 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
     }
     if let Some(h) = text("host")? {
         p.host = h.trim().to_string();
+    }
+    p.protocol = pick("protocol", PROTOCOLS)?.and_then(Protocol::at).unwrap_or(p.protocol);
+    if let Some(t) = text("terminalType")? {
+        let t = t.trim();
+        if !crate::ecs::terminal_type_fits(t) {
+            return Err(bad("\"terminalType\" is up to 40 ASCII characters, with no spaces"));
+        }
+        p.terminal_type = t.to_string();
     }
     if p.name.is_empty() || p.name.starts_with(':') {
         return Err(bad("\"name\" is required"));

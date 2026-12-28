@@ -17,6 +17,7 @@ const USES: &[&str] = &["Asynchronous Terminal Emulation", "Asynchronous Dial-in
 const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
 const PARITIES: &[&str] = &["none", "odd", "even"];
 const STOP_BITS: &[&str] = &["one", "two"];
+const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet"];
 // The settings above and below are sent to the server as they are; only
 // their labels (from the functions after them) are shown.
 const SPEEDS: &[&str] = &["50 bps", "75 bps", "110 bps", "134.5 bps", "150 bps", "300 bps", "600 bps", "1200 bps", "2400 bps", "3600 bps", "4800 bps", "7200 bps", "9600 bps", "19200 bps", "28800 bps", "38400 bps", "48000 bps", "56000 bps", "57600 bps"];
@@ -61,12 +62,22 @@ fn stop_bits_label(bits: &str) -> String {
     }
 }
 
+/// A protocol's label.
+fn protocol_label(protocol: &str) -> String {
+    match protocol {
+        "Automatic" => t!("external-communication-protocol-automatic"),
+        "Raw TCP" => t!("external-communication-protocol-raw"),
+        "Telnet" => t!("external-communication-protocol-telnet"),
+        other => other.to_string(),
+    }
+}
+
 /// A line speed's label ("9600 bps").
 fn speed_label(speed: &str) -> String {
     speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("external-communication-speed-bps", rate = rate))
 }
 
-/// A port's settings as edited; a new one's start empty.
+/// A port's settings as edited.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Edit {
     /// Its name on the server; None for a new one.
@@ -86,9 +97,16 @@ struct Edit {
     access: String,
     auto_its: bool,
     host: String,
+    protocol: String,
+    terminal_type: String,
 }
 
 impl Edit {
+    /// A new port's: empty, but for the protocol, which need not be known.
+    fn new() -> Edit {
+        Edit { protocol: "Automatic".into(), ..Edit::default() }
+    }
+
     fn of(p: &Port) -> Edit {
         Edit {
             was: Some(p.name.clone()),
@@ -107,11 +125,24 @@ impl Edit {
             access: p.access.clone(),
             auto_its: p.auto_its,
             host: p.host.clone(),
+            protocol: p.protocol.clone(),
+            terminal_type: p.terminal_type.clone(),
         }
     }
 
     fn line(&self) -> Option<u16> {
         self.line.trim().parse().ok().filter(|n| *n > 0)
+    }
+
+    /// The port reaches a host, in some protocol, whether or not it also
+    /// takes dial-in calls.
+    fn emulation(&self) -> bool {
+        self.usage.starts_with("Asynchronous Terminal Emulation")
+    }
+
+    /// A Telnet host may ask for the terminal's type.
+    fn may_be_telnet(&self) -> bool {
+        self.emulation() && self.protocol != "Raw TCP"
     }
 
     /// Everything the server needs is given.
@@ -125,6 +156,7 @@ impl Edit {
             "dataBits": self.data_bits, "parity": self.parity, "stopBits": self.stop_bits, "speed": self.speed,
             "fullDuplex": self.full_duplex, "flow": if self.flow { json!({"xon": 17, "xoff": 19}) } else { Value::Null },
             "dce": self.dce, "autodialer": self.autodialer, "access": self.access, "autoIts": self.auto_its, "host": self.host.trim(),
+            "protocol": self.protocol, "terminalType": self.terminal_type.trim(),
         })
     }
 }
@@ -155,7 +187,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     super::services::title(ui, here, "ECS", &t!("external-communication-title"), |ui, here| {
         ui.add_enabled_ui(!running, |ui| {
             if here.button(ui, "ecs.port.put", &t!("external-communication-add-port")) {
-                st.adding = Some(Edit::default());
+                st.adding = Some(Edit::new());
             }
             let known = st.tcp.ok().is_some();
             if here.button_when(ui, known, "ecs.tcp.put", &t!("external-communication-tcp-entry")) {
@@ -294,6 +326,9 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
             widgets::row(ui, &t!("external-communication-row-use"), |ui| frame::setting(ui, &format!("{id}-use"), WIDE, &mut e.usage, USES, use_label));
             text(ui, t!("external-communication-row-host"), &mut e.host, t!("external-communication-host-hint"));
             widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(Tab::Groups), &t!("external-communication-access-hint")));
+            if e.emulation() {
+                widgets::row(ui, &t!("external-communication-row-protocol"), |ui| frame::setting(ui, &format!("{id}-protocol"), WIDE, &mut e.protocol, PROTOCOLS, protocol_label));
+            }
         }),
         _ => widgets::form(ui, &format!("{id}-1"), |ui| {
             const WIDE: f32 = 130.;
@@ -310,6 +345,9 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
                 ui.checkbox(&mut e.autodialer, t!("external-communication-autodialer"));
                 ui.checkbox(&mut e.auto_its, t!("external-communication-auto-its"))
             });
+            if e.may_be_telnet() {
+                widgets::row(ui, &t!("external-communication-row-terminal-type"), |ui| ui.add(widgets::text_edit(&mut e.terminal_type).hint_text(t!("external-communication-terminal-type-hint")).desired_width(WIDE)));
+            }
         }),
     });
 }
@@ -377,7 +415,7 @@ mod tests {
 
     #[test]
     fn a_new_port_starts_with_nothing_chosen_and_is_added_once_all_is() {
-        let mut e = Edit::default();
+        let mut e = Edit::new();
         assert!(!e.complete());
         for (field, value) in [(&mut e.name, "Modem"), (&mut e.line, "2"), (&mut e.usage, "Asynchronous Dial-in"), (&mut e.speed, "2400 bps"), (&mut e.data_bits, "seven"), (&mut e.parity, "even")] {
             *field = value.into();
@@ -388,5 +426,19 @@ mod tests {
         assert_eq!(e.json()["line"], 2);
         e.line = "0".into();
         assert!(!e.complete(), "lines count from 1");
+    }
+
+    #[test]
+    fn a_protocol_is_for_a_port_that_reaches_a_host_and_a_terminal_type_for_one_that_may_be_telnet() {
+        let mut e = Edit::new();
+        let mut asked = |usage: &str, protocol: &str| {
+            (e.usage, e.protocol) = (usage.into(), protocol.into());
+            (e.emulation(), e.may_be_telnet())
+        };
+        assert_eq!(asked(USES[0], "Automatic"), (true, true));
+        assert_eq!(asked(USES[2], "Telnet"), (true, true));
+        assert_eq!(asked(USES[0], "Raw TCP"), (true, false));
+        assert_eq!(asked(USES[1], "Automatic"), (false, false));
+        assert_eq!(asked("IBM 3270 SNA Emulation", "Automatic"), (false, false));
     }
 }

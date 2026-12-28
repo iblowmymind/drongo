@@ -371,9 +371,22 @@ fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopp
     assert_eq!(r["result"]["dataBits"], "eight", "unset fields take Add RS232C Port's defaults");
     let p = s.ecs.port("Vax:Drongo:Xerox").unwrap().unwrap();
     assert_eq!((p.line, p.host.as_str()), (2, "127.0.0.1:23"));
-    assert!(s.chs.retrieve_item(&crate::chs::Name::new("Vax", "Drongo", "Xerox"), crate::chs::property::RS232C_DATA).is_ok());
+    let entry = || s.chs.retrieve_item(&crate::chs::Name::new("Vax", "Drongo", "Xerox"), crate::chs::property::RS232C_DATA).unwrap().1;
+    let entered = entry();
     let r = call(&s, &admin, "ecs.port.put", json!({"port": {"name": "Other", "line": 2}}));
     assert_eq!(r["error"]["message"], "Port 2 is already in use.");
+
+    // How it talks to its host: Automatic unless said, kept when not said
+    // again, and no part of the port's Clearinghouse entry.
+    let change = |port: serde_json::Value| call(&s, &admin, "ecs.port.put", json!({"was": "Vax", "port": port}));
+    assert_eq!((p.protocol, p.terminal_type.as_str()), (crate::ecs::Protocol::Automatic, ""));
+    let r = change(json!({"protocol": "Telnet", "terminalType": " DEC-VT220 "}));
+    assert_eq!((r["result"]["protocol"].as_str(), r["result"]["terminalType"].as_str()), (Some("Telnet"), Some("DEC-VT220")), "{r}");
+    let r = change(json!({"description": "A VAX"}));
+    assert_eq!((r["result"]["protocol"].as_str(), r["result"]["terminalType"].as_str()), (Some("Telnet"), Some("DEC-VT220")), "{r}");
+    assert_eq!(entry(), entered);
+    assert_eq!(change(json!({"protocol": "SSH"}))["error"]["message"], "\"protocol\" is one of: Automatic, Raw TCP, Telnet");
+    assert_eq!(change(json!({"terminalType": "VT 220"}))["error"]["message"], "\"terminalType\" is up to 40 ASCII characters, with no spaces");
 }
 
 #[test]

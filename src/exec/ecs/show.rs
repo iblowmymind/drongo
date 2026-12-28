@@ -6,7 +6,7 @@ use super::super::{INDENT, Outcome, Session, Stop};
 use super::short;
 use crate::catalog::Service;
 use crate::ecs::hosts::{self as host, Family, Host, LANGUAGES};
-use crate::ecs::{ciu_slot, Port, CIU_PORTS, DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
+use crate::ecs::{ciu_slot, Port, Protocol, CIU_PORTS, DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
 use crate::server::Run;
 use std::sync::atomic::Ordering;
 
@@ -106,13 +106,20 @@ fn flow_control(p: &Port) -> String {
     p.flow.map_or("Flow control: none".to_string(), |(on, off)| format!("Flow control: XOff/XOn, XOn: {}, XOff: {}", octal(on), octal(off)))
 }
 
-/// Drongo's own lines: where the port's line goes and where its callers
-/// come in.
+/// Drongo's own lines: where the port's line goes and how it talks there,
+/// and where its callers come in.
 fn addresses(p: &Port) -> Vec<String> {
     let given = |a: &str| if a.is_empty() { "none".to_string() } else { a.to_string() };
     let mut lines = Vec::new();
     if p.emulation() {
         lines.push(line([format!("Host address: {}", given(&p.host))]));
+        if !p.host.is_empty() {
+            let protocol = format!("Protocol: {}", p.protocol.label());
+            lines.push(match p.protocol {
+                Protocol::Raw => line([protocol]),
+                Protocol::Automatic | Protocol::Telnet => line([protocol, format!("Terminal type: {}", given(&p.terminal_type))]),
+            });
+        }
     }
     if p.dial_in() {
         lines.push(line([format!("Dial-in address: {}", given(&p.dial_in))]));

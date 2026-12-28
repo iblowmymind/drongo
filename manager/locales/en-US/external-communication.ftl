@@ -43,6 +43,12 @@ external-communication-use-dial-in = Asynchronous Dial-in
 external-communication-use-terminal-and-dial-in = Asynchronous Terminal Emulation and Dial-in
 external-communication-row-host = Host
 external-communication-host-hint = host:port
+# How the port talks to its host. Automatic: as raw TCP until the host
+# sends a Telnet command.
+external-communication-row-protocol = Protocol
+external-communication-protocol-automatic = Automatic
+external-communication-protocol-raw = Raw TCP
+external-communication-protocol-telnet = Telnet
 external-communication-row-access = Access
 external-communication-access-hint = everyone (or a group)
 external-communication-row-speed = Speed
@@ -67,6 +73,9 @@ external-communication-xon-xoff = XON/XOFF
 external-communication-dce = DCE
 external-communication-autodialer = Autodialer
 external-communication-auto-its = Auto ITS
+# What a Telnet host is told the terminal is; the hint is for an empty field.
+external-communication-row-terminal-type = Terminal
+external-communication-terminal-type-hint = none (e.g. VT220)
 external-communication-add-button = Add
 external-communication-saved-port = Saved port { $name }
 

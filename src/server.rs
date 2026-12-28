@@ -1853,7 +1853,7 @@ impl crate::xns::gap::Gateway for Gateway {
                 std::thread::Builder::new()
                     .name("rs232c line".into())
                     .spawn(move || {
-                        crate::ecs::bridge(port.host, key_rx, out_tx, stats.clone(), crate::cms::Tap::new(server.cms.clone(), n));
+                        crate::ecs::bridge(&port, key_rx, out_tx, stats.clone(), crate::cms::Tap::new(server.cms.clone(), n));
                         stats.end(crate::time::DateTime::now().unix_seconds());
                         stats.in_use.store(0, std::sync::atomic::Ordering::Relaxed);
                     })

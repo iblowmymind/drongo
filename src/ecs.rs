@@ -3,10 +3,8 @@
 //!
 //! A Drongo server has no serial hardware: each port's line reaches a
 //! host over TCP instead (its host address), so a workstation's
-//! asynchronous terminal emulation through the port talks to that host.
-//! Telnet option requests from the host are refused, but for the host
-//! echoing and suppressing go-ahead, so a Telnet server serves as an
-//! ordinary character host.
+//! asynchronous terminal emulation through the port talks to that host,
+//! in the port's `Protocol`.
 
 use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
@@ -95,6 +93,42 @@ impl Dialer {
     }
 }
 
+/// How a port talks to its host (Drongo's own), by the number the
+/// configuration file knows it by.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Protocol {
+    /// Characters as they are, until the host sends a Telnet command.
+    #[default]
+    Automatic = 0,
+    /// Characters as they are, 255 among them.
+    Raw = 1,
+    /// Telnet from the start.
+    Telnet = 2,
+}
+
+/// The protocols' names, by their numbers.
+pub const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet"];
+
+impl Protocol {
+    pub fn at(n: u8) -> Option<Protocol> {
+        [Protocol::Automatic, Protocol::Raw, Protocol::Telnet].get(usize::from(n)).copied()
+    }
+
+    pub fn label(self) -> &'static str {
+        PROTOCOLS[self as usize]
+    }
+}
+
+/// The longest terminal type name (RFC 1091, section 6).
+const MAX_TERMINAL_TYPE: usize = 40;
+
+/// Whether a Telnet host can be given `name` as its terminal's type: up to
+/// 40 characters of ASCII (RFC 1091), none of them a space or a control.
+/// The empty name is none, which is refused when asked for.
+pub fn terminal_type_fits(name: &str) -> bool {
+    name.len() <= MAX_TERMINAL_TYPE && name.bytes().all(|b| b.is_ascii_graphic())
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Port {
     /// Its Clearinghouse name, "object:domain:organization".
@@ -120,6 +154,11 @@ pub struct Port {
     pub auto_its: bool,
     /// Where the line goes: `host:port`.
     pub host: String,
+    /// How it talks to that host.
+    pub protocol: Protocol,
+    /// The terminal type a Telnet host is given when it asks; none if
+    /// empty.
+    pub terminal_type: String,
     /// Where dial-in callers come in (Drongo's: a TCP address Telnet
     /// clients call); none if empty.
     pub dial_in: String,
@@ -150,6 +189,8 @@ impl Default for Port {
             access: String::new(),
             auto_its: false,
             host: String::new(),
+            protocol: Protocol::Automatic,
+            terminal_type: String::new(),
             dial_in: String::new(),
             nrzi: false,
             idle_flags: false,
@@ -368,15 +409,21 @@ impl Ports {
     pub fn open(dir: &Path) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
         let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA))?;
-        // Prefixes made before dial-in addresses and synchronous lines lack
-        // the columns.
-        db.add_columns(&[("ports", "dial_in", "TEXT NOT NULL DEFAULT ''"), ("ports", "nrzi", "INTEGER NOT NULL DEFAULT 0"), ("ports", "idle_flags", "INTEGER NOT NULL DEFAULT 0")])?;
+        // Prefixes made before dial-in addresses, synchronous lines and
+        // protocols lack the columns.
+        db.add_columns(&[
+            ("ports", "dial_in", "TEXT NOT NULL DEFAULT ''"),
+            ("ports", "nrzi", "INTEGER NOT NULL DEFAULT 0"),
+            ("ports", "idle_flags", "INTEGER NOT NULL DEFAULT 0"),
+            ("ports", "protocol", "INTEGER NOT NULL DEFAULT 0"),
+            ("ports", "terminal_type", "TEXT NOT NULL DEFAULT ''"),
+        ])?;
         Ok(Ports { db, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
     }
 
     pub fn ports(&self) -> Result<Vec<Port>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags FROM ports ORDER BY line")?;
+        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type FROM ports ORDER BY line")?;
         let rows = q.query_map([], |r| {
             let flow = match (r.get::<_, Option<u8>>(9)?, r.get::<_, Option<u8>>(10)?) {
                 (Some(a), Some(b)) => Some((a, b)),
@@ -401,6 +448,8 @@ impl Ports {
                 host: r.get(15)?,
                 nrzi: r.get(17)?,
                 idle_flags: r.get(18)?,
+                protocol: Protocol::at(r.get(19)?).unwrap_or_default(),
+                terminal_type: r.get(20)?,
             })
         })?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -422,9 +471,9 @@ impl Ports {
         }
         let (xon, xoff) = p.flow.map_or((None, None), |(a, b)| (Some(a), Some(b)));
         c.execute(
-            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
-            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.dialer as u8, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags],
+            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)",
+            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.dialer as u8, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags, p.protocol as u8, p.terminal_type],
         )?;
         Ok(())
     }
@@ -515,11 +564,11 @@ fn dial(host: &str) -> Option<std::net::TcpStream> {
 /// The most of a host's addresses called.
 const MAX_ADDRESSES: usize = 4;
 
-/// Bridge a terminal session to a host.  A host that can't be reached is
-/// said so, as the Communication Services messages word it.
-pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
-    match dial(&host) {
-        Some(conn) => carry(conn, keys, out, stats, tap),
+/// Bridge a terminal session to a port's host.  A host that can't be
+/// reached is said so, as the Communication Services messages word it.
+pub fn bridge(port: &Port, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
+    match dial(&port.host) {
+        Some(conn) => carry(conn, port.protocol, &port.terminal_type, keys, out, stats, tap),
         None => {
             let _ = out.send(b"\r\nmedium connection failed (bad phone number or no answer)\r\n".to_vec());
         }
@@ -529,15 +578,20 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
 /// Carry a terminal session to a host called: keys go to it, what it sends
 /// comes back, counted in `stats` and passed through `tap` (the host is on
 /// the line: what goes to it is put, what comes from it is got).
-fn carry(conn: std::net::TcpStream, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
+fn carry(conn: std::net::TcpStream, protocol: Protocol, terminal_type: &str, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
     stats.connections.fetch_add(1, Ordering::Relaxed);
     stats.in_use.store(1, Ordering::Relaxed);
     let _ = conn.set_nodelay(true);
     let Ok(mut to_host) = conn.try_clone() else { return };
+    let mut telnet = Telnet::new(terminal_type);
+    if protocol == Protocol::Telnet {
+        // A host that is gone already is found so by the first read.
+        let _ = to_host.write_all(&telnet.open());
+    }
     let stats2 = stats.clone();
     let tap2 = tap.clone();
     // Once the host speaks Telnet, what is typed goes as Telnet data.
-    let telnet_host = Arc::new(AtomicBool::new(false));
+    let telnet_host = Arc::new(AtomicBool::new(telnet.seen));
     let speaks = telnet_host.clone();
     let writer = std::thread::spawn(move || {
         while let Ok(k) = keys.recv() {
@@ -553,13 +607,15 @@ fn carry(conn: std::net::TcpStream, keys: std::sync::mpsc::Receiver<u8>, out: st
         let _ = to_host.shutdown(std::net::Shutdown::Both);
     });
     let mut from_host = conn;
-    let mut telnet = Telnet::default();
     let mut buf = [0u8; 1024];
     loop {
         match from_host.read(&mut buf) {
             Ok(0) | Err(_) => break,
             Ok(n) => {
-                let (data, answer) = telnet.filter(&buf[..n]);
+                let (data, answer) = match protocol {
+                    Protocol::Raw => (buf[..n].to_vec(), Vec::new()),
+                    Protocol::Automatic | Protocol::Telnet => telnet.filter(&buf[..n]),
+                };
                 if telnet.seen {
                     telnet_host.store(true, Ordering::Relaxed);
                 }
@@ -580,14 +636,33 @@ fn carry(conn: std::net::TcpStream, keys: std::sync::mpsc::Receiver<u8>, out: st
     let _ = writer.join();
 }
 
-/// The Telnet commands in what a host sends: taken out, and option
-/// requests answered (the host may echo and suppress go-ahead; nothing
-/// else is agreed to).
+/// The user's end of a Telnet connection: the commands in what a host
+/// sends are taken out, and its option requests answered.  The host may
+/// echo and suppress go-ahead; Drongo gives its terminal type, if it has
+/// one, and suppresses go-ahead where it offered to.  Nothing else is
+/// agreed to.
 #[derive(Default)]
 struct Telnet {
     state: TelnetState,
-    /// The host has sent a Telnet command: it is a Telnet server.
+    /// The host is a Telnet server: the port says so, or it has sent a
+    /// Telnet command.
     seen: bool,
+    /// The type given when the host asks; none if empty.
+    terminal_type: Vec<u8>,
+    /// The options that are not off, the host's (WILL) and Drongo's (DO)
+    /// by the verb that turns them on.
+    options: HashMap<(u8, u8), Agreed>,
+    /// The subnegotiation being read, as far as one asked for goes.
+    sub: Vec<u8>,
+}
+
+/// How far an option is agreed on (RFC 1143, without its queue: Drongo
+/// asks only once, as a session opens).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Agreed {
+    /// Drongo asked for it: the host's yes needs no answer.
+    Asked,
+    On,
 }
 
 /// Typed characters as Telnet data (RFC 854): IAC doubled, and a
@@ -622,8 +697,55 @@ const WONT: u8 = 252;
 const WILL: u8 = 251;
 const SB: u8 = 250;
 const SE: u8 = 240;
+const ECHO: u8 = 1;
+const SUPPRESS_GO_AHEAD: u8 = 3;
+const TERMINAL_TYPE: u8 = 24;
+const SEND: u8 = 1;
+const IS: u8 = 0;
 
 impl Telnet {
+    fn new(terminal_type: &str) -> Telnet {
+        Telnet { terminal_type: terminal_type.as_bytes().to_vec(), ..Telnet::default() }
+    }
+
+    /// Speak first: ask for what makes a character-at-a-time terminal of
+    /// the connection (the host echoes, and neither end sends go-aheads:
+    /// RFC 857, RFC 858), and offer the terminal type.
+    fn open(&mut self) -> Vec<u8> {
+        self.seen = true;
+        let mut asks = vec![(WILL, SUPPRESS_GO_AHEAD), (DO, SUPPRESS_GO_AHEAD), (DO, ECHO)];
+        if !self.terminal_type.is_empty() {
+            asks.insert(0, (WILL, TERMINAL_TYPE));
+        }
+        asks.into_iter()
+            .flat_map(|(verb, option)| {
+                self.options.insert((if verb == DO { WILL } else { DO }, option), Agreed::Asked);
+                [IAC, verb, option]
+            })
+            .collect()
+    }
+
+    /// The answer to the host's `verb` for an option.  One that changes
+    /// nothing gets none, so that the two ends can't answer each other
+    /// for ever (RFC 854).
+    fn negotiate(&mut self, verb: u8, option: u8) -> Option<[u8; 3]> {
+        let (on, yes, no) = if matches!(verb, WILL | WONT) { (WILL, DO, DONT) } else { (DO, WILL, WONT) };
+        let had = self.options.remove(&(on, option));
+        if verb != on {
+            return (had == Some(Agreed::On)).then_some([IAC, no, option]);
+        }
+        let agreed = had.is_some()
+            || match on {
+                WILL => matches!(option, ECHO | SUPPRESS_GO_AHEAD),
+                _ => option == TERMINAL_TYPE && !self.terminal_type.is_empty(),
+            };
+        if !agreed {
+            return Some([IAC, no, option]);
+        }
+        self.options.insert((on, option), Agreed::On);
+        had.is_none().then_some([IAC, yes, option])
+    }
+
     fn filter(&mut self, input: &[u8]) -> (Vec<u8>, Vec<u8>) {
         let (mut data, mut answer) = (Vec::new(), Vec::new());
         for &b in input {
@@ -641,19 +763,31 @@ impl Telnet {
                     TelnetState::Data
                 }
                 (TelnetState::Iac, WILL | WONT | DO | DONT) => TelnetState::Option(b),
-                (TelnetState::Iac, SB) => TelnetState::Sub,
+                (TelnetState::Iac, SB) => {
+                    self.sub.clear();
+                    TelnetState::Sub
+                }
                 (TelnetState::Iac, _) => TelnetState::Data,
                 (TelnetState::Option(verb), option) => {
-                    match verb {
-                        WILL => answer.extend([IAC, if matches!(option, 1 | 3) { DO } else { DONT }, option]),
-                        DO => answer.extend([IAC, WONT, option]),
-                        _ => {}
-                    }
+                    answer.extend(self.negotiate(verb, option).into_iter().flatten());
                     TelnetState::Data
                 }
                 (TelnetState::Sub, IAC) => TelnetState::SubIac,
-                (TelnetState::Sub, _) => TelnetState::Sub,
-                (TelnetState::SubIac, SE) => TelnetState::Data,
+                (TelnetState::Sub, _) => {
+                    // One more than the only one answered has.
+                    if self.sub.len() < 3 {
+                        self.sub.push(b);
+                    }
+                    TelnetState::Sub
+                }
+                (TelnetState::SubIac, SE) => {
+                    if self.sub == [TERMINAL_TYPE, SEND] && !self.terminal_type.is_empty() {
+                        answer.extend([IAC, SB, TERMINAL_TYPE, IS]);
+                        answer.extend(&self.terminal_type);
+                        answer.extend([IAC, SE]);
+                    }
+                    TelnetState::Data
+                }
                 (TelnetState::SubIac, _) => TelnetState::Sub,
             };
         }
