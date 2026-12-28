@@ -1875,4 +1875,4 @@ fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

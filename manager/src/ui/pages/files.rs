@@ -18,6 +18,9 @@ const WRITE: u8 = 2;
 /// The columns of the rights, by bit.
 const RIGHTS: [u8; 5] = [1, WRITE, 8, 16, 4];
 
+#[cfg(test)]
+mod new_drawer_tests;
+
 #[derive(Default)]
 enum Dialog {
     #[default]
@@ -161,6 +164,11 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
         st.drawer = None;
     }
     st.drawers.keep_fresh(here.conn, "fs.drawers", json!({"volume": v.name}), Duration::from_secs(15));
+    // One the server refused to make, or that is gone, is not shown.
+    let there = |all: &Vec<DrawerLine>| all.iter().any(|d| Some(&d.name) == st.drawer.as_ref());
+    if !st.reread && st.drawers.at.is_some() && !st.drawers.ok().is_none_or(there) {
+        st.drawer = None;
+    }
     frame::bar(ui, |ui| {
         ui.label(widgets::strong(ui, short(&v.name)));
         if let Some(d) = description(v) {

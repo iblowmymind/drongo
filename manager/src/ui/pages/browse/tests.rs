@@ -445,7 +445,7 @@ fn what_cannot_be_read_is_listed_and_reported_never_left_out_in_silence() {
 // --- against a real server ---
 
 #[path = "../../../../tests/common/mod.rs"]
-mod common;
+pub(in crate::ui::pages) mod common;
 
 /// The file manager on a real server, drawn frame after frame.
 struct Live {
@@ -857,5 +857,29 @@ fn a_file_from_a_floppy_is_saved_plain_or_as_pcfa_as_the_toolbar_says() {
     let memo = drongo::pcfa::parse(&std::fs::read(root.join("Out/Memo.VP")).unwrap()).unwrap();
     assert_eq!((memo.name.as_slice(), memo.data.len()), (b"Memo".as_slice(), 300));
     live.copy_one("Germ", &out, &["Germ.VP", "Memo", "Memo.VP"]);
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// The drawer Xerox's Star upgrade instructions have sites make.
+#[test]
+fn files_go_in_and_out_of_a_drawer_named_with_an_asterisk_and_no_other_drawer_gets_them() {
+    let root = std::env::temp_dir().join(format!("browse-asterisk-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let (tree, out) = (root.join("Tree"), root.join("Out"));
+    std::fs::create_dir_all(tree.join("Forms")).unwrap();
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(tree.join("Forms").join("Memo"), b"star").unwrap();
+    let mut live = Live::new("browse-asterisk");
+    let mut client = crate::client::Client::new(live.conn.endpoint.clone());
+    for drawer in ["*STAR Samples", "STAR Samples", "XSTAR Samples"] {
+        client.call("fs.drawer.add", json!({"volume": VOLUME, "name": drawer, "owner": "Alice Ames", "pageLimit": 0})).unwrap();
+    }
+    live.copy(Place::Host(tree), Place::on_server(VOLUME, "*STAR Samples"));
+    assert_eq!(live.tree("*STAR Samples").into_iter().map(|f| f.path).collect::<Vec<_>>(), ["Forms>Memo"]);
+    assert!(live.tree("STAR Samples").is_empty() && live.tree("XSTAR Samples").is_empty());
+    // As its address is written in the bar.
+    let (_, path) = xerox_path::read("[Drongo]<*STAR Samples>Forms>");
+    live.copy(Place::Server { volume: VOLUME.into(), path }, Place::Host(out.clone()));
+    assert_eq!(std::fs::read(out.join("Memo")).unwrap(), b"star");
     std::fs::remove_dir_all(&root).unwrap();
 }
