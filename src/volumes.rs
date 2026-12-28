@@ -144,7 +144,7 @@ pub const DESKTOPS_RIGHTS: u8 = rights::READ | rights::ADD | rights::REMOVE;
 pub const MAX_VOLUME_NAME: usize = 40;
 
 /// The characters SDS 14 fsadm5's IsIllegalChar names, which no volume
-/// or new drawer has in its name.
+/// has in its name, nor a new drawer, `*` aside.
 const ILLEGAL: &str = "#:;<'>[*],";
 
 /// What is wrong with a new volume's name ("object:domain:organization"),
@@ -174,11 +174,19 @@ pub const MAX_DRAWER_NAME: usize = 100;
 
 /// What is wrong with a new drawer name, in SDS 14 fsadm5's words, or
 /// none.  GetDrawerName refuses the characters IsIllegalChar names
-/// (`# : ; < ' > [ * ] ,`) in a new name; Drongo refuses `/` and `\`
-/// as well (SDS allows `/` there), since a drawer is a host folder and
+/// (`# : ; < ' > [ * ] ,`) anywhere in a new name; Drongo refuses `/` and
+/// `\` as well (SDS allows `/` there), since a drawer is a host folder and
 /// `/` parts a Filing pathname.
+///
+/// Rule: `*` passes, although SDS 14 and Services 11.0 (FSTTYExecBImpl 11
+/// and 12, which refuse `#` and `*`) do not take it.  Services 5.0 takes
+/// any character (FSTTYExecBImpl 16 and 19), and Xerox's own upgrade
+/// instructions for the Star software after OS 4.0 say to "Create a new
+/// file drawer named *STAR Samples".  A name of asterisks alone would be
+/// the pattern for every drawer, and is refused.
 pub fn drawer_name_problem(name: &str) -> Option<String> {
-    if name.chars().any(|c| ILLEGAL.contains(c) || matches!(c, '/' | '\\')) {
+    let refused = |c: char| c != '*' && ILLEGAL.contains(c) || matches!(c, '/' | '\\');
+    if name.contains(refused) || (name.contains('*') && name.trim_matches(['*', ' ']).is_empty()) {
         Some("Illegal character.".into())
     } else if name.chars().count() > MAX_DRAWER_NAME {
         Some(format!("Maximum number of characters is {MAX_DRAWER_NAME}"))

@@ -16,7 +16,7 @@ use crate::server::Run;
 use crate::xns::authentication::Conversation;
 use crate::xns::client::filing::{Failure, Filing, Handle, Identity};
 use crate::xns::client::{clearinghouse, Error, Who};
-use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
+use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION, VERSION_HIGHEST};
 use crate::xns::courier::{Outcome as Answer, Reader};
 use crate::xns::filing::local::{As, Local};
 use crate::xns::filing::tree::{self, Child, Meta, Node, Tree};
@@ -630,7 +630,13 @@ pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) ->
         }
         let mut dir = Node::Root(volume);
         for part in rest.split('/').filter(|p| !p.is_empty()) {
-            let c = child(&tree, &dir, part.as_bytes()).ok_or(Unreached::NotFound)?;
+            // The name as it is, or with a `'` before each `*` and the
+            // like, as a pathname has it on another server.
+            let quoted = || match crate::xns::filing::parse_pathname(part.as_bytes())?.as_slice() {
+                [(name, version)] => child(&tree, &dir, name).filter(|c| [VERSION_HIGHEST, c.version()].contains(version)),
+                _ => None,
+            };
+            let c = child(&tree, &dir, part.as_bytes()).or_else(|| part.contains('\'').then(quoted).flatten()).ok_or(Unreached::NotFound)?;
             if !c.is_dir {
                 return Err(Unreached::NotADirectory);
             }

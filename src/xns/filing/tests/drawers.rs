@@ -240,3 +240,72 @@ fn a_file_too_long_for_its_drawer_is_logged_once_it_has_come() {
     aborted(give_bulk(s.call(5, 12, &w.done()), &[0; 4096]));
     assert_eq!(*lines.lock().unwrap(), ["John Smith:Dunnock:Xerox was refused storing \"Drawer/Fence\" on Dunnock:Dunnock:Xerox: the page limit is reached."]);
 }
+
+/// What a workstation does with the drawer Xerox's Star upgrade
+/// instructions have sites make.  A `*` in a name is itself; in a pathname
+/// it may have a `'` before it; only a filter that matches takes it for
+/// any characters.
+#[test]
+fn a_drawer_named_with_an_asterisk_is_made_opened_renamed_and_deleted_from_a_workstation() {
+    let v = volumes("asterisk");
+    for name in ["STAR Samples", "XSTAR Samples"] {
+        v.add_drawer(VOLUME, name, "John Smith:Dunnock:Xerox", 0).unwrap();
+    }
+    let others = || ["STAR Samples", "XSTAR Samples"].map(|n| v.drawer(VOLUME, n).unwrap());
+    let before = others();
+    let (_, s) = following(&v);
+    let admin = returned(logon_as(&s, 5, "Ann Admin", "boss"));
+    let missing = [attr(NAME, string_value(b"*STAR Samples")), attr(PATHNAME, string_value(b"*STAR Samples")), attr(PATHNAME, string_value(b"'*STAR Samples"))];
+    for a in &missing {
+        // AccessError [fileNotFound].
+        assert_eq!(aborted(open(&s, 5, &admin, 0, std::slice::from_ref(a))), (6, vec![0, 5]));
+    }
+    let root = handle(open(&s, 5, &admin, 0, &[attr(FILE_ID, tree::ROOT_ID.to_vec())]));
+    let mut w = Writer::default();
+    w.long(root);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"*STAR Samples")), attr(IS_DIRECTORY, bool_value(true)), attr(TYPE, long_value(4098)), attr(DRAWER_OWNER, string_value(b"John Smith:Dunnock:Xerox"))]);
+    w.word(0).bytes(&admin);
+    let made = handle(s.call(5, 4, &w.done()));
+    let id = value(&get_attributes(&s, 5, &admin, made, &[FILE_ID]), FILE_ID);
+    assert_eq!(read_string(&value(&get_attributes(&s, 5, &admin, made, &[PATHNAME]), PATHNAME)).unwrap(), b"'*STAR Samples!1");
+    close(&s, 5, &admin, made);
+    v.set_access(VOLUME, "*STAR Samples", "John Smith:Dunnock:Xerox", rights::ALL).unwrap();
+
+    let user = session(&s, 5);
+    assert_eq!(names(&s, &user), ["*STAR Samples", DESKTOPS, "Drawer", "STAR Samples", "XSTAR Samples"]);
+    for a in &missing {
+        let h = handle(open(&s, 5, &user, 0, std::slice::from_ref(a)));
+        assert_eq!(value(&get_attributes(&s, 5, &user, h, &[FILE_ID]), FILE_ID), id);
+        close(&s, 5, &user, h);
+    }
+    // Filter matches [name, pattern].
+    let matching = |pattern: &'static [u8]| {
+        listed_names(&s, &user, 0, move |w| {
+            let mut filter = Writer::default();
+            filter.word(11).long(NAME).words(&string_value(pattern));
+            w.word(1).word(2).bytes(&filter.done());
+        })
+    };
+    assert_eq!(matching(b"*STAR Samples"), ["*STAR Samples", "STAR Samples", "XSTAR Samples"]);
+    assert_eq!(matching(b"'*STAR Samples"), ["*STAR Samples"]);
+    let d = handle(open(&s, 5, &user, 0, &missing[..1]));
+    let file = store(&s, 5, &user, d, &[attr(NAME, string_value(b"Memo"))], b"star");
+    assert_eq!(read_string(&value(&get_attributes(&s, 5, &user, file, &[PATHNAME]), PATHNAME)).unwrap(), b"'*STAR Samples!1/Memo!1");
+    let again = handle(open(&s, 5, &user, 0, &[attr(PATHNAME, string_value(b"'*STAR Samples!1/Memo!1"))]));
+    assert_eq!(content(&s, &user, again), b"star");
+    returned(change_attributes(&s, 5, &user, d, &[attr(ACCESS_LIST, access_list(&[("John Smith:Dunnock:Xerox", rights::ALL), ("*:Dunnock:Xerox", rights::READ)], false))]));
+    assert_eq!(v.drawer(VOLUME, "*STAR Samples").unwrap().unwrap().access.len(), 2);
+    for h in [again, file, d] {
+        close(&s, 5, &user, h);
+    }
+    let h = handle(open(&s, 5, &admin, 0, &missing[..1]));
+    returned(change_attributes(&s, 5, &admin, h, &[attr(NAME, string_value(b"Star*Samples"))]));
+    // AttributeValueError [illegal]: nothing would tell this name from all.
+    assert_eq!(aborted(change_attributes(&s, 5, &admin, h, &[attr(NAME, string_value(b"*"))])).0, 1);
+    assert_eq!(names(&s, &user), [DESKTOPS, "Drawer", "STAR Samples", "Star*Samples", "XSTAR Samples"]);
+    let mut w = Writer::default();
+    w.long(h).bytes(&admin);
+    returned(s.call(5, 5, &w.done()));
+    assert_eq!(names(&s, &user), [DESKTOPS, "Drawer", "STAR Samples", "XSTAR Samples"]);
+    assert_eq!(others(), before);
+}

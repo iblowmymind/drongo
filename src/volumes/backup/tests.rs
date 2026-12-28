@@ -90,6 +90,30 @@ fn a_deleted_file_drawer_comes_back_from_an_archive_with_its_owner_access_and_at
 }
 
 #[test]
+fn a_drawer_named_with_an_asterisk_is_backed_up_copied_and_restored_alone() {
+    let d = Disk::new("asterisk");
+    for name in ["STAR Samples", "XSTAR Samples", "*STAR Samples"] {
+        d.v.add_drawer(V, name, "Tom:D:O", 0).unwrap();
+        store::put_file(&d.v.drawer_dir(V, name).join("Memo"), &mut { name.as_bytes() }, 1_000).unwrap();
+    }
+    let memo = |name: &str| std::fs::read_to_string(d.v.drawer_dir(V, name).join("Memo")).ok();
+    d.back_up("whole.tar.gz", 7);
+    for container in ["*STAR Samples", "'*STAR Samples/Memo"] {
+        assert_eq!(d.v.copy_container(V, container, &d.dir.join("one.tar.gz"), &Progress::default()).unwrap(), Some(1));
+        let listed = contents(&Place::Archive(d.dir.join("one.tar.gz"))).unwrap();
+        assert_eq!(listed.iter().filter(|l| !l.is_dir).map(|l| l.shown.as_str()).collect::<Vec<_>>(), ["*STAR Samples!1/Memo!1"]);
+        std::fs::write(d.v.drawer_dir(V, "XSTAR Samples").join("Memo"), "changed since").unwrap();
+        for archive in ["one.tar.gz", "whole.tar.gz"] {
+            d.v.delete_drawer(V, "*STAR Samples").unwrap();
+            assert_eq!(memo("*STAR Samples"), None);
+            assert_eq!(d.restore(&[archive], container, Existing::AsOf(i64::MAX)), ["*STAR Samples!1/Memo!1"], "{archive}");
+            assert_eq!((memo("*STAR Samples").as_deref(), memo("XSTAR Samples").as_deref()), (Some("*STAR Samples"), Some("changed since")));
+        }
+    }
+    assert_eq!(d.v.drawer(V, "*STAR Samples").unwrap().unwrap().owner, "Tom:D:O");
+}
+
+#[test]
 fn an_increment_holds_only_what_changed_and_every_file_again_once_one_before_it_is_gone() {
     let d = Disk::new("chain");
     assert_eq!(d.back_up("1.tar.gz", 7).files, 2);

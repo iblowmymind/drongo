@@ -113,7 +113,7 @@ FSTTYExecBImpl.2	FileServiceConfig	fixed	an owner's name looked up in the Cleari
 FSTTYExecBImpl.30	FileServiceConfig	glue	frees the name of entry 2
 FSTTYExecBImpl.1	FileServiceConfig	glue	frees a name
 FSTTYExecBImpl.4	FileServiceConfig	match	the same quoting of a typed name as FSTTYExecAImpl entry 19, for Change and List File Drawers; not needed by chs::matches
-FSTTYExecBImpl.11	FileServiceConfig	fixed	Add File Drawer: "File drawer name" and "Owner's name" asked until good, "Page limit (type 0 for no limit)", "<owner> is granted full access.", "Change Access List?" with no offered: add_file_drawer, test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows
+FSTTYExecBImpl.11	FileServiceConfig	fixed	Add File Drawer: "File drawer name" and "Owner's name" asked until good, a name with # or * refused (Drongo takes *), "Page limit (type 0 for no limit)", "<owner> is granted full access.", "Change Access List?" with no offered: add_file_drawer, test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows
 FSTTYExecBImpl.18	FileServiceConfig	glue	frees what Add File Drawer made
 FSTTYExecBImpl.13	FileServiceConfig	match	List File Drawers: "*" offered, three questions with no offered, "No file drawers" for "*" or "File drawer not found", the total only for more than one: list_file_drawers
 FSTTYExecBImpl.17	FileServiceConfig	glue	an empty clean-up procedure of List File Drawers
@@ -122,7 +122,7 @@ FSTTYExecBImpl.5	FileServiceConfig	match	"owner:" at column 2 and the name at 10
 FSTTYExecBImpl.9	FileServiceConfig	match	"size:", "N disk pages", " used out of L" only with a limit: list_file_drawers
 FSTTYExecBImpl.7	FileServiceConfig	match	"access list:", each name at column 10 and its rights at 14, "no permissions", "permission to read, write, add, remove, change access", "No one has access to this file drawer.": list_file_drawers and rights_text; an empty name prints "World" there, which Drongo's lists never hold
 FSTTYExecBImpl.12	FileServiceConfig	fixed	Change File Drawer: name, owner and limit only for an enabled user, everything done together after "Confirm the above changes", else "No changes made.": change_file_drawer, test a_logged_on_user_changes_only_the_access_list_of_a_drawer_that_lets_them
-FSTTYExecBImpl.15	FileServiceConfig	match	the drawer to change is the first the name finds; the user needs to be enabled or have the right to change the access list, else "Insufficient access." and the name again: ask_drawer_to_change
+FSTTYExecBImpl.15	FileServiceConfig	differs	the drawer to change is the first the name finds (Drongo: one of that very name before others its * matches); the user needs to be enabled or have the right to change the access list, else "Insufficient access." and the name again: ask_drawer_to_change
 FSTTYExecBImpl.21	FileServiceConfig	glue	frees the names of Change File Drawer
 FSTTYExecBImpl.14	FileServiceConfig	glue	frees the attributes of Change File Drawer
 FSTTYExecBImpl.3	FileServiceConfig	fixed	the access list dialogue: wild cards by whole parts, five permissions offered as they are, a new name with none not added, "Deleting name from access list", "Make another change to access list?": edit_access and ask_member, test an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go

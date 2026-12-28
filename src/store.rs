@@ -328,6 +328,18 @@ pub fn pattern(pat: &str, name: &str) -> bool {
     go(pat.as_bytes(), name.as_bytes())
 }
 
+impl Loaded {
+    /// Whether it is the directory `volume` on `server` (None: any).
+    fn is(&self, volume: &str, server: Option<&str>) -> bool {
+        self.share.volume.eq_ignore_ascii_case(volume) && server.is_none_or(|s| self.share.server.is_empty() || pup_server(&self.share.server).eq_ignore_ascii_case(s))
+    }
+}
+
+/// Whether a name can be a pattern.
+fn is_wild(name: &str) -> bool {
+    name.contains(['*', '#'])
+}
+
 impl FileStore {
     pub fn new(shares: Vec<Share>) -> FileStore {
         let loaded: Vec<Loaded> = shares.into_iter().enumerate().map(|(k, share)| {
@@ -360,14 +372,17 @@ impl FileStore {
     }
 
     /// Files matching a request on `server` (None: any server), each name's
-    /// versions chosen as the request says.
+    /// versions chosen as the request says.  Rule: a top directory by the
+    /// very name asked for (a drawer `*STAR Samples`) is the one meant, and
+    /// its name is then no pattern.
     pub fn lookup(&self, server: Option<&str>, req: &Request) -> Vec<Entry> {
         self.refresh();
-        let pat = req.comps.join(">");
         let server = server.map(|s| pup_server(s).to_ascii_lowercase());
         let sh = self.shares.lock().unwrap();
+        let top = req.comps.first().filter(|top| is_wild(top) && sh.iter().any(|l| l.is(top, server.as_deref())));
+        let pat = req.comps.get(usize::from(top.is_some())..).unwrap_or_default().join(">");
         let mut groups: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
-        for l in sh.iter() {
+        for l in sh.iter().filter(|l| top.is_none_or(|top| l.is(top, server.as_deref()))) {
             for e in &l.entries {
                 if let Some(s) = &server {
                     if !e.server.is_empty() && e.server != *s {
@@ -375,7 +390,8 @@ impl FileStore {
                     }
                 }
                 let full = format!("{}>{}", e.dirs.join(">"), e.name);
-                if pattern(&pat, &full) {
+                let asked = if top.is_some() { full.get(l.share.volume.len() + 1..).unwrap_or_default() } else { &full };
+                if pattern(&pat, asked) {
                     groups.entry(full.to_ascii_lowercase()).or_default().push(e.clone());
                 }
             }
@@ -402,7 +418,7 @@ impl FileStore {
         let server = server.map(|s| pup_server(s).to_ascii_lowercase());
         self.shares.lock().unwrap().iter().any(|l| {
             l.entries.iter().any(|e| e.dirs[0].eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| e.server.is_empty() || e.server == *s))
-                || (l.share.volume.eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s)))
+                || l.is(vol, server.as_deref())
         })
     }
 
@@ -410,15 +426,13 @@ impl FileStore {
     /// folder whose volume the name starts with, through existing
     /// subfolders (matched without regard to case), as the next version.
     pub fn store_target(&self, server: Option<&str>, req: &Request) -> Option<(PathBuf, Entry)> {
-        if req.comps.iter().any(|c| c.contains(['*', '#'])) {
+        if req.comps.iter().skip(1).any(|c| is_wild(c)) {
             return None;
         }
         self.refresh();
         let sh = self.shares.lock().unwrap();
         let server = server.map(pup_server);
-        let (k, l) = sh.iter().enumerate().find(|(_, l)| {
-            l.share.volume.eq_ignore_ascii_case(&req.comps[0]) && server.is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s))
-        })?;
+        let (k, l) = sh.iter().enumerate().find(|(_, l)| l.is(&req.comps[0], server))?;
         let mut p = l.share.dir.clone();
         let mut dirs = vec![l.share.volume.clone()];
         for d in &req.comps[1..req.comps.len() - 1] {
@@ -571,6 +585,32 @@ mod tests {
         assert_eq!(s.lookup(Some("ivy"), &r("<CedarUser>Sub>Notes.txt!*")).len(), 2);
         assert_eq!(s.lookup(Some("ivy"), &r("<CedarUser>Sub>Notes.txt!L"))[0].version, 1);
         let _ = std::fs::remove_dir_all(plain);
+    }
+
+    #[test]
+    fn a_directory_named_with_an_asterisk_is_that_one_and_no_pattern_for_the_others() {
+        let root = std::env::temp_dir().join(format!("drongo-store-asterisk-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let share = |volume: &str, dir: &str| {
+            std::fs::create_dir_all(root.join(dir)).unwrap();
+            std::fs::write(root.join(dir).join("Memo"), volume).unwrap();
+            Share { server: "Ivy".into(), volume: volume.into(), dir: root.join(dir) }
+        };
+        let s = FileStore::new(vec![share("STAR Samples", "a"), share("XSTAR Samples", "b"), share("*STAR Samples", "c")]);
+        let r = |n: &str| Request::parse(None, n, None, None).unwrap();
+        let hits = |n: &str| s.lookup(Some("ivy"), &r(n)).iter().map(Entry::full).collect::<Vec<_>>();
+        assert_eq!(hits("<*star Samples>Memo"), ["<*STAR Samples>Memo!1"]);
+        assert_eq!(hits("<*STAR Samples>*"), ["<*STAR Samples>Memo!1"]);
+        assert_eq!(hits("<*Samples>Memo").len(), 3, "a name no directory has is a pattern");
+        let (p, e) = s.store_target(Some("ivy"), &r("<*STAR Samples>Memo")).unwrap();
+        assert_eq!(p, root.join("c").join("Memo!2"));
+        s.store(e, b"two", "").unwrap();
+        assert!(s.store_target(Some("ivy"), &r("<*Samples>Memo")).is_none() && s.store_target(Some("ivy"), &r("<*STAR Samples>M*")).is_none());
+        for e in s.lookup(Some("ivy"), &r("<*STAR Samples>*!*")) {
+            s.delete(&e).unwrap();
+        }
+        assert!(root.join("a").join("Memo").exists() && root.join("b").join("Memo").exists() && !root.join("c").join("Memo").exists());
+        let _ = std::fs::remove_dir_all(root);
     }
 
     /// A MANIFEST.tsv once turned its folder into a read-only view of what

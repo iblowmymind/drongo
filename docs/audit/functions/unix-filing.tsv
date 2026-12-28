@@ -2865,13 +2865,13 @@ SetAccess	fsadm5	match	Read, write, add, remove and change the access list, aske
 FSDeleteFileDrawer	fsadm5,sds12:fsadmin5~	match	"Desktops cannot be deleted.", then each drawer the pattern matches is asked for, one that is not empty twice, one in use says so; `delete_file_drawer` does, and also says when a drawer is empty as Services 11.2 does
 FSListFileDrawers	fsadm5	fixed	Owner, size "out of" the limit, access list, and the total at the end; `list_file_drawers` says all four, in the Maintenance Guide's layout (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)
 AssemblePermissionString	fsadm5,sds12:fsadmin5~	match	"permission to" read, write, add, remove, change access, with commas; `rights_text`
-GetDrawerName	fsadm5,sds12:fsadmin5~	match	1 to 100 characters; a new name must be legal and free, an old one there and a file drawer; `ask_new_drawer_name` and `ask_added_drawer_name` ask again, a drawer that is not there ends Drongo's command as in 11.2 (test a_new_drawer_name_with_an_illegal_character_is_asked_again)
+GetDrawerName	fsadm5,sds12:fsadmin5~	differs	1 to 100 characters; a new name must be legal and free (Drongo takes `*`, for Xerox's own `*STAR Samples`), an old one there and a file drawer; `ask_new_drawer_name` and `ask_added_drawer_name` ask again, a drawer that is not there ends Drongo's command as in 11.2 (test a_new_drawer_name_with_an_illegal_character_is_asked_again)
 GetValidChsName	fsadm5	match	1 to 82 characters, a star only in an access list, a listed name taken as it is, any other looked up; `ask_chs_name` (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)
 WildCardInName	fsadm5,sds12:fsadmin5	match	Whether there is a star, `contains` in `ask_chs_name`
 CheckWildcardValidity	fsadm5,sds12:fsadmin5~	match	A part is a star or has none, a wild domain needs a wild name and a wild organization a wild domain, a named domain must exist; the same rules in `ask_chs_name`
 strcount	fsadm5,sds12:fsadmin5~	glue	C, UNIX or error test helper with no behaviour of its own
 IsCurrentLoggedInUser	fsadm5,sds12:fsadmin5~	match	Whether a name, once looked up, is the user logged on, letter case aside; `same` on both after `complete`
-IsIllegalChar	fsadm5	match	# : ; < ' > [ * ] , with the colon let through where a full name is typed; `ILLEGAL` in `volumes.rs` (test a_volume_name_is_checked_as_the_sds_administration_commands_check_it)
+IsIllegalChar	fsadm5	match	# : ; < ' > [ * ] , and / unless the second argument lets it through, as for a drawer's name; `ILLEGAL` in `volumes.rs` (test a_volume_name_is_checked_as_the_sds_administration_commands_check_it)
 FSShowActivity	fsadm5	match	"No Activity." or a table of the sessions; `show_activity`
 DisplayActivity	fsadm5	glue	allocation, UNIX error tests and debug text
 FSStopService	fsadm5,sds12:fsadmin5~	differs	"Stop Immediately", Confirm, then stops at once or waits for the clients; Drongo's Stop Service is 11.2's for every service

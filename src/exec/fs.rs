@@ -345,7 +345,7 @@ fn ask_owner(s: &mut Session, prompt: &str, offered: &str) -> Result<Option<Stri
 
 /// A new drawer's name, asked until it is one, `offered` being the name it
 /// has.  SDS 14 (fsadm5 GetDrawerName) refuses more characters than
-/// Services 11.0 does, so that a client's pathname can hold every name.
+/// Services 11.0 does; Drongo takes `*` (see `drawer_name_problem`).
 fn ask_new_drawer_name(s: &mut Session, prompt: &str, offered: &str) -> Result<String, Stop> {
     loop {
         let name = s.ask_needed(prompt, offered)?;
@@ -448,9 +448,16 @@ fn container_rights(s: &Session, volume: &str, container: &str) -> u8 {
 }
 
 /// The drawers of a volume that match a name or pattern, the Desktops
-/// directory aside.
-fn matching_drawers(s: &Session, volume: &str, pattern: &str) -> Vec<Drawer> {
-    s.server.fs.drawers(volume).unwrap_or_default().into_iter().filter(|d| crate::chs::matches(pattern, &d.name) && !d.name.eq_ignore_ascii_case(DESKTOPS)).collect()
+/// directory aside.  Rule: a drawer by the very name typed is the one
+/// meant, whatever else its `*` would match, so that nothing is done to
+/// another.  (Services takes the first the pattern finds.)
+fn matching_drawers(s: &Session, volume: &str, typed: &str) -> Vec<Drawer> {
+    let mut found: Vec<Drawer> =
+        s.server.fs.drawers(volume).unwrap_or_default().into_iter().filter(|d| crate::chs::matches(typed, &d.name) && !d.name.eq_ignore_ascii_case(DESKTOPS)).collect();
+    if found.iter().any(|d| d.name.eq_ignore_ascii_case(typed)) {
+        found.retain(|d| d.name.eq_ignore_ascii_case(typed));
+    }
+    found
 }
 
 /// Ask for a drawer the user may change, until it is one.

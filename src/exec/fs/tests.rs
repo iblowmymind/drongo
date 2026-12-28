@@ -237,12 +237,39 @@ fn a_container_is_copied_to_an_archive_file_and_restored_from_it() {
 #[test]
 fn a_new_drawer_name_with_an_illegal_character_is_asked_again() {
     let srv = server("illegal");
-    let out = session(&srv, &format!("file\radd file drawer\rBad*Name\rGood:One\r{}\rDocs\rTom\r0\rn\r", "x".repeat(101)));
+    let out = session(&srv, &format!("file\radd file drawer\rBad#Name\rGood:One\r{}\rDocs\rTom\r0\rn\r", "x".repeat(101)));
     assert_eq!(out.matches("        Illegal character\n").count(), 2, "{out}");
     assert!(out.contains("Maximum number of characters is 100"), "{out}");
     let v = srv.fs.volumes().unwrap()[0].name.clone();
     assert!(srv.fs.drawer(&v, "Docs").unwrap().is_some());
-    assert!(srv.fs.drawer(&v, "Bad*Name").unwrap().is_none());
+    assert!(srv.fs.drawer(&v, "Bad#Name").unwrap().is_none());
+}
+
+#[test]
+fn a_drawer_named_with_an_asterisk_is_the_one_changed_or_deleted_not_those_its_name_would_match() {
+    let srv = server("asterisk");
+    let v = srv.fs.volumes().unwrap()[0].name.clone();
+    // The first name the pattern "*STAR Samples" would find is "A STAR Samples".
+    let others = ["A STAR Samples", "STAR Samples"];
+    for name in others {
+        srv.fs.add_drawer(&v, name, "Tom:Drongo:Xerox", 0).unwrap();
+    }
+    let before: Vec<_> = others.iter().map(|n| srv.fs.drawer(&v, n).unwrap().unwrap()).collect();
+    let out = session(&srv, "file\radd file drawer\r*\r**\r*STAR Samples\rTom\r0\rn\r");
+    assert_eq!(out.matches("        Illegal character\n").count(), 2, "a name of asterisks alone could not be told from every drawer: {out}");
+    let d = srv.fs.drawer(&v, "*STAR Samples").unwrap().unwrap();
+    std::fs::write(srv.fs.drawer_dir(&v, &d.name).join("Memo"), b"star").unwrap();
+    let out = session(&srv, "file\rlist file drawers\r*STAR Samples\rn\rn\rn\r");
+    assert!(out.contains("*STAR Samples\n") && out.contains("A STAR Samples\n"), "a list still takes a pattern: {out}");
+    session(&srv, "file\rchange file drawer\r*star samples\r*STAR Forms\rBaker\r70\rn\ry\r");
+    let d = srv.fs.drawer(&v, "*STAR Forms").unwrap().unwrap();
+    assert_eq!((d.owner.as_str(), d.page_limit), ("Baker:Drongo:Xerox", 70));
+    let out = session(&srv, "set remote directory\r(Drongo)*STAR Forms\rlist remote files\r\rset remote directory\r(Drongo)'*STAR Forms\rlist remote files\r\r");
+    assert_eq!(out.matches("Memo").count(), 2, "{out}");
+    let out = session(&srv, "file\rdelete file drawer\r*STAR Forms\ry\r");
+    assert!(!out.contains("Samples") && out.contains("File drawer is not empty."), "{out}");
+    assert_eq!(srv.fs.drawer(&v, "*STAR Forms").unwrap(), None);
+    assert_eq!(others.iter().map(|n| srv.fs.drawer(&v, n).unwrap().unwrap()).collect::<Vec<_>>(), before);
 }
 
 #[test]

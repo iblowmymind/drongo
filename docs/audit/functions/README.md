@@ -100,7 +100,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services110-earlier-boot-loader](services110-earlier-boot-loader.tsv) | 139 | 0 | 0 | 8 | 0 | 0 | 131 | 0 |
 | [services110-earlier-disk-diagnostics](services110-earlier-disk-diagnostics.tsv) | 1521 | 0 | 0 | 101 | 0 | 0 | 1241 | 179 |
 | [services110-esr](services110-esr.tsv) | 12 | 0 | 0 | 6 | 1 | 3 | 2 | 0 |
-| [services110-file-service](services110-file-service.tsv) | 1065 | 0 | 0 | 198 | 35 | 74 | 297 | 461 |
+| [services110-file-service](services110-file-service.tsv) | 1065 | 0 | 0 | 197 | 35 | 75 | 297 | 461 |
 | [services110-foreign-gateway](services110-foreign-gateway.tsv) | 174 | 0 | 0 | 0 | 0 | 70 | 104 | 0 |
 | [services110-interpress](services110-interpress.tsv) | 585 | 0 | 0 | 251 | 1 | 52 | 244 | 37 |
 | [services110-mail-service](services110-mail-service.tsv) | 144 | 0 | 0 | 71 | 3 | 7 | 63 | 0 |
@@ -110,7 +110,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [services110-system](services110-system.tsv) | 178 | 0 | 0 | 0 | 0 | 0 | 178 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
 | [unix-executive](unix-executive.tsv) | 1353 | 0 | 0 | 435 | 1 | 215 | 702 | 0 |
-| [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2367 | 46 | 582 | 1348 | 376 |
+| [unix-filing](unix-filing.tsv) | 4719 | 0 | 0 | 2366 | 46 | 583 | 1348 | 376 |
 | [unix-gap](unix-gap.tsv) | 219 | 0 | 0 | 110 | 0 | 8 | 101 | 0 |
 | [unix-genesis](unix-genesis.tsv) | 66 | 0 | 0 | 0 | 0 | 39 | 27 | 0 |
 | [unix-logwatch](unix-logwatch.tsv) | 283 | 0 | 0 | 85 | 0 | 33 | 165 | 0 |
@@ -118,4 +118,4 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below.
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
 | [xde5-adobe](xde5-adobe.tsv) | 559 | 0 | 0 | 263 | 43 | 18 | 233 | 2 |
-| Total | 41391 | 0 | 0 | 11898 | 1102 | 6605 | 19210 | 2576 |
+| Total | 41391 | 0 | 0 | 11896 | 1102 | 6607 | 19210 | 2576 |

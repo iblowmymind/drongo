@@ -647,6 +647,58 @@ fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
     assert!(s.fs.volume("Vol:Drongo:Xerox").unwrap().is_none());
 }
 
+/// The drawer Xerox's Star upgrade instructions have sites make.
+#[test]
+fn the_star_samples_drawer_is_used_through_the_api_and_no_drawer_its_name_would_match_is_touched() {
+    use crate::api::methods::more::base64;
+    let s = server("star-samples");
+    let admin = caller("Admin", Scope::Admin);
+    let ok = |method: &str, params: Value| answered(call(&s, &admin, method, params)).unwrap();
+    ok("fs.volume.create", json!({"name": "Vol"}));
+    let neighbours = ["STAR Samples", "XSTAR Samples"];
+    for name in neighbours {
+        ok("fs.drawer.add", json!({"volume": "Vol", "name": name, "owner": "Ada"}));
+        ok("fs.file.put", json!({"volume": "Vol", "path": name, "name": "Memo", "data": base64(b"theirs"), "type": 2}));
+    }
+    let before: Vec<_> = neighbours.iter().map(|n| s.fs.drawer("Vol:Drongo:Xerox", n).unwrap()).collect();
+    // Where there is none of the name yet, no other drawer stands in for it.
+    for (method, params) in [
+        ("fs.drawer", json!({"volume": "Vol", "drawer": "*STAR Samples"})),
+        ("fs.browse", json!({"volume": "Vol", "path": "*STAR Samples"})),
+        ("fs.drawer.set", json!({"volume": "Vol", "drawer": "*STAR Samples", "owner": "Eve"})),
+        ("fs.drawer.access.set", json!({"volume": "Vol", "drawer": "*STAR Samples", "member": "Eve", "rights": ["read"]})),
+        ("fs.file.delete", json!({"volume": "Vol", "path": "*STAR Samples/Memo"})),
+    ] {
+        assert_eq!(call(&s, &admin, method, params)["error"]["code"], methods::REFUSED, "{method}");
+    }
+    ok("fs.drawer.delete", json!({"volume": "Vol", "name": "*STAR Samples"}));
+
+    ok("fs.drawer.add", json!({"volume": "Vol", "name": "*STAR Samples", "owner": "Ada"}));
+    assert_eq!(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "*Star samples", "owner": "Ada"}))["error"]["code"], methods::REFUSED);
+    assert_eq!(ok("fs.drawer", json!({"volume": "Vol", "drawer": "*STAR Samples"}))["name"], "*STAR Samples");
+    for method in ["fs.drawers", "fs.browse"] {
+        assert!(ok(method, json!({"volume": "Vol"})).as_array().unwrap().iter().any(|d| d["name"] == "*STAR Samples"), "{method}");
+    }
+    ok("fs.folder.add", json!({"volume": "Vol", "path": "*STAR Samples", "name": "Forms"}));
+    ok("fs.file.put", json!({"volume": "Vol", "path": "*STAR Samples/Forms", "name": "Memo", "data": base64(b"ours"), "type": 2}));
+    assert_eq!(ok("fs.file.get", json!({"volume": "Vol", "path": "*STAR Samples/Forms/Memo"}))["data"], base64(b"ours"));
+    ok("fs.file.move", json!({"volume": "Vol", "path": "*STAR Samples/Forms/Memo", "toPath": "*STAR Samples"}));
+    assert_eq!(ok("fs.browse", json!({"volume": "Vol", "path": "*STAR Samples"})).as_array().unwrap().len(), 2);
+    ok("fs.drawer.access.set", json!({"volume": "Vol", "drawer": "*STAR Samples", "member": "Babbage", "rights": ["read"]}));
+    ok("fs.drawer.set", json!({"volume": "Vol", "drawer": "*STAR Samples", "name": "Star*Samples", "owner": "Eve", "pageLimit": 90}));
+    ok("fs.drawer.set", json!({"volume": "Vol", "drawer": "Star*Samples", "name": "*STAR Samples"}));
+    let d = s.fs.drawer("Vol:Drongo:Xerox", "*STAR Samples").unwrap().unwrap();
+    assert_eq!((d.owner.as_str(), d.page_limit, d.access.len()), ("Eve:Drongo:Xerox", 90, 2));
+    ok("fs.file.delete", json!({"volume": "Vol", "path": "*STAR Samples/Memo"}));
+    ok("fs.drawer.delete", json!({"volume": "Vol", "name": "*STAR Samples"}));
+    assert_eq!(s.fs.drawer("Vol:Drongo:Xerox", "*STAR Samples").unwrap(), None);
+
+    assert_eq!(neighbours.iter().map(|n| s.fs.drawer("Vol:Drongo:Xerox", n).unwrap()).collect::<Vec<_>>(), before);
+    for name in neighbours {
+        assert_eq!(ok("fs.file.get", json!({"volume": "Vol", "path": format!("{name}/Memo")}))["data"], base64(b"theirs"));
+    }
+}
+
 #[test]
 fn a_book_is_looked_at_as_the_pages_of_all_it_holds_in_its_own_order() {
     use crate::api::methods::more::base64;
