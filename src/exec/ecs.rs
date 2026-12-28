@@ -11,7 +11,6 @@ use super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::Family;
 use crate::ecs::Port;
-use crate::server::Run;
 
 mod ask;
 mod cius;
@@ -24,14 +23,14 @@ const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, ru
 }
 
 pub static COMMANDS: &[Command] = &[
-    cmd("Add Communication Interface Unit", Access::Enabled, stopped, cius::add),
-    cmd("Change Communication Interface Unit", Access::Enabled, stopped, cius::change),
-    cmd("Delete Communication Interface Unit", Access::Enabled, stopped, cius::delete),
+    cmd("Add Communication Interface Unit", Access::Enabled, super::always, cius::add),
+    cmd("Change Communication Interface Unit", Access::Enabled, super::always, cius::change),
+    cmd("Delete Communication Interface Unit", Access::Enabled, super::always, cius::delete),
     cmd("List All RS232C Ports", Access::LoggedOn, super::always, show::list_all_ports),
     cmd("List Communication Interface Units", Access::LoggedOn, super::always, cius::list),
-    cmd("Add RS232C Port", Access::Enabled, stopped, add_port),
-    cmd("Change RS232C Port", Access::Enabled, stopped, change_port),
-    cmd("Delete RS232C Port", Access::Enabled, stopped, delete_port),
+    cmd("Add RS232C Port", Access::Enabled, super::always, add_port),
+    cmd("Change RS232C Port", Access::Enabled, super::always, change_port),
+    cmd("Delete RS232C Port", Access::Enabled, super::always, delete_port),
     cmd("Describe RS232C Port", Access::LoggedOn, super::always, show::describe_port),
     cmd("List RS232C Ports", Access::LoggedOn, super::always, show::list_ports),
     cmd("Show RS232C Port Statistics", Access::LoggedOn, super::always, show::show_statistics),
@@ -39,11 +38,6 @@ pub static COMMANDS: &[Command] = &[
 ];
 
 const PORT: &str = "RS232C port";
-
-/// The configuration may be changed (ECSOperator entries 7, 10 and 40).
-fn stopped(s: &Session) -> bool {
-    s.server.state(Service::ExternalCommunication) != Some(Run::Started)
-}
 
 /// A numbered choice; an empty answer keeps `current`, if there is one.
 fn pick(s: &mut Session, title: &str, items: &[&str], current: Option<u8>) -> Result<u8, Stop> {

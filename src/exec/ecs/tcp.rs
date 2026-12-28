@@ -1,11 +1,9 @@
 //! The TCP-IP Services entry's commands, Drongo's own: Services had none
-//! (see `crate::ecs::tcp`).  As with ports, the entry is changed while the
-//! service is stopped.
+//! (see `crate::ecs::tcp`).
 
 use super::super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::tcp::Entry;
-use crate::server::Run;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Context::Service(Service::ExternalCommunication)), access, when, run }
@@ -13,20 +11,16 @@ const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, ru
 
 pub static COMMANDS: &[Command] = &[
     cmd("Delete TCP-IP Services Entry", Access::Enabled, removable, delete),
-    cmd("Set TCP-IP Services Entry", Access::Enabled, stopped, set),
+    cmd("Set TCP-IP Services Entry", Access::Enabled, super::super::always, set),
     cmd("Show TCP-IP Services Entry", Access::LoggedOn, super::super::always, show),
 ];
-
-fn stopped(s: &Session) -> bool {
-    s.server.state(Service::ExternalCommunication) != Some(Run::Started)
-}
 
 fn entry(s: &Session) -> Option<Entry> {
     s.server.ecs.tcp_entry().ok().flatten()
 }
 
 fn removable(s: &Session) -> bool {
-    stopped(s) && entry(s).is_some()
+    entry(s).is_some()
 }
 
 fn set(s: &mut Session) -> Outcome {

@@ -1,15 +1,16 @@
-//! The External Communication Service: its RS-232-C ports (with the TCP-IP
-//! Services entry shown among them), how much went over each, the chosen
-//! one's settings beside the traffic, and its IBM 3270 hosts and emulation.
-//! A port changes only while the service is stopped; an IBM 3270 host
-//! changes only while IBM 3270 emulation is stopped.
+//! The External Communication Service: its RS-232-C ports, IBM 3270 hosts
+//! (each merged with its backing 3270 port), and the TCP-IP Services entry
+//! in one list, with how much went over each and the chosen item's full
+//! settings beside the traffic.  Host emulation starts and stops with the
+//! service itself; ports, hosts, and the TCP-IP Services entry may be
+//! changed at any time.
 
 use super::super::entries::{self, Takes};
 use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use super::services::Health;
-use crate::model::{EmulatedHost, HostController, HostFamily, Port, RunState, TcpEntry};
+use crate::model::{EmulatedHost, HostController, Port, RunState, TcpEntry};
 use crate::saved::Tab as EntryTab;
 use drongo::ecs::hosts::LANGUAGES;
 use eframe::egui;
@@ -21,6 +22,7 @@ const ASYNC_DIAL: &str = "Asynchronous Dial-in";
 const ASYNC_BOTH: &str = "Asynchronous Terminal Emulation and Dial-in";
 const IBM_SNA: &str = "IBM 3270 SNA Emulation";
 const IBM_BSC: &str = "IBM 3270 BSC Emulation";
+const IBM_USES: &[&str] = &[IBM_BSC, IBM_SNA];
 const USES: &[&str] = drongo::ecs::USES;
 const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
 const PARITIES: &[&str] = &["none", "odd", "even"];
@@ -332,9 +334,11 @@ struct HostEdit {
     description: String,
     /// Backing RS-232-C port name, or `NEW_BSC_PORT` / `NEW_SNA_PORT`.
     port: String,
+    phone: String,
     address: String,
     default: bool,
     controller_address: String,
+    xid: String,
     devices: String,
     buffer: String,
     language: String,
@@ -342,12 +346,14 @@ struct HostEdit {
 }
 
 impl HostEdit {
-    fn new(ports: &[Port], can_create_port: bool) -> HostEdit {
-        let port = ports
+    fn new(ports: &[Port], ibm_hosts: &[EmulatedHost], can_create_port: bool) -> HostEdit {
+        let unattached = ports
             .iter()
-            .find(|p| is_ibm3270_use(&p.usage))
-            .map(|p| p.name.clone())
+            .find(|p| is_ibm3270_use(&p.usage) && !ibm_hosts.iter().any(|h| h.port.eq_ignore_ascii_case(&p.name)))
+            .map(|p| p.name.clone());
+        let port = unattached
             .or_else(|| can_create_port.then(|| NEW_BSC_PORT.to_string()))
+            .or_else(|| ports.iter().find(|p| is_ibm3270_use(&p.usage)).map(|p| p.name.clone()))
             .unwrap_or_default();
         let bsc = port == NEW_BSC_PORT || ports.iter().any(|p| p.name == port && p.usage == IBM_BSC);
         HostEdit {
@@ -375,9 +381,11 @@ impl HostEdit {
             name: short(&h.name).to_string(),
             description: h.description.clone(),
             port: h.port.clone(),
+            phone: h.phone.clone(),
             address: h.address.clone(),
             default: h.default,
             controller_address: c.address.to_string(),
+            xid: c.xid,
             devices: c.ports.to_string(),
             buffer: c.buffer.to_string(),
             language: if c.language.is_empty() { "English (US)".into() } else { c.language },
@@ -409,28 +417,44 @@ impl HostEdit {
         self.buffer.trim().parse().ok().filter(|b| (60..=512).contains(b))
     }
 
-    fn complete(&self, ports: &[Port]) -> bool {
-        let bsc = self.is_bsc(ports);
+    fn phone_valid(&self) -> bool {
+        let p = self.phone.trim();
+        p.is_empty() || drongo::ecs::hosts::phone_ok(p)
+    }
+
+    fn xid_valid(&self, bsc: bool) -> bool {
+        let x = self.xid.trim();
+        bsc || x.is_empty() || drongo::ecs::hosts::xid_ok(x)
+    }
+
+    fn complete_for(&self, bsc: bool) -> bool {
         !self.name.trim().is_empty()
             && !self.port.trim().is_empty()
             && self.controller_address(bsc).is_some()
             && self.devices().is_some()
             && self.buffer().is_some()
             && !self.language.trim().is_empty()
+            && self.phone_valid()
+            && self.xid_valid(bsc)
     }
 
-    fn json(&self, ports: &[Port]) -> Value {
-        let bsc = self.is_bsc(ports);
+    fn complete(&self, ports: &[Port]) -> bool {
+        self.complete_for(self.is_bsc(ports))
+    }
+
+    fn json_for(&self, bsc: bool) -> Value {
         let devs = self.devices().unwrap_or(8);
         let access = vec![self.access.trim().to_string(); usize::from(devs)];
         let mut host = json!({
             "family": IBM_3270,
             "name": self.name.trim(),
             "description": self.description.trim(),
+            "phone": if bsc { "" } else { self.phone.trim() },
             "address": self.address.trim(),
             "default": self.default,
             "controllers": [{
                 "address": self.controller_address(bsc).unwrap_or(1),
+                "xid": if bsc { "" } else { self.xid.trim() },
                 "buffer": self.buffer().unwrap_or(if bsc { 256 } else { 265 }),
                 "ports": devs,
                 "access": access,
@@ -452,34 +476,96 @@ impl HostEdit {
         }
         host
     }
+
+    fn json(&self, ports: &[Port]) -> Value {
+        self.json_for(self.is_bsc(ports))
+    }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-enum Tab {
-    #[default]
-    Ports,
-    Ibm3270,
+/// A merged IBM 3270 host and its backing RS-232-C port as edited together.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct IbmEdit {
+    host: HostEdit,
+    /// The backing RS-232-C port when present on the server.
+    port: Option<Edit>,
+}
+
+impl IbmEdit {
+    fn of(h: &EmulatedHost, p: Option<&Port>) -> IbmEdit {
+        IbmEdit { host: HostEdit::of(h), port: p.map(Edit::of) }
+    }
+
+    fn is_bsc(&self, ports: &[Port]) -> bool {
+        self.port.as_ref().map_or_else(|| self.host.is_bsc(ports), |p| p.usage == IBM_BSC)
+    }
+
+    fn complete(&self, ports: &[Port]) -> bool {
+        let bsc = self.is_bsc(ports);
+        self.host.complete_for(bsc) && self.port.as_ref().is_none_or(Edit::complete)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum PortSelection {
+enum Selection {
     Port(String),
+    Ibm3270(String),
     Tcp,
+}
+
+enum Row<'a> {
+    Port(&'a Port),
+    Ibm3270 { host: &'a EmulatedHost, port: Option<&'a Port> },
+}
+
+impl<'a> Row<'a> {
+    fn port(&self) -> Option<&'a Port> {
+        match self {
+            Row::Port(p) => Some(p),
+            Row::Ibm3270 { port, .. } => *port,
+        }
+    }
+
+    fn matches(&self, sel: &Selection) -> bool {
+        match (self, sel) {
+            (Row::Port(p), Selection::Port(n)) => p.name == *n,
+            (Row::Ibm3270 { host, .. }, Selection::Ibm3270(n)) => host.name == *n,
+            (Row::Port(_) | Row::Ibm3270 { .. }, Selection::Tcp | Selection::Port(_) | Selection::Ibm3270(_)) => false,
+        }
+    }
+
+    fn selection(&self) -> Selection {
+        match self {
+            Row::Port(p) => Selection::Port(p.name.clone()),
+            Row::Ibm3270 { host, .. } => Selection::Ibm3270(host.name.clone()),
+        }
+    }
+}
+
+fn build_rows<'a>(ports: &'a [Port], ibm_hosts: &'a [EmulatedHost]) -> Vec<Row<'a>> {
+    let mut rows = Vec::with_capacity(ports.len() + ibm_hosts.len());
+    for p in ports {
+        let claimed = is_ibm3270_use(&p.usage) && ibm_hosts.iter().any(|h| h.port.eq_ignore_ascii_case(&p.name));
+        if !claimed {
+            rows.push(Row::Port(p));
+        }
+    }
+    for host in ibm_hosts {
+        let port = ports.iter().find(|p| p.name.eq_ignore_ascii_case(&host.port));
+        rows.push(Row::Ibm3270 { host, port });
+    }
+    rows
 }
 
 #[derive(Default)]
 pub struct State {
-    tab: Tab,
     sort: Sort,
-    host_sort: Sort,
-    selected: Option<PortSelection>,
-    selected_host: Option<String>,
-    /// The chosen port's settings.
+    selected: Option<Selection>,
+    /// The chosen standalone port's settings.
     edit: kit::Draft<Edit>,
-    /// The TCP-IP Services entry when selected in the Ports grid.
+    /// The chosen merged IBM 3270 host and backing port's settings.
+    ibm_edit: kit::Draft<IbmEdit>,
+    /// The TCP-IP Services entry when selected in the grid.
     tcp_draft: kit::Draft<TcpDraft>,
-    /// The chosen IBM 3270 host's settings.
-    host_edit: kit::Draft<HostEdit>,
     adding: Option<Edit>,
     adding_host: Option<HostEdit>,
     /// The TCP-IP Services entry, None when there is none.
@@ -499,33 +585,23 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.tcp.keep_fresh(here.conn, "ecs.tcp", json!({}), Duration::from_secs(10));
     }
     let ibm = here.snap.hosts.as_ref().and_then(|all| all.iter().find(|f| f.family == IBM_3270)).cloned();
-    let emulating = running && ibm.as_ref().is_some_and(|f| f.emulating || f.sessions > 0);
     let ports_for_add = here.snap.ports.clone().unwrap_or_default();
+    let ibm_hosts_for_add = ibm.as_ref().map(|f| f.hosts.clone()).unwrap_or_default();
 
-    super::services::title(ui, here, "ECS", &t!("external-communication-title"), |ui, here| match st.tab {
-        Tab::Ports => {
-            ui.add_enabled_ui(!running, |ui| {
-                if here.button(ui, "ecs.port.put", &t!("external-communication-add-port")) {
-                    st.adding = Some(Edit::new(&ports_for_add));
-                }
-                let known = st.tcp.ok().is_some();
-                if here.button_when(ui, known, "ecs.tcp.put", &t!("external-communication-tcp-entry")) {
-                    let mut e = st.tcp.ok().cloned().flatten().unwrap_or_default();
-                    e.name = short(&e.name).to_string();
-                    st.tcp_edit = Some(e);
-                }
-            })
-            .response
-            .on_disabled_hover_text(t!("external-communication-stop-to-change"));
+    // `services::title` lays out buttons right-to-left, so emit in reverse
+    // to display left-to-right: TCP-IP Services… | Add IBM 3270 Host… | Add Port…
+    super::services::title(ui, here, "ECS", &t!("external-communication-title"), |ui, here| {
+        if here.button(ui, "ecs.port.put", &t!("external-communication-add-port")) {
+            st.adding = Some(Edit::new(&ports_for_add));
         }
-        Tab::Ibm3270 => {
-            ui.add_enabled_ui(!emulating, |ui| {
-                if here.button(ui, "ecs.host.put", &t!("external-communication-add-host")) {
-                    st.adding_host = Some(HostEdit::new(&ports_for_add, !running));
-                }
-            })
-            .response
-            .on_disabled_hover_text(t!("external-communication-stop-emulation-to-change"));
+        if here.button(ui, "ecs.host.put", &t!("external-communication-add-host")) {
+            st.adding_host = Some(HostEdit::new(&ports_for_add, &ibm_hosts_for_add, true));
+        }
+        let known = st.tcp.ok().is_some();
+        if here.button_when(ui, known, "ecs.tcp.put", &t!("external-communication-tcp-entry")) {
+            let mut e = st.tcp.ok().cloned().flatten().unwrap_or_default();
+            e.name = short(&e.name).to_string();
+            st.tcp_edit = Some(e);
         }
     });
     tcp_dialog(ui.ctx(), here, st);
@@ -536,85 +612,66 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     };
     let tcp_entry = st.tcp.ok().cloned().flatten();
     let ibm_hosts = ibm.as_ref().map(|f| f.hosts.clone()).unwrap_or_default();
+    let ibm_sessions = ibm.as_ref().map_or(0, |f| f.sessions);
 
-    let in_use = ports.iter().filter(|p| p.statistics.in_use > 0).count();
-    here.status.push(t!("external-communication-status", count = ports.len(), used = in_use));
-    here.status.push(t!("external-communication-status-hosts", count = ibm_hosts.len()));
+    let mut rows = build_rows(&ports, &ibm_hosts);
+    let standalone_count = rows.iter().filter(|r| matches!(r, Row::Port(_))).count();
+    let in_use = rows.iter().filter(|r| matches!(r, Row::Port(p) if p.statistics.in_use > 0)).count();
+    here.status.push(t!("external-communication-status", count = standalone_count, used = in_use));
+    here.status.push(t!("external-communication-status-hosts", count = ibm_hosts.len(), used = ibm_sessions));
 
-    let port_count = ports.len() + usize::from(tcp_entry.is_some());
-    frame::tabs(
-        ui,
-        &[
-            frame::Tab::new(Tab::Ports, t!("external-communication-tab-ports")).count(port_count),
-            frame::Tab::new(Tab::Ibm3270, t!("external-communication-tab-ibm3270")).count(ibm_hosts.len()),
-        ],
-        &mut st.tab,
-    );
-
-    match st.tab {
-        Tab::Ports => show_ports(ui, here, st, service, running, &ports, tcp_entry.as_ref(), &ibm_hosts),
-        Tab::Ibm3270 => show_hosts(ui, here, st, running, &ports, ibm.as_ref()),
-    }
-
-    add_dialog(ui.ctx(), here, st);
-    add_host_dialog(ui.ctx(), here, st, &ports, running);
-}
-
-#[expect(clippy::too_many_arguments, reason = "the Ports tab draws the ports grid, optional TCP-IP entry row, and linked IBM 3270 host names")]
-fn show_ports(
-    ui: &mut egui::Ui,
-    here: &mut Here,
-    st: &mut State,
-    service: Option<crate::model::Service>,
-    running: bool,
-    ports: &[Port],
-    tcp_entry: Option<&TcpEntry>,
-    ibm_hosts: &[EmulatedHost],
-) {
     if let Some(s) = service.filter(|_| !running) {
         frame::bar(ui, |ui| Health::of(&s, false).show(ui));
     }
-    let mut rows: Vec<&Port> = ports.iter().collect();
-    st.sort.apply(&mut rows, |p, c| match c {
-        0 => kit::SortKey::Number(f64::from(p.line)),
-        1 => kit::text_key(&p.name),
-        2 => kit::text_key(&p.usage),
-        3 => kit::text_key(&p.speed),
-        4 => kit::text_key(&p.host),
-        5 => kit::SortKey::Number(p.statistics.in_use as f64),
-        6 => kit::SortKey::Number(p.statistics.connections as f64),
-        7 => kit::SortKey::Number(p.statistics.denied as f64),
-        8 => kit::SortKey::Number(p.statistics.sent as f64),
-        _ => kit::SortKey::Number(p.statistics.received as f64),
+    st.sort.apply(&mut rows, |row, c| match c {
+        0 => kit::SortKey::Number(row.port().map_or(f64::INFINITY, |p| f64::from(p.line))),
+        1 => match row {
+            Row::Port(p) => kit::text_key(&p.name),
+            Row::Ibm3270 { host, .. } => kit::text_key(&host.name),
+        },
+        2 => match row {
+            Row::Port(p) => kit::text_key(&p.usage),
+            Row::Ibm3270 { port, .. } => kit::text_key(port.map_or(IBM_BSC, |p| p.usage.as_str())),
+        },
+        3 => kit::text_key(row.port().map_or("", |p| p.speed.as_str())),
+        4 => match row {
+            Row::Port(p) => kit::text_key(&p.host),
+            Row::Ibm3270 { host, .. } => kit::text_key(&host.address),
+        },
+        5 => kit::SortKey::Number(row.port().map_or(0., |p| p.statistics.in_use as f64)),
+        6 => kit::SortKey::Number(row.port().map_or(0., |p| p.statistics.connections as f64)),
+        7 => kit::SortKey::Number(row.port().map_or(0., |p| p.statistics.denied as f64)),
+        8 => kit::SortKey::Number(row.port().map_or(0., |p| p.statistics.sent as f64)),
+        _ => kit::SortKey::Number(row.port().map_or(0., |p| p.statistics.received as f64)),
     });
 
-    let still_valid = match &st.selected {
-        Some(PortSelection::Port(n)) => ports.iter().any(|p| p.name == *n),
-        Some(PortSelection::Tcp) => tcp_entry.is_some(),
-        None => false,
-    };
+    let still_valid = st.selected.as_ref().is_some_and(|sel| match sel {
+        Selection::Tcp => tcp_entry.is_some(),
+        Selection::Port(_) | Selection::Ibm3270(_) => rows.iter().any(|r| r.matches(sel)),
+    });
     if !still_valid {
-        st.selected = rows
-            .first()
-            .map(|p| PortSelection::Port(p.name.clone()))
-            .or_else(|| tcp_entry.map(|_| PortSelection::Tcp));
+        st.selected = rows.first().map(Row::selection).or_else(|| tcp_entry.as_ref().map(|_| Selection::Tcp));
     }
 
-    let selected_idx = match &st.selected {
-        Some(PortSelection::Port(n)) => rows.iter().position(|p| p.name == *n),
-        Some(PortSelection::Tcp) => tcp_entry.map(|_| rows.len()),
-        None => None,
-    };
+    let selected_idx = st.selected.as_ref().and_then(|sel| match sel {
+        Selection::Tcp => tcp_entry.as_ref().map(|_| rows.len()),
+        Selection::Port(_) | Selection::Ibm3270(_) => rows.iter().position(|r| r.matches(sel)),
+    });
 
-    match &st.selected {
-        Some(PortSelection::Port(n)) => {
-            if let Some(p) = rows.iter().find(|p| p.name == *n) {
-                frame::pane(ui, frame::At::Bottom, "port", 326., |ui| port_pane(ui, here, st, p, running, ibm_hosts));
+    match st.selected.clone() {
+        Some(Selection::Port(n)) => {
+            if let Some(Row::Port(p)) = rows.iter().find(|r| matches!(r, Row::Port(p) if p.name == n)) {
+                frame::pane(ui, frame::At::Bottom, "port", 326., |ui| port_pane(ui, here, st, p));
             }
         }
-        Some(PortSelection::Tcp) => {
-            if let Some(tcp) = tcp_entry {
-                frame::pane(ui, frame::At::Bottom, "port", 240., |ui| tcp_pane(ui, here, st, tcp, running));
+        Some(Selection::Ibm3270(n)) => {
+            if let Some(Row::Ibm3270 { host, port }) = rows.iter().find(|r| matches!(r, Row::Ibm3270 { host, .. } if host.name == n)) {
+                frame::pane(ui, frame::At::Bottom, "ibm-host", 455., |ui| ibm_pane(ui, here, st, host, *port, &ports, &ibm_hosts));
+            }
+        }
+        Some(Selection::Tcp) => {
+            if let Some(tcp) = tcp_entry.as_ref() {
+                frame::pane(ui, frame::At::Bottom, "port", 240., |ui| tcp_pane(ui, here, st, tcp));
             }
         }
         None => {}
@@ -622,10 +679,10 @@ fn show_ports(
 
     let columns = [
         Col::new(t!("external-communication-col-line"), 52.).right(),
-        Col::new(t!("external-communication-col-port"), 122.),
+        Col::new(t!("external-communication-col-name"), 126.),
         Col::rest(t!("external-communication-col-use")),
         Col::new(t!("external-communication-col-settings"), 168.),
-        Col::new(t!("external-communication-col-host"), 122.),
+        Col::new(t!("external-communication-col-host"), 126.),
         Col::new(t!("external-communication-col-in-use"), 56.).right(),
         Col::new(t!("external-communication-col-connections"), 92.).right(),
         Col::new(t!("external-communication-col-denied"), 58.).right(),
@@ -634,39 +691,89 @@ fn show_ports(
     ];
     let total = rows.len() + usize::from(tcp_entry.is_some());
     let clicked = Grid::new("ports", &columns).sort(&mut st.sort).selected(selected_idx).show(ui, total, |r, c, ui| {
-        if let Some(p) = rows.get(r) {
-            let s = &p.statistics;
-            match c {
-                0 => drop(ui.label(p.line.to_string())),
-                1 => drop(ui.label(widgets::strong(ui, short(&p.name))).on_hover_text(&p.name)),
-                2 => drop(ui.label(use_label(&p.usage)).on_hover_text(use_label(&p.usage))),
-                3 => {
-                    let text = if is_async_use(&p.usage) {
-                        t!("external-communication-line-settings", speed = speed_label(&p.speed), bits = data_bits_label(&p.data_bits), parity = &p.parity)
-                    } else if p.full_duplex {
-                        t!("external-communication-sync-settings-full", speed = speed_label(&p.speed))
-                    } else {
-                        t!("external-communication-sync-settings-half", speed = speed_label(&p.speed))
-                    };
-                    drop(ui.label(text));
+        if let Some(row) = rows.get(r) {
+            match row {
+                Row::Port(p) => {
+                    let s = &p.statistics;
+                    match c {
+                        0 => drop(ui.label(p.line.to_string())),
+                        1 => drop(ui.label(widgets::strong(ui, short(&p.name))).on_hover_text(&p.name)),
+                        2 => drop(ui.label(use_label(&p.usage)).on_hover_text(use_label(&p.usage))),
+                        3 => {
+                            let text = if is_async_use(&p.usage) {
+                                t!("external-communication-line-settings", speed = speed_label(&p.speed), bits = data_bits_label(&p.data_bits), parity = &p.parity)
+                            } else if p.full_duplex {
+                                t!("external-communication-sync-settings-full", speed = speed_label(&p.speed))
+                            } else {
+                                t!("external-communication-sync-settings-half", speed = speed_label(&p.speed))
+                            };
+                            drop(ui.label(text));
+                        }
+                        4 => drop(ui.label(&p.host)),
+                        5 if s.in_use > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.in_use as f64)))),
+                        5 => {}
+                        6 => drop(ui.label(kit::count(s.connections as f64))),
+                        7 if s.denied > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.denied as f64)).color(style::error(ui.visuals())))),
+                        7 => {}
+                        8 => drop(ui.label(kit::bytes(s.sent as f64))),
+                        _ => drop(ui.label(kit::bytes(s.received as f64))),
+                    }
                 }
-                4 => {
-                    let text = if is_ibm3270_use(&p.usage) {
-                        linked_host_names(&p.name, ibm_hosts)
-                    } else {
-                        p.host.clone()
-                    };
-                    drop(ui.label(text));
-                }
-                5 if s.in_use > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.in_use as f64)))),
-                5 => {}
-                6 => drop(ui.label(kit::count(s.connections as f64))),
-                7 if s.denied > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.denied as f64)).color(style::error(ui.visuals())))),
-                7 => {}
-                8 => drop(ui.label(kit::bytes(s.sent as f64))),
-                _ => drop(ui.label(kit::bytes(s.received as f64))),
+                Row::Ibm3270 { host, port } => match c {
+                    0 => match port {
+                        Some(p) => drop(ui.label(p.line.to_string())),
+                        None => drop(widgets::quiet(ui, "—")),
+                    },
+                    1 => {
+                        let hover = match port {
+                            Some(p) => format!("{}\n{}", host.name, p.name),
+                            None => host.name.clone(),
+                        };
+                        drop(ui.label(widgets::strong(ui, short(&host.name))).on_hover_text(hover));
+                    }
+                    2 => {
+                        let label = use_label(port.map_or(IBM_BSC, |p| p.usage.as_str()));
+                        drop(ui.label(&label).on_hover_text(label));
+                    }
+                    3 => {
+                        let devices = total_devices(host);
+                        let text = match port {
+                            Some(p) => t!("external-communication-ibm3270-settings", speed = speed_label(&p.speed), devices = devices),
+                            None => t!("external-communication-ibm3270-settings-devices", devices = devices),
+                        };
+                        drop(ui.label(text));
+                    }
+                    4 => drop(ui.label(&host.address)),
+                    5 if port.is_some_and(|p| p.statistics.in_use > 0) => {
+                        if let Some(p) = port {
+                            drop(ui.label(widgets::strong(ui, kit::count(p.statistics.in_use as f64))));
+                        }
+                    }
+                    5 => {}
+                    6 => {
+                        if let Some(p) = port {
+                            drop(ui.label(kit::count(p.statistics.connections as f64)));
+                        }
+                    }
+                    7 if port.is_some_and(|p| p.statistics.denied > 0) => {
+                        if let Some(p) = port {
+                            drop(ui.label(widgets::strong(ui, kit::count(p.statistics.denied as f64)).color(style::error(ui.visuals()))));
+                        }
+                    }
+                    7 => {}
+                    8 => {
+                        if let Some(p) = port {
+                            drop(ui.label(kit::bytes(p.statistics.sent as f64)));
+                        }
+                    }
+                    _ => {
+                        if let Some(p) = port {
+                            drop(ui.label(kit::bytes(p.statistics.received as f64)));
+                        }
+                    }
+                },
             }
-        } else if let Some(tcp) = tcp_entry {
+        } else if let Some(tcp) = tcp_entry.as_ref() {
             match c {
                 0 => drop(widgets::quiet(ui, "—")),
                 1 => drop(ui.label(widgets::strong(ui, short(&tcp.name))).on_hover_text(&tcp.name)),
@@ -677,126 +784,15 @@ fn show_ports(
         }
     });
     if let Some(r) = clicked.row {
-        if let Some(p) = rows.get(r) {
-            st.selected = Some(PortSelection::Port(p.name.clone()));
+        if let Some(row) = rows.get(r) {
+            st.selected = Some(row.selection());
         } else if tcp_entry.is_some() {
-            st.selected = Some(PortSelection::Tcp);
+            st.selected = Some(Selection::Tcp);
         }
     }
-}
 
-fn linked_host_names(port_name: &str, ibm_hosts: &[EmulatedHost]) -> String {
-    ibm_hosts
-        .iter()
-        .filter(|h| h.port.eq_ignore_ascii_case(port_name))
-        .map(|h| short(&h.name))
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
-fn show_hosts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, ecs_running: bool, ports: &[Port], ibm: Option<&HostFamily>) {
-    let Some(family) = ibm else {
-        frame::padded(ui, |ui| kit::unavailable(ui, here.allowed("ecs.hosts")));
-        return;
-    };
-    let hosts = &family.hosts;
-    let started = ecs_running && family.emulating;
-    let quiescing = ecs_running && !family.emulating && family.sessions > 0;
-    let configurable = !started && !quiescing;
-
-    let mut rows: Vec<&EmulatedHost> = hosts.iter().collect();
-    st.host_sort.apply(&mut rows, |h, c| match c {
-        0 => kit::text_key(&h.name),
-        1 => kit::text_key(&h.description),
-        2 => kit::text_key(host_link(h, ports)),
-        3 => kit::text_key(&h.port),
-        4 => kit::text_key(&h.address),
-        5 => kit::SortKey::Number(total_devices(h) as f64),
-        _ => kit::SortKey::Number(f64::from(u8::from(h.default))),
-    });
-    if st.selected_host.as_ref().is_none_or(|n| !hosts.iter().any(|h| h.name == *n)) {
-        st.selected_host = rows.first().map(|h| h.name.clone());
-    }
-    let selected = rows.iter().position(|h| Some(&h.name) == st.selected_host.as_ref());
-    let chosen = selected.and_then(|i| rows.get(i)).copied();
-
-    frame::bar(ui, |ui| {
-        if started {
-            kit::state(ui, Some(style::ok(ui.visuals())), &t!("external-communication-state-started"));
-        } else if quiescing {
-            kit::state(ui, Some(style::amber(ui.visuals())), &t!("external-communication-state-quiescing"));
-        } else {
-            kit::state(ui, None, &t!("external-communication-state-stopped"));
-        }
-        frame::separator(ui);
-        if here.button_when(ui, ecs_running && configurable, "ecs.emulation.start", &t!("external-communication-emulation-start")) {
-            here.change(t!("external-communication-emulation-started"), "ecs.emulation.start", json!({"family": IBM_3270}));
-        }
-        if here.button_when(ui, started || quiescing, "ecs.emulation.stop", &t!("external-communication-emulation-stop")) {
-            if family.sessions > 0 {
-                here.confirm(
-                    &t!("external-communication-emulation-stop-title"),
-                    t!("external-communication-emulation-stop-text"),
-                    &t!("external-communication-emulation-stop"),
-                    true,
-                    t!("external-communication-emulation-stopped"),
-                    vec![("ecs.emulation.stop", json!({"family": IBM_3270, "disconnect": true}))],
-                );
-            } else {
-                here.change(t!("external-communication-emulation-stopped"), "ecs.emulation.stop", json!({"family": IBM_3270, "disconnect": false}));
-            }
-        }
-        if let Some(h) = chosen {
-            frame::separator(ui);
-            if here.button_when(ui, configurable, "ecs.host.delete", &t!("external-communication-delete-host-ask")) {
-                confirm_delete_host(here, &h.name);
-            }
-        }
-        if family.sessions > 0 {
-            frame::separator(ui);
-            widgets::quiet(ui, t!("external-communication-sessions", count = family.sessions));
-        } else if !configurable {
-            frame::separator(ui);
-            widgets::quiet(ui, t!("external-communication-stop-emulation-to-change"));
-        }
-    });
-
-    if let Some(h) = chosen {
-        frame::pane(ui, frame::At::Bottom, "ibm-host", 270., |ui| host_pane(ui, here, st, h, ports, configurable));
-    } else {
-        frame::padded(ui, |ui| widgets::quiet(ui, t!("external-communication-no-hosts")));
-    }
-
-    let columns = [
-        Col::new(t!("external-communication-col-host"), 130.),
-        Col::rest(t!("external-communication-row-description")),
-        Col::new(t!("external-communication-col-link"), 90.),
-        Col::new(t!("external-communication-col-port"), 130.),
-        Col::new(t!("external-communication-col-tn3270"), 170.),
-        Col::new(t!("external-communication-col-devices"), 72.).right(),
-        Col::new(t!("external-communication-col-default"), 72.),
-    ];
-    let clicked = Grid::new("ibm-hosts", &columns).sort(&mut st.host_sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
-        let Some(h) = rows.get(r) else { return };
-        match c {
-            0 => drop(ui.label(widgets::strong(ui, short(&h.name))).on_hover_text(&h.name)),
-            1 => drop(ui.label(&h.description)),
-            2 => drop(ui.label(host_link(h, ports))),
-            3 => drop(ui.label(short(&h.port)).on_hover_text(&h.port)),
-            4 => drop(ui.label(&h.address)),
-            5 => drop(ui.label(total_devices(h).to_string())),
-            _ if h.default => drop(ui.label(widgets::strong(ui, t!("external-communication-default-yes")))),
-            _ => {}
-        }
-    });
-    if let Some(h) = clicked.row.and_then(|r| rows.get(r)) {
-        st.selected_host = Some(h.name.clone());
-    }
-}
-
-fn host_link(h: &EmulatedHost, ports: &[Port]) -> &'static str {
-    let sna = ports.iter().any(|p| p.name.eq_ignore_ascii_case(&h.port) && p.usage == IBM_SNA);
-    if sna { "SDLC/SNA" } else { "BSC" }
+    add_dialog(ui.ctx(), here, st);
+    add_host_dialog(ui.ctx(), here, st, &ports);
 }
 
 fn total_devices(h: &EmulatedHost) -> u32 {
@@ -839,18 +835,15 @@ fn confirm_delete_host(here: &mut Here, name: &str) {
 }
 
 /// The chosen port's settings, beside what goes over the lines.
-fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, running: bool, ibm_hosts: &[EmulatedHost]) {
+fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port) {
     st.edit.follow(&p.name, Edit::of(p));
-    let may = !running && here.may("ecs.port.put");
+    let may = here.may("ecs.port.put");
     let mut delete = false;
     let save = frame::band(ui, &p.name, |ui| {
         frame::right(ui, |ui| {
             let complete = st.edit.now.complete();
             let save = st.edit.buttons(ui, may && complete);
-            delete = here.button_when(ui, !running, "ecs.port.delete", &t!("external-communication-delete-port-ask"));
-            if running {
-                widgets::quiet(ui, t!("external-communication-stop-to-change"));
-            }
+            delete = here.button(ui, "ecs.port.delete", &t!("external-communication-delete-port-ask"));
             save
         })
     });
@@ -867,12 +860,11 @@ fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, runni
     if save {
         put(here, &st.edit.now);
     }
-    let linked = linked_host_names(&p.name, ibm_hosts);
     let room = (ui.available_width() * 0.64).max(460.);
     frame::pane(ui, frame::At::Left, "port-form", room, |ui| {
         egui::ScrollArea::vertical().id_salt("port-form").auto_shrink([false, false]).show(ui, |ui| {
             frame::padded(ui, |ui| {
-                ui.add_enabled_ui(may, |ui| form(ui, here, "port", &mut st.edit.now, &linked));
+                ui.add_enabled_ui(may, |ui| form(ui, here, "port", &mut st.edit.now));
             });
         });
     });
@@ -880,19 +872,16 @@ fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, runni
     frame::padded(ui, |ui| super::trends::serial(ui, here.conn, since));
 }
 
-/// The TCP-IP Services entry when selected in the Ports grid.
-fn tcp_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, tcp: &TcpEntry, running: bool) {
+/// The TCP-IP Services entry when selected in the grid.
+fn tcp_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, tcp: &TcpEntry) {
     st.tcp_draft.follow(&tcp.name, TcpDraft::of(tcp));
-    let may = !running && here.may("ecs.tcp.put");
+    let may = here.may("ecs.tcp.put");
     let mut delete = false;
     let save = frame::band(ui, &tcp.name, |ui| {
         frame::right(ui, |ui| {
             let complete = !st.tcp_draft.now.name.trim().is_empty();
             let save = st.tcp_draft.buttons(ui, may && complete);
-            delete = here.button_when(ui, !running, "ecs.tcp.delete", &t!("external-communication-delete-button"));
-            if running {
-                widgets::quiet(ui, t!("external-communication-stop-to-change"));
-            }
+            delete = here.button(ui, "ecs.tcp.delete", &t!("external-communication-delete-button"));
             save
         })
     });
@@ -920,38 +909,177 @@ fn tcp_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, tcp: &TcpEntry, 
     frame::padded(ui, |ui| super::trends::serial(ui, here.conn, since));
 }
 
-/// The chosen IBM 3270 host's settings.
-fn host_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, h: &EmulatedHost, ports: &[Port], configurable: bool) {
-    st.host_edit.follow(&h.name, HostEdit::of(h));
-    let may = configurable && here.may("ecs.host.put");
+fn port_choices(ports: &[Port], allow_new_port: bool) -> Vec<(String, String)> {
+    let mut choices: Vec<(String, String)> = ports
+        .iter()
+        .filter(|p| is_ibm3270_use(&p.usage))
+        .map(|p| {
+            let link = if p.usage == IBM_SNA { t!("external-communication-link-sna") } else { t!("external-communication-link-bsc") };
+            (p.name.clone(), format!("{} ({link})", short(&p.name)))
+        })
+        .collect();
+    if allow_new_port {
+        choices.push((NEW_BSC_PORT.to_string(), t!("external-communication-new-bsc-port")));
+        choices.push((NEW_SNA_PORT.to_string(), t!("external-communication-new-sna-port")));
+    }
+    choices
+}
+
+/// The chosen merged IBM 3270 host and its backing RS-232-C port's
+/// settings, beside what goes over the line.
+fn ibm_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, h: &EmulatedHost, port: Option<&Port>, ports: &[Port], ibm_hosts: &[EmulatedHost]) {
+    let fresh = IbmEdit::of(h, port);
+    st.ibm_edit.follow(&h.name, fresh.clone());
+    let may_host = here.may("ecs.host.put");
+    let may_port = here.may("ecs.port.put");
+    let port_changed = st.ibm_edit.now.port != fresh.port;
+    let host_changed = st.ibm_edit.now.host != fresh.host;
+    let (port_renamed, link_changed) = match (&st.ibm_edit.now.port, &fresh.port) {
+        (Some(now), Some(was)) => (!now.name.trim().eq_ignore_ascii_case(was.name.trim()), now.usage != was.usage),
+        _ => (false, false),
+    };
+    let need_host = host_changed || port_renamed || link_changed;
+    let can_save = st.ibm_edit.now.complete(ports) && (!port_changed || may_port) && (!need_host || may_host);
+    let title = match port {
+        Some(p) => format!("{}  ·  {}", h.name, short(&p.name)),
+        None => h.name.clone(),
+    };
     let mut delete = false;
-    let save = frame::band(ui, &h.name, |ui| {
+    let save = frame::band(ui, &title, |ui| {
         frame::right(ui, |ui| {
-            let complete = st.host_edit.now.complete(ports);
-            let save = st.host_edit.buttons(ui, may && complete);
-            delete = here.button_when(ui, configurable, "ecs.host.delete", &t!("external-communication-delete-host-ask"));
-            if !configurable {
-                widgets::quiet(ui, t!("external-communication-stop-emulation-to-change"));
-            }
+            let save = st.ibm_edit.buttons(ui, can_save);
+            delete = here.button(ui, "ecs.host.delete", &t!("external-communication-delete-host-ask"));
             save
         })
     });
     if delete {
-        confirm_delete_host(here, &h.name);
+        let shared = port.is_some_and(|p| ibm_hosts.iter().filter(|other| other.port.eq_ignore_ascii_case(&p.name)).count() > 1);
+        if let Some(p) = port.filter(|_| !shared && here.may("ecs.port.delete")) {
+            here.confirm(
+                &t!("external-communication-delete-host"),
+                t!("external-communication-delete-host-and-port-text", name = &h.name, port = &p.name),
+                &t!("external-communication-delete-button"),
+                true,
+                t!("external-communication-deleted-host", name = &h.name),
+                vec![("ecs.host.delete", json!({"name": h.name})), ("ecs.port.delete", json!({"name": p.name}))],
+            );
+        } else {
+            confirm_delete_host(here, &h.name);
+        }
     }
     if save {
-        put_host(here, &st.host_edit.now, ports);
+        if port_changed {
+            if let Some(port_now) = &st.ibm_edit.now.port {
+                put(here, port_now);
+            }
+        }
+        if need_host {
+            let mut host_now = st.ibm_edit.now.host.clone();
+            if let Some(port_now) = &st.ibm_edit.now.port {
+                host_now.port = port_now.name.trim().to_string();
+            }
+            let bsc = st.ibm_edit.now.is_bsc(ports);
+            let mut p = json!({"host": host_now.json_for(bsc)});
+            if let (Some(w), Some(o)) = (&host_now.was, p.as_object_mut()) {
+                o.insert("was".into(), json!(w));
+            }
+            here.change(t!("external-communication-saved-host", name = host_now.name.trim()), "ecs.host.put", p);
+        }
     }
-    egui::ScrollArea::vertical().id_salt("host-form").auto_shrink([false, false]).show(ui, |ui| {
-        frame::padded(ui, |ui| {
-            ui.add_enabled_ui(may, |ui| host_form(ui, here, "host", &mut st.host_edit.now, ports, false));
+    let other_hosts = port
+        .map(|p| {
+            ibm_hosts
+                .iter()
+                .filter(|other| other.name != h.name && other.port.eq_ignore_ascii_case(&p.name))
+                .map(|other| short(&other.name))
+                .collect::<Vec<_>>()
+                .join(", ")
+        })
+        .unwrap_or_default();
+    let bsc = st.ibm_edit.now.is_bsc(ports);
+    let room = (ui.available_width() * 0.68).max(520.);
+    frame::pane(ui, frame::At::Left, "port-form", room, |ui| {
+        egui::ScrollArea::vertical().id_salt("ibm-form").auto_shrink([false, false]).show(ui, |ui| {
+            frame::padded(ui, |ui| {
+                const WIDE: f32 = 200.;
+                frame::row_shares(ui, &[1.08, 1.], |ui, n| match n {
+                    0 => {
+                        widgets::subheading(ui, &t!("external-communication-section-host"));
+                        ui.add_space(4.);
+                        let he = &mut st.ibm_edit.now.host;
+                        let orphan = st.ibm_edit.now.port.is_none();
+                        let choices = if orphan { port_choices(ports, true) } else { Vec::new() };
+                        ui.add_enabled_ui(may_host, |ui| {
+                            widgets::form(ui, "ibm-host-form", |ui| {
+                                widgets::row(ui, &t!("external-communication-row-name"), |ui| ui.add(widgets::text_edit(&mut he.name).desired_width(WIDE)));
+                                widgets::row(ui, &t!("external-communication-row-description"), |ui| ui.add(widgets::text_edit(&mut he.description).desired_width(WIDE)));
+                                if orphan {
+                                    widgets::row(ui, &t!("external-communication-col-port"), |ui| frame::choice(ui, "ibm-host-port", WIDE, &mut he.port, &choices));
+                                }
+                                widgets::row(ui, &t!("external-communication-row-tn3270-host"), |ui| ui.add(widgets::text_edit(&mut he.address).hint_text(t!("external-communication-host-hint")).desired_width(WIDE)));
+                                widgets::row(ui, &t!("external-communication-row-default"), |ui| ui.checkbox(&mut he.default, t!("external-communication-default-checkbox")));
+                                widgets::row(ui, &t!("external-communication-row-controller"), |ui| ui.add(widgets::text_edit(&mut he.controller_address).desired_width(WIDE)));
+                                widgets::row(ui, &t!("external-communication-row-devices"), |ui| ui.add(widgets::text_edit(&mut he.devices).desired_width(WIDE)));
+                                widgets::row(ui, &t!("external-communication-row-buffer"), |ui| {
+                                    if bsc {
+                                        if !BSC_BUFFERS.contains(&he.buffer.as_str()) {
+                                            he.buffer = "256".into();
+                                        }
+                                        frame::setting(ui, "ibm-host-buffer", WIDE, &mut he.buffer, BSC_BUFFERS, identity);
+                                    } else {
+                                        ui.add(widgets::text_edit(&mut he.buffer).desired_width(WIDE));
+                                    }
+                                });
+                                widgets::row(ui, &t!("external-communication-row-language"), |ui| frame::setting(ui, "ibm-host-language", WIDE, &mut he.language, &LANGUAGES, identity));
+                                widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut he.access, WIDE - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint")));
+                                if !bsc || !he.xid.is_empty() {
+                                    widgets::row(ui, &t!("external-communication-row-xid"), |ui| ui.add(widgets::text_edit(&mut he.xid).hint_text(t!("external-communication-xid-hint")).desired_width(WIDE)));
+                                }
+                                if !bsc || !he.phone.is_empty() {
+                                    widgets::row(ui, &t!("external-communication-row-phone"), |ui| ui.add(widgets::text_edit(&mut he.phone).desired_width(WIDE)));
+                                }
+                            });
+                        });
+                    }
+                    _ => {
+                        if let Some(pe) = &mut st.ibm_edit.now.port {
+                            widgets::subheading(ui, &t!("external-communication-section-port"));
+                            ui.add_space(4.);
+                            ui.add_enabled_ui(may_port, |ui| {
+                                widgets::form(ui, "ibm-port-form", |ui| {
+                                    widgets::row(ui, &t!("external-communication-row-name"), |ui| ui.add(widgets::text_edit(&mut pe.name).desired_width(WIDE)));
+                                    widgets::row(ui, &t!("external-communication-row-description"), |ui| ui.add(widgets::text_edit(&mut pe.description).desired_width(WIDE)));
+                                    widgets::row(ui, &t!("external-communication-row-line-number"), |ui| ui.add(widgets::text_edit(&mut pe.line).desired_width(WIDE)));
+                                    widgets::row(ui, &t!("external-communication-row-use"), |ui| frame::setting(ui, "ibm-port-use", WIDE, &mut pe.usage, IBM_USES, use_label));
+                                    widgets::row(ui, &t!("external-communication-row-speed"), |ui| frame::setting(ui, "ibm-port-speed", WIDE, &mut pe.speed, SPEEDS, speed_label));
+                                    widgets::row(ui, &t!("external-communication-row-line"), |ui| {
+                                        ui.checkbox(&mut pe.full_duplex, t!("external-communication-full-duplex"));
+                                        ui.checkbox(&mut pe.idle_flags, t!("external-communication-idle-flags"));
+                                    });
+                                    if pe.is_sna() {
+                                        widgets::row(ui, "", |ui| {
+                                            ui.checkbox(&mut pe.nrzi, t!("external-communication-nrzi"));
+                                            ui.checkbox(&mut pe.autodialer, t!("external-communication-autodialer"));
+                                        });
+                                    }
+                                    if !other_hosts.is_empty() {
+                                        widgets::row(ui, &t!("external-communication-row-shared-with"), |ui| widgets::quiet(ui, &other_hosts));
+                                    }
+                                });
+                            });
+                        }
+                    }
+                });
+            });
         });
     });
+    let since = crate::fleet::now_unix() - 3600;
+    frame::padded(ui, |ui| super::trends::serial(ui, here.conn, since));
 }
 
 /// A port's settings, in two columns, showing only fields relevant to the
 /// chosen port use.
-fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, linked_hosts: &str) {
+fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
     const WIDE: f32 = 210.;
     frame::row_shares(ui, &[1.15, 1.], |ui, n| match n {
         0 => widgets::form(ui, &format!("{id}-0"), |ui| {
@@ -1020,9 +1148,6 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, linked_hosts
                         ui.checkbox(&mut e.autodialer, t!("external-communication-autodialer"));
                     });
                 }
-                if e.was.is_some() && e.is_ibm3270() && !linked_hosts.is_empty() {
-                    widgets::row(ui, &t!("external-communication-row-linked-hosts"), |ui| widgets::quiet(ui, linked_hosts));
-                }
             }
         }),
     });
@@ -1030,18 +1155,7 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, linked_hosts
 
 fn host_form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut HostEdit, ports: &[Port], allow_new_port: bool) {
     const WIDE: f32 = 210.;
-    let mut port_choices: Vec<(String, String)> = ports
-        .iter()
-        .filter(|p| is_ibm3270_use(&p.usage))
-        .map(|p| {
-            let link = if p.usage == IBM_SNA { t!("external-communication-link-sna") } else { t!("external-communication-link-bsc") };
-            (p.name.clone(), format!("{} ({link})", short(&p.name)))
-        })
-        .collect();
-    if allow_new_port {
-        port_choices.push((NEW_BSC_PORT.to_string(), t!("external-communication-new-bsc-port")));
-        port_choices.push((NEW_SNA_PORT.to_string(), t!("external-communication-new-sna-port")));
-    }
+    let port_choices = port_choices(ports, allow_new_port);
     let bsc = e.is_bsc(ports);
     frame::row_shares(ui, &[1.1, 1.], |ui, n| match n {
         0 => widgets::form(ui, &format!("{id}-0"), |ui| {
@@ -1050,6 +1164,9 @@ fn host_form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut HostEdit, por
             widgets::row(ui, &t!("external-communication-col-port"), |ui| frame::choice(ui, &format!("{id}-port"), WIDE, &mut e.port, &port_choices));
             widgets::row(ui, &t!("external-communication-row-tn3270-host"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("external-communication-host-hint")).desired_width(WIDE)));
             widgets::row(ui, &t!("external-communication-row-default"), |ui| ui.checkbox(&mut e.default, t!("external-communication-default-checkbox")));
+            if !bsc {
+                widgets::row(ui, &t!("external-communication-row-phone"), |ui| ui.add(widgets::text_edit(&mut e.phone).desired_width(WIDE)));
+            }
         }),
         _ => widgets::form(ui, &format!("{id}-1"), |ui| {
             const WIDE: f32 = 200.;
@@ -1067,6 +1184,9 @@ fn host_form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut HostEdit, por
             });
             widgets::row(ui, &t!("external-communication-row-language"), |ui| frame::setting(ui, &format!("{id}-language"), WIDE, &mut e.language, &LANGUAGES, identity));
             widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint")));
+            if !bsc {
+                widgets::row(ui, &t!("external-communication-row-xid"), |ui| ui.add(widgets::text_edit(&mut e.xid).hint_text(t!("external-communication-xid-hint")).desired_width(WIDE)));
+            }
         }),
     });
 }
@@ -1076,7 +1196,7 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     widgets::dialog(&t!("external-communication-add-port-title"), &mut open).default_width(680.).show(ctx, |ui| {
-        form(ui, here, "new-port", e, "");
+        form(ui, here, "new-port", e);
         ui.add_space(8.);
         match widgets::dialog_buttons(ui, &t!("external-communication-add-button"), e.complete(), false) {
             Some(true) => {
@@ -1092,12 +1212,12 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     }
 }
 
-fn add_host_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, ports: &[Port], ecs_running: bool) {
+fn add_host_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, ports: &[Port]) {
     let Some(e) = &mut st.adding_host else { return };
     let mut open = true;
     let mut close = false;
     widgets::dialog(&t!("external-communication-add-host-title"), &mut open).default_width(680.).show(ctx, |ui| {
-        host_form(ui, here, "new-host", e, ports, !ecs_running);
+        host_form(ui, here, "new-host", e, ports, true);
         ui.add_space(8.);
         match widgets::dialog_buttons(ui, &t!("external-communication-add-button"), e.complete(ports), false) {
             Some(true) => {
@@ -1207,9 +1327,53 @@ mod tests {
         }
     }
 
+    fn sample_port(name: &str, line: u16, usage: &str) -> Port {
+        Port {
+            name: name.into(),
+            description: String::new(),
+            line,
+            usage: usage.into(),
+            data_bits: "eight".into(),
+            parity: "none".into(),
+            stop_bits: "one".into(),
+            speed: "9600 bps".into(),
+            full_duplex: true,
+            flow: None,
+            dce: false,
+            autodialer: false,
+            access: String::new(),
+            auto_its: false,
+            host: String::new(),
+            protocol: "Automatic".into(),
+            terminal_type: String::new(),
+            nrzi: false,
+            idle_flags: true,
+            statistics: crate::model::PortStatistics::default(),
+        }
+    }
+
+    fn sample_host(name: &str, port: &str) -> EmulatedHost {
+        EmulatedHost {
+            name: name.into(),
+            description: "Mainframe".into(),
+            port: port.into(),
+            phone: String::new(),
+            address: "127.0.0.1:3270".into(),
+            default: true,
+            controllers: vec![HostController {
+                address: 1,
+                xid: String::new(),
+                buffer: 256,
+                ports: 8,
+                access: Vec::new(),
+                language: "English (US)".into(),
+            }],
+        }
+    }
+
     #[test]
     fn host_edit_builds_create_port_or_existing_port_payload() {
-        let mut e = HostEdit::new(&[], true);
+        let mut e = HostEdit::new(&[], &[], true);
         assert_eq!(e.port, NEW_BSC_PORT);
         e.name = "VM370".into();
         e.address = "127.0.0.1:3270".into();
@@ -1218,5 +1382,48 @@ mod tests {
         assert_eq!(j["createPort"], "BSC");
         assert_eq!(j["name"], "VM370");
         assert_eq!(j["controllers"][0]["ports"], 8);
+    }
+
+    #[test]
+    fn build_rows_merges_claimed_3270_port_and_keeps_others_standalone() {
+        let ports = [
+            sample_port("Async:D:O", 0, ASYNC_TERM),
+            sample_port("VmPort:D:O", 1, IBM_BSC),
+            sample_port("Spare3270:D:O", 2, IBM_SNA),
+        ];
+        let hosts = [sample_host("VM370:D:O", "VmPort:D:O")];
+        let rows = build_rows(&ports, &hosts);
+        assert_eq!(rows.len(), 3);
+        assert!(matches!(rows.first(), Some(Row::Port(p)) if p.name == "Async:D:O"));
+        assert!(matches!(rows.get(1), Some(Row::Port(p)) if p.name == "Spare3270:D:O"));
+        assert!(matches!(rows.get(2), Some(Row::Ibm3270 { host, port: Some(p) }) if host.name == "VM370:D:O" && p.name == "VmPort:D:O"));
+        // New host prefers the unattached 3270 port over creating a new one.
+        let new_host = HostEdit::new(&ports, &hosts, true);
+        assert_eq!(new_host.port, "Spare3270:D:O");
+    }
+
+    #[test]
+    fn ibm_edit_tracks_link_switch_and_validates_xid_and_phone() {
+        let p = sample_port("VmPort:D:O", 1, IBM_BSC);
+        let h = sample_host("VM370:D:O", "VmPort:D:O");
+        let ports = [p.clone()];
+        let mut edit = IbmEdit::of(&h, Some(&p));
+        assert!(edit.is_bsc(&ports));
+        assert!(edit.complete(&ports));
+
+        if let Some(pe) = &mut edit.port {
+            pe.usage = IBM_SNA.into();
+        }
+        assert!(!edit.is_bsc(&ports), "edited port usage drives BSC/SNA mode");
+        edit.host.xid = "bad".into();
+        assert!(!edit.complete(&ports), "SNA XID must be 5 hex digits");
+        edit.host.xid = "012AB".into();
+        edit.host.phone = "555-bad".into();
+        assert!(!edit.complete(&ports), "phone accepts only digits and # * = < >");
+        edit.host.phone = "5551234".into();
+        assert!(edit.complete(&ports));
+        let payload = edit.host.json_for(edit.is_bsc(&ports));
+        assert_eq!(payload["phone"], "5551234");
+        assert_eq!(payload["controllers"][0]["xid"], "012AB");
     }
 }

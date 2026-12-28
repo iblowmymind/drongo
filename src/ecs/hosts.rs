@@ -2,8 +2,8 @@
 //! reach (Add IBM 3270 Host and its kin): each host is reached through
 //! one of the service's RS-232-C ports, as one or more emulated cluster
 //! controllers (an IBM 3276, a Siemens 8171, ...).  A port may be
-//! assigned a default host, and each family's emulation is started and
-//! stopped on its own while the service runs.
+//! assigned a default host, and all host emulations start and stop
+//! with the External Communication Service.
 //!
 //! The prompts, the 27 controller languages and the port uses are the
 //! Services 11.2 External Communication Service's (ECServiceConfig and
@@ -306,8 +306,7 @@ pub fn xid_ok(s: &str) -> bool {
 pub(super) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS hosts (
     name TEXT PRIMARY KEY COLLATE NOCASE, family INTEGER NOT NULL, description TEXT NOT NULL, port TEXT NOT NULL,
     phone TEXT NOT NULL, controllers TEXT NOT NULL, address TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS default_hosts (port TEXT NOT NULL COLLATE NOCASE, family INTEGER NOT NULL, host TEXT NOT NULL, PRIMARY KEY (port, family));
-CREATE TABLE IF NOT EXISTS emulation (family INTEGER PRIMARY KEY, started INTEGER NOT NULL);";
+CREATE TABLE IF NOT EXISTS default_hosts (port TEXT NOT NULL COLLATE NOCASE, family INTEGER NOT NULL, host TEXT NOT NULL, PRIMARY KEY (port, family));";
 
 fn controllers_text(cs: &[Controller]) -> String {
     let v: Vec<serde_json::Value> = cs
@@ -423,25 +422,6 @@ impl Ports {
     /// Whether a host is some port's default.
     pub fn is_default_host(&self, host: &str) -> Result<bool> {
         Ok(self.db.lock().prepare("SELECT 1 FROM default_hosts WHERE host = ?1")?.exists(params![host])?)
-    }
-
-    /// Whether a family's emulation is to run while the service does
-    /// (kept across restarts).  Stopping it refuses new sessions; those
-    /// open are ended by the caller, or end by themselves (quiescing).
-    pub fn emulating(&self, family: Family) -> bool {
-        let c = self.db.lock();
-        c.query_row("SELECT started FROM emulation WHERE family = ?1", params![family.index()], |r| r.get::<_, bool>(0)).optional().ok().flatten().unwrap_or(false)
-    }
-
-    pub fn set_emulating(&self, family: Family, on: bool) -> Result<()> {
-        if on {
-            self.sessions(family).started_at(crate::time::DateTime::now().unix_seconds());
-        }
-        self.db.lock().execute(
-            "INSERT INTO emulation (family, started) VALUES (?1, ?2) ON CONFLICT (family) DO UPDATE SET started = ?2",
-            params![family.index(), on],
-        )?;
-        Ok(())
     }
 
     /// A family's sessions now open.

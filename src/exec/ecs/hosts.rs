@@ -1,13 +1,12 @@
 //! The External Communication Service's host commands: Add, Change,
 //! Delete, List and Assign for each emulated host family (IBM 3270,
-//! Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300, Univac 50), and
-//! Start and Stop of each family's emulation.  The words are the
-//! Services 11.2 ECServiceConfig messages', typos and all ("Emurated");
-//! the order, the limits and the answers offered are its
-//! IBMHostSvcUserInterfaceImpl's, SiemensHostSvcUserInterfaceImpl's and
-//! FujiHostPrivateImpl's.  A family's hosts are configured while its
-//! emulation is stopped, and its emulation runs only while the service
-//! does.
+//! Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300, Univac 50).
+//! The words are the Services 11.2 ECServiceConfig messages', typos
+//! and all ("Emurated"); the order, the limits and the answers offered
+//! are its IBMHostSvcUserInterfaceImpl's,
+//! SiemensHostSvcUserInterfaceImpl's and FujiHostPrivateImpl's.  Host
+//! emulation starts and stops with the External Communication Service,
+//! and hosts may be configured while it runs.
 
 use super::short;
 use super::super::input::Naming;
@@ -15,83 +14,45 @@ use super::super::{Access, Command, Context, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::{self, Controller, Family, Host, BSC_BUFFERS, BUFFERS, LANGUAGES, PORTS, SIEMENS_ADDRESSES, SIEMENS_BUFFER};
 use crate::ecs::Port;
-use crate::server::Run;
 
 fn family<const F: u8>() -> Family {
     Family::at(F).unwrap_or(Family::Ibm3270)
-}
-
-fn ecs_started(s: &Session) -> bool {
-    s.server.state(Service::ExternalCommunication) == Some(Run::Started)
-}
-
-/// A family's emulation is running: the service is started and the
-/// emulation is too.
-fn running(s: &Session, f: Family) -> bool {
-    ecs_started(s) && s.server.ecs.emulating(f)
-}
-
-/// A family's emulation was stopped without disconnecting its users and
-/// some are still on (Services' quiescing state, 2): Stop may be given
-/// again, and neither Start nor the configuration commands are offered
-/// (ECSOperator entries 14 and 44, the families' state compared with 4,
-/// stopped).
-fn quiescing(s: &Session, f: Family) -> bool {
-    ecs_started(s) && !s.server.ecs.emulating(f) && s.server.ecs.sessions(f).active() > 0
-}
-
-fn configurable<const F: u8>(s: &Session) -> bool {
-    !running(s, family::<F>()) && !quiescing(s, family::<F>())
-}
-
-fn startable<const F: u8>(s: &Session) -> bool {
-    ecs_started(s) && !s.server.ecs.emulating(family::<F>()) && !quiescing(s, family::<F>())
-}
-
-fn stoppable<const F: u8>(s: &Session) -> bool {
-    running(s, family::<F>()) || quiescing(s, family::<F>())
 }
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Context::Service(Service::ExternalCommunication)), access, when, run }
 }
 
-/// One family's seven commands, with its own words for Assign and List.
+/// One family's five commands, with its own words for Assign and List.
 macro_rules! family_commands {
     ($f:literal, $name:literal, $assign:literal, $list:literal) => {
         [
-            cmd(concat!("Add ", $name, " Host"), Access::Enabled, configurable::<$f>, add::<$f>),
-            cmd($assign, Access::Enabled, configurable::<$f>, assign::<$f>),
-            cmd(concat!("Change ", $name, " Host"), Access::Enabled, configurable::<$f>, change::<$f>),
-            cmd(concat!("Delete ", $name, " Host"), Access::Enabled, configurable::<$f>, delete::<$f>),
+            cmd(concat!("Add ", $name, " Host"), Access::Enabled, super::super::always, add::<$f>),
+            cmd($assign, Access::Enabled, super::super::always, assign::<$f>),
+            cmd(concat!("Change ", $name, " Host"), Access::Enabled, super::super::always, change::<$f>),
+            cmd(concat!("Delete ", $name, " Host"), Access::Enabled, super::super::always, delete::<$f>),
             cmd($list, Access::LoggedOn, super::super::always, list::<$f>),
-            cmd(concat!("Start ", $name, " Emulation"), Access::Enabled, startable::<$f>, start::<$f>),
-            cmd(concat!("Stop ", $name, " Emulation"), Access::Enabled, stoppable::<$f>, stop::<$f>),
         ]
     };
 }
 
-const IBM: [Command; 7] = family_commands!(0, "IBM 3270", "Assign IBM 3270 Default Host", "List IBM 3270 Hosts");
-const SIEMENS: [Command; 7] = family_commands!(1, "Siemens 9750", "Assign Siemens 9750 Default Host", "List Siemens 9750 Hosts");
-const FUJITSU: [Command; 7] = family_commands!(2, "Fujitsu 6650", "Assign Fujitsu 6650 Host", "List Fujitsu 6650 Host");
-const HITACHI: [Command; 7] = family_commands!(3, "Hitachi 560", "Assign Hitachi 560 Host", "List Hitachi 560 Host");
-const NEC: [Command; 7] = family_commands!(4, "NEC 6300", "Assign NEC 6300 Host", "List NEC 6300 Host");
-const UNIVAC: [Command; 7] = family_commands!(5, "Univac 50", "Assign Univac 50 Host", "List Univac 50 Host");
+const IBM: [Command; 5] = family_commands!(0, "IBM 3270", "Assign IBM 3270 Default Host", "List IBM 3270 Hosts");
+const SIEMENS: [Command; 5] = family_commands!(1, "Siemens 9750", "Assign Siemens 9750 Default Host", "List Siemens 9750 Hosts");
+const FUJITSU: [Command; 5] = family_commands!(2, "Fujitsu 6650", "Assign Fujitsu 6650 Host", "List Fujitsu 6650 Host");
+const HITACHI: [Command; 5] = family_commands!(3, "Hitachi 560", "Assign Hitachi 560 Host", "List Hitachi 560 Host");
+const NEC: [Command; 5] = family_commands!(4, "NEC 6300", "Assign NEC 6300 Host", "List NEC 6300 Host");
+const UNIVAC: [Command; 5] = family_commands!(5, "Univac 50", "Assign Univac 50 Host", "List Univac 50 Host");
 
-pub static COMMANDS: [Command; 42] = {
-    let mut all = [IBM[0]; 42];
+pub static COMMANDS: [Command; 30] = {
+    let mut all = [IBM[0]; 30];
     let families = [IBM, SIEMENS, FUJITSU, HITACHI, NEC, UNIVAC];
     let mut i = 0;
-    while i < 42 {
-        all[i] = families[i / 7][i % 7];
+    while i < 30 {
+        all[i] = families[i / 5][i % 5];
         i += 1;
     }
     all
 };
-
-fn say(s: &mut Session, text: &str) -> Outcome {
-    s.say(text).map_err(Stop::from)
-}
 
 /// What the host commands say stands eight blanks in
 /// (IBMHostSvcUtilitiesImpl entry 1 and its Siemens and Fuji kin).
@@ -484,58 +445,6 @@ fn list<const F: u8>(s: &mut Session) -> Outcome {
         s.indented(&format!("{}   {}", short(&h.name), h.description))?;
     }
     Ok(())
-}
-
-/// What the service says when a family's emulation has started: IBM's and
-/// Siemens' "... Emulation is started."; the later families say the
-/// Start command's own words (ECSOperatorSupportImpl6 entry 8 puts
-/// "Start Fujitsu 6650 Emulation", there being no "is started" text).
-fn started_text(f: Family) -> String {
-    if f.western() {
-        format!("{} Emulation is started.", f.name())
-    } else {
-        format!("Start {} Emulation", f.name())
-    }
-}
-
-/// And when it has stopped (ECSOperatorSupportImpl2 entry 12, Impl4's,
-/// Impl6 entry 11 with the Stop command's words).
-fn stopped_text(f: Family) -> String {
-    if f.western() {
-        format!("{} Emulation is stopped.", f.name())
-    } else {
-        format!("Stop {} Emulation", f.name())
-    }
-}
-
-fn start<const F: u8>(s: &mut Session) -> Outcome {
-    let f = family::<F>();
-    if let Err(e) = s.server.ecs.set_emulating(f, true) {
-        return say(s, &e.to_string());
-    }
-    say(s, &started_text(f))
-}
-
-/// Stop ... Emulation (ECSOperator entry 45 and its kin): "Disconnect
-/// active users"; No says the emulation is quiescing before the stop is
-/// begun, whether or not anyone is on, and the stop is said once the last
-/// user is off.  New sessions are refused at once either way.
-fn stop<const F: u8>(s: &mut Session) -> Outcome {
-    let f = family::<F>();
-    let disconnect = s.confirm("Disconnect active users?")?;
-    let sessions = s.server.ecs.sessions(f);
-    if let Err(e) = s.server.ecs.set_emulating(f, false) {
-        return say(s, &e.to_string());
-    }
-    if disconnect {
-        sessions.stop();
-    } else {
-        s.say(&format!("{} Emulation is quiescing.", f.name()))?;
-        if sessions.active() > 0 {
-            return Ok(());
-        }
-    }
-    say(s, &stopped_text(f))
 }
 
 #[cfg(test)]

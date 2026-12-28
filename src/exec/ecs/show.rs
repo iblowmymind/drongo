@@ -338,12 +338,12 @@ fn line_statistics(s: &Session, p: &Port, now: i64) -> Vec<String> {
 }
 
 /// A host emulation port (ECSOperatorCommandImpl4 entries 5, 8 and 10):
-/// the controller's time since the emulation started, its users (out of
+/// the controller's time since the service started, its users (out of
 /// 8 devices, in Services' integer arithmetic) and errors (none on a
 /// Drongo line), then each device used since the server started.  Only
-/// while the family's emulation runs.
+/// while the External Communication Service runs.
 fn host_statistics(s: &Session, p: &Port, f: Family, now: i64) -> Vec<String> {
-    if s.server.state(Service::ExternalCommunication) != Some(Run::Started) || !s.server.ecs.emulating(f) {
+    if s.server.state(Service::ExternalCommunication) != Some(Run::Started) {
         return vec!["No statistics available.".to_string()];
     }
     let sessions = s.server.ecs.sessions(f);

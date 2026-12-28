@@ -49,11 +49,8 @@ fn a_controllers_name_ends_with_its_number_in_octal() {
 }
 
 #[test]
-fn emulation_is_kept_per_family_and_a_device_is_had_once() {
+fn a_device_is_had_once_and_keeps_its_last_user_and_busy_rejects() {
     let p = ports("emulation");
-    assert!(!p.emulating(Family::Ibm3270));
-    p.set_emulating(Family::Ibm3270, true).unwrap();
-    assert!(p.emulating(Family::Ibm3270) && !p.emulating(Family::Univac50));
     let s = p.sessions(Family::Ibm3270);
     let stop = s.take("Dev", 1, "Jones", 100).unwrap();
     assert!(s.take("dev", 1, "Smith", 110).is_none());

@@ -380,7 +380,7 @@ fn clearinghouse_objects_are_added_by_kind_and_read_back_as_descriptions_homes_a
 }
 
 #[test]
-fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopped() {
+fn ports_are_added_and_changed_through_the_api_while_the_communication_service_runs() {
     let s = server("ecs");
     let admin = caller("Admin", Scope::Admin);
     let port = json!({"name": "Vax", "description": "The VAX", "line": 2, "speed": "19200 bps", "host": "127.0.0.1:23"});
@@ -388,9 +388,6 @@ fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopp
         s.run_service(crate::catalog::Service::ExternalCommunication).unwrap();
     }
     let _ = s.start_service(crate::catalog::Service::ExternalCommunication);
-    let r = call(&s, &admin, "ecs.port.put", json!({"port": port}));
-    assert_eq!(r["error"]["message"], "Can't change configuration data file while External Communication Service is running.", "{r}");
-    s.stop_service(crate::catalog::Service::ExternalCommunication).unwrap();
     let r = call(&s, &admin, "ecs.port.put", json!({"port": port}));
     assert_eq!(r["result"]["speed"], "19200 bps", "{r}");
     assert_eq!(r["result"]["dataBits"], "eight", "unset fields take Add RS232C Port's defaults");
@@ -431,15 +428,15 @@ fn the_tcp_ip_services_entry_is_set_and_deleted_through_the_api() {
 }
 
 #[test]
-fn ibm_3270_hosts_and_emulation_are_managed_through_the_api() {
+fn ibm_3270_hosts_and_emulation_follow_the_ecs_service_state() {
     let s = server("ecs-hosts");
     let admin = caller("Admin", Scope::Admin);
     if s.state(crate::catalog::Service::ExternalCommunication).is_none() {
         s.run_service(crate::catalog::Service::ExternalCommunication).unwrap();
     }
-    let _ = s.stop_service(crate::catalog::Service::ExternalCommunication);
+    let _ = s.start_service(crate::catalog::Service::ExternalCommunication);
 
-    // One-step create with createPort: "BSC" creates both the backing RS-232-C port and the IBM 3270 Host entry.
+    // One-step create with createPort: "BSC" works even while ECS is running.
     let r = call(
         &s,
         &admin,
@@ -455,7 +452,7 @@ fn ibm_3270_hosts_and_emulation_are_managed_through_the_api() {
     assert!(s.chs.retrieve_item(&chs_name, crate::chs::property::IBM3270_HOST_BACK).is_ok());
     assert!(s.chs.retrieve_item(&chs_name, crate::chs::property::ADDRESS_LIST).is_ok());
 
-    // A second host sharing the same backing port works and can be made default.
+    // A second host sharing the same backing port works live and can be made default.
     let r2 = call(
         &s,
         &admin,
@@ -466,15 +463,12 @@ fn ibm_3270_hosts_and_emulation_are_managed_through_the_api() {
     let r3 = call(&s, &admin, "ecs.host.default", json!({"port": "VM370Port", "host": "MVS"}));
     assert_eq!(r3["result"]["default"], true, "{r3}");
 
-    // Starting emulation requires ECS started; once running, edits are refused until stopped.
-    assert!(call(&s, &admin, "ecs.emulation.start", json!({}))["error"].is_object());
-    let _ = s.start_service(crate::catalog::Service::ExternalCommunication);
-    let started = call(&s, &admin, "ecs.emulation.start", json!({"family": "IBM 3270"}));
-    assert_eq!(started["result"]["emulating"], true, "{started}");
-    let refused = call(&s, &admin, "ecs.host.delete", json!({"name": "MVS"}));
-    assert!(refused["error"]["message"].as_str().unwrap_or("").contains("Stop IBM 3270 Emulation"), "{refused}");
-    let stopped = call(&s, &admin, "ecs.emulation.stop", json!({"family": "IBM 3270", "disconnect": true}));
-    assert_eq!(stopped["result"]["emulating"], false, "{stopped}");
+    // emulating reflects ECS service state directly.
+    let hosts = call(&s, &admin, "ecs.hosts", json!({}));
+    assert_eq!(hosts["result"][0]["emulating"], true, "{hosts}");
+    s.stop_service(crate::catalog::Service::ExternalCommunication).unwrap();
+    let hosts = call(&s, &admin, "ecs.hosts", json!({}));
+    assert_eq!(hosts["result"][0]["emulating"], false, "{hosts}");
 
     // Deleting removes both DB entry and Clearinghouse object.
     assert_eq!(call(&s, &admin, "ecs.host.delete", json!({"name": "MVS"}))["result"], json!(null));

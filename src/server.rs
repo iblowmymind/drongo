@@ -971,6 +971,10 @@ impl Server {
             Service::RemoteBatch => self.rbs_starting(),
             Service::ExternalCommunication => {
                 self.register_lines();
+                let now = crate::time::DateTime::now().unix_seconds();
+                for f in crate::ecs::hosts::Family::ALL {
+                    self.ecs.sessions(f).started_at(now);
+                }
                 if let Some(me) = self.me.upgrade() {
                     crate::greeter::listen(&me);
                 }
@@ -1110,6 +1114,9 @@ impl Server {
         }
         if s == Service::ExternalCommunication {
             self.ecs.stop_listening();
+            for f in crate::ecs::hosts::Family::ALL {
+                self.ecs.sessions(f).stop();
+            }
         }
         if s == Service::InteractiveTerminal {
             self.its_door.close();
@@ -1427,7 +1434,14 @@ impl Server {
             return Ok(Ok(()));
         }
         let n = Name::parse(&p.name, &Name::default());
-        Ok(self.chs.enter(&n, &self.port_items(p)))
+        let entered = self.chs.enter(&n, &self.port_items(p));
+        if self.state(Service::ExternalCommunication) == Some(Run::Started) {
+            self.ecs.stop_listening();
+            if let Some(me) = self.me.upgrade() {
+                crate::greeter::listen(&me);
+            }
+        }
+        Ok(entered)
     }
 
     /// What a port's Clearinghouse entry says.
@@ -1481,6 +1495,12 @@ impl Server {
         let r = if entered { self.chs.delete_object(&n).map(|_| ()) } else { Ok(()) };
         let _ = self.ecs.move_default_host(name, None);
         let _ = self.ecs.delete(name);
+        if self.state(Service::ExternalCommunication) == Some(Run::Started) {
+            self.ecs.stop_listening();
+            if let Some(me) = self.me.upgrade() {
+                crate::greeter::listen(&me);
+            }
+        }
         r
     }
 
@@ -1919,9 +1939,6 @@ impl Server {
         }
         let (name, number) = controller_name(controller);
         let host = self.ecs.any_host(&self.qualify(name)).ok().flatten().ok_or(Refusal::ControllerDoesNotExist)?;
-        if !self.ecs.emulating(host.family) {
-            return Err(Refusal::TransmissionMediumUnavailable);
-        }
         // Only an IBM 3270 host has a way out (its TN3270 server).
         if host.family != Family::Ibm3270 || host.address.is_empty() {
             return Err(Refusal::NoCommunicationHardware);

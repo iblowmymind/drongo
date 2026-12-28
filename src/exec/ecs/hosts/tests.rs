@@ -116,11 +116,8 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 
     let gw = srv.services_now().gateway.unwrap();
     let dev = |a| Gate::Device { controller: "Development".into(), address: a, link: Link::Bsc };
+    assert!(matches!(gw.open(dev(0), Caller::Unnamed("WS")), Err(Refusal::TransmissionMediumUnavailable)), "ECS not started");
     srv.start_service(Service::ExternalCommunication).unwrap();
-    assert!(matches!(gw.open(dev(0), Caller::Unnamed("WS")), Err(Refusal::TransmissionMediumUnavailable)), "emulation not started");
-    let out = run(&srv, "external communication service\rstart ibm 3270 emulation\radd ibm 3270 host\r");
-    assert!(out.contains("IBM 3270 Emulation is started."), "{out}");
-    assert!(!out.contains("Name:"), "hosts are not changed while emulation runs: {out}");
     assert!(matches!(gw.open(Gate::Device { controller: "Nowhere".into(), address: 0, link: Link::Bsc }, Caller::Unnamed("WS")), Err(Refusal::ControllerDoesNotExist)));
     assert!(matches!(gw.open(dev(2), Caller::Unnamed("WS")), Err(Refusal::TerminalAddressInvalid)));
 
@@ -154,11 +151,8 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     assert_eq!(named("Development#301B", 0x0501).unwrap_err(), Refusal::TerminalAddressInUse);
     assert_eq!(named("Development#301B", 0x0502).unwrap_err(), Refusal::TerminalAddressInvalid);
 
-    let out = run(&srv, "external communication service\rstop ibm 3270 emulation\ry\r");
-    assert!(out.contains("IBM 3270 Emulation is stopped."), "{out}");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
     while t.output.recv_timeout(Duration::from_secs(3)).is_ok() {}
-    // Hosts can be deleted once the last session has gone, which is just
-    // after its output ends.
     let gone = std::time::Instant::now() + Duration::from_secs(5);
     while srv.ecs.sessions(Family::Ibm3270).active() > 0 && std::time::Instant::now() < gone {
         std::thread::sleep(Duration::from_millis(5));
@@ -315,32 +309,6 @@ fn the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions(
 }
 
 #[test]
-fn the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped() {
-    let srv = server("quiesce");
-    let out = run(&srv, "external communication service\rstart nec 6300 emulation\rstop nec 6300 emulation\rn\r");
-    assert!(out.contains("Start NEC 6300 Emulation\n"), "{out}");
-    // No users on: quiescing is said all the same, then the stop.
-    assert!(out.contains("NEC 6300 Emulation is quiescing.\nStop NEC 6300 Emulation\n"), "{out}");
-    assert!(!out.contains("is started") && !out.contains("is stopped"), "{out}");
-
-    // A user on and No to disconnecting: quiescing until the user is off;
-    // only Stop is offered meanwhile, and Yes then disconnects.
-    run(&srv, "external communication service\rstart nec 6300 emulation\r");
-    let sessions = srv.ecs.sessions(Family::Nec6300);
-    let user = sessions.take("Tokyo:Drongo:Xerox", 0, "WS", 0).unwrap();
-    let out = run(&srv, "external communication service\rstop nec 6300 emulation\rn\r");
-    assert!(out.contains("NEC 6300 Emulation is quiescing.\n") && !out.contains("Stop NEC 6300 Emulation\n"), "{out}");
-    let out = run(&srv, "external communication service\rstart nec 6300 emulation\radd nec 6300 host\r");
-    assert!(!out.contains("Start NEC 6300 Emulation\n") && !out.contains("Name:"), "{out}");
-    let out = run(&srv, "external communication service\rstop nec 6300 emulation\ry\r");
-    assert!(out.contains("Stop NEC 6300 Emulation\n"), "{out}");
-    assert!(user.load(std::sync::atomic::Ordering::Relaxed), "the user is disconnected");
-    sessions.give_back("Tokyo:Drongo:Xerox", 0, 0);
-    let out = run(&srv, "external communication service\rstart nec 6300 emulation\r");
-    assert!(out.contains("Start NEC 6300 Emulation\n"), "{out}");
-}
-
-#[test]
 fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified() {
     let srv = server("fujich");
     srv.stop_service(Service::ExternalCommunication).unwrap();
@@ -469,7 +437,7 @@ fn a_line_and_a_terminal_with_an_access_group_are_only_for_its_members() {
     let host = hosts::Host { family: Family::Ibm3270, name: n("Dev").to_string(), description: String::new(), port: n("Vax").to_string(), phone: String::new(), controllers: vec![controller], address: address.clone() };
     srv.ecs.put_host(None, &host).unwrap();
     srv.start_service(Service::ExternalCommunication).unwrap();
-    run(&srv, "external communication service\rstart ibm 3270 emulation\r");
+    let _ = srv.start_service(Service::ExternalCommunication);
 
     let gw = srv.services_now().gateway.unwrap();
     let (ann, bob) = (n("Ann").to_string(), n("Bob").to_string());

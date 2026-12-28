@@ -28,9 +28,6 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let host = l.local_addr().unwrap().to_string();
 
-    let out = run(&srv, "external communication service\radd rs232c port\r");
-    assert!(!out.contains("Enter RS-232-C port name"), "{out}");
-
     srv.stop_service(Service::ExternalCommunication).unwrap();
     // Name, line 2, use 1, description, 8 bits, one stop bit, no parity, no
     // dialer, XOn/XOff, full duplex, 9600, no access control, host, Telnet,

@@ -3,13 +3,9 @@
 ## The page
 
 external-communication-title = External Communication Service
-external-communication-tab-ports = Ports
-external-communication-tab-ibm3270 = IBM 3270 Hosts
 external-communication-add-port = Add Port…
 external-communication-add-host = Add IBM 3270 Host…
 external-communication-tcp-entry = TCP-IP Services…
-external-communication-stop-to-change = Stop the service to change ports
-external-communication-stop-emulation-to-change = Stop IBM 3270 Emulation to change hosts
 external-communication-status = { $count ->
     [one] { $count } port
    *[other] { $count } ports
@@ -17,11 +13,12 @@ external-communication-status = { $count ->
 external-communication-status-hosts = { $count ->
     [one] { $count } IBM 3270 host
    *[other] { $count } IBM 3270 hosts
-}
+}, { $used } in use
 
 ## The ports
 
 external-communication-col-line = Line
+external-communication-col-name = Name
 external-communication-col-port = Port
 external-communication-col-use = Use
 external-communication-col-settings = Settings
@@ -39,6 +36,14 @@ external-communication-line-settings = { $speed }, { $bits } bits, { $parity ->
 } parity
 external-communication-sync-settings-full = { $speed }, full duplex
 external-communication-sync-settings-half = { $speed }, half duplex
+external-communication-ibm3270-settings = { $speed }, { $devices ->
+    [one] { $devices } device
+   *[other] { $devices } devices
+}
+external-communication-ibm3270-settings-devices = { $devices ->
+    [one] { $devices } device
+   *[other] { $devices } devices
+}
 
 ## Add Port, and the chosen port
 
@@ -101,7 +106,6 @@ external-communication-terminal-type-invalid = Up to 40 ASCII characters, with n
 external-communication-add-ibm-host-checkbox = Also add IBM 3270 Host
 external-communication-row-ibm-host-name = Host name
 external-communication-row-tn3270-host = TN3270 host
-external-communication-row-linked-hosts = 3270 Hosts
 external-communication-add-button = Add
 external-communication-saved-port = Saved port { $name }
 
@@ -122,32 +126,20 @@ external-communication-tcp-deleted = Deleted TCP-IP Services entry
 
 ## IBM 3270 Hosts
 
-external-communication-emulation-start = Start
-external-communication-emulation-stop = Stop
-external-communication-emulation-started = Started IBM 3270 Emulation
-external-communication-emulation-stopped = Stopped IBM 3270 Emulation
-external-communication-emulation-stop-title = Stop IBM 3270 Emulation
-external-communication-emulation-stop-text = Disconnect active 3270 sessions while stopping IBM 3270 Emulation?
-external-communication-state-started = Started
-external-communication-state-quiescing = Quiescing
-external-communication-state-stopped = Stopped
-external-communication-sessions = { $count ->
-    [one] { $count } active session
-   *[other] { $count } active sessions
-}
-external-communication-col-link = Link
-external-communication-col-tn3270 = TN3270 Host
-external-communication-col-devices = Devices
-external-communication-col-default = Default
+external-communication-section-host = IBM 3270 Host
+external-communication-section-port = RS-232-C Port
 external-communication-link-bsc = BSC
 external-communication-link-sna = SDLC/SNA
-external-communication-default-yes = Default
 external-communication-row-default = Default host
 external-communication-default-checkbox = Default for this port
 external-communication-row-controller = Controller
 external-communication-row-devices = Devices
 external-communication-row-buffer = Buffer
 external-communication-row-language = Language
+external-communication-row-xid = XID
+external-communication-xid-hint = 5 hex digits
+external-communication-row-phone = Phone
+external-communication-row-shared-with = Shared with
 external-communication-new-bsc-port = New BSC port
 external-communication-new-sna-port = New SNA port
 external-communication-add-host-title = Add IBM 3270 Host
@@ -155,5 +147,5 @@ external-communication-saved-host = Saved IBM 3270 host { $name }
 external-communication-delete-host-ask = Delete Host…
 external-communication-delete-host = Delete IBM 3270 Host
 external-communication-delete-host-text = Delete the IBM 3270 host { $name }?
+external-communication-delete-host-and-port-text = Delete the IBM 3270 host { $name } and its port { $port }?
 external-communication-deleted-host = Deleted IBM 3270 host { $name }
-external-communication-no-hosts = No IBM 3270 hosts configured.

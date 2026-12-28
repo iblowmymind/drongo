@@ -276,17 +276,15 @@ pub static METHODS: &[Method] = &[
     did("webClient.font.add", Scope::Admin, told::INSTALL, "web client fonts: {fonts} fonts, {dictionaries} dictionaries, {icons} icons", "Install every screen font, dictionary and icon in a file: one of them, or a floppy, disc or archive they shipped on {data (base64), at?, size? (of the whole, when it comes in parts, each after the one before)} -> {fonts, dictionaries, icons, known}, or null while parts are missing.", web_client::font_add),
     did("webClient.font.delete", Scope::Admin, told::DELETE, "web client font {name}", "Delete a screen font, a dictionary or a file of icons {name}.", web_client::font_delete),
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
-    did("ecs.port.put", Scope::Admin, told::CHANGE, "port {port.name}", "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
-    did("ecs.port.delete", Scope::Admin, told::DELETE, "port {name}", "Delete a port while the service is stopped {name}.", ecs_port_delete),
+    did("ecs.port.put", Scope::Admin, told::CHANGE, "port {port.name}", "Add or change a port {port, was?}.", ecs_port_put),
+    did("ecs.port.delete", Scope::Admin, told::DELETE, "port {name}", "Delete a port {name}.", ecs_port_delete),
     m("ecs.tcp", Scope::Read, "The TCP-IP Services entry {name, description}, or null.", ecs_tcp),
-    did("ecs.tcp.put", Scope::Admin, told::CHANGE, "TCP-IP Services {name}", "Set the TCP-IP Services entry while the service is stopped {name, description}.", ecs_tcp_put),
-    did("ecs.tcp.delete", Scope::Admin, told::DELETE, "TCP-IP Services", "Delete the TCP-IP Services entry while the service is stopped.", ecs_tcp_delete),
-    m("ecs.hosts", Scope::Read, "The emulated hosts of every family, with their controllers, default ports and whether each family's emulation runs.", ecs_hosts),
-    did("ecs.host.put", Scope::Admin, told::CHANGE, "emulated host {host.name}", "Add or change an emulated host while its family's emulation is stopped {host, was?}.", ecs_host_put),
-    did("ecs.host.delete", Scope::Admin, told::DELETE, "emulated host {name}", "Delete an emulated host while its family's emulation is stopped {name}.", ecs_host_delete),
-    did("ecs.host.default", Scope::Admin, told::CHANGE, "default host of {port}", "Assign a port's default host for a family while its emulation is stopped {port, host, family?}.", ecs_host_default),
-    did("ecs.emulation.start", Scope::Operate, told::START, "{family} emulation", "Start a host family's emulation while the service runs {family?}.", ecs_emulation_start),
-    did("ecs.emulation.stop", Scope::Operate, told::STOP, "{family} emulation", "Stop a host family's emulation {family?, disconnect?}.", ecs_emulation_stop),
+    did("ecs.tcp.put", Scope::Admin, told::CHANGE, "TCP-IP Services {name}", "Set the TCP-IP Services entry {name, description}.", ecs_tcp_put),
+    did("ecs.tcp.delete", Scope::Admin, told::DELETE, "TCP-IP Services", "Delete the TCP-IP Services entry.", ecs_tcp_delete),
+    m("ecs.hosts", Scope::Read, "The emulated hosts of every family, with their controllers, default ports and whether the service runs.", ecs_hosts),
+    did("ecs.host.put", Scope::Admin, told::CHANGE, "emulated host {host.name}", "Add or change an emulated host {host, was?}.", ecs_host_put),
+    did("ecs.host.delete", Scope::Admin, told::DELETE, "emulated host {name}", "Delete an emulated host {name}.", ecs_host_delete),
+    did("ecs.host.default", Scope::Admin, told::CHANGE, "default host of {port}", "Assign a port's default host for a family {port, host, family?}.", ecs_host_default),
     m("irs.circuits", Scope::Read, "Internetwork Routing Service circuits, their state and traffic.", irs_circuits),
     m("irs.routes", Scope::Read, "Networks reached through circuits.", irs_routes),
     did("irs.circuit.put", Scope::Admin, told::CHANGE, "circuit {circuit.description}", "Add or change a stopped circuit {circuit: {id?, description, kind, autostart, speed, fullDuplex, line, phones, clusternet}}.", irs_circuit_put),
@@ -965,18 +963,8 @@ fn host_family(name: Option<&str>) -> Result<crate::ecs::hosts::Family, Fault> {
     }
 }
 
-fn emulation_stopped(c: &Call, f: crate::ecs::hosts::Family) -> Result<(), Fault> {
-    if c.server.state(Service::ExternalCommunication) == Some(Run::Started)
-        && (c.server.ecs.emulating(f) || c.server.ecs.sessions(f).active() > 0)
-    {
-        return Err(refused(format!("Stop {} Emulation before changing its hosts.", f.name())));
-    }
-    Ok(())
-}
-
 fn make_backing_port(c: &Call, host_name: &str, link: &str) -> Result<crate::ecs::Port, Fault> {
     use crate::ecs::{Port, BSC, LAST_LOCAL_LINE, SNA};
-    ecs_stopped(c)?;
     let usage = if link.eq_ignore_ascii_case("SNA") {
         SNA
     } else if link.eq_ignore_ascii_case("BSC") {
@@ -1069,11 +1057,12 @@ fn controllers_from_json(v: &Value, f: crate::ecs::hosts::Family, bsc: bool) -> 
 
 fn ecs_hosts(c: &Call) -> Result<Value, Fault> {
     use crate::ecs::hosts::Family;
+    let emulating = c.server.state(Service::ExternalCommunication) == Some(Run::Started);
     let mut families = Vec::new();
     for f in Family::ALL {
         let hosts = c.server.ecs.hosts(f).map_err(|e| refused(e.to_string()))?;
         let hosts: Vec<Value> = hosts.iter().map(|h| host_json(c.server, h)).collect();
-        families.push(json!({"family": f.name(), "emulating": c.server.ecs.emulating(f), "sessions": c.server.ecs.sessions(f).active(), "hosts": hosts}));
+        families.push(json!({"family": f.name(), "emulating": emulating, "sessions": c.server.ecs.sessions(f).active(), "hosts": hosts}));
     }
     Ok(Value::Array(families))
 }
@@ -1094,10 +1083,6 @@ fn ecs_host_put(c: &Call) -> Result<Value, Fault> {
         Some(n) => host_family(Some(n))?,
         None => base.family,
     };
-    emulation_stopped(c, f)?;
-    if was.is_some() {
-        emulation_stopped(c, base.family)?;
-    }
     let name = match text("name")? {
         Some(n) => c.server.qualify(n.trim()),
         None => base.name.clone(),
@@ -1160,42 +1145,18 @@ fn ecs_host_put(c: &Call) -> Result<Value, Fault> {
 fn ecs_host_delete(c: &Call) -> Result<Value, Fault> {
     let n = c.name("name")?.to_string();
     let h = c.server.ecs.any_host(&n).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No host {n}.")))?;
-    emulation_stopped(c, h.family)?;
     c.server.delete_host(&h.name).map_err(|e| ch(&e))?;
     Ok(Value::Null)
 }
 
 fn ecs_host_default(c: &Call) -> Result<Value, Fault> {
     let f = host_family(c.params.get("family").and_then(Value::as_str))?;
-    emulation_stopped(c, f)?;
     let port = c.name("port")?.to_string();
     let host = c.name("host")?.to_string();
     let p = c.server.ecs.port(&port).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No port {port}.")))?;
     let h = c.server.ecs.host(f, &host).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No {} Host {host}.", f.name())))?;
     c.server.ecs.set_default_host(&p.name, f, &h.name).map_err(|e| refused(e.to_string()))?;
     Ok(host_json(c.server, &h))
-}
-
-fn ecs_emulation_start(c: &Call) -> Result<Value, Fault> {
-    let f = host_family(c.params.get("family").and_then(Value::as_str))?;
-    if c.server.state(Service::ExternalCommunication) != Some(Run::Started) {
-        return Err(refused("Start External Communication Service first."));
-    }
-    if c.server.ecs.sessions(f).active() > 0 && !c.server.ecs.emulating(f) {
-        return Err(refused(format!("{} Emulation is quiescing.", f.name())));
-    }
-    c.server.ecs.set_emulating(f, true).map_err(|e| refused(e.to_string()))?;
-    Ok(json!({"family": f.name(), "emulating": true, "sessions": c.server.ecs.sessions(f).active()}))
-}
-
-fn ecs_emulation_stop(c: &Call) -> Result<Value, Fault> {
-    let f = host_family(c.params.get("family").and_then(Value::as_str))?;
-    let disconnect = c.params.get("disconnect").and_then(Value::as_bool).unwrap_or(false);
-    c.server.ecs.set_emulating(f, false).map_err(|e| refused(e.to_string()))?;
-    if disconnect {
-        c.server.ecs.sessions(f).stop();
-    }
-    Ok(json!({"family": f.name(), "emulating": false, "sessions": c.server.ecs.sessions(f).active()}))
 }
 
 fn ecs_ports(c: &Call) -> Result<Value, Fault> {
@@ -1275,15 +1236,7 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
     Ok(p)
 }
 
-fn ecs_stopped(c: &Call) -> Result<(), Fault> {
-    if c.server.state(Service::ExternalCommunication) == Some(Run::Started) {
-        return Err(refused("Can't change configuration data file while External Communication Service is running."));
-    }
-    Ok(())
-}
-
 fn ecs_port_put(c: &Call) -> Result<Value, Fault> {
-    ecs_stopped(c)?;
     let v = c.params.get("port").and_then(Value::as_object).ok_or_else(|| bad("\"port\" (an object) is required"))?;
     let was = match c.params.get("was") {
         None | Some(Value::Null) => None,
@@ -1310,7 +1263,6 @@ fn ecs_port_put(c: &Call) -> Result<Value, Fault> {
 }
 
 fn ecs_port_delete(c: &Call) -> Result<Value, Fault> {
-    ecs_stopped(c)?;
     let n = c.name("name")?.to_string();
     if c.server.ecs.port(&n).map_err(|e| refused(e.to_string()))?.is_none() {
         return Err(refused(format!("No port {n}.")));
@@ -1328,14 +1280,12 @@ fn ecs_tcp(c: &Call) -> Result<Value, Fault> {
 }
 
 fn ecs_tcp_put(c: &Call) -> Result<Value, Fault> {
-    ecs_stopped(c)?;
     let e = crate::ecs::tcp::Entry { name: c.name("name")?.to_string(), description: c.text_or("description", "")?.trim().to_string() };
     c.server.put_tcp_entry(&e).map_err(refused)?;
     Ok(tcp_json(&e))
 }
 
 fn ecs_tcp_delete(c: &Call) -> Result<Value, Fault> {
-    ecs_stopped(c)?;
     c.server.delete_tcp_entry().map_err(refused)?;
     Ok(Value::Null)
 }
