@@ -19,17 +19,23 @@ pub(crate) fn port(name: &str, line: u16, host: &str) -> Port {
         host: host.into(),
         protocol: Protocol::Automatic,
         terminal_type: String::new(),
+        ssh_user: String::new(),
+        ssh_key: String::new(),
         dial_in: String::new(),
         nrzi: false,
         idle_flags: false,
     }
 }
 
+fn test_sealer() -> Arc<crate::prefix::Sealer> {
+    Arc::new(crate::prefix::Sealer::from_key([7; 32]))
+}
+
 #[test]
 fn ports_are_kept_by_name_and_line_and_a_line_is_had_once() {
     let d = std::env::temp_dir().join(format!("drongo-ecs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    let ports = Ports::open(&d).unwrap();
+    let ports = Ports::open(&d, test_sealer()).unwrap();
     ports.put(None, &port("Vax:Drongo:Xerox", 1, "localhost:23")).unwrap();
     assert!(ports.line_taken(1, None).unwrap());
     assert!(!ports.line_taken(1, Some("vax:drongo:xerox")).unwrap());
@@ -81,11 +87,11 @@ fn a_bridged_session_reaches_its_host_and_telnet_options_are_answered_not_shown(
 fn a_port_kept_before_there_were_protocols_is_automatic() {
     let d = std::env::temp_dir().join(format!("drongo-ecs-before-protocols-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    let ports = Ports::open(&d).unwrap();
+    let ports = Ports::open(&d, test_sealer()).unwrap();
     ports.put(None, &port("Vax:Drongo:Xerox", 1, "localhost:23")).unwrap();
-    ports.db.lock().execute_batch("ALTER TABLE ports DROP COLUMN protocol; ALTER TABLE ports DROP COLUMN terminal_type;").unwrap();
+    ports.db.lock().execute_batch("ALTER TABLE ports DROP COLUMN protocol; ALTER TABLE ports DROP COLUMN terminal_type; ALTER TABLE ports DROP COLUMN ssh_user; ALTER TABLE ports DROP COLUMN ssh_key;").unwrap();
     drop(ports);
-    assert_eq!(Ports::open(&d).unwrap().ports().unwrap(), [port("Vax:Drongo:Xerox", 1, "localhost:23")]);
+    assert_eq!(Ports::open(&d, test_sealer()).unwrap().ports().unwrap(), [port("Vax:Drongo:Xerox", 1, "localhost:23")]);
     let _ = std::fs::remove_dir_all(&d);
 }
 

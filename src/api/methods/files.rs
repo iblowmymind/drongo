@@ -33,14 +33,29 @@ struct Drawer {
     drawer: String,
 }
 
-fn open(c: &Call) -> Result<(Drawer, Vec<String>), Fault> {
-    open_at(c, &c.name("volume")?.to_string(), c.text("path")?, "path")
+/// Path segments from parameter `key`: accepts either a JSON array of
+/// segment strings (preserving `/` inside names) or a slash-separated string.
+pub(super) fn path_parts(c: &Call, key: &str, required: bool) -> Result<Vec<String>, Fault> {
+    match c.params.get(key) {
+        None | Some(Value::Null) if !required => Ok(Vec::new()),
+        None | Some(Value::Null) => Err(bad(format!("\"{key}\" is required"))),
+        Some(Value::String(s)) => Ok(s.split('/').filter(|p| !p.is_empty()).map(str::to_string).collect()),
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|v| v.as_str().filter(|s| !s.is_empty()).map(str::to_string).ok_or_else(|| bad(format!("\"{key}\" must be an array of non-empty strings"))))
+            .collect(),
+        Some(_) => Err(bad(format!("\"{key}\" must be a string or an array of strings"))),
+    }
 }
 
-/// The drawer `path` (the parameter `key`) starts with, and the rest of it.
-fn open_at(c: &Call, volume: &str, path: &str, key: &str) -> Result<(Drawer, Vec<String>), Fault> {
+fn open(c: &Call) -> Result<(Drawer, Vec<String>), Fault> {
+    open_at(c, &c.name("volume")?.to_string(), path_parts(c, "path", true)?, "path")
+}
+
+/// The drawer `parts` (from parameter `key`) starts with, and the rest of it.
+fn open_at(c: &Call, volume: &str, parts: Vec<String>, key: &str) -> Result<(Drawer, Vec<String>), Fault> {
     let volume = volume.to_string();
-    let mut parts = path.split('/').filter(|p| !p.is_empty()).map(str::to_string);
+    let mut parts = parts.into_iter();
     let drawer = parts.next().ok_or_else(|| bad(format!("\"{key}\" must start with a file drawer")))?;
     let d = c.server.fs.drawer(&volume, &drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("There is no file drawer {drawer}.")))?;
     let tree = Tree::new(vec![Share { server: volume.clone(), volume: d.name.clone(), dir: c.server.fs.drawer_dir(&volume, &d.name) }]);
@@ -52,9 +67,20 @@ fn versioned(part: &str) -> (&str, Option<u16>) {
     crate::xns::filing::tree::split_version(part)
 }
 
+fn display_name(bytes: &[u8]) -> String {
+    crate::client::letters::file_name(bytes)
+}
+
 pub(super) fn find(t: &Tree, dir: &Node, part: &str) -> Option<Child> {
+    let children = t.children(dir);
+    if let Some(exact) = children.iter().find(|c| c.host == part) {
+        return Some(exact.clone());
+    }
     let (name, version) = versioned(part);
-    let same = t.children(dir).into_iter().filter(|c| c.name().eq_ignore_ascii_case(name.as_bytes()));
+    let same = children.into_iter().filter(|c| {
+        let raw = c.name();
+        raw.eq_ignore_ascii_case(name.as_bytes()) || display_name(&raw).eq_ignore_ascii_case(name)
+    });
     match version {
         Some(v) => same.into_iter().find(|c| c.version() == v),
         None => same.max_by_key(Child::version),
@@ -73,7 +99,7 @@ fn walk_from(tree: &Tree, share: usize, parts: &[String]) -> Result<(Node, Optio
     let mut last = None;
     for p in parts {
         if !tree.is_dir(&node) {
-            return Err(refused(format!("{} is not a folder.", last.as_ref().map_or_else(String::new, |c: &Child| String::from_utf8_lossy(&c.name()).into_owned()))));
+            return Err(refused(format!("{} is not a folder.", last.as_ref().map_or_else(String::new, |c: &Child| display_name(&c.name())))));
         }
         let c = find(tree, &node, p).ok_or_else(|| refused(format!("There is no file {p}.")))?;
         node = tree.child_node(&node, &c.host).ok_or_else(|| refused(format!("There is no file {p}.")))?;
@@ -108,7 +134,7 @@ fn since_1970(c: &Call, t: u32) -> i64 {
 pub(super) fn incomplete_files(c: &Call, dir: &std::path::Path) -> Vec<Value> {
     let row = |(number, h): (u32, crate::floppy::parts::Head)| {
         json!({
-            "name": String::from_utf8_lossy(&h.file.name), "isDirectory": false, "size": u64::from(h.pages()) * crate::floppy::PAGE as u64,
+            "name": display_name(&h.file.name), "isDirectory": false, "size": u64::from(h.pages()) * crate::floppy::PAGE as u64,
             "type": h.file.file_type, "createdOn": since_1970(c, h.file.created), "modifiedOn": since_1970(c, h.written),
             "incomplete": {"number": number, "runs": h.runs, "pages": h.size.pages, "lastPart": h.size.last_part},
         })
@@ -174,7 +200,7 @@ fn item(t: &Tree, node: &Node, c: &Child, budget: &mut usize, depth: usize) -> R
     } else {
         let size = usize::try_from(c.size).unwrap_or(usize::MAX);
         *budget = budget.checked_sub(size).ok_or_else(|| refused(format!("That is more than {} MB to copy at once.", MAX_PAYLOAD >> 20)))?;
-        it.data = std::fs::read(&c.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&it.name))))?;
+        it.data = std::fs::read(&c.path).map_err(|e| refused(format!("Cannot read {}: {e}", display_name(&it.name))))?;
     }
     Ok(it)
 }
@@ -187,7 +213,7 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
     if let Some((_, dir, number)) = incomplete_file(c, &d, &parts)? {
         let held = incomplete::read(&dir, number).ok_or_else(|| refused("That incomplete file is no longer there."))?;
-        let name = String::from_utf8_lossy(&held.file.name).into_owned();
+        let name = display_name(&held.file.name);
         let data = held.encode();
         if data.len() > MAX_PAYLOAD {
             return Err(refused(format!("{name} is more than {} MB.", MAX_PAYLOAD >> 20)));
@@ -196,7 +222,7 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
     }
     let (node, entry) = walk(&d, &parts)?;
     let entry = entry.ok_or_else(|| refused("Pick a file or folder inside the drawer."))?;
-    let name = String::from_utf8_lossy(&entry.name()).into_owned();
+    let name = display_name(&entry.name());
     if format != Format::Pcfa {
         if entry.is_dir {
             return Err(refused(format!("{name} is a folder; fetch it as a PC File Access file.")));
@@ -232,7 +258,7 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
             if entry.size > MAX_PAYLOAD as u64 {
                 return Err(not(Problem::TooLarge));
             }
-            std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", String::from_utf8_lossy(&entry.name()))))
+            std::fs::read(&entry.path).map_err(|e| refused(format!("Cannot read {}: {e}", display_name(&entry.name()))))
         };
         let contents = |entry: &Child| Ok::<_, Fault>(Contents::of(entry.meta.file_type.unwrap_or(fa::T_UNSPECIFIED), read(entry)?, Beside::read(|number| entry.meta.extra.get(&number).cloned())));
         match (entry.meta.file_type, parts.split_last()) {
@@ -243,7 +269,7 @@ pub fn fs_file_preview(c: &Call) -> Result<Value, Fault> {
             }
             _ if entry.is_dir => {
                 let all = d.tree.children(&node).into_iter().filter(|e| !e.is_dir);
-                let all = all.map(|e| (e.position().map(<[u16]>::to_vec), String::from_utf8_lossy(&e.name()).into_owned(), e.version(), e)).collect();
+                let all = all.map(|e| (e.position().map(<[u16]>::to_vec), display_name(&e.name()), e.version(), e)).collect();
                 let all = preview::chapters(all);
                 if all.iter().map(|e| e.size).sum::<u64>() > MAX_PAYLOAD as u64 {
                     return Err(not(Problem::TooLarge));
@@ -294,9 +320,9 @@ fn folder(d: &Drawer, parts: &[String]) -> Result<Node, Fault> {
     if d.tree.is_dir(&dir) { Ok(dir) } else { Err(refused("Files can only be put in a drawer or a folder.")) }
 }
 
-/// Store `it` in the folder at `parts`; the stored file's name, version
-/// and size, read back from the volume.
-fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, u16, u64), Fault> {
+/// Store `it` in the folder at `parts`; the stored file's display name,
+/// host key, version and size, read back from the volume.
+fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, String, u16, u64), Fault> {
     if it.name.is_empty() || it.name.len() > pcfa::MAX_NAME {
         return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
     }
@@ -304,17 +330,17 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>
     let server = Name::parse(&c.server.name(), &Name::default());
     let fallback: User = [server.organization.clone(), server.domain.clone(), server.object.clone()];
     let over: Vec<Attribute> = version.into_iter().map(|v| Attribute { kind: fa::VERSION, value: vec![v] }).collect();
-    let (version, size) = store_serialized(c, d, &dir, &over, &serial::write(it, &fallback))?;
-    Ok((String::from_utf8_lossy(&it.name).into_owned(), version, size))
+    let (key, version, size) = store_serialized(c, d, &dir, &over, &serial::write(it, &fallback))?;
+    Ok((display_name(&it.name), key, version, size))
 }
 
 /// Store a serialized file in `dir`, `over` in place of its own attributes:
-/// its version and size.
-fn store_serialized(c: &Call, d: &Drawer, dir: &Node, over: &[Attribute], data: &[u8]) -> Result<(u16, u64), Fault> {
+/// its host key, version and size.
+fn store_serialized(c: &Call, d: &Drawer, dir: &Node, over: &[Attribute], data: &[u8]) -> Result<(String, u16, u64), Fault> {
     let filing = crate::exec::remote::filing_over(c.server, Tree::new(d.tree.shares.clone()));
     let node = serial::deserialize(&filing, dir, over, data, 0).map_err(|e| refused(store_failure(&e)))?;
     let size = d.tree.path(&node).and_then(|p| p.metadata().ok()).filter(|m| m.is_file()).map_or(0, |m| m.len());
-    Ok((version_of(&node), size))
+    Ok((host_of(&node), version_of(&node), size))
 }
 
 /// Store the parts of a file that a floppy holds.  They join those the
@@ -322,7 +348,7 @@ fn store_serialized(c: &Call, d: &Drawer, dir: &Node, over: &[Attribute], data: 
 /// attributes the floppies kept, and until then only the manager sees it.
 fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Value, Fault> {
     let sent = Parts::decode(data).ok_or_else(|| refused("That is no part of a file from a floppy, or it is damaged."))?;
-    let name = String::from_utf8_lossy(&sent.file.name).into_owned();
+    let name = display_name(&sent.file.name);
     let version = version(c)?;
     let dir = folder(d, parts)?;
     let host = d.tree.path(&dir).ok_or_else(|| refused("The folder is no longer there."))?;
@@ -338,18 +364,26 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Va
         return Ok(json!({"name": name, "incomplete": number}));
     };
     let item = whole.map_err(|_| refused(format!("The parts of {name} do not fit together; one is of another edition of the file.")))?;
-    let (version, size) = match all.file.contents() {
+    let (key, version, size) = match all.file.contents() {
         PartContents::Serialized => {
             let mut over = vec![Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(all.written) }];
             over.extend(version.map(|v| Attribute { kind: fa::VERSION, value: vec![v] }));
             store_serialized(c, d, &dir, &over, &all.whole().unwrap_or_default())?
         }
-        PartContents::Plain => store(c, d, parts, &item, version).map(|(_, version, size)| (version, size))?,
+        PartContents::Plain => store(c, d, parts, &item, version).map(|(_, key, version, size)| (key, version, size))?,
     };
     if let Some(n) = number {
         std::fs::remove_file(incomplete::path(&host, n)).map_err(|e| refused(format!("Cannot delete the incomplete {name}: {e}")))?;
     }
-    Ok(json!({"name": name, "version": version, "items": count(&item), "size": size}))
+    Ok(json!({"key": key, "name": name, "version": version, "items": count(&item), "size": size}))
+}
+
+/// The host file name (key) of the file at `node`.
+fn host_of(node: &Node) -> String {
+    match node {
+        Node::In { rel, .. } => rel.file_name().map_or_else(String::new, |h| h.to_string_lossy().into_owned()),
+        Node::Root(_) => String::new(),
+    }
 }
 
 /// The version of the file at `node`.
@@ -409,8 +443,8 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     }
     let version = version(c)?;
     let items = count(&it);
-    let (name, version, size) = store(c, &d, &parts, &it, version)?;
-    Ok(json!({"name": name, "version": version, "items": items, "size": size}))
+    let (name, key, version, size) = store(c, &d, &parts, &it, version)?;
+    Ok(json!({"key": key, "name": name, "version": version, "items": items, "size": size}))
 }
 
 /// fs.folder.add {volume, path, name}: a new folder in the folder at path.
@@ -418,8 +452,8 @@ pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
     let now = c.server.file_time();
     let it = Item { name: c.text("name")?.as_bytes().to_vec(), file_type: fa::T_DIRECTORY, is_dir: true, created: now, modified: now, ..Item::default() };
-    let (name, version, _) = store(c, &d, &parts, &it, None)?;
-    Ok(json!({"name": name, "version": version}))
+    let (name, key, version, _) = store(c, &d, &parts, &it, None)?;
+    Ok(json!({"key": key, "name": name, "version": version}))
 }
 
 // --- changing ---
@@ -463,7 +497,7 @@ pub fn fs_file_attributes_set(c: &Call) -> Result<Value, Fault> {
         attrs.push(Attribute { kind: fa::NAME, value: fa::string_value(&name) });
         attrs.push(Attribute { kind: fa::VERSION, value: vec![version] });
         node = crate::exec::remote::filing_over(c.server, d.tree.clone()).relocate(&node, &parent, &attrs, Relocation::Rename, 0).map_err(|e| match e {
-            Fail::Insertion(_) => refused(format!("{}, version {version}, already exists in that folder.", String::from_utf8_lossy(&name))),
+            Fail::Insertion(_) => refused(format!("{}, version {version}, already exists in that folder.", display_name(&name))),
             other => refused(store_failure(&other)),
         })?;
     }
@@ -489,7 +523,7 @@ pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
     let entry = entry.ok_or_else(|| refused("A drawer is deleted with fs.drawer.delete."))?;
     let _held = d.tree.hold_meta(&node);
     let gone = if entry.is_dir { std::fs::remove_dir_all(&entry.path) } else { std::fs::remove_file(&entry.path) };
-    gone.map_err(|e| refused(format!("Cannot delete {}: {e}", String::from_utf8_lossy(&entry.name()))))?;
+    gone.map_err(|e| refused(format!("Cannot delete {}: {e}", display_name(&entry.name()))))?;
     d.tree.set_meta(&node, Meta::default()).map_err(|e| refused(e.to_string()))?;
     Ok(Value::Null)
 }
@@ -514,7 +548,7 @@ fn relocate(c: &Call, how: Relocation) -> Result<Value, Fault> {
     let (src, parts) = open(c)?;
     let entry = walk(&src, &parts)?.1.ok_or_else(|| refused(format!("A file drawer cannot be {done}.")))?;
     let to_volume = if c.params.get("toVolume").is_none_or(Value::is_null) { src.volume.clone() } else { c.name("toVolume")?.to_string() };
-    let (dst, to_parts) = open_at(c, &to_volume, c.text("toPath")?, "toPath")?;
+    let (dst, to_parts) = open_at(c, &to_volume, path_parts(c, "toPath", true)?, "toPath")?;
     // Both drawers in one tree (one drawer once, so that a folder is
     // recognised inside itself).
     let mut shares = src.tree.shares.clone();
@@ -526,12 +560,12 @@ fn relocate(c: &Call, how: Relocation) -> Result<Value, Fault> {
     let (node, _) = walk_from(&tree, 0, &parts)?;
     let (into, _) = walk_from(&tree, usize::from(!same_drawer), &to_parts)?;
     let name = entry.name();
-    let shown = String::from_utf8_lossy(&name).into_owned();
+    let shown = display_name(&name);
     if !tree.is_dir(&into) {
         return Err(refused(format!("Files can only be {done} into a drawer or a folder.")));
     }
     if how == Relocation::Move && tree.parent(&node).as_ref() == Some(&into) {
-        return Ok(json!({"name": shown, "version": entry.version()}));
+        return Ok(json!({"key": entry.host, "name": shown, "version": entry.version()}));
     }
     let _held = tree.hold(&[&into, &tree.parent(&node).unwrap_or_else(|| into.clone())]);
     let mut keep = unchanged(&entry);
@@ -542,5 +576,5 @@ fn relocate(c: &Call, how: Relocation) -> Result<Value, Fault> {
         Fail::Insertion(InsertionProblem::LoopInHierarchy) => refused(format!("A folder cannot be {done} into itself.")),
         other => refused(store_failure(&other)),
     })?;
-    Ok(json!({"name": shown, "version": version_of(&made)}))
+    Ok(json!({"key": host_of(&made), "name": shown, "version": version_of(&made)}))
 }

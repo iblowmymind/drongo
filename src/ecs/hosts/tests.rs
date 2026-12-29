@@ -7,7 +7,7 @@ fn host(name: &str, port: &str, controllers: Vec<Controller>) -> Host {
 fn ports(tag: &str) -> Ports {
     let d = std::env::temp_dir().join(format!("drongo-hosts-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    Ports::open(&d).unwrap()
+    Ports::open(&d, Arc::new(crate::prefix::Sealer::from_key([7; 32]))).unwrap()
 }
 
 #[test]

@@ -80,7 +80,10 @@ pub fn read(string: &str) -> String {
             0x09 | 0x20..=0x7E => char::from(c as u8),
             _ => {
                 let first = u8::try_from(c).ok().and_then(|b| FIRST_SET.iter().find(|(x, _)| *x == b)).map(|(_, u)| *u);
-                first.or_else(|| OTHER_SETS.iter().find(|(x, _)| *x == c).map(|(_, u)| *u)).unwrap_or(char::REPLACEMENT_CHARACTER)
+                first
+                    .or_else(|| OTHER_SETS.iter().find(|(x, _)| *x == c).map(|(_, u)| *u))
+                    .or_else(|| xerox_documents::unicode::character(c))
+                    .unwrap_or(char::REPLACEMENT_CHARACTER)
             }
         });
     }
@@ -120,9 +123,12 @@ mod tests {
     #[test]
     fn a_character_no_workstation_has_is_named_and_one_not_known_is_seen_to_be_missing() {
         assert_eq!(typed("Lunch? 🍕 or 🍜 🍕").unwrap_err(), "🍕🍜");
-        assert_eq!(read("a\u{FF}\u{26}\u{41}"), "a\u{FFFD}");
+        assert_eq!(read("a\u{FF}\u{26}\u{41}"), "aΑ");
+        assert_eq!(read("a\u{FF}\u{FE}\u{9F}"), "a\u{FFFD}");
         // The accented letter of a font's set.
         assert_eq!(read("Caf\u{FF}\u{F1}\u{B1}"), "Café");
+        // Quick Art star (XCCS 0x217A) surrounding ASCII after returning to set 0.
+        assert_eq!(file_name(b"\xff!zz\xff\x00XPI 1\xff!zz"), "★★XPI 1★★");
     }
 
     #[test]

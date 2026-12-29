@@ -313,7 +313,7 @@ impl Server {
             let spool = crate::print::spooler::Spooler::open(&prefix.path("print"), prefix.sealer.clone())?;
             let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
             let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
-            let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
+            let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"), prefix.sealer.clone())?);
             let irs = crate::irs::Router::open(&prefix.path("irs"))?;
             let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
             let esr = Arc::new(crate::esr::Store::open(&prefix.path("esr"))?);

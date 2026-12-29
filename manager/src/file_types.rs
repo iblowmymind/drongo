@@ -326,6 +326,13 @@ pub const SUFFIXES: &[(&str, u64)] = &[
 
 /// The type of a GlobalView application: a folder that acts as a file.
 pub const APPLICATION: u64 = 4387;
+/// The type of a GlobalView system application: also a folder that acts as a file.
+pub const SYSTEM_APPLICATION: u64 = 4423;
+
+/// Whether a folder of this type is a GlobalView application shown as a file.
+pub fn is_application(t: u64) -> bool {
+    matches!(t, APPLICATION | SYSTEM_APPLICATION)
+}
 
 /// The types the desktop opens to show what is inside (ShowInsides).
 pub const CONTAINERS: &[u64] = &[1, 4355, 4416, 4417, 6277, 4444, 4534, 4386, 4551, 4552, 4553, 4398, 4368, 4473, 4535, 4547];

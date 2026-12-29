@@ -466,7 +466,9 @@ impl Files<'_> {
             return Err(Problem::TooLarge);
         }
         let item = pcfa::parse(file).map_err(|_| Problem::Damaged)?;
-        named(&letters::file_name(&item.name))?;
+        if item.name.is_empty() || item.name.len() > pcfa::MAX_NAME {
+            return Err(Problem::BadName);
+        }
         let me = self.client.user();
         let made = self.local.deserialize(&dir, &[], &serial::write(&item, &[me.organization.clone(), me.domain.clone(), me.object.clone()]))?;
         self.made(&made)

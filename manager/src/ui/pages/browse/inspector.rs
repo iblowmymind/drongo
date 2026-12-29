@@ -7,7 +7,7 @@ use super::*;
 #[derive(Default)]
 pub struct Types {
     /// The files' paths the text is for.
-    files: Vec<String>,
+    files: Vec<Vec<String>>,
     text: String,
     error: Option<String>,
     batch: kit::Batch,
@@ -20,8 +20,8 @@ fn files(chosen: &[Item]) -> Vec<(&Item, Option<u64>)> {
 
 impl Types {
     /// Give the files among `chosen`, in `folder` of a volume, one type.
-    pub fn set(&mut self, volume: &str, folder: &str, chosen: &[Item], file_type: u64) {
-        let job = |(item, _): &(&Item, Option<u64>)| kit::Job { label: item.name.clone(), method: "fs.file.attributes.set", params: json!({"volume": volume, "path": format!("{folder}/{}", item.key), "type": file_type}), file: None, parts: false };
+    pub fn set(&mut self, volume: &str, folder: &[String], chosen: &[Item], file_type: u64) {
+        let job = |(item, _): &(&Item, Option<u64>)| kit::Job { label: item.name.clone(), method: "fs.file.attributes.set", params: json!({"volume": volume, "path": server_path(folder, &item.key), "type": file_type}), file: None, parts: false };
         self.batch = kit::Batch::new(&t!("file-manager-setting-types"), files(chosen).iter().map(job).collect());
     }
 
@@ -43,7 +43,7 @@ fn types(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: &[Item]) {
     let Some((volume, folder)) = st.pane(st.focus).place.drop_folder() else { return };
     let files = files(chosen);
     let Some((_, first)) = files.first() else { return };
-    let paths: Vec<String> = files.iter().map(|(i, _)| format!("{folder}/{}", i.key)).collect();
+    let paths: Vec<Vec<String>> = files.iter().map(|(i, _)| server_path(&folder, &i.key)).collect();
     let t = &mut st.types;
     if t.files != paths {
         // The type they share, or none when they differ.
@@ -248,7 +248,7 @@ fn grid(ui: &mut egui::Ui, rows: impl FnOnce(&mut dyn FnMut(&str, String))) {
 /// A server entry's attributes: as they were, and as edited.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Attributes {
-    path: String,
+    path: Vec<String>,
     was: FileEntry,
     pub name: String,
     pub version: String,
@@ -259,7 +259,7 @@ pub struct Attributes {
 }
 
 impl Attributes {
-    pub fn new(path: String, e: &FileEntry) -> Attributes {
+    pub fn new(path: Vec<String>, e: &FileEntry) -> Attributes {
         let time = |t: Option<i64>| t.map(kit::stamp).unwrap_or_default();
         Attributes { path, was: e.clone(), name: e.name.clone(), version: e.version.map(|v| v.to_string()).unwrap_or_default(), file_type: e.file_type.map(file_types::name).unwrap_or_default(), created_on: time(e.created_on), modified_on: time(e.modified_on), error: None }
     }
@@ -269,11 +269,11 @@ impl Attributes {
     pub fn params(&self, volume: &str) -> Result<Option<Value>, String> {
         let mut p = serde_json::Map::new();
         let e = &self.was;
-        if self.name.trim() != e.name {
+        if self.name != e.name {
             if self.name.trim().is_empty() {
                 return Err(t!("file-manager-name-needed"));
             }
-            p.insert("name".into(), json!(self.name.trim()));
+            p.insert("name".into(), json!(self.name));
         }
         let version = self.version.trim();
         if !version.is_empty() {

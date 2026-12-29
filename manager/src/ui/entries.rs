@@ -417,7 +417,7 @@ impl Folder {
             self.list = Fetch::default();
             self.asked = Some(self.path.clone());
         }
-        self.list.keep_fresh(here.conn, "fs.browse", json!({"volume": self.volume, "path": self.path.join("/")}), Duration::from_secs(30));
+        self.list.keep_fresh(here.conn, "fs.browse", json!({"volume": self.volume, "path": self.path}), Duration::from_secs(30));
         frame::bar(ui, |ui| {
             if widgets::icon_edge_button(ui, Icon::Up, &t!("clearinghouse-list-up")).clicked() && self.path.pop().is_none() {
                 step = Some(Step::Volumes);
@@ -452,7 +452,7 @@ impl Folder {
             }
         });
         if let Some(e) = clicked.row.and_then(|r| rows.get(r)).filter(|e| e.is_directory) {
-            self.path.push(e.name.clone());
+            self.path.push(e.path_name());
         }
         step
     }

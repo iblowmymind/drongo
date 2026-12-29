@@ -468,7 +468,7 @@ fn files_go_in_and_out_plain_and_as_pcfa_with_their_attributes() {
     assert_eq!(base64::decode(&got.data), Some(text.clone()));
 
     // Attributes, as the dialog sends them.
-    let mut a = Attributes::new(format!("Plans/{}", notes.path_name()), &notes);
+    let mut a = Attributes::new(vec!["Plans".into(), notes.path_name()], &notes);
     a.name = "Notes on Interpress".into();
     a.modified_on = drongo_manager::ui::kit::stamp(1_000_000_000);
     call(&mut c, "fs.file.attributes.set", a.params(&vol).unwrap().unwrap());

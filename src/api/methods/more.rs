@@ -304,18 +304,19 @@ pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterato
 }
 
 /// fs.browse {volume, path?, incomplete?}: the files of a drawer's
-/// directory, with their attributes; no path lists the drawers.  With
-/// incomplete: true also those of which only parts have come from
-/// floppies, which nothing but the manager's file browser may show.
+/// directory, with their attributes; no path lists the drawers.  `path` may
+/// be an array of segment keys (preserving `/` inside names) or a
+/// slash-separated string.  With incomplete: true also those of which only
+/// parts have come from floppies, which nothing but the manager's file
+/// browser may show.
 pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
     let volume = c.name("volume")?.to_string();
-    let path = c.text_or("path", "")?;
-    let mut parts = path.split('/').filter(|p| !p.is_empty());
-    let Some(drawer) = parts.next() else {
+    let parts = super::files::path_parts(c, "path", false)?;
+    let Some((drawer, rest)) = parts.split_first() else {
         let drawers = c.server.fs.drawers(&volume).map_err(|e| refused(e.to_string()))?;
-        return Ok(Value::Array(drawers.iter().map(|d| json!({"name": d.name, "isDirectory": true, "pages": c.server.fs.pages(&volume, &d.name)})).collect()));
+        return Ok(Value::Array(drawers.iter().map(|d| json!({"key": d.name, "name": d.name, "isDirectory": true, "pages": c.server.fs.pages(&volume, &d.name)})).collect()));
     };
-    let (t, node) = fs_folder(c, &volume, drawer, parts)?;
+    let (t, node) = fs_folder(c, &volume, drawer, rest.iter().map(String::as_str))?;
     // A file may come with an empty name (from a floppy): nobody.
     let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[o, d, n]| format!("{n}:{d}:{o}"));
     let incomplete = if c.flag("incomplete")?.unwrap_or(false) { t.path(&node) } else { None };
@@ -325,7 +326,7 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
             .map(|x| {
                 let [created, modified] = super::files::times(c, x);
                 json!({
-                    "name": String::from_utf8_lossy(&x.name()), "version": x.version(), "isDirectory": x.is_dir, "size": x.size,
+                    "key": x.host, "name": crate::client::letters::file_name(&x.name()), "version": x.version(), "isDirectory": x.is_dir, "size": x.size,
                     "type": x.meta.file_type.unwrap_or(if x.is_dir { 1 } else { 0 }),
                     "createdOn": created, "modifiedOn": modified,
                     "createdBy": user(&x.meta.created_by), "modifiedBy": user(&x.meta.modified_by), "temporary": x.meta.temporary,

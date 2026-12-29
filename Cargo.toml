@@ -41,9 +41,11 @@ sha2 = "0.11.3"
 # What a browser has none of: the pcap library, and signals.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 libloading = "0.8"
+russh = { version = "0.67", default-features = false, features = ["ring", "flate2", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "key-ecdsa", "key-rsa", "key-encryption"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8"
 signal-hook = { version = "0.4", default-features = false }
+tokio = { version = "1", default-features = false, features = ["rt", "net", "sync", "time", "macros"] }
 ureq = { version = "3", default-features = false, features = ["rustls-no-provider"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]

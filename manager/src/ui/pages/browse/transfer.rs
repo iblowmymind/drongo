@@ -41,26 +41,26 @@ pub enum Task {
     /// A file of this computer into a server folder, as `version` or, with
     /// none, the version in its name or the next one there, with what the
     /// archive it is from says of it.
-    Import { file: PathBuf, volume: String, folder: String, version: Option<u16>, archive: Option<Arc<Archive>> },
+    Import { file: PathBuf, volume: String, folder: Vec<String>, version: Option<u16>, archive: Option<Arc<Archive>> },
     /// A server entry into a folder of this computer.
-    Export { volume: String, path: String, format: FileFormat, into: PathBuf },
+    Export { volume: String, path: Vec<String>, format: FileFormat, into: PathBuf },
     /// A server entry copied into another server folder, by the server.
-    Copy { volume: String, path: String, to_volume: String, to_path: String },
+    Copy { volume: String, path: Vec<String>, to_volume: String, to_path: Vec<String> },
     /// A server entry moved into another server folder, by the server.
-    Move { volume: String, path: String, to_volume: String, to_path: String },
+    Move { volume: String, path: Vec<String>, to_volume: String, to_path: Vec<String> },
     /// A file or folder of this computer copied into another of its folders.
     Local { file: PathBuf, into: PathBuf },
     /// A file or folder of this computer moved into another of its folders.
     MoveLocal { from: PathBuf, into: PathBuf },
     /// A folder of this computer into a server folder: the folder is made
     /// there, then what is in it is queued.
-    Folder { dir: PathBuf, volume: String, folder: String, archive: Option<Arc<Archive>> },
+    Folder { dir: PathBuf, volume: String, folder: Vec<String>, archive: Option<Arc<Archive>> },
     /// A server folder (an application copied raw) into a folder of this
     /// computer, as a folder: it is made here, then what is in it is
     /// queued, raw.
-    ExportFolder { volume: String, path: String, name: String, into: PathBuf },
+    ExportFolder { volume: String, path: Vec<String>, name: String, into: PathBuf },
     /// A file of a floppy into a server folder.
-    Store { file: Arc<OnFloppy>, volume: String, folder: String },
+    Store { file: Arc<OnFloppy>, volume: String, folder: Vec<String> },
     /// A file of a floppy into a folder of this computer.
     Save { file: Arc<OnFloppy>, format: FileFormat, into: PathBuf },
     /// An incomplete file of this computer into another of its folders.
@@ -141,12 +141,14 @@ pub enum Relocation {
 
 struct ServerFolder {
     volume: String,
-    path: String,
+    path: Vec<String>,
 }
 
 /// What the server made: a folder, a copy.
 #[derive(Clone, Debug, serde::Deserialize)]
 struct Made {
+    #[serde(default)]
+    key: Option<String>,
     name: String,
     version: u32,
 }
@@ -292,7 +294,7 @@ pub fn plan_move(source: &Place, to: &Place, item: &Item, export: FileFormat) ->
             if to_path.is_empty() {
                 return Err((t!("file-manager-job-move", name = item.name), t!("file-manager-open-a-drawer")));
             }
-            Ok((t!("file-manager-job-move-to", name = item.name, folder = to.folder_text()), Task::Move { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
+            Ok((t!("file-manager-job-move-to", name = item.name, folder = to.folder_text()), Task::Move { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.clone() }))
         }
         _ => Err((t!("file-manager-job-move", name = item.name), t!("file-manager-move-same-side"))),
     }
@@ -324,14 +326,14 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
         (_, Place::Floppy { .. }, _) => Err((t!("file-manager-job-copy", name = item.name), t!("file-manager-floppy-read-only"))),
         (Place::Floppy { .. }, Place::Host(into), Source::Floppy(_, file)) => Ok((t!("file-manager-job-copy", name = item.shown_name()), Task::Save { file: file.clone(), format: export, into: into.clone() })),
         (Place::Floppy { .. }, Place::Server { volume, path }, Source::Floppy(_, file)) => {
-            Ok((t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()), Task::Store { file: file.clone(), volume: volume.clone(), folder: path.join("/") }))
+            Ok((t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()), Task::Store { file: file.clone(), volume: volume.clone(), folder: path.clone() }))
         }
         // One of this computer is stored in a volume as any file is.
         (Place::Host(_), Place::Host(_), _) | (Place::Server { .. }, _, _) if item.incomplete() => plan_join(source, to, item, export, Relocation::Copy),
         (Place::Host(_), Place::Host(into), Source::Host(file)) => Ok((t!("file-manager-job-copy", name = item.name), Task::Local { file: file.clone(), into: into.clone() })),
         (Place::Host(_), Place::Server { volume, path }, Source::Host(file)) => {
             let label = t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text());
-            let (volume, folder) = (volume.clone(), path.join("/"));
+            let (volume, folder) = (volume.clone(), path.clone());
             Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: None } } else { Task::Import { file: file.clone(), volume, folder, version: None, archive: None } }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) if item.application() && export == FileFormat::Raw => {
@@ -346,7 +348,7 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
             Ok((label, Task::Export { volume: volume.clone(), path: server_path(path, &item.key), format, into: into.clone() }))
         }
         (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
-            Ok((t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text()), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.join("/") }))
+            Ok((t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text()), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), to_path: to_path.clone() }))
         }
         (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) | (Place::Floppy { .. }, _, Source::Host(_) | Source::Server(_)) | (_, _, Source::Floppy(..)) => Err((t!("file-manager-job-copy", name = item.name), t!("file-manager-not-in-its-pane"))),
     }
@@ -356,7 +358,7 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
 /// `modified`: PCFA when it carries the NSInterop seal, else plain under
 /// its own name, as `version` or the one in its name, with the type
 /// GlobalView gives its suffix.  An incomplete file joins its other parts.
-pub fn import_params(volume: &str, folder: &str, name: &str, version: Option<u16>, modified: Option<i64>, bytes: &[u8]) -> Value {
+pub fn import_params(volume: &str, folder: &[String], name: &str, version: Option<u16>, modified: Option<i64>, bytes: &[u8]) -> Value {
     if floppy::is_incomplete(bytes) {
         return json!({"volume": volume, "path": folder, "format": "parts", "data": crate::base64::encode(bytes)});
     }
@@ -438,7 +440,7 @@ struct ImportFile {
     id: JobId,
     file: PathBuf,
     volume: String,
-    folder: String,
+    folder: Vec<String>,
     version: Option<u16>,
     archive: Option<Arc<Archive>>,
 }
@@ -548,7 +550,7 @@ fn import_outcome(answer: Result<Value, String>, sent: Option<u64>) -> Result<Pu
 async fn send_import_batch(client: &mut Client, batch: Vec<ImportFile>, tx: &mpsc::Sender<ImportDone>, wake: &Waker) {
     let mut ready: Vec<ImportReady> = Vec::with_capacity(batch.len());
     for f in batch {
-        let dest = Place::on_server(&f.volume, &f.folder);
+        let dest = Place::Server { volume: f.volume.clone(), path: f.folder.clone() };
         match read_import(&f) {
             Ok((params, size)) => ready.push(ImportReady { id: f.id, params, size, dest }),
             Err(e) => {
@@ -665,7 +667,7 @@ fn pump_running(here: &mut Here, st: &mut State) {
             }
             let done = answered(f.value.take()).map(|entries| {
                 for e in &entries {
-                    let (volume, path) = (from.volume.clone(), format!("{}/{}", from.path, e.path_name()));
+                    let (volume, path) = (from.volume.clone(), server_path(&from.path, &e.path_name()));
                     let task = if e.is_directory {
                         Task::ExportFolder { volume, path, name: e.name.clone(), into: made.clone() }
                     } else {
@@ -686,7 +688,8 @@ fn pump_running(here: &mut Here, st: &mut State) {
                 return;
             }
             let done = answered(f.value.take()).map(|made| {
-                queue_folder(&mut st.transfers, &items, &archive, &dest.inside(&path_part(PartKind::Folder, &made.name, made.version)));
+                let key = made.key.unwrap_or_else(|| path_part(PartKind::Folder, &made.name, made.version));
+                queue_folder(&mut st.transfers, &items, &archive, &dest.inside(&key));
                 made_text(&made.name, items.len())
             });
             st.transfers.answered(here.conn, id, done);
@@ -704,7 +707,7 @@ fn pump_running(here: &mut Here, st: &mut State) {
             match (parts, &into) {
                 (Ok(file), Place::Server { volume, path }) => {
                     let mut put = Fetch::default();
-                    put.request(here.conn, "fs.file.put", floppy::put_params(volume, &path.join("/"), &file));
+                    put.request(here.conn, "fs.file.put", floppy::put_params(volume, path, &file));
                     st.transfers.running = Running::Storing(id, put, into, leaving);
                 }
                 (Ok(file), Place::Host(dir)) => {
@@ -764,13 +767,13 @@ fn start_next(here: &mut Here, st: &mut State) {
         Task::Copy { volume, path, to_volume, to_path } => {
             let mut copy = Fetch::default();
             copy.request(here.conn, "fs.file.copy", json!({"volume": volume, "path": path, "toVolume": to_volume, "toPath": to_path}));
-            st.transfers.running = Running::Relocating(id, Relocation::Copy, copy, vec![Place::on_server(&to_volume, &to_path)]);
+            st.transfers.running = Running::Relocating(id, Relocation::Copy, copy, vec![Place::Server { volume: to_volume, path: to_path }]);
         }
         Task::Move { volume, path, to_volume, to_path } => {
             let mut mv = Fetch::default();
             mv.request(here.conn, "fs.file.move", json!({"volume": volume, "path": path, "toVolume": to_volume, "toPath": to_path}));
-            let from = path.rsplit_once('/').map_or("", |(folder, _)| folder);
-            st.transfers.running = Running::Relocating(id, Relocation::Move, mv, vec![Place::on_server(&volume, from), Place::on_server(&to_volume, &to_path)]);
+            let from = path.split_last().map_or_else(Vec::new, |(_, up)| up.to_vec());
+            st.transfers.running = Running::Relocating(id, Relocation::Move, mv, vec![Place::Server { volume, path: from }, Place::Server { volume: to_volume, path: to_path }]);
         }
         Task::Local { file, into } => {
             let done = copy_local(&file, &into).map(|c| {
@@ -807,14 +810,14 @@ fn start_next(here: &mut Here, st: &mut State) {
                 let name = named(&archive).or_else(|| named(&around)).unwrap_or_else(|| file_name(&dir));
                 let mut make = Fetch::default();
                 make.request(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": name}));
-                st.transfers.running = Running::Making(id, make, items, archive, Place::on_server(&volume, &folder));
+                st.transfers.running = Running::Making(id, make, items, archive, Place::Server { volume, path: folder });
             }
             Err(e) => st.transfers.finish(id, Err(e)),
         },
         Task::Store { file, volume, folder } => {
             let mut put = Fetch::default();
             put.request(here.conn, "fs.file.put", floppy::put_params(&volume, &folder, &file));
-            st.transfers.running = Running::Storing(id, put, Place::on_server(&volume, &folder), None);
+            st.transfers.running = Running::Storing(id, put, Place::Server { volume, path: folder }, None);
         }
         Task::Save { file, format, into } => {
             st.transfers.finish(id, floppy::save(&into, &file, format));
@@ -848,7 +851,7 @@ fn queue_folder(transfers: &mut Transfers, items: &[Item], archive: &Option<Arc<
     for item in items {
         let Source::Host(file) = &item.source else { continue };
         let version = (!item.folder && item.version.is_none()).then(|| (1..=65534).find(|v| taken.insert((item.name.to_lowercase(), *v)))).flatten();
-        let (volume, folder) = (volume.clone(), path.join("/"));
+        let (volume, folder) = (volume.clone(), path.clone());
         let task = if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: archive.clone() } } else { Task::Import { file: file.clone(), volume, folder, version, archive: archive.clone() } };
         transfers.queue(Ok((t!("file-manager-job-copy-to", name = item.name, folder = to.folder_text()), task)));
     }
@@ -1024,7 +1027,7 @@ mod tests {
     use super::*;
 
     fn file(id: u64) -> ImportFile {
-        ImportFile { id: JobId(id), file: "/nonexistent".into(), volume: "Vol".into(), folder: "Plans".into(), version: None, archive: None }
+        ImportFile { id: JobId(id), file: "/nonexistent".into(), volume: "Vol".into(), folder: vec!["Plans".into()], version: None, archive: None }
     }
 
     #[test]
@@ -1045,8 +1048,9 @@ mod tests {
         let mut tr = Transfers::default();
         queue_folder(&mut tr, &[host("a.txt", false), host("Sub", true)], &None, &Place::on_server("Vol", "Plans/Reports!2"));
         let tasks: Vec<_> = tr.jobs.iter().filter_map(|j| j.task.clone()).collect();
-        assert!(tasks.iter().any(|t| matches!(t, Task::Folder { folder, .. } if folder == "Plans/Reports!2")), "the subfolder is made inside the new folder");
-        assert!(tasks.iter().any(|t| matches!(t, Task::Import { folder, .. } if folder == "Plans/Reports!2")));
+        let expected = vec!["Plans".to_string(), "Reports!2".to_string()];
+        assert!(tasks.iter().any(|t| matches!(t, Task::Folder { folder, .. } if *folder == expected)), "the subfolder is made inside the new folder");
+        assert!(tasks.iter().any(|t| matches!(t, Task::Import { folder, .. } if *folder == expected)));
     }
 
     #[test]

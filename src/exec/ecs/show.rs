@@ -118,6 +118,12 @@ fn addresses(p: &Port) -> Vec<String> {
             lines.push(match p.protocol {
                 Protocol::Raw => line([protocol]),
                 Protocol::Automatic | Protocol::Telnet => line([protocol, format!("Terminal type: {}", given(&p.terminal_type))]),
+                Protocol::Ssh => line([
+                    protocol,
+                    format!("Terminal type: {}", given(&p.terminal_type)),
+                    format!("SSH user: {}", given(&p.ssh_user)),
+                    format!("SSH key: {}", if p.ssh_key.is_empty() { "none" } else { "configured" }),
+                ]),
             });
         }
     }

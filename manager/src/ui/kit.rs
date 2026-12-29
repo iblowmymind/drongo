@@ -1262,7 +1262,11 @@ pub fn write_new(dir: &std::path::Path, name: &str, fill: impl FnOnce(&mut host:
 /// A name from a server as a file name for this computer: what no system
 /// (or only some) takes in a name is an underscore.
 pub fn safe_name(name: &str) -> String {
-    let safe: String = name.chars().map(|c| if c.is_control() || "/\\:*?\"<>|".contains(c) { '_' } else { c }).collect();
+    let safe: String = name
+        .chars()
+        .filter(|&c| c != char::REPLACEMENT_CHARACTER)
+        .map(|c| if c.is_control() || "/\\:*?\"<>|".contains(c) { '_' } else { c })
+        .collect();
     match safe.trim().trim_start_matches('.') {
         "" => "file".to_string(),
         s => s.to_string(),

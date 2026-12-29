@@ -31,36 +31,39 @@ fn a_file_type_is_read_as_a_number_in_any_xerox_base_or_by_name() {
 
 #[test]
 fn saving_attributes_sends_only_what_changed() {
-    let mut a = Attributes::new("Plans/Report!3".into(), &entry());
+    let mut a = Attributes::new(vec!["Plans".into(), "Report!3".into()], &entry());
     assert_eq!(a.params("Vol"), Ok(None), "nothing changed, nothing sent");
     a.name = "Final Report".into();
     a.modified_on = kit::stamp(1_100_000_000);
     a.file_type = "Unspecified".into();
     let p = a.params("Vol").unwrap().unwrap();
-    assert_eq!(p, json!({"volume": "Vol", "path": "Plans/Report!3", "name": "Final Report", "modifiedOn": 1_100_000_000, "type": 0}));
+    assert_eq!(p, json!({"volume": "Vol", "path": ["Plans", "Report!3"], "name": "Final Report", "modifiedOn": 1_100_000_000, "type": 0}));
     a.created_on = "last week".into();
     assert!(a.params("Vol").is_err(), "a time that does not read is refused, not sent");
 }
 
 #[test]
 fn a_pcfa_file_goes_in_with_its_own_attributes_and_a_plain_one_under_its_name() {
-    let pcfa = import_params("Vol", "Plans", "Memo.pcfa", None, None, &[0x17, 0xEE, 0, 1]);
+    let plans = ["Plans".to_string()];
+    let pcfa = import_params("Vol", &plans, "Memo.pcfa", None, None, &[0x17, 0xEE, 0, 1]);
     assert_eq!(pcfa["format"], "pcfa");
     assert!(pcfa.get("name").is_none(), "a PCFA file names itself");
-    let plain = import_params("Vol", "Plans", "Memo.txt", None, None, b"%!PS");
-    assert_eq!((plain["format"].as_str(), plain["name"].as_str(), plain["path"].as_str()), (Some("raw"), Some("Memo.txt"), Some("Plans")));
+    let plain = import_params("Vol", &plans, "Memo.txt", None, None, b"%!PS");
+    assert_eq!((plain["format"].as_str(), plain["name"].as_str(), &plain["path"]), (Some("raw"), Some("Memo.txt"), &json!(["Plans"])));
 }
 
 #[test]
 fn a_plain_file_takes_the_type_its_suffix_has_in_globalview() {
-    assert_eq!(import_params("Vol", "Plans", "Memo.txt", None, None, b"hi")["type"], 2);
-    assert_eq!(import_params("Vol", "Plans", "Sheet.XLS", None, None, b"hi")["type"], 257_034);
-    assert!(import_params("Vol", "Plans", "Notes", None, None, b"hi").get("type").is_none(), "no suffix, no type");
-    assert!(import_params("Vol", "Plans", "Memo.txt", None, None, &[0x17, 0xEE, 0, 1]).get("type").is_none(), "a PCFA file keeps its own type");
+    let plans = ["Plans".to_string()];
+    assert_eq!(import_params("Vol", &plans, "Memo.txt", None, None, b"hi")["type"], 2);
+    assert_eq!(import_params("Vol", &plans, "Sheet.XLS", None, None, b"hi")["type"], 257_034);
+    assert!(import_params("Vol", &plans, "Notes", None, None, b"hi").get("type").is_none(), "no suffix, no type");
+    assert!(import_params("Vol", &plans, "Memo.txt", None, None, &[0x17, 0xEE, 0, 1]).get("type").is_none(), "a PCFA file keeps its own type");
 }
 
 #[test]
 fn trailing_bang_version_suffix_is_split_on_import() {
+    let plans = ["Plans".to_string()];
     assert_eq!(split_version("test.txt!1"), ("test.txt", Some(1)));
     assert_eq!(split_version("test.txt!2"), ("test.txt", Some(2)));
     assert_eq!(split_version("test.txt!65534"), ("test.txt", Some(65534)));
@@ -68,9 +71,9 @@ fn trailing_bang_version_suffix_is_split_on_import() {
     assert_eq!(split_version("test.txt!65535"), ("test.txt!65535", None));
     assert_eq!(split_version("test.txt!abc"), ("test.txt!abc", None));
     assert_eq!(split_version("!1"), ("!1", None));
-    let p1 = import_params("Vol", "Plans", "test.txt!1", None, None, b"one");
+    let p1 = import_params("Vol", &plans, "test.txt!1", None, None, b"one");
     assert_eq!((p1["name"].as_str(), p1["version"].as_u64(), p1["type"].as_u64()), (Some("test.txt"), Some(1), Some(2)));
-    let p2 = import_params("Vol", "Plans", "test.txt!2", None, None, b"two");
+    let p2 = import_params("Vol", &plans, "test.txt!2", None, None, b"two");
     assert_eq!((p2["name"].as_str(), p2["version"].as_u64(), p2["type"].as_u64()), (Some("test.txt"), Some(2), Some(2)));
 }
 
@@ -80,7 +83,7 @@ fn moving_items_plans_same_side_moves() {
     let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, pages: None, source: Source::Host("/tmp/x/a.txt".into()) };
     let remote = server_item(&entry(), false);
     assert!(matches!(plan_move(&host, &Place::Host(PathBuf::from("/tmp/y")), &file, FileFormat::Raw), Ok((_, Task::MoveLocal { .. }))));
-    assert!(matches!(plan_move(&server(&["Plans"]), &server(&["Plans", "Sub"]), &remote, FileFormat::Raw), Ok((_, Task::Move { ref to_path, .. })) if to_path == "Plans/Sub"));
+    assert!(matches!(plan_move(&server(&["Plans"]), &server(&["Plans", "Sub"]), &remote, FileFormat::Raw), Ok((_, Task::Move { ref to_path, .. })) if to_path == &["Plans", "Sub"]));
     assert!(plan_move(&server(&["Plans"]), &host, &remote, FileFormat::Raw).is_err());
 }
 
@@ -107,7 +110,7 @@ fn an_application_acts_as_a_file_and_copies_raw_as_a_folder_or_as_one_pcfa_appli
     let app = server_item(&e, false);
     assert_eq!((app.kind.as_str(), app.folder, app.application()), ("Application", false, true), "it shows as an Application and doesn't open");
     let host = Place::Host(PathBuf::from("/tmp/x"));
-    assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Raw), Ok((_, Task::ExportFolder { ref path, ref name, .. })) if *path == format!("Plans/{}", app.key) && name == "Calculator"), "raw: a folder of its files");
+    assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Raw), Ok((_, Task::ExportFolder { ref path, ref name, .. })) if path == &["Plans", app.key.as_str()] && name == "Calculator"), "raw: a folder of its files");
     assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Pcfa), Ok((_, Task::Export { format: FileFormat::Pcfa, .. }))), "NSInterop: one application");
     assert!(matches!(plan(&server(&["Plans"]), &server(&["Other"]), &app, FileFormat::Raw), Ok((_, Task::Copy { .. }))), "between volumes it stays an application");
 }
@@ -121,14 +124,14 @@ fn copies_between_the_panes_become_the_right_transfer() {
     folder.is_directory = true;
     folder.name = "Reports".into();
     let remote_folder = server_item(&folder, false);
-    assert!(matches!(plan(&host, &server(&["Plans"]), &file, FileFormat::Raw), Ok((_, Task::Import { ref folder, .. })) if folder == "Plans"));
-    assert!(matches!(plan(&server(&["Plans"]), &host, &remote, FileFormat::Raw), Ok((_, Task::Export { ref path, format: FileFormat::Raw, .. })) if path == "Plans/Report!3"));
+    assert!(matches!(plan(&host, &server(&["Plans"]), &file, FileFormat::Raw), Ok((_, Task::Import { ref folder, .. })) if folder == &["Plans"]));
+    assert!(matches!(plan(&server(&["Plans"]), &host, &remote, FileFormat::Raw), Ok((_, Task::Export { ref path, format: FileFormat::Raw, .. })) if path == &["Plans", "Report!3"]));
     assert!(matches!(plan(&server(&["Plans"]), &host, &remote_folder, FileFormat::Raw), Ok((_, Task::Export { format: FileFormat::Pcfa, .. }))), "a folder always leaves as PCFA");
-    assert!(matches!(plan(&server(&["Plans"]), &server(&["Other", "Sub"]), &remote, FileFormat::Raw), Ok((_, Task::Copy { ref to_path, .. })) if to_path == "Other/Sub"));
+    assert!(matches!(plan(&server(&["Plans"]), &server(&["Other", "Sub"]), &remote, FileFormat::Raw), Ok((_, Task::Copy { ref to_path, .. })) if to_path == &["Other", "Sub"]));
     assert!(matches!(plan(&host, &host, &file, FileFormat::Raw), Ok((_, Task::Local { .. }))));
     let mut host_folder = file.clone();
     host_folder.folder = true;
-    assert!(matches!(plan(&host, &server(&["Plans"]), &host_folder, FileFormat::Raw), Ok((_, Task::Folder { ref folder, .. })) if folder == "Plans"), "a folder of this computer is made on the server, then filled");
+    assert!(matches!(plan(&host, &server(&["Plans"]), &host_folder, FileFormat::Raw), Ok((_, Task::Folder { ref folder, .. })) if folder == &["Plans"]), "a folder of this computer is made on the server, then filled");
 }
 
 #[test]
@@ -167,7 +170,7 @@ fn the_address_bar_and_up_walk_a_volume_folder_by_folder() {
     assert_eq!(at.parent(), Some(server(&["Plans"])));
     assert_eq!(server(&[]).parent(), None);
     assert_eq!(crumbs(&at, &[]).len(), 3, "the volume, then each folder");
-    assert_eq!(at.drop_folder(), Some(("Vol".into(), "Plans/Reports".into())));
+    assert_eq!(at.drop_folder(), Some(("Vol".into(), vec!["Plans".into(), "Reports".into()])));
     assert_eq!(server(&[]).drop_folder(), None);
 }
 
@@ -367,9 +370,9 @@ fn volumes_of_one_name_in_two_domains_are_shown_with_their_domains() {
 
 #[test]
 fn a_version_is_changed_in_the_inspector_and_one_out_of_range_is_not_sent() {
-    let mut a = Attributes::new("Plans/Report!3".into(), &entry());
+    let mut a = Attributes::new(vec!["Plans".into(), "Report!3".into()], &entry());
     a.version = "7".into();
-    assert_eq!(a.params("Vol").unwrap().unwrap(), json!({"volume": "Vol", "path": "Plans/Report!3", "version": 7}));
+    assert_eq!(a.params("Vol").unwrap().unwrap(), json!({"volume": "Vol", "path": ["Plans", "Report!3"], "version": 7}));
     for wrong in ["0", "65535", "two"] {
         a.version = wrong.into();
         assert!(a.params("Vol").is_err(), "{wrong}");
@@ -594,7 +597,7 @@ fn one_type_is_set_on_every_file_selected_and_folders_keep_theirs() {
     live.st.right.go(Place::on_server(VOLUME, "IO"));
     live.run("the listing", |l| l.st.visible(Side::Right).len() == 4);
     let chosen = live.st.visible(Side::Right).into_iter().filter(|i| i.name != "c").collect::<Vec<_>>();
-    live.st.types.set(VOLUME, "IO", &chosen, 4353);
+    live.st.types.set(VOLUME, &["IO".into()], &chosen, 4353);
     live.run("the types", |l| !l.st.types.busy());
     let types: Vec<(String, Option<u64>)> = live.tree("IO").into_iter().map(|f| (f.path, f.file_type)).collect();
     assert_eq!(types, [("a".into(), Some(4353)), ("b".into(), Some(4353)), ("c".into(), Some(0))]);
@@ -882,4 +885,107 @@ fn files_go_in_and_out_of_a_drawer_named_with_an_asterisk_and_no_other_drawer_ge
     live.copy(Place::Server { volume: VOLUME.into(), path }, Place::Host(out.clone()));
     assert_eq!(std::fs::read(out.join("Memo")).unwrap(), b"star");
     std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn both_application_and_system_application_show_as_files_and_open_as_folders() {
+    for (file_type, expected_kind) in [(file_types::APPLICATION, "Application"), (file_types::SYSTEM_APPLICATION, "System Application")] {
+        let e = FileEntry {
+            key: Some("Tool!1".into()),
+            name: "Tool".into(),
+            is_directory: true,
+            file_type: Some(file_type),
+            version: Some(1),
+            number_of_children: Some(2),
+            ..FileEntry::default()
+        };
+        let item = server_item(&e, false);
+        assert!(!item.folder, "type {file_type} must render as a file");
+        assert!(item.application(), "type {file_type} must be recognized as an application");
+        assert!(!preview::readable(&item), "type {file_type} is not directly readable");
+        assert_eq!(item.kind, expected_kind);
+        assert_eq!(server(&["Apps"]).opened(&item), None, "double-click does not enter application");
+        assert_eq!(server(&["Apps"]).inside(&item.key), server(&["Apps", "Tool!1"]), "Open as Folder enters application folder");
+    }
+    // Live server: create a System Application (4423) with a child file and browse inside it.
+    let mut live = Live::new("browse-sys-app");
+    let mut client = crate::client::Client::new(live.conn.endpoint.clone());
+    client.call("fs.drawer.add", json!({"volume": VOLUME, "name": "Apps", "owner": "Alice Ames", "pageLimit": 0})).unwrap();
+    let app = drongo::pcfa::Item {
+        name: b"SysTool".to_vec(),
+        file_type: 4423,
+        is_dir: true,
+        children: vec![drongo::pcfa::Item { name: b"code.bin".to_vec(), file_type: 4101, data: b"abc".to_vec(), ..Default::default() }],
+        ..Default::default()
+    };
+    let bytes = drongo::pcfa::write(&app, 3_000_000_000);
+    client.call("fs.file.put", json!({"volume": VOLUME, "path": ["Apps"], "format": "pcfa", "data": crate::base64::encode(&bytes)})).unwrap();
+    live.st.left.go(Place::Server { volume: VOLUME.into(), path: vec!["Apps".into()] });
+    live.run("Apps listed", |l| !l.st.visible(Side::Left).is_empty());
+    let app_item = live.st.visible(Side::Left).remove(0);
+    assert!(!app_item.folder, "folder=true for {app_item:?}");
+    assert!(app_item.application(), "application()=false for {app_item:?}");
+    assert_eq!(app_item.kind, "System Application", "item={app_item:?}");
+    // Open as Folder navigates inside and displays its child.
+    live.st.left.go(live.st.left.place.inside(&app_item.key));
+    live.run("SysTool contents", |l| l.st.visible(Side::Left).iter().any(|i| i.name == "code.bin"));
+}
+
+#[test]
+fn odd_filenames_with_slashes_asterisks_percent2a_and_xccs_icons_survive_manager_roundtrip() {
+    let root = std::env::temp_dir().join(format!("browse-odd-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let out = root.join("Out");
+    std::fs::create_dir_all(&out).unwrap();
+    let mut live = Live::new("browse-odd-names");
+    let mut client = crate::client::Client::new(live.conn.endpoint.clone());
+    client.call("fs.drawer.add", json!({"volume": VOLUME, "name": "Art", "owner": "Alice Ames", "pageLimit": 0})).unwrap();
+    client.call("fs.drawer.add", json!({"volume": VOLUME, "name": "ArtCopy", "owner": "Alice Ames", "pageLimit": 0})).unwrap();
+
+    // Folder with forward slash, asterisk, and literal %2A.
+    let made = client.call("fs.folder.add", json!({"volume": VOLUME, "path": ["Art"], "name": "12/19 *Art* %2A"})).unwrap();
+    let folder_key = made["key"].as_str().unwrap().to_string();
+
+    // Quick Art-style document with leading XCCS icon prefix + space + colon, type 4353.
+    let raw_name = b"\xff\xfe\x9f\xff\xefO\xff\xf0\xe8\xff\x00 Xerox Modern font: Quick Art".to_vec();
+    let doc = drongo::pcfa::Item { name: raw_name.clone(), file_type: 4353, data: b"modern-font".to_vec(), ..Default::default() };
+    let pcfa_bytes = drongo::pcfa::write(&doc, 3_000_000_000);
+    client.call("fs.file.put", json!({"volume": VOLUME, "path": ["Art", &folder_key], "format": "pcfa", "data": crate::base64::encode(&pcfa_bytes)})).unwrap();
+
+    // Open the folder containing `/` in the manager and copy the file to ArtCopy and to host disk as PCFA.
+    let src_place = Place::Server { volume: VOLUME.into(), path: vec!["Art".into(), folder_key.clone()] };
+    live.st.left.go(src_place.clone());
+    live.run("odd folder listed", |l| !l.st.visible(Side::Left).is_empty());
+    let file_item = live.st.visible(Side::Left).remove(0);
+    assert!(file_item.name.contains("Xerox Modern font: Quick Art"));
+
+    // Inspector editing only file type must NOT send `name` (so raw XCCS prefix and leading space stay intact).
+    let Source::Server(ref entry) = file_item.source else {
+        assert!(matches!(file_item.source, Source::Server(_)), "expected server entry");
+        return;
+    };
+    let mut attrs = Attributes::new(server_path(&["Art".into(), folder_key.clone()], &file_item.key), entry);
+    attrs.file_type = "Text".into();
+    let params = attrs.params(VOLUME).unwrap().unwrap();
+    assert!(params.get("name").is_none(), "editing type must not clobber raw Xerox name: {params}");
+
+    let dest_place = Place::Server { volume: VOLUME.into(), path: vec!["ArtCopy".into()] };
+    live.copy(src_place.clone(), dest_place);
+    let copied: Vec<FileEntry> = crate::model::parse("fs.browse", client.call("fs.browse", json!({"volume": VOLUME, "path": ["ArtCopy"]})).unwrap()).unwrap();
+    assert_eq!(copied.len(), 1);
+    assert_eq!(copied[0].file_type, Some(4353));
+    let copied_pcfa = client.call("fs.file.get", json!({"volume": VOLUME, "path": ["ArtCopy", copied[0].path_name()], "format": "pcfa"})).unwrap();
+    let copied_parsed = drongo::pcfa::parse(&crate::base64::decode(copied_pcfa["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(copied_parsed.name, raw_name);
+    assert_eq!(copied_parsed.file_type, 4353);
+    assert_eq!(copied_parsed.data, b"modern-font");
+
+    live.save_as = FileFormat::Pcfa;
+    live.copy(src_place, Place::Host(out.clone()));
+    let saved = std::fs::read_dir(&out).unwrap().next().unwrap().unwrap().path();
+    let parsed = drongo::pcfa::parse(&std::fs::read(saved).unwrap()).unwrap();
+    assert_eq!(parsed.name, raw_name);
+    assert_eq!(parsed.file_type, 4353);
+    assert_eq!(parsed.data, b"modern-font");
+    let _ = std::fs::remove_dir_all(&root);
 }

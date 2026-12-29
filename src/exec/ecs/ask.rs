@@ -156,24 +156,37 @@ fn ask_asynchronous(s: &mut Session, p: &mut Port, was: Option<&Port>, on_ciu: b
     // Drongo's: where the line goes and how it talks there, and where
     // dial-in callers come in.
     p.host = if p.emulation() { s.ask_default("Host address (host:port)", was.map_or("", |w| w.host.as_str()))? } else { String::new() };
-    (p.protocol, p.terminal_type) = if p.host.is_empty() { Default::default() } else { ask_protocol(s, was)? };
+    if p.host.is_empty() {
+        (p.protocol, p.terminal_type, p.ssh_user, p.ssh_key) = Default::default();
+    } else {
+        (p.protocol, p.terminal_type, p.ssh_user) = ask_protocol(s, was)?;
+        if p.protocol != Protocol::Ssh {
+            p.ssh_key.clear();
+        }
+    }
     p.dial_in = if p.dial_in() { s.ask_default("Dial-in address (host:port)", was.map_or("", |w| w.dial_in.as_str()))? } else { String::new() };
     (p.nrzi, p.idle_flags) = (false, false);
     Ok(())
 }
 
 /// How the port talks to its host, and unless that is raw TCP the terminal
-/// type a Telnet host is given.
-fn ask_protocol(s: &mut Session, was: Option<&Port>) -> Result<(Protocol, String), Stop> {
+/// type a Telnet or SSH host is given (plus optional SSH username).
+fn ask_protocol(s: &mut Session, was: Option<&Port>) -> Result<(Protocol, String, String), Stop> {
     let current = was.map_or(Protocol::Automatic, |w| w.protocol);
     let protocol = Protocol::at(pick(s, "Select protocol of the host", PROTOCOLS, Some(current as u8))?).unwrap_or_default();
     if protocol == Protocol::Raw {
-        return Ok((protocol, String::new()));
+        return Ok((protocol, String::new(), String::new()));
     }
-    let name = s.ask_until("Terminal type given to a Telnet host", was.map_or("", |w| w.terminal_type.as_str()), |a| {
+    let prompt = if protocol == Protocol::Ssh { "Terminal type given to the SSH host" } else { "Terminal type given to a Telnet host" };
+    let name = s.ask_until(prompt, was.map_or("", |w| w.terminal_type.as_str()), |a| {
         if terminal_type_fits(a) { Ok(a.to_string()) } else { Err("A terminal type is up to 40 characters, with no spaces.") }
     })?;
-    Ok((protocol, name))
+    let ssh_user = if protocol == Protocol::Ssh {
+        s.ask_default("SSH user name (blank to prompt on terminal)", was.map_or("", |w| w.ssh_user.as_str()))?
+    } else {
+        String::new()
+    };
+    Ok((protocol, name, ssh_user))
 }
 
 /// A host emulation port's line.  Only an SNA one of the server's own is
@@ -187,6 +200,6 @@ fn ask_synchronous(s: &mut Session, p: &mut Port, was: Option<&Port>, on_ciu: bo
     p.full_duplex = on_ciu || ask_duplex(s, was)?;
     p.speed = ask_speed(s, was, LOWEST_SYNCHRONOUS, if on_ciu { HIGHEST_ON_CIU } else { HIGHEST_SYNCHRONOUS })?;
     (p.flow, p.dce, p.access, p.host, p.dial_in) = (None, false, String::new(), String::new(), String::new());
-    (p.protocol, p.terminal_type) = Default::default();
+    (p.protocol, p.terminal_type, p.ssh_user, p.ssh_key) = Default::default();
     Ok(())
 }

@@ -164,7 +164,7 @@ fn named_item(parts: Parts) -> Item {
         Some(Ok(i)) => entry(&i),
         Some(Err(_)) | None => FileEntry { file_type: Some(parts.file.file_type.into()), created_on: since_1970(parts.file.created), size: Some(parts.held.len() as u64 * PAGE as u64), ..FileEntry::default() },
     };
-    e.name = String::from_utf8_lossy(&parts.file.name).into_owned();
+    e.name = drongo::client::letters::file_name(&parts.file.name);
     e.modified_on = since_1970(parts.written);
     let missing = Pages::missing_from(&parts);
     item(e, OnFloppy::Named(parts), missing)
@@ -175,7 +175,7 @@ fn entry(i: &Contents) -> FileEntry {
     // Organization, domain, name: written the other way around.
     let by = |u: &Option<[String; 3]>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[organization, domain, name]| format!("{name}:{domain}:{organization}"));
     FileEntry {
-        name: String::from_utf8_lossy(&i.name).into_owned(),
+        name: drongo::client::letters::file_name(&i.name),
         is_directory: i.is_dir,
         size: Some(i.data.len() as u64),
         file_type: Some(i.file_type.into()),
@@ -204,7 +204,7 @@ fn since_1970(t: u32) -> Option<i64> {
 
 /// `fs.file.put`'s parameters for a file of a floppy.  The parts of one go
 /// as they are: the server puts them together.
-pub fn put_params(volume: &str, folder: &str, file: &OnFloppy) -> Value {
+pub fn put_params(volume: &str, folder: &[String], file: &OnFloppy) -> Value {
     let (format, data, name) = match file {
         OnFloppy::Named(parts) => ("parts", parts.encode(), None),
         OnFloppy::Boot { name, data } => (FileFormat::Raw.api(), data.clone(), Some(name)),
@@ -303,7 +303,7 @@ fn saved(made: &Path) -> String {
 /// Put `parts` of a file in the folder `into`, together with those of it
 /// already there.  Once none is missing the file is written.
 fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, String> {
-    let name = String::from_utf8_lossy(&parts.file.name).into_owned();
+    let name = drongo::client::letters::file_name(&parts.file.name);
     let unreadable = |e: std::io::Error| t!("file-manager-cannot-read", path = into.display().to_string(), error = e.to_string());
     let entries = host::fs::read_dir(into).map_err(unreadable)?.collect::<Result<Vec<_>, _>>().map_err(unreadable)?;
     let there = entries.iter().map(host::fs::DirEntry::path).find(|p| head(p).is_some_and(|h| h.file == parts.file));
@@ -335,8 +335,8 @@ fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, Str
 /// a volume, a folder is always PCFA, but an application saved plain is a
 /// folder of its files.
 fn write(into: &Path, item: &Contents, format: FileFormat) -> Result<PathBuf, String> {
-    let name = String::from_utf8_lossy(&item.name).into_owned();
-    let application = u64::from(item.file_type) == file_types::APPLICATION;
+    let name = drongo::client::letters::file_name(&item.name);
+    let application = file_types::is_application(u64::from(item.file_type));
     match (format, item.is_dir) {
         (FileFormat::Raw, true) if application => write_folder(into, item),
         (FileFormat::Raw, false) => kit::save_bytes(into, &name, &item.data, since_1970(item.created)),
@@ -351,12 +351,12 @@ fn now() -> u32 {
 }
 
 fn write_folder(into: &Path, folder: &Contents) -> Result<PathBuf, String> {
-    let made = make_dir(into, &kit::safe_name(&String::from_utf8_lossy(&folder.name)))?;
+    let made = make_dir(into, &kit::safe_name(&drongo::client::letters::file_name(&folder.name)))?;
     for item in &folder.children {
         if item.is_dir {
             write_folder(&made, item)?;
         } else {
-            kit::save_bytes(&made, &String::from_utf8_lossy(&item.name), &item.data, since_1970(item.created))?;
+            kit::save_bytes(&made, &drongo::client::letters::file_name(&item.name), &item.data, since_1970(item.created))?;
         }
     }
     Ok(made)

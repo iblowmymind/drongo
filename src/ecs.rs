@@ -104,14 +104,16 @@ pub enum Protocol {
     Raw = 1,
     /// Telnet from the start.
     Telnet = 2,
+    /// SSH (key or interactive terminal password prompt).
+    Ssh = 3,
 }
 
 /// The protocols' names, by their numbers.
-pub const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet"];
+pub const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet", "SSH"];
 
 impl Protocol {
     pub fn at(n: u8) -> Option<Protocol> {
-        [Protocol::Automatic, Protocol::Raw, Protocol::Telnet].get(usize::from(n)).copied()
+        [Protocol::Automatic, Protocol::Raw, Protocol::Telnet, Protocol::Ssh].get(usize::from(n)).copied()
     }
 
     pub fn label(self) -> &'static str {
@@ -122,11 +124,19 @@ impl Protocol {
 /// The longest terminal type name (RFC 1091, section 6).
 const MAX_TERMINAL_TYPE: usize = 40;
 
-/// Whether a Telnet host can be given `name` as its terminal's type: up to
-/// 40 characters of ASCII (RFC 1091), none of them a space or a control.
-/// The empty name is none, which is refused when asked for.
+/// Whether a Telnet or SSH host can be given `name` as its terminal's type:
+/// up to 40 characters of ASCII (RFC 1091), none of them a space or a
+/// control.  The empty name is none, which is refused when asked for.
 pub fn terminal_type_fits(name: &str) -> bool {
     name.len() <= MAX_TERMINAL_TYPE && name.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// The longest SSH private key PEM accepted from the API or manager (bytes).
+pub const MAX_SSH_KEY: usize = 65_536;
+
+/// Whether `pem` is a valid SSH private key (encrypted or unencrypted).
+pub fn ssh_key_valid(pem: &str) -> std::result::Result<(), String> {
+    ssh::validate_key(pem)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -152,13 +162,18 @@ pub struct Port {
     pub access: String,
     /// Dial-in users go straight to the local ITS.
     pub auto_its: bool,
-    /// Where the line goes: `host:port`.
+    /// Where the line goes: `host:port` (port optional for SSH, default 22).
     pub host: String,
     /// How it talks to that host.
     pub protocol: Protocol,
-    /// The terminal type a Telnet host is given when it asks; none if
-    /// empty.
+    /// The terminal type a Telnet or SSH host is given when it asks; none
+    /// if empty.
     pub terminal_type: String,
+    /// Optional SSH username; if empty, prompted on the terminal (`login: `).
+    pub ssh_user: String,
+    /// Optional SSH private key (PEM/OpenSSH); sealed on disk, never sent
+    /// back over the API.
+    pub ssh_key: String,
     /// Where dial-in callers come in (Drongo's: a TCP address Telnet
     /// clients call); none if empty.
     pub dial_in: String,
@@ -191,6 +206,8 @@ impl Default for Port {
             host: String::new(),
             protocol: Protocol::Automatic,
             terminal_type: String::new(),
+            ssh_user: String::new(),
+            ssh_key: String::new(),
             dial_in: String::new(),
             nrzi: false,
             idle_flags: false,
@@ -341,11 +358,13 @@ impl Statistics {
 }
 
 pub mod hosts;
+pub mod ssh;
 pub mod tcp;
 pub mod tn3270;
 
 pub struct Ports {
     db: Db,
+    sealer: Arc<crate::prefix::Sealer>,
     /// Each host family's open sessions.
     emulations: Mutex<HashMap<hosts::Family, Arc<hosts::Sessions>>>,
     stats: Mutex<HashMap<u16, Arc<Statistics>>>,
@@ -406,28 +425,36 @@ impl Ports {
         &self.db
     }
 
-    pub fn open(dir: &Path) -> Result<Ports> {
+    pub fn open(dir: &Path, sealer: Arc<crate::prefix::Sealer>) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
         let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA))?;
-        // Prefixes made before dial-in addresses, synchronous lines and
-        // protocols lack the columns.
+        // Prefixes made before dial-in addresses, synchronous lines,
+        // protocols and SSH lack the columns.
         db.add_columns(&[
             ("ports", "dial_in", "TEXT NOT NULL DEFAULT ''"),
             ("ports", "nrzi", "INTEGER NOT NULL DEFAULT 0"),
             ("ports", "idle_flags", "INTEGER NOT NULL DEFAULT 0"),
             ("ports", "protocol", "INTEGER NOT NULL DEFAULT 0"),
             ("ports", "terminal_type", "TEXT NOT NULL DEFAULT ''"),
+            ("ports", "ssh_user", "TEXT NOT NULL DEFAULT ''"),
+            ("ports", "ssh_key", "BLOB NOT NULL DEFAULT X''"),
         ])?;
-        Ok(Ports { db, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
+        Ok(Ports { db, sealer, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
     }
 
     pub fn ports(&self) -> Result<Vec<Port>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type FROM ports ORDER BY line")?;
+        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type, ssh_user, ssh_key FROM ports ORDER BY line")?;
         let rows = q.query_map([], |r| {
             let flow = match (r.get::<_, Option<u8>>(9)?, r.get::<_, Option<u8>>(10)?) {
                 (Some(a), Some(b)) => Some((a, b)),
                 _ => None,
+            };
+            let sealed_key: Vec<u8> = r.get(22)?;
+            let ssh_key = if sealed_key.is_empty() {
+                String::new()
+            } else {
+                self.sealer.open(&sealed_key).and_then(|b| String::from_utf8(b).ok()).unwrap_or_default()
             };
             Ok(Port {
                 name: r.get(0)?,
@@ -450,6 +477,8 @@ impl Ports {
                 idle_flags: r.get(18)?,
                 protocol: Protocol::at(r.get(19)?).unwrap_or_default(),
                 terminal_type: r.get(20)?,
+                ssh_user: r.get(21)?,
+                ssh_key,
             })
         })?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -470,10 +499,11 @@ impl Ports {
             c.execute("DELETE FROM ports WHERE name = ?1", params![w])?;
         }
         let (xon, xoff) = p.flow.map_or((None, None), |(a, b)| (Some(a), Some(b)));
+        let sealed_key = if p.ssh_key.is_empty() { Vec::new() } else { self.sealer.seal(p.ssh_key.as_bytes()) };
         c.execute(
-            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)",
-            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.dialer as u8, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags, p.protocol as u8, p.terminal_type],
+            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type, ssh_user, ssh_key)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)",
+            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.dialer as u8, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags, p.protocol as u8, p.terminal_type, p.ssh_user, sealed_key],
         )?;
         Ok(())
     }
@@ -567,6 +597,10 @@ const MAX_ADDRESSES: usize = 4;
 /// Bridge a terminal session to a port's host.  A host that can't be
 /// reached is said so, as the Communication Services messages word it.
 pub fn bridge(port: &Port, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
+    if port.protocol == Protocol::Ssh {
+        ssh::bridge(port, keys, out, stats, tap);
+        return;
+    }
     match dial(&port.host) {
         Some(conn) => carry(conn, port.protocol, &port.terminal_type, keys, out, stats, tap),
         None => {
@@ -615,6 +649,7 @@ fn carry(conn: std::net::TcpStream, protocol: Protocol, terminal_type: &str, key
                 let (data, answer) = match protocol {
                     Protocol::Raw => (buf[..n].to_vec(), Vec::new()),
                     Protocol::Automatic | Protocol::Telnet => telnet.filter(&buf[..n]),
+                    Protocol::Ssh => break,
                 };
                 if telnet.seen {
                     telnet_host.store(true, Ordering::Relaxed);

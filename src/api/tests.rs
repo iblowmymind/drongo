@@ -407,7 +407,7 @@ fn ports_are_added_and_changed_through_the_api_while_the_communication_service_r
     let r = change(json!({"description": "A VAX"}));
     assert_eq!((r["result"]["protocol"].as_str(), r["result"]["terminalType"].as_str()), (Some("Telnet"), Some("DEC-VT220")), "{r}");
     assert_eq!(entry(), entered);
-    assert_eq!(change(json!({"protocol": "SSH"}))["error"]["message"], "\"protocol\" is one of: Automatic, Raw TCP, Telnet");
+    assert_eq!(change(json!({"protocol": "Rlogin"}))["error"]["message"], "\"protocol\" is one of: Automatic, Raw TCP, Telnet, SSH");
     assert_eq!(change(json!({"terminalType": "VT 220"}))["error"]["message"], "\"terminalType\" is up to 40 ASCII characters, with no spaces");
 }
 
@@ -2157,7 +2157,7 @@ fn a_file_or_folder_copied_on_the_server_keeps_every_attribute_and_the_original(
     let text = std::fs::read_to_string(side("Ada")).unwrap();
     std::fs::write(side("Ada"), format!("{}\tattr.4938=0001ffff\n", text.trim_end())).unwrap();
     let copy = || call(&s, &admin, "fs.file.copy", json!({"volume": "Vol", "path": "Ada/Plans", "toPath": "Bea"}));
-    assert_eq!(ok(copy()), json!({"name": "Plans", "version": 1}));
+    assert_eq!(ok(copy()), json!({"key": "Plans", "name": "Plans", "version": 1}));
     let line = |d: &str| parse_sidecar(&std::fs::read_to_string(side(d)).unwrap())["Mill!4"].clone();
     let (was, is) = (line("Ada"), line("Bea"));
     assert_eq!(is.extra.get(&4938), Some(&vec![1, 0xffff]));
@@ -2223,7 +2223,7 @@ fn a_file_from_several_floppies_is_seen_by_the_manager_alone_until_every_part_is
     let bytes = serialized();
     let cuts = cut(&bytes);
     let whole = part("Big", &SERIALIZED, 0, &cuts, cuts.len() as u32, bytes.len() as u32);
-    assert_eq!(put(&whole)["result"], json!({"name": "Big", "version": 2, "items": 2, "size": 0}));
+    assert_eq!(put(&whole)["result"], json!({"key": "Big!2", "name": "Big", "version": 2, "items": 2, "size": 0}));
     let inside = call(&s, &reader, "fs.browse", json!({"volume": "Vol", "path": "Ada/Big"}))["result"].clone();
     assert_eq!((&inside[0]["name"], &inside[0]["size"], &inside[0]["type"]), (&json!("Letter"), &json!(1501), &json!(4353)));
     let share = crate::store::Share { server: String::new(), volume: String::new(), dir: dir.clone() };
@@ -2235,4 +2235,95 @@ fn a_file_from_several_floppies_is_seen_by_the_manager_alone_until_every_part_is
     // Parts that do not fit together make nothing.
     let short = part("Big", &SERIALIZED, 0, &cuts, cuts.len() as u32, bytes.len() as u32 - 2);
     assert_eq!(put(&short)["error"]["message"], "The parts of Big do not fit together; one is of another edition of the file.");
+}
+
+#[test]
+fn ssh_port_keeps_key_sealed_and_never_leaks_it_over_the_api() {
+    let s = server("api-ssh-port");
+    let admin = caller("Admin", Scope::Admin);
+    let valid_key = crate::ecs::ssh::test_ed25519_pem();
+    let bad_key = call(&s, &admin, "ecs.port.put", json!({"port": {"name": "Bad", "line": 4, "host": "h:22", "protocol": "SSH", "sshKey": "not a key"}}));
+    assert!(bad_key["error"].is_object(), "invalid key must be rejected: {bad_key}");
+
+    let created = call(&s, &admin, "ecs.port.put", json!({"port": {"name": "Bastion", "line": 4, "host": "bastion.local", "protocol": "SSH", "terminalType": "vt220", "sshUser": "alice", "sshKey": valid_key}}));
+    assert!(created.get("error").is_none(), "{created}");
+    assert_eq!(created["result"]["protocol"], "SSH");
+    assert_eq!(created["result"]["sshUser"], "alice");
+    assert_eq!(created["result"]["sshHasKey"], true);
+    assert!(created["result"].get("sshKey").is_none(), "sshKey must never be exposed");
+
+    let listed = call(&s, &admin, "ecs.ports", json!({}))["result"][0].clone();
+    assert_eq!(listed["sshHasKey"], true);
+    assert!(listed.get("sshKey").is_none());
+
+    // Editing without sshKey keeps the stored key.
+    let edited = call(&s, &admin, "ecs.port.put", json!({"was": "Bastion:Drongo:Xerox", "port": {"name": "Bastion", "line": 4, "host": "bastion.local:2222", "protocol": "SSH", "sshUser": "bob"}}));
+    assert!(edited.get("error").is_none(), "{edited}");
+    assert_eq!(edited["result"]["sshUser"], "bob");
+    assert_eq!(edited["result"]["sshHasKey"], true);
+    assert_eq!(s.ecs.port("Bastion:Drongo:Xerox").unwrap().unwrap().ssh_key, valid_key);
+
+    // Passing sshKey: "" clears the stored key.
+    let cleared = call(&s, &admin, "ecs.port.put", json!({"was": "Bastion:Drongo:Xerox", "port": {"name": "Bastion", "line": 4, "protocol": "SSH", "sshKey": ""}}));
+    assert!(cleared.get("error").is_none(), "{cleared}");
+    assert_eq!(cleared["result"]["sshHasKey"], false);
+    assert!(s.ecs.port("Bastion:Drongo:Xerox").unwrap().unwrap().ssh_key.is_empty());
+}
+
+#[test]
+fn odd_filenames_with_slashes_asterisks_and_xccs_icons_round_trip_intact() {
+    let s = server("api-odd-names");
+    let admin = caller("Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Art", "owner": "Admin"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Copy", "owner": "Admin"}));
+
+    let folder_name = "12/19 *Quick* %2A Notes";
+    let made = call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": ["Art"], "name": folder_name}));
+    assert!(made.get("error").is_none(), "{made}");
+    let folder_key = made["result"]["key"].as_str().unwrap().to_string();
+
+    // Store a PCFA file whose raw name uses XCCS stars (0x217A) and type 4353 (Document).
+    let raw_name = b"\xff!zz\xff\x00XPI 1\xff!zz".to_vec();
+    let item = crate::pcfa::Item {
+        name: raw_name.clone(),
+        file_type: 4353,
+        data: b"quickart-doc".to_vec(),
+        ..Default::default()
+    };
+    let pcfa_bytes = crate::pcfa::write(&item, s.file_time());
+    let put = call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": ["Art", &folder_key], "format": "pcfa", "data": methods::base64(&pcfa_bytes)}));
+    assert!(put.get("error").is_none(), "{put}");
+    let file_key = put["result"]["key"].as_str().unwrap().to_string();
+    assert_eq!(put["result"]["name"], "★★XPI 1★★");
+
+    // Browse the folder containing `/` using array path.
+    let listed = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": ["Art", &folder_key]}))["result"].clone();
+    assert_eq!(listed.as_array().map(Vec::len), Some(1));
+    assert_eq!(listed[0]["key"], file_key);
+    assert_eq!(listed[0]["name"], "★★XPI 1★★");
+    assert_eq!(listed[0]["type"], 4353);
+
+    // Fetch back as PCFA and confirm exact raw bytes and filetype preserved.
+    let got = call(&s, &admin, "fs.file.get", json!({"volume": "Vol", "path": ["Art", &folder_key, &file_key], "format": "pcfa"}));
+    assert!(got.get("error").is_none(), "{got}");
+    let parsed = crate::pcfa::parse(&methods::unbase64(got["result"]["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(parsed.name, raw_name);
+    assert_eq!(parsed.file_type, 4353);
+    assert_eq!(parsed.data, b"quickart-doc");
+
+    // Changing only the file type keeps raw XCCS name untouched.
+    let set = call(&s, &admin, "fs.file.attributes.set", json!({"volume": "Vol", "path": ["Art", &folder_key, &file_key], "type": 2}));
+    assert!(set.get("error").is_none(), "{set}");
+    let got2 = call(&s, &admin, "fs.file.get", json!({"volume": "Vol", "path": ["Art", &folder_key, &file_key], "format": "pcfa"}));
+    let parsed2 = crate::pcfa::parse(&methods::unbase64(got2["result"]["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(parsed2.name, raw_name);
+    assert_eq!(parsed2.file_type, 2);
+
+    // Copy and delete using array paths + keys.
+    let copied = call(&s, &admin, "fs.file.copy", json!({"volume": "Vol", "path": ["Art", &folder_key, &file_key], "toPath": ["Copy"]}));
+    assert!(copied.get("error").is_none(), "{copied}");
+    let copied_key = copied["result"]["key"].as_str().unwrap().to_string();
+    let del = call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": ["Copy", &copied_key]}));
+    assert!(del.get("error").is_none(), "{del}");
 }

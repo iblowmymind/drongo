@@ -27,7 +27,7 @@ const USES: &[&str] = drongo::ecs::USES;
 const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
 const PARITIES: &[&str] = &["none", "odd", "even"];
 const STOP_BITS: &[&str] = &["one", "two"];
-const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet"];
+const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet", "SSH"];
 const BSC_BUFFERS: &[&str] = &["128", "256", "512"];
 /// Preset terminal types offered beside the free-text field: none, those
 /// of ViewPoint 2.0's emulators (Host Interfaces Reference, volume 9:
@@ -94,6 +94,7 @@ fn protocol_label(protocol: &str) -> String {
         "Automatic" => t!("external-communication-protocol-automatic"),
         "Raw TCP" => t!("external-communication-protocol-raw"),
         "Telnet" => t!("external-communication-protocol-telnet"),
+        "SSH" => t!("external-communication-protocol-ssh"),
         other => other.to_string(),
     }
 }
@@ -134,8 +135,23 @@ fn valid_line(n: u16) -> bool {
     n <= drongo::ecs::LAST_LOCAL_LINE || drongo::ecs::ciu_slot(n).is_some()
 }
 
-/// A port's settings as edited.
+/// Pending change to a port's SSH private key.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+enum KeyAction {
+    #[default]
+    Keep,
+    Set { pem: String, file: String },
+    Clear,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum KeyTarget {
+    Edit,
+    Add,
+}
+
+/// A port's settings as edited.
+#[derive(Clone, Debug, Default)]
 struct Edit {
     /// Its name on the server; None for a new one.
     was: Option<String>,
@@ -156,6 +172,10 @@ struct Edit {
     host: String,
     protocol: String,
     terminal_type: String,
+    ssh_user: String,
+    ssh_has_key: bool,
+    ssh_key_action: KeyAction,
+    ssh_key_error: Option<String>,
     nrzi: bool,
     idle_flags: bool,
     /// When adding a new IBM 3270 port, optionally create the matching
@@ -164,6 +184,39 @@ struct Edit {
     host_name: String,
     host_address: String,
 }
+
+impl PartialEq for Edit {
+    fn eq(&self, other: &Self) -> bool {
+        self.was == other.was
+            && self.name == other.name
+            && self.description == other.description
+            && self.line == other.line
+            && self.usage == other.usage
+            && self.data_bits == other.data_bits
+            && self.parity == other.parity
+            && self.stop_bits == other.stop_bits
+            && self.speed == other.speed
+            && self.full_duplex == other.full_duplex
+            && self.flow == other.flow
+            && self.dce == other.dce
+            && self.autodialer == other.autodialer
+            && self.access == other.access
+            && self.auto_its == other.auto_its
+            && self.host == other.host
+            && self.protocol == other.protocol
+            && self.terminal_type == other.terminal_type
+            && self.ssh_user == other.ssh_user
+            && self.ssh_has_key == other.ssh_has_key
+            && self.ssh_key_action == other.ssh_key_action
+            && self.nrzi == other.nrzi
+            && self.idle_flags == other.idle_flags
+            && self.create_host == other.create_host
+            && self.host_name == other.host_name
+            && self.host_address == other.host_address
+    }
+}
+
+impl Eq for Edit {}
 
 impl Edit {
     /// A new port with sensible defaults (next free local line, async
@@ -204,6 +257,10 @@ impl Edit {
             host: p.host.clone(),
             protocol: p.protocol.clone(),
             terminal_type: p.terminal_type.clone(),
+            ssh_user: p.ssh_user.clone(),
+            ssh_has_key: p.ssh_has_key,
+            ssh_key_action: KeyAction::Keep,
+            ssh_key_error: None,
             nrzi: p.nrzi,
             idle_flags: p.idle_flags,
             create_host: false,
@@ -238,9 +295,13 @@ impl Edit {
         matches!(self.usage.as_str(), ASYNC_TERM | ASYNC_BOTH)
     }
 
-    /// A Telnet host may ask for the terminal's type.
+    /// A Telnet or SSH host may use the terminal's type.
     fn may_be_telnet(&self) -> bool {
         self.emulation() && self.protocol != "Raw TCP"
+    }
+
+    fn is_ssh(&self) -> bool {
+        self.emulation() && self.protocol == "SSH"
     }
 
     /// Everything the server needs is given.
@@ -267,27 +328,39 @@ impl Edit {
     }
 
     fn json(&self) -> Value {
-        json!({
-            "name": self.name.trim(),
-            "description": self.description,
-            "line": self.line(),
-            "use": self.usage,
-            "dataBits": self.data_bits,
-            "parity": self.parity,
-            "stopBits": self.stop_bits,
-            "speed": self.speed,
-            "fullDuplex": self.full_duplex,
-            "flow": if self.is_async() && self.flow { json!({"xon": 17, "xoff": 19}) } else { Value::Null },
-            "dce": self.is_async() && self.dce,
-            "autodialer": self.autodialer,
-            "access": if self.emulation() { self.access.as_str() } else { "" },
-            "autoIts": self.dial_in() && self.auto_its,
-            "host": if self.emulation() { self.host.trim() } else { "" },
-            "protocol": if self.emulation() { self.protocol.as_str() } else { "Automatic" },
-            "terminalType": if self.may_be_telnet() { self.terminal_type.trim() } else { "" },
-            "nrzi": self.is_sna() && self.nrzi,
-            "idleFlags": !self.is_async() && self.idle_flags,
-        })
+        let mut obj = serde_json::Map::new();
+        obj.insert("name".into(), json!(self.name.trim()));
+        obj.insert("description".into(), json!(self.description));
+        obj.insert("line".into(), json!(self.line()));
+        obj.insert("use".into(), json!(self.usage));
+        obj.insert("dataBits".into(), json!(self.data_bits));
+        obj.insert("parity".into(), json!(self.parity));
+        obj.insert("stopBits".into(), json!(self.stop_bits));
+        obj.insert("speed".into(), json!(self.speed));
+        obj.insert("fullDuplex".into(), json!(self.full_duplex));
+        obj.insert("flow".into(), if self.is_async() && self.flow { json!({"xon": 17, "xoff": 19}) } else { Value::Null });
+        obj.insert("dce".into(), json!(self.is_async() && self.dce));
+        obj.insert("autodialer".into(), json!(self.autodialer));
+        obj.insert("access".into(), json!(if self.emulation() { self.access.as_str() } else { "" }));
+        obj.insert("autoIts".into(), json!(self.dial_in() && self.auto_its));
+        obj.insert("host".into(), json!(if self.emulation() { self.host.trim() } else { "" }));
+        obj.insert("protocol".into(), json!(if self.emulation() { self.protocol.as_str() } else { "Automatic" }));
+        obj.insert("terminalType".into(), json!(if self.may_be_telnet() { self.terminal_type.trim() } else { "" }));
+        obj.insert("sshUser".into(), json!(if self.is_ssh() { self.ssh_user.trim() } else { "" }));
+        if self.is_ssh() {
+            match &self.ssh_key_action {
+                KeyAction::Keep => {}
+                KeyAction::Set { pem, .. } => {
+                    obj.insert("sshKey".into(), json!(pem));
+                }
+                KeyAction::Clear => {
+                    obj.insert("sshKey".into(), json!(""));
+                }
+            }
+        }
+        obj.insert("nrzi".into(), json!(self.is_sna() && self.nrzi));
+        obj.insert("idleFlags".into(), json!(!self.is_async() && self.idle_flags));
+        Value::Object(obj)
     }
 
     fn paired_host_json(&self) -> Option<Value> {
@@ -568,13 +641,48 @@ pub struct State {
     tcp_draft: kit::Draft<TcpDraft>,
     adding: Option<Edit>,
     adding_host: Option<HostEdit>,
+    picking_key: Option<(KeyTarget, crate::host::Picking)>,
     /// The TCP-IP Services entry, None when there is none.
     tcp: Fetch<Option<TcpEntry>>,
     tcp_edit: Option<TcpEntry>,
     tcp_stale: bool,
 }
 
+fn load_ssh_key(path: &std::path::Path) -> Result<(String, String), String> {
+    let bytes = kit::read_file(path)?;
+    let pem = String::from_utf8(bytes).map_err(|_| t!("external-communication-ssh-key-invalid-utf8"))?;
+    drongo::ecs::ssh_key_valid(&pem)?;
+    let file = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    Ok((pem, file))
+}
+
+fn poll_key_picker(st: &mut State) {
+    let Some((target, mut picker)) = st.picking_key.take() else { return };
+    if let Some(paths) = picker.take() {
+        if let Some(path) = paths.into_iter().next() {
+            let slot = match target {
+                KeyTarget::Edit => Some(&mut st.edit.now),
+                KeyTarget::Add => st.adding.as_mut(),
+            };
+            if let Some(edit) = slot {
+                match load_ssh_key(&path) {
+                    Ok((pem, file)) => {
+                        edit.ssh_key_action = KeyAction::Set { pem, file };
+                        edit.ssh_key_error = None;
+                    }
+                    Err(err) => {
+                        edit.ssh_key_error = Some(err);
+                    }
+                }
+            }
+        }
+    } else {
+        st.picking_key = Some((target, picker));
+    }
+}
+
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    poll_key_picker(st);
     let service = here.snap.service("ECS").cloned();
     let running = service.as_ref().is_some_and(|s| s.state == RunState::Started);
     if here.may("ecs.tcp") {
@@ -864,7 +972,7 @@ fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port) {
     frame::pane(ui, frame::At::Left, "port-form", room, |ui| {
         egui::ScrollArea::vertical().id_salt("port-form").auto_shrink([false, false]).show(ui, |ui| {
             frame::padded(ui, |ui| {
-                ui.add_enabled_ui(may, |ui| form(ui, here, "port", &mut st.edit.now));
+                ui.add_enabled_ui(may, |ui| form(ui, here, "port", &mut st.edit.now, KeyTarget::Edit, &mut st.picking_key));
             });
         });
     });
@@ -1079,7 +1187,7 @@ fn ibm_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, h: &EmulatedHost
 
 /// A port's settings, in two columns, showing only fields relevant to the
 /// chosen port use.
-fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
+fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: KeyTarget, picking_key: &mut Option<(KeyTarget, crate::host::Picking)>) {
     const WIDE: f32 = 210.;
     frame::row_shares(ui, &[1.15, 1.], |ui, n| match n {
         0 => widgets::form(ui, &format!("{id}-0"), |ui| {
@@ -1091,7 +1199,8 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
             text(ui, t!("external-communication-row-line-number"), &mut e.line, String::new());
             widgets::row(ui, &t!("external-communication-row-use"), |ui| frame::setting(ui, &format!("{id}-use"), WIDE, &mut e.usage, USES, use_label));
             if e.emulation() {
-                text(ui, t!("external-communication-row-host"), &mut e.host, t!("external-communication-host-hint"));
+                let host_hint = if e.is_ssh() { t!("external-communication-ssh-host-hint") } else { t!("external-communication-host-hint") };
+                text(ui, t!("external-communication-row-host"), &mut e.host, host_hint);
                 widgets::row(ui, &t!("external-communication-row-protocol"), |ui| frame::setting(ui, &format!("{id}-protocol"), WIDE, &mut e.protocol, PROTOCOLS, protocol_label));
                 if e.may_be_telnet() {
                     widgets::row(ui, &t!("external-communication-row-terminal-type"), |ui| {
@@ -1107,6 +1216,40 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit) {
                     });
                     if !drongo::ecs::terminal_type_fits(e.terminal_type.trim()) {
                         widgets::row(ui, "", |ui| widgets::warning(ui, &t!("external-communication-terminal-type-invalid")));
+                    }
+                }
+                if e.is_ssh() {
+                    text(ui, t!("external-communication-row-ssh-user"), &mut e.ssh_user, t!("external-communication-ssh-user-hint"));
+                    widgets::row(ui, &t!("external-communication-row-ssh-key"), |ui| {
+                        let status = match &e.ssh_key_action {
+                            KeyAction::Keep if e.ssh_has_key => t!("external-communication-ssh-key-loaded"),
+                            KeyAction::Keep => t!("external-communication-ssh-key-none"),
+                            KeyAction::Set { file, .. } => t!("external-communication-ssh-key-pending", name = file),
+                            KeyAction::Clear => t!("external-communication-ssh-key-clear-pending"),
+                        };
+                        let has_effective = match e.ssh_key_action {
+                            KeyAction::Keep => e.ssh_has_key,
+                            KeyAction::Set { .. } => true,
+                            KeyAction::Clear => false,
+                        };
+                        ui.vertical(|ui| {
+                            widgets::quiet(ui, status);
+                            ui.horizontal(|ui| {
+                                let picking = picking_key.is_some();
+                                if ui.add_enabled(!picking, egui::Button::new(t!("external-communication-ssh-key-upload"))).clicked() {
+                                    *picking_key = Some((key_target, crate::host::pick(&t!("external-communication-ssh-key-pick-title"), crate::host::Pick::File)));
+                                }
+                                if has_effective && ui.button(t!("external-communication-ssh-key-clear")).clicked() {
+                                    e.ssh_key_action = if e.ssh_has_key { KeyAction::Clear } else { KeyAction::Keep };
+                                    e.ssh_key_error = None;
+                                }
+                            });
+                        });
+                    });
+                    if let Some(err) = &e.ssh_key_error {
+                        widgets::row(ui, "", |ui| widgets::warning(ui, err));
+                    } else {
+                        widgets::row(ui, "", |ui| widgets::quiet(ui, t!("external-communication-ssh-password-hint")));
                     }
                 }
                 widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint")));
@@ -1196,7 +1339,7 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     widgets::dialog(&t!("external-communication-add-port-title"), &mut open).default_width(680.).show(ctx, |ui| {
-        form(ui, here, "new-port", e);
+        form(ui, here, "new-port", e, KeyTarget::Add, &mut st.picking_key);
         ui.add_space(8.);
         match widgets::dialog_buttons(ui, &t!("external-communication-add-button"), e.complete(), false) {
             Some(true) => {
@@ -1346,10 +1489,36 @@ mod tests {
             host: String::new(),
             protocol: "Automatic".into(),
             terminal_type: String::new(),
+            ssh_user: String::new(),
+            ssh_has_key: false,
             nrzi: false,
             idle_flags: true,
             statistics: crate::model::PortStatistics::default(),
         }
+    }
+
+    #[test]
+    fn ssh_port_edit_tracks_user_and_key_actions_without_leaking_unchanged_key() {
+        let mut p = sample_port("Bastion:D:O", 3, ASYNC_TERM);
+        p.protocol = "SSH".into();
+        p.ssh_user = "alice".into();
+        p.ssh_has_key = true;
+        let mut e = Edit::of(&p);
+        assert!(e.is_ssh());
+        assert!(e.may_be_telnet(), "SSH ports also carry a terminal type");
+        assert_eq!(e.json()["sshUser"], "alice");
+        assert!(e.json().get("sshKey").is_none(), "Keep omits sshKey");
+
+        e.ssh_key_action = KeyAction::Set { pem: "KEY".into(), file: "id_ed25519".into() };
+        assert_ne!(e, Edit::of(&p), "staging a key counts as an unsaved change");
+        assert_eq!(e.json()["sshKey"], "KEY");
+
+        e.ssh_key_action = KeyAction::Clear;
+        assert_eq!(e.json()["sshKey"], "");
+
+        e.protocol = "Raw TCP".into();
+        assert!(!e.is_ssh());
+        assert!(e.json().get("sshKey").is_none());
     }
 
     fn sample_host(name: &str, port: &str) -> EmulatedHost {

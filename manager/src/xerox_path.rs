@@ -18,8 +18,13 @@ pub fn volume(name: &str) -> String {
 /// One part below the volume, `depth` folders deep: `<Boot>` for a drawer,
 /// `Services>` for a folder in one.
 pub fn part(depth: usize, part: &str) -> String {
-    let name = split_version(part).0;
-    if depth == 0 { format!("<{name}>") } else { format!("{name}>") }
+    let base = split_version(part).0;
+    if depth == 0 {
+        format!("<{base}>")
+    } else {
+        let name = drongo::client::letters::file_name(&drongo::xns::filing::tree::name_of_host(base));
+        format!("{name}>")
+    }
 }
 
 /// A folder: `[Aqua]<Boot>Services>`; a volume's top is `[Aqua]`.

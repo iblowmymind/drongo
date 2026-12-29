@@ -575,7 +575,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         picker.asked = Some(key);
     }
     if !picker.volume.is_empty() {
-        picker.list.keep_fresh(here.conn, "fs.browse", json!({"volume": picker.volume, "path": picker.path.join("/")}), Duration::from_secs(30));
+        picker.list.keep_fresh(here.conn, "fs.browse", json!({"volume": picker.volume, "path": picker.path}), Duration::from_secs(30));
     }
     let mut open = true;
     let mut cancelled = false;
@@ -597,7 +597,11 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     picker.path.pop();
                 }
             });
-            let crumb = if picker.path.is_empty() { "/".to_string() } else { format!("/{}", picker.path.join("/")) };
+            let crumb = if picker.path.is_empty() {
+                "/".to_string()
+            } else {
+                picker.path.iter().enumerate().map(|(d, p)| crate::xerox_path::part(d, p)).collect::<String>()
+            };
             widgets::quiet(ui, RichText::new(crumb).monospace());
         });
         ui.add_space(4.);
@@ -628,7 +632,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         })).inner;
         if let Some(e) = clicked.and_then(|r| entries.get(r)) {
             if e.is_directory {
-                picker.path.push(e.name.clone());
+                picker.path.push(e.path_name());
             } else {
                 let path = format_fs_path(&picker.volume, &picker.path, &e.name);
                 if !several {

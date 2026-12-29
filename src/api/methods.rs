@@ -936,7 +936,7 @@ fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
         "use": label(USES, p.usage), "dataBits": label(DATA_BITS, p.data_bits), "parity": label(PARITIES, p.parity),
         "stopBits": label(STOP_BITS, p.stop_bits), "speed": label(SPEEDS, p.speed), "fullDuplex": p.full_duplex,
         "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.dialer != crate::ecs::Dialer::None, "autodialerType": p.dialer.label(),
-        "access": p.access, "autoIts": p.auto_its, "host": p.host, "protocol": p.protocol.label(), "terminalType": p.terminal_type, "nrzi": p.nrzi, "idleFlags": p.idle_flags,
+        "access": p.access, "autoIts": p.auto_its, "host": p.host, "protocol": p.protocol.label(), "terminalType": p.terminal_type, "sshUser": p.ssh_user, "sshHasKey": !p.ssh_key.is_empty(), "nrzi": p.nrzi, "idleFlags": p.idle_flags,
         "statistics": {"sent": stats.sent.load(Relaxed), "received": stats.received.load(Relaxed), "connections": stats.connections.load(Relaxed), "denied": stats.denied.load(Relaxed), "inUse": stats.in_use.load(Relaxed)},
     })
 }
@@ -1223,6 +1223,29 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
             return Err(bad("\"terminalType\" is up to 40 ASCII characters, with no spaces"));
         }
         p.terminal_type = t.to_string();
+    }
+    if let Some(u) = text("sshUser")? {
+        let u = u.trim();
+        if u.len() > 128 || u.bytes().any(|b| b < 0x20 || b == 0x7f) {
+            return Err(bad("\"sshUser\" is up to 128 characters, with no control characters"));
+        }
+        p.ssh_user = u.to_string();
+    }
+    match v.get("sshKey") {
+        None | Some(Value::Null) => {}
+        Some(k) => {
+            let k = k.as_str().ok_or_else(|| bad("\"sshKey\" must be a string or null"))?;
+            if k.is_empty() {
+                p.ssh_key.clear();
+            } else {
+                crate::ecs::ssh_key_valid(k).map_err(bad)?;
+                p.ssh_key = k.to_string();
+            }
+        }
+    }
+    if !p.emulation() {
+        p.ssh_user.clear();
+        p.ssh_key.clear();
     }
     if p.name.is_empty() || p.name.starts_with(':') {
         return Err(bad("\"name\" is required"));

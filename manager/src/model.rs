@@ -661,13 +661,20 @@ pub struct Port {
     pub auto_its: bool,
     /// Where the line goes, `host:port`.
     pub host: String,
-    /// How it talks to that host: "Automatic", "Raw TCP" or "Telnet"; the
-    /// first where the server is older than the choice.
+    /// How it talks to that host: "Automatic", "Raw TCP", "Telnet" or "SSH";
+    /// the first where the server is older than the choice.
     #[serde(default = "automatic")]
     pub protocol: String,
-    /// The terminal type a Telnet host is given; none when empty.
+    /// The terminal type a Telnet or SSH host is given; none when empty.
     #[serde(default)]
     pub terminal_type: String,
+    /// Optional SSH username; prompted on the terminal when empty.
+    #[serde(default)]
+    pub ssh_user: String,
+    /// Whether an SSH private key is stored on the server (the key itself is
+    /// never sent back).
+    #[serde(default)]
+    pub ssh_has_key: bool,
     #[serde(default)]
     pub nrzi: bool,
     #[serde(default)]
@@ -1327,6 +1334,11 @@ pub struct ObjectDetail {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct FileEntry {
+    /// The server's unambiguous host key within its parent folder (sent by
+    /// newer servers for exact lookup of names containing `/`, `*`, `%2A`,
+    /// or XCCS icon bytes).
+    #[serde(default)]
+    pub key: Option<String>,
     pub name: String,
     /// The Filing file ID, in hex.
     #[serde(default, rename = "fileID", alias = "id")]
@@ -1380,6 +1392,9 @@ impl FileEntry {
     pub fn path_name(&self) -> String {
         if let Some(i) = &self.incomplete {
             return format!("{} ({})", self.name, i.number);
+        }
+        if let Some(key) = &self.key {
+            return key.clone();
         }
         let kind = if self.is_directory { PartKind::Folder } else { PartKind::File };
         self.version.map_or_else(|| self.name.clone(), |v| path_part(kind, &self.name, v))

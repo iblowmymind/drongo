@@ -75,6 +75,7 @@ pub enum Place {
 
 impl Place {
     /// The server folder `folder`, its parts separated by slashes.
+    #[cfg(test)]
     fn on_server(volume: &str, folder: &str) -> Place {
         Place::Server { volume: volume.to_string(), path: folder.split('/').filter(|s| !s.is_empty()).map(str::to_string).collect() }
     }
@@ -163,23 +164,25 @@ impl Place {
     /// Where on the server files can be put: a volume and a folder in one
     /// of its drawers. None for this computer, for a volume's top, which
     /// holds only drawers, and for a floppy.
-    fn drop_folder(&self) -> Option<(String, String)> {
+    fn drop_folder(&self) -> Option<(String, Vec<String>)> {
         match self {
-            Place::Server { volume, path } if !path.is_empty() => Some((volume.clone(), path.join("/"))),
+            Place::Server { volume, path } if !path.is_empty() => Some((volume.clone(), path.clone())),
             Place::Server { .. } | Place::Host(_) | Place::Floppy { .. } => None,
         }
     }
 }
 
 /// An entry's server path, in the folder `path` of its volume.
-fn server_path(path: &[String], key: &str) -> String {
-    if path.is_empty() { key.to_string() } else { format!("{}/{key}", path.join("/")) }
+fn server_path(path: &[String], key: &str) -> Vec<String> {
+    let mut out = path.to_vec();
+    out.push(key.to_string());
+    out
 }
 
 /// What names `item`, in the folder `path` of `volume`, to the server.
 fn server_params(volume: &str, path: &[String], item: &Item) -> Value {
     match &item.source {
-        Source::Server(e) if e.incomplete.is_some() => json!({"volume": volume, "path": path.join("/"), "incomplete": e.incomplete.as_ref().map(|i| i.number)}),
+        Source::Server(e) if e.incomplete.is_some() => json!({"volume": volume, "path": path, "incomplete": e.incomplete.as_ref().map(|i| i.number)}),
         Source::Server(_) | Source::Host(_) | Source::Floppy(..) => json!({"volume": volume, "path": server_path(path, &item.key)}),
     }
 }
@@ -263,12 +266,12 @@ impl Item {
         self.pages.is_some() && !matches!(self.source, Source::Floppy(..))
     }
 
-    /// A GlobalView application: a server folder of the Application
-    /// Folder type. It acts as a file: it doesn't open, and copies as one
-    /// application, except a raw copy to this computer, which makes it a
-    /// folder of its files.
+    /// A GlobalView application: a server folder of the Application or
+    /// System Application type. It acts as a file: it doesn't open on
+    /// double-click, and copies as one application, except a raw copy to
+    /// this computer, which makes it a folder of its files.
     pub fn application(&self) -> bool {
-        matches!(&self.source, Source::Server(e) | Source::Floppy(e, _) if e.is_directory && e.file_type == Some(file_types::APPLICATION))
+        matches!(&self.source, Source::Server(e) | Source::Floppy(e, _) if e.is_directory && e.file_type.is_some_and(file_types::is_application))
     }
 
     /// The type of a folder of a volume.
@@ -300,10 +303,11 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
         (false, _, _, Some(b)) => Size::Bytes(b),
         (true, _, None, _) | (false, _, _, None) => Size::Unknown,
     };
-    let application = !top && e.is_directory && e.file_type == Some(file_types::APPLICATION);
+    let application = !top && e.is_directory && e.file_type.is_some_and(file_types::is_application);
     let kind = match (top, e.is_directory, e.file_type) {
         (true, _, _) => t!("file-manager-kind-drawer"),
         _ if pages.is_some() => t!("file-manager-floppy-incomplete"),
+        _ if application && e.file_type == Some(file_types::SYSTEM_APPLICATION) => file_types::name(file_types::SYSTEM_APPLICATION),
         _ if application => t!("file-manager-kind-application"),
         (false, _, Some(t)) if t != 1 && file_types::is_container(t) => file_types::name(t),
         (false, true, _) => t!("file-manager-kind-folder"),
@@ -875,7 +879,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
                 pane.list = Fetch::default();
                 pane.asked = Some(pane.place.clone());
             }
-            let params = json!({"volume": volume, "path": path.join("/"), "incomplete": true});
+            let params = json!({"volume": volume, "path": path, "incomplete": true});
             pane.list.keep_fresh(here.conn, "fs.browse", params, Duration::from_secs(10));
         }
         pane.open_floppy(here.conn);
@@ -1663,6 +1667,10 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
     response.context_menu(|ui| {
         if ui.add_enabled(item.folder || preview::readable(item), egui::Button::new(t!("file-manager-open"))).clicked() {
             open_item(st, side, item);
+        }
+        if item.application() && item.pages.is_none() && ui.button(t!("file-manager-open-as-folder")).clicked() {
+            let next = st.pane(side).place.inside(&item.key);
+            st.pane_mut(side).go(next);
         }
         if item.whole() && ui.button(t!("file-manager-read")).clicked() {
             read_item(st, side, item);
