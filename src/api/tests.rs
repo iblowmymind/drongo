@@ -170,7 +170,23 @@ fn the_interactive_terminal_service_moves_while_it_runs_and_whoever_is_on_stays_
     let ok = |m: &str, p: Value| answered(call(&s, &caller("Ada", Scope::Admin), m, p));
     let set = |all: &[&str]| ok("services.addresses.set", json!({"service": "ITS", "addresses": all}));
     let free = || std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
-    let answers = |a: &str| std::net::TcpStream::connect(a).is_ok();
+    // Whether the Interactive Terminal Service is there: a parallel test may
+    // take an address that was let go, so something else answering is not it.
+    let answers = |a: &str| match std::net::TcpStream::connect(a) {
+        Ok(mut t) => {
+            t.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();
+            // The greeting comes after the terminal's option negotiation.
+            let (mut said, mut some) = (String::new(), [0; 512]);
+            while !said.contains("Interactive Terminal Service") {
+                match t.read(&mut some) {
+                    Ok(n) if n > 0 => said.push_str(&String::from_utf8_lossy(&some[..n])),
+                    _ => break,
+                }
+            }
+            said.contains("Interactive Terminal Service")
+        }
+        Err(_) => false,
+    };
     // What the terminal is told, until it has been told `what`.
     let hears = |t: &mut std::net::TcpStream, what: &str| {
         t.set_read_timeout(Some(std::time::Duration::from_secs(10))).unwrap();
