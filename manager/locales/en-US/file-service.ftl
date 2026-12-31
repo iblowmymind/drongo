@@ -53,8 +53,13 @@ file-service-col-domain = Domain
 file-service-col-organization = Organization
 file-service-col-volume = Volume
 file-service-open-in-manager = Open in File Manager
-file-service-add-entry = Add Entry…
-file-service-remove-entry = Remove Entry
+file-service-add-entry = Add Access Entry…
+file-service-remove-entry = Remove Access Entry
+
+## The menu of a drawer
+
+file-service-menu-rename = Rename
+file-service-menu-delete = Delete
 file-service-access-who = User or group
 file-service-access-everyone = Everyone
 file-service-access-any-right = Any right
@@ -110,7 +115,9 @@ file-service-delete-drawer = Delete Drawer…
 file-service-delete-drawer-title = Delete Drawer
 file-service-delete-drawer-text = Delete the drawer { $name } on { $volume } and every file in it? This cannot be undone.
 file-service-deleted-drawer = Deleted drawer { $name }
-file-service-add-entry-title = Add Entry
+file-service-add-entry-title = Add Access Entry
+# $name is the drawer's old name, $to its new one.
+file-service-renamed-drawer = Renamed drawer { $name } to { $to }
 
 ## A volume's state
 

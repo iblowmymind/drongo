@@ -70,6 +70,21 @@ impl Edit {
     }
 }
 
+/// A drawer's name edited in its own row, as a Finder or Explorer does:
+/// Return or a click elsewhere keeps it, Escape puts the old one back.
+struct Renaming {
+    was: String,
+    name: String,
+    /// The field is yet to be focused, with all its text selected.
+    fresh: bool,
+}
+
+impl Renaming {
+    fn new(was: &str) -> Renaming {
+        Renaming { was: was.to_string(), name: was.to_string(), fresh: true }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Tab {
     #[default]
@@ -120,6 +135,10 @@ pub struct State {
     detail_of: Option<(String, String)>,
     /// The member chosen on the chosen drawer's access list.
     member: Option<String>,
+    /// The drawer whose menu is open.
+    menu: Option<String>,
+    /// The drawer whose name is being edited in its row.
+    renaming: Option<Renaming>,
     access: AccessTab,
     /// The Clearinghouse entry of the volume whose aliases are shown.
     entry: Fetch<ChObject>,
@@ -182,6 +201,8 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
         st.drawers = Fetch::default();
         st.drawers_of = Some(v.name.clone());
         st.drawer = None;
+        st.menu = None;
+        st.renaming = None;
     }
     st.drawers.keep_fresh(here.conn, "fs.drawers", json!({"volume": v.name}), Duration::from_secs(15));
     // One the server refused to make, or that is gone, is not shown.
@@ -219,23 +240,123 @@ fn volumes_tab(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Vo
     });
     let columns = [Col::rest(t!("file-service-col-drawer")), Col::rest(t!("file-service-col-owner")), Col::new(t!("file-service-col-entries"), 70.).right(), Col::new(t!("file-service-col-everyone"), 190.)];
     let selected = rows.iter().position(|d| Some(&d.name) == chosen.as_ref());
-    let clicked = Grid::new("fs-drawers", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+    if st.renaming.as_ref().is_some_and(|n| !rows.iter().any(|d| d.name == n.was)) {
+        st.renaming = None;
+    }
+    // Whether the name being edited is to be kept, once editing ends.
+    let mut ended = None;
+    let renaming = &mut st.renaming;
+    let clicked = Grid::new("fs-drawers", &columns).sort(&mut st.sort).selected(selected).menus().show(ui, rows.len(), |r, c, ui| {
         let Some(d) = rows.get(r) else { return };
         match c {
-            0 => drop(ui.label(widgets::strong(ui, &d.name))),
+            0 => match renaming.as_mut().filter(|n| n.was == d.name) {
+                Some(n) => ended = ended.or(rename_field(ui, n)),
+                None => drop(ui.label(widgets::strong(ui, &d.name))),
+            },
             1 => drop(ui.label(&d.owner)),
             2 => drop(ui.label(d.entries.to_string())),
             _ => everyone(ui, d.everyone),
         }
     });
+    let mut renamed = None;
+    if let Some(keep) = ended {
+        if let Some(n) = st.renaming.take() {
+            let to = n.name.trim();
+            if keep && !to.is_empty() && to != n.was {
+                here.change(t!("file-service-renamed-drawer", name = n.was.as_str(), to = to), "fs.drawer.set", json!({"volume": v.name, "drawer": n.was, "name": to}));
+                // It is shown under its new name once the server has it.
+                st.drawer = Some(to.to_string());
+                st.detail_of = None;
+                st.reread = true;
+                renamed = Some((n.was.clone(), to.to_string()));
+            }
+        }
+    }
     if let Some(d) = clicked.row.and_then(|r| rows.get(r)) {
-        st.drawer = Some(d.name.clone());
+        let name = match &renamed {
+            Some((was, to)) if *was == d.name => to.clone(),
+            _ => d.name.clone(),
+        };
+        st.drawer = Some(name.clone());
         st.member = None;
-        if clicked.double && here.may("fs.browse") {
+        if clicked.menu {
+            st.menu = Some(name);
+        }
+        // A double click in the name being edited selects a word of it.
+        if clicked.double && st.renaming.is_none() && here.may("fs.browse") {
             st.browse.open(&v.name, &d.name);
             st.tab = Tab::Browse;
         }
     }
+    // The menu opens where the row was clicked with the other button, and
+    // stays there until something in it or outside it is clicked.
+    let id = |name: &str| ui.scope_id().with(("fs-drawer-menu", name));
+    let line = st.menu.as_ref().and_then(|m| rows.iter().find(|d| d.name == *m)).map(|d| (*d).clone());
+    let Some(line) = line else {
+        if let Some(old) = st.menu.take() {
+            egui::Popup::close_id(ui.ctx(), id(&old));
+        }
+        return;
+    };
+    let shown = egui::Popup::new(id(&line.name), ui.ctx().clone(), egui::PopupAnchor::PointerFixed, ui.layer_id())
+        .kind(egui::PopupKind::Menu)
+        .layout(egui::Layout::top_down_justified(egui::Align::Min))
+        .style(egui::containers::menu::menu_style)
+        .open_memory(clicked.menu.then_some(egui::SetOpenCommand::Bool(true)))
+        .show(|ui| drawer_menu(ui, here, st, v, &line));
+    if shown.is_none() {
+        st.menu = None;
+    }
+}
+
+/// What can be done with a drawer, as the buttons under its access list
+/// and its Properties dialog do.
+fn drawer_menu(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume, d: &DrawerLine) {
+    if menu_item(ui, here.allowed("fs.browse"), None, t!("file-service-open-in-manager")) {
+        st.browse.open(&v.name, &d.name);
+        st.tab = Tab::Browse;
+    }
+    if menu_item(ui, here.allowed("fs.drawer.set"), None, t!("file-service-menu-rename")) {
+        st.renaming = Some(Renaming::new(&d.name));
+    }
+    if menu_item(ui, here.allowed("fs.drawer.delete"), None, t!("file-service-menu-delete")) {
+        delete_drawer(here, &v.name, &d.name);
+    }
+    ui.separator();
+    if ui.button(t!("file-service-properties")).clicked() {
+        st.dialog = Dialog::Drawer(Edit::new(d));
+    }
+}
+
+/// The field a drawer's name is edited in.  Once it is left this says
+/// whether to keep the name: not when that was by Escape.
+fn rename_field(ui: &mut egui::Ui, n: &mut Renaming) -> Option<bool> {
+    let mut out = egui::TextEdit::singleline(&mut n.name)
+        .id_salt(("fs-drawer-rename", &n.was))
+        .margin(egui::Margin::symmetric(3, 1))
+        .align(egui::Align2::LEFT_CENTER)
+        .desired_width(f32::INFINITY)
+        .show(ui);
+    if n.fresh {
+        n.fresh = false;
+        out.response.request_focus();
+        out.state.cursor.set_char_range(Some(egui::text::CCursorRange::select_all_str(&n.name)));
+        out.state.store(ui.ctx(), out.response.id);
+        return None;
+    }
+    out.response.lost_focus().then(|| !ui.input(|i| i.key_pressed(egui::Key::Escape)))
+}
+
+/// Ask before deleting a drawer and everything in it.
+fn delete_drawer(here: &mut Here, volume: &str, name: &str) {
+    here.confirm(
+        &t!("file-service-delete-drawer-title"),
+        t!("file-service-delete-drawer-text", name = name, volume = volume),
+        &t!("file-service-delete-button"),
+        true,
+        t!("file-service-deleted-drawer", name = name),
+        vec![("fs.drawer.delete", json!({"volume": volume, "name": name}))],
+    );
 }
 
 /// What everyone may do: it stands out when that is to write.
@@ -450,11 +571,16 @@ fn drawer_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume, n
     let detail = st.detail.ok().cloned();
     let member = st.member.clone().filter(|m| detail.as_ref().is_some_and(|d| d.access.iter().any(|a| a.member == *m)));
     frame::band(ui, name, |ui| {
+        // Right to left.
         frame::right(ui, |ui| {
             if let Some(d) = &line {
                 if ui.button(t!("file-service-properties")).clicked() {
                     st.dialog = Dialog::Drawer(Edit::new(d));
                 }
+            }
+            if here.button(ui, "fs.browse", &t!("file-service-open-in-manager")) {
+                st.browse.open(&v.name, name);
+                st.tab = Tab::Browse;
             }
             ui.add_enabled_ui(member.is_some(), |ui| {
                 if here.button(ui, "fs.drawer.access.set", &t!("file-service-remove-entry")) {
@@ -465,10 +591,6 @@ fn drawer_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume, n
             });
             if here.button(ui, "fs.drawer.access.set", &t!("file-service-add-entry")) {
                 st.dialog = Dialog::Access { drawer: name.to_string(), member: String::new(), rights: 1 };
-            }
-            if here.button(ui, "fs.browse", &t!("file-service-open-in-manager")) {
-                st.browse.open(&v.name, name);
-                st.tab = Tab::Browse;
             }
         });
     });
@@ -667,14 +789,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 });
                 ui.add_space(style::GAP);
                 if here.button(ui, "fs.drawer.delete", &t!("file-service-delete-drawer")) {
-                    here.confirm(
-                        &t!("file-service-delete-drawer-title"),
-                        t!("file-service-delete-drawer-text", name = was, volume = volume),
-                        &t!("file-service-delete-button"),
-                        true,
-                        t!("file-service-deleted-drawer", name = was),
-                        vec![("fs.drawer.delete", json!({"volume": volume, "name": was}))],
-                    );
+                    delete_drawer(here, &volume, &was);
                     close = true;
                 }
                 match widgets::dialog_buttons(ui, &t!("file-service-save-button"), e.can_save() && here.may("fs.drawer.set"), false) {
