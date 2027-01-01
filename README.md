@@ -174,6 +174,15 @@ Drongo's behavior comes from analyzing Services 11 / SDS 12-14 software + the ma
 
 ## Changelog
 
+**v1.2.0 (01/01/2027)**
+- Add SSH to External Communication Service ports, choose the protocol and terminal type of each
+- Add IBM 3270 hosts to Drongo Manager, change ports and hosts without stopping the service
+- Open Star's Copy to Floppy disks in File Manager, keep folders and versions in floppy file names
+- Open applications as folders in File Manager, keep odd characters in Xerox file names
+- Add right-click menus for volumes and file drawers (state, aliases, rename)
+- Show plain text over the whole window in a monospaced font
+- Fix Delete File in Interactive Terminal Service deleting directories
+
 **v1.1.1 (12/27/2026)**
 - Open and print Star 5 documents, ViewCards and books
 - Rework Interactive Terminal Service to match ITS 10.0, set its addresses in the Manager
