@@ -340,9 +340,22 @@ fn a_word_between_a_tab_and_a_full_lines_end_is_as_wide_as_its_room() {
 }
 
 #[test]
+fn a_word_alone_on_a_full_line_is_as_wide_as_its_room_only_if_it_could_be_divided() {
+    let first = |look| fitted(&made::document("|abcdefghijklm no", look, 1))[0].clone();
+    assert_eq!(first(made::JUSTIFIED | made::HYPHENATED), "3527 0 SETCORRECTMEASURE");
+    assert_eq!(first(made::JUSTIFIED), "3185 0 SETCORRECTMEASURE");
+}
+
+#[test]
 fn the_box_for_a_character_no_font_has_is_35_micas_wide_for_each_point_on_paper() {
     // Five boxes of 7 points.
     assert_eq!(fitted(&made::document("|abcde", made::AT_THE_RIGHT, 1))[0], "1225 0 SETCORRECTMEASURE");
+}
+
+#[test]
+fn text_that_begins_below_its_block_is_not_printed() {
+    let printed = |height| fitted(&made::high(height, "|ab|cd|ef|gh", made::LEFT, 1)).len();
+    assert_eq!([printed(60), printed(25)], [4, 3]);
 }
 
 #[test]

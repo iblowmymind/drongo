@@ -3,7 +3,7 @@
 use super::extract::{extract, Kind};
 use super::icon::Icons;
 use super::accent::Accents;
-use super::{Lexicon, Points, Resources, ScreenFonts};
+use super::{Dictionary, Language, Points, Resources, ScreenFonts};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -83,7 +83,7 @@ pub enum Pictures {
 pub enum Content {
     Fonts(Fonts),
     /// A hyphenation dictionary, and its language.
-    Dictionary(&'static str),
+    Dictionary(Language),
     /// Icons, and how many.
     Icons(usize),
     /// The small points of illustrations.
@@ -167,13 +167,13 @@ fn read(bytes: &[u8]) -> Option<(Kind, Content)> {
     if Accents::file(bytes).is_some() {
         return Some((Kind::Accents, Content::Accents));
     }
-    Lexicon::open(bytes).ok().map(|lexicon| (Kind::Dictionary, Content::Dictionary(lexicon.language())))
+    Dictionary::open(bytes).map(|dictionary| (Kind::Dictionary, Content::Dictionary(dictionary.language())))
 }
 
 /// The name of a file in the store, without a number.
 fn name(content: &Content) -> String {
     match content {
-        Content::Dictionary(language) => format!("{language} Dictionary"),
+        Content::Dictionary(language) => format!("{} Dictionary", language.name()),
         Content::Icons(_) => "Icons".to_string(),
         Content::Points => "Illustration Points".to_string(),
         Content::Accents => "Accents".to_string(),

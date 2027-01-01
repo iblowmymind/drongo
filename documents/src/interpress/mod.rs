@@ -225,10 +225,10 @@ impl Turn<'_> {
 }
 
 impl Press {
-    /// A frame's text prints lines until one ends below its block, in ViewPoint
-    /// all but the headings of pages. Star prints all.
+    /// Text prints lines until one begins below its block, all but the
+    /// headings of pages. Star prints all.
     fn text(&mut self, block: &Block, layout: &Layout<'_>) -> Result<()> {
-        let bottom = if !self.is_star() && (block.holder == Holder::Frame || self.is_viewpoint() && block.holder != Holder::Page) { block.y + block.size.height } else { i32::MAX };
+        let bottom = if !self.is_star() && block.holder != Holder::Page { block.y + block.size.height } else { i32::MAX };
         // ViewPoint lays out a frame's text again, however many lines it had.
         let again = self.is_viewpoint() && !self.is_star() && block.holder == Holder::Frame && !block.fits_width;
         let lines = layout.block(&Block { lines: if again { usize::MAX } else { block.lines }, ..*block })?;

@@ -89,6 +89,13 @@ pub fn accented(accent: u16, letter: u16) -> Option<u16> {
     (letter != b'i' || accent != b'7').then_some(0xF121 + at as u16 + small)
 }
 
+/// The accent and the letter of a letter that has its accent in it. Any
+/// other code is itself.
+pub fn spelled(code: u16) -> Vec<u16> {
+    let parts = (0xC1..=0xCF).chain([COMMA_BELOW]).flat_map(|accent| (b'A'..=b'z').map(move |letter| [accent, letter.into()]));
+    parts.into_iter().find(|&[accent, letter]| accented(accent, letter) == Some(code)).map_or_else(|| vec![code], Vec::from)
+}
+
 /// The codes of a string of bytes, a to z for A to Z.
 pub fn letters(s: &[u8]) -> Vec<u16> {
     let text: String = s.iter().map(|&b| char::from(b)).collect();

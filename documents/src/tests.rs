@@ -1174,6 +1174,50 @@ pub(crate) mod made {
         words.into_iter().flat_map(u16::to_be_bytes).chain(bytes).collect()
     }
 
+    /// A hyphenation program of our own for the language of a number: it
+    /// divides every word after `at` typed letters.
+    pub fn program(language: u8, at: u8) -> Vec<u8> {
+        const PAGE: usize = 256;
+        // Each begins with the size of its variables.
+        let read = [
+            0, 0xA4, 0xA5, 0xA5, 0xA5, 0x27, 0x25, // Keeps what reads and what writes the word.
+            0x0E, 0xDF, 0xA8, 0xCB, 0x8B, 9, 0x1D, // The next character. After the last, go on below.
+            0x10, 0x05, 0xE0, 0x88, 0xF6, // Writes it, and again.
+            0, 0xA4, 0xEF,
+        ];
+        let divide = [
+            0, 0xA5, 0x25, 0xA5, // Keeps where the places go.
+            0xC1, 0x0E, 0x4C, 0, // There is one.
+            0xCE, 0, at, 0x0E, 0x4C, 1, 0xEF,
+        ];
+        let divides = read.len() as u8;
+        let starts = divides + divide.len() as u8;
+        let start = [0, 0xCD, language, 0x19, 0xFD, 0, 0, 0x75, 1, 0xFD, 0, divides, 0x75, 3, 0xD2, 0xE1, 0xEF];
+        let mut code = [&read[..], &divide, &start].concat();
+        let length = code.len() as u16;
+        code.resize(2 * PAGE, 0);
+
+        let mut words = vec![0_u16; 0x40];
+        words[0] = 6103;
+        let mut table = |number: usize, content: &[u16]| {
+            (words[16 + 2 * number], words[17 + 2 * number]) = (words.len() as u16, content.len() as u16);
+            words.extend(content);
+        };
+        // Names, each after its length.
+        let names = b"\0\0\0\0\x11HyphenationOfOurs\x07XString\x15HyphenationCommonDefs";
+        table(0, &names.chunks(2).map(|b| u16::from_be_bytes([b[0], b[1]])).collect::<Vec<_>>());
+        table(1, &[1]);
+        // The module's code is in the first segment, after the page of tables.
+        table(2, &[0, 0, 0, 0, 0, length, 0, 0, 0, 0, 0, 0]);
+        table(3, &[19, 0, 0, 2, 27, 0, 0, 3]);
+        table(5, &[3, starts.into(), 0, divides.into()]);
+        table(6, &[0xFFFE, 2, 1 << 8]);
+        // What it calls, the last first.
+        table(13, &[3, 3, 0, 2, 28, 2, 10]);
+        words.resize(PAGE, 0);
+        words.into_iter().flat_map(u16::to_be_bytes).chain(code).collect()
+    }
+
     /// A font with the widths on paper only.
     pub fn widths(family: u16, mica: u16) -> Vec<u8> {
         let mut set = vec![0, 0, 0x2FF, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -1182,7 +1226,7 @@ pub(crate) mod made {
     }
 }
 
-use made::{flowing, flowing_from_a_stop, flowing_with_an_anchor, flowing_to_a_mark, footnote, styled, styled_in, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
+use made::{program, flowing, flowing_from_a_stop, flowing_with_an_anchor, flowing_to_a_mark, footnote, styled, styled_in, DECIMAL_TAB, RIGHT_TAB, document, lexicon, pictures, table, widths, CENTERED, HYPHENATED, JUSTIFIED, LEFT};
 
 /// The columns where characters begin, for each line of the page.
 /// A document as ViewPoint 1 stored it, where it has that form.
@@ -1203,7 +1247,7 @@ fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
     drawn_with(document, fonts, None)
 }
 
-fn drawn_with(document: &[u8], fonts: &[Vec<u8>], english: Option<Lexicon>) -> Vec<Vec<i32>> {
+fn drawn_with(document: &[u8], fonts: &[Vec<u8>], english: Option<Dictionary>) -> Vec<Vec<i32>> {
     let mut resources = Resources { fonts: ScreenFonts::default(), dictionaries: english.into_iter().collect(), ..Resources::default() };
     for font in fonts {
         resources.fonts.add(font).unwrap();
@@ -1245,7 +1289,7 @@ fn a_centered_line_stands_in_the_middle() {
 
 /// The letters on each line of a word that is too long for one.
 fn divided(text: &str, look: u8, word: &str) -> Vec<usize> {
-    let english = Lexicon::open(&lexicon(word)).unwrap();
+    let english = Dictionary::open(&lexicon(word)).unwrap();
     let hyphens = [pictures(1, 10, TEN)];
     drawn_with(&document(text, look, 1), &hyphens, Some(english)).iter().map(Vec::len).collect()
 }
@@ -1255,6 +1299,36 @@ fn a_word_is_divided_where_the_lexicon_says_with_a_hyphen() {
     assert_eq!(divided("|abcdef ghijkl", HYPHENATED, "gh-ijkl"), [6 + 3, 4]);
     assert_eq!(divided("|abcdef ghijkl", LEFT, "gh-ijkl"), [6, 6]);
     assert_eq!(divided("|abcdef xyijkl", HYPHENATED, "gh-ijkl"), [6, 6]);
+}
+
+/// The same where a program divides every word after `at` typed letters.
+fn divided_by_a_program(text: &str, at: u8) -> Vec<usize> {
+    let program = Dictionary::open(&program(0, at)).unwrap();
+    drawn_with(&document(text, HYPHENATED, 1), &[pictures(1, 10, TEN)], Some(program)).iter().map(Vec::len).collect()
+}
+
+#[test]
+fn a_word_is_divided_where_the_program_of_its_language_says() {
+    assert_eq!(divided_by_a_program("|abcdef ghijkl", 2), [6 + 3, 4]);
+    assert_eq!(divided_by_a_program("|abcdef ghijkl", 1), [6, 6]);
+}
+
+#[test]
+fn a_word_with_a_hyphen_or_an_apostrophe_is_not_divided_after_it() {
+    assert_eq!(divided_by_a_program("|ab d-fghijkl", 2), [2 + 2, 7]);
+    assert_eq!(divided_by_a_program("|ab e'fghijkl", 2), [2, 9]);
+}
+
+#[test]
+fn a_word_alone_on_its_line_keeps_one_letter_less_before_its_hyphen() {
+    assert_eq!(divided_by_a_program("|ghijklmnopqr", 8), [8 + 1, 4]);
+    assert_eq!(divided_by_a_program("|ghijklmnopqr", 9), [10, 2]);
+}
+
+#[test]
+fn a_letter_with_its_accent_in_it_counts_as_the_two_it_is_typed_as() {
+    assert_eq!(xchar::spelled(0xF121), [0xC1, 0x41]);
+    assert_eq!(xchar::spelled(0x61), [0x61]);
 }
 
 #[test]
@@ -1889,12 +1963,12 @@ fn compressed(bytes: &[u8]) -> Vec<u8> {
 fn the_store_finds_fonts_and_dictionaries_anywhere_in_a_file_and_keeps_them() {
     let folder = Folder::new("finds");
     let store = Store::open(&folder.0).unwrap();
-    let disc = [&b"odd"[..], &pictures(1, 10, TEN), b"between", &widths(208, 300), &compressed(&lexicon("fg-hi")), b"end"].concat();
-    assert_eq!(store.install(&disc).unwrap(), Added { fonts: 2, dictionaries: 1, ..Added::default() });
-    let expected = ["CG Times Widths", "Modern 10", "US English Dictionary"];
+    let disc = [&b"odd"[..], &pictures(1, 10, TEN), b"between", &widths(208, 300), &compressed(&lexicon("fg-hi")), &program(3, 2), b"end"].concat();
+    assert_eq!(store.install(&disc).unwrap(), Added { fonts: 2, dictionaries: 2, ..Added::default() });
+    let expected = ["CG Times Widths", "German Dictionary", "Modern 10", "US English Dictionary"];
     assert_eq!(names(&store), expected);
     assert_eq!(names(&Store::open(&folder.0).unwrap()), expected);
-    assert_eq!(store.list()[1].content, Content::Fonts(Fonts {
+    assert_eq!(store.list()[2].content, Content::Fonts(Fonts {
         families: vec!["Modern".into()],
         sizes: vec![10],
         styles: vec![FontStyle::Regular],

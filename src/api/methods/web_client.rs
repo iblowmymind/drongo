@@ -74,7 +74,7 @@ pub fn fonts(c: &Call) -> Answer {
                 Content::Fonts(x) => {
                     json!({"families": x.families, "script": x.script.to_string(), "sizes": x.sizes, "styles": x.styles.iter().map(ToString::to_string).collect::<Vec<_>>(), "borrowed": x.pictures == Pictures::Borrowed})
                 }
-                Content::Dictionary(language) => json!({ "language": language }),
+                Content::Dictionary(language) => json!({ "language": language.name() }),
                 Content::Icons(count) => json!({ "icons": count }),
                 // Shown like a family of fonts, which it is much like.
                 Content::Accents => json!({"families": ["Accents"], "sizes": [], "styles": [], "borrowed": false}),

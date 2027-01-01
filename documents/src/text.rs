@@ -1,5 +1,6 @@
 //! A document's text: one stream of characters and marks in which every
 //! block has its beginning, with the styles the characters refer to.
+use super::dictionary::Language;
 use super::direction::Direction;
 use super::layout::SPACE;
 use super::xchar::Run;
@@ -40,14 +41,6 @@ pub(super) struct Tab {
     /// Dots lead to it. Centered and decimal stops can ask for them too,
     /// but get none.
     pub dots: bool,
-}
-
-/// Whose rules a paragraph's words are divided by.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Language {
-    /// Of the United States.
-    English,
-    Other(u8),
 }
 
 /// A paragraph's properties, in points.
@@ -113,10 +106,7 @@ impl Paragraph {
             justified: behavior & 4 != 0,
             direction: if behavior & 0x20 != 0 { Direction::Left } else { Direction::Right },
             hyphenated: behavior & 2 != 0,
-            language: match byte(14) {
-                0 => Language::English,
-                other => Language::Other(other),
-            },
+            language: Language::numbered(byte(14)),
             default_tab: points(tab(DEFAULT_TAB)),
             default_dots: tab(DEFAULT_TAB) & DOTS != 0,
             tabs,

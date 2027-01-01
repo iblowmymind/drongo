@@ -4,7 +4,7 @@ use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, Ink, Shade, Window};
 use super::pen::{Cap, Join, Line, Path, Step};
 use super::stroke::Area;
-use super::{extract::extract, tests::{cards::{outlined, tabled}, made, stack::{self, Content, Frame, Stack}, star}, Beside, Canvas, Cards, Colors, Document, DocumentError, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
+use super::{extract::extract, tests::{cards::{outlined, tabled}, made, stack::{self, Content, Frame, Stack}, star}, Beside, Canvas, Cards, Colors, Dictionary, Document, DocumentError, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -21,9 +21,9 @@ impl Random {
 #[test]
 fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_panic() {
     let mut random = Random(0x3c6e_f372_fe94_f82b);
-    let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::document("|\u{628}\u{64E}\u{627} 12, a (\u{5D0}/b)\u{3042}\u{3044}", made::JUSTIFIED | made::FROM_THE_RIGHT, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(0x6DB0), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c"), made::every_form(), made::in_bytes(&made::every_form()), made::long_table(false), made::equation(), star::of_star(&made::older("|ab c")), star::unpaginated(&star::of_star(&made::older("|ab c|d"))), star::table(b"\x1Dab\xFF\xFF\x0A\xFD\x0C\x40\x40\x02\x40\x00\x00\x00c")];
+    let whole = [made::pictures(1, 10, 352), made::widths(2, 300), made::lexicon("fg-hi=jklm"), made::program(0, 3), made::document("|ab c#|d/e fghijklm", made::JUSTIFIED | made::HYPHENATED, 1), made::document("|\u{628}\u{64E}\u{627} 12, a (\u{5D0}/b)\u{3042}\u{3044}", made::JUSTIFIED | made::FROM_THE_RIGHT, 1), made::table("|ab", true, 0), made::shapes(), made::footnote(), made::in_bytes(&made::footnote()), made::row_in_row("|ab"), made::bordered(0x6DB0), made::picture(1 << 12), made::below_a_frame("|a>b;c"), made::older("|ab c"), made::every_form(), made::in_bytes(&made::every_form()), made::long_table(false), made::equation(), star::of_star(&made::older("|ab c")), star::unpaginated(&star::of_star(&made::older("|ab c|d"))), star::table(b"\x1Dab\xFF\xFF\x0A\xFD\x0C\x40\x40\x02\x40\x00\x00\x00c")];
     for _ in 0..3000 {
-        let [pictures, widths, lexicon, documents @ ..] = whole.clone().map(|mut file| {
+        let [pictures, widths, lexicon, program, documents @ ..] = whole.clone().map(|mut file| {
             for _ in 0..random.next() % 6 {
                 // Half of the damage hits the tables at the beginning.
                 let len = if random.next() % 2 == 0 { file.len() } else { file.len().min(1100) };
@@ -32,7 +32,7 @@ fn damaged_documents_and_screen_fonts_are_refused_or_drawn_and_printed_never_a_p
             }
             file
         });
-        let mut resources = Resources { dictionaries: Lexicon::open(&lexicon).into_iter().collect(), ..Resources::default() };
+        let mut resources = Resources { dictionaries: Dictionary::open(if random.next() % 2 == 0 { &lexicon } else { &program }).into_iter().collect(), ..Resources::default() };
         let _ = resources.fonts.add(&pictures);
         let _ = resources.fonts.add(&widths);
         for document in documents {
@@ -315,7 +315,7 @@ fn a_damaged_disc_gives_up_what_is_whole_on_it_and_never_a_panic() {
     let mut random = Random(0x1f83_d9ab_fb41_bd6b);
     let mut packed = b"SZDD\x88\xF0'3A\0\0\x10\0\0".to_vec();
     packed.extend((0..2000).map(|_| random.next() as u8));
-    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), packed, made::points(), made::widths(2, 300), made::icons(&[1, 2])].concat();
+    let whole = [made::pictures(1, 10, 352), made::lexicon("fg-hi"), made::program(3, 2), packed, made::points(), made::widths(2, 300), made::icons(&[1, 2])].concat();
     assert_eq!(extract(&whole).len(), 5);
     for _ in 0..300 {
         let mut disc = whole.clone();

@@ -3,7 +3,7 @@
 //! floppies, and the compressed files of GlobalView for Windows. A font begins
 //! with a mark and tells its length, so it is found wherever it is stored whole.
 use super::accent::Accents;
-use super::{icon, Lexicon, Points, ScreenFonts};
+use super::{hyphenation, icon, Lexicon, Points, ScreenFonts};
 
 /// More than the largest compressed file of any version unpacks to.
 const LARGEST: usize = 64 << 20;
@@ -53,7 +53,7 @@ fn scan(bytes: &[u8], found: &mut Vec<(Kind, Vec<u8>)>) {
         let rest = &bytes[at..];
         let icons = || Some((Kind::Icons, &rest[..icon::length(rest)?]));
         let points = || Points::table(rest).map(|table| (Kind::Points, table));
-        match font(rest, &mut left).or_else(|| accents(rest, &mut left)).or_else(|| dictionary(rest)).or_else(icons).or_else(points) {
+        match font(rest, &mut left).or_else(|| accents(rest, &mut left)).or_else(|| dictionary(rest)).or_else(|| program(rest)).or_else(icons).or_else(points) {
             Some((kind, file)) => {
                 at += file.len();
                 found.push((kind, file.to_vec()));
@@ -104,12 +104,20 @@ fn accents<'a>(bytes: &'a [u8], left: &mut usize) -> Option<(Kind, &'a [u8])> {
 fn dictionary(bytes: &[u8]) -> Option<(Kind, &[u8])> {
     const PAGE: usize = 512;
     let &[a, b, c, 0, 1..=0xFF, 2, ..] = bytes else { return None };
-    if [number(bytes, 27), number(bytes, 32), number(bytes, 33)] != [0x203, 1, 0] {
+    // It has the words of a language, and mostly names and terms besides.
+    if !matches!([number(bytes, 27), number(bytes, 32), number(bytes, 33)], [0x103 | 0x203, 1, 0]) {
         return None;
     }
     let len = u32::from_be_bytes([0, a, b, c]) as usize;
     let file = bytes.get(..len.next_multiple_of(PAGE)).or(bytes.get(..len))?;
-    Lexicon::open(file).ok()?;
+    Lexicon::open(file).ok().filter(Lexicon::divides)?;
+    Some((Kind::Dictionary, file))
+}
+
+/// The hyphenation program that begins here, if one does.
+fn program(bytes: &[u8]) -> Option<(Kind, &[u8])> {
+    let file = bytes.get(..hyphenation::length(bytes)?)?;
+    hyphenation::Hyphenation::open(file)?;
     Some((Kind::Dictionary, file))
 }
 

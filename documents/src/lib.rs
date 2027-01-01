@@ -13,6 +13,7 @@ mod beside;
 mod breaks;
 mod canvas;
 mod cards;
+mod dictionary;
 mod direction;
 mod draw;
 mod equation;
@@ -21,6 +22,7 @@ mod family;
 mod frame;
 mod grid;
 mod gvx_screen;
+mod hyphenation;
 pub mod icon;
 mod illustration;
 mod image;
@@ -64,6 +66,7 @@ pub use cards::{Cards, STACK};
 pub use canvas::{Canvas, CANVAS, COLOR_CANVAS};
 pub use draw::{Picture, View};
 pub use interpress::{bound, Colors, Printing};
+pub use dictionary::{Dictionary, Language};
 pub use lexicon::Lexicon;
 pub use records::{Records, BASE_VIEW, VIEW, VIEW_NUMBER};
 pub use sheet::{Purpose, Sheet, SPREADSHEET};
@@ -167,7 +170,7 @@ pub struct Size {
 pub struct Resources {
     pub fonts: ScreenFonts,
     /// To hyphenate by, one for a language.
-    pub dictionaries: Vec<Lexicon>,
+    pub dictionaries: Vec<Dictionary>,
     pub icons: icon::Icons,
     /// The small points of illustrations.
     pub points: Points,
@@ -180,7 +183,7 @@ impl Resources {
         match kind {
             // A damaged file adds nothing.
             extract::Kind::Font => drop(self.fonts.add(file)),
-            extract::Kind::Dictionary => self.dictionaries.extend(Lexicon::open(file).ok()),
+            extract::Kind::Dictionary => self.dictionaries.extend(Dictionary::open(file)),
             extract::Kind::Icons => drop(self.icons.add(file)),
             extract::Kind::Points => self.points.add(file),
             extract::Kind::Accents => self.accents.add(file),
@@ -196,7 +199,7 @@ impl Resources {
             }
             extract::Kind::Points => !self.points.is_empty(),
             extract::Kind::Accents => self.accents.has(file),
-            extract::Kind::Dictionary => Lexicon::open(file).is_ok_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
+            extract::Kind::Dictionary => Dictionary::open(file).is_some_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
             extract::Kind::Icons => {
                 let mut icons = icon::Icons::default();
                 icons.add(file).is_ok() && self.icons.cover(&icons)

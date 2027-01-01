@@ -6,16 +6,8 @@
 //! character with two flags, followed by its first arc onward or a pointer
 //! to it; the next arc from the same place comes after all of that. Between
 //! characters there can be arcs of marks, the places to hyphenate.
+use super::dictionary::{Language, Point};
 use super::{word, words, DocumentError, Result};
-
-/// A place where a word may be hyphenated.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Point {
-    /// Characters before it.
-    at: usize,
-    /// How bad it is; lower is better.
-    rank: usize,
-}
 
 /// A lexicon for one language.
 pub struct Lexicon {
@@ -52,29 +44,30 @@ const FLAGS: u8 = LAST | MORE;
 
 /// The longest word looked up.
 const LONGEST: usize = 50;
-/// The letters that stay on either side of a hyphen.
-const LEAST: usize = 2;
-
 const CUT_OFF: DocumentError = DocumentError::Damaged("a lexicon");
 
 impl Lexicon {
-    pub const US_ENGLISH: &'static str = "US English";
-
-    pub fn language(&self) -> &'static str {
+    pub fn language(&self) -> Language {
         const LANGUAGE: usize = 16;
         match self.words.get(LANGUAGE).map_or(0, |w| w & 0xFF) {
-            1 => Lexicon::US_ENGLISH,
-            2 => "UK English",
-            3 => "French",
-            4 => "Spanish",
-            5 => "German",
-            6 => "Italian",
-            7 => "Dutch",
-            0xA => "Swedish",
-            0xB => "Portuguese",
-            0xD => "Danish",
-            _ => "Unknown Language",
+            1 => Language::UsEnglish,
+            2 => Language::UkEnglish,
+            3 => Language::French,
+            4 => Language::Spanish,
+            5 => Language::German,
+            6 => Language::Italian,
+            7 => Language::Dutch,
+            8 => Language::Finnish,
+            0xA => Language::Swedish,
+            0xB => Language::Portuguese,
+            0xD => Language::Danish,
+            _ => Language::Other,
         }
+    }
+
+    /// Whether it has places to hyphenate. One without is only for spelling.
+    pub(super) fn divides(&self) -> bool {
+        self.entries.iter().any(|e| !e.marks.is_empty())
     }
 
     pub fn open(bytes: &[u8]) -> Result<Lexicon> {
@@ -226,23 +219,12 @@ impl Lexicon {
         matches!(self.arc(at)?.0, Arc::Character(c) if c & MORE != 0).then_some(())
     }
 
-    /// The letters of a word that stay on the line before a hyphen, of at
-    /// most `most`.
-    pub(super) fn hyphenate(&self, letters: &[u16], most: usize) -> Option<usize> {
-        if letters.len() > LONGEST || letters.len() < 2 * LEAST {
+    /// Where a word can be divided, if the lexicon has it.
+    pub(super) fn points(&self, letters: &[u16]) -> Option<Vec<Point>> {
+        if letters.len() > LONGEST {
             return None;
         }
-        let points = self.spellings(letters).iter().find_map(|word| self.look_up(word, &self.entries[0]))
-            .or_else(|| self.spellings(letters).iter().find_map(|word| self.look_up(word, &self.entries[1])))?;
-        let end = most.min(letters.len() - LEAST) + 1;
-        let mut best: Option<Point> = None;
-        for point in points.into_iter().filter(|p| p.at < end) {
-            // A later place is worth a rank for each letter still to spare.
-            if best.is_none_or(|b| point.rank <= b.rank || point.rank - b.rank + point.at < end) {
-                best = Some(point);
-            }
-        }
-        best.map(|p| p.at).filter(|&at| at >= LEAST)
+        self.entries.iter().find_map(|entry| self.spellings(letters).iter().find_map(|word| self.look_up(word, entry)))
     }
 
     /// How a word may be written in the lexicon, by its capitals.

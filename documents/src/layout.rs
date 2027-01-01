@@ -7,10 +7,10 @@ use super::breaks;
 use super::direction::{self, Direction, Order, Piece, State};
 use super::screen_font::Glyph;
 use super::xchar;
-use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
+use super::text::{Alignment, Form, Item, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Break, Holder};
 use super::stroke::Area;
-use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
+use super::{DocumentError, Face, Resources, Result, Size};
 use std::collections::{HashMap, HashSet};
 
 pub(super) const SPACE: u16 = 0x20;
@@ -97,6 +97,8 @@ struct Character {
     /// Whether a mark, as of a field or an anchor, stands before it.
     marked: Option<Mark>,
     stands: Stands,
+    /// The codes in the text that it stands for, zeros behind the last one.
+    typed: [u16; 4],
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -308,7 +310,7 @@ pub(super) fn shown(code: u16) -> u16 {
 
 /// The characters a word is made of.
 fn letter(code: u16) -> bool {
-    matches!(code, 0x27 | 0x41..=0x5A | 0x61..=0x7A | 0xC0..=0xFF)
+    matches!(code, 0x41..=0x5A | 0x61..=0x7A | 0xC0..=0xFF | 0xF121..=0xF1FE)
 }
 
 impl<'a> Layout<'a> {
@@ -431,8 +433,9 @@ impl<'a> Layout<'a> {
                 at..shown
             };
             let mut paper = Paper { looks: self.looks(&line, &text, went), ..self.printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
-            // ViewPoint makes a full line without spaces as wide as its room.
-            if let (true, true, End::Full, Some(width), None, Some(last)) = (self.text.form.is_viewpoint(), paragraph.justified, end, paper.width.as_mut(), paper.spaces, line.last()) {
+            // A full line without spaces is as wide as its room, in GlobalView
+            // only if it ends inside a word or could have.
+            if let (true, true, End::Full, Some(width), None, Some(last)) = (self.text.form.is_viewpoint() || paragraph.hyphenated || text[next - 1].code != SPACE, paragraph.justified, end, paper.width.as_mut(), paper.spaces, line.last()) {
                 *width += (self.micas(limits.right) - last.paper).max(0);
             }
             // A word between a tab and the line's end is as wide as its room.
@@ -672,7 +675,7 @@ impl<'a> Layout<'a> {
     fn characters(&self, items: &[Item], holder: Holder) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
         let mut marked = None;
-        let mut add = |code, style, paragraph, fresh, marked| characters.push(Character { code, style, paragraph, fresh, marked, stands: Stands::Alone });
+        let mut add = |code, style, paragraph, fresh, marked| characters.push(Character { code, style, paragraph, fresh, marked, stands: Stands::Alone, typed: [code, 0, 0, 0] });
         for &item in items {
             match item {
                 Item::Character { code: PAGE_NUMBER, style, paragraph, .. } if holder == Holder::Page => self.number.bytes().for_each(|b| add(b.into(), style, paragraph, false, None)),
@@ -692,20 +695,20 @@ impl<'a> Layout<'a> {
     fn joined(&self, characters: &[Character]) -> Vec<Character> {
         let mut joined = Vec::with_capacity(characters.len());
         let mut rest = characters;
-        while let Some((&first, others)) = rest.split_first() {
-            rest = others;
-            let next: Vec<u16> = std::iter::once(&first).chain(others).take(4).take_while(|c| c.style == first.style).map(|c| c.code).collect();
+        while let Some(&first) = rest.first() {
+            let next: Vec<u16> = rest.iter().take(4).take_while(|c| c.style == first.style).map(|c| c.code).collect();
             let face = self.text.styles.get(usize::from(first.style)).map(|style| self.placed(style).0);
             let both = || accent::double(first.code, *next.get(1)?, face?).filter(|_| xchar::stands_over(first.code));
-            joined.push(if let Some((Letter { code, accents }, count)) = face.and_then(|face| accent::letter(&next, face)) {
-                rest = &others[count - 1..];
-                Character { code, stands: Stands::Under(accents), ..first }
+            let (code, stands, count) = if let Some((Letter { code, accents }, count)) = face.and_then(|face| accent::letter(&next, face)) {
+                (code, Stands::Under(accents), count)
             } else if let Some(code) = both() {
-                rest = &others[1..];
-                Character { code, stands: Stands::Over, ..first }
+                (code, Stands::Over, 2)
             } else {
-                Character { stands: if xchar::stands_over(first.code) { Stands::Over } else { Stands::Alone }, ..first }
-            });
+                (first.code, if xchar::stands_over(first.code) { Stands::Over } else { Stands::Alone }, 1)
+            };
+            rest = &rest[count..];
+            let typed = std::array::from_fn(|i| next[..count].get(i).copied().unwrap_or(0));
+            joined.push(Character { code, stands, typed, ..first });
         }
         joined
     }
@@ -950,24 +953,30 @@ impl<'a> Layout<'a> {
     /// Divides the word at the end of a full line, if its language allows
     /// it and a part fits with a hyphen. `fold` is where the word begins.
     fn divide(&self, text: &[Character], begin: usize, fold: Option<Fold>, ends: &[(usize, i32)], paragraph: &Paragraph, limit: i32) -> Option<Fold> {
-        let lexicon = match (paragraph.hyphenated, paragraph.language) {
-            (true, Language::English) => self.resources.dictionaries.iter().find(|d| d.language() == Lexicon::US_ENGLISH)?,
-            (true, Language::Other(_)) | (false, _) => return None,
-        };
+        if !paragraph.hyphenated {
+            return None;
+        }
+        let dictionary = self.resources.dictionaries.iter().find(|d| d.divides(paragraph.language))?;
         let from = fold.map_or(begin, |f| f.next);
         let first = from + text[from..].iter().position(|c| letter(c.code))?;
         let rest = text[first..].iter().take_while(|c| !matches!(c.code, SPACE | NEW_LINE | NEW_PARAGRAPH | TAB));
+        let before = text[..first].iter().rev().take_while(|c| !matches!(c.code, SPACE | NEW_LINE | NEW_PARAGRAPH | TAB));
         // A word with a hyphen of its own is divided nowhere else.
-        if rest.clone().any(|c| matches!(c.code, HYPHEN | SOFT_HYPHEN)) {
+        if before.chain(rest.clone()).any(|c| matches!(c.code, HYPHEN | SOFT_HYPHEN)) {
             return None;
         }
-        let word: Vec<u16> = rest.take_while(|c| letter(c.code)).map(|c| c.code).collect();
+        // A letter with accents counts as many as it takes to type.
+        let spelled: Vec<Vec<u16>> = rest.map(|c| c.typed.into_iter().take_while(|&code| code != 0).flat_map(|code| dictionary.spelled(code)).collect::<Vec<_>>()).take_while(|codes| codes.iter().all(|&c| letter(c))).collect();
+        let typed = |letters: usize| spelled[..letters].iter().map(Vec::len).sum::<usize>();
         let fits = |&&(at, end): &&(usize, i32)| {
             let style = self.text.styles.get(usize::from(text[at].style));
             style.is_some_and(|s| end + self.hyphen(s) <= limit)
         };
-        let most = ends.iter().filter(|e| (first..first + word.len()).contains(&e.0)).take_while(fits).count();
-        let next = first + lexicon.hyphenate(&word, most)?;
+        let most = ends.iter().filter(|e| (first..first + spelled.len()).contains(&e.0)).take_while(fits).count();
+        // Alone on its line, a word keeps one letter less.
+        let most = most.saturating_sub(fold.is_none().into());
+        let place = dictionary.hyphenate(&spelled.concat(), typed(most))?;
+        let next = first + (0..=most).find(|&letters| typed(letters) >= place)?;
         let count = ends.iter().position(|e| e.0 == next - 1)? + 1;
         Some(Fold { count, next, hyphen: self.text.styles.get(usize::from(text[next - 1].style)).copied() })
     }
