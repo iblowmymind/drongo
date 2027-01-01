@@ -299,7 +299,7 @@ IbmHostStableDataImpl.24	ECServiceConfig	glue	IBM store: puts one record of a de
 IbmHostStableDataImpl.11	ECServiceConfig	glue	IBM store: frees the table of defaults
 IbmHostStableDataImpl.0	ECServiceConfig	glue	IBM store: empty tables at the module's start
 IbmHostStableDataImpl.4	ECServiceConfig	match	IBM store: finds one host by name or raises that there is none: `host`
-IbmHostStableDataImpl.8	ECServiceConfig	match	IBM store: walks records 4254 for that name, and will not change one while emulation runs: `host`, the commands being `configurable` only when stopped
+IbmHostStableDataImpl.8	ECServiceConfig	differs	IBM store: walks records 4254 for that name, and will not change one while emulation runs; not in Drongo, where a family's hosts are there and may change whenever the service runs
 IbmHostStableDataImpl.27	ECServiceConfig	match	IBM store: tells a host found by its name aside from case, and warns when one to be deleted is a port's default: `is_default_host`
 IbmHostStableDataImpl.17	ECServiceConfig	match	IBM store: every host in turn: `hosts`
 IbmHostStableDataImpl.25	ECServiceConfig	match	IBM store: one record of that walk read: `hosts`
@@ -325,7 +325,7 @@ IbmHostStableDataImpl.12	ECServiceConfig	match	IBM store: a controller's record 
 IbmHostStableDataImpl.9	ECServiceConfig	glue	IBM store: sets the room of a default's name
 SiemensHostStableDataImpl.0	ECServiceConfig	glue	Siemens store: empty tables at the module's start
 SiemensHostStableDataImpl.4	ECServiceConfig	match	Siemens store: finds one host by name or raises that there is none: `host`
-SiemensHostStableDataImpl.8	ECServiceConfig	match	Siemens store: walks records 4256 for that name, and will not change one while emulation runs: `host`, the commands being `configurable` only when stopped
+SiemensHostStableDataImpl.8	ECServiceConfig	differs	Siemens store: walks records 4256 for that name, and will not change one while emulation runs; not in Drongo, where a family's hosts are there and may change whenever the service runs
 SiemensHostStableDataImpl.27	ECServiceConfig	match	Siemens store: tells a host found by its name aside from case, and warns when one to be deleted is a port's default: `is_default_host`
 SiemensHostStableDataImpl.17	ECServiceConfig	match	Siemens store: every host in turn: `hosts`
 SiemensHostStableDataImpl.25	ECServiceConfig	match	Siemens store: one record of that walk read: `hosts`
@@ -358,7 +358,7 @@ FujiHostStableDataImpl.10	ECServiceConfig	glue	Later families store: room for fi
 FujiHostStableDataImpl.24	ECServiceConfig	glue	Later families store: puts one record of a default into the table
 FujiHostStableDataImpl.0	ECServiceConfig	glue	Later families store: empty tables at the module's start
 FujiHostStableDataImpl.4	ECServiceConfig	match	Later families store: finds one host by name or raises that there is none: `host`
-FujiHostStableDataImpl.8	ECServiceConfig	match	Later families store: walks records 4258 for that name, and will not change one while emulation runs: `host`, the commands being `configurable` only when stopped; a record without a type counts as Fujitsu
+FujiHostStableDataImpl.8	ECServiceConfig	differs	Later families store: walks records 4258 for that name, and will not change one while emulation runs; a record without a type counts as Fujitsu; not in Drongo, where a family's hosts are there and may change whenever the service runs
 FujiHostStableDataImpl.27	ECServiceConfig	match	Later families store: tells a host found by its name aside from case, and warns when one to be deleted is a port's default: `is_default_host`
 FujiHostStableDataImpl.17	ECServiceConfig	match	Later families store: every host in turn: `hosts`
 FujiHostStableDataImpl.25	ECServiceConfig	match	Later families store: one record of that walk read and passed over when of another family: `hosts`
@@ -462,8 +462,8 @@ ECSOperatorSupportImpl2.9	ECServiceConfig	match	deletes both links' at an expung
 ECSOperatorSupportImpl3.0	ECServiceConfig	glue	module start; its catch phrases follow
 ECSOperatorSupportImpl3.1	ECServiceConfig	match	starts the asynchronous lines and says started only when none failed: `start_service`
 ECSOperatorSupportImpl3.4	ECServiceConfig	match	one asynchronous line: terminal emulation given to the gateway, dial-in listened on: `listener`
-ECSOperatorSupportImpl3.3	ECServiceConfig	match	stops them, first the lines, then what they stand on: `stop_listening`
-ECSOperatorSupportImpl3.6	ECServiceConfig	match	takes one line from the gateway: `stop_listening`
+ECSOperatorSupportImpl3.3	ECServiceConfig	match	stops them, first the lines, then what they stand on: `Listeners::stop`
+ECSOperatorSupportImpl3.6	ECServiceConfig	match	takes one line from the gateway: `Listeners::stop`
 ECSOperatorSupportImpl3.7	ECServiceConfig	glue	waits until one line is quiet
 ECSOperatorSupportImpl3.2	ECServiceConfig	match	deletes the asynchronous ports with their entries at an expunge: `expunge_service`
 ECSOperatorSupportImpl3.5	ECServiceConfig	match	gathers those for terminal emulation and dial-in: `Ports::ports`
@@ -631,8 +631,8 @@ ECSOperator.38	ECServiceConfig	glue	starts the service at a boot, then entry 8
 ECSOperator.3	ECServiceConfig	glue	frees the start's lists
 ECSOperator.12	ECServiceConfig	match	whether everything has started or stopped, over all emulations: `Server::state`
 ECSOperator.37	ECServiceConfig	match	Start is offered when stopped, to whom may start services: `Command.when`
-ECSOperator.14	ECServiceConfig	match	Start IBM 3270 Emulation is offered when it is stopped and the service runs: `startable`
-ECSOperator.35	ECServiceConfig	match	Start Siemens 9750 Emulation likewise: `startable`
+ECSOperator.14	ECServiceConfig	differs	Start IBM 3270 Emulation is offered when it is stopped and the service runs; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperator.35	ECServiceConfig	differs	Start Siemens 9750 Emulation is offered likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
 ECSOperator.7	ECServiceConfig	differs	List Communication Interface Units asks an enabled user while the service has not quite stopped; Drongo gives the CIU changes only while stopped, for a unit's lines cannot move under a session: `stopped`
 ECSOperator.15	ECServiceConfig	match	List Communication Interface Units is offered to anyone logged on: `COMMANDS`
 ECSOperator.10	ECServiceConfig	match	Add and Change RS232C Port are offered enabled and stopped: `stopped`
@@ -640,8 +640,8 @@ ECSOperator.40	ECServiceConfig	match	Delete RS232C Port is offered likewise: `st
 ECSOperator.26	ECServiceConfig	match	Verify Clearinghouse Entries is offered enabled, whatever the state: `COMMANDS`
 ECSOperator.28	ECServiceConfig	match	List RS232C Ports is offered to anyone logged on: `COMMANDS`
 ECSOperator.43	ECServiceConfig	match	Describe RS232C Port is offered to anyone logged on: `COMMANDS`
-ECSOperator.44	ECServiceConfig	match	Stop IBM 3270 Emulation is offered while started or quiescing: `stoppable`
-ECSOperator.33	ECServiceConfig	match	Stop Siemens 9750 Emulation likewise: `stoppable`
+ECSOperator.44	ECServiceConfig	differs	Stop IBM 3270 Emulation is offered while started or quiescing; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperator.33	ECServiceConfig	differs	Stop Siemens 9750 Emulation is offered likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
 ECSOperator.49	ECServiceConfig	differs	Stop asks "Disconnect active users"; Drongo's Stop Service ends a service's sessions with it, for every service alike: `stop_service`
 ECSOperator.42	ECServiceConfig	match	Stop is offered while started or stopping: `stop_service`
 ECSOperator.22	ECServiceConfig	match	Show RS232C Port Statistics is offered to anyone logged on: `COMMANDS`
@@ -666,39 +666,39 @@ ECSOperator.25	ECServiceConfig	differs	Rename Service asks for a new name and en
 ECSOperator.50	ECServiceConfig	glue	the same monitor around Show RS232C Port Statistics
 ECSOperator.20	ECServiceConfig	glue	the same around List RS232C Ports
 ECSOperator.27	ECServiceConfig	glue	the same around Describe RS232C Port
-ECSOperator.34	ECServiceConfig	match	Start IBM 3270 Emulation, looked at again under the monitor: `start` of the host commands
-ECSOperator.45	ECServiceConfig	match	Stop IBM 3270 Emulation: "Disconnect active users", quiescing on No: `stop`
-ECSOperator.36	ECServiceConfig	match	Start Siemens 9750 Emulation likewise: `start`
-ECSOperator.47	ECServiceConfig	match	Stop Siemens 9750 Emulation likewise: `stop`
+ECSOperator.34	ECServiceConfig	differs	Start IBM 3270 Emulation, looked at again under the monitor; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperator.45	ECServiceConfig	differs	Stop IBM 3270 Emulation: "Disconnect active users", quiescing on No; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperator.36	ECServiceConfig	differs	Start Siemens 9750 Emulation is done likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperator.47	ECServiceConfig	differs	Stop Siemens 9750 Emulation is done likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
 ECSOperator.32	ECServiceConfig	fixed	Expunge: every family's hosts, the ports and the CIUs go with their entries, then the service's own data; Drongo left the hosts and CIUs behind: `expunge_service`. `an_expunged_external_communication_service_leaves_no_port_host_or_interface_unit_and_none_of_their_entries`
 ECSOperator.52	ECServiceConfig	differs	which ports keep a CIU from being expunged; `expunge_service` takes the ports first, so none is left
 ECSOperatorPrivImpl.0	ECServiceConfig	glue	module start, empty
-ECSOperatorPrivImpl.2	ECServiceConfig	match	Start Fujitsu 6650 Emulation is offered when stopped with the service running: `startable`
-ECSOperatorPrivImpl.4	ECServiceConfig	match	Start Hitachi 560 Emulation likewise: `startable`
-ECSOperatorPrivImpl.6	ECServiceConfig	match	Start NEC 6300 Emulation likewise: `startable`
-ECSOperatorPrivImpl.8	ECServiceConfig	match	Start Univac 50 Emulation likewise: `startable`
-ECSOperatorPrivImpl.10	ECServiceConfig	match	Stop Fujitsu 6650 Emulation is offered while started or quiescing: `stoppable`
-ECSOperatorPrivImpl.12	ECServiceConfig	match	Stop Hitachi 560 Emulation likewise: `stoppable`
-ECSOperatorPrivImpl.14	ECServiceConfig	match	Stop NEC 6300 Emulation likewise: `stoppable`
-ECSOperatorPrivImpl.16	ECServiceConfig	match	Stop Univac 50 Emulation likewise: `stoppable`
+ECSOperatorPrivImpl.2	ECServiceConfig	differs	Start Fujitsu 6650 Emulation is offered when stopped with the service running; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.4	ECServiceConfig	differs	Start Hitachi 560 Emulation likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.6	ECServiceConfig	differs	Start NEC 6300 Emulation likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.8	ECServiceConfig	differs	Start Univac 50 Emulation likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.10	ECServiceConfig	differs	Stop Fujitsu 6650 Emulation is offered while started or quiescing; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.12	ECServiceConfig	differs	Stop Hitachi 560 Emulation is offered likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.14	ECServiceConfig	differs	Stop NEC 6300 Emulation is offered likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.16	ECServiceConfig	differs	Stop Univac 50 Emulation is offered likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
 ECSOperatorPrivImpl.18	ECServiceConfig	differs	what the booter of a CIU reports, block by block; no CIU is booted here
-ECSOperatorPrivImpl.3	ECServiceConfig	match	Start Fujitsu 6650 Emulation: `start`
-ECSOperatorPrivImpl.1	ECServiceConfig	match	the start of one later family: its ports and hosts gathered, then its sessions: `set_emulating`
-ECSOperatorPrivImpl.5	ECServiceConfig	match	Start Hitachi 560 Emulation: `start`
-ECSOperatorPrivImpl.7	ECServiceConfig	match	Start NEC 6300 Emulation; it sets Hitachi's state instead of its own, a slip Drongo does not have: `start`
-ECSOperatorPrivImpl.9	ECServiceConfig	match	Start Univac 50 Emulation: `start`
-ECSOperatorPrivImpl.11	ECServiceConfig	match	Stop Fujitsu 6650 Emulation, "Disconnect active users" and quiescing: `stop`
-ECSOperatorPrivImpl.13	ECServiceConfig	match	Stop Hitachi 560 Emulation likewise: `stop`
-ECSOperatorPrivImpl.15	ECServiceConfig	match	Stop NEC 6300 Emulation likewise: `stop`
-ECSOperatorPrivImpl.17	ECServiceConfig	match	Stop Univac 50 Emulation likewise: `stop`
+ECSOperatorPrivImpl.3	ECServiceConfig	differs	Start Fujitsu 6650 Emulation; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.1	ECServiceConfig	differs	the start of one later family: its ports and hosts gathered, then its sessions; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.5	ECServiceConfig	differs	Start Hitachi 560 Emulation; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.7	ECServiceConfig	differs	Start NEC 6300 Emulation; it sets Hitachi's state instead of its own; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.9	ECServiceConfig	differs	Start Univac 50 Emulation; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.11	ECServiceConfig	differs	Stop Fujitsu 6650 Emulation, "Disconnect active users" and quiescing; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.13	ECServiceConfig	differs	Stop Hitachi 560 Emulation is done likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.15	ECServiceConfig	differs	Stop NEC 6300 Emulation is done likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
+ECSOperatorPrivImpl.17	ECServiceConfig	differs	Stop Univac 50 Emulation is done likewise; not in Drongo, where a family's hosts are there and may change whenever the service runs
 IBMHostMessagesImpl.0	ECServiceConfig	glue	Start: calls the registering of the IBM texts
 IBMHostMessagesImpl.1	ECServiceConfig	match	The IBM 3270 host commands' texts, 2710 on: src/exec/ecs/hosts.rs, `family_commands` with the family's name put in; that of a full data file isn't needed
 IBMHostSvcUserInterfaceImpl.0	ECServiceConfig	glue	IBM's module start: registers its commands
 IBMHostSvcUserInterfaceImpl.12	ECServiceConfig	match	Registers Add, Assign Default, Change, Delete and List for IBM 3270: `family_commands`
-IBMHostSvcUserInterfaceImpl.1	ECServiceConfig	match	IBM's four changing commands need an enabled user, the service's IBM 3270 emulation stopped: `configurable`
+IBMHostSvcUserInterfaceImpl.1	ECServiceConfig	differs	IBM's four changing commands need an enabled user, the service's IBM 3270 emulation stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
 IBMHostSvcUserInterfaceImpl.14	ECServiceConfig	match	List IBM 3270 Hosts needs only a logged-on user: `COMMANDS` in exec/ecs/hosts.rs
-IBMHostSvcUserInterfaceImpl.24	ECServiceConfig	match	One of the test's halves, whether the two IBM emulation switches are off: `quiescing`
-IBMHostSvcUserInterfaceImpl.22	ECServiceConfig	match	The other half, IBM's emulation state compared with 4, stopped: `running`
+IBMHostSvcUserInterfaceImpl.24	ECServiceConfig	differs	One of the test's halves, whether the two IBM emulation switches are off; not in Drongo, where a family's hosts are there and may change whenever the service runs
+IBMHostSvcUserInterfaceImpl.22	ECServiceConfig	differs	The other half, IBM's emulation state compared with 4, stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
 IBMHostSvcUserInterfaceImpl.10	ECServiceConfig	match	Add IBM 3270 Host is the add-or-change dialogue without a host: `add`
 IBMHostSvcUserInterfaceImpl.7	ECServiceConfig	fixed	The IBM dialogue: name or list, description, port, dial-up (the old answer offered), controllers up to two, confirm (No starts over), then keeps the host, makes it the default of a port without one and says Done: `ask_host`, tests `a_new_controller_is_offered_services_answers_and_a_host_has_two_at_most` and `a_host_becomes_its_ports_default_when_the_port_has_none_and_gives_it_up_when_changed`
 IBMHostSvcUserInterfaceImpl.29	ECServiceConfig	match	Finds whether an added IBM host's port has a default: `put_host`
@@ -787,10 +787,10 @@ SiemensHostSvcUserInterfaceImpl.18	ECServiceConfig	fixed	A new Siemens controlle
 SiemensHostSvcUserInterfaceImpl.17	ECServiceConfig	match	Drops an ignored Siemens controller, the last in its place: `changed_controllers`
 SiemensHostSvcUserInterfaceImpl.6	ECServiceConfig	fixed	Siemens' access control offers No as desired and No as the same for all: `ask_access`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
 SiemensHostSvcUserInterfaceImpl.4	ECServiceConfig	fixed	Siemens' languages, 26 without Japanese (Kanji): `ask_controller`, test `a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers`
-SiemensHostSvcUserInterfaceImpl.2	ECServiceConfig	match	Its changing commands need an enabled user and Siemens emulation stopped: `configurable`
+SiemensHostSvcUserInterfaceImpl.2	ECServiceConfig	differs	Its changing commands need an enabled user and Siemens emulation stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
 SiemensHostSvcUserInterfaceImpl.20	ECServiceConfig	match	List Siemens 9750 Hosts is for any logged-on user: `COMMANDS` in exec/ecs/hosts.rs
-SiemensHostSvcUserInterfaceImpl.14	ECServiceConfig	match	Siemens' emulation switch is off: `quiescing`
-SiemensHostSvcUserInterfaceImpl.15	ECServiceConfig	match	Siemens' emulation state is 4, stopped: `running`
+SiemensHostSvcUserInterfaceImpl.14	ECServiceConfig	differs	Siemens' emulation switch is off; not in Drongo, where a family's hosts are there and may change whenever the service runs
+SiemensHostSvcUserInterfaceImpl.15	ECServiceConfig	differs	Siemens' emulation state is 4, stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
 SiemensHostSvcUserInterfaceImpl.0	ECServiceConfig	glue	Siemens' module start: registers its commands
 SiemensHostSvcUserInterfaceImpl.11	ECServiceConfig	match	Registers Siemens 9750's Add, Change, Delete, List and Assign Default: `family_commands`
 SiemensHostSvcUtilitiesImpl.4	ECServiceConfig	glue	Siemens: a message with up to four parameters as a string
@@ -848,19 +848,19 @@ FujiHostMessagesImpl.0	ECServiceConfig	glue	Registers the later families' messag
 FujiHostMessagesImpl.1	ECServiceConfig	match	The later families' 111 texts from 2870 on, typos kept: `another_controller` and the texts of exec/ecs/hosts.rs
 FujiHostSvcUserInterfaceImpl.0	ECServiceConfig	glue	The later families' module start: registers their commands
 FujiHostSvcUserInterfaceImpl.17	ECServiceConfig	match	Registers the four later families' twenty commands, their List and Assign without "Default" or an s: `family_commands`
-FujiHostSvcUserInterfaceImpl.1	ECServiceConfig	match	Fujitsu 6650's changing commands need an enabled user and its emulation stopped: `configurable`
+FujiHostSvcUserInterfaceImpl.1	ECServiceConfig	differs	Fujitsu 6650's changing commands need an enabled user and its emulation stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
 FujiHostSvcUserInterfaceImpl.5	ECServiceConfig	match	The later families' List commands need only a logged-on user: `COMMANDS` in exec/ecs/hosts.rs
-FujiHostSvcUserInterfaceImpl.2	ECServiceConfig	match	Hitachi 560's changing commands need an enabled user and its emulation stopped: `configurable`
-FujiHostSvcUserInterfaceImpl.3	ECServiceConfig	match	NEC 6300's changing commands need an enabled user and its emulation stopped: `configurable`
-FujiHostSvcUserInterfaceImpl.4	ECServiceConfig	match	Univac 50's changing commands need an enabled user and its emulation stopped: `configurable`
-FujiHostSvcUserInterfaceImpl.23	ECServiceConfig	match	Fujitsu 6650's emulation switch is off: `quiescing`
-FujiHostSvcUserInterfaceImpl.34	ECServiceConfig	match	Fujitsu 6650's emulation state is 4, stopped: `running`
-FujiHostSvcUserInterfaceImpl.32	ECServiceConfig	match	Hitachi 560's emulation switch is off: `quiescing`
-FujiHostSvcUserInterfaceImpl.28	ECServiceConfig	match	Hitachi 560's emulation state is 4, stopped: `running`
-FujiHostSvcUserInterfaceImpl.26	ECServiceConfig	match	NEC 6300's emulation switch is off: `quiescing`
-FujiHostSvcUserInterfaceImpl.27	ECServiceConfig	match	NEC 6300's emulation state is 4, stopped: `running`
-FujiHostSvcUserInterfaceImpl.31	ECServiceConfig	match	Univac 50's emulation switch is off: `quiescing`
-FujiHostSvcUserInterfaceImpl.8	ECServiceConfig	match	Univac 50's emulation state is 4, stopped: `running`
+FujiHostSvcUserInterfaceImpl.2	ECServiceConfig	differs	Hitachi 560's changing commands need an enabled user and its emulation stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.3	ECServiceConfig	differs	NEC 6300's changing commands need an enabled user and its emulation stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.4	ECServiceConfig	differs	Univac 50's changing commands need an enabled user and its emulation stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.23	ECServiceConfig	differs	Fujitsu 6650's emulation switch is off; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.34	ECServiceConfig	differs	Fujitsu 6650's emulation state is 4, stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.32	ECServiceConfig	differs	Hitachi 560's emulation switch is off; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.28	ECServiceConfig	differs	Hitachi 560's emulation state is 4, stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.26	ECServiceConfig	differs	NEC 6300's emulation switch is off; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.27	ECServiceConfig	differs	NEC 6300's emulation state is 4, stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.31	ECServiceConfig	differs	Univac 50's emulation switch is off; not in Drongo, where a family's hosts are there and may change whenever the service runs
+FujiHostSvcUserInterfaceImpl.8	ECServiceConfig	differs	Univac 50's emulation state is 4, stopped; not in Drongo, where a family's hosts are there and may change whenever the service runs
 FujiHostSvcUserInterfaceImpl.6	ECServiceConfig	match	Add Fujitsu 6650 Host calls the shared dialogue with type 10029: `add`
 FujiHostSvcUserInterfaceImpl.7	ECServiceConfig	match	Change Fujitsu 6650 Host calls it with a host: `change`
 FujiHostSvcUserInterfaceImpl.18	ECServiceConfig	fixed	Delete Fujitsu 6650 Host, "... has been deleted"  with a period: `delete`, test `every_family_has_its_own_commands_and_the_later_ones_keep_their_words`
@@ -1536,7 +1536,7 @@ SNALUManagerImpl.7	RS232CCommon	differs	Copies the host's BIND into the terminal
 SNALUManagerImpl.11	RS232CCommon	match	Counts a busy reject, for the controller and, where one was asked for, the terminal, and says 15: `Sessions::take`; for any terminal Drongo counts it on the first in use
 SNALUManagerImpl.8	RS232CCommon	match	A session's begin: the user, the time, one user more, in use: `Sessions::take`
 SNALUManagerImpl.4	RS232CCommon	match	A controller by its line's name or by its own: `controller_name` and `any_host`
-SNALUManagerImpl.12	RS232CCommon	match	The line stops: each terminal is told: stopping the emulation in exec/ecs/hosts.rs
+SNALUManagerImpl.12	RS232CCommon	match	The line stops: each terminal is told: stopping the service
 SNALUManagerImpl.14	RS232CCommon	match	A session's end: one user less, the time, not in use: `Sessions::give_back`
 SNALUManagerImpl.9	RS232CCommon	match	Gives the controller's statistics to Show: `with_device` and the devices listed
 SNALUManagerImpl.17	RS232CCommon	match	Copies each terminal's user, times, state and rejects: `Device`
@@ -1564,7 +1564,7 @@ SNALUExecImpl.3	RS232CCommon	glue	What an event sets in the LU's record
 SNALUExecImpl.10	RS232CCommon	glue	Lets those who wait for the LU's end go on
 SNALUExecImpl.9	RS232CCommon	differs	Ends an SNA session: UNBIND answered, SHUTDOWN COMPLETE or signal sent as the state asks; the TN3270 server does that when its connection closes: `tn3270::bridge`
 SNALUExecImpl.11	RS232CCommon	differs	The LU goes active or inactive with the host's ACTLU: signals 370B/371B or 347B/350B; Drongo's LU is active as long as the TN3270 server is connected and its end ends the session
-SNALUExecImpl.12	RS232CCommon	match	The line stops: medium down and the session's end: stopping the emulation sets every session's stop flag, `Sessions`
+SNALUExecImpl.12	RS232CCommon	match	The line stops: medium down and the session's end: stopping the service sets every session's stop flag, `Sessions`
 SNALUExecImpl.15	RS232CCommon	differs	Makes an LU: queues, states, screen size and three processes; Drongo makes a thread for each session: `tn3270::bridge`
 SNALUExecImpl.14	RS232CCommon	glue	Frees an LU once its session has gone
 SNALUExecImpl.17	RS232CCommon	glue	Sets the event stopped in an LU's record
