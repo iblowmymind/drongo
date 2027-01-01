@@ -77,7 +77,7 @@ fn address(typed: &str) -> Option<String> {
 pub fn run(mut t: Channels, reached: impl FnOnce(&str)) {
     let Ok((host, conn)) = reach(&mut t) else { return };
     reached(&host);
-    super::carry(conn, super::Protocol::Automatic, "", t.keys, t.out, Arc::new(Statistics::default()), crate::cms::Tap::default());
+    super::carry(conn, super::TelnetUse::Answered, "", t.keys, t.out, Arc::new(Statistics::default()), crate::cms::Tap::default());
 }
 
 fn reach(t: &mut Channels) -> std::result::Result<(String, std::net::TcpStream), Stop> {

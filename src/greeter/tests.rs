@@ -2,6 +2,7 @@ use super::*;
 use crate::exec::term::Script;
 use crate::prefix::Prefix;
 use std::io::{Read, Write};
+use std::time::Duration;
 
 fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-greeter-{tag}-{}", std::process::id()));

@@ -22,7 +22,6 @@ use crate::xns::gap;
 use crate::xns::idp::Addr;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use std::time::Duration;
 
 /// The Services 11.0 Greeter's words (TTYGreeter.messages).
 pub const BEGIN: &str = "Services 11.0 Greeter. Type CR to begin.";
@@ -102,35 +101,21 @@ pub fn menu() -> String {
     s
 }
 
-/// Listen at every dial-in port's address while the External
-/// Communication Service is started.
+/// Listen at every dial-in port's address, as they are now, while the
+/// External Communication Service is started.  A port that did not change
+/// goes on listening.
 pub fn listen(server: &Arc<Server>) {
-    for p in server.ecs.ports().unwrap_or_default().into_iter().filter(|p| p.dial_in() && !p.dial_in.is_empty()) {
-        let l = match std::net::TcpListener::bind(&p.dial_in) {
-            Ok(l) => l,
-            Err(e) => {
-                server.log_failure("External Communication Service", &format!("{}: no dial-in at {}: {e}", p.name, p.dial_in));
-                continue;
-            }
-        };
-        if l.set_nonblocking(true).is_err() {
-            continue;
-        }
-        let stop = server.ecs.listener();
-        let weak = Arc::downgrade(server);
-        let _ = std::thread::Builder::new().name("dial-in".into()).spawn(move || {
-            while !stop.load(Ordering::Relaxed) {
-                match l.accept() {
-                    Ok((c, _)) => {
-                        let Some(server) = weak.upgrade() else { return };
-                        let p = p.clone();
-                        let _ = std::thread::Builder::new().name("greeter".into()).spawn(move || answer(&server, c, &p));
-                    }
-                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(100)),
-                    Err(_) => return,
-                }
+    let weak = Arc::downgrade(server);
+    let failed = server.ecs.dial_ins.listen(&server.ecs.ports().unwrap_or_default(), move |c, line| {
+        let Some(server) = weak.upgrade() else { return };
+        let _ = std::thread::Builder::new().name("greeter".into()).spawn(move || {
+            if let Ok(Some(p)) = server.ecs.by_line(line) {
+                answer(&server, c, &p);
             }
         });
+    });
+    for (p, why) in failed {
+        server.log_failure("External Communication Service", &format!("{}: no dial-in at {}: {why}", p.name, p.dial_in));
     }
 }
 

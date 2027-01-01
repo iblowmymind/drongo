@@ -315,15 +315,14 @@ fn confirmed(s: &mut Session, f: Family) -> Result<bool, Stop> {
 /// Keep a host and register it.
 fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Outcome {
     let f = h.family;
-    if let Err(e) = s.server.ecs.put_host(was.map(|w| w.name.as_str()), h) {
-        s.indented(&format!("Not enough room in configuration data file to add {}.", kind(f)))?;
-        s.server.log("External Communication Service", &e.to_string());
-        return Ok(());
-    }
-    let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.bsc());
-    match hosts::register(&s.server.chs, h, bsc, s.server.courier_address()) {
-        Ok(()) => s.indented("Clearinghouse update complete")?,
-        Err(e) => s.indented(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
+    match s.server.put_host(was.map(|w| w.name.as_str()), h) {
+        Err(e) => {
+            s.indented(&format!("Not enough room in configuration data file to add {}.", kind(f)))?;
+            s.server.log("External Communication Service", &e.to_string());
+            return Ok(());
+        }
+        Ok(Ok(())) => s.indented("Clearinghouse update complete")?,
+        Ok(Err(e)) => s.indented(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
     }
     tell(s, &format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))
 }
@@ -389,7 +388,7 @@ fn delete<const F: u8>(s: &mut Session) -> Outcome {
     let Some(h) = choose_host(s, f, &none)? else { return Ok(()) };
     let name = short(&h.name).to_string();
     let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
-    if s.server.chs.delete_object(&n).is_err() && s.server.chs.lookup(&n).is_ok() {
+    if s.server.withdraw_host(&h.name, f).is_err() && s.server.chs.lookup(&n).is_ok() {
         let anyway = if f.western() {
             format!("{name} can't be deleted from Clearinghouse. Delete from configuration data file anyway?")
         } else {

@@ -34,6 +34,9 @@ use std::thread::JoinHandle;
 const MAX_SESSIONS: usize = 256;
 /// The most users remembered for one session.
 const MAX_SESSION_USERS: usize = 64;
+
+/// The properties that say what a Clearinghouse object is.
+const KINDS: std::ops::RangeInclusive<u32> = 10000..=19999;
 /// How long a shutdown waits for running backups, restores and Database
 /// Maintenance to stop.
 const BACKUP_END: std::time::Duration = std::time::Duration::from_secs(10);
@@ -1113,7 +1116,7 @@ impl Server {
             self.log(crate::cms::SOURCE, "Communications Monitoring Service is stopped.");
         }
         if s == Service::ExternalCommunication {
-            self.ecs.stop_listening();
+            self.ecs.dial_ins.stop();
             for f in crate::ecs::hosts::Family::ALL {
                 self.ecs.sessions(f).stop();
             }
@@ -1427,21 +1430,53 @@ impl Server {
             let family = p.family().filter(|_| b.usage == p.usage);
             self.ecs.move_default_host(&b.name, family.map(|f| (p.name.as_str(), f)))?;
             if b.registered() && !(p.registered() && b.name.eq_ignore_ascii_case(&p.name)) {
-                let _ = self.chs.delete_object(&Name::parse(&b.name, &Name::default()));
+                let _ = self.withdraw_port(&b.name);
             }
         }
+        self.ports_changed();
         if !p.registered() {
             return Ok(Ok(()));
         }
-        let n = Name::parse(&p.name, &Name::default());
-        let entered = self.chs.enter(&n, &self.port_items(p));
+        Ok(self.chs.enter(&Name::parse(&p.name, &Name::default()), &self.port_items(p)))
+    }
+
+    /// The running service listens where its dial-in ports are now.
+    fn ports_changed(&self) {
         if self.state(Service::ExternalCommunication) == Some(Run::Started) {
-            self.ecs.stop_listening();
             if let Some(me) = self.me.upgrade() {
                 crate::greeter::listen(&me);
             }
         }
-        Ok(entered)
+    }
+
+    /// What keeps `name` from being registered as a `kind` (a property):
+    /// the Name Validation Procedure of Services 11.2 (UpdateCHImpl entry
+    /// 8).  A name the Clearinghouse does not have is free, and so is one
+    /// that is already a `kind`, or nothing yet, at this server's address.
+    pub fn name_taken(&self, name: &str, kind: u32) -> Option<&'static str> {
+        const TAKEN: &str = "Name has been appropriated for another use";
+        let name = Name::parse(name, &Name::default());
+        let (_, properties) = self.chs.properties(&name).ok()?;
+        if properties.iter().any(|p| KINDS.contains(p) && *p != kind) {
+            return Some(if properties.contains(&kind) { "Clearinghouse entry for name is illegal" } else { TAKEN });
+        }
+        let (_, at) = self.chs.retrieve_item(&name, crate::chs::property::ADDRESS_LIST).ok()?;
+        (at != crate::xns::address_item(self.courier_address())).then_some(TAKEN)
+    }
+
+    /// Take what is registered as a `kind` out of the Clearinghouse, with
+    /// the properties `with` it.  An object that is something else too (a user, a
+    /// service) stays as that.
+    pub fn withdraw(&self, name: &str, kind: u32, with: &[u32]) -> crate::chs::Result<()> {
+        let n = Name::parse(name, &Name::default());
+        let (_, properties) = self.chs.properties(&n)?;
+        if !properties.iter().any(|p| KINDS.contains(p) && *p != kind) {
+            return self.chs.delete_object(&n).map(|_| ());
+        }
+        for p in [kind].iter().chain(with).filter(|p| properties.contains(p)) {
+            self.chs.delete_property(&n, *p)?;
+        }
+        Ok(())
     }
 
     /// What a port's Clearinghouse entry says.
@@ -1475,7 +1510,7 @@ impl Server {
     pub fn put_ciu(&self, was: Option<&str>, c: &crate::ecs::Ciu) -> Result<crate::chs::Result<()>, crate::prefix::Error> {
         self.ecs.put_ciu(was, c)?;
         if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&c.name)) {
-            let _ = self.chs.delete_object(&Name::parse(w, &Name::default()));
+            let _ = self.withdraw(w, crate::chs::property::COMMUNICATIONS_INTERFACE_UNIT, &[]);
         }
         let n = Name::parse(&c.name, &Name::default());
         let host = crate::prefix::profile::parse_processor(&c.processor).unwrap_or([0; 6]);
@@ -1490,18 +1525,24 @@ impl Server {
     /// Delete a port, its default host and its Clearinghouse entry, if it
     /// has one; the error is the Clearinghouse's, when the entry stays.
     pub fn delete_port(&self, name: &str) -> crate::chs::Result<()> {
-        let n = Name::parse(name, &Name::default());
-        let entered = self.ecs.port(name).ok().flatten().is_none_or(|p| p.registered()) && self.chs.lookup(&n).is_ok();
-        let r = if entered { self.chs.delete_object(&n).map(|_| ()) } else { Ok(()) };
+        let entered = self.ecs.port(name).ok().flatten().is_none_or(|p| p.registered()) && self.entered(name);
+        let r = if entered { self.withdraw_port(name) } else { Ok(()) };
         let _ = self.ecs.move_default_host(name, None);
         let _ = self.ecs.delete(name);
-        if self.state(Service::ExternalCommunication) == Some(Run::Started) {
-            self.ecs.stop_listening();
-            if let Some(me) = self.me.upgrade() {
-                crate::greeter::listen(&me);
-            }
-        }
+        self.ports_changed();
         r
+    }
+
+    fn entered(&self, name: &str) -> bool {
+        self.chs.lookup(&Name::parse(name, &Name::default())).is_ok()
+    }
+
+    fn withdraw_port(&self, name: &str) -> crate::chs::Result<()> {
+        self.withdraw(name, crate::chs::property::RS232C_PORT, &[crate::chs::property::RS232C_DATA])
+    }
+
+    pub fn withdraw_host(&self, name: &str, f: crate::ecs::hosts::Family) -> crate::chs::Result<()> {
+        self.withdraw(name, f.property(), &[f.data_property(), crate::chs::property::IBM3270_HOST_BACK])
     }
 
     /// Keep an emulated host's configuration (replacing the host named
@@ -1510,9 +1551,10 @@ impl Server {
     /// A renamed host's old entry goes.  The outer error is the
     /// configuration's, the inner one the Clearinghouse's.
     pub fn put_host(&self, was: Option<&str>, h: &crate::ecs::hosts::Host) -> Result<crate::chs::Result<()>, crate::prefix::Error> {
+        let before = was.map(|w| self.ecs.any_host(w)).transpose()?.flatten();
         self.ecs.put_host(was, h)?;
-        if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&h.name)) {
-            let _ = self.chs.delete_object(&Name::parse(w, &Name::default()));
+        if let Some(b) = before.filter(|b| b.family != h.family || !b.name.eq_ignore_ascii_case(&h.name)) {
+            let _ = self.withdraw_host(&b.name, b.family);
         }
         let bsc = self.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.bsc());
         Ok(crate::ecs::hosts::register(&self.chs, h, bsc, self.courier_address()))
@@ -1522,9 +1564,10 @@ impl Server {
     /// Clearinghouse entry if it has one; the error is the Clearinghouse's,
     /// when the entry stays.
     pub fn delete_host(&self, name: &str) -> crate::chs::Result<()> {
-        let n = Name::parse(name, &Name::default());
-        let entered = self.chs.lookup(&n).is_ok();
-        let r = if entered { self.chs.delete_object(&n).map(|_| ()) } else { Ok(()) };
+        let r = match self.ecs.any_host(name) {
+            Ok(Some(h)) if self.entered(name) => self.withdraw_host(name, h.family),
+            _ => Ok(()),
+        };
         let _ = self.ecs.delete_host(name);
         r
     }
@@ -1542,7 +1585,7 @@ impl Server {
         self.chs.enter(&n, &crate::ecs::tcp::items(e, self.courier_address())).map_err(|e| format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))?;
         self.ecs.put_tcp_entry(e).map_err(|e| e.to_string())?;
         if let Some(w) = was.filter(|w| !w.same(&n)) {
-            let _ = self.chs.delete_object(&w);
+            let _ = self.withdraw_tcp(&w.to_string());
         }
         Ok(())
     }
@@ -1550,9 +1593,13 @@ impl Server {
     /// Delete the TCP-IP Services entry, here and in the Clearinghouse.
     pub fn delete_tcp_entry(&self) -> Result<(), String> {
         if let Some(e) = self.ecs.tcp_entry().map_err(|e| e.to_string())? {
-            let _ = self.chs.delete_object(&Name::parse(&e.name, &Name::default()));
+            let _ = self.withdraw_tcp(&e.name);
         }
         self.ecs.delete_tcp_entry().map_err(|e| e.to_string())
+    }
+
+    fn withdraw_tcp(&self, name: &str) -> crate::chs::Result<()> {
+        self.withdraw(name, crate::chs::property::TCP_IP_SERVICE, &[crate::chs::property::RS232C_DATA])
     }
 
     /// What the started services offer now.
@@ -1825,8 +1872,8 @@ impl crate::xns::gap::Gateway for Gateway {
         match gate {
             Gate::Executive => {
                 server.remote_room().map_err(|_| Refusal::ServiceTooBusy)?;
-                let (keys, key_rx) = std::sync::mpsc::channel();
-                let (out_tx, output) = std::sync::mpsc::channel();
+                let (keys, key_rx) = crate::xns::gap::typed();
+                let (out_tx, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
                 let from = from.to_string();
                 let clock = crate::exec::format::clock();
                 std::thread::Builder::new()
@@ -1844,8 +1891,8 @@ impl crate::xns::gap::Gateway for Gateway {
                 if server.state(crate::catalog::Service::InteractiveTerminal) != Some(Run::Started) {
                     return Err(Refusal::ServiceNotFound);
                 }
-                let (keys, key_rx) = std::sync::mpsc::channel();
-                let (out_tx, output) = std::sync::mpsc::channel();
+                let (keys, key_rx) = crate::xns::gap::typed();
+                let (out_tx, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
                 server.log("Interactive Terminal Service", &format!("{from} connected"));
                 let clock = crate::exec::format::clock();
                 std::thread::Builder::new()
@@ -1861,8 +1908,8 @@ impl crate::xns::gap::Gateway for Gateway {
                 if server.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) || !matches!(server.ecs.tcp_entry(), Ok(Some(_))) {
                     return Err(Refusal::ServiceNotFound);
                 }
-                let (keys, key_rx) = std::sync::mpsc::channel();
-                let (out_tx, output) = std::sync::mpsc::channel();
+                let (keys, key_rx) = crate::xns::gap::typed();
+                let (out_tx, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
                 let from = from.to_string();
                 std::thread::Builder::new()
                     .name("gap tcp".into())
@@ -1892,13 +1939,20 @@ impl crate::xns::gap::Gateway for Gateway {
                     return Err(Refusal::TransmissionMediumUnavailable);
                 }
                 stats.begin(from, crate::time::DateTime::now().unix_seconds());
-                let (keys, key_rx) = std::sync::mpsc::channel();
-                let (out_tx, output) = std::sync::mpsc::channel();
+                let (keys, key_rx) = crate::xns::gap::typed();
+                let (out_tx, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
+                let (known, here, host) = (server.ecs.host_key(&port), server.clone(), port.host.clone());
+                let learn = move |k: &crate::ecs::known::HostKey| {
+                    if let Err(e) = here.ecs.learn_host_key(&host, k) {
+                        here.log_failure("External Communication Service", &format!("The key of {host} could not be kept: {e}"));
+                    }
+                };
+                let known = crate::ecs::known::Known { key: known, learn: Some(Box::new(learn)) };
                 server.log("External Communication Service", &format!("{from} connected through {}", port.name));
                 std::thread::Builder::new()
                     .name("rs232c line".into())
                     .spawn(move || {
-                        crate::ecs::bridge(&port, key_rx, out_tx, stats.clone(), crate::cms::Tap::new(server.cms.clone(), n));
+                        crate::ecs::bridge(&port, known, key_rx, out_tx, stats.clone(), crate::cms::Tap::new(server.cms.clone(), n));
                         stats.end(crate::time::DateTime::now().unix_seconds());
                         stats.in_use.store(0, std::sync::atomic::Ordering::Relaxed);
                     })

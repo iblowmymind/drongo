@@ -17,7 +17,7 @@ use super::authentication::{self, Credentials};
 use super::courier::{Malformed, Outcome, Reader, Reject, Stream, Writer};
 use super::spp::{Out, SST_END};
 use super::Directory;
-use std::sync::mpsc::{Receiver, Sender, TryRecvError};
+use std::sync::mpsc::{sync_channel, Receiver, Sender, SyncSender, TryRecvError, TrySendError};
 
 pub const PROGRAM: u32 = 3;
 
@@ -176,8 +176,8 @@ pub struct Terminal {
 
 /// Where a session's input goes.
 pub enum Keys {
-    /// A character terminal's: byte by byte.
-    Bytes(Sender<u8>),
+    /// A character terminal's: byte by byte, as many as `typed` holds.
+    Bytes(SyncSender<u8>),
     /// A block-mode device's (a 3270): whole messages, each ended by
     /// end of message.
     /// On an SNA session `bind` is the host's screens: the default one's
@@ -187,17 +187,38 @@ pub enum Keys {
 
 impl Keys {
     /// Type one key on a character terminal; a block-mode device takes
-    /// none.
+    /// none.  One more than wait to be read at most is lost, as on a line.
     pub fn send(&self, key: u8) -> Result<(), std::sync::mpsc::SendError<u8>> {
         match self {
-            Keys::Bytes(k) => k.send(key),
+            Keys::Bytes(k) => match k.try_send(key) {
+                Err(TrySendError::Disconnected(key)) => Err(std::sync::mpsc::SendError(key)),
+                Ok(()) | Err(TrySendError::Full(_)) => Ok(()),
+            },
             Keys::Records { .. } => Err(std::sync::mpsc::SendError(key)),
         }
     }
 }
 
+/// The keys typed ahead of what reads them.
+const MAX_TYPED: usize = 8192;
+
+/// The pieces of output that wait for a terminal: what writes them is held
+/// up after that.
+pub const MAX_WAITING: usize = 256;
+
+/// A character terminal's keyboard, and its reader's end.
+pub fn typed() -> (SyncSender<u8>, Receiver<u8>) {
+    sync_channel(MAX_TYPED)
+}
+
 impl Terminal {
-    pub fn bytes(keys: Sender<u8>, output: Receiver<Vec<u8>>) -> Terminal {
+    /// The terminal of a session that has ended: who served it is told by
+    /// both of its ends closing.
+    fn gone() -> Terminal {
+        Terminal::bytes(typed().0, std::sync::mpsc::channel().1)
+    }
+
+    pub fn bytes(keys: SyncSender<u8>, output: Receiver<Vec<u8>>) -> Terminal {
         Terminal { keys: Keys::Bytes(keys), output }
     }
 }
@@ -462,7 +483,7 @@ impl Stream for Session {
             // The standard says 300B; Interlisp's CHAT sends 0.
             control::NONE | 0 => {
                 match &self.term.keys {
-                    Keys::Bytes(keys) => {
+                    keys @ Keys::Bytes(_) => {
                         for &b in data {
                             let _ = keys.send(b);
                         }
@@ -496,9 +517,7 @@ impl Stream for Session {
         match byte {
             control::ARE_YOU_THERE => vec![attention(control::I_AM_HERE)],
             control::INTERRUPT => {
-                if let Keys::Bytes(keys) = &self.term.keys {
-                    let _ = keys.send(crate::exec::term::CTRL_C);
-                }
+                let _ = self.term.keys.send(crate::exec::term::CTRL_C);
                 Vec::new()
             }
             // The workstation ends the session (SDS 14 p3.v3 telnet's
@@ -509,7 +528,7 @@ impl Stream for Session {
                 if std::mem::replace(&mut self.ended, true) {
                     return Vec::new();
                 }
-                self.term.keys = Keys::Bytes(std::sync::mpsc::channel().0);
+                self.term = Terminal::gone();
                 vec![attention(control::CLEANUP)]
             }
             // The workstation's line went down: p3.v3 ends the session as
@@ -532,7 +551,7 @@ impl Stream for Session {
         if self.ended {
             return out;
         }
-        loop {
+        for _ in 0..MAX_WAITING {
             match self.term.output.try_recv() {
                 Ok(bytes) => {
                     if let Keys::Records { .. } = self.term.keys {
@@ -558,8 +577,7 @@ impl Session {
         if std::mem::replace(&mut self.ended, true) {
             return Vec::new();
         }
-        // Dropping the keys' sender ends the terminal's reader.
-        self.term.keys = Keys::Bytes(std::sync::mpsc::channel().0);
+        self.term = Terminal::gone();
         vec![attention(control::CLEANUP), Out { sst: SST_END, data: Vec::new(), eom: true, attention: false }]
     }
 }

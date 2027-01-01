@@ -1,14 +1,40 @@
 //! SSH transport for asynchronous terminal emulation ports.
 //!
-//! Supports public-key authentication (including passphrase-protected keys),
-//! password authentication, and keyboard-interactive authentication.  Any
-//! missing username, key passphrase, or password is requested interactively
-//! over the terminal stream without echoing secrets.
+//! The host's key is remembered the first time and must be the same from
+//! then on (`known`).  The user is let in by the port's private key, by a
+//! password or by what the host asks (keyboard-interactive), in whatever
+//! order and number the host wants; a missing user name, a key's passphrase
+//! and the host's questions are asked on the terminal, secrets without
+//! echo.  Nothing waits for a silent host for ever, and a user who hangs up
+//! ends the session wherever it is.
 
 #[cfg(target_family = "wasm")]
-use super::{Port, Statistics};
+use super::{known::Known, Port, Statistics};
 #[cfg(target_family = "wasm")]
 use std::sync::{mpsc, Arc};
+
+/// A port's private key for its SSH host.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum PrivateKey {
+    #[default]
+    None,
+    /// In OpenSSH's or another PEM form.
+    Pem(String),
+    /// As it is on disk, where this server's secret does not open it (the
+    /// prefix's secret is another one now): kept, but of no use.
+    Unreadable(Vec<u8>),
+}
+
+impl PrivateKey {
+    /// How the API names it.
+    pub fn state(&self) -> &'static str {
+        match self {
+            PrivateKey::None => "none",
+            PrivateKey::Pem(_) => "kept",
+            PrivateKey::Unreadable(_) => "unreadable",
+        }
+    }
+}
 
 #[cfg(target_family = "wasm")]
 pub(crate) fn validate_key(_pem: &str) -> Result<(), String> {
@@ -16,59 +42,89 @@ pub(crate) fn validate_key(_pem: &str) -> Result<(), String> {
 }
 
 #[cfg(target_family = "wasm")]
-pub fn bridge(_port: &Port, _keys: mpsc::Receiver<u8>, out: mpsc::Sender<Vec<u8>>, _stats: Arc<Statistics>, _tap: crate::cms::Tap) {
+pub fn bridge(_port: &Port, _known: Known, _keys: mpsc::Receiver<u8>, out: mpsc::SyncSender<Vec<u8>>, _stats: Arc<Statistics>, _tap: crate::cms::Tap) {
     let _ = out.send(b"\r\nSSH is not available in this build.\r\n".to_vec());
 }
 
 #[cfg(not(target_family = "wasm"))]
 mod imp {
+    use super::super::known::{address, HostKey, Known};
     use super::super::{Port, Statistics, MAX_ADDRESSES, MAX_SSH_KEY};
+    use super::PrivateKey as PortKey;
     use crate::cms::Tap;
     use russh::client::{self, AuthResult, Config, Handle, KeyboardInteractiveAuthResponse};
-    use russh::keys::{decode_secret_key, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
-    use russh::ChannelMsg;
-    use std::net::ToSocketAddrs;
+    use russh::keys::ssh_key::{Algorithm, HashAlg};
+    use russh::keys::{decode_secret_key, PrivateKey, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
+    use russh::{ChannelMsg, MethodKind, MethodSet};
+    use std::future::Future;
     use std::sync::atomic::Ordering;
-    use std::sync::{mpsc, Arc};
+    use std::sync::{mpsc, Arc, Mutex};
     use std::time::Duration;
     use tokio::net::TcpStream;
-    use tokio::sync::mpsc as tmpsc;
+    use tokio::sync::{mpsc as tmpsc, watch};
+    use tokio::time::{sleep, timeout, Instant};
 
+    /// The times a password, or a key's passphrase, may be wrong.
     const MAX_AUTH_ATTEMPTS: usize = 3;
-    const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+    /// The steps of a host that wants several (a key, then a code).
+    const MAX_STEPS: usize = 8;
+    /// The questions a host may ask at once, the times it may ask, and the
+    /// characters shown of each text.
+    const MAX_PROMPTS: usize = 16;
+    const MAX_ROUNDS: usize = 16;
+    const MAX_TEXT: usize = 2000;
+    /// The longest answer typed.
+    const MAX_LINE: usize = 1024;
+    /// The keys that wait for the host; more are lost, as on a line.
+    const MAX_TYPED: usize = 8192;
+    /// The most sent to the host at once.
+    const MAX_SENT: usize = 1024;
 
-    struct ClientHandler;
+    const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+    /// How long each answer of the host is waited for, until the session is
+    /// open.
+    const ANSWER_TIMEOUT: Duration = Duration::from_secs(30);
+    /// How long the last output is waited for once the host's program has
+    /// ended, and the last keys once the user has hung up.
+    const LINGER: Duration = Duration::from_secs(5);
+    /// An open session is looked at this often, and is lost after three
+    /// looks without an answer.
+    const KEEPALIVE: Duration = Duration::from_secs(60);
+    const KEEPALIVES: usize = 3;
+    /// How long the host is given to hear goodbye.
+    const GOODBYE: Duration = Duration::from_secs(1);
+
+    type Link = Handle<ClientHandler>;
+
+    /// What a host's key turned out to be.
+    #[derive(Clone)]
+    enum Shown {
+        Same,
+        New(HostKey),
+        Changed(HostKey),
+    }
+
+    struct ClientHandler {
+        known: Option<HostKey>,
+        shown: Arc<Mutex<Option<Shown>>>,
+    }
 
     impl client::Handler for ClientHandler {
         type Error = russh::Error;
 
-        async fn check_server_key(&mut self, _server_public_key: &PublicKeyOrCertificate) -> Result<bool, Self::Error> {
-            // Asynchronous terminal ports do not yet store known_hosts entries.
-            Ok(true)
-        }
-    }
-
-    /// Parse `host` or `host:port` (including `[ipv6]` / `[ipv6]:port`),
-    /// defaulting to SSH port 22 when no port is given.
-    pub(crate) fn address_with_default_port(host: &str) -> String {
-        let host = host.trim();
-        if host.is_empty() {
-            return String::new();
-        }
-        if let Some(rest) = host.strip_prefix('[') {
-            if let Some((_, after)) = rest.split_once(']') {
-                if after.starts_with(':') {
-                    return host.to_string();
-                }
-                return format!("{host}:22");
-            }
-        }
-        if host.matches(':').count() == 1 {
-            host.to_string()
-        } else if host.contains(':') {
-            format!("[{host}]:22")
-        } else {
-            format!("{host}:22")
+        async fn check_server_key(&mut self, key: &PublicKeyOrCertificate) -> Result<bool, Self::Error> {
+            // Certificates are not asked for.
+            let PublicKeyOrCertificate::PublicKey { key, .. } = key else { return Ok(false) };
+            let text = key.to_openssh()?;
+            let shown = HostKey { key: text.split(' ').take(2).collect::<Vec<_>>().join(" "), fingerprint: key.fingerprint(HashAlg::Sha256).to_string() };
+            let shown = match &self.known {
+                None => Shown::New(shown),
+                Some(k) if k.key == shown.key => Shown::Same,
+                Some(_) => Shown::Changed(shown),
+            };
+            let same = !matches!(shown, Shown::Changed(_));
+            *self.shown.lock().unwrap_or_else(|p| p.into_inner()) = Some(shown);
+            Ok(same)
         }
     }
 
@@ -85,70 +141,119 @@ mod imp {
         }
     }
 
-    fn send(out: &mpsc::Sender<Vec<u8>>, bytes: &[u8]) -> bool {
-        out.send(bytes.to_vec()).is_ok()
+    /// The settings of a connection: a host known by one kind of key is
+    /// asked for that kind first, for it may have several.
+    fn config(known: Option<&HostKey>) -> Config {
+        let mut c = Config::default();
+        (c.keepalive_interval, c.keepalive_max) = (Some(KEEPALIVE), KEEPALIVES);
+        if let Some(kind) = known.and_then(|k| k.key.split(' ').next()) {
+            let same = |a: &Algorithm| match a {
+                Algorithm::Rsa { .. } => kind == "ssh-rsa",
+                a => a.as_str() == kind,
+            };
+            let mut keys = c.preferred.key.to_vec();
+            keys.sort_by_key(|a| !same(a));
+            c.preferred.key = keys.into();
+        }
+        c
     }
 
-    /// Read one line from the terminal stream, optionally echoing typed
-    /// characters.  Returns `None` on EOF, Ctrl-C, or Ctrl-D on an empty line.
-    async fn read_line(rx: &mut tmpsc::UnboundedReceiver<u8>, skip_lf: &mut bool, out: &mpsc::Sender<Vec<u8>>, prompt: &str, echo: bool) -> Option<String> {
-        if !send(out, prompt.as_bytes()) {
-            return None;
+    /// Why a session went no further; what there is to say of it has been
+    /// said.
+    struct Ended;
+
+    /// The user's terminal.
+    struct Terminal {
+        keys: tmpsc::Receiver<u8>,
+        out: mpsc::SyncSender<Vec<u8>>,
+        after_cr: bool,
+    }
+
+    impl Terminal {
+        fn put(&self, bytes: &[u8]) -> Result<(), Ended> {
+            self.out.send(bytes.to_vec()).map_err(|_| Ended)
         }
-        let mut buf: Vec<u8> = Vec::new();
-        loop {
-            let b = rx.recv().await?;
-            if *skip_lf {
-                *skip_lf = false;
-                if b == b'\n' {
+
+        /// A line of Drongo's own.
+        fn say(&self, text: &str) -> Result<(), Ended> {
+            self.put(format!("{text}\r\n").as_bytes())
+        }
+
+        /// What the host wants shown before its questions.
+        fn show(&self, text: &str) -> Result<(), Ended> {
+            let text: String = text.chars().take(MAX_TEXT).collect();
+            let text = text.trim_end();
+            if text.is_empty() {
+                return Ok(());
+            }
+            self.say(&text.replace("\r\n", "\n").replace('\n', "\r\n"))
+        }
+
+        /// Read a line while `link` stands; CTRL-C, or CTRL-D on an empty
+        /// line, ends the session.
+        async fn line(&mut self, link: &Link, prompt: &str, echo: bool) -> Result<String, Ended> {
+            self.put(prompt.as_bytes())?;
+            let mut buf: Vec<u8> = Vec::new();
+            loop {
+                let b = tokio::select! {
+                    b = self.keys.recv() => b.ok_or(Ended)?,
+                    () = sleep(Duration::from_secs(1)) => {
+                        if link.is_closed() {
+                            self.say("\r\nThe host closed the connection.")?;
+                            return Err(Ended);
+                        }
+                        continue;
+                    }
+                };
+                if std::mem::take(&mut self.after_cr) && b == b'\n' {
                     continue;
                 }
-            }
-            match b {
-                b'\r' => {
-                    *skip_lf = true;
-                    let _ = send(out, b"\r\n");
-                    return Some(String::from_utf8_lossy(&buf).into_owned());
-                }
-                b'\n' => {
-                    let _ = send(out, b"\r\n");
-                    return Some(String::from_utf8_lossy(&buf).into_owned());
-                }
-                0x08 | 0x7f => {
-                    if !buf.is_empty() {
-                        buf.pop();
-                        if echo {
-                            let _ = send(out, b"\x08 \x08");
+                match b {
+                    b'\r' | b'\n' => {
+                        self.after_cr = b == b'\r';
+                        self.put(b"\r\n")?;
+                        return Ok(String::from_utf8_lossy(&buf).into_owned());
+                    }
+                    0x08 | 0x7f => {
+                        if buf.pop().is_some() && echo {
+                            self.put(b"\x08 \x08")?;
                         }
                     }
-                }
-                0x03 => {
-                    let _ = send(out, b"^C\r\n");
-                    return None;
-                }
-                0x04 if buf.is_empty() => {
-                    let _ = send(out, b"\r\n");
-                    return None;
-                }
-                0x20..=0x7e => {
-                    buf.push(b);
-                    if echo && !send(out, &[b]) {
-                        return None;
+                    0x03 => {
+                        self.put(b"^C\r\n")?;
+                        return Err(Ended);
                     }
+                    0x04 if buf.is_empty() => {
+                        self.put(b"\r\n")?;
+                        return Err(Ended);
+                    }
+                    0x20..=0x7e if buf.len() < MAX_LINE => {
+                        buf.push(b);
+                        if echo {
+                            self.put(&[b])?;
+                        }
+                    }
+                    _ => {}
                 }
-                _ => {}
             }
+        }
+
+        /// What the host answers, unless it is silent for too long.
+        async fn answer<T>(&self, what: &str, asked: impl Future<Output = Result<T, russh::Error>>) -> Result<T, Ended> {
+            let why = match timeout(ANSWER_TIMEOUT, asked).await {
+                Ok(Ok(t)) => return Ok(t),
+                Ok(Err(e)) => e.to_string(),
+                Err(_) => "the host does not answer".to_string(),
+            };
+            self.say(&format!("\r\nSSH {what} failed: {why}"))?;
+            Err(Ended)
         }
     }
 
-    async fn connect(host: &str) -> Option<TcpStream> {
-        let addr = address_with_default_port(host);
-        if addr.is_empty() {
-            return None;
-        }
-        let addrs: Vec<_> = addr.to_socket_addrs().ok()?.take(MAX_ADDRESSES).collect();
-        for a in addrs {
-            if let Ok(Ok(stream)) = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(a)).await {
+    async fn call(host: &str) -> Option<TcpStream> {
+        let addresses: Vec<_> = timeout(CONNECT_TIMEOUT, tokio::net::lookup_host(address(host))).await.ok()?.ok()?.take(MAX_ADDRESSES).collect();
+        for a in addresses {
+            if let Ok(Ok(stream)) = timeout(CONNECT_TIMEOUT, TcpStream::connect(a)).await {
                 let _ = stream.set_nodelay(true);
                 return Some(stream);
             }
@@ -156,189 +261,274 @@ mod imp {
         None
     }
 
-    async fn authenticate(handle: &mut Handle<ClientHandler>, port: &Port, rx: &mut tmpsc::UnboundedReceiver<u8>, out: &mpsc::Sender<Vec<u8>>) -> bool {
-        let mut skip_lf = false;
-        let user = if !port.ssh_user.trim().is_empty() {
-            port.ssh_user.trim().to_string()
-        } else {
-            loop {
-                let Some(u) = read_line(rx, &mut skip_lf, out, "login: ", true).await else { return false };
-                let u = u.trim().to_string();
-                if !u.is_empty() {
-                    break u;
-                }
+    /// Call the host and agree on keys with it, if it is the one it was.
+    async fn connect(port: &Port, known: Known, t: &Terminal) -> Result<Link, Ended> {
+        let Some(stream) = call(&port.host).await else {
+            t.say("\r\nmedium connection failed (bad phone number or no answer)")?;
+            return Err(Ended);
+        };
+        let shown = Arc::new(Mutex::new(None));
+        let handler = ClientHandler { known: known.key.clone(), shown: shown.clone() };
+        let connecting = client::connect_stream(Arc::new(config(known.key.as_ref())), stream, handler);
+        let link = timeout(ANSWER_TIMEOUT, connecting).await;
+        let shown = shown.lock().unwrap_or_else(|p| p.into_inner()).take();
+        if let (Some(Shown::Changed(now)), Some(was)) = (&shown, &known.key) {
+            t.say("\r\nThe host's key is not the one it had, so it may be another host.  Not connected.")?;
+            t.say(&format!("Its key was {}", was.fingerprint))?;
+            t.say(&format!("It is now   {}", now.fingerprint))?;
+            t.say("If the host was given a new key, have an administrator make the port forget the old one.")?;
+            return Err(Ended);
+        }
+        let link = t.answer("connection", async { link.unwrap_or(Err(russh::Error::ConnectionTimeout)) }).await?;
+        if let Some(Shown::New(k)) = shown {
+            t.say(&format!("\r\nFirst connection to this host.  Its key is {}", k.fingerprint))?;
+            if let Some(learn) = known.learn {
+                learn(&k);
+            }
+        }
+        Ok(link)
+    }
+
+    /// Where a user stands with the host.
+    enum Step {
+        In,
+        /// Not in yet: what the host would take next, and whether what was
+        /// just given was right (it wants more than one).
+        Next(MethodSet, bool),
+    }
+
+    impl From<AuthResult> for Step {
+        fn from(r: AuthResult) -> Step {
+            match r {
+                AuthResult::Success => Step::In,
+                AuthResult::Failure { remaining_methods, partial_success } => Step::Next(remaining_methods, partial_success),
+            }
+        }
+    }
+
+    /// The port's private key, its passphrase asked for; None where there
+    /// is none to use.
+    async fn private_key(link: &Link, port: &Port, t: &mut Terminal) -> Result<Option<PrivateKey>, Ended> {
+        let pem = match &port.ssh_key {
+            PortKey::None => return Ok(None),
+            PortKey::Pem(pem) => pem,
+            PortKey::Unreadable(_) => {
+                t.say("\r\nThe port's private key can no longer be read.  An administrator must give it again.")?;
+                return Ok(None);
             }
         };
+        match decode_secret_key(pem, None) {
+            Ok(k) => return Ok(Some(k)),
+            Err(russh::keys::Error::KeyIsEncrypted) => {}
+            Err(e) => {
+                t.say(&format!("\r\nCould not read private key: {e}"))?;
+                return Ok(None);
+            }
+        }
+        for _ in 0..MAX_AUTH_ATTEMPTS {
+            let pass = t.line(link, "Passphrase: ", false).await?;
+            match decode_secret_key(pem, Some(&pass)) {
+                Ok(k) => return Ok(Some(k)),
+                Err(_) => t.say("Bad passphrase, try again.")?,
+            }
+        }
+        Ok(None)
+    }
 
-        if !port.ssh_key.is_empty() {
-            let key = match decode_secret_key(&port.ssh_key, None) {
-                Ok(k) => Some(k),
-                Err(russh::keys::Error::KeyIsEncrypted) => {
-                    let mut unlocked = None;
-                    for _ in 0..MAX_AUTH_ATTEMPTS {
-                        let Some(pass) = read_line(rx, &mut skip_lf, out, "Passphrase: ", false).await else { return false };
-                        match decode_secret_key(&port.ssh_key, Some(&pass)) {
-                            Ok(k) => {
-                                unlocked = Some(k);
-                                break;
-                            }
-                            Err(_) => {
-                                let _ = send(out, b"Bad passphrase, try again.\r\n");
-                            }
-                        }
-                    }
-                    unlocked
-                }
-                Err(e) => {
-                    let _ = send(out, format!("\r\nCould not read private key: {e}\r\n").as_bytes());
-                    None
-                }
+    /// Answer the host's own questions; whether it asked any, and where
+    /// that left the user.
+    async fn questions(link: &mut Link, user: &str, t: &mut Terminal) -> Result<(bool, Step), Ended> {
+        let mut asked = false;
+        let mut r = t.answer("authentication", link.authenticate_keyboard_interactive_start(user, None)).await?;
+        for _ in 0..MAX_ROUNDS {
+            let (name, instructions, prompts) = match r {
+                KeyboardInteractiveAuthResponse::Success => return Ok((asked, Step::In)),
+                KeyboardInteractiveAuthResponse::Failure { remaining_methods, partial_success } => return Ok((asked, Step::Next(remaining_methods, partial_success))),
+                KeyboardInteractiveAuthResponse::InfoRequest { name, instructions, prompts } => (name, instructions, prompts),
             };
-            if let Some(key) = key {
-                let hash_alg = handle.best_supported_rsa_hash().await.ok().flatten().flatten();
-                let key = PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg);
-                match handle.authenticate_publickey(&user, key).await {
-                    Ok(AuthResult::Success) => return true,
-                    Ok(AuthResult::Failure { .. }) => {
-                        let _ = send(out, b"\r\nPublic key authentication failed.\r\n");
-                    }
-                    Err(e) => {
-                        let _ = send(out, format!("\r\nSSH authentication error: {e}\r\n").as_bytes());
-                        return false;
-                    }
-                }
+            if prompts.len() > MAX_PROMPTS {
+                break;
             }
+            t.show(&name)?;
+            t.show(&instructions)?;
+            let mut answers = Vec::new();
+            for p in &prompts {
+                asked = true;
+                let prompt: String = p.prompt.chars().take(MAX_TEXT).collect();
+                answers.push(t.line(link, &prompt, p.echo).await?);
+            }
+            r = t.answer("authentication", link.authenticate_keyboard_interactive_respond(answers)).await?;
         }
-
-        for attempt in 0..MAX_AUTH_ATTEMPTS {
-            let Some(password) = read_line(rx, &mut skip_lf, out, "Password: ", false).await else { return false };
-            if matches!(handle.authenticate_password(&user, &password).await, Ok(AuthResult::Success)) {
-                return true;
-            }
-            if let Ok(mut resp) = handle.authenticate_keyboard_interactive_start(&user, None).await {
-                loop {
-                    match resp {
-                        KeyboardInteractiveAuthResponse::Success => return true,
-                        KeyboardInteractiveAuthResponse::Failure { .. } => break,
-                        KeyboardInteractiveAuthResponse::InfoRequest { prompts, .. } => {
-                            let answers: Vec<String> = prompts
-                                .iter()
-                                .map(|_| password.clone())
-                                .collect();
-                            match handle.authenticate_keyboard_interactive_respond(answers).await {
-                                Ok(next) => resp = next,
-                                Err(_) => break,
-                            }
-                        }
-                    }
-                }
-            }
-            if attempt + 1 < MAX_AUTH_ATTEMPTS {
-                let _ = send(out, b"Permission denied, please try again.\r\n");
-            }
-        }
-        let _ = send(out, b"Permission denied.\r\n");
-        false
+        t.say("\r\nThe host asks too many questions.")?;
+        Err(Ended)
     }
 
-    async fn run(port: Port, mut rx: tmpsc::UnboundedReceiver<u8>, out: mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: Tap) {
-        let Some(stream) = connect(&port.host).await else {
-            let _ = send(&out, b"\r\nmedium connection failed (bad phone number or no answer)\r\n");
-            return;
-        };
-        let config = Arc::new(Config::default());
-        let mut handle = match client::connect_stream(config, stream, ClientHandler).await {
-            Ok(h) => h,
-            Err(e) => {
-                let _ = send(&out, format!("\r\nSSH connection failed: {e}\r\n").as_bytes());
-                return;
-            }
-        };
-        if !authenticate(&mut handle, &port, &mut rx, &out).await {
-            let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
-            return;
+    async fn authenticate(link: &mut Link, port: &Port, t: &mut Terminal) -> Result<(), Ended> {
+        let mut user = port.ssh_user.trim().to_string();
+        while user.is_empty() {
+            user = t.line(link, "login: ", true).await?.trim().to_string();
         }
-        let mut channel = match handle.channel_open_session().await {
-            Ok(c) => c,
-            Err(e) => {
-                let _ = send(&out, format!("\r\nSSH session failed: {e}\r\n").as_bytes());
-                let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
-                return;
+        // What the host takes is told by its answer to no method at all.
+        let mut step: Step = t.answer("authentication", link.authenticate_none(&user)).await?.into();
+        let mut key_left = true;
+        let mut failures = 0;
+        let mut methods = MethodSet::empty();
+        for n in 0..MAX_STEPS {
+            match &step {
+                Step::In => return Ok(()),
+                // Some hosts leave out what has just failed: it may be tried
+                // again all the same.
+                Step::Next(next, right) if *right || n == 0 => methods = next.clone(),
+                Step::Next(..) => {}
+            }
+            let takes = |m| methods.contains(&m);
+            let (asks, password) = (takes(MethodKind::KeyboardInteractive), takes(MethodKind::Password));
+            if takes(MethodKind::PublicKey) && std::mem::take(&mut key_left) {
+                if let Some(key) = private_key(link, port, t).await? {
+                    let hash = t.answer("authentication", link.best_supported_rsa_hash()).await?.flatten();
+                    let key = PrivateKeyWithHashAlg::new(Arc::new(key), hash);
+                    step = t.answer("authentication", link.authenticate_publickey(&user, key)).await?.into();
+                    if matches!(step, Step::Next(_, false)) {
+                        t.say("\r\nPublic key authentication failed.")?;
+                    }
+                    continue;
+                }
+            }
+            let mut answered = false;
+            if asks {
+                (answered, step) = questions(link, &user, t).await?;
+            }
+            // A host may offer questions and have none.
+            if !answered && matches!(step, Step::Next(_, false)) && password {
+                let typed = t.line(link, "Password: ", false).await?;
+                step = t.answer("authentication", link.authenticate_password(&user, typed)).await?.into();
+                answered = true;
+            }
+            if let Step::Next(_, false) = step {
+                failures += 1;
+                if !answered || failures == MAX_AUTH_ATTEMPTS {
+                    break;
+                }
+                t.say("Permission denied, please try again.")?;
+            }
+        }
+        if matches!(step, Step::In) {
+            return Ok(());
+        }
+        t.say("Permission denied.")?;
+        Err(Ended)
+    }
+
+    /// Carry the keys to the host and what it sends back, until either ends.
+    async fn carry(channel: russh::Channel<client::Msg>, t: Terminal, hung_up: impl Future<Output = ()>, stats: &Statistics, tap: &Tap) {
+        let (mut from_host, to_host) = channel.split();
+        let Terminal { mut keys, out, .. } = t;
+        let typing = async {
+            while let Some(k) = keys.recv().await {
+                let mut buf = vec![k];
+                while buf.len() < MAX_SENT {
+                    let Ok(k) = keys.try_recv() else { break };
+                    buf.push(k);
+                }
+                stats.sent.fetch_add(buf.len() as u64, Ordering::Relaxed);
+                tap.put(&buf);
+                if to_host.data_bytes(buf).await.is_err() {
+                    // The host is gone: what it sent last still comes.
+                    std::future::pending::<()>().await;
+                }
+            }
+            let _ = to_host.eof().await;
+        };
+        let showing = async {
+            // Once its program has ended only the last output is waited for.
+            let mut until: Option<Instant> = None;
+            loop {
+                let msg = match until {
+                    None => from_host.wait().await,
+                    Some(t) => tokio::time::timeout_at(t, from_host.wait()).await.unwrap_or(None),
+                };
+                match msg {
+                    Some(ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. }) => {
+                        stats.received.fetch_add(data.len() as u64, Ordering::Relaxed);
+                        tap.get(&data);
+                        if !data.is_empty() && out.send(data.to_vec()).is_err() {
+                            return;
+                        }
+                    }
+                    Some(ChannelMsg::Eof | ChannelMsg::ExitStatus { .. } | ChannelMsg::ExitSignal { .. }) => {
+                        until.get_or_insert_with(|| Instant::now() + LINGER);
+                    }
+                    Some(ChannelMsg::Close) | None => return,
+                    Some(_) => {}
+                }
             }
         };
+        let lost = async {
+            hung_up.await;
+            sleep(LINGER).await;
+        };
+        tokio::select! {
+            () = typing => {}
+            () = showing => {}
+            () = lost => {}
+        }
+    }
+
+    /// Everything up to the host's shell.
+    async fn open(link: &mut Link, port: &Port, t: &mut Terminal) -> Result<russh::Channel<client::Msg>, Ended> {
+        authenticate(link, port, t).await?;
+        let channel = t.answer("session", link.channel_open_session()).await?;
         let term = if port.terminal_type.is_empty() { "vt100" } else { port.terminal_type.as_str() };
-        if let Err(e) = channel.request_pty(false, term, 80, 24, 0, 0, &[]).await {
-            let _ = send(&out, format!("\r\nSSH PTY request failed: {e}\r\n").as_bytes());
-            let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
-            return;
-        }
-        if let Err(e) = channel.request_shell(false).await {
-            let _ = send(&out, format!("\r\nSSH shell request failed: {e}\r\n").as_bytes());
-            let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
-            return;
-        }
-
-        stats.connections.fetch_add(1, Ordering::Relaxed);
-        stats.in_use.store(1, Ordering::Relaxed);
-
-        loop {
-            tokio::select! {
-                key = rx.recv() => {
-                    let Some(k) = key else {
-                        let _ = channel.eof().await;
-                        break;
-                    };
-                    let mut buf = vec![k];
-                    while let Ok(next) = rx.try_recv() {
-                        buf.push(next);
-                        if buf.len() >= 1024 {
-                            break;
-                        }
-                    }
-                    stats.sent.fetch_add(buf.len() as u64, Ordering::Relaxed);
-                    tap.put(&buf);
-                    if channel.data(&buf[..]).await.is_err() {
-                        break;
-                    }
-                }
-                msg = channel.wait() => {
-                    match msg {
-                        Some(ChannelMsg::Data { data }) | Some(ChannelMsg::ExtendedData { data, .. }) => {
-                            let bytes = data.to_vec();
-                            stats.received.fetch_add(bytes.len() as u64, Ordering::Relaxed);
-                            tap.get(&bytes);
-                            if !bytes.is_empty() && !send(&out, &bytes) {
-                                break;
-                            }
-                        }
-                        Some(ChannelMsg::Eof) | Some(ChannelMsg::Close) | Some(ChannelMsg::ExitStatus { .. }) | None => break,
-                        Some(_) => {}
-                    }
-                }
-            }
-        }
-
-        stats.in_use.store(0, Ordering::Relaxed);
-        let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
+        t.answer("terminal request", channel.request_pty(false, term, 80, 24, 0, 0, &[])).await?;
+        t.answer("shell request", channel.request_shell(false)).await?;
+        Ok(channel)
     }
 
-    pub fn bridge(port: &Port, keys: mpsc::Receiver<u8>, out: mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: Tap) {
-        let port = port.clone();
-        let (tx, rx) = tmpsc::unbounded_channel();
-        let fwd = std::thread::spawn(move || {
+    async fn run(port: Port, known: Known, mut t: Terminal, mut line: watch::Receiver<()>, stats: Arc<Statistics>, tap: Tap) {
+        // The sender goes with the user.
+        let mut hung_up = std::pin::pin!(async move { while line.changed().await.is_ok() {} });
+        let link = tokio::select! {
+            r = connect(&port, known, &t) => r,
+            () = &mut hung_up => return,
+        };
+        let Ok(mut link) = link else { return };
+        let channel = tokio::select! {
+            r = open(&mut link, &port, &mut t) => r,
+            () = &mut hung_up => Err(Ended),
+        };
+        if let Ok(channel) = channel {
+            stats.connections.fetch_add(1, Ordering::Relaxed);
+            stats.in_use.store(1, Ordering::Relaxed);
+            carry(channel, t, hung_up, &stats, &tap).await;
+            stats.in_use.store(0, Ordering::Relaxed);
+        }
+        let _ = timeout(GOODBYE, link.disconnect(russh::Disconnect::ByApplication, "", "en")).await;
+    }
+
+    pub fn bridge(port: &Port, known: Known, keys: mpsc::Receiver<u8>, out: mpsc::SyncSender<Vec<u8>>, stats: Arc<Statistics>, tap: Tap) {
+        let (typed, rx) = tmpsc::channel(MAX_TYPED);
+        let (line, hung_up) = watch::channel(());
+        // It always takes the keys, so that a user who hangs up is noticed
+        // though the host takes none.
+        std::thread::spawn(move || {
+            let _line = line;
             while let Ok(b) = keys.recv() {
-                if tx.send(b).is_err() {
+                if let Err(tmpsc::error::TrySendError::Closed(_)) = typed.try_send(b) {
                     break;
                 }
             }
         });
+        let t = Terminal { keys: rx, out, after_cr: false };
         match tokio::runtime::Builder::new_current_thread().enable_all().build() {
-            Ok(rt) => rt.block_on(run(port, rx, out, stats, tap)),
+            Ok(rt) => {
+                rt.block_on(run(port.clone(), known, t, hung_up, stats, tap));
+                // A name still being looked up is not waited for.
+                rt.shutdown_background();
+            }
             Err(e) => {
-                let _ = send(&out, format!("\r\nSSH runtime error: {e}\r\n").as_bytes());
+                let _ = t.say(&format!("\r\nSSH runtime error: {e}"));
             }
         }
-        drop(fwd);
     }
 
     #[cfg(test)]
@@ -346,7 +536,7 @@ mod imp {
         use super::super::super::Protocol;
         use super::*;
         use russh::keys::ssh_key::{self, Algorithm, LineEnding};
-        use russh::keys::{PrivateKey, PublicKey};
+        use russh::keys::PublicKey;
         use russh::server::{self, Auth, ChannelOpenHandle, Msg as ServerMsg, Server as _, Session, VerifiedPublicKey};
         use russh::ChannelId;
         use std::sync::Mutex;
@@ -377,11 +567,18 @@ mod imp {
 
         impl ssh_key::rand_core::TryCryptoRng for TestRng {}
 
-        #[derive(Clone)]
+        #[derive(Clone, Default)]
         struct TestServer {
             expected_user: String,
             expected_password: String,
             expected_key: Option<PublicKey>,
+            /// What it asks in its own words: each question, whether the
+            /// answer is echoed, and the right one.
+            questions: Vec<(&'static str, bool, &'static str)>,
+            /// The key alone does not do: the questions follow.
+            wants_both: bool,
+            /// The key it is known by; a new one if none.
+            host_key: Option<PrivateKey>,
             seen_term: Arc<Mutex<Option<String>>>,
         }
 
@@ -413,10 +610,25 @@ mod imp {
 
             async fn auth_publickey(&mut self, user: &str, key: VerifiedPublicKey<'_>) -> Result<Auth, Self::Error> {
                 if user == self.cfg.expected_user && self.cfg.expected_key.as_ref().is_some_and(|k| k == key.public_key) {
+                    if self.cfg.wants_both {
+                        return Ok(Auth::Reject { proceed_with_methods: Some(MethodSet::from(&[MethodKind::KeyboardInteractive][..])), partial_success: true });
+                    }
                     Ok(Auth::Accept)
                 } else {
                     Ok(Auth::Reject { proceed_with_methods: None, partial_success: false })
                 }
+            }
+
+            async fn auth_keyboard_interactive<'a>(&'a mut self, _user: &str, _submethods: &str, response: Option<server::Response<'a>>) -> Result<Auth, Self::Error> {
+                let asked = &self.cfg.questions;
+                let Some(answers) = response.filter(|_| !asked.is_empty()) else {
+                    if asked.is_empty() {
+                        return Ok(Auth::Reject { proceed_with_methods: None, partial_success: false });
+                    }
+                    return Ok(Auth::Partial { name: "".into(), instructions: "Welcome.\nAnswer these.".into(), prompts: asked.iter().map(|q| (q.0.into(), q.1)).collect::<Vec<_>>().into() });
+                };
+                let right = answers.map(|a| String::from_utf8_lossy(&a).into_owned()).eq(asked.iter().map(|q| q.2.to_string()));
+                Ok(if right { Auth::Accept } else { Auth::Reject { proceed_with_methods: None, partial_success: false } })
             }
 
             async fn channel_open_session(&mut self, channel: russh::Channel<ServerMsg>, reply: ChannelOpenHandle, _session: &mut Session) -> Result<(), Self::Error> {
@@ -438,24 +650,30 @@ mod imp {
             }
 
             async fn data(&mut self, channel: ChannelId, data: &[u8], session: &mut Session) -> Result<(), Self::Error> {
+                if data == b"q" {
+                    // The program's end is told before the last of what it wrote.
+                    session.exit_status_request(channel, 0)?;
+                    session.data(channel, b"last words".as_slice())?;
+                    return session.close(channel);
+                }
                 session.data(channel, data.to_vec())?;
                 Ok(())
             }
         }
 
         fn start_test_server(expected_user: &str, expected_password: &str, expected_key: Option<PublicKey>) -> (String, Arc<Mutex<Option<String>>>, std::thread::JoinHandle<()>) {
-            let seen_term = Arc::new(Mutex::new(None));
-            let srv = TestServer {
-                expected_user: expected_user.into(),
-                expected_password: expected_password.into(),
-                expected_key,
-                seen_term: seen_term.clone(),
-            };
+            let srv = TestServer { expected_user: expected_user.into(), expected_password: expected_password.into(), expected_key, ..TestServer::default() };
+            let seen_term = srv.seen_term.clone();
+            let (addr, handle) = start(srv);
+            (addr, seen_term, handle)
+        }
+
+        fn start(srv: TestServer) -> (String, std::thread::JoinHandle<()>) {
             let (addr_tx, addr_rx) = mpsc::channel();
             let handle = std::thread::spawn(move || {
                 let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
                 rt.block_on(async move {
-                    let host_key = PrivateKey::random(&mut TestRng, Algorithm::Ed25519).unwrap();
+                    let host_key = srv.host_key.clone().unwrap_or_else(new_key);
                     let mut cfg = server::Config::default();
                     cfg.keys.push(host_key);
                     cfg.inactivity_timeout = Some(Duration::from_secs(10));
@@ -468,7 +686,155 @@ mod imp {
                 });
             });
             let addr = addr_rx.recv_timeout(Duration::from_secs(5)).unwrap();
-            (addr, seen_term, handle)
+            (addr, handle)
+        }
+
+        fn new_key() -> PrivateKey {
+            PrivateKey::random(&mut TestRng, Algorithm::Ed25519).unwrap()
+        }
+
+        /// A user at a terminal on a port to `addr`.
+        struct User {
+            keys: mpsc::Sender<u8>,
+            output: mpsc::Receiver<Vec<u8>>,
+            shown: Vec<u8>,
+            session: std::thread::JoinHandle<()>,
+        }
+
+        impl User {
+            fn on(addr: &str, known: Known, port: Port) -> User {
+                let port = Port { host: addr.into(), protocol: Protocol::Ssh, ..port };
+                let (keys, key_rx) = mpsc::channel();
+                let (out, output) = mpsc::sync_channel(64);
+                let session = std::thread::spawn(move || bridge(&port, known, key_rx, out, Arc::default(), Tap::default()));
+                User { keys, output, shown: Vec::new(), session }
+            }
+
+            fn sees(&mut self, text: &str) {
+                wait_for(&self.output, text, &mut self.shown);
+            }
+
+            fn types(&self, text: &str) {
+                send_bytes(&self.keys, text.as_bytes());
+            }
+
+            /// Everything shown until the session ends by itself.
+            fn rest(mut self) -> String {
+                while let Ok(b) = self.output.recv_timeout(Duration::from_secs(8)) {
+                    self.shown.extend(b);
+                }
+                self.session.join().unwrap();
+                String::from_utf8_lossy(&self.shown).into_owned()
+            }
+
+            fn hangs_up(self) {
+                drop(self.keys);
+                let end = std::time::Instant::now() + Duration::from_secs(8);
+                while !self.session.is_finished() {
+                    assert!(std::time::Instant::now() < end, "the session goes on without its user");
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+            }
+        }
+
+        #[test]
+        fn a_hosts_key_is_told_and_learnt_once_and_another_is_refused() {
+            let key = new_key();
+            let alice = || Port { ssh_user: "alice".into(), ..Port::default() };
+            let host = |host_key| start(TestServer { expected_user: "alice".into(), expected_password: "pw".into(), host_key: Some(host_key), ..TestServer::default() }).0;
+            let addr = host(key.clone());
+            let (learnt, kept) = mpsc::channel();
+            let mut u = User::on(&addr, Known { key: None, learn: Some(Box::new(move |k| learnt.send(k.clone()).unwrap())) }, alice());
+            u.sees("Password: ");
+            let k = kept.recv_timeout(Duration::from_secs(5)).unwrap();
+            assert_eq!(k.fingerprint, key.public_key().fingerprint(HashAlg::Sha256).to_string());
+            assert!(String::from_utf8_lossy(&u.shown).contains(&k.fingerprint), "the key is told");
+            u.hangs_up();
+            // The same host is taken without a word.
+            let mut u = User::on(&addr, Known { key: Some(k.clone()), learn: None }, alice());
+            u.sees("Password: ");
+            assert_eq!(String::from_utf8_lossy(&u.shown), "Password: ");
+            u.hangs_up();
+            // One with another key gets no password.
+            let shown = User::on(&host(new_key()), Known { key: Some(k.clone()), learn: None }, alice()).rest();
+            assert!(shown.contains("Not connected.") && shown.contains(&k.fingerprint) && !shown.contains("Password"), "{shown}");
+        }
+
+        #[test]
+        fn a_user_who_hangs_up_on_a_silent_host_ends_the_session() {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let u = User::on(&l.local_addr().unwrap().to_string(), Known::default(), Port::default());
+            let _silent = l.accept().unwrap();
+            u.hangs_up();
+        }
+
+        #[test]
+        fn a_host_is_answered_in_its_own_words_with_each_answer_echoed_as_it_says() {
+            let (addr, _srv) = start(TestServer { questions: vec![("Badge: ", true, "1108"), ("Code: ", false, "42")], ..TestServer::default() });
+            let mut u = User::on(&addr, Known::default(), Port { ssh_user: "ann".into(), ..Port::default() });
+            u.sees("Welcome.\r\nAnswer these.\r\nBadge: ");
+            u.types("1108\r");
+            u.sees("1108\r\nCode: ");
+            u.types("42\r");
+            u.sees("Code: \r\nSHELL> ");
+            u.hangs_up();
+        }
+
+        #[test]
+        fn a_host_that_wants_a_key_and_then_a_code_gets_both() {
+            let key = new_key();
+            let (addr, _srv) = start(TestServer { expected_user: "ann".into(), expected_key: Some(key.public_key().clone()), wants_both: true, questions: vec![("Code: ", false, "42")], ..TestServer::default() });
+            let pem = key.to_openssh(LineEnding::LF).unwrap().to_string();
+            let mut u = User::on(&addr, Known::default(), Port { ssh_user: "ann".into(), ssh_key: PortKey::Pem(pem), ..Port::default() });
+            u.sees("Code: ");
+            assert!(!String::from_utf8_lossy(&u.shown).contains("failed"), "the key was right");
+            u.types("42\r");
+            u.sees("SHELL> ");
+            u.hangs_up();
+        }
+
+        #[test]
+        fn what_a_host_sends_after_its_programs_end_is_shown() {
+            let (addr, _srv) = start(TestServer { expected_user: "ann".into(), expected_password: "pw".into(), ..TestServer::default() });
+            let mut u = User::on(&addr, Known::default(), Port { ssh_user: "ann".into(), ..Port::default() });
+            u.sees("Password: ");
+            u.types("pw\r");
+            u.sees("SHELL> ");
+            u.types("q");
+            let shown = u.rest();
+            assert!(shown.ends_with("SHELL> last words"), "{shown}");
+        }
+
+        #[test]
+        fn a_line_typed_without_end_is_cut() {
+            let (addr, _srv) = start(TestServer { expected_user: "a".repeat(MAX_LINE), expected_password: "pw".into(), ..TestServer::default() });
+            let mut u = User::on(&addr, Known::default(), Port::default());
+            u.sees("login: ");
+            for _ in 0..3 {
+                u.types(&"a".repeat(MAX_LINE));
+                u.sees("aaa");
+            }
+            u.types("\r");
+            u.sees("Password: ");
+            u.types("pw\r");
+            u.sees("SHELL> ");
+            u.hangs_up();
+        }
+
+        #[test]
+        fn a_key_that_can_not_be_read_is_told_on_the_terminal() {
+            let (addr, _srv) = start(TestServer::default());
+            let mut u = User::on(&addr, Known::default(), Port { ssh_user: "ann".into(), ssh_key: PortKey::Unreadable(vec![1]), ..Port::default() });
+            u.sees("The port's private key can no longer be read.");
+            u.sees("Password: ");
+            u.hangs_up();
+        }
+
+        #[test]
+        fn a_host_known_by_one_kind_of_key_is_asked_for_that_kind_first() {
+            let first = |key: &str| config(Some(&HostKey { key: key.into(), fingerprint: String::new() })).preferred.key[0].clone();
+            assert!(matches!(first("ssh-rsa AAAA"), Algorithm::Rsa { .. }));
+            assert_eq!(first("ecdsa-sha2-nistp256 AAAA").as_str(), "ecdsa-sha2-nistp256");
         }
 
         fn wait_for(rx: &mpsc::Receiver<Vec<u8>>, needle: &str, acc: &mut Vec<u8>) {
@@ -489,11 +855,11 @@ mod imp {
 
         #[test]
         fn default_port_is_added_only_when_missing() {
-            assert_eq!(address_with_default_port("myhost"), "myhost:22");
-            assert_eq!(address_with_default_port("myhost:2222"), "myhost:2222");
-            assert_eq!(address_with_default_port("[::1]"), "[::1]:22");
-            assert_eq!(address_with_default_port("[::1]:2222"), "[::1]:2222");
-            assert_eq!(address_with_default_port("::1"), "[::1]:22");
+            assert_eq!(address("myhost"), "myhost:22");
+            assert_eq!(address("myhost:2222"), "myhost:2222");
+            assert_eq!(address("[::1]"), "[::1]:22");
+            assert_eq!(address("[::1]:2222"), "[::1]:2222");
+            assert_eq!(address("::1"), "[::1]:22");
         }
 
         #[test]
@@ -510,14 +876,14 @@ mod imp {
                 protocol: Protocol::Ssh,
                 terminal_type: "vt220".into(),
                 ssh_user: "alice".into(),
-                ssh_key: pem,
+                ssh_key: PortKey::Pem(pem),
                 ..Port::default()
             };
             let (keys, key_rx) = mpsc::channel();
-            let (out, output) = mpsc::channel();
+            let (out, output) = mpsc::sync_channel(64);
             let stats = Arc::new(Statistics::default());
             let s2 = stats.clone();
-            let t = std::thread::spawn(move || bridge(&port, key_rx, out, s2, Tap::default()));
+            let t = std::thread::spawn(move || bridge(&port, Known::default(), key_rx, out, s2, Tap::default()));
             let mut acc = Vec::new();
             wait_for(&output, "SHELL> ", &mut acc);
             send_bytes(&keys, b"hi");
@@ -541,8 +907,8 @@ mod imp {
                 ..Port::default()
             };
             let (keys, key_rx) = mpsc::channel();
-            let (out, output) = mpsc::channel();
-            let t = std::thread::spawn(move || bridge(&port, key_rx, out, Arc::default(), Tap::default()));
+            let (out, output) = mpsc::sync_channel(64);
+            let t = std::thread::spawn(move || bridge(&port, Known::default(), key_rx, out, Arc::default(), Tap::default()));
             let mut acc = Vec::new();
             wait_for(&output, "Password: ", &mut acc);
             send_bytes(&keys, b"wrong\r");
@@ -567,8 +933,8 @@ mod imp {
                 ..Port::default()
             };
             let (keys, key_rx) = mpsc::channel();
-            let (out, output) = mpsc::channel();
-            let t = std::thread::spawn(move || bridge(&port, key_rx, out, Arc::default(), Tap::default()));
+            let (out, output) = mpsc::sync_channel(64);
+            let t = std::thread::spawn(move || bridge(&port, Known::default(), key_rx, out, Arc::default(), Tap::default()));
             let mut acc = Vec::new();
             wait_for(&output, "login: ", &mut acc);
             send_bytes(&keys, b"carol\r");
@@ -592,12 +958,12 @@ mod imp {
                 host: addr,
                 protocol: Protocol::Ssh,
                 ssh_user: "dave".into(),
-                ssh_key: pem,
+                ssh_key: PortKey::Pem(pem),
                 ..Port::default()
             };
             let (keys, key_rx) = mpsc::channel();
-            let (out, output) = mpsc::channel();
-            let t = std::thread::spawn(move || bridge(&port, key_rx, out, Arc::default(), Tap::default()));
+            let (out, output) = mpsc::sync_channel(64);
+            let t = std::thread::spawn(move || bridge(&port, Known::default(), key_rx, out, Arc::default(), Tap::default()));
             let mut acc = Vec::new();
             wait_for(&output, "Passphrase: ", &mut acc);
             send_bytes(&keys, b"my-pass\r");

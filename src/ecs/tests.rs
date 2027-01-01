@@ -20,7 +20,7 @@ pub(crate) fn port(name: &str, line: u16, host: &str) -> Port {
         protocol: Protocol::Automatic,
         terminal_type: String::new(),
         ssh_user: String::new(),
-        ssh_key: String::new(),
+        ssh_key: ssh::PrivateKey::None,
         dial_in: String::new(),
         nrzi: false,
         idle_flags: false,
@@ -66,10 +66,10 @@ fn a_bridged_session_reaches_its_host_and_telnet_options_are_answered_not_shown(
         (got[..6].to_vec(), typed)
     });
     let (keys, key_rx) = std::sync::mpsc::channel();
-    let (out, output) = std::sync::mpsc::channel();
+    let (out, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
     let stats = Arc::new(Statistics::default());
     let s2 = stats.clone();
-    let t = std::thread::spawn(move || bridge(&port("Vax", 1, &host), key_rx, out, s2, crate::cms::Tap::default()));
+    let t = std::thread::spawn(move || bridge(&port("Vax", 1, &host), known::Known::default(), key_rx, out, s2, crate::cms::Tap::default()));
     let shown: Vec<u8> = output.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
     assert_eq!(shown, b"login:");
     keys.send(b'm').unwrap();
@@ -101,8 +101,8 @@ fn session(protocol: Protocol, terminal_type: &str) -> (std::net::TcpStream, std
     let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let p = Port { protocol, terminal_type: terminal_type.into(), ..port("Vax", 1, &l.local_addr().unwrap().to_string()) };
     let (keys, key_rx) = std::sync::mpsc::channel();
-    let (out, output) = std::sync::mpsc::channel();
-    std::thread::spawn(move || bridge(&p, key_rx, out, Arc::default(), crate::cms::Tap::default()));
+    let (out, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
+    std::thread::spawn(move || bridge(&p, known::Known::default(), key_rx, out, Arc::default(), crate::cms::Tap::default()));
     let (c, _) = l.accept().unwrap();
     c.set_read_timeout(Some(std::time::Duration::from_secs(3))).unwrap();
     (c, keys, output)
@@ -210,8 +210,8 @@ fn a_terminal_type_is_up_to_forty_characters_without_spaces() {
 #[test]
 fn an_unreachable_host_is_reported_and_the_session_ends() {
     let (_keys, key_rx) = std::sync::mpsc::channel();
-    let (out, output) = std::sync::mpsc::channel();
-    bridge(&port("Vax", 1, "127.0.0.1:1"), key_rx, out, Arc::default(), crate::cms::Tap::default());
+    let (out, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
+    bridge(&port("Vax", 1, "127.0.0.1:1"), known::Known::default(), key_rx, out, Arc::default(), crate::cms::Tap::default());
     let said: Vec<u8> = output.iter().flatten().collect();
     assert!(String::from_utf8_lossy(&said).contains("medium connection failed"));
 }
@@ -237,4 +237,43 @@ fn a_lines_sessions_count_their_characters_and_connect_times() {
     st.begin("", 3000);
     st.end(3060);
     assert_eq!(*st.connect.lock().unwrap(), ConnectTimes { total: 240, min: Some(60), max: 180 });
+}
+
+#[test]
+fn a_private_key_another_secret_sealed_is_told_as_unreadable_and_kept() {
+    let d = std::env::temp_dir().join(format!("drongo-ecs-unreadable-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let pem = ssh::PrivateKey::Pem(ssh::test_ed25519_pem());
+    let p = Port { protocol: Protocol::Ssh, ssh_key: pem.clone(), ..port("Vax:Drongo:Xerox", 1, "vax") };
+    Ports::open(&d, test_sealer()).unwrap().put(None, &p).unwrap();
+    let other = Ports::open(&d, Arc::new(crate::prefix::Sealer::from_key([8; 32]))).unwrap();
+    let read = other.port(&p.name).unwrap().unwrap();
+    assert_eq!(read.ssh_key.state(), "unreadable");
+    // Changing something else does not lose it.
+    other.put(Some(&p.name), &Port { description: "VAX 2".into(), ..read }).unwrap();
+    drop(other);
+    assert_eq!(Ports::open(&d, test_sealer()).unwrap().port(&p.name).unwrap().unwrap().ssh_key, pem);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn an_ssh_hosts_key_is_kept_until_it_is_forgotten_or_no_port_reaches_the_host() {
+    let d = std::env::temp_dir().join(format!("drongo-ecs-host-keys-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let ports = Ports::open(&d, test_sealer()).unwrap();
+    let p = Port { protocol: Protocol::Ssh, ..port("Vax:Drongo:Xerox", 1, "VAX") };
+    let k = known::HostKey { key: "ssh-ed25519 AAAA".into(), fingerprint: "SHA256:1".into() };
+    ports.put(None, &p).unwrap();
+    assert_eq!(ports.host_key(&p), None);
+    ports.learn_host_key("vax:22", &k).unwrap();
+    assert_eq!(ports.host_key(&p), Some(k.clone()), "the same host, however it is written");
+    ports.learn_host_key("vax", &known::HostKey { fingerprint: "SHA256:2".into(), ..k.clone() }).unwrap();
+    assert_eq!(ports.host_key(&p), Some(k.clone()), "a key is not replaced by another");
+    ports.forget_host_key(&p).unwrap();
+    assert_eq!(ports.host_key(&p), None);
+    ports.learn_host_key("vax", &k).unwrap();
+    ports.put(Some(&p.name), &Port { host: "sun".into(), ..p.clone() }).unwrap();
+    ports.put(Some(&p.name), &p).unwrap();
+    assert_eq!(ports.host_key(&p), None);
+    let _ = std::fs::remove_dir_all(&d);
 }

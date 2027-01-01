@@ -23,7 +23,7 @@ pub(super) fn listen(net: &Arc<PupNet>, host: u8, gateway: Arc<dyn Gateway>) {
 fn serve(c: &Conn, gateway: &dyn Gateway) -> Result<(), Closed> {
     let from = format!("Pup {:o}#{:o}#", c.remote.net, c.remote.host);
     let (keys, output) = match for_clock(c.clock(), || gateway.open(Gate::Executive, Caller::Unnamed(&from))) {
-        Ok(Terminal { keys: Keys::Bytes(keys), output }) => (keys, output),
+        Ok(Terminal { keys: keys @ Keys::Bytes(_), output }) => (keys, output),
         Ok(_) => {
             c.write(b"Executive not available.\r\n")?;
             return c.flush();
@@ -84,7 +84,7 @@ mod tests {
     impl Gateway for Shouter {
         fn open(&self, gate: Gate, _from: Caller<'_>) -> Result<Terminal, Refusal> {
             assert_eq!(gate, Gate::Executive);
-            let (keys, typed) = mpsc::channel::<u8>();
+            let (keys, typed) = crate::xns::gap::typed();
             let (out, output) = mpsc::channel();
             std::thread::spawn(move || {
                 out.send(b"> ".to_vec()).ok();

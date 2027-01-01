@@ -19,7 +19,7 @@ impl Gateway for Shouting {
         if let Gate::Line(9) = gate {
             return Err(Refusal::TerminalAddressInUse);
         }
-        let (keys, key_rx) = std::sync::mpsc::channel::<u8>();
+        let (keys, key_rx) = super::typed();
         let (out, output) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             while let Ok(k) = key_rx.recv() {

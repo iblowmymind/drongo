@@ -6,7 +6,7 @@ use std::time::Duration;
 /// A session at a terminal: its keys, and what it shows.
 fn terminal() -> (Sender<u8>, Receiver<Vec<u8>>, std::thread::JoinHandle<Option<String>>) {
     let (keys, key_rx) = std::sync::mpsc::channel();
-    let (out, output) = std::sync::mpsc::channel();
+    let (out, output) = std::sync::mpsc::sync_channel(crate::xns::gap::MAX_WAITING);
     let t = std::thread::spawn(move || {
         let mut host = None;
         run(Channels { keys: key_rx, out }, |h| host = Some(h.to_string()));

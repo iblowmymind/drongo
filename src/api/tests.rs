@@ -2265,25 +2265,25 @@ fn ssh_port_keeps_key_sealed_and_never_leaks_it_over_the_api() {
     assert!(created.get("error").is_none(), "{created}");
     assert_eq!(created["result"]["protocol"], "SSH");
     assert_eq!(created["result"]["sshUser"], "alice");
-    assert_eq!(created["result"]["sshHasKey"], true);
+    assert_eq!(created["result"]["sshKeyState"], "kept");
     assert!(created["result"].get("sshKey").is_none(), "sshKey must never be exposed");
 
     let listed = call(&s, &admin, "ecs.ports", json!({}))["result"][0].clone();
-    assert_eq!(listed["sshHasKey"], true);
+    assert_eq!(listed["sshKeyState"], "kept");
     assert!(listed.get("sshKey").is_none());
 
     // Editing without sshKey keeps the stored key.
     let edited = call(&s, &admin, "ecs.port.put", json!({"was": "Bastion:Drongo:Xerox", "port": {"name": "Bastion", "line": 4, "host": "bastion.local:2222", "protocol": "SSH", "sshUser": "bob"}}));
     assert!(edited.get("error").is_none(), "{edited}");
     assert_eq!(edited["result"]["sshUser"], "bob");
-    assert_eq!(edited["result"]["sshHasKey"], true);
-    assert_eq!(s.ecs.port("Bastion:Drongo:Xerox").unwrap().unwrap().ssh_key, valid_key);
+    assert_eq!(edited["result"]["sshKeyState"], "kept");
+    assert_eq!(s.ecs.port("Bastion:Drongo:Xerox").unwrap().unwrap().ssh_key, crate::ecs::ssh::PrivateKey::Pem(valid_key));
 
     // Passing sshKey: "" clears the stored key.
     let cleared = call(&s, &admin, "ecs.port.put", json!({"was": "Bastion:Drongo:Xerox", "port": {"name": "Bastion", "line": 4, "protocol": "SSH", "sshKey": ""}}));
     assert!(cleared.get("error").is_none(), "{cleared}");
-    assert_eq!(cleared["result"]["sshHasKey"], false);
-    assert!(s.ecs.port("Bastion:Drongo:Xerox").unwrap().unwrap().ssh_key.is_empty());
+    assert_eq!(cleared["result"]["sshKeyState"], "none");
+    assert!(s.ecs.port("Bastion:Drongo:Xerox").unwrap().unwrap().ssh_key == crate::ecs::ssh::PrivateKey::None);
 }
 
 #[test]
@@ -2342,4 +2342,92 @@ fn odd_filenames_with_slashes_asterisks_and_xccs_icons_round_trip_intact() {
     let copied_key = copied["result"]["key"].as_str().unwrap().to_string();
     let del = call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": ["Copy", &copied_key]}));
     assert!(del.get("error").is_none(), "{del}");
+}
+
+/// Loopback addresses nobody listens at.
+fn free_addresses<const N: usize>() -> [String; N] {
+    let held: [std::net::TcpListener; N] = std::array::from_fn(|_| std::net::TcpListener::bind("127.0.0.1:0").unwrap());
+    held.map(|l| l.local_addr().unwrap().to_string())
+}
+
+/// Whether the Greeter answers at an address.
+fn greets(at: &str) -> bool {
+    let Ok(mut c) = std::net::TcpStream::connect(at) else { return false };
+    c.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
+    matches!(std::io::Read::read(&mut c, &mut [0; 1]), Ok(1))
+}
+
+#[test]
+fn a_dial_in_port_added_changed_or_deleted_leaves_the_others_answering() {
+    let s = server("api-dial-in");
+    let admin = caller("Admin", Scope::Admin);
+    let [a, b, moved] = free_addresses();
+    let put = |name: &str, line: u16, at: &str, was: Value| {
+        let r = call(&s, &admin, "ecs.port.put", json!({"was": was, "port": {"name": name, "line": line, "use": "Asynchronous Dial-in", "dialIn": at}}));
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    let port = put("A", 1, &a, Value::Null);
+    assert_eq!((&port["dialIn"], &port["dialInError"]), (&json!(a), &Value::Null));
+    assert!(greets(&a), "a port for dial-in alone answers at once");
+    put("B", 2, &b, Value::Null);
+    assert!(greets(&a) && greets(&b));
+    put("B", 2, &moved, json!("B"));
+    assert!(greets(&a) && greets(&moved) && !greets(&b));
+    // An address somebody has is told of.
+    let port = put("C", 3, &a, Value::Null);
+    assert!(port["dialInError"].is_string(), "{port}");
+    call(&s, &admin, "ecs.port.delete", json!({"name": "B"}));
+    assert!(greets(&a) && !greets(&moved));
+    // It is had once it is free.
+    call(&s, &admin, "ecs.port.delete", json!({"name": "A"}));
+    assert!(greets(&a));
+    assert_eq!(call(&s, &admin, "ecs.ports", json!({}))["result"][0]["dialInError"], Value::Null);
+    s.stop_service(crate::catalog::Service::ExternalCommunication).unwrap();
+    assert!(!greets(&a));
+}
+
+#[test]
+fn a_port_or_host_takes_no_name_that_is_somebody_elses_and_takes_nobody_with_it() {
+    let s = server("api-ecs-names");
+    let admin = caller("Admin", Scope::Admin);
+    let ann = user(&s, "Ann", false);
+    for (method, params) in [
+        ("ecs.port.put", json!({"port": {"name": "Ann", "line": 1}})),
+        ("ecs.host.put", json!({"host": {"name": "Ann", "createPort": "SNA"}})),
+    ] {
+        let r = call(&s, &admin, method, params);
+        assert!(r["error"]["message"].as_str().unwrap().contains("appropriated"), "{r}");
+    }
+    assert_eq!(s.ecs.ports().unwrap(), [], "nothing is left of what was refused");
+    // One that already had a user's name, and goes, leaves the user.
+    s.put_port(None, &crate::ecs::Port { name: ann.to_string(), line: 1, ..Default::default() }).unwrap().unwrap();
+    call(&s, &admin, "ecs.port.delete", json!({"name": "Ann"}));
+    let (_, properties) = s.chs.properties(&ann).unwrap();
+    assert!(properties.contains(&crate::chs::property::USER) && !properties.contains(&crate::chs::property::RS232C_PORT));
+}
+
+#[test]
+fn a_host_refused_for_its_controllers_leaves_no_port_made_for_it() {
+    let s = server("api-ecs-orphan");
+    let admin = caller("Admin", Scope::Admin);
+    let r = call(&s, &admin, "ecs.host.put", json!({"host": {"name": "MVS", "createPort": "BSC", "controllers": [{"address": 200}]}}));
+    assert!(r["error"].is_object(), "{r}");
+    assert_eq!(s.ecs.ports().unwrap(), []);
+    let r = call(&s, &admin, "ecs.host.put", json!({"host": {"name": "MVS", "createPort": "BSC", "controllers": [{"address": 20}]}}));
+    assert_eq!(r["result"]["port"], "MVSPort:Drongo:Xerox", "{r}");
+    assert_eq!(s.ecs.ports().unwrap().len(), 1);
+}
+
+#[test]
+fn a_port_that_leaves_ssh_keeps_no_user_or_key_and_its_hosts_key_is_forgotten_on_request() {
+    let s = server("api-ssh-leave");
+    let admin = caller("Admin", Scope::Admin);
+    let put = |port: Value, was: Value| call(&s, &admin, "ecs.port.put", json!({"was": was, "port": port}))["result"].clone();
+    put(json!({"name": "Vax", "line": 1, "host": "vax", "protocol": "SSH", "sshUser": "ann", "sshKey": crate::ecs::ssh::test_ed25519_pem()}), Value::Null);
+    s.ecs.learn_host_key("vax", &crate::ecs::known::HostKey { key: "ssh-ed25519 AAAA".into(), fingerprint: "SHA256:1".into() }).unwrap();
+    assert_eq!(call(&s, &admin, "ecs.ports", json!({}))["result"][0]["sshHostKey"], "SHA256:1");
+    assert_eq!(call(&s, &admin, "ecs.port.hostKey.forget", json!({"name": "Vax"}))["result"]["sshHostKey"], Value::Null);
+    let p = put(json!({"protocol": "Telnet"}), json!("Vax"));
+    assert_eq!((&p["sshUser"], &p["sshKeyState"]), (&json!(""), &json!("none")));
 }

@@ -1,7 +1,8 @@
 //! The External Communication Service context (ECS): RS-232-C ports, with
 //! the Communication Services prompts and messages of Services 11.2
-//! (ECServiceConfig).  Ports are configured while the service is stopped;
-//! the commands that do so are offered only then.  Each port but those for
+//! (ECServiceConfig).  Ports are configured while the service runs or is
+//! stopped (Services offers that only while it is stopped); what changes
+//! is in use at once.  Each port but those for
 //! dial-in only and Siemens 9750 is registered in the Clearinghouse
 //! (rs232CPort, rs232CData and the server's address), which is how a
 //! workstation's terminal emulation finds it.  Drongo adds two prompts,
@@ -54,25 +55,9 @@ fn not_updated(e: &crate::chs::Error) -> String {
     format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(e))
 }
 
-/// Whether the Clearinghouse has a name for something else, which is said:
-/// the Name Validation Procedure of Services 11.2 (UpdateCHImpl entry 8).
-/// A name it does not have is free, and so is one that is already a
-/// `kind` (a property), or nothing yet, at this server's address.
+/// Whether the Clearinghouse has a name for something else, which is said.
 fn appropriated(s: &mut Session, name: &str, kind: u32) -> Result<bool, Stop> {
-    use crate::chs::property::ADDRESS_LIST;
-    let name = crate::chs::Name::parse(name, &crate::chs::Name::default());
-    let Ok((_, properties)) = s.server.chs.properties(&name) else { return Ok(false) };
-    let mut kinds = properties.iter().filter(|p| (10000..=19999).contains(*p));
-    let same = properties.contains(&kind);
-    let why = if kinds.any(|k| *k != kind) {
-        if same { "Clearinghouse entry for name is illegal" } else { "Name has been appropriated for another use" }
-    } else {
-        let here = crate::xns::address_item(s.server.courier_address());
-        match s.server.chs.retrieve_item(&name, ADDRESS_LIST) {
-            Ok((_, at)) if at != here => "Name has been appropriated for another use",
-            _ => return Ok(false),
-        }
-    };
+    let Some(why) = s.server.name_taken(name, kind) else { return Ok(false) };
     s.indented(&format!("Name could not be updated in Clearinghouse: Name Validation Procedure reports {why}"))?;
     Ok(true)
 }
@@ -152,6 +137,13 @@ fn change_port(s: &mut Session) -> Outcome {
     }
     if !confirmed(s)? || !save(s, Some(&was.name), &p, "changed")? {
         return Ok(());
+    }
+    if let Some(k) = s.server.ecs.host_key(&p) {
+        if s.confirm_default(&format!("The SSH host's key is {}.  Forget it", k.fingerprint), false)? {
+            if let Err(e) = s.server.ecs.forget_host_key(&p) {
+                s.indented(&e.to_string())?;
+            }
+        }
     }
     if was.usage == p.usage && !was.name.eq_ignore_ascii_case(&p.name) {
         for host in hosts_through(s, &was.name) {

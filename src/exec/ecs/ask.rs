@@ -4,6 +4,7 @@
 
 use super::super::{Session, Stop};
 use super::{pick, short};
+use crate::ecs::ssh::PrivateKey;
 use crate::ecs::{ciu_slot, terminal_type_fits, Dialer, Port, Protocol, BSC, CIU_PORTS, DATA_BITS, LAST_LOCAL_LINE, PARITIES, PROTOCOLS, SNA, SPEEDS, STOP_BITS, USES};
 
 /// The parities as the menu gives them, by their numbers.
@@ -161,7 +162,7 @@ fn ask_asynchronous(s: &mut Session, p: &mut Port, was: Option<&Port>, on_ciu: b
     } else {
         (p.protocol, p.terminal_type, p.ssh_user) = ask_protocol(s, was)?;
         if p.protocol != Protocol::Ssh {
-            p.ssh_key.clear();
+            p.ssh_key = PrivateKey::None;
         }
     }
     p.dial_in = if p.dial_in() { s.ask_default("Dial-in address (host:port)", was.map_or("", |w| w.dial_in.as_str()))? } else { String::new() };

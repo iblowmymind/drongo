@@ -173,7 +173,7 @@ pub struct Port {
     pub ssh_user: String,
     /// Optional SSH private key (PEM/OpenSSH); sealed on disk, never sent
     /// back over the API.
-    pub ssh_key: String,
+    pub ssh_key: ssh::PrivateKey,
     /// Where dial-in callers come in (Drongo's: a TCP address Telnet
     /// clients call); none if empty.
     pub dial_in: String,
@@ -207,7 +207,7 @@ impl Default for Port {
             protocol: Protocol::Automatic,
             terminal_type: String::new(),
             ssh_user: String::new(),
-            ssh_key: String::new(),
+            ssh_key: ssh::PrivateKey::None,
             dial_in: String::new(),
             nrzi: false,
             idle_flags: false,
@@ -357,7 +357,9 @@ impl Statistics {
     }
 }
 
+pub mod dialin;
 pub mod hosts;
+pub mod known;
 pub mod ssh;
 pub mod tcp;
 pub mod tn3270;
@@ -368,8 +370,8 @@ pub struct Ports {
     /// Each host family's open sessions.
     emulations: Mutex<HashMap<hosts::Family, Arc<hosts::Sessions>>>,
     stats: Mutex<HashMap<u16, Arc<Statistics>>>,
-    /// The dial-in listeners running: each one's stop flag.
-    listening: Mutex<Vec<Arc<AtomicBool>>>,
+    /// Where the dial-in ports are called.
+    pub dial_ins: dialin::Listeners,
 }
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS ports (
@@ -427,7 +429,7 @@ impl Ports {
 
     pub fn open(dir: &Path, sealer: Arc<crate::prefix::Sealer>) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
-        let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA))?;
+        let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}\n{}\n{}", hosts::SCHEMA, tcp::SCHEMA, known::SCHEMA))?;
         // Prefixes made before dial-in addresses, synchronous lines,
         // protocols and SSH lack the columns.
         db.add_columns(&[
@@ -439,7 +441,7 @@ impl Ports {
             ("ports", "ssh_user", "TEXT NOT NULL DEFAULT ''"),
             ("ports", "ssh_key", "BLOB NOT NULL DEFAULT X''"),
         ])?;
-        Ok(Ports { db, sealer, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
+        Ok(Ports { db, sealer, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), dial_ins: dialin::Listeners::default() })
     }
 
     pub fn ports(&self) -> Result<Vec<Port>> {
@@ -452,9 +454,10 @@ impl Ports {
             };
             let sealed_key: Vec<u8> = r.get(22)?;
             let ssh_key = if sealed_key.is_empty() {
-                String::new()
+                ssh::PrivateKey::None
             } else {
-                self.sealer.open(&sealed_key).and_then(|b| String::from_utf8(b).ok()).unwrap_or_default()
+                let pem = self.sealer.open(&sealed_key).and_then(|b| String::from_utf8(b).ok());
+                pem.map_or(ssh::PrivateKey::Unreadable(sealed_key), ssh::PrivateKey::Pem)
             };
             Ok(Port {
                 name: r.get(0)?,
@@ -499,37 +502,30 @@ impl Ports {
             c.execute("DELETE FROM ports WHERE name = ?1", params![w])?;
         }
         let (xon, xoff) = p.flow.map_or((None, None), |(a, b)| (Some(a), Some(b)));
-        let sealed_key = if p.ssh_key.is_empty() { Vec::new() } else { self.sealer.seal(p.ssh_key.as_bytes()) };
+        let sealed_key = match &p.ssh_key {
+            ssh::PrivateKey::None => Vec::new(),
+            ssh::PrivateKey::Pem(pem) => self.sealer.seal(pem.as_bytes()),
+            ssh::PrivateKey::Unreadable(sealed) => sealed.clone(),
+        };
         c.execute(
             "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags, protocol, terminal_type, ssh_user, ssh_key)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)",
             params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.dialer as u8, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags, p.protocol as u8, p.terminal_type, p.ssh_user, sealed_key],
         )?;
-        Ok(())
+        drop(c);
+        self.prune_host_keys()
     }
 
     pub fn delete(&self, name: &str) -> Result<bool> {
-        Ok(self.db.lock().execute("DELETE FROM ports WHERE name = ?1", params![name])? > 0)
+        let gone = self.db.lock().execute("DELETE FROM ports WHERE name = ?1", params![name])? > 0;
+        self.prune_host_keys()?;
+        Ok(gone)
     }
 
     pub fn line_taken(&self, line: u16, except: Option<&str>) -> Result<bool> {
         let c = self.db.lock();
         let other: Option<String> = c.query_row("SELECT name FROM ports WHERE line = ?1", params![line], |r| r.get(0)).optional()?;
         Ok(other.is_some_and(|o| except.is_none_or(|e| !o.eq_ignore_ascii_case(e))))
-    }
-
-    /// A new dial-in listener's stop flag.
-    pub fn listener(&self) -> Arc<AtomicBool> {
-        let f = Arc::new(AtomicBool::new(false));
-        self.listening.lock().unwrap_or_else(|p| p.into_inner()).push(f.clone());
-        f
-    }
-
-    /// Stop every dial-in listener (the service is stopping).
-    pub fn stop_listening(&self) {
-        for f in self.listening.lock().unwrap_or_else(|p| p.into_inner()).drain(..) {
-            f.store(true, Ordering::Relaxed);
-        }
     }
 
     pub fn cius(&self) -> Result<Vec<Ciu>> {
@@ -596,29 +592,42 @@ const MAX_ADDRESSES: usize = 4;
 
 /// Bridge a terminal session to a port's host.  A host that can't be
 /// reached is said so, as the Communication Services messages word it.
-pub fn bridge(port: &Port, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
-    if port.protocol == Protocol::Ssh {
-        ssh::bridge(port, keys, out, stats, tap);
-        return;
-    }
+/// `known` is what is known of an SSH host.
+pub fn bridge(port: &Port, known: known::Known, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::SyncSender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
+    let telnet = match port.protocol {
+        Protocol::Ssh => return ssh::bridge(port, known, keys, out, stats, tap),
+        Protocol::Raw => TelnetUse::Never,
+        Protocol::Automatic => TelnetUse::Answered,
+        Protocol::Telnet => TelnetUse::Opened,
+    };
     match dial(&port.host) {
-        Some(conn) => carry(conn, port.protocol, &port.terminal_type, keys, out, stats, tap),
+        Some(conn) => carry(conn, telnet, &port.terminal_type, keys, out, stats, tap),
         None => {
             let _ = out.send(b"\r\nmedium connection failed (bad phone number or no answer)\r\n".to_vec());
         }
     }
 }
 
+/// Whether a host called is spoken to in Telnet.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TelnetUse {
+    Never,
+    /// From the host's first Telnet command on.
+    Answered,
+    /// From the start.
+    Opened,
+}
+
 /// Carry a terminal session to a host called: keys go to it, what it sends
 /// comes back, counted in `stats` and passed through `tap` (the host is on
 /// the line: what goes to it is put, what comes from it is got).
-fn carry(conn: std::net::TcpStream, protocol: Protocol, terminal_type: &str, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
+fn carry(conn: std::net::TcpStream, speaks_telnet: TelnetUse, terminal_type: &str, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::SyncSender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
     stats.connections.fetch_add(1, Ordering::Relaxed);
     stats.in_use.store(1, Ordering::Relaxed);
     let _ = conn.set_nodelay(true);
     let Ok(mut to_host) = conn.try_clone() else { return };
     let mut telnet = Telnet::new(terminal_type);
-    if protocol == Protocol::Telnet {
+    if speaks_telnet == TelnetUse::Opened {
         // A host that is gone already is found so by the first read.
         let _ = to_host.write_all(&telnet.open());
     }
@@ -646,10 +655,9 @@ fn carry(conn: std::net::TcpStream, protocol: Protocol, terminal_type: &str, key
         match from_host.read(&mut buf) {
             Ok(0) | Err(_) => break,
             Ok(n) => {
-                let (data, answer) = match protocol {
-                    Protocol::Raw => (buf[..n].to_vec(), Vec::new()),
-                    Protocol::Automatic | Protocol::Telnet => telnet.filter(&buf[..n]),
-                    Protocol::Ssh => break,
+                let (data, answer) = match speaks_telnet {
+                    TelnetUse::Never => (buf[..n].to_vec(), Vec::new()),
+                    TelnetUse::Answered | TelnetUse::Opened => telnet.filter(&buf[..n]),
                 };
                 if telnet.seen {
                     telnet_host.store(true, Ordering::Relaxed);

@@ -413,7 +413,7 @@ impl Term for Tty {
 /// the keys' sender is dropped.
 pub struct Channels {
     pub keys: std::sync::mpsc::Receiver<u8>,
-    pub out: std::sync::mpsc::Sender<Vec<u8>>,
+    pub out: std::sync::mpsc::SyncSender<Vec<u8>>,
 }
 
 impl Term for Channels {
@@ -517,7 +517,7 @@ mod tests {
     #[test]
     fn keys_with_a_parity_bit_are_taken_without_it() {
         let (typed, keys) = std::sync::mpsc::channel();
-        let (out, _shown) = std::sync::mpsc::channel();
+        let (out, _shown) = std::sync::mpsc::sync_channel(8);
         let mut t = Channels { keys, out };
         for k in [b'L' | 0x80, 0x8d, b'x' | 0x80] {
             typed.send(k).unwrap();

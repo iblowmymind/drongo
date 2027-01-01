@@ -96,7 +96,7 @@ pub(super) fn delete(s: &mut Session) -> Outcome {
         return s.say(&format!("Delete all RS232C ports assigned to {name} before deleting {CIU}.")).map_err(Stop::from);
     }
     let _ = s.server.ecs.delete_ciu(&c.name);
-    let _ = s.server.chs.delete_object(&crate::chs::Name::parse(&c.name, &crate::chs::Name::default()));
+    let _ = s.server.withdraw(&c.name, crate::chs::property::COMMUNICATIONS_INTERFACE_UNIT, &[]);
     s.say(&format!("Done.  {CIU} {name} has been deleted.")).map_err(Stop::from)
 }
 

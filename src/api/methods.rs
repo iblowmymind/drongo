@@ -277,6 +277,7 @@ pub static METHODS: &[Method] = &[
     did("webClient.font.delete", Scope::Admin, told::DELETE, "web client font {name}", "Delete a screen font, a dictionary or a file of icons {name}.", web_client::font_delete),
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
     did("ecs.port.put", Scope::Admin, told::CHANGE, "port {port.name}", "Add or change a port {port, was?}.", ecs_port_put),
+    did("ecs.port.hostKey.forget", Scope::Admin, told::REMOVE, "the SSH host's key of port {name}", "Forget the key a port's SSH host is known by, so that the next one it shows is taken {name}.", ecs_port_forget_host_key),
     did("ecs.port.delete", Scope::Admin, told::DELETE, "port {name}", "Delete a port {name}.", ecs_port_delete),
     m("ecs.tcp", Scope::Read, "The TCP-IP Services entry {name, description}, or null.", ecs_tcp),
     did("ecs.tcp.put", Scope::Admin, told::CHANGE, "TCP-IP Services {name}", "Set the TCP-IP Services entry {name, description}.", ecs_tcp_put),
@@ -927,16 +928,17 @@ fn mail_mailbox_delete(c: &Call) -> Result<Value, Fault> {
 
 // --- External Communication Service ---
 
-fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
+fn port_json(server: &Server, p: &crate::ecs::Port) -> Value {
     use crate::ecs::{DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
     use std::sync::atomic::Ordering::Relaxed;
+    let stats = server.ecs.statistics(p.line);
     let label = |t: &[&'static str], i: u8| -> &'static str { t.get(usize::from(i)).copied().unwrap_or("") };
     json!({
         "name": p.name, "description": p.description, "line": p.line,
         "use": label(USES, p.usage), "dataBits": label(DATA_BITS, p.data_bits), "parity": label(PARITIES, p.parity),
         "stopBits": label(STOP_BITS, p.stop_bits), "speed": label(SPEEDS, p.speed), "fullDuplex": p.full_duplex,
         "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.dialer != crate::ecs::Dialer::None, "autodialerType": p.dialer.label(),
-        "access": p.access, "autoIts": p.auto_its, "host": p.host, "protocol": p.protocol.label(), "terminalType": p.terminal_type, "sshUser": p.ssh_user, "sshHasKey": !p.ssh_key.is_empty(), "nrzi": p.nrzi, "idleFlags": p.idle_flags,
+        "access": p.access, "autoIts": p.auto_its, "host": p.host, "protocol": p.protocol.label(), "terminalType": p.terminal_type, "sshUser": p.ssh_user, "sshKeyState": p.ssh_key.state(), "sshHostKey": server.ecs.host_key(p).map(|k| k.fingerprint), "dialIn": p.dial_in, "dialInError": server.ecs.dial_ins.problem(p.line), "nrzi": p.nrzi, "idleFlags": p.idle_flags,
         "statistics": {"sent": stats.sent.load(Relaxed), "received": stats.received.load(Relaxed), "connections": stats.connections.load(Relaxed), "denied": stats.denied.load(Relaxed), "inUse": stats.in_use.load(Relaxed)},
     })
 }
@@ -963,7 +965,9 @@ fn host_family(name: Option<&str>) -> Result<crate::ecs::hosts::Family, Fault> {
     }
 }
 
-fn make_backing_port(c: &Call, host_name: &str, link: &str) -> Result<crate::ecs::Port, Fault> {
+/// A port for a new host, on a line and by a name that are free; it is not
+/// kept yet.
+fn backing_port(c: &Call, host_name: &str, link: &str) -> Result<crate::ecs::Port, Fault> {
     use crate::ecs::{Port, BSC, LAST_LOCAL_LINE, SNA};
     let usage = if link.eq_ignore_ascii_case("SNA") {
         SNA
@@ -985,7 +989,7 @@ fn make_backing_port(c: &Call, host_name: &str, link: &str) -> Result<crate::ecs
         name = c.server.qualify(&format!("{base}{n}"));
         n += 1;
     }
-    let port = Port {
+    Ok(Port {
         name,
         description: format!("{} port for {}", if usage == SNA { "SNA" } else { "BSC" }, host_name.split(':').next().unwrap_or(host_name)),
         line,
@@ -994,12 +998,7 @@ fn make_backing_port(c: &Call, host_name: &str, link: &str) -> Result<crate::ecs
         full_duplex: true,
         idle_flags: true,
         ..Port::default()
-    };
-    match c.server.put_port(None, &port) {
-        Err(e) => Err(refused(e.to_string())),
-        Ok(Err(e)) => Err(refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))),
-        Ok(Ok(())) => Ok(port),
-    }
+    })
 }
 
 fn controllers_from_json(v: &Value, f: crate::ecs::hosts::Family, bsc: bool) -> Result<Vec<crate::ecs::hosts::Controller>, Fault> {
@@ -1094,20 +1093,23 @@ fn ecs_host_put(c: &Call) -> Result<Value, Fault> {
     if renamed && c.server.ecs.any_host(&name).map_err(|e| refused(e.to_string()))?.is_some() {
         return Err(refused("Duplicate name."));
     }
+    if renamed || f != base.family {
+        name_free(c, &name, f.property())?;
+    }
     let description = text("description")?.map_or_else(|| base.description.clone(), |d| d.chars().take(100).collect());
     let phone = text("phone")?.map_or_else(|| base.phone.clone(), |p| p.trim().to_string());
     if !phone.is_empty() && !crate::ecs::hosts::phone_ok(&phone) {
         return Err(bad("\"phone\" may contain only digits and # * = < > (up to 50 characters)"));
     }
     let address = text("address")?.map_or_else(|| base.address.clone(), |a| a.trim().to_string());
+    let mut made = None;
     let (port_name, bsc) = match text("createPort")? {
         Some(link) if !link.trim().is_empty() => {
             if f != Family::Ibm3270 {
                 return Err(bad("\"createPort\" is only supported for IBM 3270 hosts"));
             }
-            let p = make_backing_port(c, &name, link.trim())?;
-            let bsc = p.bsc();
-            (p.name, bsc)
+            let p = made.insert(backing_port(c, &name, link.trim())?);
+            (p.name.clone(), p.bsc())
         }
         _ => {
             let p_name = match text("port")? {
@@ -1131,11 +1133,7 @@ fn ecs_host_put(c: &Call) -> Result<Value, Fault> {
         None => vec![crate::ecs::hosts::Controller::offered(f, bsc)],
     };
     let h = Host { family: f, name, description, port: port_name, phone, controllers, address };
-    match c.server.put_host(was.as_deref(), &h) {
-        Err(e) => return Err(refused(e.to_string())),
-        Ok(Err(e)) => return Err(refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))),
-        Ok(Ok(())) => {}
-    }
+    store_host(c, was.as_deref(), &h, made.as_ref())?;
     if v.get("default").and_then(Value::as_bool) == Some(true) {
         c.server.ecs.set_default_host(&h.port, f, &h.name).map_err(|e| refused(e.to_string()))?;
     }
@@ -1161,11 +1159,12 @@ fn ecs_host_default(c: &Call) -> Result<Value, Fault> {
 
 fn ecs_ports(c: &Call) -> Result<Value, Fault> {
     let ports = c.server.ecs.ports().map_err(|e| refused(e.to_string()))?;
-    Ok(Value::Array(ports.iter().map(|p| port_json(p, &c.server.ecs.statistics(p.line))).collect()))
+    Ok(Value::Array(ports.iter().map(|p| port_json(c.server, p)).collect()))
 }
 
 /// A port from JSON: what is not given keeps `base`'s value.
 fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&str) -> String) -> Result<crate::ecs::Port, Fault> {
+    use crate::ecs::ssh::PrivateKey;
     use crate::ecs::{Dialer, Protocol, DATA_BITS, LAST_LOCAL_LINE, PARITIES, PROTOCOLS, SPEEDS, STOP_BITS, USES};
     let is_new = base.name.is_empty();
     let mut p = base;
@@ -1235,17 +1234,25 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
         None | Some(Value::Null) => {}
         Some(k) => {
             let k = k.as_str().ok_or_else(|| bad("\"sshKey\" must be a string or null"))?;
-            if k.is_empty() {
-                p.ssh_key.clear();
+            p.ssh_key = if k.is_empty() {
+                PrivateKey::None
             } else {
                 crate::ecs::ssh_key_valid(k).map_err(bad)?;
-                p.ssh_key = k.to_string();
-            }
+                PrivateKey::Pem(k.to_string())
+            };
         }
     }
-    if !p.emulation() {
+    if let Some(d) = text("dialIn")? {
+        p.dial_in = d.trim().to_string();
+    }
+    // What its use and protocol have no place for goes, as Change RS232C
+    // Port has it.
+    if !p.emulation() || p.protocol != Protocol::Ssh {
         p.ssh_user.clear();
-        p.ssh_key.clear();
+        p.ssh_key = PrivateKey::None;
+    }
+    if !p.dial_in() {
+        p.dial_in.clear();
     }
     if p.name.is_empty() || p.name.starts_with(':') {
         return Err(bad("\"name\" is required"));
@@ -1270,6 +1277,7 @@ fn ecs_port_put(c: &Call) -> Result<Value, Fault> {
         None => crate::ecs::Port::default(),
     };
     let q = |n: &str| c.server.qualify(n);
+    let was_registered = was.is_some() && base.registered();
     let p = port_from(v, base, &q)?;
     let renamed = was.as_deref().is_none_or(|w| !w.eq_ignore_ascii_case(&p.name));
     if renamed && c.server.ecs.port(&p.name).map_err(|e| refused(e.to_string()))?.is_some() {
@@ -1278,11 +1286,63 @@ fn ecs_port_put(c: &Call) -> Result<Value, Fault> {
     if c.server.ecs.line_taken(p.line, was.as_deref()).map_err(|e| refused(e.to_string()))? {
         return Err(refused(format!("Port {} is already in use.", p.line)));
     }
-    match c.server.put_port(was.as_deref(), &p) {
-        Err(e) => Err(refused(e.to_string())),
-        Ok(Err(e)) => Err(refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))),
-        Ok(Ok(())) => Ok(port_json(&p, &c.server.ecs.statistics(p.line))),
+    if p.registered() && (renamed || !was_registered) {
+        name_free(c, &p.name, crate::chs::property::RS232C_PORT)?;
     }
+    store_port(c, was.as_deref(), &p)?;
+    Ok(port_json(c.server, &p))
+}
+
+/// Whether a name can be registered as a `kind`: not one of anything else.
+fn name_free(c: &Call, name: &str, kind: u32) -> Result<(), Fault> {
+    c.server.name_taken(name, kind).map_or(Ok(()), |why| Err(refused(format!("{name}: {why}."))))
+}
+
+fn unregistered(e: &crate::chs::Error) -> Fault {
+    refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(e)))
+}
+
+/// Keep a port and register it.  A new one that can't be registered is not
+/// kept.
+fn store_port(c: &Call, was: Option<&str>, p: &crate::ecs::Port) -> Result<(), Fault> {
+    c.server.put_port(was, p).map_err(|e| refused(e.to_string()))?.map_err(|e| {
+        if was.is_none() {
+            let _ = c.server.delete_port(&p.name);
+        }
+        unregistered(&e)
+    })
+}
+
+/// Keep a host and register it, with the port made for it if there is one.
+/// What is new and can't be registered is not kept.
+fn store_host(c: &Call, was: Option<&str>, h: &crate::ecs::hosts::Host, made: Option<&crate::ecs::Port>) -> Result<(), Fault> {
+    if let Some(p) = made {
+        store_port(c, None, p)?;
+    }
+    let why = match c.server.put_host(was, h) {
+        Ok(Ok(())) => return Ok(()),
+        Ok(Err(e)) => {
+            // A changed host is kept, and so is the port it now names.
+            if was.is_some() {
+                return Err(unregistered(&e));
+            }
+            let _ = c.server.delete_host(&h.name);
+            unregistered(&e)
+        }
+        Err(e) => refused(e.to_string()),
+    };
+    if let Some(p) = made {
+        let _ = c.server.delete_port(&p.name);
+    }
+    Err(why)
+}
+
+/// Forget the key of a port's SSH host: the one it shows next is taken.
+fn ecs_port_forget_host_key(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?.to_string();
+    let p = c.server.ecs.port(&n).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No port {n}.")))?;
+    c.server.ecs.forget_host_key(&p).map_err(|e| refused(e.to_string()))?;
+    Ok(port_json(c.server, &p))
 }
 
 fn ecs_port_delete(c: &Call) -> Result<Value, Fault> {

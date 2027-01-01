@@ -6,6 +6,7 @@ use super::super::{INDENT, Outcome, Session, Stop};
 use super::short;
 use crate::catalog::Service;
 use crate::ecs::hosts::{self as host, Family, Host, LANGUAGES};
+use crate::ecs::ssh::PrivateKey;
 use crate::ecs::{ciu_slot, Port, Protocol, CIU_PORTS, DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
 use crate::server::Run;
 use std::sync::atomic::Ordering;
@@ -108,7 +109,7 @@ fn flow_control(p: &Port) -> String {
 
 /// Drongo's own lines: where the port's line goes and how it talks there,
 /// and where its callers come in.
-fn addresses(p: &Port) -> Vec<String> {
+fn addresses(s: &Session, p: &Port) -> Vec<String> {
     let given = |a: &str| if a.is_empty() { "none".to_string() } else { a.to_string() };
     let mut lines = Vec::new();
     if p.emulation() {
@@ -122,7 +123,12 @@ fn addresses(p: &Port) -> Vec<String> {
                     protocol,
                     format!("Terminal type: {}", given(&p.terminal_type)),
                     format!("SSH user: {}", given(&p.ssh_user)),
-                    format!("SSH key: {}", if p.ssh_key.is_empty() { "none" } else { "configured" }),
+                    format!("SSH key: {}", match p.ssh_key {
+                        PrivateKey::None => "none",
+                        PrivateKey::Pem(_) => "configured",
+                        PrivateKey::Unreadable(_) => "can no longer be read",
+                    }),
+                    format!("SSH host's key: {}", s.server.ecs.host_key(p).map_or_else(|| "none yet".to_string(), |k| k.fingerprint)),
                 ]),
             });
         }
@@ -194,7 +200,7 @@ pub(super) fn list_all_ports(s: &mut Session) -> Outcome {
         if asynchronous {
             lines.push(line([flow_control(p)]));
         }
-        lines.extend(addresses(p));
+        lines.extend(addresses(s, p));
         s.say(&lines.join("\n"))?;
     }
     Ok(())
@@ -234,7 +240,7 @@ pub(super) fn describe_port(s: &mut Session) -> Outcome {
         if !p.dce {
             lines.push(line([flow_control(p)]));
         }
-        lines.extend(addresses(p));
+        lines.extend(addresses(s, p));
     }
     s.say(&lines.join("\n")).map_err(Stop::from)
 }
