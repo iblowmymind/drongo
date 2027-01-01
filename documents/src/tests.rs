@@ -216,6 +216,15 @@ pub(crate) mod made {
         picture_with(looks, &[0, 1], [0, 1, 0, 1])
     }
 
+    /// The same with a name of a file to print instead, which the printer
+    /// has or the desktop had.
+    pub fn picture_from_a_file(name: &str, on_printer: bool) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let bytes: Vec<u16> = name.as_bytes().chunks(2).map(|b| u16::from_be_bytes([b[0], b.get(1).copied().unwrap_or(0)])).collect();
+        let name = tree.node(0, &[&[0, 0x100, name.len() as u16, 0, 0xFF, 1, name.len() as u16][..], &bytes].concat());
+        picture_in(tree, [u16::from(on_printer) << 1, name], &[1, 0, 1, 0], [1, 0, 1, 0])
+    }
+
     /// The segment of a picture.
     const IMAGE: u16 = 10;
     /// The look of one as large as its place.
@@ -231,8 +240,11 @@ pub(crate) mod made {
     }
 
     fn picture_with(looks: u16, header: &[u16], index: [u16; 4]) -> Vec<u8> {
-        let mut tree = Tree::new();
-        let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, IMAGE, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
+        picture_in(Tree::new(), [looks, 0], header, index)
+    }
+
+    fn picture_in(mut tree: Tree, [looks, file]: [u16; 2], header: &[u16], index: [u16; 4]) -> Vec<u8> {
+        let frame = tree.node(28, &[0, 0, 0, 0, 0, 0, 20, 12, 0, 0, 0, 0, 0, 0, looks, 0, IMAGE, 0, 0, 0, file, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
         let image = pixels(header, index, [0x9000, 0x6000]);
@@ -290,19 +302,19 @@ pub(crate) mod made {
     /// lower left has the text. `after` is the look of the first column's
     /// line and the first row's.
     pub fn table(content: &str, divided: bool, after: u16) -> Vec<u8> {
-        table_of(content, divided, after, false, (80, 1 << 12), THIN, [0; 3])
+        table_of(content, divided, after, false, (80, 2, 1 << 12), THIN, [0; 3])
     }
 
     /// The table with the left cell in a row of its own within the row, as
     /// a divided column has it.
     pub fn row_in_row(content: &str) -> Vec<u8> {
-        table_of(content, false, THIN, true, (80, 1 << 12), THIN, [0; 3])
+        table_of(content, false, THIN, true, (80, 2, 1 << 12), THIN, [0; 3])
     }
 
     /// The table as older documents have it, with a border of its own in
     /// place of its frame's.
     pub fn bordered(border: u16) -> Vec<u8> {
-        table_of("", false, NONE, false, (80, 0), border, [0; 3])
+        table_of("", false, NONE, false, (80, 2, 0), border, [0; 3])
     }
 
     /// The look of a dotted border.
@@ -310,28 +322,28 @@ pub(crate) mod made {
 
     /// The same in a frame with a dotted border of one point.
     pub fn bordered_within_dots(border: u16) -> Vec<u8> {
-        table_of("", false, NONE, false, (80, DOTS), border, [0; 3])
+        table_of("", false, NONE, false, (80, 1, DOTS), border, [0; 3])
     }
 
     /// The same in a frame with a border of one line.
-    pub fn bordered_within_a_line(border: u16) -> Vec<u8> {
-        table_of("", false, NONE, false, (80, 1 << 12), border, [0; 3])
+    pub fn bordered_within_a_line(border: u16, thickness: u16) -> Vec<u8> {
+        table_of("", false, NONE, false, (80, thickness, 1 << 12), border, [0; 3])
     }
 
     /// The table in a frame 10 points too narrow for it.
     pub fn cut_table() -> Vec<u8> {
-        table_of("", false, THIN, false, (70, 1 << 12), THIN, [0; 3])
+        table_of("", false, THIN, false, (70, 2, 1 << 12), THIN, [0; 3])
     }
 
     /// The table with room for a heading above all its columns, which is
     /// not shown.
     pub fn table_below_a_heading(room: u16) -> Vec<u8> {
-        table_of("", true, 0, false, (80, 1 << 12), THIN, [room, 0, 0])
+        table_of("", true, 0, false, (80, 2, 1 << 12), THIN, [room, 0, 0])
     }
 
     /// The divided table with room above and below the headings of its parts.
     pub fn table_with_low_parts(above: u16, below: u16) -> Vec<u8> {
-        table_of("", true, 0, false, (80, 1 << 12), THIN, [0, above, below])
+        table_of("", true, 0, false, (80, 2, 1 << 12), THIN, [0, above, below])
     }
 
     /// A table with a heading of 10 points and six rows of 15 on a page 120
@@ -373,7 +385,7 @@ pub(crate) mod made {
         with_text(tree.0, cell, "|ab", LEFT, 1)
     }
 
-    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, border): (u16, u16), own: u16, [room, above, below]: [u16; 3]) -> Vec<u8> {
+    fn table_of(content: &str, divided: bool, after: u16, inner: bool, (width, thickness, border): (u16, u16, u16), own: u16, [room, above, below]: [u16; 3]) -> Vec<u8> {
         let mut tree = Tree::new();
         // Each takes four words in front, for links nobody here follows
         // but the second, to its next neighbor.
@@ -398,7 +410,6 @@ pub(crate) mod made {
         let rows = tree.node(51, &[0, 0, 0, 0, 80, 40, first]);
         let whole = tree.node(46, &[0, rows, 0, 0, 80, 10 + room, columns]);
         let table = tree.node(44, &[0, 0, 0, 0, 80, 50 + room, whole, 0, own, 0, 0, THIN]);
-        let thickness = if border == DOTS { 1 } else { 2 };
         let frame = tree.node(45, &[0, 0, 0, 0, 5, 0, width, 50 + room, 0, 0, 0, 0, 0, 0, table, 0, 0, 0, 0, 0, thickness, border, 1, 0]);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         with_text(tree.page(anchor), cell, content, LEFT, 1)
@@ -2712,4 +2723,55 @@ fn a_dotted_border_of_a_table_is_four_wide_in_viewpoint() {
     let border = frame::Border { stroke: stroke::Stroke { width: 1, pattern: stroke::Pattern::Solid, color: 1 }, edge: frame::Edge::DottedTable, inside: frame::Inside::Frame, area, whole: area };
     let top = |form| border.areas(form).into_iter().filter(|area| area.width > area.height).map(|area| area.height).max();
     assert_eq!((top(text::Form::Short), top(text::Form::Words)), (Some(4), Some(1)));
+}
+
+#[test]
+fn a_double_border_of_an_odd_width_is_closed_at_all_outer_corners() {
+    let double = stroke::Stroke { width: 3, pattern: stroke::Pattern::Double, color: 1 };
+    let parts = double.around(stroke::Area { x: 10, y: 10, width: 40, height: 20 }, text::Form::Words);
+    let covers = |x: i32, y: i32| parts.iter().any(|a| (a.x..a.x + a.width).contains(&x) && (a.y..a.y + a.height).contains(&y));
+    let [left, above] = [6, 6];
+    let [right, below] = [left + 48, above + 28];
+    assert!((left..=right).all(|x| covers(x, above) && covers(x, below)) && (above..=below).all(|y| covers(left, y) && covers(right, y)));
+    assert!(!covers(left - 1, above) && !covers(right + 1, above) && !covers(left, below + 1));
+}
+
+#[test]
+fn the_dashes_around_a_table_all_count_from_above_or_the_left_and_around_a_frame_they_turn() {
+    let dashed = stroke::Stroke { width: 3, pattern: stroke::Pattern::Dashed, color: 1 };
+    let area = stroke::Area { x: 10, y: 10, width: 61, height: 42 };
+    let sides = |parts: Vec<stroke::Area>| {
+        let down = |at: i32| parts.iter().filter(|a| a.x == at - 1 && a.width == 3).map(|a| (a.y, a.height)).collect::<Vec<_>>();
+        [down(area.x), down(area.x + area.width)]
+    };
+    let [left, right] = sides(dashed.around_table(area, text::Form::Words));
+    assert_eq!((left.len(), left), (right.len(), right));
+    let [left, right] = sides(dashed.around(area, text::Form::Words));
+    assert_ne!(left, right);
+}
+
+#[test]
+fn a_thin_dotted_border_of_a_table_clears_its_whole_line_and_a_wider_one_nothing() {
+    let area = stroke::Area { x: 10, y: 10, width: 40, height: 20 };
+    let border = |width| frame::Border { stroke: Stroke { width, pattern: Pattern::Dotted, color: 1 }, edge: frame::Edge::TableFrame, inside: frame::Inside::Frame, area, whole: area };
+    let lines = border(1).grounds(text::Form::Words).into_iter().map(|a| (a.width, a.height)).collect::<Vec<_>>();
+    assert_eq!(lines, [(40, 1), (40, 1), (1, 20), (1, 20)]);
+    assert!(border(2).grounds(text::Form::Words).is_empty());
+}
+
+#[test]
+fn the_screen_has_the_lines_below_rows_over_those_between_columns_and_paper_the_other_way() {
+    let area = stroke::Area { x: 0, y: 0, width: 9, height: 9 };
+    let line = |direction, shows_last| {
+        let stroke = Stroke { width: 1, pattern: Pattern::Solid, color: 1 };
+        (place::Item::Rule(frame::Rule { stroke, x: 0, y: 0, direction, len: 9, from: (0, 0), framed: None, ground: None, shows_last }), area)
+    };
+    let [row, column] = [line(stroke::Direction::Across, true), line(stroke::Direction::Down, false)];
+    let directions = |items: Vec<(place::Item, stroke::Area)>| items.into_iter().map(|(item, _)| match item {
+        place::Item::Rule(rule) => Some(rule.direction),
+        _ => None,
+    }).collect::<Vec<_>>();
+    let edge = (place::Item::White(area), area);
+    let shown = place::as_shown(vec![row.clone(), column.clone(), edge, row, column]);
+    assert_eq!(directions(shown), [Some(stroke::Direction::Down), Some(stroke::Direction::Across), None, Some(stroke::Direction::Down), Some(stroke::Direction::Across)]);
 }

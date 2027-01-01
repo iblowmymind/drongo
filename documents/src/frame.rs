@@ -6,6 +6,8 @@ use super::Result;
 
 /// Among the looks of a frame.
 const TRANSPARENT: u16 = 0x100;
+/// In the place of a color.
+pub(super) const NO_COLOR: u16 = 0x7FFF;
 
 /// Whether a frame stands in the text or in another frame. The border of
 /// the first is inside its area, that of the second around its edge.
@@ -69,6 +71,14 @@ impl Border {
         }
     }
 
+    /// The lines a table's frame erases below its dots.
+    pub fn grounds(&self, form: Form) -> Vec<Area> {
+        if !self.stroke.is_thin_and_dotted() {
+            return Vec::new();
+        }
+        Border { stroke: Stroke { pattern: Pattern::Solid, ..self.stroke }, ..*self }.areas(form)
+    }
+
     /// A dotted border as it is printed, and as ViewPoint shows it: as wide as
     /// the number that a dotted look has, along the edge of its table.
     pub fn dotted(&self) -> (Stroke, Area) {
@@ -98,7 +108,6 @@ pub(super) struct Looks {
 
 impl Looks {
     pub fn read(node: Node<'_>, at: usize) -> Result<Looks> {
-        const NO_COLOR: u16 = 0x7FFF;
         let thickness = node.points(at)?;
         let looks = node.word(at + 1)?;
         let pattern = match looks >> 12 {
@@ -138,11 +147,25 @@ pub(super) struct Rule {
     /// The area the line prints in, if it is in a frame with a border that
     /// stands in text.
     pub framed: Option<Area>,
+    /// What the screen shows between the dots if the line is thin.
+    pub ground: Option<u16>,
+    /// Whether the screen has it over the lines between columns. Paper has all
+    /// under them.
+    pub shows_last: bool,
 }
 
 impl Rule {
     pub fn areas(&self, form: Form) -> Vec<Area> {
         self.stroke.line(self.x, self.y, self.direction, self.len, form)
+    }
+
+    /// What it erases below its dots, and the color left there.
+    pub fn ground(&self) -> Option<(Area, u16)> {
+        let (width, height) = match self.direction {
+            Direction::Across => (self.len, 1),
+            Direction::Down => (1, self.len),
+        };
+        self.ground.filter(|_| self.stroke.is_thin_and_dotted()).map(|color| (Area { x: self.x, y: self.y, width, height }, color))
     }
 
     pub fn end(&self) -> (i32, i32) {

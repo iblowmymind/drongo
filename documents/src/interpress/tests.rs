@@ -42,7 +42,7 @@ fn said(master: &[u8]) -> Vec<String> {
                 left -= len;
                 let bytes = take(len);
                 line += &match (first & 31, len) {
-                    (1 | 5, _) => format!("{:?} ", String::from_utf8_lossy(bytes)),
+                    (1 | 5 | 11, _) => format!("{:?} ", String::from_utf8_lossy(bytes)),
                     (4, 4) => format!("{}/{} ", i16::from_be_bytes([bytes[0], bytes[1]]), i16::from_be_bytes([bytes[2], bytes[3]])),
                     (4, 8) => format!("{}/{} ", i32::from_be_bytes(bytes[..4].try_into().unwrap()), i32::from_be_bytes(bytes[4..].try_into().unwrap())),
                     _ => format!("{bytes:02x?} "),
@@ -82,6 +82,14 @@ fn text_is_shown_at_its_place_in_micas() {
 #[test]
 fn text_of_one_look_is_underlined_at_once() {
     assert_eq!(lines(&made::styled(&[(1, "|ab "), (2, "cd ef"), (1, "gh")], 0, [0, 1 << 14, 0, 0]), &["SHOW", "MASKUNDERLINE"]), ["\"ab \" SHOW", "\"cd ef\" SHOW", "-80 30 MASKUNDERLINE", "-130 30 MASKUNDERLINE", "\"gh\" SHOW"]);
+}
+
+#[test]
+fn a_picture_from_a_file_is_taken_from_the_printer_by_its_name_or_left_out() {
+    let on_printer = lines(&made::picture_from_a_file("LIB>Seal", true), &[""]);
+    let begin = on_printer.iter().position(|line| line.contains("LIB>Seal")).unwrap() - 8;
+    assert_eq!(on_printer[begin..][..12], ["0 ", "0 -1 TRANSLATE", "1 -1 ", "", "705 423 ", "", "352 352 TRANSLATE", "", "\"LIB>Seal\" \"LIB>ILF\" ", "", "", ""]);
+    assert!(lines(&made::picture_from_a_file("Seal", false), &[""]).iter().all(|line| !line.contains("MASKPIXEL") && !line.contains("Seal")));
 }
 
 #[test]
@@ -244,7 +252,7 @@ fn a_curve_as_good_as_straight_is_printed_as_a_line() {
 fn a_tables_own_border_is_as_wide_as_its_look_says() {
     const THREE_POINTS: u16 = 2 << 13;
     const WIDTH: &str = "15 ISET";
-    let widths = |border| lines(&made::bordered_within_a_line(border), &[WIDTH])[1..2].to_vec();
+    let widths = |border| lines(&made::bordered_within_a_line(border, 2), &[WIDTH])[1..2].to_vec();
     assert_eq!([widths(0), widths(THREE_POINTS)], [["35 15 ISET"], ["105 15 ISET"]]);
 }
 
@@ -279,7 +287,7 @@ fn rows_take_the_room_of_a_heading_that_is_not_repeated() {
 #[test]
 fn a_dotted_border_of_a_table_is_a_line_four_points_wide() {
     const DOTTED: u16 = 0x6DB0;
-    assert_eq!(lines(&made::bordered_within_a_line(DOTTED), &["15 ISET"])[1..5], ["141 15 ISET"; 4]);
+    assert_eq!(lines(&made::bordered_within_a_line(DOTTED, 2), &["15 ISET"])[1..5], ["141 15 ISET"; 4]);
 }
 
 /// A quarter of a circle in a drawing, from its left to its top.
@@ -954,4 +962,29 @@ fn a_books_master_is_that_of_each_document_in_turn_without_what_it_says_of_itsel
     for len in 0..canvas.len() {
         assert_eq!(bound(&[document.clone(), canvas[..len].to_vec()]), None);
     }
+}
+
+#[test]
+fn each_line_of_a_buttons_double_border_is_as_wide_as_all_of_it() {
+    const DOUBLE: u16 = 4 << 12;
+    let button = (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, 3, DOUBLE, 1, 0, 0x8000, 8, 0, 0]);
+    assert_eq!(lines(&made::drawing(&[button]), &["15 ISET"]), vec!["105 15 ISET"; 8]);
+}
+
+#[test]
+fn a_frame_beside_the_one_it_is_in_prints_its_border_without_setting_black() {
+    const SOLID: u16 = 1 << 12;
+    let frame = |x| made::drawing(&[(35, vec![x, 8, 40, 40, 0, 0, 0, 0, 0, 0, 2, SOLID, 1, 0, 0x8000, 8, 0, 0])]);
+    let printed = |x| lines(&frame(x), &["SETGRAY", "15 ISET"]);
+    const WHITENED: [&str; 2] = ["0 SETGRAY", "1 SETGRAY"];
+    assert_eq!(printed(99), [&WHITENED[..], &WHITENED, &["1 SETGRAY", "70 15 ISET"]].concat());
+    assert_eq!(printed(100), [&WHITENED[..], &["70 15 ISET"]].concat());
+    assert_eq!(printed(102), WHITENED);
+}
+
+#[test]
+fn a_tables_own_border_has_more_room_in_a_frame_with_a_wider_one() {
+    const TWO_POINTS: u16 = 1 << 13;
+    let above = |thickness| lines(&made::bordered_within_a_line(TWO_POINTS, thickness), &["MOVETO", "LINETO"])[2..4].to_vec();
+    assert_eq!([1, 3, 4].map(above), [["529 352 MOVETO", "3351 352 LINETO"], ["529 352 MOVETO", "3386 352 LINETO"], ["494 352 MOVETO", "3386 352 LINETO"]]);
 }

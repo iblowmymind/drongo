@@ -2,7 +2,7 @@
 //! meter, kept in a segment of their own.
 use super::draw::Picture;
 use super::stroke::Area;
-use super::zone::Node;
+use super::zone::{Node, Ref};
 use super::text::Color;
 use super::{long, word, words, DocumentError, Result, PAGE};
 
@@ -67,6 +67,8 @@ pub(super) struct Framed {
     segment: u16,
     /// What its dots are drawn with, in the document's table of colors.
     pub color: u16,
+    /// Otherwise paper has another picture, from a file.
+    pub prints: bool,
 }
 
 impl Framed {
@@ -74,7 +76,9 @@ impl Framed {
         const NONE: u16 = 0xFFFF;
         let w = |at: usize| node.word(TRAIT + at);
         let looks = w(0)?;
-        if w(1)? == NONE {
+        // What the screen shows can be a file on the desktop, which is not here.
+        let is_elsewhere = w(5)? != 0;
+        if w(1)? == NONE || is_elsewhere {
             return Ok(None);
         }
         let fit = match (Side::read(looks >> 14), Side::read(looks >> 12)) {
@@ -83,7 +87,13 @@ impl Framed {
             (None, Some(_)) => Fit::Whole,
             (Some(_), None) => Fit::Stretched,
         };
-        Ok(Some(Framed { area, fit, number: w(1)?.into(), segment: w(2)?, color: node.word(IMAGE_COLOR)? }))
+        Ok(Some(Framed { area, fit, number: w(1)?.into(), segment: w(2)?, color: node.word(IMAGE_COLOR)?, prints: w(6)? == 0 }))
+    }
+
+    /// The name of a file that the printer has, and prints in the frame.
+    pub fn on_printer(node: Node<'_>) -> Result<Option<Ref>> {
+        const ON_PRINTER: u16 = 2;
+        Ok(node.link(TRAIT + 6)?.filter(|_| node.word(TRAIT).is_ok_and(|looks| looks & ON_PRINTER != 0)))
     }
 }
 

@@ -311,7 +311,7 @@ impl Document {
         let size = self.page_size(n)?;
         let mut picture = Picture::new(size);
         let layout = Layout::new(&self.text, resources, self.pages[n].number.to_string(), self.sizes);
-        for (item, clip) in Placing::page(&self.zone, &layout, self.page(n)?, size)? {
+        for (item, clip) in place::as_shown(Placing::page(&self.zone, &layout, self.page(n)?, size)?) {
             picture.cut(clip);
             match item {
                 Item::Text(block) => {
@@ -319,10 +319,16 @@ impl Document {
                         picture.line(&line, view);
                     }
                 }
-                Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) => {}
+                Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) | Item::Inserted { .. } => {}
                 Item::Background { area, color, .. } => picture.fill(area, self.text.color(color)),
                 Item::Border(border) => picture.areas(border.areas(self.text.form), self.text.color(border.stroke.color)),
-                Item::Rule(rule) => picture.areas(rule.areas(self.text.form), self.text.color(rule.stroke.color)),
+                Item::Rule(rule) => {
+                    if let Some((area, color)) = rule.ground() {
+                        picture.fill(area, self.text.color(color));
+                    }
+                    picture.areas(rule.areas(self.text.form), self.text.color(rule.stroke.color));
+                }
+                Item::Ground(area, color) => picture.fill(area, self.text.color(color)),
                 Item::Corner(Point { x, y }, color) => picture.set(x, y, self.text.color(color)),
                 Item::Image(framed) => self.images.draw(&mut picture, framed, self.text.color(framed.color)),
                 Item::Illustration { area, drawn } => self.illustrations.draw(&mut picture, &resources.points, area, drawn, &mut |picture, held| {

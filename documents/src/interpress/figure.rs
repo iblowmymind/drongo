@@ -1,7 +1,7 @@
 //! What is drawn on a page besides its text: frames, tables and shapes.
 use super::super::frame::{Border, Edge, Inside, Rule};
 use super::super::shape::{End, Head, Point};
-use super::super::stroke::{Area, Direction, Pattern};
+use super::super::stroke::{Area, Direction, Pattern, Stroke};
 use super::dashes::Dashes;
 use super::press::{Dots, Ends, Press};
 
@@ -216,7 +216,7 @@ impl Pen {
         }
         match ends[1] {
             End::Square => to = (to.0 + x, to.1 + y),
-            end if end == ends[0] && end == End::Round => self.dot(press, to),
+            End::Round if ends[0] == End::Round && self.pattern != Pattern::Double => self.dot(press, to),
             end => to = self.end(press, end, to, from),
         }
         press.ends(Ends::Flat);
@@ -384,7 +384,11 @@ impl Press {
             }
             return;
         }
-        let area = border.filter(|b| b.inside == Inside::Text).map_or(area, |b| b.middle());
+        // Of a double border only one line counts.
+        let area = border.filter(|b| b.inside == Inside::Text).map_or(area, |b| {
+            let line = b.stroke.width;
+            Area { x: b.area.x + line / 2, y: b.area.y + line / 2, width: b.area.width - line, height: b.area.height - line }
+        });
         self.area(area, clip, color);
     }
 
@@ -422,9 +426,12 @@ impl Press {
 
     pub fn border(&mut self, border: &Border, clip: Area) {
         let Border { stroke, area, whole, .. } = *border;
-        if area.misses(clip) {
+        // The lines around graphics lie half outside.
+        let out = if border.inside == Inside::Frame && !self.is_viewpoint() && !self.is_x() { (border.thickness() + 1) / 2 } else { 0 };
+        if area.wider(out).misses(clip) {
             return;
         }
+        let shows = !clip.within(area).is_empty();
         if self.is_star() && matches!(border.edge, Edge::Frame | Edge::TableFrame) {
             self.count_from(whole.corner());
         }
@@ -441,7 +448,8 @@ impl Press {
         match (border.edge, border.inside) {
             (Edge::Button, _) => self.button(border, clip),
             (Edge::Frame | Edge::TableFrame, inside) => {
-                if !self.is_x() && !self.is_viewpoint() {
+                // What is in a frame leaves another gray.
+                if !self.is_x() && !self.is_viewpoint() && shows {
                     self.black();
                 }
                 let Area { x, y, width, height } = area;
@@ -474,6 +482,8 @@ impl Press {
     fn button(&mut self, border: &Border, clip: Area) {
         const SHARE: i32 = 8;
         const SHORTEST: i32 = 4;
+        // Each line of a double one is as wide as all of it should be.
+        let border = Border { stroke: Stroke { width: border.thickness(), ..border.stroke }, ..*border };
         let Area { x, y, width, height } = border.middle();
         let cut = (width.min(height) / SHARE).max(SHORTEST);
         let (right, bottom) = (x + width, y + height);

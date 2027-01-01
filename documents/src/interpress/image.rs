@@ -1,6 +1,6 @@
 //! Pictures made of dots as they are printed.
 use super::super::image::{measured, Pitch, Standing, POINTS};
-use super::super::stroke::BLACK;
+use super::super::stroke::{Area, BLACK};
 use super::figure::Grid;
 use super::master::op;
 use super::press::Press;
@@ -33,11 +33,7 @@ impl Press {
         let Some(across) = Seen::new(grid, dots.width, pitch[0], area.x, area.width, begin.0) else { return };
         let Some(down) = Seen::new(grid, dots.height, pitch[1], area.y, area.height, begin.1) else { return };
         let (Ok(width), Ok(_)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
-        if self.has_colors() {
-            self.ink(color);
-        } else if color != BLACK {
-            self.paint(color);
-        }
+        self.dots_in(color);
         // Only a picture leaves the kept pattern as it was.
         let kept = self.set.tile;
         for (part, at) in self.bands(&down, width, pitch[1]) {
@@ -73,6 +69,41 @@ impl Press {
             });
         }
         self.set.tile = kept;
+    }
+
+    fn dots_in(&mut self, color: u16) {
+        if self.has_colors() {
+            self.ink(color);
+        } else if color != BLACK {
+            self.paint(color);
+        }
+    }
+
+    /// A file the printer has: an operator that draws one by one, made as large
+    /// as the area. What the files leave on the stack is taken away.
+    pub fn inserted(&mut self, name: &[u8], area: Area, color: u16) {
+        /// More of a name is lost.
+        const LONGEST: usize = 120;
+        const FIGURES: &[u8] = b"LIB>ILF";
+        self.dots_in(color);
+        // A text that waits comes after it.
+        self.go();
+        let grid = self.grid();
+        let out = &mut self.out;
+        out.put(&[0], op::MARK);
+        out.put(&[0, -1], op::TRANSLATE);
+        out.put(&[1, -1], op::SCALE2);
+        out.op(op::CONCAT);
+        out.put(&[area.width, area.height].map(|len| grid.micas(len)), op::SCALE2);
+        out.op(op::CONCAT);
+        out.put(&[area.x, area.y].map(|at| grid.micas(at)), op::TRANSLATE);
+        out.op(op::CONCAT);
+        out.inserted(&name[..name.len().min(LONGEST)]);
+        out.inserted(FIGURES);
+        out.op(op::COUNT);
+        out.op(op::MAKEVEC);
+        out.op(op::POP);
+        out.op(op::UNMARK0);
     }
 
     /// The rows that are printed at once, and where they begin. GlobalView for X

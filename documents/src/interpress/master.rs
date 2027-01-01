@@ -39,7 +39,11 @@ pub(crate) mod op {
     pub const SCALE: u16 = 164;
     pub const SCALE2: u16 = 166;
     pub const CONCATT: u16 = 168;
+    pub const POP: u16 = 180;
     pub const DUP: u16 = 181;
+    pub const MARK: u16 = 186;
+    pub const COUNT: u16 = 188;
+    pub const UNMARK0: u16 = 192;
     pub const MAKEVEC: u16 = 283;
     pub const CURVETO: u16 = 402;
     pub const CONICTO: u16 = 404;
@@ -80,6 +84,7 @@ const RATIONAL: u8 = 4;
 const IDENTIFIER: u8 = 5;
 const LARGE_VECTOR: u8 = 8;
 const PACKED_PIXELS: u8 = 9;
+const INSERTED_FILE: u8 = 11;
 
 /// The Interpress of the last ones.
 pub(crate) const NEWEST: &str = "3.0";
@@ -172,6 +177,11 @@ impl Master {
 
     pub fn string(&mut self, bytes: &[u8]) {
         self.sequence(STRING, bytes);
+    }
+
+    /// What a file the printer has stands for.
+    pub fn inserted(&mut self, name: &[u8]) {
+        self.sequence(INSERTED_FILE, name);
     }
 
     /// Rows of pixels of so many bits each, a row filled up to 32.

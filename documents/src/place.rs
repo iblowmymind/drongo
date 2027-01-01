@@ -1,11 +1,11 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
 
-use super::frame::{Border, Edge, Inside, Looks, Rule};
+use super::frame::{Border, Edge, Inside, Looks, Rule, NO_COLOR};
 use super::layout::Layout;
 use super::grid::Grid;
 use super::illustration::Artist;
-use super::image::Framed;
+use super::image::{Framed, IMAGE_COLOR};
 use super::shape::{Point, Shape};
 use super::sheets::Part;
 use super::stroke::{Area, Direction, Pattern, Stroke, WHITE};
@@ -103,17 +103,32 @@ pub(super) enum Item {
     Border(Border),
     /// A line of a table.
     Rule(Rule),
+    /// What the screen shows between the dots of a table's thin line, also
+    /// where it crosses another.
+    Ground(Area, u16),
     /// A pixel the screen has where a dotted table and its frame meet.
     Corner(Point, u16),
     /// A drawn shape with its box's corner. The screen keeps it in `shown`.
     Shape { shape: Shape, x: i32, y: i32, shown: Area },
     Image(Framed),
+    /// A file the printer has, by its name, in this area and color.
+    Inserted { name: Ref, area: Area, color: u16 },
     /// A drawing with its number.
     Illustration { area: Area, drawn: (Artist, u16) },
     /// An equation with its number and its corner.
     Equation(u16, Point),
     /// The grid of a frame with this corner, and the area it is shown in.
     Grid(Point, Area, Grid),
+}
+
+/// The same items in the order the screen has them: in every table the lines
+/// below rows and divided headings come after the others.
+pub(super) fn as_shown(mut items: Vec<(Item, Area)>) -> Vec<(Item, Area)> {
+    let is_line = |item: &Item| matches!(item, Item::Rule(_) | Item::Border(Border { edge: Edge::Table | Edge::DottedTable, .. }));
+    for lines in items.chunk_by_mut(|(one, _), (next, _)| is_line(one) && is_line(next)) {
+        lines.sort_by_key(|(item, _)| matches!(item, Item::Rule(Rule { shows_last: true, .. })));
+    }
+    items
 }
 
 /// How the nodes under a node follow each other.
@@ -160,6 +175,8 @@ struct Table {
     /// Where the lines print, if its frame has a border and stands in text.
     framed: Option<Area>,
     lines: Vec<(Layer, Rule)>,
+    /// What is between the dots of thin lines.
+    ground: Option<u16>,
     /// The part of the page that shows it. In graphics all of its text
     /// prints, however little of the table the frame shows.
     view: Option<Area>,
@@ -167,7 +184,7 @@ struct Table {
 
 impl Table {
     fn line(&mut self, layer: Layer, stroke: Option<Stroke>, (x, y): (i32, i32), (direction, len): (Direction, i32), from: (i32, i32)) {
-        self.lines.extend(stroke.map(|stroke| (layer, Rule { stroke, x, y, direction, len, from, framed: self.framed })));
+        self.lines.extend(stroke.map(|stroke| (layer, Rule { stroke, x, y, direction, len, from, framed: self.framed, ground: self.ground, shows_last: matches!(layer, Layer::Headings | Layer::Rows) })));
     }
 }
 
@@ -458,6 +475,8 @@ impl<'a> Placing<'a> {
                 // captions and its lines.
                 let captions = if self.part.is_some() { self.items.split_off(captions) } else { Vec::new() };
                 let color = node.word(22)?;
+                // ViewPoint lets what is below show between dots.
+                let ground = Some(node.word(23)?).filter(|&color| color != NO_COLOR && !self.layout.text.form.is_viewpoint());
                 let bordered = border.filter(|_| inside == Inside::Text);
                 self.within(area, |placing| {
                     for table in placing.children(node)? {
@@ -497,10 +516,16 @@ impl<'a> Placing<'a> {
                             };
                             let stroke = Stroke { width, pattern: Pattern::Solid, color };
                             // Half of the line may leave the frame, of one point
-                            // the whole at its right and bottom.
+                            // the whole at its right and bottom. A wider border of
+                            // the frame gives it that much more room, if it is not dotted.
                             let whole = match framed {
                                 _ if is_viewpoint => print,
-                                Some(area) => Area { width: area.width + 1, height: area.height + 1, ..area },
+                                Some(area) => {
+                                    const THIN: i32 = 2;
+                                    let wider = if aside > 0 { THIN } else { more.max(THIN) };
+                                    let (out, room) = (wider / 2 - 1, wider - 1);
+                                    Area { x: area.x - out, y: area.y - out, width: area.width + room, height: area.height + room }
+                                }
                                 None => {
                                     let Area { x, y, width: across, height } = placing.clip;
                                     Area { x: x - width / 2, y: y - width / 2, width: across + width, height: height + width }
@@ -523,7 +548,7 @@ impl<'a> Placing<'a> {
                         // In graphics they go to the edge of the border's own.
                         let framed = framed.or(border.map(|border| border.higher().area));
                         let framed = if is_viewpoint { Some(print) } else { framed };
-                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new(), view: (inside == Inside::Text).then_some(placing.clip) };
+                        let mut lines = Table { columns: Vec::new(), bottom: y + size.height, color, framed, lines: Vec::new(), ground, view: (inside == Inside::Text).then_some(placing.clip) };
                         placing.within(edge, |placing| placing.table(table, x, y, &mut lines, deeper))?;
                         // Its lines are drawn before its text.
                         lines.lines.sort_by_key(|(layer, _)| *layer);
@@ -542,6 +567,9 @@ impl<'a> Placing<'a> {
                     Ok(())
                 })?;
                 self.items.extend(captions);
+                if let (Some(border), Some(ground)) = (border, ground) {
+                    border.grounds(self.layout.text.form).into_iter().for_each(|area| self.add(Item::Ground(area, ground)));
+                }
                 self.border(border);
             }
             Kind::Framed(content) => {
@@ -551,6 +579,9 @@ impl<'a> Placing<'a> {
                         Content::Image => {
                             if let Some(framed) = Framed::read(node, area)? {
                                 placing.add(Item::Image(framed));
+                            }
+                            if let Some(name) = Framed::on_printer(node)? {
+                                placing.add(Item::Inserted { name, area, color: node.word(IMAGE_COLOR)? });
                             }
                         }
                         Content::Illustration(artist) => placing.add(Item::Illustration { area, drawn: (artist, node.word(14)?) }),

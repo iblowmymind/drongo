@@ -175,7 +175,7 @@ impl Document {
                     }
                     lines.extend(run.line.take());
                 }
-                Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Corner(..) | Item::Image(_) | Item::Grid(..) | Item::Shape { .. } => {}
+                Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) | Item::Background { .. } | Item::Border(_) | Item::Rule(_) | Item::Ground(..) | Item::Corner(..) | Item::Image(_) | Item::Inserted { .. } | Item::Grid(..) | Item::Shape { .. } => {}
             }
         }
         let mut most = MOST;

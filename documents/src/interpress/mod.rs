@@ -133,6 +133,8 @@ impl Document {
                     press.count_from((x, y));
                     press.shape(&shape, (x, y), clip);
                 }
+                Item::Image(framed) if !framed.prints => {}
+                Item::Inserted { name, area, color } => press.inserted(&self.zone.string(name)?, area, color),
                 Item::Image(framed) => {
                     if let Some(standing) = self.images.find(framed) {
                         press.image(&standing, framed.color);
@@ -150,7 +152,7 @@ impl Document {
                     }
                 }
                 Item::Equation(number, corner) => self.print_equation(press, layout, number, corner)?,
-                Item::Corner(..) | Item::Grid(..) => {}
+                Item::Ground(..) | Item::Corner(..) | Item::Grid(..) => {}
             }
         }
         press.end_page();
@@ -182,7 +184,7 @@ impl Document {
                 let Some(node) = self.zone.node(node)?.child()? else { return Ok(()) };
                 let node = self.zone.node(node)?;
                 press.covered(press.shade_of(node.word(IMAGE_COLOR)?));
-                if let Some(standing) = Framed::read(node, area)?.and_then(|framed| self.images.find(framed)) {
+                if let Some(standing) = Framed::read(node, area)?.filter(|framed| framed.prints).and_then(|framed| self.images.find(framed)) {
                     press.image(&standing, BLACK);
                 }
             }

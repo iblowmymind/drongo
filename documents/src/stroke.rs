@@ -41,6 +41,11 @@ impl Area {
         ]
     }
 
+    /// The same with so much more on every side.
+    pub fn wider(self, by: i32) -> Area {
+        Area { x: self.x - by, y: self.y - by, width: self.width + 2 * by, height: self.height + 2 * by }
+    }
+
     /// Whether it does not even touch another.
     pub fn misses(self, other: Area) -> bool {
         let beside = |at: i32, len: i32, first: i32, all: i32| at > first + all || at + len < first;
@@ -96,6 +101,11 @@ fn dashes(len: i32, dash: i32, gap: i32, shortest: i32) -> Vec<(i32, i32)> {
 }
 
 impl Stroke {
+    /// Every other pixel of one row.
+    pub fn is_thin_and_dotted(&self) -> bool {
+        self.pattern == Pattern::Dotted && self.width == 1
+    }
+
     /// The rectangles of a line that goes `len` points from a point.
     pub fn line(&self, x: i32, y: i32, direction: Direction, len: i32, form: Form) -> Vec<Area> {
         let width = self.width;
@@ -105,7 +115,7 @@ impl Stroke {
             Pattern::Double => [-(width * 3 / 2), -(width * 3 / 2) + 2 * width].map(|side| (side, 0, len)).to_vec(),
             // Every other pixel of a page, counted from its corner, or on Star
             // from the pixel beside it: the corner of the screen.
-            Pattern::Dotted if width == 1 => (0..len).filter(|at| (x + y + at) % 2 == i32::from(form == Form::Star)).map(|at| (0, at, at + 1)).collect(),
+            Pattern::Dotted if self.is_thin_and_dotted() => (0..len).filter(|at| (x + y + at) % 2 == i32::from(form == Form::Star)).map(|at| (0, at, at + 1)).collect(),
             Pattern::Dotted => Self::beside(width, dashes(len, width, 2 * width, width)),
             Pattern::Dashed => Self::beside(width, dashes(len, 4 * width, 2 * width, 4 * width)),
             Pattern::Broken => {
@@ -127,10 +137,10 @@ impl Stroke {
     /// The four lines around an area, centered on its edges and meeting
     /// at the corners. A double line has squares at its outer corners.
     pub fn around(&self, area: Area, form: Form) -> Vec<Area> {
+        let mut parts = self.meeting(area, form);
         if self.pattern != Pattern::Double {
-            return self.meeting(area, self.width, form);
+            return parts;
         }
-        let mut parts = self.meeting(area, 2 * (self.width / 2), form);
         let out = self.width * 3 / 2;
         for x in [area.x - out, area.x + area.width - out + 2 * self.width] {
             for y in [area.y - out, area.y + area.height - out + 2 * self.width] {
@@ -140,17 +150,24 @@ impl Stroke {
         parts
     }
 
-    /// The same around a table, where the last corner of a line of odd
-    /// width stays a pixel short.
+    /// The same around a table: its lines are longer by twice half their
+    /// width, and the dashes of all count from above or from the left.
     pub fn around_table(&self, area: Area, form: Form) -> Vec<Area> {
-        self.meeting(area, 2 * (self.width / 2), form)
+        let more = 2 * (self.width / 2);
+        let begin = Area { x: area.x - self.width / 2, y: area.y - self.width / 2, ..area };
+        [
+            self.line(begin.x, area.y, Direction::Across, area.width + more, form),
+            self.line(begin.x, area.y + area.height, Direction::Across, area.width + more, form),
+            self.line(area.x + area.width, begin.y, Direction::Down, area.height + more, form),
+            self.line(area.x, begin.y, Direction::Down, area.height + more, form),
+        ].concat()
     }
 
-    /// Four lines around an area, each longer than its side by `corner`.
+    /// Four lines around an area, each longer than its side by its width.
     /// The dashes of the lower and the left one count from their other end.
-    fn meeting(&self, area: Area, corner: i32, form: Form) -> Vec<Area> {
+    fn meeting(&self, area: Area, form: Form) -> Vec<Area> {
         let half = self.width / 2;
-        let even = self.width == 1 && self.pattern == Pattern::Dotted;
+        let even = self.is_thin_and_dotted();
         let Area { x, y, width, height } = area;
         [
             (x - half, y, Direction::Across, width, false),
@@ -158,7 +175,7 @@ impl Stroke {
             (x, y - half, Direction::Down, height, !even),
             (x + width, y - half, Direction::Down, height, false),
         ].into_iter().flat_map(|(x, y, direction, len, back)| {
-            let len = len + corner;
+            let len = len + self.width;
             self.line(x, y, direction, len, form).into_iter().map(move |a| match (back, direction) {
                 (true, Direction::Across) => Area { x: 2 * x + len - a.x - a.width, ..a },
                 (true, Direction::Down) => Area { y: 2 * y + len - a.y - a.height, ..a },

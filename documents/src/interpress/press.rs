@@ -1084,7 +1084,7 @@ impl Press {
         });
     }
 
-    fn go(&mut self) {
+    pub fn go(&mut self) {
         if let Some((x, y)) = self.at.take() {
             self.out.put(&[x, y], op::SETXY);
         }
