@@ -1,6 +1,7 @@
 use super::super::Canvas;
 use super::super::tests::stack::{self, Content, Frame, Stack};
-use super::super::tests::{made, opened, star};
+use super::super::beside::Edition;
+use super::super::tests::{made, opened, star, stored_by};
 use super::super::imager::{Imager, Shade};
 use super::super::screen_font::Face;
 use super::super::nib;
@@ -343,6 +344,14 @@ fn a_full_line_says_how_wide_its_spaces_are() {
 }
 
 #[test]
+fn gvwin_1_leaves_the_width_of_spaces_to_the_printer() {
+    let document = opened(&made::document("|ab cd ef gh ij kl", made::JUSTIFIED, 1)).with(&stored_by(6, Some(0x40)));
+    let master = document.interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    let lines: Vec<_> = said(&master).into_iter().filter(|line| ["18 ISET", "SHOW"].iter().any(|end| line.ends_with(end))).collect();
+    assert_eq!(lines, ["\"ab cd ef gh ij\" SHOW", "\"kl\" SHOW"]);
+}
+
+#[test]
 fn a_word_between_a_tab_and_a_full_lines_end_is_as_wide_as_its_room() {
     assert_eq!(fitted(&made::document("|ab/cdefghijklm no", made::JUSTIFIED, 1))[..3], ["\"ab\" SHOW", "3037 0 SETCORRECTMEASURE", "\"cdefghijklm\" SHOW"]);
 }
@@ -482,7 +491,7 @@ fn a_font_is_named_with_its_width_and_the_heaviest_weight_has_no_name() {
 #[test]
 fn a_font_named_by_two_numbers_is_made_once() {
     let face = |family| Face::read(&[0x0A40, family, 0x4000, 0]).unwrap();
-    let press = Press::new(Writer::Windows, Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(|family| (face(family), 0)).into_iter());
+    let press = Press::new(Writer::Windows(Edition::Later), Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), [0x4000, 0x6000, 0x4002].map(|family| (face(family), 0)).into_iter());
     assert_eq!(said(&press.finish()).iter().filter(|line| line.ends_with(" FSET")).count(), 2);
 }
 
@@ -503,7 +512,7 @@ fn an_equation_stands_at_the_next_whole_point_where_its_micas_are_a_little_more(
 
 #[test]
 fn a_place_between_two_points_of_a_drawing_goes_to_the_even_one_from_its_top() {
-    let mut press = Press::new(Writer::Windows, Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), std::iter::empty());
+    let mut press = Press::new(Writer::Windows(Edition::Later), Printing { name: b"a", sender: b"b", colors: Colors::Black }, Vec::new(), std::iter::empty());
     let mut place = |height| {
         let mut found = (0, 0);
         press.illustration(Area { x: 20, y: 40, width: 572, height }, &mut |imager| found = imager.point([0.0; 2], [202.5, 640.5]));

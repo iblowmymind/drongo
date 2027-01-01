@@ -15,6 +15,14 @@ const FIRST: usize = 18;
 /// The number of the record that Pro Illustrator keeps.
 const ILLUSTRATIONS: u16 = 13;
 
+/// Which GlobalView for Windows a document is shown and printed as. What holds
+/// for the later ones holds for all other software too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Edition {
+    First,
+    Later,
+}
+
 /// What stands in those attributes. Without them a document is shown whole and
 /// with the sizes it was stored with.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -60,11 +68,26 @@ impl Beside {
         Some(if looks & EXACT != 0 { Scale::Exact } else { Scale::Whole })
     }
 
+    /// The number of the software that stored it: 1 is ViewPoint 1, 4 and 5
+    /// are XWS 3, 6 is GVWin 1, 7 is GVX 1, 8 is GVWin 2 and 9 is GVX 2.
+    fn software(&self) -> Option<u16> {
+        self.version.get(2).copied()
+    }
+
     pub(super) fn sizes(&self) -> Sizes {
         const VIEWPOINT_1: u16 = 1;
-        match self.version.get(2) {
-            Some(&VIEWPOINT_1) => Sizes::MeasuredAgain,
+        match self.software() {
+            Some(VIEWPOINT_1) => Sizes::MeasuredAgain,
             _ => Sizes::AsStored,
+        }
+    }
+
+    pub(super) fn edition(&self) -> Edition {
+        const GVWIN_1: u16 = 6;
+        // The Japanese GVWin 2.3 writes that number too, but has the old points.
+        match (self.software(), self.scale()) {
+            (Some(GVWIN_1), Some(Scale::Exact)) => Edition::First,
+            _ => Edition::Later,
         }
     }
 }

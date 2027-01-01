@@ -1281,16 +1281,20 @@ use made::{program, flowing, flowing_from_a_stop, flowing_with_an_anchor, flowin
 /// The columns where characters begin, for each line of the page.
 /// A document as ViewPoint 1 stored it, where it has that form.
 pub fn opened(document: &[u8]) -> Document {
-    Document::open(document).unwrap().with(&stored_by(1))
+    Document::open(document).unwrap().with(&stored_by(1, None))
 }
 
 pub mod cards;
 pub mod stack;
 pub mod star;
 
-/// What is kept beside a document that this version of ViewPoint stored.
-fn stored_by(version: u16) -> Beside {
-    Beside::read(|number| (number == 4376).then(|| vec![0, 0, version]))
+/// What the software with this number keeps beside a document.
+pub(crate) fn stored_by(software: u16, looks: Option<u16>) -> Beside {
+    Beside::read(|number| match number {
+        4374 => looks.map(|looks| vec![0, 0, 0, 0, 0, 0, looks]),
+        4376 => Some(vec![0x0010, 0xA72E, software]),
+        _ => None,
+    })
 }
 
 fn drawn(document: &[u8], fonts: &[Vec<u8>]) -> Vec<Vec<i32>> {
@@ -1487,7 +1491,7 @@ fn a_letter_wider_than_its_block_goes_on_in_the_row_below() {
 #[test]
 fn an_end_of_a_curve_as_narrow_as_one_column_is_not_filled() {
     let mut picture = Picture::new(Size { width: 24, height: 24 });
-    let mut tracer = trace::Tracer { picture: &mut picture, origin: Point { x: 2, y: 2 }, color: &|_| [0; 3], form: text::Form::Words };
+    let mut tracer = trace::Tracer { picture: &mut picture, origin: Point { x: 2, y: 2 }, color: &|_| [0; 3], form: text::Form::Words, edition: Edition::Later };
     let [from, control, to] = [(0, 16), (11, 3), (3, 0)].map(|(x, y)| Point { x, y });
     let line = shape::Line { width: 1, pattern: stroke::Pattern::Solid, color: 1 };
     tracer.draw(&shape::Shape::Curve { from, control, to, sharpness: 9477, line, ends: [shape::End::Square; 2] });
@@ -1732,7 +1736,7 @@ fn an_older_frame_is_as_large_as_the_text_it_fits() {
 #[test]
 fn viewpoint_2_keeps_the_sizes_it_stored_itself() {
     let high = |version| {
-        let document = Document::open(&made::older_fitted("|ab|cd", true)).unwrap().with(&stored_by(version));
+        let document = Document::open(&made::older_fitted("|ab|cd", true)).unwrap().with(&stored_by(version, None));
         let picture = document.draw(0, &Resources::default(), View::Printed).unwrap();
         picture.pixels.chunks(picture.size.width as usize).filter(|row| row.contains(&[0; 3])).count()
     };
@@ -2821,11 +2825,15 @@ fn viewpoint_draws_a_thin_line_of_a_drawing_as_an_area_too() {
 
 /// What a shape looks like in documents of one form, on gray paper.
 fn sketched(form: text::Form, shape: shape::Shape) -> Vec<String> {
+    sketched_with(form, Edition::Later, shape)
+}
+
+fn sketched_with(form: text::Form, edition: Edition, shape: shape::Shape) -> Vec<String> {
     const PAPER: [u8; 3] = [0x80; 3];
     let mut picture = Picture::new(Size { width: 12, height: 8 });
     picture.pixels.fill(PAPER);
     let color = |color| if color == 0 { [0xFF; 3] } else { [0; 3] };
-    trace::Tracer { picture: &mut picture, origin: Point { x: 1, y: 1 }, color: &color, form }.draw(&shape);
+    trace::Tracer { picture: &mut picture, origin: Point { x: 1, y: 1 }, color: &color, form, edition }.draw(&shape);
     picture.pixels.chunks(12).map(|row| row.iter().map(|&p| if p == [0; 3] { '#' } else if p == PAPER { '.' } else { '_' }).collect()).collect()
 }
 
@@ -2837,6 +2845,27 @@ fn a_gray_ellipse_covers_what_is_below_it_but_not_in_viewpoint() {
     let ellipse = shape::Shape::Ellipse { area: stroke::Area { x: 0, y: 0, width: 8, height: 6 }, width: 1, line: None, fill: Some(fill) };
     let covers = |form| sketched(form, ellipse).concat().contains('_');
     assert_eq!([text::Form::Words, text::Form::Bytes, text::Form::Short].map(covers), [true, true, false]);
+}
+
+#[test]
+fn the_white_of_a_gray_lets_what_is_below_it_through_in_gvwin_1_but_no_other_ground_does() {
+    let inside = |edition, pattern, ground| {
+        let fill = shape::Fill { pattern: [pattern; 4], color: 1, gray: false, ground: Some(ground), shade: 2, textures: [false; 5] };
+        let area = stroke::Area { x: 0, y: 0, width: 4, height: 2 };
+        sketched_with(text::Form::Words, edition, shape::Shape::Rectangle { area, width: 1, line: None, fill: Some(fill) })[1][1..5].to_owned()
+    };
+    assert_eq!([Edition::Later, Edition::First].map(|edition| inside(edition, 0xAAAA, 0)), ["#_#_", "#.#."]);
+    assert_eq!([Edition::Later, Edition::First].map(|edition| inside(edition, 0xAAAA, 1)), ["####"; 2]);
+    assert_eq!([Edition::Later, Edition::First].map(|edition| inside(edition, 0, 0)), ["____"; 2]);
+}
+
+#[test]
+fn a_document_tells_whether_gvwin_1_stored_it() {
+    let edition = |software, looks| stored_by(software, Some(looks)).edition();
+    assert_eq!([5, 6, 8].map(|software| edition(software, 0x40)), [Edition::Later, Edition::First, Edition::Later]);
+    // The Japanese GVWin 2.3 has the same number.
+    assert_eq!(edition(6, 0), Edition::Later);
+    assert_eq!(Beside::default().edition(), Edition::Later);
 }
 
 #[test]

@@ -60,7 +60,7 @@ impl Document {
     /// The whole document as an Interpress master.
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
         let writer = match self.text.form {
-            Form::Words => Writer::Windows,
+            Form::Words => Writer::Windows(self.edition),
             Form::Star => Writer::Star,
             Form::Short => Writer::ViewPoint,
             Form::Bytes => Writer::X(Flat::default()),

@@ -1,4 +1,5 @@
 //! What a page being written has set so far, so that nothing is set twice.
+use super::super::beside::Edition;
 use super::super::layout::{FAST_HYPHEN, Marked, Placed, SOFT_HYPHEN};
 use super::super::screen_font::Face;
 use super::super::imager::Shade;
@@ -109,7 +110,7 @@ enum Kept {
 
 /// Which program's way of writing a master is followed.
 pub(super) enum Writer {
-    Windows,
+    Windows(Edition),
     /// ViewPoint 2.0, which GVWin's comes from.
     ViewPoint,
     /// Star 5, which ViewPoint comes from.
@@ -218,7 +219,7 @@ impl Press {
     pub fn new(writer: Writer, printing: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Lettering>) -> Press {
         let colors = printing.colors;
         let out = match writer {
-            Writer::Windows => begun(printing),
+            Writer::Windows(_) => begun(printing),
             Writer::ViewPoint => bare("2.2"),
             Writer::Star => bare("1.0"),
             Writer::X(_) => bare(NEWEST),
@@ -230,7 +231,7 @@ impl Press {
             styles += 1;
         }
         // The numbers of fonts made later begin after those of the styles.
-        if let (Writer::Windows | Writer::ViewPoint, Some(&first)) = (&press.writer, press.fonts.first()) {
+        if let (Writer::Windows(_) | Writer::ViewPoint, Some(&first)) = (&press.writer, press.fonts.first()) {
             press.fonts.resize(styles, first);
         }
         if colors == Colors::All {
@@ -295,7 +296,7 @@ impl Press {
         const POINTS: i32 = 18;
         let size = i32::from(size) * MICAS;
         match self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => {
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => {
                 self.out.ratio(size, POINTS);
                 self.out.ratio(-size, POINTS);
             }
@@ -323,7 +324,7 @@ impl Press {
         self.out.op(op::SCALE2);
         self.out.op(op::CONCATT);
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => self.out.put(&[25, 0], op::SETCORRECTTOLERANCE),
             Writer::X(flat) => *flat = Flat::default(),
         }
         self.set = Set::NONE;
@@ -368,6 +369,12 @@ impl Press {
         matches!(self.writer, Writer::ViewPoint | Writer::Star)
     }
 
+    /// Whether a full line says how wide its spaces are. Older software leaves
+    /// that to the printer, which knows how wide the line is.
+    fn stretches(&self) -> bool {
+        matches!(self.writer, Writer::Windows(Edition::Later) | Writer::X(_))
+    }
+
     /// Micas from the page's edge, for whole points.
     pub fn micas(&self, points: i32) -> i32 {
         if self.is_star() {
@@ -388,7 +395,7 @@ impl Press {
     /// A number that is no whole one.
     pub fn ratio(&mut self, above: i32, below: i32) {
         match self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.ratio(above, below),
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => self.out.ratio(above, below),
             Writer::X(_) => self.out.real(above as f32 / below as f32),
         }
     }
@@ -396,7 +403,7 @@ impl Press {
     /// How places of figures are counted.
     pub fn grid(&self) -> Grid {
         match self.writer {
-            Writer::Windows | Writer::X(_) => Grid::POINTS,
+            Writer::Windows(_) | Writer::X(_) => Grid::POINTS,
             Writer::ViewPoint | Writer::Star => Grid { from: self.from, ..Grid::LARGER },
         }
     }
@@ -487,7 +494,7 @@ impl Press {
 
     fn dark(&mut self, (above, below): (i32, i32)) {
         match self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => {
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => {
                 self.out.ratio(above, below);
                 self.out.op(op::SETGRAY);
             }
@@ -585,7 +592,7 @@ impl Press {
 
     pub fn seen(&self) -> Window {
         match &self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => Flat::default().window,
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => Flat::default().window,
             Writer::X(flat) => flat.window,
         }
     }
@@ -600,7 +607,7 @@ impl Press {
     /// The outlines of the path made, as far as they are seen.
     pub fn outlines(&mut self) -> Vec<Part> {
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => Vec::new(),
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => Vec::new(),
             Writer::X(flat) => flat.outlines(),
         }
     }
@@ -905,14 +912,14 @@ impl Press {
     pub fn move_to(&mut self, (x, y): (i32, i32)) {
         self.figure();
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.put(&[x, y], op::MOVETO),
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => self.out.put(&[x, y], op::MOVETO),
             Writer::X(flat) => flat.go(Step::Start([x as f32, y as f32])),
         }
     }
 
     pub fn line_to(&mut self, (x, y): (i32, i32)) {
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => self.out.put(&[x, y], op::LINETO),
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => self.out.put(&[x, y], op::LINETO),
             Writer::X(flat) => flat.go(Step::Line([x as f32, y as f32])),
         }
     }
@@ -956,7 +963,7 @@ impl Press {
     /// The lines that GlobalView for X makes of the path, if there is one.
     pub fn lines(&mut self) -> Option<Vec<Part>> {
         match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => None,
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => None,
             Writer::X(flat) => flat.lines(),
         }
     }
@@ -982,7 +989,7 @@ impl Press {
     /// Makes the lines since the first `move_to` one outline.
     pub fn outline(&mut self, parts: i32) {
         let parts = match &mut self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => parts,
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => parts,
             Writer::X(flat) => {
                 let parts = flat.outlines();
                 parts.iter().for_each(|part| self.part(part));
@@ -1009,7 +1016,7 @@ impl Press {
         let fonts = self.fonts.clone();
         let (Set { font, rules, color, spaces, stroke, ends, paint, .. }, width) = (self.set, self.width);
         let window = match &self.writer {
-            Writer::Windows | Writer::ViewPoint | Writer::Star => None,
+            Writer::Windows(_) | Writer::ViewPoint | Writer::Star => None,
             Writer::X(flat) => Some(flat.window),
         };
         inside(self);
@@ -1320,7 +1327,7 @@ impl Press {
     fn begin(&mut self) {
         self.open();
         let known = self.set.spaces;
-        if let Some((above, below)) = self.spaces.take().filter(|&spaces| !self.is_viewpoint() && (!self.is_x() || known != spaces)) {
+        if let Some((above, below)) = self.spaces.take().filter(|&spaces| self.stretches() && (!self.is_x() || known != spaces)) {
             self.ratio(above, below);
             self.out.put(&[variable::AMPLIFY_SPACE], op::ISET);
             self.set.spaces = (above, below);
@@ -1393,8 +1400,8 @@ impl Press {
                 for (x, code) in [(*to, Some(code)), (-c.glyph.map_or(0, |g| g.mica), None), (*on, None)] {
                     match self.writer {
                         Writer::X(_) if x != 0 || code.is_none() => self.out.put(&[x], op::SETXREL),
-                        Writer::Windows | Writer::ViewPoint | Writer::Star if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
-                        Writer::X(_) | Writer::Windows | Writer::ViewPoint | Writer::Star => {}
+                        Writer::Windows(_) | Writer::ViewPoint | Writer::Star if x != 0 => self.out.put(&[x, 0], op::SETXYREL),
+                        Writer::X(_) | Writer::Windows(_) | Writer::ViewPoint | Writer::Star => {}
                     }
                     if let Some(code) = code {
                         self.character(code);

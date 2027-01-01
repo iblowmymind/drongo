@@ -1,10 +1,14 @@
 //! The pixels of drawn shapes, found as the workstation finds them. It
 //! works in eighths of a pixel, and with whole numbers only, so that every
 //! rounding here is one of its own.
+use super::beside::Edition;
 use super::draw::{Paint, Picture};
 use super::shape::{End, Fill, Head, Line, Mark, Point, Shape};
 use super::stroke::{Area, Pattern};
 use super::text::Form;
+
+/// The number of the color white in every document.
+const WHITE: u16 = 0;
 
 /// More steps than a curve takes across the largest page.
 const STEPS: usize = 20_000;
@@ -593,6 +597,7 @@ pub(super) struct Tracer<'a> {
     pub origin: Point,
     pub color: &'a dyn Fn(u16) -> [u8; 3],
     pub form: Form,
+    pub edition: Edition,
 }
 
 impl Tracer<'_> {
@@ -634,7 +639,11 @@ impl Tracer<'_> {
     /// has just been opened: the workstation lays patterns from the corner of
     /// its screen.
     fn pattern(&self, fill: Fill) -> Paint {
-        Paint::Pattern { bits: fill.pattern, color: (self.color)(fill.color), ground: fill.ground.map(self.color), origin: if self.form == Form::Star { (1, 0) } else { (3, 3) } }
+        // The white between the dots of a gray lets what is below it through in
+        // GVWin 1.
+        let covers = self.edition == Edition::Later || fill.pattern == [0; 4];
+        let ground = fill.ground.filter(|&ground| covers || ground != WHITE).map(self.color);
+        Paint::Pattern { bits: fill.pattern, color: (self.color)(fill.color), ground, origin: if self.form == Form::Star { (1, 0) } else { (3, 3) } }
     }
 
     fn solid(&self, color: u16) -> Paint {
@@ -850,7 +859,6 @@ impl Tracer<'_> {
         if let Some(fill) = fill {
             // Its gray covers what is below it, but not in ViewPoint. Other
             // shapes' grays, and all textures, let it show through.
-            const WHITE: u16 = 0;
             let covers = fill.gray && !self.form.is_viewpoint();
             let ground = fill.ground.or(covers.then_some(WHITE));
             self.inside(top, height, &steps, self.paint(Fill { ground, ..fill }));

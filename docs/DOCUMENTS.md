@@ -24,7 +24,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
-| Document: text, styles, page layout | S R D P | M | S M R D P | S M R D P | S M | S M | S M R D P | S R D | S M | S M R D P |
+| Document: text, styles, page layout | S R D P | M | S M R D P | S M R D P | S M R D P | S M | S M R D P | S R D | S M | S M R D P |
 | Record file (Records, List Manager, List) | S | - | S M | S R D | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
@@ -35,12 +35,12 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Mail note, cover sheet | S | - | S M | S | S | S | S | S | S | S |
 | Interpress master | S | M | S M | S | S | S | S | S | S | S |
 | **What a document can hold** | | | | | | | | | | |
-| Tables, frames, fields and fill-in rules | S | M | S M | S M | S M | S M | S M R | S | S M | S M |
-| Basic graphics (Draw) | S | M | S M | S | S M | S M | (S M) R | S | S M | S M |
-| Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M | S M | (S M) R | S | S M | S M |
+| Tables, frames, fields and fill-in rules | S | M | S M | S M | S M R | S M | S M R | S | S M | S M |
+| Basic graphics (Draw) | S | M | S M | S | S M R | S M | (S M) R | S | S M | S M |
+| Charts (Data-Driven Graphics, Chart) | S | M | S M | S | S M R | S M | (S M) R | S | S M | S M |
 | Advanced Business Graph and its extension | - | - | - | - | - | - | - | S | - | - |
 | Equations | S | M | S M | S | S | S | (S) | S | S | S |
-| Pro Illustrator | - | - | S M | S M | S | S | (S) R | S | n | S |
+| Pro Illustrator | - | - | S M | S M | S R | S | (S) R | S | n | S |
 | Chemical Illustrator | - | - | - | S | S | S | (S) R | - | - | S |
 | Data Capture tables | S | M | S M | S | S | S | (S) | - | S | S |
 | CUSP Buttons | S | - | S M | S | S | S | (S) R D P | S | S | S |
@@ -114,9 +114,13 @@ Documents of GVWin 2.3 cannot be passed on, but 28 of a private disk were opened
 
 What came out of it: color pictures in a frame are shown in the colors nearest to theirs, and printed in their own colors, or without colors black where they are less than half as light as white. Frames print white on paper without colors. A button that is out of use has dots all over it. What a revision took out is struck through in red and what it put in has two red lines under it, and both lines are black on paper. The dots of a grid, and of such a button, take the color beside the one they stand on in the display's table, and black where that table lacks it.
 
+The documents of GVWin 1 were compared in GVWin 1.1 itself as well: all 510 pages are the same in every pixel, and all 217 masters in black and white and in color are the same in every operator and number. It differs from GVWin 2.2 in two things, and a document that GVWin 1 stored is shown and printed its way: the white between the dots of a gray lets what is below it through, which shows on ten of those pages, and a full line does not say how wide its spaces are but leaves that to the printer.
+
+What is kept beside a document has a number for the software that stored it: 1 for ViewPoint 1, 4 and 5 for XWS 3, 6 for GVWin 1, 7 for GVX 1, 8 for GVWin 2.1 and 2.2, 9 for GVX 2. The Japanese GVWin 2.3 writes 6 and 7 again, but counts a point as 35 micas, as Star did.
+
 ## The sample documents that ship with the software
 
-Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: ViewPoint 2.0 on a 6085 for the documents of ViewPoint, GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others, of whose pages it shows the upper left 688 by 950 pixels. "Identical" means that no pixel of what it shows differs, on any page. Those with pages wider than that were photographed again with the window over the whole screen: every page that GVWin draws is the same over its whole width.
+Every document on every floppy and disc that survives, 3,045 of them; many are on several discs, and 1,385 differ from each other. "Opened" means that every page draws without an error. "Compared" are those seen beside the real software: ViewPoint 2.0 on a 6085 for the documents of ViewPoint, GVX 2.3.3 for the documents of GVX, with nearly all of the page in view, and GVWin 2.2 for the others (1.1 too for those of GVWin 1), of whose pages it shows the upper left 688 by 950 pixels. "Identical" means that no pixel of what it shows differs, on any page. Those with pages wider than that were photographed again with the window over the whole screen: every page that GVWin draws is the same over its whole width.
 
 | Came with | Different documents | Opened | Compared | Identical | Pages compared | Pages identical |
 |---|---|---|---|---|---|---|
@@ -144,7 +148,7 @@ GVWin 2.2 prints each document to Drongo, in black and white and again with its 
 
 Of the twelve pages in Japanese, Hebrew and Arabic eight masters are the same as GVWin 2.2's in every operator and number. In two, six pieces of a justified line are one hundredth of a millimeter wider there. Two differ only in rows of codes without a letter. The masters of the 36 pages of divided words are all the same. The masters of the five pages in Chinese are all the same, and so are those of three pages of characters that no font has. The masters of twelve pages of vertical writing are all the same, and so are the color masters of two of them. Of the 35 pages of borders and tables' lines 34 masters are the same; the last fills a table with a color that its document does not have, which we print black as the screen shows it. A picture that names a file on the printer prints as that name, as GVWin does, and three such masters are the same. A picture that is shown from a file on the desktop is left out: that file is not a part of the document. GVWin leaves Arabic out of vertical text, and so do we. Text from right to left and vertical text were compared with GVWin 2.2 alone; documents of ViewPoint, XWS and GVX are taken to do the same.
 
-XWS 3.2 printed its own samples to Drongo, the DocuTeam diagrams among them. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 865 pages of 331 documents 627 are the same dot for dot, and 220 more have no dot farther than 4 from one of ours, because XWS prints the curves of a drawing as polygons and each dash as a line of its own. A document of this form can come from XWS or from GVWin 1 and 2, and nothing in it tells which; it is printed as GVWin prints it. The other 18 pages: on 10 XWS shifts a line or drops its last letters where the text goes on in the next part of the file; on 4 it joins corners and spaces dashes in another way than GVWin; one text that reaches out of its drawing is left out; and 3 pages differ by 1, 4 and 12 dots.
+XWS 3.2 printed its own samples to Drongo, the DocuTeam diagrams among them. It writes the master without a preamble and parts its strings in other places, so here too the prints are compared: of the 865 pages of 331 documents 627 are the same dot for dot, and 220 more have no dot farther than 4 from one of ours, because XWS prints the curves of a drawing as polygons and each dash as a line of its own. A document of XWS is printed as GVWin prints it for now. The other 18 pages: on 10 XWS shifts a line or drops its last letters where the text goes on in the next part of the file; on 4 it joins corners and spaces dashes in another way than GVWin; one text that reaches out of its drawing is left out; and 3 pages differ by 1, 4 and 12 dots.
 
 ### Spreadsheets
 

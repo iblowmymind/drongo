@@ -1,5 +1,6 @@
 //! Canvases as they are printed: from the page's lower left corner on, and
 //! a wide one on its side.
+use super::super::beside::Edition;
 use super::super::canvas::{black, Canvas, Dots};
 use super::super::palette::{self, Printed};
 use super::master::{op, variable, Master};
@@ -140,7 +141,7 @@ impl Canvas {
     }
 
     fn in_bits(&self, bits: &[u8], printing: Printing<'_>) -> Vec<u8> {
-        let mut press = Press::new(Writer::Windows, Printing { colors: Colors::Black, ..printing }, Vec::new(), std::iter::empty());
+        let mut press = Press::new(Writer::Windows(Edition::Later), Printing { colors: Colors::Black, ..printing }, Vec::new(), std::iter::empty());
         let out = &mut press.out;
         let turned = self.width > self.height;
         // Columns go up the paper, from the left edge on. On its side it is
