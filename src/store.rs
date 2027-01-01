@@ -20,7 +20,7 @@ use crate::xns::spool::Spool;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, UNIX_EPOCH};
 
 /// A shared folder: published as the volume `<volume>` of the server
 /// `server` (empty: the only or default server).
@@ -523,9 +523,7 @@ pub fn pup_time(date: &str) -> u32 {
     parse_date(date).map_or(0, |t| (t + 2_177_452_800) as u32)
 }
 
-pub fn now_unix() -> i64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
-}
+pub use xerox_wire::now_unix;
 
 #[cfg(test)]
 mod tests {

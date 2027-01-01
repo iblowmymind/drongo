@@ -254,7 +254,7 @@ pub fn day_from(start: i64, unix: i64) -> i64 {
 
 /// The host's offset from UTC now, in seconds (0 where it cannot be found).
 pub fn host_utc_offset() -> i64 {
-    HostZone::at(crate::store::now_unix()).east
+    HostZone::at(crate::now_unix()).east
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

@@ -1,7 +1,7 @@
 //! Internet Datagram Protocol packets (XSIS 028112, section 3): the 30-byte
 //! header every XNS packet here is built from and parsed with.
 
-use super::super::{xns_checksum, SERVER_MAC};
+use crate::{xns_checksum, SERVER_MAC};
 
 /// This server's place on the internet: its network and processor
 /// numbers (the profile's Network Number and Processor Number).
@@ -68,7 +68,7 @@ impl Addr {
         b
     }
 
-    pub(super) fn read(b: &[u8]) -> Addr {
+    pub fn read(b: &[u8]) -> Addr {
         Addr { net: [b[0], b[1], b[2], b[3]], host: [b[4], b[5], b[6], b[7], b[8], b[9]], socket: u16::from_be_bytes([b[10], b[11]]) }
     }
 }
@@ -141,7 +141,7 @@ mod tests {
         assert_eq!(pkt.len(), 48);
         assert_eq!(pkt[2..4], [0, 47], "the filler is not in the length");
         assert_eq!(Packet::parse(&pkt).unwrap().data, b"0123456789abShow ");
-        assert!(crate::xns_checksum_ok(&pkt));
+        assert!(xns_checksum(&pkt[2..]) == u16::from_be_bytes([pkt[0], pkt[1]]));
     }
 
     #[test]

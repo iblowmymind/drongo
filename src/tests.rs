@@ -1,5 +1,7 @@
 //! Tests of the services end to end, as a machine on the Ethernet sees them.
 
+use crate::time_protocol::{INTERNAL_TIME_REQUEST, OLD_PEX as IDP_OLD_PEX, PEX_CLIENT_TIME};
+use crate::xns::idp::PEX as IDP_PEX;
 use super::boot::*;
 use super::*;
 use std::time::Duration;
@@ -552,7 +554,7 @@ fn a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it() {
     let ask = |p: &[u8], offset| xns_echo_or_time(p, xns::idp::Here::default(), true, offset, None);
     assert!(ask(&t2, before_1968).is_some());
     let mut broadcast = t2.clone();
-    broadcast[18..24].copy_from_slice(&[0xff; 6]);
+    broadcast[10..16].copy_from_slice(&[0xff; 6]);
     assert!(ask(&broadcast, 0).is_some());
     assert!(ask(&broadcast, before_1968).is_none());
 }

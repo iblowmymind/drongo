@@ -62,7 +62,6 @@ pub mod exec;
 pub mod genesis;
 pub mod floppy;
 pub mod fs;
-pub mod time;
 pub mod trace;
 pub mod volumes;
 pub mod ftp;
@@ -93,6 +92,8 @@ pub mod web;
 pub mod xns;
 pub mod xtime;
 
+use xerox_wire::time_protocol;
+pub use xerox_wire::{time, xns_checksum, SECONDS_1901_TO_1970, SERVER_MAC};
 use boot::Boot;
 pub use ether3::{decapsulate_ether3, encapsulate_ether3};
 use clock::RunClock;
@@ -103,8 +104,6 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-/// This server's 48-bit Ethernet address.
-pub const SERVER_MAC: [u8; 6] = [0x00, 0x00, 0xaa, 0x00, 0x00, 0x86];
 /// The Pup network number of the emulated Ethernet (5, as parcnet's).
 pub const PUP_NET: u8 = 0o5;
 /// First Pup host number given to workstations.
@@ -150,16 +149,6 @@ fn words(b: &[u8]) -> impl Iterator<Item = u16> + '_ {
     b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]))
 }
 
-/// The XNS checksum: ones-complement add and left cycle, 177777 for none.
-pub fn xns_checksum(b: &[u8]) -> u16 {
-    let mut s: u32 = 0;
-    for w in words(b) {
-        s += w as u32;
-        s = (s & 0xffff) + (s >> 16);
-        s = ((s << 1) & 0xffff) | (s >> 15);
-    }
-    if s == 0xffff { 0 } else { s as u16 }
-}
 
 /// Whether an IDP packet arrived whole: a length of at least the header,
 /// and a checksum that is right or absent (FFFFH), as Services 11.2
@@ -596,9 +585,6 @@ impl LinkInput {
     }
 }
 
-/// Seconds since 1901 (the Alto and Pup time base).
-const SECONDS_1901_TO_1970: i64 = 2_177_452_800;
-
 /// The server's clock as a fixed offset from Unix time: Greenwich time
 /// moved by its Clock Offset.  The host's zone is never in it: Xerox's
 /// clocks, dates and credentials are GMT, and a workstation adds the zone
@@ -755,21 +741,7 @@ pub(crate) const IDP_ECHO: u8 = 2;
 pub(crate) const XNS_ECHO_SOCKET: u16 = 2;
 pub(crate) const ECHO_REQUEST: u16 = 1;
 pub(crate) const ECHO_REPLY: u16 = 2;
-const IDP_PEX: u8 = 4;
-const IDP_OLD_PEX: u8 = 0o173;
-const XNS_TIME_SOCKET: u16 = 8;
-const PEX_CLIENT_TIME: u16 = 1;
-/// What a Time Protocol version 2 packet asks: a workstation the time, or
-/// another time server the time to set its clock by.
-const TIME_REQUEST: u16 = 1;
-const INTERNAL_TIME_REQUEST: u16 = 11;
-/// How far the clock given may be off, in milliseconds.
-const TIME_TOLERANCE: u16 = 10;
-/// Time servers follow the clock with the highest version: 0 is one nobody
-/// has set, and each setting by hand counts one up.
-const CLOCK_VERSION: u16 = 1;
-/// 1968-01-01 in seconds since 1901: a time server's clock before this is not valid.
-const WEDGED_BEFORE: u32 = 0x7e05_9280;
+use time_protocol::{SOCKET as XNS_TIME_SOCKET, WEDGED_BEFORE};
 
 /// Answer an XNS Echo Protocol (socket 2) or XNS Time Protocol v1/v2 (socket
 /// 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
@@ -801,56 +773,11 @@ pub(crate) fn xns_echo_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool,
     if dst_socket == XNS_ECHO_SOCKET && ptype != xns::error::ERROR {
         return xns::error::report(&idp[..ln], here, xns::error::PROTOCOL_VIOLATION, 0);
     }
-    if !xns_time || !matches!(ptype, IDP_PEX | IDP_OLD_PEX) || dst_socket != XNS_TIME_SOCKET || payload.len() < 6 {
+    if !xns_time {
         return None;
     }
-    let client_type = u16::from_be_bytes([payload[4], payload[5]]);
-    // The old form asks by the client type alone (Services 11.2
-    // TimeServerImpl.15 takes a packet with nothing after it for one).
-    let old = client_type == PEX_CLIENT_TIME && (ptype == IDP_OLD_PEX || payload.len() == 6);
-    let word = |at: usize| payload.get(at..at + 2).map(|w| u16::from_be_bytes([w[0], w[1]]));
-    let internal = match (old, client_type, word(6), word(8)) {
-        (true, ..) | (_, PEX_CLIENT_TIME, Some(2), Some(TIME_REQUEST)) => false,
-        (_, PEX_CLIENT_TIME, Some(2), Some(INTERNAL_TIME_REQUEST)) => true,
-        _ => return None,
-    };
-
-    let t = (store::now_unix() + clock_offset + SECONDS_1901_TO_1970) as u32;
-    // A time server whose clock reads before 1968 is wedged: it answers
-    // only requests sent to it, not broadcasts (SDS 14 GVDS
-    // TimeServerImpl.ReadValidTime and HandleTimeRequest).
-    if t < WEDGED_BEFORE && idp[18..24] == [0xff; 6] {
-        return None;
-    }
-    let z = zone.unwrap_or(time::Zone { east_minutes: 0, dst_start: 0, dst_end: 0 });
-    let (east, hours, minutes) = z.parts();
-    let mut body = Vec::with_capacity(30);
-    body.extend_from_slice(&payload[0..4]); // PEX ID
-    body.extend_from_slice(&(if old { 2u16 } else { PEX_CLIENT_TIME }).to_be_bytes());
-    if old {
-        // TimeServerFormatOld (PupGateway, 1982): time, zone (a bit for
-        // east, the hours, the minutes), the daylight time days, three
-        // spare words; filled in as Services 11.2 TimeServerImpl.8 does.
-        body.extend_from_slice(&t.to_be_bytes());
-        for w in [u16::from(east) << 15 | u16::from(hours) << 8 | u16::from(minutes), z.dst_start, z.dst_end, 0, 0, 0] {
-            body.extend_from_slice(&w.to_be_bytes());
-        }
-    } else if internal {
-        // SDS 14 GVDS TimeServerImpl.HandleInternalTimeRequest: version 2,
-        // type 12, the time, how far it may be off, the clock's version.
-        for w in [2u16, INTERNAL_TIME_REQUEST + 1, (t >> 16) as u16, t as u16, 0, TIME_TOLERANCE, 0, CLOCK_VERSION] {
-            body.extend_from_slice(&w.to_be_bytes());
-        }
-    } else {
-        // Time Protocol v2 response: version 2, type 2 (response), time,
-        // the zone (west 0, east 1; hours, minutes), the daylight time
-        // days, accuracy known (1), the tolerance.
-        for w in [2u16, 2, (t >> 16) as u16, t as u16, u16::from(east), u16::from(hours), u16::from(minutes), z.dst_start, z.dst_end, 1, 0, TIME_TOLERANCE] {
-            body.extend_from_slice(&w.to_be_bytes());
-        }
-    }
-    let req = xns::idp::Packet::parse(idp)?;
-    Some(xns::idp::reply(&req, here, ptype, true, &body))
+    let now = (store::now_unix() + clock_offset + SECONDS_1901_TO_1970) as u32;
+    time_protocol::answer(&idp[..ln], here, now, zone)
 }
 
 /// How far the clock of the workstation that asks for the time is from the

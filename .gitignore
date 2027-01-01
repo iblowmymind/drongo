@@ -2,5 +2,6 @@
 /manager/target
 /client/target
 /documents/target
+/wire/target
 /dist
 /web/dist

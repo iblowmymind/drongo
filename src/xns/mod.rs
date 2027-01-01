@@ -22,7 +22,7 @@ pub mod courier;
 pub mod filing;
 pub mod gap;
 pub mod printing;
-pub mod idp;
+pub use xerox_wire::idp;
 pub mod librarian;
 mod listener;
 pub mod logwatch;

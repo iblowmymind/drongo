@@ -36,6 +36,7 @@ jobs:
           workspaces: |
             .
             documents
+            wire
             manager
             client
       - name: Linux build dependencies (the apps)
@@ -45,6 +46,9 @@ jobs:
       - name: Document renderer tests
         run: cargo test --locked --all-targets
         working-directory: documents
+      - name: Packet and time tests
+        run: cargo test --locked --all-targets
+        working-directory: wire
       - name: Drongo Manager tests
         run: cargo test --locked --all-targets
         working-directory: manager
@@ -108,6 +112,7 @@ jobs:
           workspaces: |
             .
             documents
+            wire
             manager
             client
       - name: Linux build dependencies (the apps)
@@ -117,6 +122,9 @@ jobs:
       - name: Document renderer
         run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: documents
+      - name: Packets and time
+        run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: wire
       - name: Drongo Manager
         run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: manager
@@ -142,6 +150,7 @@ jobs:
           workspaces: |
             .
             documents
+            wire
             manager
             client
       - name: Linux build dependencies (the apps)

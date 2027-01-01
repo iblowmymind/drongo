@@ -441,6 +441,7 @@ dependencies = [
  "unicode-normalization",
  "ureq",
  "xerox-documents",
+ "xerox-wire",
 ]
 
 [[package]]
@@ -2350,6 +2351,10 @@ dependencies = [
  "encoding_rs",
  "unicode-normalization",
 ]
+
+[[package]]
+name = "xerox-wire"
+version = "0.1.0"
 
 [[package]]
 name = "zeroize"
