@@ -275,9 +275,11 @@ struct Along {
     pixel: i32,
 }
 
-/// How wide the box is that stands for a character no font has.
-pub(super) fn missing(style: &Style) -> i32 {
-    i32::from(style.face.size) / 2 + 2
+/// How wide the box is that stands for a character no font has, on the screen
+/// and on paper, where it has 35 micas for each point.
+pub(super) fn missing(style: &Style) -> [i32; 2] {
+    let width = i32::from(style.face.size) / 2 + 2;
+    [width, 35 * width]
 }
 
 /// Whether a full line is spread at a character as it is at a
@@ -1030,7 +1032,7 @@ impl<'a> Layout<'a> {
             return Ok((LINK_WIDTH, self.micas(LINK_WIDTH)));
         }
         let style = self.text.styles.get(usize::from(c.style)).ok_or(DocumentError::Damaged("a character style"))?;
-        let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| [missing(style), self.micas(missing(style))], |g| [g.width, g.mica]);
+        let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| missing(style), |g| [g.width, g.mica]);
         let [width, mica] = if let Stands::Under(accents) = c.stands { self.places(style, c.code, accents, [width, mica]).width } else { [width, mica] };
         Ok((width, mica))
     }

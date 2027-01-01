@@ -331,27 +331,33 @@ fn fitted(document: &[u8]) -> Vec<String> {
 
 #[test]
 fn a_full_line_says_how_wide_its_spaces_are() {
-    assert_eq!(fitted(&made::document("|ab cd ef gh ij kl", made::JUSTIFIED, 1)), ["3527 0 SETCORRECTMEASURE", "1067/984 18 ISET", "\"ab cd ef gh ij\" SHOW", "492 0 SETCORRECTMEASURE", "\"kl\" SHOW"]);
+    assert_eq!(fitted(&made::document("|ab cd ef gh ij kl", made::JUSTIFIED, 1)), ["3527 0 SETCORRECTMEASURE", "1077/980 18 ISET", "\"ab cd ef gh ij\" SHOW", "490 0 SETCORRECTMEASURE", "\"kl\" SHOW"]);
 }
 
 #[test]
 fn a_word_between_a_tab_and_a_full_lines_end_is_as_wide_as_its_room() {
-    assert_eq!(fitted(&made::document("|ab/cdefghijklm no", made::JUSTIFIED, 1))[..3], ["\"ab\" SHOW", "3035 0 SETCORRECTMEASURE", "\"cdefghijklm\" SHOW"]);
+    assert_eq!(fitted(&made::document("|ab/cdefghijklm no", made::JUSTIFIED, 1))[..3], ["\"ab\" SHOW", "3037 0 SETCORRECTMEASURE", "\"cdefghijklm\" SHOW"]);
+}
+
+#[test]
+fn the_box_for_a_character_no_font_has_is_35_micas_wide_for_each_point_on_paper() {
+    // Five boxes of 7 points.
+    assert_eq!(fitted(&made::document("|abcde", made::AT_THE_RIGHT, 1))[0], "1225 0 SETCORRECTMEASURE");
 }
 
 #[test]
 fn a_space_before_an_anchor_stays_when_a_space_follows_it_and_keeps_its_width() {
     let first = |next| fitted(&made::flowing_with_an_anchor("|ab cd ", 1, next)).into_iter().take_while(|line| !line.contains("ef")).collect::<Vec<_>>();
-    assert_eq!(first("ef")[1..3], ["2543/246 18 ISET", "\"ab cd\" SHOW"]);
-    assert_eq!(first(" ef")[1..5], ["2297/246 18 ISET", "\"ab cd\" SHOW", "1 18 ISET", "\" \" SHOW"]);
+    assert_eq!(first("ef")[1..3], ["2547/245 18 ISET", "\"ab cd\" SHOW"]);
+    assert_eq!(first(" ef")[1..5], ["2302/245 18 ISET", "\"ab cd\" SHOW", "1 18 ISET", "\" \" SHOW"]);
 }
 
 #[test]
 fn a_space_before_an_anchor_whose_frame_is_on_the_next_page_leaves_its_paragraph_open() {
     let printed = |content, lines| fitted(&made::before_a_moved_frame(content, lines));
     assert_eq!(printed("|ab cd", 1), ["\"ab cd\" SHOW"]);
-    assert_eq!(printed("|ab cd ", 1), ["1476 0 SETCORRECTMEASURE", "\"ab cd \" SHOW"]);
-    assert_eq!(printed("|ab cd ", 2), ["3527 0 SETCORRECTMEASURE", "2543/246 18 ISET", "\"ab cd\" SHOW", "0 0 SETCORRECTMEASURE"]);
+    assert_eq!(printed("|ab cd ", 1), ["1470 0 SETCORRECTMEASURE", "\"ab cd \" SHOW"]);
+    assert_eq!(printed("|ab cd ", 2), ["3527 0 SETCORRECTMEASURE", "2547/245 18 ISET", "\"ab cd\" SHOW", "0 0 SETCORRECTMEASURE"]);
 }
 
 #[test]
@@ -360,15 +366,15 @@ fn hebrew_prints_with_each_word_to_the_left_of_the_one_before_it() {
     let hebrew = "\"\u{FFFD}\u{FFFD}A@\" SHOW";
     // From left to right the place goes to its right end and comes back there.
     let strings = |content, look| lines(&made::document(content, look, 1), &["SHOW", "SETXREL"]);
-    assert_eq!(strings("|a \u{5D0}\u{5D1}", made::LEFT), ["\"a \" SHOW", "492 SETXREL", "-492 SETXREL", hebrew, "-492 SETXREL", "492 SETXREL"]);
-    assert_eq!(strings("|\u{5D0}\u{5D1}12", made::FROM_THE_RIGHT), ["-492 SETXREL", hebrew, "-492 SETXREL", "-492 SETXREL", "\"12\" SHOW", "-492 SETXREL"]);
+    assert_eq!(strings("|a \u{5D0}\u{5D1}", made::LEFT), ["\"a \" SHOW", "490 SETXREL", "-490 SETXREL", hebrew, "-490 SETXREL", "490 SETXREL"]);
+    assert_eq!(strings("|\u{5D0}\u{5D1}12", made::FROM_THE_RIGHT), ["-490 SETXREL", hebrew, "-490 SETXREL", "-490 SETXREL", "\"12\" SHOW", "-490 SETXREL"]);
 }
 
 #[test]
 fn a_full_line_of_japanese_is_printed_as_wide_as_its_column() {
     let printed = fitted(&made::document(&format!("|{}", "\u{3042}".repeat(20)), made::JUSTIFIED, 1));
     // All but the last of 14 characters are spread.
-    assert_eq!([&printed[0], &printed[1], &printed[3]], ["3527 0 SETCORRECTMEASURE", "3281/3198 18 ISET", "1 18 ISET"]);
+    assert_eq!([&printed[0], &printed[1], &printed[3]], ["3527 0 SETCORRECTMEASURE", "3282/3185 18 ISET", "1 18 ISET"]);
 }
 
 #[test]

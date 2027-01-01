@@ -209,7 +209,7 @@ impl Picture {
     fn missing(&mut self, c: &Placed<'_>, baseline: i32) {
         let size = i32::from(c.style.face.size);
         for y in baseline - (size - size / 4)..=baseline {
-            for x in c.x + 1..c.x + missing(&c.style) - 1 {
+            for x in c.x + 1..c.x + missing(&c.style)[0] - 1 {
                 self.set(x, y, BLACK);
             }
         }
