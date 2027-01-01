@@ -232,7 +232,7 @@ pub enum Source {
     Host(PathBuf),
     Server(Box<FileEntry>),
     /// On a floppy, with its facts as the server would give them.
-    Floppy(Box<FileEntry>, std::sync::Arc<floppy::OnFloppy>),
+    Floppy(Box<FileEntry>, floppy::Entry),
 }
 
 /// An entry of a pane, from either side.

@@ -223,7 +223,7 @@ pub static METHODS: &[Method] = &[
     did("fs.file.delete", Scope::Admin, told::DELETE, "{path} on {volume}", "Delete a file, or a folder and everything in it {volume, path, incomplete?}.", files::fs_file_delete),
     did("fs.file.move", Scope::Admin, told::MOVE, "{path} on {volume} to {toPath}[ on {toVolume}]", "Move a file or folder to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_move),
     did("fs.file.copy", Scope::Admin, told::COPY, "{path} on {volume} to {toPath}[ on {toVolume}]", "Copy a file or folder, with every attribute, to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_copy),
-    did("fs.folder.add", Scope::Admin, told::CREATE, "folder {name} in {path} on {volume}", "Make a folder in a drawer or folder {volume, path, name}.", files::fs_folder_add),
+    did("fs.folder.add", Scope::Admin, told::CREATE, "folder {name} in {path} on {volume}", "Make a folder in a drawer or folder {volume, path, name, reuse? (take the one of that name there)}.", files::fs_folder_add),
     m("fs.backup.list", Scope::Read, "The File Service's backup schedules, backups made, what is running, how the last restore went and how far the mirror of the PARC archive is.", backups::fs_backup_list),
     did("fs.backup.start", Scope::Admin, told::START, "a backup of [{drawer} on ]{volume}", "Back up a volume, or one file drawer, to an archive on the server {volume, drawer?, path (.tar.gz; {date} is the day), full}; without full, only what changed.", backups::fs_backup_start),
     did("fs.backup.stop", Scope::Admin, told::STOP, "the backup or restore of {volume}", "Stop the backup or restore of a volume {volume}.", backups::fs_backup_stop),

@@ -168,7 +168,7 @@ fn since_1970(c: &Call, t: u32) -> i64 {
 pub(super) fn incomplete_files(c: &Call, dir: &std::path::Path) -> Vec<Value> {
     let row = |(number, h): (u32, crate::floppy::parts::Head)| {
         json!({
-            "name": display_name(&h.file.name), "isDirectory": false, "size": u64::from(h.pages()) * crate::floppy::PAGE as u64,
+            "name": display_name(h.file.place().name), "version": h.file.place().version, "isDirectory": false, "size": u64::from(h.pages()) * crate::floppy::PAGE as u64,
             "type": h.file.file_type, "createdOn": since_1970(c, h.file.created), "modifiedOn": since_1970(c, h.written),
             "incomplete": {"number": number, "runs": h.runs, "pages": h.size.pages, "lastPart": h.size.last_part},
         })
@@ -247,7 +247,7 @@ pub fn fs_file_get(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
     if let Some((_, dir, number)) = incomplete_file(c, &d, &parts)? {
         let held = incomplete::read(&dir, number).ok_or_else(|| refused("That incomplete file is no longer there."))?;
-        let name = display_name(&held.file.name);
+        let name = display_name(held.file.place().name);
         let data = held.encode();
         if data.len() > MAX_PAYLOAD {
             return Err(refused(format!("{name} is more than {} MB.", MAX_PAYLOAD >> 20)));
@@ -380,10 +380,12 @@ fn store_serialized(c: &Call, d: &Drawer, dir: &Node, over: &[Attribute], data: 
 /// Store the parts of a file that a floppy holds.  They join those the
 /// folder has already; once all are there the file is made, with the
 /// attributes the floppies kept, and until then only the manager sees it.
+/// Without a version asked for, the one in its name on the floppy is it.
 fn store_parts(c: &Call, d: &Drawer, parts: &[Step], data: &[u8]) -> Result<Value, Fault> {
     let sent = Parts::decode(data).ok_or_else(|| refused("That is no part of a file from a floppy, or it is damaged."))?;
-    let name = display_name(&sent.file.name);
-    let version = version(c)?;
+    let place = sent.file.place();
+    let name = display_name(place.name);
+    let version = version(c)?.or(place.version);
     let dir = folder(d, parts)?;
     let host = d.tree.path(&dir).ok_or_else(|| refused("The folder is no longer there."))?;
     let _held = d.tree.hold(&[&dir]);
@@ -400,7 +402,7 @@ fn store_parts(c: &Call, d: &Drawer, parts: &[Step], data: &[u8]) -> Result<Valu
     let item = whole.map_err(|_| refused(format!("The parts of {name} do not fit together; one is of another edition of the file.")))?;
     let (key, version, size) = match all.file.contents() {
         PartContents::Serialized => {
-            let mut over = vec![Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(all.written) }];
+            let mut over: Vec<Attribute> = (all.written != 0).then(|| Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(all.written) }).into_iter().collect();
             over.extend(version.map(|v| Attribute { kind: fa::VERSION, value: vec![v] }));
             store_serialized(c, d, &dir, &over, &all.whole().unwrap_or_default())?
         }
@@ -481,9 +483,17 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     Ok(json!({"key": key, "name": name, "version": version, "items": items, "size": size}))
 }
 
-/// fs.folder.add {volume, path, name}: a new folder in the folder at path.
+/// fs.folder.add {volume, path, name, reuse?}: a new folder in the folder
+/// at path, or with reuse the one of that name there, if there is one.
 pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
+    if c.params.get("reuse").and_then(Value::as_bool).unwrap_or(false) {
+        let name = c.text("name")?;
+        let there = d.tree.children(&folder(&d, &parts)?).into_iter().filter(|f| f.is_dir && display_name(&f.name()).eq_ignore_ascii_case(name));
+        if let Some(f) = there.max_by_key(Child::version) {
+            return Ok(json!({"key": f.host, "name": display_name(&f.name()), "version": f.version()}));
+        }
+    }
     let now = c.server.file_time();
     let it = Item { name: c.text("name")?.as_bytes().to_vec(), file_type: fa::T_DIRECTORY, is_dir: true, created: now, modified: now, ..Item::default() };
     let (name, key, version, _) = store(c, &d, &parts, &it, None)?;

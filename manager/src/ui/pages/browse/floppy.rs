@@ -13,6 +13,7 @@ use drongo::floppy::parts::{Head, Mismatch, Parts};
 use drongo::floppy::{BootRole, File, Floppy, Unreadable, PAGE};
 use drongo::pcfa::{self, Item as Contents};
 use drongo::xns::filing::tree::XEROX_EPOCH;
+use std::collections::VecDeque;
 use std::io::Read;
 use std::sync::Arc;
 use crate::host::{SystemTime, UNIX_EPOCH};
@@ -120,43 +121,77 @@ pub enum OnFloppy {
     Boot { name: String, data: Vec<u8> },
 }
 
+/// An entry of a floppy or of a folder there.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Entry {
+    File(Arc<OnFloppy>),
+    /// A folder that is only in its files' names, and what is in it.
+    Folder(Arc<Vec<Item>>),
+}
+
+/// A file, and the folders its name puts it in, the outermost first.
+type Placed = (VecDeque<String>, Item);
+
 /// The entries of the folder `path` of a floppy; the floppy's files when
 /// it is empty.
 pub fn list(floppy: &Floppy, path: &[String]) -> Vec<Item> {
-    let mut items: Vec<Item> = floppy.files.iter().map(file_item).collect();
-    number(&mut items);
+    let files = floppy.files.iter().map(|f| -> Placed { match f {
+        File::Named(parts) => (parts.file.place().folders.into_iter().map(drongo::client::letters::file_name).collect(), named_item(parts.clone())),
+        File::Boot { role, data } => (VecDeque::new(), boot_item(*role, data)),
+    }});
+    let mut items = in_folders(files.collect());
     for key in path {
-        let folder = items.iter().find(|i| &i.key == key).and_then(|i| if let Source::Floppy(_, file) = &i.source { Some(file.clone()) } else { None });
-        items = match folder.as_deref() {
-            Some(OnFloppy::Named(parts)) => parts.children().into_iter().map(named_item).collect(),
-            Some(OnFloppy::Boot { .. }) | None => Vec::new(),
+        let folder = items.iter().find(|i| &i.key == key).and_then(|i| if let Source::Floppy(_, entry) = &i.source { Some(entry.clone()) } else { None });
+        items = match folder {
+            Some(Entry::Folder(inside)) => inside.to_vec(),
+            Some(Entry::File(file)) => match file.as_ref() {
+                OnFloppy::Named(parts) => numbered(parts.children().into_iter().map(named_item).collect()),
+                OnFloppy::Boot { .. } => Vec::new(),
+            },
+            None => Vec::new(),
         };
-        number(&mut items);
     }
     items
 }
 
-/// Give those of one name keys of their own.
-fn number(items: &mut [Item]) {
-    let mut seen = std::collections::BTreeMap::new();
-    for i in items {
-        let n = seen.entry(i.name.clone()).or_insert(0);
-        *n += 1;
-        if *n > 1 {
-            i.key = format!("{} ({n})", i.name);
+/// Files as the folders they are in and what is beside them.
+fn in_folders(files: Vec<Placed>) -> Vec<Item> {
+    let mut items = Vec::new();
+    let mut folders: Vec<(String, Vec<Placed>)> = Vec::new();
+    for (mut path, file) in files {
+        match path.pop_front() {
+            None => items.push(file),
+            Some(folder) => match folders.iter_mut().find(|(name, _)| name.eq_ignore_ascii_case(&folder)) {
+                Some((_, inside)) => inside.push((path, file)),
+                None => folders.push((folder, vec![(path, file)])),
+            },
         }
     }
+    items.extend(folders.into_iter().map(|(name, files)| {
+        let inside = in_folders(files);
+        let e = FileEntry { name, is_directory: true, number_of_children: Some(inside.len() as u64), ..FileEntry::default() };
+        item(e, Entry::Folder(Arc::new(inside)), None)
+    }));
+    numbered(items)
 }
 
-fn file_item(file: &File) -> Item {
-    match file {
-        File::Named(parts) => named_item(parts.clone()),
-        File::Boot { role, data } => {
-            let name = boot_name(*role);
-            let e = FileEntry { name: name.clone(), size: Some(data.len() as u64), ..FileEntry::default() };
-            item(e, OnFloppy::Boot { name, data: data.clone() }, None)
+/// `items`, those of one name and version with keys of their own.
+fn numbered(mut items: Vec<Item>) -> Vec<Item> {
+    let mut seen = std::collections::BTreeMap::new();
+    for i in &mut items {
+        let n = seen.entry(i.key.clone()).or_insert(0);
+        *n += 1;
+        if *n > 1 {
+            i.key = format!("{} ({n})", i.key);
         }
     }
+    items
+}
+
+fn boot_item(role: BootRole, data: &[u8]) -> Item {
+    let name = boot_name(role);
+    let e = FileEntry { name: name.clone(), size: Some(data.len() as u64), ..FileEntry::default() };
+    item(e, Entry::File(Arc::new(OnFloppy::Boot { name, data: data.to_vec() })), None)
 }
 
 fn named_item(parts: Parts) -> Item {
@@ -164,16 +199,18 @@ fn named_item(parts: Parts) -> Item {
         Some(Ok(i)) => entry(&i),
         Some(Err(_)) | None => FileEntry { file_type: Some(parts.file.file_type.into()), created_on: since_1970(parts.file.created), size: Some(parts.held.len() as u64 * PAGE as u64), ..FileEntry::default() },
     };
-    e.name = drongo::client::letters::file_name(&parts.file.name);
+    let place = parts.file.place();
+    e.name = drongo::client::letters::file_name(place.name);
+    e.version = place.version.map(u32::from);
     e.modified_on = since_1970(parts.written);
     let missing = Pages::missing_from(&parts);
-    item(e, OnFloppy::Named(parts), missing)
+    item(e, Entry::File(Arc::new(OnFloppy::Named(parts))), missing)
 }
 
 /// What the server would say of `i`.
 fn entry(i: &Contents) -> FileEntry {
     // Organization, domain, name: written the other way around.
-    let by = |u: &Option<[String; 3]>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[organization, domain, name]| format!("{name}:{domain}:{organization}"));
+    let by = |u: &Option<[String; 3]>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[organization, domain, name]| format!("{name}:{domain}:{organization}").trim_end_matches(':').to_string());
     FileEntry {
         name: drongo::client::letters::file_name(&i.name),
         is_directory: i.is_dir,
@@ -188,13 +225,13 @@ fn entry(i: &Contents) -> FileEntry {
     }
 }
 
-fn item(e: FileEntry, file: OnFloppy, pages: Option<Pages>) -> Item {
+fn item(e: FileEntry, entry: Entry, pages: Option<Pages>) -> Item {
     let mut item = server_item(&e, false);
     if let Some(p) = &pages {
         item.size = Size::Pages(p.count());
     }
     item.pages = pages;
-    item.source = Source::Floppy(Box::new(e), Arc::new(file));
+    item.source = Source::Floppy(Box::new(e), entry);
     item
 }
 
@@ -296,6 +333,14 @@ pub fn save(into: &Path, file: &OnFloppy, format: FileFormat) -> Result<String, 
     }
 }
 
+/// The folder `name` in the folder `into` of this computer, made if it is
+/// not there.
+pub fn folder_in(into: &Path, name: &str) -> Result<PathBuf, String> {
+    let name = kit::safe_name(name);
+    let there = into.join(&name);
+    if host::fs::is_dir(&there) { Ok(there) } else { make_dir(into, &name) }
+}
+
 fn saved(made: &Path) -> String {
     t!("file-manager-saved-as", file = made.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
 }
@@ -303,7 +348,7 @@ fn saved(made: &Path) -> String {
 /// Put `parts` of a file in the folder `into`, together with those of it
 /// already there.  Once none is missing the file is written.
 fn join(into: &Path, mut parts: Parts, format: FileFormat) -> Result<String, String> {
-    let name = drongo::client::letters::file_name(&parts.file.name);
+    let name = drongo::client::letters::file_name(parts.file.place().name);
     let unreadable = |e: std::io::Error| t!("file-manager-cannot-read", path = into.display().to_string(), error = e.to_string());
     let entries = host::fs::read_dir(into).map_err(unreadable)?.collect::<Result<Vec<_>, _>>().map_err(unreadable)?;
     let there = entries.iter().map(host::fs::DirEntry::path).find(|p| head(p).is_some_and(|h| h.file == parts.file));

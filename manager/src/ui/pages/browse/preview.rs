@@ -40,7 +40,8 @@ impl Reading {
         let sent = |file_type: Option<u32>, data: &[u8]| json!({"type": file_type, "data": crate::base64::encode(data)});
         let params = match (&item.source, &place) {
             (Source::Host(path), _) => sent(None, &kit::read_file(path)?),
-            (Source::Floppy(_, file), _) => match file.as_ref() {
+            (Source::Floppy(_, floppy::Entry::Folder(_)), _) => return Err(t!("file-manager-preview-none", name = item.name)),
+            (Source::Floppy(_, floppy::Entry::File(file)), _) => match file.as_ref() {
                 floppy::OnFloppy::Named(parts) => match parts.item() {
                     Some(Ok(i)) => sent(Some(i.file_type), &i.data),
                     Some(Err(_)) | None => return Err(t!("file-manager-floppy-do-not-fit", name = item.name)),

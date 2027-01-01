@@ -16,6 +16,9 @@
 //! attribute and everything inside it.  Files without a leader page are
 //! the ones the workstation starts from; sector nine says which is which.
 //!
+//! Star's Copy to Floppy writes one object to a floppy, and no leader page:
+//! a serialized file ([`star`]), which sector nine's root file leads to.
+//!
 //! [`parts`] puts a file's parts from several floppies together.
 
 mod image;
@@ -24,6 +27,8 @@ pub mod parts;
 #[cfg(test)]
 pub(crate) mod tests;
 
+use crate::xns::filing::attributes as fa;
+use crate::xns::filing::serial;
 use image::Place;
 use parts::Parts;
 use std::collections::{BTreeMap, HashMap};
@@ -44,6 +49,8 @@ const LEADER_FILE: u16 = 0x0804;
 const FILE_LIST: u16 = 0x0806;
 /// The cylinder the initial microcode starts on.
 const INITIAL_MICROCODE_CYLINDER: u32 = 5;
+/// The version of the file Star's root file is: another one Star refuses.
+const STAR_VERSION: u16 = 2;
 /// Bytes before the first entry of the file list, and of an entry.
 const LIST_HEADER: usize = 8;
 const LIST_ENTRY: usize = 10;
@@ -112,6 +119,15 @@ impl Pages {
     }
 }
 
+/// A file as the file list gives it.
+#[derive(Clone, Copy)]
+struct Entry {
+    id: u32,
+    kind: u16,
+    first: u32,
+    size: u32,
+}
+
 /// Open the image `d` of a floppy.
 pub fn open(d: &[u8]) -> Result<Floppy, Unreadable> {
     let sectors = image::sectors(d)?;
@@ -127,6 +143,11 @@ pub fn open(d: &[u8]) -> Result<Floppy, Unreadable> {
         return Err(Unreadable::Damaged);
     }
     let entries = list[LIST_HEADER..].as_chunks::<LIST_ENTRY>().0.iter().take(usize::from(be16(&list, 4)));
+    let entries: Vec<Entry> = entries.map(|e| Entry { id: long(e, 0), kind: be16(e, 4), first: be16(e, 6).into(), size: be16(e, 8).into() }).collect();
+    let label = String::from_utf8_lossy(label).trim_end().to_string();
+    if let Some(object) = star(&pages, &entries, long(&nine, 18)) {
+        return Ok(Floppy { label, files: vec![File::Named(object)] });
+    }
     let starts = [
         (pages.heads * pages.per_track * INITIAL_MICROCODE_CYLINDER + 1, BootRole::InitialMicrocode),
         (word(12), BootRole::PilotMicrocode),
@@ -134,20 +155,45 @@ pub fn open(d: &[u8]) -> Result<Floppy, Unreadable> {
         (word(14), BootRole::Germ),
         (word(15), BootRole::BootFile),
     ];
-    let files = entries.filter_map(|e| {
-        let (id, kind, first, size) = (long(e, 0), be16(e, 4), u32::from(be16(e, 6)), u32::from(be16(e, 8)));
-        match kind {
-            FILE_LIST => None,
-            LEADER_FILE => named(&pages, first, size).map(File::Named),
-            _ => {
-                // The microcode may start past the file's first page.
-                let role = starts.iter().find(|(at, _)| (first..first + size).contains(at)).map_or(BootRole::Other(id), |s| s.1);
-                let data = (first..first + size).map(|p| pages.page(p)).collect::<Option<Vec<_>>>()?.concat();
-                Some(File::Boot { role, data })
-            }
+    let files = entries.iter().filter_map(|&Entry { id, kind, first, size }| match kind {
+        FILE_LIST => None,
+        LEADER_FILE => named(&pages, first, size).map(File::Named),
+        _ => {
+            // The microcode may start past the file's first page.
+            let role = starts.iter().find(|(at, _)| (first..first + size).contains(at)).map_or(BootRole::Other(id), |s| s.1);
+            let data = (first..first + size).map(|p| pages.page(p)).collect::<Option<Vec<_>>>()?.concat();
+            Some(File::Boot { role, data })
         }
     });
-    Ok(Floppy { label: String::from_utf8_lossy(label).trim_end().to_string(), files: files.collect() })
+    Ok(Floppy { label, files: files.collect() })
+}
+
+/// The object Star's Copy to Floppy wrote, whose root file's ID is `root`.
+/// That file is a page: its version, the ID of the file with the object and
+/// how many bytes of it count; what follows is left over from other uses.
+/// The object is a serialized file, all of it on this floppy (Star refuses
+/// one that is larger).  It doesn't say when it was last changed.
+fn star(pages: &Pages, entries: &[Entry], root: u32) -> Option<Parts> {
+    let entry = |id: u32| entries.iter().find(|e| id != 0 && e.id == id);
+    let head = pages.page(entry(root)?.first).filter(|h| be16(h, 0) == STAR_VERSION)?;
+    let (object, bytes) = (entry(long(head, 2))?, long(head, 6));
+    let total = bytes.div_ceil(PAGE as u32);
+    if total > object.size {
+        return None;
+    }
+    let held: BTreeMap<u32, Vec<u8>> = (0..total).filter_map(|i| Some((i, pages.page(object.first + i)?.to_vec()))).collect();
+    let start: Vec<u8> = held.iter().zip(0..).take_while(|((n, _), i)| *n == i).flat_map(|((_, p), _)| p).copied().collect();
+    let attributes = serial::attributes(&start)?;
+    let value = |kind| attributes.iter().find(|a| a.kind == kind).map(|a| &a.value);
+    let number = |kind| value(kind).and_then(|v| fa::read_long(v).ok());
+    let name = fa::read_string(value(fa::NAME)?).ok().filter(|n| (1..=MAX_NAME).contains(&n.len()))?;
+    let file_type = u16::try_from(number(fa::TYPE)?).unwrap_or(u16::MAX);
+    Some(Parts {
+        file: parts::Identity { name, file_type, created: number(fa::CREATED_ON).unwrap_or(0), client: parts::SERIALIZED.to_vec() },
+        written: 0,
+        size: parts::Size { pages: total, bytes, last_part: true },
+        held,
+    })
 }
 
 /// The file whose leader page is `first`, with the pages of it that can

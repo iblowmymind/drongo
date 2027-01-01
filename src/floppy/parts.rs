@@ -12,6 +12,7 @@ use super::{be16, MAX_NAME, PAGE};
 use crate::pcfa::Item;
 use crate::xns::courier::{Malformed, Reader, Writer};
 use crate::xns::filing::serial;
+use crate::xns::filing::tree::split_version_at;
 use std::collections::BTreeMap;
 
 /// What a kept file starts with.
@@ -23,10 +24,13 @@ const MAX_CLIENT: usize = 187;
 const MAX_PAGES: u32 = 0x1_0000;
 /// The first word of the client data XDE and ViewPoint write.
 const CLIENT_VERSION: u16 = 2222;
+/// The client data of a serialized file.
+pub(super) const SERIALIZED: [u16; 4] = [CLIENT_VERSION, 0, 0, 1];
 
 /// What every part of a file says of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Identity {
+    /// As it is on the floppy: [`Identity::place`] reads it.
     pub name: Vec<u8>,
     /// The NS file type.  XDE's files have Pilot's 65535, which GVWin
     /// keeps when it copies one to a file drawer.
@@ -53,6 +57,31 @@ impl Identity {
             _ => Contents::Plain,
         }
     }
+
+    /// What the name says.  Lisp and Smalltalk wrote a file server's whole
+    /// name on a floppy: `<XAVIER>FTP.BOOT;1` is version 1 of `FTP.BOOT` in
+    /// the folder `XAVIER`.  A serialized file's name is its own, whatever
+    /// is in it.
+    pub fn place(&self) -> Place<'_> {
+        let (path, version) = match self.contents() {
+            Contents::Serialized => return Place { folders: Vec::new(), name: &self.name, version: None },
+            Contents::Plain => split_version_at(b';', &self.name),
+        };
+        let mut folders: Vec<&[u8]> = path.strip_prefix(b"<").unwrap_or(path).split(|b| *b == b'>').collect();
+        match folders.pop() {
+            Some(name) if !folders.is_empty() && !name.is_empty() && folders.iter().all(|f| !f.is_empty()) => Place { folders, name, version },
+            Some(_) | None => Place { folders: Vec::new(), name: path, version },
+        }
+    }
+}
+
+/// Where a file of a floppy belongs, as its name says it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Place<'a> {
+    /// The folders it is in, the outermost first.
+    pub folders: Vec<&'a [u8]>,
+    pub name: &'a [u8],
+    pub version: Option<u16>,
 }
 
 /// The pages put together are no serialized file.
@@ -73,6 +102,7 @@ pub struct Size {
 pub struct Parts {
     pub file: Identity,
     /// When the file was last written: the floppy with its first page says.
+    /// 0 when it does not, as Star's don't.
     pub written: u32,
     pub size: Size,
     pub held: BTreeMap<u32, Vec<u8>>,
@@ -115,7 +145,7 @@ impl Parts {
         Some(match self.file.contents() {
             Contents::Serialized => serial::read(&data).ok_or(NotWhole),
             Contents::Plain => Ok(Item {
-                name: self.file.name.clone(),
+                name: self.file.place().name.to_vec(),
                 file_type: self.file.file_type.into(),
                 created: self.file.created,
                 modified: self.written,

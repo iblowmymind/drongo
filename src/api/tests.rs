@@ -2274,6 +2274,53 @@ fn a_file_from_several_floppies_is_seen_by_the_manager_alone_until_every_part_is
     assert_eq!(put(&short)["error"]["message"], "The parts of Big do not fit together; one is of another edition of the file.");
 }
 
+/// Lisp and Smalltalk wrote `<XAVIER>FTP.BOOT;3`; Star doesn't say when a
+/// file was changed.
+#[test]
+fn a_file_from_a_floppy_is_stored_as_the_version_its_name_ends_in() {
+    use crate::api::methods::more::base64;
+    use crate::floppy::parts::Parts;
+    use crate::floppy::tests::{cut, pages, part, serialized, BINARY, SERIALIZED};
+    let s = server("floppy-versions");
+    let admin = caller("Admin", Scope::Admin);
+    let ask = |method: &str, p: Value| call(&s, &admin, method, p);
+    ask("fs.volume.create", json!({"name": "Vol"}));
+    ask("fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    let put = |p: &Parts| ask("fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "parts", "data": base64(&p.encode())}));
+    let all = pages(4);
+    let of = |name: &str, from: usize, to: usize| part(name, &BINARY, from as u32, &all[from..to], 4, 2000);
+    assert_eq!(put(&of("<XAVIER>FTP.BOOT;3", 0, 4))["result"], json!({"key": "FTP.BOOT!3", "name": "FTP.BOOT", "version": 3, "items": 1, "size": 2000}));
+    assert_eq!(put(&of("FTP.BOOT;3", 0, 4))["error"]["message"], "A file of that name and version is already there.");
+    // One in two parts keeps its version until it is whole.
+    assert_eq!(put(&of("FTP.BOOT;1", 0, 2))["result"], json!({"name": "FTP.BOOT", "incomplete": 1}));
+    let row = ask("fs.browse", json!({"volume": "Vol", "path": "Ada", "incomplete": true}))["result"].as_array().unwrap().iter().find(|r| r["incomplete"].is_object()).unwrap().clone();
+    assert_eq!((&row["name"], &row["version"]), (&json!("FTP.BOOT"), &json!(1)));
+    assert_eq!(put(&of("FTP.BOOT;1", 2, 4))["result"]["key"], "FTP.BOOT!1");
+
+    let bytes = serialized();
+    let cuts = cut(&bytes);
+    let star = Parts { written: 0, ..part("Big", &SERIALIZED, 0, &cuts, cuts.len() as u32, bytes.len() as u32) };
+    put(&star);
+    let rows = ask("fs.browse", json!({"volume": "Vol", "path": "Ada"}))["result"].clone();
+    let big = rows.as_array().unwrap().iter().find(|r| r["name"] == "Big").unwrap();
+    assert!(big["modifiedOn"].as_i64().is_some_and(|t| t > 1_600_000_000), "changed now, not in 1901: {big}");
+}
+
+#[test]
+fn a_folder_asked_for_again_is_the_one_there_or_a_new_one() {
+    let s = server("folder-reuse");
+    let admin = caller("Admin", Scope::Admin);
+    let ask = |method: &str, p: Value| call(&s, &admin, method, p);
+    ask("fs.volume.create", json!({"name": "Vol"}));
+    ask("fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    let add = |name: &str, reuse: bool| ask("fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": name, "reuse": reuse}))["result"].clone();
+    let first = add("XAVIER", true);
+    assert_eq!((&first["name"], &first["version"]), (&json!("XAVIER"), &json!(1)));
+    assert_eq!(add("Xavier", true), first);
+    assert_eq!(add("XAVIER", false)["version"], 2);
+    assert_eq!(add("XAVIER", true)["version"], 2);
+}
+
 #[test]
 fn ssh_port_keeps_key_sealed_and_never_leaks_it_over_the_api() {
     let s = server("api-ssh-port");

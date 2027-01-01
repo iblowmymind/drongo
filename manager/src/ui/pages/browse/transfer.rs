@@ -31,7 +31,7 @@ use crate::model::{path_part, PartKind, Put};
 use crate::client::{Client, Endpoint};
 use crate::fleet::{Connection, Waker};
 use crate::host::{Instant, UNIX_EPOCH};
-use floppy::OnFloppy;
+use floppy::{Entry, OnFloppy};
 use std::collections::VecDeque;
 use std::sync::{mpsc, Arc, Mutex};
 
@@ -63,6 +63,11 @@ pub enum Task {
     Store { file: Arc<OnFloppy>, volume: String, folder: Vec<String> },
     /// A file of a floppy into a folder of this computer.
     Save { file: Arc<OnFloppy>, format: FileFormat, into: PathBuf },
+    /// A folder in the names of a floppy's files into a server folder: what
+    /// is in it is queued into the one of that name there, or a new one.
+    StoreFolder { name: String, inside: Arc<Vec<Item>>, volume: String, folder: Vec<String> },
+    /// The same into a folder of this computer.
+    SaveFolder { name: String, inside: Arc<Vec<Item>>, format: FileFormat, into: PathBuf },
     /// An incomplete file of this computer into another of its folders.
     JoinLocal { file: PathBuf, how: Relocation, format: FileFormat, into: PathBuf },
     /// A volume's incomplete file, named by `fs.file.get`'s parameters,
@@ -113,7 +118,8 @@ enum Running {
     Getting(JobId, Fetch<FileData>, PathBuf),
     /// A copy or move the server makes, and the folders it changes.
     Relocating(JobId, Relocation, Fetch<Made>, Vec<Place>),
-    /// The server folder made for a folder of this computer, what goes in
+    /// The server folder made for a folder of this computer or of a floppy,
+    /// what goes in
     /// it and the archive that is from, and where it is made.
     Making(JobId, Fetch<Made>, Vec<Item>, Option<Arc<Archive>>, Place),
     /// The server folder an `ExportFolder` copies, and the folder of this
@@ -324,9 +330,9 @@ fn plan_join(source: &Place, to: &Place, item: &Item, format: FileFormat, how: R
 pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
     match (source, to, &item.source) {
         (_, Place::Floppy { .. }, _) => Err((t!("file-manager-job-copy", name = item.name), t!("file-manager-floppy-read-only"))),
-        (Place::Floppy { .. }, Place::Host(into), Source::Floppy(_, file)) => Ok((t!("file-manager-job-copy", name = item.shown_name()), Task::Save { file: file.clone(), format: export, into: into.clone() })),
-        (Place::Floppy { .. }, Place::Server { volume, path }, Source::Floppy(_, file)) => {
-            Ok((t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()), Task::Store { file: file.clone(), volume: volume.clone(), folder: path.clone() }))
+        (Place::Floppy { .. }, Place::Host(into), Source::Floppy(_, entry)) => Ok(save_task(item, entry, export, into)),
+        (Place::Floppy { .. }, Place::Server { volume, path }, Source::Floppy(_, entry)) => {
+            Ok((t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()), store_task(item, entry, volume, path)))
         }
         // One of this computer is stored in a volume as any file is.
         (Place::Host(_), Place::Host(_), _) | (Place::Server { .. }, _, _) if item.incomplete() => plan_join(source, to, item, export, Relocation::Copy),
@@ -352,6 +358,26 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
         }
         (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) | (Place::Floppy { .. }, _, Source::Host(_) | Source::Server(_)) | (_, _, Source::Floppy(..)) => Err((t!("file-manager-job-copy", name = item.name), t!("file-manager-not-in-its-pane"))),
     }
+}
+
+/// What puts an entry of a floppy in a server folder.
+fn store_task(item: &Item, entry: &Entry, volume: &str, folder: &[String]) -> Task {
+    let (volume, folder) = (volume.to_string(), folder.to_vec());
+    match entry {
+        Entry::File(file) => Task::Store { file: file.clone(), volume, folder },
+        Entry::Folder(inside) => Task::StoreFolder { name: item.name.clone(), inside: inside.clone(), volume, folder },
+    }
+}
+
+/// What puts an entry of a floppy in a folder of this computer, and its
+/// label.
+fn save_task(item: &Item, entry: &Entry, format: FileFormat, into: &Path) -> (String, Task) {
+    let into = into.to_path_buf();
+    let task = match entry {
+        Entry::File(file) => Task::Save { file: file.clone(), format, into },
+        Entry::Folder(inside) => Task::SaveFolder { name: item.name.clone(), inside: inside.clone(), format, into },
+    };
+    (t!("file-manager-job-copy", name = item.shown_name()), task)
 }
 
 /// `fs.file.put`'s parameters for a file of this computer, last changed at
@@ -823,6 +849,23 @@ fn start_next(here: &mut Here, st: &mut State) {
             st.transfers.finish(id, floppy::save(&into, &file, format));
             st.transfers.touched(Place::Host(into));
         }
+        Task::StoreFolder { name, inside, volume, folder } => {
+            let mut make = Fetch::default();
+            make.request(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": name, "reuse": true}));
+            st.transfers.running = Running::Making(id, make, inside.to_vec(), None, Place::Server { volume, path: folder });
+        }
+        Task::SaveFolder { name, inside, format, into } => {
+            let made = floppy::folder_in(&into, &name).map(|made| {
+                for item in inside.iter() {
+                    if let Source::Floppy(_, entry) = &item.source {
+                        st.transfers.queue(Ok(save_task(item, entry, format, &made)));
+                    }
+                }
+                made_text(&file_name(&made), inside.len())
+            });
+            st.transfers.finish(id, made);
+            st.transfers.touched(Place::Host(into));
+        }
         Task::JoinLocal { file, how, format, into } => {
             st.transfers.finish(id, join_local(&file, how, format, &into));
             if let (Relocation::Move, Some(from)) = (how, file.parent()) {
@@ -839,8 +882,9 @@ fn start_next(here: &mut Here, st: &mut State) {
     }
 }
 
-/// Queue the entries of a folder of this computer into the server folder
-/// `to`, just made for them.  A file without a version in its name takes
+/// Queue the entries of a folder of this computer, or of one in the names
+/// of a floppy's files, into the server folder `to`, made for them.  A file
+/// of this computer without a version in its name takes
 /// the lowest that none beside it has, so that `Memo` and `Memo!2` keep
 /// their versions whichever arrives first.
 fn queue_folder(transfers: &mut Transfers, items: &[Item], archive: &Option<Arc<Archive>>, to: &Place) {
@@ -849,7 +893,14 @@ fn queue_folder(transfers: &mut Transfers, items: &[Item], archive: &Option<Arc<
     items.sort_by(|a, b| a.key.cmp(&b.key));
     let mut taken: BTreeSet<(String, u16)> = items.iter().filter(|i| !i.folder).filter_map(|i| split_version(&i.key).1.map(|v| (i.name.to_lowercase(), v))).collect();
     for item in items {
-        let Source::Host(file) = &item.source else { continue };
+        let file = match &item.source {
+            Source::Host(file) => file,
+            Source::Floppy(_, entry) => {
+                transfers.queue(Ok((t!("file-manager-job-copy-to", name = item.shown_name(), folder = to.folder_text()), store_task(item, entry, volume, path))));
+                continue;
+            }
+            Source::Server(_) => continue,
+        };
         let version = (!item.folder && item.version.is_none()).then(|| (1..=65534).find(|v| taken.insert((item.name.to_lowercase(), *v)))).flatten();
         let (volume, folder) = (volume.clone(), path.clone());
         let task = if item.folder { Task::Folder { dir: file.clone(), volume, folder, archive: archive.clone() } } else { Task::Import { file: file.clone(), volume, folder, version, archive: archive.clone() } };

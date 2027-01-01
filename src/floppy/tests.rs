@@ -65,37 +65,55 @@ fn leader(p: &Parts) -> Vec<u8> {
 type Sectors = Vec<(u32, u32, u32, Vec<u8>)>;
 
 /// A floppy with a germ and `files`.
-fn floppy((cylinders, heads, per_track): Geometry, files: &[Parts]) -> Sectors {
+fn floppy(geometry: Geometry, files: &[Parts]) -> Sectors {
+    let germ = (7, 0xffff, vec![vec![0x47; PAGE]; 2]);
+    let named = (8..).zip(files).map(|(n, p)| (n, 0x0804, std::iter::once(leader(p)).chain(p.held.values().cloned()).collect()));
+    lay_out(geometry, "Office", 0, &std::iter::once(germ).chain(named).collect::<Vec<_>>())
+}
+
+/// A floppy as Star's Copy to Floppy leaves it: a file with the serialized
+/// object, more of it than the object fills, and the root file, which says
+/// how much counts and ends in what was in memory.
+fn star_floppy(geometry: Geometry, object: &[u8], version: u16) -> Sectors {
+    let mut pages = cut(object);
+    pages.extend(vec![vec![0xe5; PAGE]; 3]);
+    let mut root = [version.to_be_bytes().as_slice(), &long(4), &long(object.len() as u32), &[0, 1, 0, 0]].concat();
+    root.resize(PAGE, 0x81);
+    lay_out(geometry, "Samples", 5, &[(4, 0, pages), (5, 0, vec![root])])
+}
+
+/// A floppy with files of these IDs, types and pages, the root file's ID
+/// being `root`.
+fn lay_out((cylinders, heads, per_track): Geometry, label: &str, root: u32, files: &[(u32, u16, Vec<Vec<u8>>)]) -> Sectors {
     let track = heads * per_track;
     let mut disk = vec![vec![0u8; PAGE]; (cylinders * track) as usize];
     let list_page = track + 1;
     let mut next = list_page + 2;
     let mut entries = Vec::new();
-    let mut lay = |id: u32, kind: u16, contents: Vec<Vec<u8>>| {
+    let mut germ = 0;
+    for (id, kind, contents) in files {
         // A marker page before each file, which nothing reads.
         next += 1;
-        let entry = [long(id).as_slice(), &kind.to_be_bytes(), &(next as u16).to_be_bytes(), &(contents.len() as u16).to_be_bytes()].concat();
-        entries.extend(entry);
+        if *kind == 0xffff {
+            germ = next;
+        }
+        entries.extend([long(*id).as_slice(), &kind.to_be_bytes(), &(next as u16).to_be_bytes(), &(contents.len() as u16).to_be_bytes()].concat());
         for p in contents {
-            disk[next as usize - 1] = p;
+            disk[next as usize - 1] = p.clone();
             next += 1;
         }
-        next - 1
-    };
-    let germ = lay(7, 0xffff, vec![vec![0x47; PAGE]; 2]) - 1;
-    for (n, p) in (8..).zip(files) {
-        lay(n, 0x0804, std::iter::once(leader(p)).chain(p.held.values().cloned()).collect());
     }
-    let count = files.len() as u16 + 1;
+    let count = files.len() as u16;
     let mut list: Vec<u8> = [0xb2cb, 1, count, 100].into_iter().flat_map(u16::to_be_bytes).collect();
     list.extend(entries);
     list.resize(2 * PAGE, 0);
     disk[list_page as usize - 1] = list[..PAGE].to_vec();
     disk[list_page as usize] = list[PAGE..].to_vec();
     let mut nine: Vec<u8> = [0xc30c, 1, cylinders as u16, heads as u16, per_track as u16, list_page as u16, 1, 0, 2, 0, 0, 0, 0, 0, germ as u16].into_iter().flat_map(u16::to_be_bytes).collect();
+    nine[18..22].copy_from_slice(&long(root));
     nine.resize(42, 0);
-    nine.extend(6u16.to_be_bytes());
-    nine.extend(b"Office");
+    nine.extend((label.len() as u16).to_be_bytes());
+    nine.extend(label.as_bytes());
     nine.resize(128, 0);
     // Track 0 is of smaller sectors but on the 3.5" floppy.
     let small = per_track != 18;
@@ -209,25 +227,48 @@ pub(crate) fn images(files: &[Parts]) -> [Vec<u8>; 3] {
     [raw(&s), imd(&s, None), dmk(&s)]
 }
 
-/// The floppy the manager's tests open (`office.imd`): a text, a folder
-/// ViewPoint wrote and the first half of a file.  Made by this; run the
-/// test with OFFICE=write to make it again.
+/// Star's floppy with `object` in every form of image, for tests elsewhere.
+pub(crate) fn star_images(object: &[u8]) -> [Vec<u8>; 3] {
+    let s = star_floppy(FIVE_INCH, object, 2);
+    [raw(&s), imd(&s, None), dmk(&s)]
+}
+
+/// The floppies the manager's tests open: `office.imd`, a text, a folder
+/// ViewPoint wrote and the first half of a file; `lisp.imd`, files named
+/// with their folders and versions, one of them split; `star.imd`, what
+/// Star copied.  Made by this; run the test with OFFICE=write to make them
+/// again.
 #[test]
-fn the_managers_test_floppy_is_the_one_made_here() {
+fn the_managers_test_floppies_are_the_ones_made_here() {
     let bytes = serialized();
     let folder = cut(&bytes);
     let half = pages(2);
-    let files = [
+    let office = [
         part("Memo", &TEXT, 0, &pages(1), 1, 300),
         part("Big", &SERIALIZED, 0, &folder, folder.len() as u32, bytes.len() as u32),
         part("Split", &BINARY, 0, &half[..1], 5, 512),
         part("Split", &BINARY, 1, &half[1..], 2, 1000),
     ];
-    let made = imd(&floppy(FIVE_INCH, &files), None);
-    if std::env::var_os("OFFICE").is_some() {
-        std::fs::write(concat!(env!("CARGO_MANIFEST_DIR"), "/src/floppy/office.imd"), &made).unwrap();
+    let lisp = [
+        part("<XAVIER>FTP.BOOT;3", &BINARY, 0, &pages(1), 1, 400),
+        part("<Xavier>Sources>Sort.run;1", &BINARY, 0, &pages(1), 1, 500),
+        part("Peek.run;1", &TEXT, 0, &pages(1), 1, 300),
+        part("Peek.run;2", &TEXT, 0, &pages(1), 1, 301),
+        part("<XAVIER>Big.sources;4", &BINARY, 0, &half[..1], 5, 512),
+        part("<XAVIER>Big.sources;4", &BINARY, 1, &half[1..], 2, 1000),
+    ];
+    for (name, floppy, kept) in [
+        ("office.imd", floppy(FIVE_INCH, &office), include_bytes!("office.imd").as_slice()),
+        ("lisp.imd", floppy(FIVE_INCH, &lisp), include_bytes!("lisp.imd")),
+        ("star.imd", star_floppy(FIVE_INCH, &bytes, 2), include_bytes!("star.imd")),
+    ] {
+        let made = imd(&floppy, None);
+        if std::env::var_os("OFFICE").is_some() {
+            std::fs::write(format!("{}/src/floppy/{name}", env!("CARGO_MANIFEST_DIR")), &made).unwrap();
+            continue;
+        }
+        assert!(made == kept, "{name}");
     }
-    assert!(made == include_bytes!("office.imd"));
 }
 
 fn named(f: &Floppy) -> Vec<&Parts> {
@@ -339,6 +380,11 @@ fn an_incomplete_file_is_kept_with_its_pages_as_they_are_and_read_back_the_same(
 /// The bytes of a serialized file (Filing, version 2): a folder with a
 /// document in it.
 pub(crate) fn serialized() -> Vec<u8> {
+    serialized_with(&[5; 1501])
+}
+
+/// The same, of an odd number of bytes in the document.
+fn serialized_with(letter: &[u8]) -> Vec<u8> {
     use crate::xns::filing::attributes::{self as fa, Attribute};
     use crate::xns::filing::serial::write_stream;
     let mut w = crate::xns::courier::Writer::default();
@@ -357,7 +403,7 @@ pub(crate) fn serialized() -> Vec<u8> {
     };
     w.long(2);
     file(&mut w, b"Big", 4353, true, b"", false, 1);
-    file(&mut w, b"Letter", 4353, false, &[5; 1501], true, 0);
+    file(&mut w, b"Letter", 4353, false, letter, true, 0);
     w.done()
 }
 
@@ -390,4 +436,71 @@ fn a_file_of_xdes_keeps_the_type_it_has_on_the_floppy() {
     let mut p = part("Install.script", &TEXT, 0, &pages(1), 1, 512);
     p.file.file_type = 0xffff;
     assert_eq!(p.item().unwrap().unwrap().file_type, 0xffff);
+}
+
+#[test]
+fn what_star_copied_to_a_floppy_opens_as_the_folder_it_was_from_every_kind_of_image() {
+    // Long enough to lie where the initial microcode does on others.
+    let bytes = serialized_with(&[5; 90_001]);
+    for geometry in [EIGHT_INCH, FIVE_INCH, THREE_INCH] {
+        let s = star_floppy(geometry, &bytes, 2);
+        for (kind, image) in [("raw", raw(&s)), ("imd", imd(&s, None)), ("dmk", dmk(&s))] {
+            let f = open(&image).unwrap();
+            assert_eq!((f.label.as_str(), f.files.len()), ("Samples", 1), "{geometry:?} {kind}: the root file is not shown");
+            let object = named(&f)[0];
+            assert_eq!(object.whole().as_deref(), Some(bytes.as_slice()), "{geometry:?} {kind}: nothing after it");
+            assert_eq!((object.file.name.as_slice(), object.file.file_type, object.file.created, object.written), (b"Big".as_slice(), 4353, CREATED, 0), "{geometry:?} {kind}");
+            assert_eq!(object.children()[0].item().unwrap().unwrap().data, [5; 90_001]);
+        }
+    }
+}
+
+#[test]
+fn a_page_missing_from_a_star_floppy_leaves_its_object_incomplete_until_another_copy_gives_it() {
+    let bytes = serialized_with(&pages(18).concat()[..9001]);
+    let s = star_floppy(FIVE_INCH, &bytes, 2);
+    let sixth = s.iter().filter(|x| x.0 > 0 && x.3.iter().any(|b| *b != 0)).nth(6).map(|x| (x.0, x.1, x.2));
+    let (hurt, good) = (open(&imd(&s, sixth)).unwrap(), open(&raw(&s)).unwrap());
+    let mut object = named(&hurt)[0].clone();
+    assert_eq!(object.item(), None);
+    object.add(named(&good)[0].clone()).unwrap();
+    assert_eq!(object.whole().as_deref(), Some(bytes.as_slice()));
+}
+
+#[test]
+fn a_star_floppy_of_another_version_is_shown_as_the_files_it_has() {
+    let f = open(&raw(&star_floppy(FIVE_INCH, &serialized(), 3))).unwrap();
+    assert_eq!(named(&f).len(), 0);
+    assert_eq!(f.files.len(), 2);
+}
+
+#[test]
+fn a_name_on_a_floppy_gives_the_folders_and_the_version_of_its_file() {
+    let of = |name: &str, client: &[u16]| {
+        let p = part(name, client, 0, &[], 0, 0);
+        let at = p.file.place();
+        (at.folders.iter().map(|f| String::from_utf8_lossy(f).into_owned()).collect::<Vec<_>>().join("/"), String::from_utf8_lossy(at.name).into_owned(), at.version)
+    };
+    for (name, folders, file, version) in [
+        ("peek.run;1", "", "peek.run", Some(1)),
+        ("<XAVIER>FTP.BOOT;12", "XAVIER", "FTP.BOOT", Some(12)),
+        ("<Lisp>Library>Fonts>Classic", "Lisp/Library/Fonts", "Classic", None),
+        ("Fonts>Classic", "Fonts", "Classic", None),
+        ("Memo;65534", "", "Memo", Some(65534)),
+        // None of these is a version or a path.
+        ("Memo;0", "", "Memo;0", None),
+        ("Memo;65535", "", "Memo;65535", None),
+        ("Memo;01", "", "Memo;01", None),
+        ("Memo;*", "", "Memo;*", None),
+        (";1", "", ";1", None),
+        ("<XAVIER>", "", "<XAVIER>", None),
+        ("<>Memo", "", "<>Memo", None),
+        ("a>>b", "", "a>>b", None),
+        ("12/19 Notes", "", "12/19 Notes", None),
+    ] {
+        assert_eq!(of(name, &BINARY), (folders.into(), file.into(), version), "{name}");
+    }
+    // A name ViewPoint or Star gave is a title.
+    assert_eq!(of("Before > After;2", &SERIALIZED), (String::new(), "Before > After;2".into(), None));
+    assert_eq!(part("<A>Memo;2", &TEXT, 0, &pages(1), 1, 9).item().unwrap().unwrap().name, b"Memo");
 }

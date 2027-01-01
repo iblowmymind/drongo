@@ -61,6 +61,13 @@ ViewPoint 2.0 sets to a drawer (130p26463, 130p26509, and 130p26480 with
 types, creation dates and application attributes identical. GVWin sets Modified
 to the time of the copy; the file manager keeps the floppy's.
 
+Star 5.2 and the file manager copied the Star OS 5.0 floppy Help and Training #1
+(130S04204), one Star wrote with Copy to Floppy, to a drawer: 31 files and
+folders, the same but for one count of Star's own on the top folder, which Star
+raises by one. The file manager also opened a document that Star 5.2 copied to a
+floppy. All nine help, training and sample floppies of Star OS 5.0 are read
+whole, 802 files and folders.
+
 **Large files.** GVX 2.3.3 (a0cb9c8) and GVWin 2.2 (6799705) each copied an
 80 MB file from a drawer to the workspace and back, unchanged. GVX mailed that
 file to itself, and the copy taken from the mail was the same too (6799705). GVWin 2.2 can't

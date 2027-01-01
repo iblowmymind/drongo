@@ -697,13 +697,21 @@ fn either_file_applies_alone_its_bad_lines_are_reported_and_one_that_is_not_an_a
 /// Letter in it, and the file Split in two parts, as if from two floppies.
 const OFFICE: &[u8] = include_bytes!("../../../../../src/floppy/office.imd");
 
-/// A server, and a folder of this computer with the floppy and an empty
+/// Made there too: FTP.BOOT;3 and Big.sources;4, in two parts, in the folder
+/// XAVIER, Sort.run;1 in the folder Sources there, Peek.run;1 and ;2; and the
+/// folder Big as Star copies it to a floppy.
+const LISP: &[u8] = include_bytes!("../../../../../src/floppy/lisp.imd");
+const STAR: &[u8] = include_bytes!("../../../../../src/floppy/star.imd");
+
+/// A server, and a folder of this computer with the floppies and an empty
 /// folder Out.
 fn with_floppy(tag: &str) -> (Live, PathBuf) {
     let root = std::env::temp_dir().join(format!("browse-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("Out")).unwrap();
-    std::fs::write(root.join("office.imd"), OFFICE).unwrap();
+    for (name, image) in [("office.imd", OFFICE), ("lisp.imd", LISP), ("star.imd", STAR)] {
+        std::fs::write(root.join(name), image).unwrap();
+    }
     (Live::new(&format!("browse-{tag}")), root)
 }
 
@@ -823,6 +831,61 @@ fn a_file_from_several_floppies_is_put_together_on_either_side() {
     let row = live.st.visible(Side::Left).remove(0);
     live.call("fs.file.delete", server_params(VOLUME, &["IO".into()], &row));
     assert_eq!(live.call("fs.browse", json!({"volume": VOLUME, "path": "IO", "incomplete": true})), json!([]));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+impl Live {
+    /// Open a floppy of `root` in the left pane.
+    fn insert(&mut self, root: &Path, image: &str) {
+        self.st.left.go(Place::Floppy { image: floppy::Image::Host(root.join(image)), path: Vec::new() });
+        self.run("the floppy", |l| !l.st.visible(Side::Left).is_empty());
+    }
+}
+
+#[test]
+fn a_floppys_file_names_give_their_folders_and_versions() {
+    let (mut live, root) = with_floppy("floppy-names");
+    live.insert(&root, "lisp.imd");
+    let rows = |l: &Live| l.st.visible(Side::Left).iter().map(|i| (i.shown_name(), i.folder, i.version)).collect::<Vec<_>>();
+    assert_eq!(rows(&live), [("XAVIER".into(), true, None), ("Germ".into(), false, None), ("Peek.run".into(), false, Some(1)), ("Peek.run".into(), false, Some(2))]);
+    live.open("XAVIER");
+    assert_eq!(rows(&live), [("Sources".into(), true, None), ("Big.sources [0..0]".into(), false, Some(4)), ("Big.sources [1..1]".into(), false, Some(4)), ("FTP.BOOT".into(), false, Some(3))]);
+    live.open("Sources");
+    assert_eq!(rows(&live), [("Sort.run".into(), false, Some(1))]);
+
+    // To a volume, where a folder there already takes the files.
+    let io = Place::on_server(VOLUME, "IO");
+    live.call("fs.folder.add", json!({"volume": VOLUME, "path": "IO", "name": "Xavier"}));
+    live.st.left.go_up();
+    live.st.left.go_up();
+    live.copy_one("XAVIER", &io, &["Xavier"]);
+    live.copy_one("Peek.run!2", &io, &["Xavier", "Peek.run"]);
+    let mut stored: Vec<_> = live.tree("IO").into_iter().map(|f| (f.path, f.version, f.size)).collect();
+    stored.sort();
+    assert_eq!(stored, [("Peek.run".to_string(), Some(2), Some(301)), ("Xavier>Big.sources".into(), Some(4), Some(1000)), ("Xavier>FTP.BOOT".into(), Some(3), Some(400)), ("Xavier>Sources>Sort.run".into(), Some(1), Some(500))]);
+
+    // To this computer, twice: the second copy goes in the same folder.
+    let out = root.join("Out");
+    live.copy_one("XAVIER", &Place::Host(out.clone()), &["XAVIER"]);
+    live.copy_one("XAVIER", &Place::Host(out.clone()), &["XAVIER"]);
+    let mut made: Vec<String> = std::fs::read_dir(out.join("XAVIER")).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
+    made.sort();
+    assert_eq!(made, ["Big (1).sources", "Big.sources", "FTP (1).BOOT", "FTP.BOOT", "Sources"]);
+    assert_eq!(std::fs::read(out.join("XAVIER/Big.sources")).unwrap().len(), 1000);
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn what_star_copied_to_a_floppy_is_a_folder_that_is_copied_like_any_other() {
+    let (mut live, root) = with_floppy("floppy-star");
+    live.insert(&root, "star.imd");
+    assert_eq!(live.names(Side::Left), ["Big"]);
+    assert_eq!(live.st.visible(Side::Left)[0].modified, None, "Star doesn't say");
+    live.copy_one("Big", &Place::on_server(VOLUME, "IO"), &["Big"]);
+    live.open("Big");
+    assert_eq!(live.names(Side::Left), ["Letter"]);
+    let letter = live.tree("IO").into_iter().next().unwrap();
+    assert_eq!((letter.path.as_str(), letter.file_type, letter.size), ("Big>Letter", Some(4353), Some(1501)));
     std::fs::remove_dir_all(&root).unwrap();
 }
 

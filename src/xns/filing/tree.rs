@@ -291,12 +291,18 @@ pub fn name_of_host(host: &str) -> Vec<u8> {
 /// Drongo makes has its version in its name, the first too, so a Xerox
 /// name `Memo!3` is `Memo!3!1` and is never misread.
 pub fn split_version(host: &str) -> (&str, Option<u16>) {
-    match host.rsplit_once('!') {
-        Some((name, v)) if !name.is_empty() && v.starts_with(|c| matches!(c, '1'..='9')) && v.bytes().all(|b| b.is_ascii_digit()) => match v.parse() {
-            Ok(v @ 1..=65534) => (name, Some(v)),
-            Ok(_) | Err(_) => (host, None),
-        },
-        Some(_) | None => (host, None),
+    let (name, version) = split_version_at(b'!', host.as_bytes());
+    (&host[..name.len()], version)
+}
+
+/// The same for a name whose version stands after another `mark`: Lisp and
+/// Smalltalk write `Memo;3`.
+pub fn split_version_at(mark: u8, name: &[u8]) -> (&[u8], Option<u16>) {
+    let Some(at) = name.iter().rposition(|b| *b == mark).filter(|at| *at > 0) else { return (name, None) };
+    let digits = str::from_utf8(&name[at + 1..]).ok().filter(|v| v.starts_with(|c| matches!(c, '1'..='9')) && v.bytes().all(|b| b.is_ascii_digit()));
+    match digits.and_then(|v| v.parse().ok()) {
+        Some(v @ 1..=65534) => (&name[..at], Some(v)),
+        Some(_) | None => (name, None),
     }
 }
 
