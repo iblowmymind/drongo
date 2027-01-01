@@ -1,5 +1,6 @@
 //! A document's text: one stream of characters and marks in which every
 //! block has its beginning, with the styles the characters refer to.
+use super::direction::Direction;
 use super::layout::SPACE;
 use super::xchar::Run;
 use super::zone::{Ref, Zone};
@@ -59,6 +60,7 @@ pub(super) struct Paragraph {
     pub right: i32,
     pub alignment: Alignment,
     pub justified: bool,
+    pub direction: Direction,
     pub language: Language,
     /// Words may be divided at the end of a line.
     pub hyphenated: bool,
@@ -109,6 +111,7 @@ impl Paragraph {
                 _ => Alignment::Left,
             },
             justified: behavior & 4 != 0,
+            direction: if behavior & 0x20 != 0 { Direction::Left } else { Direction::Right },
             hyphenated: behavior & 2 != 0,
             language: match byte(14) {
                 0 => Language::English,

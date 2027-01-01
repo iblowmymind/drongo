@@ -24,7 +24,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
-| Document: text, styles, page layout | S R D P | M | S M | S M | S M | S M | S M R D P | S | S M | S M |
+| Document: text, styles, page layout | S R D P | M | S M R D P | S M R D P | S M | S M | S M R D P | S | S M | S M R D P |
 | Record file (Records, List Manager, List) | S | - | S M | S R D | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
@@ -50,11 +50,11 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Database Access tables | - | - | - | - | - | S | S | - | - | S |
 | Highlight and full color | - | - | - | S | S | S | S R | S | S | S |
 | **Languages** | | | | | | | | | | |
-| Japanese | n | - | S | - | S | S | (S) | S | - | S |
+| Japanese | n | - | S | - | S | S | (S) R D | S | - | S |
 | Chinese | n | - | S | - | S | S | (S) | - | - | S |
 | Vertical writing | - | - | - | - | S | S | (S) | S | S | S |
 | Gaiji (characters made by the user) | - | - | - | - | - | - | - | S | - | - |
-| Arabic, Hebrew | - | - | S | - | S | S | (S) | - | S | S |
+| Arabic, Hebrew | - | - | S | - | S | S | (S) R | - | S | S |
 | European, Extended Latin and Cyrillic text | n | - | S | - | S | S | (S) | - | S | S |
 | Hyphenation of each language | S | - | S M | S | S | S | (S) R | S | S | S |
 
@@ -92,10 +92,15 @@ GVWin 2.2 without the document's structure, pixel by pixel and with colors; the 
 | Fills | colored grays, and textures over them, in every shape | 0 of 484,704 |
 | Lines 2 | 144 slanted solid lines | 0 of 484,704 |
 | Lines 3 | slanted dashed, dotted, broken and double lines | 0 of 484,704 |
+| Japanese, 2 pages | kana, kanji and English in Classic and Modern, every alignment and justified | 0 of 969,408 |
+| Hebrew, 2 pages | words, numbers, brackets and English among each other, both directions | 0 of 969,408 |
+| Arabic, 2 pages | joined letters, numbers and English among each other, both directions | 0 of 969,408 |
+| Right to left, 3 pages | tabs, every alignment and justified, Arabic and Hebrew with English | 0 of 1,454,112 |
+| Arabic with vowel signs | signs over and under letters, in Classic and Modern | 2,325 of 484,704 |
 
 The pages from Text 1 on are test documents made for this check. `documents/src/tests/shapes.txt` keeps the workstation's own pixels of 15 of these shapes, and a test compares ours with them.
 
-Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. In illustrations: wavy lines and bitmaps are missing, and slanted wide lines still differ by a few pixels. Not done yet: buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, and every other row of the table.
+Drawn from the editor's code but not yet seen beside the real screen: divided columns, dashed, dotted, broken and double lines, captions on the other sides, text frames. In illustrations: wavy lines and bitmaps are missing, and slanted wide lines still differ by a few pixels. Not done yet: buttons, revision marks, the paragraph tab, accents over letters that have no accented character of their own (a few pixels off), hyphenation of languages other than US English, the place of Arabic vowel signs (they stand in the middle of their letter, GVWin moves some by a few pixels), Japanese, Arabic and Hebrew on paper, and every other row of the table.
 
 ## The sample documents that ship with the software
 

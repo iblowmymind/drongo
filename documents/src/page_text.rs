@@ -1,5 +1,6 @@
 //! What a page of a document says, to find, select and copy.
 use super::accent::parts;
+use super::arabic;
 use super::equation::{older_glyph, Piece, Unit};
 use super::layout::{shown, Layout, Marked, Placed, Role};
 use super::place::{Block, Item, Placing};
@@ -12,20 +13,62 @@ use unicode_normalization::UnicodeNormalization;
 /// The Unicode character of one that is no accent. One that Unicode has not
 /// is a replacement character, so that a copy shows something is missing.
 fn spelled(code: u16) -> char {
-    match shown(code) {
+    match arabic::letter(shown(code)) {
         0x213E | 0xEE2D => '-',
         code => unicode::character(code).unwrap_or(char::REPLACEMENT_CHARACTER),
     }
 }
 
+/// Which way characters that touch go on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Way {
+    Right,
+    Left,
+}
+
 /// Characters that follow one another without a tab, as far as they are
-/// inside `clip`.
-fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Option<Line> {
+/// inside `clip`. Where Arabic or Hebrew meets other text a line is divided.
+fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Vec<Line> {
     let inside = |c: &&Placed<'_>| c.x < clip.x + clip.width && c.x + c.width > clip.x;
     let kept: Vec<_> = characters.iter().filter(|c| !matches!(c.role, Role::Dot | Role::Link)).filter(inside).collect();
-    let first = kept.iter().position(|c| c.role != Role::Pad)?;
-    let kept = &kept[first..=kept.iter().rposition(|c| c.role != Role::Pad)?];
-    let begin = kept[0].x;
+    let is_text = |c: &&Placed<'_>| c.role != Role::Pad;
+    let (Some(first), Some(last)) = (kept.iter().position(is_text), kept.iter().rposition(is_text)) else { return Vec::new() };
+    let mut rest = &kept[first..=last];
+    if rest.windows(2).all(|pair| pair[0].x <= pair[1].x) {
+        return one_way(rest, Way::Right, baseline).into_iter().collect();
+    }
+    let mut lines = Vec::new();
+    while !rest.is_empty() {
+        let (mut way, mut len, mut last) = (None, 1, rest[0]);
+        for c in &rest[1..] {
+            if !arabic::is_sign(c.code) {
+                let now = if (c.x + c.width - last.x).abs() <= 1 {
+                    Way::Left
+                } else if (last.x + last.width - c.x).abs() <= 1 {
+                    Way::Right
+                } else {
+                    break;
+                };
+                if *way.get_or_insert(now) != now {
+                    break;
+                }
+                last = c;
+            }
+            len += 1;
+        }
+        let (these, others) = rest.split_at(len);
+        lines.extend(one_way(these, way.unwrap_or(Way::Right), baseline));
+        rest = others;
+    }
+    lines
+}
+
+fn one_way(kept: &[&Placed<'_>], way: Way, baseline: i32) -> Option<Line> {
+    let edges = |c: &Placed<'_>| match way {
+        Way::Right => [c.x, c.x + c.width],
+        Way::Left => [c.x + c.width, c.x],
+    };
+    let begin = edges(kept.first()?)[0];
     let (mut text, mut ends, mut accents) = (String::new(), Vec::new(), Vec::new());
     for c in kept {
         if let Some(accent) = unicode::accent(c.code) {
@@ -38,7 +81,9 @@ fn part(characters: &[Placed<'_>], baseline: i32, clip: Area) -> Option<Line> {
         };
         for one in std::iter::once(spelled(c.code)).chain(accents.drain(..).rev()).chain(own.into_iter().rev()).nfc() {
             text.push(one);
-            ends.push((c.x + c.width - begin) as f32);
+            // A sign takes no room behind its letter.
+            let end = if arabic::is_sign(c.code) { ends.last().copied().unwrap_or(0.0) } else { (edges(c)[1] - begin) as f32 };
+            ends.push(end);
         }
     }
     let size = kept.iter().map(|c| c.style.face.size).max()?;
@@ -52,7 +97,7 @@ fn block(layout: &Layout<'_>, block: &Block, clip: Area, lines: &mut Vec<Line>) 
         // What shows less than its lower third is taken for hidden.
         let middle = line.baseline - height / 3;
         if (clip.y..clip.y + clip.height).contains(&middle) && line.rows.contains(&middle) {
-            lines.extend(line.characters.split(|c| matches!(c.role, Role::Tab { .. })).filter_map(|c| part(c, line.baseline, clip)));
+            lines.extend(line.characters.split(|c| matches!(c.role, Role::Tab { .. })).flat_map(|c| part(c, line.baseline, clip)));
         }
     }
     Ok(())
@@ -143,6 +188,27 @@ mod tests {
 
     fn texts(document: &[u8]) -> Vec<String> {
         said(document).into_iter().map(|line| line.2).collect()
+    }
+
+    #[test]
+    fn hebrew_and_arabic_are_told_in_the_order_they_are_read() {
+        let lines = |text, look| Document::open(&made::document(text, look, 1)).unwrap().text(0, &Resources::default()).unwrap();
+        let [before, hebrew, after] = &lines("|a \u{5D0}\u{5D1} b", made::LEFT)[..] else { panic!() };
+        assert_eq!([&before.text, &hebrew.text, &after.text], ["a ", "\u{5D0}\u{5D1}", " b"]);
+        // It begins where it ends, and goes back to where the text before it ends.
+        assert_eq!(hebrew.at.0 + hebrew.ends[1], before.at.0 + before.ends[1]);
+        assert_eq!(hebrew.at.0, after.at.0);
+        // Joined letters are told as the letters, signs with them.
+        let arabic = "\u{643}\u{64E}\u{62A}\u{628}";
+        assert_eq!(texts(&made::document(&format!("|{arabic}"), made::FROM_THE_RIGHT, 1)), [arabic]);
+    }
+
+    #[test]
+    fn a_full_line_of_japanese_is_spread_between_its_characters() {
+        let text = format!("|{}", "\u{3042}".repeat(20));
+        let ends = |look| Document::open(&made::document(&text, look, 1)).unwrap().text(0, &Resources::default()).unwrap()[0].ends.clone();
+        let (left, justified) = (ends(made::LEFT), ends(made::JUSTIFIED));
+        assert_eq!((left.len(), left.last(), justified.len(), justified.last()), (14, Some(&98.0), 14, Some(&100.0)));
     }
 
     #[test]

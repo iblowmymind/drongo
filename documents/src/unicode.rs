@@ -74,6 +74,10 @@ pub fn character(code: u16) -> Option<char> {
     match code {
         0xA4 => return Some('$'),
         0xF121..=0xF1FF => return ligature(code),
+        // Arabic and Hebrew, whose sets follow the same order.
+        0xE02C | 0xE03B | 0xE03F | 0xE041..=0xE05A | 0xE060..=0xE072 => return char::from_u32(u32::from(code) - 0xE000 + 0x5E0),
+        0xE030..=0xE039 => return char::from_u32(u32::from(code) - 0xE030 + 0x660),
+        0xE140..=0xE15A => return char::from_u32(u32::from(code) - 0xE140 + 0x5D0),
         // The punctuation, kana and kanji of the Japanese standard.
         0x2121..=0x227E | 0x2421..=0x257E | 0x3021..=0x737E => {
             let euc = code.to_be_bytes().map(|b| b | 0x80);

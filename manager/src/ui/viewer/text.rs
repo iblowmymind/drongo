@@ -57,6 +57,11 @@ impl Line {
         self.ends.len()
     }
 
+    /// 1, or -1 for Arabic and Hebrew, which go against the line.
+    fn way(&self) -> f32 {
+        self.ends.last().map_or(1., |end| 1_f32.copysign(*end))
+    }
+
     /// A point of the page: how far along the line it is, and how far above.
     fn place(&self, p: Pos2) -> (f32, f32) {
         let (d, t) = (p - Pos2::from(self.at), self.toward());
@@ -68,28 +73,44 @@ impl Line {
         let (along, above) = self.place(p);
         let out = |v: f32, least: f32, most: f32| (least - v).max(v - most).max(0.);
         // Beside a line is nearer than above or below it.
-        out(along, 0., self.begins(self.len())) + 4. * out(above, -BELOW * self.size, ABOVE * self.size)
+        let end = self.begins(self.len());
+        out(along, end.min(0.), end.max(0.)) + 4. * out(above, -BELOW * self.size, ABOVE * self.size)
     }
 
     /// The place between two characters nearest a point.
     fn nearest(&self, p: Pos2) -> usize {
         let (along, _) = self.place(p);
-        (0..self.len()).take_while(|i| (self.begins(*i) + self.begins(i + 1)) / 2. <= along).count()
+        let way = self.way();
+        (0..self.len()).take_while(|i| way * (self.begins(*i) + self.begins(i + 1)) / 2. <= way * along).count()
     }
 
     /// The corners around the characters from `a` to `b`.
     fn around(&self, a: usize, b: usize) -> [Pos2; 4] {
         let t = self.toward();
         let up = vec2(t.y, -t.x) * self.size;
+        let (a, b) = if self.way() < 0. { (b, a) } else { (a, b) };
         let on = |at: usize| Pos2::from(self.at) + t * self.begins(at);
         [on(a) + up * ABOVE, on(b) + up * ABOVE, on(b) - up * BELOW, on(a) - up * BELOW]
     }
 
-    /// Whether `next` stands further along the same baseline, as the next
-    /// column of a table does.
-    fn is_followed_by(&self, next: &Line) -> bool {
+    /// What a copy has between this and `next`: a tab if that stands further
+    /// along the same baseline, as the next column of a table does.
+    fn between(&self, next: &Line) -> Option<char> {
+        /// Text that turns is as near to what comes before it.
+        const NEAR: f32 = 1.5;
         let (along, above) = self.place(next.at.into());
-        self.toward == next.toward && above.abs() < 0.3 * self.size && along >= self.begins(self.len())
+        if self.toward != next.toward || above.abs() >= 0.3 * self.size {
+            return Some('\n');
+        }
+        let (end, next_end) = (self.begins(self.len()), along + next.begins(next.len()));
+        let ahead = along.min(next_end) - end.max(0.);
+        let behind = end.min(0.) - along.max(next_end);
+        let turns = self.way() < 0. || next.way() < 0.;
+        match () {
+            () if turns && ahead.max(behind).abs() <= NEAR => None,
+            () if ahead >= 0. || turns && behind >= 0. => Some('\t'),
+            () => Some('\n'),
+        }
     }
 }
 
@@ -133,7 +154,8 @@ impl Page {
                     page.push(c, (n, at));
                 }
             }
-            if !goes_on(n) {
+            let turns = lines.get(n + 1).is_some_and(|next| l.between(next).is_none());
+            if !goes_on(n) && !turns {
                 page.push(' ', (n, l.len()));
             }
         }
@@ -247,7 +269,7 @@ impl Words {
         let l = self.line(spot)?;
         let chars: Vec<char> = l.text.chars().collect();
         let (along, _) = l.place(p);
-        let on = (0..l.len()).position(|i| along < l.begins(i + 1)).unwrap_or(l.len().checked_sub(1)?);
+        let on = (0..l.len()).position(|i| l.way() * along < l.way() * l.begins(i + 1)).unwrap_or(l.len().checked_sub(1)?);
         let kind = |i: usize| chars.get(i).map(|c| (c.is_alphanumeric(), *c == ' '));
         let from = (0..on).rev().take_while(|i| kind(*i) == kind(on)).last().unwrap_or(on);
         let to = (on..chars.len()).take_while(|i| kind(*i) == kind(on)).last().unwrap_or(on) + 1;
@@ -291,7 +313,7 @@ impl Words {
         let mut before: Option<(usize, &Line)> = None;
         for (page, l, a, b) in self.parts(s) {
             if let Some((p, last)) = before {
-                out.push(if p == page && last.is_followed_by(l) { '\t' } else { '\n' });
+                out.extend(if p == page { last.between(l) } else { Some('\n') });
             }
             out.extend(l.text.chars().skip(a).take(b - a));
             before = Some((page, l));
@@ -679,6 +701,18 @@ mod tests {
         assert_eq!(f.found(), [Span { from: spot(0, 0, 6), to: spot(0, 2, 13) }]);
         f.look("  ", &w, true, 0);
         assert!(f.found().is_empty() && f.step(true).is_none());
+    }
+
+    #[test]
+    fn hebrew_is_selected_from_right_to_left_and_copied_with_the_text_it_stands_in() {
+        // "ab " and then two letters that end where it ends.
+        let hebrew = Line { ends: vec![-10., -20.], ..line("\u{5D0}\u{5D1}", 100., 100.) };
+        let mut w = Words::default();
+        w.add(vec![vec![line("ab ", 50., 100.), hebrew]]);
+        assert_eq!(w.nearest(0, pos2(97., 98.)), Some(spot(0, 1, 0)));
+        assert_eq!(w.nearest(0, pos2(83., 98.)), Some(spot(0, 1, 2)));
+        assert_eq!(w.marks(Span { from: spot(0, 1, 0), to: spot(0, 1, 1) }, 0)[0][0].x, 90.);
+        assert_eq!(w.copied(w.all().unwrap()), "ab \u{5D0}\u{5D1}");
     }
 
     #[test]

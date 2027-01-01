@@ -12,15 +12,23 @@ pub(crate) mod made {
     /// tab, `#` for the page number, `^` for a tilde accent, `>` for a
     /// paragraph tab and `;` for a new line.
     fn text(s: &str) -> Vec<u8> {
-        s.bytes().map(|b| match b {
-            b'|' => 0x1D,
-            b'/' => 0x09,
-            b'#' => 0x87,
-            b'^' => 0xC4,
-            b'>' => 0x89,
-            b';' => 0x0D,
-            other => other,
+        s.chars().flat_map(|c| match c {
+            '|' => vec![0x1D],
+            '/' => vec![0x09],
+            '#' => vec![0x87],
+            '^' => vec![0xC4],
+            '>' => vec![0x89],
+            ';' => vec![0x0D],
+            // One letter of another set.
+            '\u{5D0}'..='\u{5EA}' => other_set(0xE1, 0x40, c, '\u{5D0}'),
+            '\u{621}'..='\u{652}' => other_set(0xE0, 0x41, c, '\u{621}'),
+            '\u{3041}'..='\u{3093}' => other_set(0x24, 0x21, c, '\u{3041}'),
+            other => vec![other as u8],
         }).collect()
+    }
+
+    fn other_set(set: u8, first: u8, c: char, like: char) -> Vec<u8> {
+        vec![0xFF, set, first + (c as u32 - like as u32) as u8, 0xFF, 0]
     }
 
     fn long(at: usize) -> [u16; 2] {
@@ -34,6 +42,7 @@ pub(crate) mod made {
     pub const JUSTIFIED: u8 = 4;
     pub const CENTERED: u8 = 8;
     pub const AT_THE_RIGHT: u8 = 16;
+    pub const FROM_THE_RIGHT: u8 = 32;
 
     /// A description of a 10 point face of a family with serifs.
     pub const fn face(family: u16) -> [u16; 4] {

@@ -2,14 +2,16 @@
 //! as the workstation does: whether a character still fits is decided by
 //! its width on paper, where it stands by its width on the screen.
 use super::accent::{self, Both, Letter, Places};
+use super::arabic;
 use super::breaks;
+use super::direction::{self, Direction, Order, State};
 use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Break, Holder};
 use super::stroke::Area;
 use super::{DocumentError, Face, Lexicon, Resources, Result, Size};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub(super) const SPACE: u16 = 0x20;
 const HYPHEN: u16 = 0x2D;
@@ -243,12 +245,13 @@ pub(super) fn missing(style: &Style) -> i32 {
     i32::from(style.face.size) / 2 + 2
 }
 
-/// Whether Star's screen spreads a character of a full line as it does a
+/// Whether a full line is spread at a character as it is at a
 /// space: one of the sets that Japanese is written in.
 fn spread(code: u16) -> bool {
     match (code >> 8, code & 0xFF) {
         (0x21, code) => matches!(code, 33..=60 | 86..=89),
         (0x24 | 0x25 | 0x74 | 0x30..=0xDF, code) => code < 0xFF,
+        (0xE3, code) => code == 0xA1,
         _ => false,
     }
 }
@@ -329,6 +332,8 @@ impl<'a> Layout<'a> {
             lines.push(self.empty(block, paragraph, y, None, End::Ended));
             y += paragraph.line_height + paragraph.after;
         }
+        let codes: Vec<u16> = text.iter().map(|c| c.code).collect();
+        let mut state = State::new(text.get(at).map(|c| self.paragraph(c)).transpose()?.map_or(Direction::Right, |paragraph| paragraph.direction));
         while at < text.len() && lines.len() < block.lines {
             let paragraph = self.paragraph(&text[at])?;
             let first = text[at].code == NEW_PARAGRAPH;
@@ -400,6 +405,13 @@ impl<'a> Layout<'a> {
             }
             self.align(&mut line, paragraph, limits.right, end);
             let dots = self.dots(&line);
+            if first {
+                state = State::new(paragraph.direction);
+            }
+            if let Some(order) = direction::order(&codes, at..next, line.last().and_then(|c| c.at).map_or(next, |last| last + 1), paragraph.direction, state) {
+                Self::arrange(&mut line, &order, paragraph.alignment);
+                state = order.state;
+            }
             line.extend(dots);
             let top = y;
             if first {
@@ -532,6 +544,30 @@ impl<'a> Layout<'a> {
         }
     }
 
+    /// Puts a line's characters in the order they are shown in.
+    fn arrange(line: &mut [Placed<'a>], order: &Order, alignment: Alignment) {
+        let Some(mut x) = line.first().map(|c| c.x) else { return };
+        let rank: HashMap<usize, usize> = order.shown.iter().enumerate().map(|(rank, &at)| (at, rank)).collect();
+        let mut places: Vec<usize> = (0..line.len()).collect();
+        // What the line added goes with the character before it.
+        places.sort_by_key(|&i| line[..=i].iter().rev().find_map(|c| rank.get(&c.at?)));
+        // At the left margin GVWin leaves a pixel free before text that turns back.
+        let turned = if alignment == Alignment::Left { &order.shown[..order.turned] } else { &[] };
+        for &i in &places {
+            line[i].x = x + i32::from(line[i].at.is_some_and(|at| turned.contains(&at)));
+            x += line[i].width;
+        }
+        // Vowel signs stand in the middle of their letter, which is to their right.
+        let mut letter = 0;
+        for i in places.into_iter().rev() {
+            if arabic::is_sign(line[i].code) {
+                line[i].x += (letter - line[i].glyph.map_or(0, |g| g.width)) / 2;
+            } else {
+                letter = line[i].width;
+            }
+        }
+    }
+
     /// The dots in a line's tabs. They stand in cells counted from the
     /// block's edge, and leave one empty next to the text on both sides.
     fn dots(&self, line: &[Placed<'a>]) -> Vec<Placed<'a>> {
@@ -603,6 +639,10 @@ impl<'a> Layout<'a> {
                 Item::Block | Item::End | Item::Mark(..) => {}
             }
             marked = if let Item::Mark(mark, _) = item { Some(mark) } else { None };
+        }
+        let codes: Vec<u16> = characters.iter().map(|c| c.code).collect();
+        for (c, code) in characters.iter_mut().zip(arabic::joined(&codes)) {
+            c.code = code;
         }
         self.joined(&characters)
     }
@@ -711,7 +751,10 @@ impl<'a> Layout<'a> {
         let limit = self.micas(right);
         let left = column + paragraph.left;
         let mut line: Vec<Placed<'a>> = Vec::new();
-        let mut now = Along { mica: self.micas(left), pixel: left };
+        // A line that begins at the right margin has its tabs count from a pixel
+        // behind it.
+        let begins_right = paragraph.direction == Direction::Left && paragraph.alignment == Alignment::Right;
+        let mut now = Along { mica: self.micas(left), pixel: left - i32::from(begins_right) };
         if let Some(hung) = hung.filter(|h| h.mica > now.mica) {
             now = hung;
         }
@@ -742,9 +785,10 @@ impl<'a> Layout<'a> {
                     if !line.last().is_some_and(|c| matches!(c.role, Role::Tab { .. })) {
                         reached = now;
                     }
-                    // Where the whole line moves, a tab is as wide as its mark.
+                    // Where the whole line moves from where it begins, a tab is as
+                    // wide as its mark.
                     const SHOWN: i32 = 9;
-                    let next = if paragraph.alignment == Alignment::Left {
+                    let next = if begins_right || paragraph.direction == Direction::Right && paragraph.alignment == Alignment::Left {
                         self.led(&text[at + 1..], kind, there, reached)?
                     } else {
                         Along { mica: now.mica + self.micas(SHOWN), pixel: now.pixel + SHOWN }
@@ -940,7 +984,7 @@ impl<'a> Layout<'a> {
 
     /// How wide a character is on the screen and on paper.
     fn widths(&self, c: &Character) -> Result<(i32, i32)> {
-        if c.stands == Stands::Over || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
+        if c.stands == Stands::Over || arabic::is_sign(c.code) || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
             return Ok((0, 0));
         }
         if matches!(c.code, LINK | DEAD_LINK) {
@@ -974,11 +1018,19 @@ impl<'a> Layout<'a> {
         let extra = right - (last.x + last.width);
         let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         // In ViewPoint, but not Star, a space that ends the line stays as wide as it is.
-        let hangs = self.text.form == Form::Short && end == End::Full && line.last().is_some_and(|c| c.role == Role::Pad);
+        // Nor is a line spread behind its last character, but in Star.
+        let hangs = match last.role {
+            Role::Pad => self.text.form == Form::Short && end == End::Full,
+            Role::Tab { .. } => false,
+            _ => self.text.form != Form::Star,
+        };
         let stretched = line.len() - usize::from(hangs);
-        let is_pad = |c: &Placed<'_>| c.role == Role::Pad || self.text.form == Form::Star && c.role == Role::Text && spread(c.code);
+        let is_pad = |c: &Placed<'_>| c.role == Role::Pad || c.role == Role::Text && spread(c.code);
         let pads = line[begin..stretched].iter().filter(|c| is_pad(c)).count() as i32;
-        if pads > 0 && (extra < 0 || paragraph.justified && end == End::Full) {
+        // A line from right to left is spread a pixel less, but moves one farther.
+        let backward = i32::from(paragraph.direction == Direction::Left);
+        if pads > 0 && (extra < backward || paragraph.justified && end == End::Full) {
+            let extra = extra - backward;
             let (each, more) = (extra.div_euclid(pads), extra.rem_euclid(pads));
             let mut moved = 0;
             let mut pad = 0;
@@ -994,7 +1046,7 @@ impl<'a> Layout<'a> {
             }
             return;
         }
-        let short = i32::from(!matches!(self.text.form, Form::Star));
+        let short = i32::from(!matches!(self.text.form, Form::Star)) - backward;
         let shift = match paragraph.alignment {
             Alignment::Left => 0,
             Alignment::Center => (extra.max(0) / 2 - short).max(0),

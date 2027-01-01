@@ -25,7 +25,8 @@ pub(super) fn contents(lines: &[Line], sheet: f32) -> String {
             let mut two = [0; 2];
             let code = c.encode_utf16(&mut two);
             let code = if let [one] = code { *one } else { 0xFFFD };
-            let wide = tenth((f64::from(*end) - at) / percent(l.size)).clamp(0.1, 10_000.0);
+            let wide = tenth((f64::from(*end) - at) / percent(l.size));
+            let wide = if wide < 0.0 { wide.clamp(-10_000.0, -0.1) } else { wide.clamp(0.1, 10_000.0) };
             s.push_str(&format!(" {wide} Tz <{code:04X}> Tj"));
             at += wide * percent(l.size);
         }

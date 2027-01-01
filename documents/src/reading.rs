@@ -34,7 +34,7 @@ pub struct Line {
     pub size: f32,
     pub text: String,
     /// How far along the baseline each character ends; the next one begins
-    /// there.
+    /// there. Less than nothing for Arabic and Hebrew, which go the other way.
     pub ends: Vec<f32>,
 }
 

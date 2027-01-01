@@ -7,11 +7,13 @@
 //! styles (`text`).
 
 mod accent;
+mod arabic;
 mod arc;
 mod beside;
 mod breaks;
 mod canvas;
 mod cards;
+mod direction;
 mod draw;
 mod equation;
 mod extract;
