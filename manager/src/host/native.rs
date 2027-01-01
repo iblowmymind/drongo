@@ -1,7 +1,9 @@
 //! The manager as a program of its own.
 
+mod fixed;
 mod pointer;
 
+pub use fixed::{draws_letters, fixed_font};
 pub use pointer::during_drag as dragged_at;
 
 use super::{Dropped, Pick};

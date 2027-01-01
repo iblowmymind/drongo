@@ -41,6 +41,8 @@ unic-langid = "0.9"
 # press it sees, and on macOS Cmd-V belongs to the system menu bar.
 arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
 rfd = "0.15"
+# Whether a font of the system is one egui can draw; its own version.
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
 
 # The manager as a web page (src/host/web).
 [target.'cfg(target_family = "wasm")'.dependencies]

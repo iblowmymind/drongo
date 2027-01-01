@@ -8,7 +8,8 @@
 //! Type is Source Sans 3: 11.7 small and 13.3 body in Regular, names and what
 //! a row is read for in Medium and the strong colour, 18 page titles in
 //! SemiBold; values in the text colour, labels in the secondary colour,
-//! disabled controls fainter still. Figures and terminals are in Hack.
+//! disabled controls fainter still. Figures and terminals are in Hack, and
+//! plain text that is read is in the computer's own monospaced font (`fixed`).
 use eframe::egui::{
     epaint::text::{FontInsert, FontPriority, InsertFontFamily},
     self, Color32, CornerRadius, FontFamily, FontId, Margin, Shadow, Stroke, TextStyle,
@@ -48,7 +49,7 @@ const FACES: [(&str, &[u8]); 3] = [
 /// The face of the keyboard symbols (`fonts/LICENSE.txt`).
 const SYMBOLS: &str = "manager symbols";
 
-fn family(name: &str) -> FontFamily {
+pub(super) fn family(name: &str) -> FontFamily {
     FontFamily::Name(name.into())
 }
 /// The text style of strong body text (`widgets::strong`).
@@ -77,6 +78,7 @@ pub fn install(ctx: &egui::Context) {
     for font in fonts(true) {
         ctx.add_font(font);
     }
+    super::fixed::install(ctx);
     ctx.set_style_of(egui::Theme::Light, style(false));
     ctx.set_style_of(egui::Theme::Dark, style(true));
 }
@@ -129,6 +131,7 @@ pub fn borrow(root: &mut egui::Ui) -> Option<HostLook> {
         for font in fonts(false) {
             ctx.add_font(font);
         }
+        super::fixed::install(&ctx);
         ctx.request_repaint();
         return None;
     }

@@ -175,3 +175,35 @@ export function show(name) {
     history.replaceState(null, "", name ? "#" + name : location.pathname);
   }
 }
+
+// One letter in the system's monospaced font, white on nothing.  Browsers
+// that hide what the computer draws from pages give other pixels than were
+// drawn: then none, and the page uses a font of its own.
+let pen;
+export function drawLetter(text, size) {
+  if (pen === undefined) {
+    pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (pen) {
+      pen.fillStyle = "#fff";
+      pen.fillRect(0, 0, 8, 8);
+      const seen = pen.getImageData(0, 0, 16, 8).data;
+      if (!seen.every((v, i) => v === (i % 64 < 32 ? 255 : 0))) pen = null;
+    }
+  }
+  if (!pen) return undefined;
+  const font = `${size}px ui-monospace, Menlo, Consolas, monospace`;
+  pen.font = font;
+  const m = pen.measureText(text);
+  const left = Math.ceil(m.actualBoundingBoxLeft) + 1;
+  const above = Math.ceil(m.actualBoundingBoxAscent) + 1;
+  const width = left + Math.ceil(m.actualBoundingBoxRight) + 1;
+  const height = above + Math.ceil(m.actualBoundingBoxDescent) + 1;
+  if (!(width > 0 && height > 0 && width < 1024 && height < 1024)) return undefined;
+  // A new size empties the canvas and forgets the font.
+  pen.canvas.width = width;
+  pen.canvas.height = height;
+  pen.font = font;
+  pen.fillStyle = "#fff";
+  pen.fillText(text, left, above);
+  return { width, height, left, above, advance: m.width, pixels: new Uint8Array(pen.getImageData(0, 0, width, height).data.buffer) };
+}

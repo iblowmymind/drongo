@@ -3,8 +3,10 @@
 #[path = "files.rs"]
 pub mod fs;
 mod js;
+mod letters;
 
 pub use fs::home;
+pub use letters::{draws_letters, fixed_font};
 
 use super::{Dropped, Instant, Pick};
 use eframe::egui;

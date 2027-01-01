@@ -46,6 +46,9 @@
 //! - A file's version is a property: the `!2` after its name is in paths
 //!   sent to a server (`model::path_part`) and never on screen.  Paths on
 //!   a volume are written and read by `xerox_path`: `[Aqua]<Boot>Alto>`.
+//! - Plain text is read over the whole width of its window, in the
+//!   computer's own monospaced font (`ui::viewer::Plain`, `ui::fixed`; in
+//!   a browser, too).  Only what has pages of its own is shown on pages.
 //! - Text on screen can be copied: labels and table cells stay
 //!   selectable, and every field takes Cut, Copy and Paste from the keys
 //!   and the Edit menu.  Commands live once, in `ui::menu`'s table, which

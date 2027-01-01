@@ -1,6 +1,6 @@
 //! The reader of documents and pictures, one for everything that shows them:
 //! pages one under the other at any size, small ones beside them to go by,
-//! and plain text on a sheet.
+//! and plain text over the whole width.
 //!
 //! Where the pages come from is the caller's: [`Sheets`] draws one when it
 //! is asked to, and says what is on it if it knows, which makes its text

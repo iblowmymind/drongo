@@ -1028,6 +1028,7 @@ dependencies = [
  "rfd",
  "serde",
  "serde_json",
+ "skrifa",
  "unic-langid",
  "wasm-bindgen",
  "wasm-bindgen-futures",

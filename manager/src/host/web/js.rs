@@ -37,6 +37,27 @@ extern "C" {
 
     pub fn copy(text: &str);
 
+    /// A letter as the browser draws it, in pixels.
+    pub type Letter;
+
+    #[wasm_bindgen(js_name = drawLetter)]
+    pub fn letter(text: &str, size: f32) -> Option<Letter>;
+
+    #[wasm_bindgen(method, getter)]
+    pub fn width(this: &Letter) -> u32;
+    #[wasm_bindgen(method, getter)]
+    pub fn height(this: &Letter) -> u32;
+    /// How far the picture begins left of where the letter is put.
+    #[wasm_bindgen(method, getter)]
+    pub fn left(this: &Letter) -> f32;
+    /// How far it begins above the line.
+    #[wasm_bindgen(method, getter)]
+    pub fn above(this: &Letter) -> f32;
+    #[wasm_bindgen(method, getter)]
+    pub fn advance(this: &Letter) -> f32;
+    #[wasm_bindgen(method, getter)]
+    pub fn pixels(this: &Letter) -> Vec<u8>;
+
     pub fn shown() -> String;
 
     pub fn show(name: &str);

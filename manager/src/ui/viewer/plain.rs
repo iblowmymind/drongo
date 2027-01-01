@@ -1,17 +1,18 @@
-//! A plain text on a sheet, to find, select and copy in as in the pages of
-//! a document.
+//! A plain text over the whole width there is, to find, select and copy in
+//! as in the pages of a document.
 
 use super::text::{Text, Words};
 use crate::model::Line;
-use crate::ui::{paint, style, theme};
+use crate::ui::{fixed, style};
 use eframe::egui::{self, epaint::text::TextFormat, pos2, text::LayoutJob, vec2, Color32, Galley, Rect};
 use std::sync::Arc;
 
 /// About how many lines are laid out and drawn together.
 const BLOCK: usize = 60;
-/// Above and below the sheet.
-const EDGE: f32 = 20.;
-const SIZE: f32 = 15.;
+/// Around the text.
+const EDGE: f32 = 16.;
+const SIZE: f32 = 13.;
+const LEADING: f32 = 18.;
 
 pub struct Plain {
     source: String,
@@ -19,15 +20,46 @@ pub struct Plain {
     laid: Laid,
     /// The part of it all that is in view.
     view: Rect,
+    /// The place in the text that was at the top of the view before the
+    /// lines got another length, and where the view was made to begin for
+    /// it.  Until someone scrolls it is the place for the next length, too:
+    /// the line it is in may begin earlier each time.
+    kept: Option<(Place, f32)>,
+    /// Where the view has to begin, once egui knows how long the text is
+    /// now: past the end it had it would be taken for pulled too far.
+    begin: Option<f32>,
 }
+
+/// A block, and a character in it.
+type Place = (usize, usize);
 
 /// The text as it is broken into lines for a width.
 #[derive(Default)]
 struct Laid {
     /// The width, and the pixels of a point.
     at: (f32, f32),
-    /// Where each block is on the sheet's inside, and its lines.
+    /// Where each block is from the text's top left, and its lines.
     blocks: Vec<(Rect, Arc<Galley>)>,
+}
+
+impl Laid {
+    /// What is at `y`, if the text has been scrolled there.
+    fn place(&self, y: f32) -> Option<Place> {
+        let (n, (block, galley)) = self.blocks.iter().enumerate().filter(|_| y > EDGE).find(|(_, b)| EDGE + b.0.bottom() > y)?;
+        let above = galley.rows.iter().take_while(|row| EDGE + block.top() + row.rect().bottom() <= y);
+        Some((n, above.map(|row| row.char_count_including_newline().0).sum()))
+    }
+
+    /// Where the line with a place in it begins.
+    fn top(&self, (n, at): Place) -> Option<f32> {
+        let (block, galley) = self.blocks.get(n)?;
+        let mut end = 0;
+        let row = galley.rows.iter().find(|row| {
+            end += row.char_count_including_newline().0;
+            end > at
+        });
+        Some(EDGE + block.top() + row.map_or(0., |row| row.pos.y))
+    }
 }
 
 /// The parts of a text that are laid out together, without the line end
@@ -73,7 +105,7 @@ fn lines(galley: &Galley, mut begin: usize) -> Vec<(usize, Line)> {
 
 impl Plain {
     pub fn new(source: String) -> Plain {
-        Plain { source, text: Text::default(), laid: Laid::default(), view: Rect::NOTHING }
+        Plain { source, text: Text::default(), laid: Laid::default(), view: Rect::NOTHING, kept: None, begin: None }
     }
 
     /// The button that opens the find field, for a bar; right to left.
@@ -86,12 +118,19 @@ impl Plain {
         self.text.is_finding()
     }
 
+    /// Break the text into lines as long as `wide`.  If they were of
+    /// another length, what was read at the top is somewhere else now: then
+    /// the view has to `begin` there.
     fn lay(&mut self, ui: &egui::Ui, wide: f32) {
         let at = (wide, ui.ctx().pixels_per_point());
         if self.laid.at == at {
             return;
         }
-        let format = TextFormat { line_height: Some(23.), ..TextFormat::simple(style::text_font(SIZE, false), Color32::PLACEHOLDER) };
+        let reading = match self.kept {
+            Some((place, y)) if (y - self.view.top()).abs() < 1. => Some(place),
+            Some(_) | None => self.laid.place(self.view.top()),
+        };
+        let format = TextFormat { line_height: Some(LEADING), ..TextFormat::simple(fixed::font(SIZE), Color32::PLACEHOLDER) };
         let (mut top, mut begin) = (0., 0);
         let (mut placed, mut pages) = (Vec::new(), Vec::new());
         for block in blocks(&self.source) {
@@ -106,6 +145,8 @@ impl Plain {
         }
         self.laid = Laid { at, blocks: placed };
         self.text.lay(Words::plain(self.source.clone(), pages));
+        self.kept = reading.and_then(|place| Some((place, self.laid.top(place)?)));
+        self.begin = self.kept.map(|k| k.1);
     }
 
     /// The text, in all the room there is, and the keys for it.
@@ -113,17 +154,19 @@ impl Plain {
         let reading = self.laid.blocks.iter().position(|b| b.0.bottom() > self.view.top()).unwrap_or(0);
         self.text.bar(ui, reading, self.laid.blocks.len());
         let room = ui.available_rect_before_wrap();
-        ui.painter().rect_filled(room, 0., theme::desk(ui.visuals()));
-        let wide = 680_f32.min(room.width() - 16.);
-        let pad = if room.width() < 700. { 18. } else { 48. };
-        self.lay(ui, wide - 2. * pad);
-        let high = self.laid.blocks.last().map_or(0., |b| b.0.bottom()) + 2. * pad;
-        let sheet = vec2(wide, high.max(room.height() - 2. * EDGE));
-        // Where the text begins, from the top left of everything.
-        let inside = vec2((room.width() - wide) / 2. + pad, EDGE + pad);
+        ui.painter().rect_filled(room, 0., style::page_fill(ui.visuals()));
+        let begin = self.begin.take();
+        self.lay(ui, (room.width() - 2. * EDGE).max(SIZE));
+        if self.begin.is_some() {
+            ui.ctx().request_discard("the lines of a text have another length");
+        }
+        let high = self.laid.blocks.last().map_or(0., |b| b.0.bottom()) + 2. * EDGE;
         let mut area = egui::ScrollArea::vertical().id_salt("plain").auto_shrink(false);
+        if let Some(y) = begin {
+            area = area.vertical_scroll_offset(y);
+        }
         if let Some((block, at)) = self.text.go().and_then(|(n, at)| Some((self.laid.blocks.get(n)?.0, at))) {
-            let y = inside.y + block.top() + at.y;
+            let y = EDGE + block.top() + at.y;
             // In the upper half, unless it is in view already.
             if !(self.view.top() + 40. ..self.view.bottom() - 40.).contains(&y) {
                 area = area.vertical_scroll_offset((y - 0.4 * room.height()).max(0.));
@@ -131,13 +174,10 @@ impl Plain {
         }
         area.show_viewport(ui, |ui, view| {
             self.view = view;
-            let (field, over) = ui.allocate_exact_size(vec2(room.width(), sheet.y + 2. * EDGE), self.text.sense(ui));
-            let page = Rect::from_min_size(field.min + inside - vec2(pad, pad), sheet);
-            paint::shadow(ui, page, 0, 2, 10, 76);
-            ui.painter().rect_filled(page, 0., style::page_fill(ui.visuals()));
+            let (field, over) = ui.allocate_exact_size(vec2(room.width(), high.max(room.height())), self.text.sense(ui));
             let mut drawn = Vec::new();
             for (n, (block, galley)) in self.laid.blocks.iter().enumerate() {
-                let block = block.translate(field.min.to_vec2() + inside);
+                let block = block.translate(field.min.to_vec2() + vec2(EDGE, EDGE));
                 if ui.is_rect_visible(block) {
                     self.text.paint(ui, n, block, 1.);
                     ui.painter().galley(block.min, galley.clone(), ui.visuals().text_color());
@@ -202,8 +242,35 @@ mod tests {
         s.key(Key::F);
         s.frame(800., vec![Event::Text("whitewashed fence".into())]);
         (0..3).for_each(|_| s.frame(800., Vec::new()));
-        assert!(s.plain.view.top() > 700. * 20., "{:?}", s.plain.view);
+        assert!(s.plain.view.contains(pos2(1., 700.5 * LEADING)), "{:?}", s.plain.view);
         assert!(s.plain.is_finding());
+    }
+
+    #[test]
+    fn a_line_is_as_long_as_the_window_is_wide_and_is_in_the_computers_monospace() {
+        let mut s = Screen::new(&"word ".repeat(2000));
+        let letter = s.ctx.fonts_mut(|f| f.glyph_width(&fixed::font(SIZE), 'w'));
+        for wide in [420., 800., 1900.] {
+            s.frame(wide, Vec::new());
+            let longest = s.plain.laid.blocks.iter().map(|b| b.1.size().x).fold(0., f32::max);
+            let room = wide - 2. * EDGE;
+            assert!(longest <= room && longest > room - 6. * letter, "{longest} of {room}");
+        }
+    }
+
+    #[test]
+    fn what_is_read_stays_at_the_top_when_the_window_gets_another_width() {
+        let text: String = (0..600).map(|n| format!("{n} {}\n\n", "some words ".repeat(20))).collect();
+        let mut s = Screen::new(&text);
+        s.key(Key::F);
+        s.frame(800., vec![Event::Text("500 some".into())]);
+        (0..3).for_each(|_| s.frame(800., Vec::new()));
+        let before = s.plain.laid.place(s.plain.view.top() + 1.).unwrap();
+        for wide in (420..1900).step_by(185).chain([800]) {
+            s.frame(wide as f32, Vec::new());
+            let top = s.plain.laid.top(before).unwrap();
+            assert!((top - s.plain.view.top()).abs() < 1., "{wide}: {top} is not at {:?}", s.plain.view);
+        }
     }
 
     #[test]

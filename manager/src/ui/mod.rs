@@ -6,6 +6,7 @@ pub mod adapters;
 pub mod addresses;
 pub mod autoprint;
 pub mod entries;
+pub mod fixed;
 pub mod frame;
 pub mod grid;
 pub mod icons;
