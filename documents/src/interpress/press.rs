@@ -17,8 +17,8 @@ const MOST_STYLES: usize = 37;
 const MODEL: i32 = 47;
 /// Where the color under text is kept.
 const MARKER: i32 = 46;
-/// Where the two colors of a pattern are kept.
-const MAP: i32 = 48;
+/// Where the colors of a pattern or a picture are kept.
+pub const MAP: i32 = 48;
 
 /// What the braces around a line keep.
 #[derive(Clone, Copy)]
@@ -437,6 +437,13 @@ impl Press {
         self.color(number);
     }
 
+    /// The same for a shape that is no rectangle. The place of a text that has
+    /// nothing in it comes after it.
+    pub fn paint_outline(&mut self, number: u16) {
+        self.show();
+        self.color(number);
+    }
+
     pub fn has_colors(&self) -> bool {
         self.colors == Colors::All
     }
@@ -654,7 +661,7 @@ impl Press {
     }
 
     /// Makes a color.
-    fn made(&mut self, tone: &Tone) {
+    pub fn made(&mut self, tone: &Tone) {
         tone.iter().for_each(|&part| self.out.number(part));
         self.out.put(&[3], op::MAKEVEC);
         let number = if self.is_x() {
@@ -735,7 +742,7 @@ impl Press {
             for tone in tones {
                 self.made(&tone);
             }
-            self.map();
+            self.map(2);
             self.out.put(&[MAP], op::FSET);
         }
         for n in [PIXELS, PIXELS, 1, 1, 1] {
@@ -767,10 +774,9 @@ impl Press {
         self.set.tile = Some(tile);
     }
 
-    /// Makes the operator that gives the pixels of a pattern the two colors made
-    /// last.
-    fn map(&mut self) {
-        self.out.put(&[2], op::MAKEVEC);
+    /// Makes the operator that gives pixels the colors made last, so many.
+    pub fn map(&mut self, colors: usize) {
+        self.out.put(&[colors as i32], op::MAKEVEC);
         self.out.name(&["Xerox", "Map"]);
         self.out.op(op::FINDCOLORMODELOPERATOR);
         self.out.op(op::DO);
@@ -802,7 +808,7 @@ impl Press {
             self.out.op(op::CONCAT);
             if let Between::Colors(tones) = between {
                 tones.iter().for_each(|tone| self.made(tone));
-                self.map();
+                self.map(2);
                 let map = self.keep(Kept::Map(tones));
                 self.out.put(&[map as i32], op::FGET);
                 self.out.op(op::MAKESAMPLEDCOLOR);

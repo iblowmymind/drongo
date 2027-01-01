@@ -101,6 +101,11 @@ fn dashes(len: i32, dash: i32, gap: i32, shortest: i32) -> Vec<(i32, i32)> {
 }
 
 impl Stroke {
+    /// How thick it is altogether.
+    pub fn thickness(&self) -> i32 {
+        if self.pattern == Pattern::Double { 3 * self.width } else { self.width }
+    }
+
     /// Every other pixel of one row.
     pub fn is_thin_and_dotted(&self) -> bool {
         self.pattern == Pattern::Dotted && self.width == 1

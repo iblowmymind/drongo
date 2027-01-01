@@ -1,7 +1,7 @@
 //! Lines that run from the top down. Each of their characters is put in its
 //! own place, in the middle of its line.
 use super::super::accent;
-use super::super::layout::{Line, Placed, Role};
+use super::super::layout::{missing_ascent, Line, Placed, Role};
 use super::super::text::{Style, Underline};
 use super::super::vertical::is_form;
 use super::super::xchar;
@@ -27,10 +27,14 @@ impl Press {
         // Up to where colors lie under the text.
         let mut colored = start + line.paper.begin;
         let mut begin = 0;
+        let mut looks = line.paper.looks.iter().peekable();
+        let mut size = 0;
         for run in line.characters.chunk_by(alike) {
             for (at, c) in (begin..).zip(run) {
-                let Some(look) = line.paper.looks.iter().take_while(|look| look.before <= at).last() else { continue };
-                self.look((look.face, look.language), 0);
+                while let Some(look) = looks.next_if(|look| look.before <= at) {
+                    self.look((look.face, look.language), 0);
+                    size = i32::from(look.face.size);
+                }
                 let is_tab = matches!(c.role, Role::Tab { .. });
                 // A tab has one color with the character after it, if that is
                 // of the first character set.
@@ -47,9 +51,10 @@ impl Press {
                     continue;
                 }
                 let raised = if xchar::stands_over(c.code) && !accent::is_below(c.code) { lift(&line.characters[at..]) } else { 0 };
-                let size = i32::from(look.face.size);
                 let wide = c.glyph.map_or_else(|| 35 * (size / 2 + 2), |g| g.mica);
-                self.place(self.micas(middle) + self.micas(c.raised) - wide / 2, tops[at] + DOWN * size / 10 - raised);
+                let is_lost = c.glyph.is_none() && !is_form(c.code);
+                let down = if is_lost { 35 * missing_ascent(size) } else { DOWN * size / 10 };
+                self.place(self.micas(middle) + self.micas(c.raised) - wide / 2, tops[at] + down - raised);
                 self.tint(c.style.ink);
                 self.character(c.code);
                 self.show();

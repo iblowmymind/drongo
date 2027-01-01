@@ -2,8 +2,8 @@
 use super::super::image::{measured, Pitch, Standing, POINTS};
 use super::super::stroke::{Area, BLACK};
 use super::figure::Grid;
-use super::master::op;
-use super::press::Press;
+use super::master::{op, variable};
+use super::press::{Press, MAP};
 
 /// Micas to the meter.
 const METER: usize = 100_000;
@@ -33,6 +33,9 @@ impl Press {
         let Some(across) = Seen::new(grid, dots.width, pitch[0], area.x, area.width, begin.0) else { return };
         let Some(down) = Seen::new(grid, dots.height, pitch[1], area.y, area.height, begin.1) else { return };
         let (Ok(width), Ok(_)) = (u16::try_from(across.len), i32::try_from(down.len)) else { return };
+        if self.has_colors() && !dots.colors.is_empty() && !self.is_x() {
+            return self.in_colors(standing, [&across, &down]);
+        }
         self.dots_in(color);
         // Only a picture leaves the kept pattern as it was.
         let kept = self.set.tile;
@@ -71,10 +74,51 @@ impl Press {
         self.set.tile = kept;
     }
 
+    /// A picture in colors of its own, as a color that is different at every dot
+    /// and fills its place.
+    fn in_colors(&mut self, Standing { area, dots, pitch, size, begin }: &Standing<'_>, [across, down]: [&Seen; 2]) {
+        let Ok(width) = u16::try_from(across.len) else { return };
+        self.aside(|press| {
+            for color in &dots.colors {
+                press.made(&color.map(i32::from));
+            }
+            press.map(dots.colors.len());
+            press.out.put(&[MAP], op::FSET);
+            for n in [down.len as i32, width.into(), 1, dots.colors.len() as i32 - 1, 0] {
+                press.out.number(n);
+            }
+            press.ratio(1, 1);
+            press.ratio(-1, 1);
+            press.out.op(op::SCALE2);
+            press.out.put(&[90], op::ROTATE);
+            press.out.op(op::CONCAT);
+            let line = (across.len * dots.bits).div_ceil(32) * 4;
+            let number = |x: usize, y: usize| if x < across.len { dots.number(x + across.first, y) } else { 0 };
+            let rows = (down.first..down.first + down.len)
+                .flat_map(|y| (0..line).map(move |byte| (byte * 8 / dots.bits, y)))
+                .map(|(x, y)| (x..x + 8 / dots.bits).fold(0, |byte, x| byte << (dots.bits % 8) | number(x, y) as u8));
+            press.out.pixels(dots.bits as u16, width, rows);
+            press.out.op(op::MAKEPIXELARRAY);
+            for [part, whole] in *pitch {
+                press.ratio((part * METER) as i32, whole as i32);
+            }
+            press.out.op(op::SCALE2);
+            press.out.put(&[across.at, down.at], op::TRANSLATE);
+            press.out.op(op::CONCAT);
+            press.out.put(&[variable::TRANSFORMATION], op::IGET);
+            press.out.op(op::CONCAT);
+            press.out.put(&[MAP], op::FGET);
+            press.out.op(op::MAKESAMPLEDCOLOR);
+            press.out.put(&[variable::COLOR], op::ISET);
+            let shown = |begin: i32, size: usize, room: i32| Grid::POINTS.micas(begin.saturating_add(size as i32).min(room) - begin.max(0));
+            press.out.put(&[across.at, down.at, shown(begin.0, size[0], area.width), shown(begin.1, size[1], area.height)], op::MASKRECTANGLE);
+        });
+    }
+
     fn dots_in(&mut self, color: u16) {
         if self.has_colors() {
             self.ink(color);
-        } else if color != BLACK {
+        } else if color != BLACK && self.is_viewpoint() {
             self.paint(color);
         }
     }

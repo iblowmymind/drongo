@@ -3,6 +3,7 @@
 //! they come from the software they shipped in.
 use super::store::{FontStyle, Fonts, Pictures, Script};
 use super::{family, long, word, words, DocumentError, Missing, Result};
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeSet, HashMap};
 
 /// Which font: the parts of a font's description that choose its file.
@@ -11,7 +12,8 @@ pub struct Face {
     pub size: u8,
     /// Weight and emphasis, as stored.
     look: u8,
-    /// Family, pitch and ornateness, as stored.
+    /// The family's number. Whether it has serifs is stored beside it, but not
+    /// every document says so.
     family: u16,
     /// 0 for a proportional font, 1 to 5 for one with characters of one width.
     width: u8,
@@ -23,7 +25,7 @@ impl Face {
         Ok(Face {
             size,
             look: look & 0xE0,
-            family: word(description, 1)? & 0x3FFE,
+            family: word(description, 1)? >> 1 & 0xFFF,
             width: (word(description, 3)? >> 10 & 7) as u8,
         })
     }
@@ -31,25 +33,25 @@ impl Face {
     /// A font of an equation's brackets and signs, or the one of a number that
     /// is upright and of middle weight.
     pub(super) fn symbols(size: u8, number: u16) -> Face {
-        Face { size, look: 0x40, family: number << 1, width: 0 }
+        Face { size, look: 0x40, family: number, width: 0 }
     }
 
     /// The font of an older equation's letters.
     pub(super) fn classic(size: u8, look: u8) -> Face {
-        Face { size, look, family: 0x2000, width: 0 }
+        Face { size, look, family: 0, width: 0 }
     }
 
     /// The font of its signs, which came with the Classic of the time.
     pub(super) fn signs(size: u8, look: u8) -> Face {
         const SIGNS: u16 = 17;
-        Face { family: SIGNS << 1, ..Face::classic(size, look) }
+        Face { family: SIGNS, ..Face::classic(size, look) }
     }
 
     /// The font of a text on a card, by its family's number.
     pub(super) fn of_card(family: u16, size: u8, is_bold: bool, is_italic: bool) -> Face {
         const WEIGHT: u8 = 0x40;
         const ITALIC: u8 = 0x20;
-        Face { size, look: if is_bold { 2 * WEIGHT } else { WEIGHT } | if is_italic { ITALIC } else { 0 }, family: family << 1, width: 0 }
+        Face { size, look: if is_bold { 2 * WEIGHT } else { WEIGHT } | if is_italic { ITALIC } else { 0 }, family, width: 0 }
     }
 
     /// Classic with the weight and emphasis of this one.
@@ -66,10 +68,9 @@ impl Face {
     }
 
     /// Whether the other font may be shown in this one's place: it has the
-    /// same size, weight, emphasis, width and serifs.
+    /// same size, weight, emphasis and width.
     fn resembles(self, other: Face) -> bool {
-        const SERIFS: u16 = 0x2000;
-        (self.size, self.look, self.width, self.family & SERIFS) == (other.size, other.look, other.width, other.family & SERIFS)
+        (self.size, self.look, self.width) == (other.size, other.look, other.width)
     }
 
     pub(super) fn style(self) -> FontStyle {
@@ -100,7 +101,7 @@ impl Face {
 
     /// The family alone.
     pub(super) fn number(self) -> u16 {
-        self.family >> 1 & 0xFFF
+        self.family
     }
 
     /// What printers tell typefaces apart by: family, look and width.
@@ -172,6 +173,7 @@ enum Kind {
 #[derive(Debug, Clone, Copy)]
 struct Sample {
     face: Face,
+    has_serifs: bool,
     kind: Kind,
     /// How wide the letters of a sample are together.
     width: u32,
@@ -181,7 +183,8 @@ impl Sample {
     /// Whether `new` is closer to this font than `old` is: the widest font
     /// that is no wider, or else the narrowest.
     fn prefers(&self, new: Sample, old: Option<Sample>) -> bool {
-        self.face.resembles(new.face)
+        self.has_serifs == new.has_serifs
+            && self.face.resembles(new.face)
             && !new.face.is_equation_piece()
             && old.is_none_or(|old| if old.width > self.width { new.width < old.width } else { (old.width + 1..=self.width).contains(&new.width) })
     }
@@ -192,6 +195,9 @@ impl Sample {
 pub struct ScreenFonts {
     files: Vec<Vec<u16>>,
     sets: HashMap<(Face, u8), CharacterSet>,
+    /// What other files have of the same, for the pictures the first one
+    /// lacks.
+    further: HashMap<(Face, u8), Vec<CharacterSet>>,
     sizes: HashMap<Face, Vec<u8>>,
     samples: Vec<Sample>,
     /// The font shown in the place of one with widths only.
@@ -247,7 +253,9 @@ impl ScreenFonts {
         for font in fonts.iter().copied().flatten() {
             let (sets, own) = segment(&words, font)?;
             // The size of the font's own words comes before its description.
-            let face = Face::read(words.get(own + 1..).ok_or(DocumentError::Damaged("a font"))?)?;
+            const SERIFS: u16 = 0x2000;
+            let description = words.get(own + 1..).ok_or(DocumentError::Damaged("a font"))?;
+            let (face, has_serifs) = (Face::read(description)?, word(description, 1)? & SERIFS != 0);
             if found.len() + sets.len() > most + MOST_SETS {
                 return Err(DocumentError::Damaged("a font"));
             }
@@ -259,7 +267,7 @@ impl ScreenFonts {
                     }
                     found.push((face, set, CharacterSet { file, at, kind, fonts: fonts.len() }));
                     if set == 0 {
-                        samples.push(sample(&words[at..], face, kind)?);
+                        samples.push(sample(&words[at..], face, has_serifs, kind)?);
                     }
                 }
             }
@@ -267,9 +275,18 @@ impl ScreenFonts {
         self.files.push(words);
         let count = found.len();
         for (face, set, here) in found {
-            let kept = self.sets.entry((face, set)).or_insert(here);
-            if (here.kind, here.fonts) > (kept.kind, kept.fonts) {
-                *kept = here;
+            match self.sets.entry((face, set)) {
+                Entry::Vacant(entry) => {
+                    entry.insert(here);
+                }
+                Entry::Occupied(mut entry) => {
+                    let kept = entry.get_mut();
+                    let other = if (here.kind, here.fonts) > (kept.kind, kept.fonts) { std::mem::replace(kept, here) } else { here };
+                    if other.kind == Kind::Pictures {
+                        let further = self.further.entry((face, set)).or_default();
+                        further.insert(further.partition_point(|f| f.fonts >= other.fonts), other);
+                    }
+                }
             }
             let sizes = self.sizes.entry(face.of_size(0)).or_default();
             if let Err(i) = sizes.binary_search(&face.size) {
@@ -365,7 +382,7 @@ impl ScreenFonts {
 
     /// The font the workstation has for its own words: Modern, 12 points.
     pub(super) fn system(&self) -> Option<Face> {
-        let face = Face { size: 12, look: 0x40, family: 0x0002, width: 0 };
+        let face = Face { size: 12, look: 0x40, family: 1, width: 0 };
         self.sets.contains_key(&(face, 0)).then_some(face)
     }
 
@@ -391,7 +408,11 @@ impl ScreenFonts {
             return Some(Glyph { width: 13, mica, left: 0, right: 16, ascent: 9, height: 12, raster: &WILD_CARD_PICTURE });
         }
         match kind {
-            Kind::Pictures => pictured(words, c.into()),
+            Kind::Pictures => {
+                let further = self.further.get(&(face, set)).into_iter().flatten();
+                let other = || further.filter_map(|f| self.files[f.file].get(f.at..)).find(|words| has_picture(words, c));
+                pictured(if has_picture(words, c) { words } else { other().unwrap_or(words) }, c.into())
+            }
             Kind::Widths => {
                 let mica = *words.get(MICAS_ALONE + usize::from(c)).filter(|&&m| m != NOT_THERE)?;
                 let shown = self.stand_ins.get(&face)?.face;
@@ -406,6 +427,12 @@ impl ScreenFonts {
 /// The wild card of a search has a picture of its own in every font.
 const WILD_CARD: u16 = 0xF0E5;
 const WILD_CARD_PICTURE: [u16; 12] = [0x7FF0, 0x4010, 0x58D0, 0x58D0, 0x4D90, 0x4710, 0x4710, 0x4D90, 0x58D0, 0x58D0, 0x4010, 0x7FF0];
+
+/// Whether a character set with pictures has one of this character. The first
+/// picture is the black box for the others.
+fn has_picture(words: &[u16], c: u8) -> bool {
+    places(words, Kind::Pictures, c.into()).is_ok_and(|(picture, _)| words.get(picture).is_some_and(|&p| p != 0))
+}
 
 /// A character of a character set with pictures.
 fn pictured(words: &[u16], c: usize) -> Option<Glyph<'_>> {
@@ -426,7 +453,7 @@ fn pictured(words: &[u16], c: usize) -> Option<Glyph<'_>> {
 
 /// How the workstation weighs a font: by the letters and accents of its
 /// first character set. One that lacks some of them comes last.
-fn sample(words: &[u16], face: Face, kind: Kind) -> Result<Sample> {
+fn sample(words: &[u16], face: Face, has_serifs: bool, kind: Kind) -> Result<Sample> {
     let (mut width, mut whole) = (0, true);
     for c in (b'a'..=b'z').chain([0o301, 0o302, 0o303, 0o361, 0o366, 0o371, 0o372]).map(usize::from) {
         let (there, mica) = places(words, kind, c)?;
@@ -437,5 +464,5 @@ fn sample(words: &[u16], face: Face, kind: Kind) -> Result<Sample> {
         }
     }
     let width = if whole || kind == Kind::Widths { width } else { u32::MAX - width };
-    Ok(Sample { face, kind, width })
+    Ok(Sample { face, has_serifs, kind, width })
 }

@@ -2,6 +2,7 @@
 
 use crate::illustration::Detail;
 use crate::layout::Sizes;
+use crate::text::Scale;
 
 /// The attribute with a record for each part of the editor that has something
 /// to keep.
@@ -49,6 +50,14 @@ impl Beside {
             Some(flags) if flags & OUTLINES != 0 => Detail::Outlines,
             _ => Detail::Whole,
         }
+    }
+
+    /// How long a point is, if the document says it.
+    pub(super) fn scale(&self) -> Option<Scale> {
+        const LOOKS: usize = 6;
+        const EXACT: u16 = 0x40;
+        let looks = self.records.get(LOOKS)?;
+        Some(if looks & EXACT != 0 { Scale::Exact } else { Scale::Whole })
     }
 
     pub(super) fn sizes(&self) -> Sizes {

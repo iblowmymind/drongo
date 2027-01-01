@@ -1,4 +1,5 @@
 //! The background and the border of a frame.
+use super::shape::Point;
 use super::stroke::{Area, Direction, Pattern, Stroke};
 use super::text::Form;
 use super::zone::{Kind, Node};
@@ -44,7 +45,7 @@ pub(super) struct Border {
 impl Border {
     /// How thick it is altogether.
     pub fn thickness(&self) -> i32 {
-        if self.stroke.pattern == Pattern::Double { 3 * self.stroke.width } else { self.stroke.width }
+        self.stroke.thickness()
     }
 
     /// The same with half of its lines above and below its area.
@@ -87,6 +88,27 @@ impl Border {
         (Stroke { width: DOTTED, ..self.stroke }, Area { x: x - 1, y: y - 1, width: width + 3, height: height + 3 })
     }
 
+    /// The eight lines around a button, whose corners are cut, and how they are
+    /// drawn. Each line of a double one is as wide as all of it should be.
+    pub fn around_button(&self) -> (Stroke, [[Point; 2]; 8]) {
+        const SHARE: i32 = 8;
+        const SHORTEST: i32 = 4;
+        let stroke = Stroke { width: self.thickness(), ..self.stroke };
+        let Area { x, y, width, height } = Border { stroke, ..*self }.middle();
+        let cut = (width.min(height) / SHARE).max(SHORTEST);
+        let (right, bottom) = (x + width, y + height);
+        (stroke, [
+            [(x + cut, y), (right - cut, y)],
+            [(right - cut, y), (right, y + cut)],
+            [(right, y + cut), (right, bottom - cut)],
+            [(right - cut, bottom), (right, bottom - cut)],
+            [(x + cut, bottom), (right - cut, bottom)],
+            [(x, bottom - cut), (x + cut, bottom)],
+            [(x, y + cut), (x, bottom - cut)],
+            [(x, y + cut), (x + cut, y)],
+        ].map(|ends| ends.map(|(x, y)| Point { x, y })))
+    }
+
     /// The middle of its line if none of it leaves the area.
     pub fn middle(&self) -> Area {
         let thickness = self.thickness();
@@ -126,11 +148,6 @@ impl Looks {
             Stroke { width, pattern, color }
         });
         Ok(Looks { background, unfilled: fill == NO_COLOR, border })
-    }
-
-    /// Whether what is below shows, even without a background's color.
-    pub fn is_transparent(node: Node<'_>, at: usize) -> Result<bool> {
-        Ok(node.word(at + 1)? & TRANSPARENT != 0)
     }
 }
 

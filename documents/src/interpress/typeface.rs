@@ -1,7 +1,35 @@
 //! The names printers know the typefaces by.
-use super::super::family;
 use super::super::screen_font::Face;
 use super::super::store::FontStyle;
+
+/// The names of the families by their numbers, before those that came with
+/// GlobalView's own fonts. Of most no font was ever sold.
+#[rustfmt::skip]
+const NAMES: [&str; 206] = [
+    "Classic", "Modern", "Titan-Printwheel", "Pica-Printwheel", "Trojan-Printwheel", "Vintage-Printwheel", "Elite-Printwheel",
+    "LetterGothic-Printwheel", "Master-Printwheel", "CubicPS-Printwheel", "RomanPS-Printwheel", "Scientific-Printwheel",
+    "GothicPS-Printwheel", "BoldPS-Printwheel", "OcrB-Printwheel", "Spokesman-Printwheel", "Logotypes-Xerox", "Classic-Thin",
+    "Scientific-Thin-Printwheel", "Helvetica", "Helvetica-Condensed", "Optima", "Times", "Baskerville", "Spartan", "Bodoni", "Palatino",
+    "Caledonia", "Memphis", "Excelsior", "Olympian", "Univers", "Univers-Condensed", "Trend-Printwheel", "BoxPS-Printwheel", "Terminal",
+    "OcrA-Printwheel", "Logo1", "Logo2", "Logo3", "Geneva2", "Times2", "Square3", "Courier", "Futura", "Prestige", "ALLetterGothic",
+    "CenturySchoolBook", "font1", "font2", "font3", "font4", "RadioModern", "Melior", "PCTerminal", "ITCAmericanTypewriter",
+    "ITCAvantGardeGothic", "ITCAvantGardeGothicCondensed", "ITCBauhaus", "ITCBarcelona", "ITCBenguiat", "ITCBenguiatCondensed",
+    "ITCBenguiatGothic", "ITCBerkeleyOldStyle", "ITCBookman", "ITCCaslonNo224", "ITCCentury", "ITCCheltenham", "ITCClearface",
+    "ITCCushing", "ITCEras", "ITCFenice", "ITCFranklinGothic", "ITCFrizQuadrata", "ITCGalliard", "ITCGaramond", "ITCIsbell", "ITCItalia",
+    "ITCKabel", "ITCKorinna", "ITCLubalinGraph", "ITCModernNo216", "ITCNewBaskerville", "ITCNewtext", "ITCNovarese", "ITCQuorum",
+    "ITCSerifGothic", "ITCSouvenir", "ITCSymbol", "ITCTiffany", "ITCUsherwood", "ITCWeidemann", "ITCVeljovic", "ITCZapfBook",
+    "ITCZapfChancery", "ITCZapfDingbats", "ITCZapfInternational", "Cipher", "FlemishScriptII", "Quartz", "QuartzA", "QuartzT", "Souvenir",
+    "Shimmer", "APL", "Arrows", "BravoX", "ClassicPiOne", "ClassicPiTwo", "Cream", "Cyrillic", "Dots", "Gacha", "Gates", "HelveticaD",
+    "Hippo", "Keyhole", "Laurel", "LogoOutline", "LSIGates", "MarqHippo", "MarqRoman", "Math", "Mathology", "OldEnglish", "RomanPS",
+    "Sigma", "Splunk", "Template", "Testfont", "TimesRoman", "TimesRomanD", "TitanLegal", "WSSA", "XeroxBook", "LucidaRoman", "MonoSpace",
+    "font6", "font7", "font8", "font9", "font10", "font11", "TimesNewRoman", "Fiona", "Helena", "Susan", "Sherman", "Timothy",
+    "CharacterID", "Script1", "Script2", "Script3", "Symbols", "Music", "Pi", "Pi1", "Pi2", "Pi3", "Math1", "Math2", "Math3", "Poly",
+    "Logo", "Signature", "Signature1", "Signature2", "Clearstream", "ClearstreamFP", "Jetsans", "QuartzL", "QuartzOutline",
+    "QuartzShadow", "QuartzShadowOutline", "QuartzSecurity", "Rifka", "Certificate", "MLRyuMincho", "MLMediumGothic", "MLCenturyBold",
+    "MLHelveticaMedium", "MLHelvetica", "MLOptima", "PWSClassic", "PWSModern", "ClassicR90", "ClassicR270", "ModernR90", "ModernR270",
+    "Gaiji1", "Gaiji2", "NewClassic", "NewModern", "ClassicMedium", "ClassicHeavy", "ModernMedium", "ModernHeavy", "NewFX1", "NewFX2",
+    "T-Sym", "MonotypeArial", "MonotypeBodoni", "MonotypeRockwell", "MonotypeBaskerville", "MonotypeNewBerolina", "MonotypeGaramond",
+];
 
 /// Where a printer finds a font: its library, and its typeface in it, as
 /// `Modern-Bold`.
@@ -24,29 +52,11 @@ pub(super) fn name(face: Face) -> (&'static str, String) {
     };
     let of = |styles: [&str; 4], family: &str, end: &str| format!("{family}{width}{}{end}", styles[style]);
     let plain = |family: &str| of(["", "-Italic", "-Bold", "-Bold-Italic"], family, "");
-    let wheel = |family: &str| plain(&format!("{family}-Printwheel"));
     let roman = ["-Roman", "-Italic", "-Bold", "-Bold-Italic"];
     let regular = ["-Regular", "-Italic", "-Bold", "-Bold-Italic"];
     let medium = ["-Medium", "-Oblique", "-Bold", "-Bold-Oblique"];
     let light = ["-Light", "-Light-Italic", "-Demi", "-Demi-Italic"];
     match face.number() {
-        // Those of typewriters.
-        2 => (OLDER, wheel("Titan")),
-        3 => (OLDER, wheel("Pica")),
-        4 => (OLDER, wheel("Trojan")),
-        5 => (OLDER, wheel("Vintage")),
-        6 => (OLDER, wheel("Elite")),
-        7 => (OLDER, wheel("LetterGothic")),
-        8 => (OLDER, wheel("Master")),
-        11 => (OLDER, wheel("Scientific")),
-        14 => (OLDER, wheel("OcrB")),
-        15 => (OLDER, wheel("Spokesman")),
-        // The larger signs of ViewPoint 1's equations.
-        17 => (OLDER, plain("Classic-Thin")),
-        18 => (OLDER, wheel("Scientific-Thin")),
-        33 => (OLDER, wheel("Trend")),
-        36 => (OLDER, wheel("OcrA")),
-        16 => (OLDER, plain("Logotypes-Xerox")),
         206 => (OLDER, of(regular, "CG-CSTriumvirate", "-PS")),
         207 => (OLDER, of(regular, "CG-CSTriumvirate-Condensed", "-PS")),
         208 => (OLDER, of(roman, "CG-CSTimes", "-PS")),
@@ -72,6 +82,6 @@ pub(super) fn name(face: Face) -> (&'static str, String) {
         231 => (NEWER, of(["-55", "-56", "-65", "-66"], "LT-Univers", "")),
         232 => (NEWER, of(roman, "URW-ITCNewBaskerville", "")),
         235 => (NEWER, of(roman, "MT-MonotypeBodoni", "")),
-        other => (OLDER, plain(&family::name(other).replace(' ', ""))),
+        other => (OLDER, plain(NAMES.get(usize::from(other)).unwrap_or(&"UnknownFont"))),
     }
 }

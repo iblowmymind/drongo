@@ -25,15 +25,17 @@ pub struct Picture {
 /// What a pixel that is turned around becomes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Turning {
+    /// The color beside its own in GVWin's table. Black and white are the
+    /// opposite of each other everywhere.
     Opposite,
-    /// The color beside its own in the table of GlobalView for X.
+    /// The one beside it in the table of GlobalView for X.
     Neighbor,
 }
 
 impl Turning {
     fn of(self, color: Color) -> Color {
         match self {
-            Turning::Opposite => color.map(|part| !part),
+            Turning::Opposite => palette::turned(color),
             Turning::Neighbor => palette::turned_by_x(color),
         }
     }
@@ -172,7 +174,7 @@ impl Picture {
             };
             // Lines under text are at its right.
             for across in under.iter().map(|&more| size / 2 - 1 + more).chain(c.style.strikeout.then_some(0)) {
-                self.fill(Area { x: begin + line.height / 2 + across, y: c.x, width: 1, height: c.width }, c.style.color);
+                self.fill(Area { x: begin + line.height / 2 + across, y: c.x, width: 1, height: c.width }, c.style.ruling);
             }
         }
     }
@@ -274,16 +276,19 @@ impl Picture {
             Form::Words | Form::Bytes if c.style.face.size == 18 => 3,
             Form::Words | Form::Bytes => ascent / 3 - 1,
         };
-        let under = under.iter().map(|&row| below + row);
-        let struck = c.style.strikeout.then_some(-(ascent * 4 / 10));
-        for row in under.chain(struck).filter(|row| rows.contains(&(baseline + row))) {
-            for x in c.x..c.x + c.width {
-                self.set(x, baseline + row, c.style.color);
+        // The line through what a revision took out begins a pixel before it,
+        // and those under what it put in end one behind it.
+        let more = i32::from(c.style.ruling != c.style.color);
+        let under = under.iter().map(|&row| (below + row, c.x..c.x + c.width + more));
+        let struck = c.style.strikeout.then_some((-(ascent * 4 / 10), c.x - more..c.x + c.width));
+        for (row, across) in under.chain(struck).filter(|(row, _)| rows.contains(&(baseline + row))) {
+            for x in across {
+                self.set(x, baseline + row, c.style.ruling);
             }
             // ViewPoint goes on in the row below here, too.
             if form.is_viewpoint() && rows.contains(&(baseline + row + 1)) {
                 for x in strip.end..c.x + c.width {
-                    self.set(x - strip.end + strip.start, baseline + row + 1, c.style.color);
+                    self.set(x - strip.end + strip.start, baseline + row + 1, c.style.ruling);
                 }
             }
         }

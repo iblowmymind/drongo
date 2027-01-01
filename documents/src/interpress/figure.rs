@@ -1,7 +1,7 @@
 //! What is drawn on a page besides its text: frames, tables and shapes.
 use super::super::frame::{Border, Edge, Inside, Rule};
 use super::super::shape::{End, Head, Point};
-use super::super::stroke::{Area, Direction, Pattern, Stroke};
+use super::super::stroke::{Area, Direction, Pattern, WHITE};
 use super::dashes::Dashes;
 use super::press::{Dots, Ends, Press};
 
@@ -389,7 +389,8 @@ impl Press {
             let line = b.stroke.width;
             Area { x: b.area.x + line / 2, y: b.area.y + line / 2, width: b.area.width - line, height: b.area.height - line }
         });
-        self.area(area, clip, color);
+        // Without colors a frame is white, whatever its own color is.
+        self.area(area, clip, if self.has_colors() { color } else { WHITE });
     }
 
     /// Fills an area as ViewPoint does, which sets a line of no width first.
@@ -478,27 +479,11 @@ impl Press {
         }
     }
 
-    /// A button's border has its corners cut.
     fn button(&mut self, border: &Border, clip: Area) {
-        const SHARE: i32 = 8;
-        const SHORTEST: i32 = 4;
-        // Each line of a double one is as wide as all of it should be.
-        let border = Border { stroke: Stroke { width: border.thickness(), ..border.stroke }, ..*border };
-        let Area { x, y, width, height } = border.middle();
-        let cut = (width.min(height) / SHARE).max(SHORTEST);
-        let (right, bottom) = (x + width, y + height);
-        let pen = Pen::new(self.grid(), border.stroke.width, border.stroke.pattern, border.stroke.color, clip);
-        for [(ax, ay), (bx, by)] in [
-            [(x + cut, y), (right - cut, y)],
-            [(right - cut, y), (right, y + cut)],
-            [(right, y + cut), (right, bottom - cut)],
-            [(right - cut, bottom), (right, bottom - cut)],
-            [(x + cut, bottom), (right - cut, bottom)],
-            [(x, bottom - cut), (x + cut, bottom)],
-            [(x, y + cut), (x, bottom - cut)],
-            [(x, y + cut), (x + cut, y)],
-        ] {
-            pen.alone(self, Point { x: ax, y: ay }, Point { x: bx, y: by }, [End::Round; 2]);
+        let (stroke, lines) = border.around_button();
+        let pen = Pen::new(self.grid(), stroke.width, stroke.pattern, stroke.color, clip);
+        for [from, to] in lines {
+            pen.alone(self, from, to, [End::Round; 2]);
         }
     }
 

@@ -4,14 +4,14 @@ use super::draw::Picture;
 use super::stroke::Area;
 use super::zone::{Node, Ref};
 use super::text::Color;
-use super::{long, word, words, DocumentError, Result, PAGE};
+use super::{long, palette, word, words, DocumentError, Result, PAGE};
 
 const SEAL: u16 = 0x5BA0;
 /// The words before a picture's dots, and before those of XWS.
 const HEADER: usize = 16;
 const OLDER_HEADER: usize = 14;
-/// What a picture says of its colors: it has none.
-const BLACK_AND_WHITE: usize = 1;
+/// A color of a picture, its Y, E and S and nothing.
+const COLOR: usize = 8;
 /// Where a frame's words about its picture begin.
 const TRAIT: usize = 14;
 /// And the color of its dots.
@@ -116,7 +116,7 @@ pub(super) struct Standing<'a> {
     pub dots: Dots<'a>,
     pub pitch: [Pitch; 2],
     /// In points.
-    size: [usize; 2],
+    pub size: [usize; 2],
     /// Where its first dot is, from the frame's corner.
     pub begin: (i32, i32),
 }
@@ -127,6 +127,11 @@ pub(super) struct Dots<'a> {
     pitch: [Pitch; 2],
     /// Bits from row to row.
     row: usize,
+    /// Bits to the dot.
+    pub bits: usize,
+    /// The Y, E and S of each number a dot can have. None if it is black and
+    /// white.
+    pub colors: Vec<[i16; 3]>,
     dots: &'a [u8],
 }
 
@@ -154,22 +159,35 @@ impl<'a> Dots<'a> {
         // a meter a dot is wide are few.
         let head_high_first = w(1)? == 0;
         let part = |at| long(&head, at, head_high_first);
+        let (bits, colors) = if older { (1, 0) } else { (w(12)?, w(13)?) };
+        let bytes = &bytes[2 * if older { OLDER_HEADER } else { HEADER }..];
+        let (colors, bytes) = bytes.split_at_checked(colors * COLOR).ok_or_else(damaged)?;
         let dots = Dots {
             width: w(9)?,
             height: w(10)?,
             pitch: [[part(1)?, part(3)?], [part(5)?, part(7)?]],
             row: w(11)?,
-            dots: &bytes[2 * if older { OLDER_HEADER } else { HEADER }..],
+            bits,
+            colors: colors.as_chunks::<COLOR>().0.iter().map(|color| [0, 2, 4].map(|at| i16::from_be_bytes([color[at], color[at + 1]]))).collect(),
+            dots: bytes,
         };
-        if !older && w(12)? != BLACK_AND_WHITE || dots.width > dots.row || dots.pitch.as_flattened().contains(&0) || dots.row * dots.height > dots.dots.len() * 8 {
+        if !matches!(bits, 1 | 2 | 4 | 8) || bits > 1 && dots.colors.is_empty() || dots.width * bits > dots.row || dots.pitch.as_flattened().contains(&0) || dots.row * dots.height > dots.dots.len() * 8 {
             return Err(damaged());
         }
         Ok(dots)
     }
 
+    pub fn number(&self, x: usize, y: usize) -> usize {
+        let at = y * self.row + x * self.bits;
+        usize::from(self.dots[at / 8] << (at % 8) >> (8 - self.bits))
+    }
+
+    /// Whether a dot is black on paper without colors: there, each color less
+    /// than half as light as white is.
     pub fn black(&self, x: usize, y: usize) -> bool {
-        let at = y * self.row + x;
-        self.dots[at / 8] << (at % 8) & 0x80 != 0
+        const HALF: i16 = 5000;
+        let number = self.number(x, y);
+        if self.colors.is_empty() { number != 0 } else { self.colors.get(number).is_some_and(|&[light, ..]| light < HALF) }
     }
 }
 
@@ -225,10 +243,13 @@ impl Images {
         let place = |room: i32, begin: i32, size: usize| {
             (begin.max(0)..room).filter_map(move |at| Some((at, usize::try_from(at - begin).ok().filter(|&n| n < size)?)))
         };
+        let colors: Vec<Color> = dots.colors.iter().map(|&yes| palette::shown(yes)).collect();
         for (row, down) in place(height, top, high) {
             for (column, across) in place(width, left, wide) {
-                if dots.black(across * dots.width / wide, down * dots.height / high) {
-                    picture.set(x + column, y + row, color);
+                let number = dots.number(across * dots.width / wide, down * dots.height / high);
+                let shown = if colors.is_empty() { (number != 0).then_some(color) } else { colors.get(number).copied() };
+                if let Some(shown) = shown {
+                    picture.set(x + column, y + row, shown);
                 }
             }
         }

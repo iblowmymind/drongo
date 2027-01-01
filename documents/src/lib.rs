@@ -76,12 +76,13 @@ pub use accent::Accents;
 pub use symbols::Points;
 
 use equation::{Equations, Piece, Unit};
+use frame::Edge;
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
 use layout::{Layout, Sizes};
 use place::{Block, Item, Placing};
-use shape::Point;
-use stroke::Area;
+use shape::{End, Point, Shape};
+use stroke::{Area, Stroke};
 use text::Text;
 use trace::Tracer;
 use zone::{Node, Page, Zone};
@@ -124,7 +125,8 @@ type Result<T> = std::result::Result<T, DocumentError>;
 
 /// The bytes of a page of a file.
 const PAGE: usize = 512;
-/// A document's largest side, in points: more than an A0 sheet's.
+/// A picture is no larger than a square with this side, in points: more than an
+/// A0 sheet.
 const LARGEST: i32 = 4000;
 
 /// Big-endian words, read with every index checked.
@@ -244,6 +246,7 @@ impl Document {
     pub fn with(mut self, beside: &Beside) -> Document {
         self.illustrations.detail = beside.detail();
         self.sizes = beside.sizes();
+        self.text.scale = beside.scale().unwrap_or(self.text.scale);
         self
     }
 
@@ -257,7 +260,7 @@ impl Document {
 
     pub fn page_size(&self, n: usize) -> Result<Size> {
         let size = self.page(n)?.size()?;
-        if size.width > LARGEST || size.height > LARGEST {
+        if size.width.saturating_mul(size.height) > LARGEST * LARGEST {
             return Err(DocumentError::TooLarge);
         }
         Ok(size)
@@ -321,6 +324,14 @@ impl Document {
                 }
                 Item::Begins | Item::Ends | Item::Caption(_) | Item::White(_) | Item::Strips(..) | Item::Inserted { .. } => {}
                 Item::Background { area, color, .. } => picture.fill(area, self.text.color(color)),
+                Item::Border(border) if border.edge == Edge::Button && !self.text.form.is_viewpoint() => {
+                    let (stroke @ Stroke { pattern, color, .. }, lines) = border.around_button();
+                    let width = stroke.thickness();
+                    for [from, to] in lines {
+                        let side = Shape::Line { from, to, line: shape::Line { width, pattern, color }, ends: [End::Round; 2] };
+                        Tracer { picture: &mut picture, origin: Point { x: 0, y: 0 }, color: &|n| self.text.color(n), form: self.text.form }.draw(&side);
+                    }
+                }
                 Item::Border(border) => picture.areas(border.areas(self.text.form), self.text.color(border.stroke.color)),
                 Item::Rule(rule) => {
                     if let Some((area, color)) = rule.ground() {
@@ -352,6 +363,7 @@ impl Document {
                     }
                 }
                 Item::Grid(corner, area, grid) => grid.draw(corner, area, &mut picture),
+                Item::OutOfUse(area) => grid::dot(area, &mut picture),
                 Item::Shape { shape, x, y, shown } => {
                     picture.cut(shown);
                     Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), form: self.text.form }.draw(&shape);

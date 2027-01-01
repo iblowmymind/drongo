@@ -6,6 +6,12 @@ pub(super) fn may_end_between(last: u16, next: u16) -> bool {
     (is_hyphen(last) || is_wide(last) || is_wide(next)) && may_be_cut_between(last, next)
 }
 
+/// If a line may end there only for the next character's sake, a Chinese or
+/// Japanese one that does not fit. No line goes back to such a place.
+pub(super) fn may_end_before(last: u16, next: u16) -> bool {
+    !is_hyphen(last) && !is_wide(last) && is_wide(next) && may_be_cut_between(last, next)
+}
+
 /// The same for characters of which none is Chinese or Japanese.
 pub(super) fn may_end_after_hyphen(last: u16, next: u16) -> bool {
     is_hyphen(last) && may_be_cut_between(last, next)

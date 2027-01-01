@@ -382,6 +382,59 @@ fn a_space_before_an_anchor_whose_frame_is_on_the_next_page_leaves_its_paragraph
 }
 
 #[test]
+fn a_picture_in_colors_is_a_color_on_paper_that_has_them_and_black_dots_where_it_is_dark_on_one_that_has_not() {
+    let picture = made::color_picture(0, [[10_000, 0, 0], [4999, 7, 8], [5000, 0, 0], [0, 0, 0]]);
+    assert_eq!(lines(&picture, &["MAKEPIXELARRAY"]), ["[00, 01, 00, 04, 40, 00, 00, 00, 80, 00, 00, 00] MAKEPIXELARRAY"]);
+    let in_colors = lines_in(Colors::All, &picture, &["MAKEPIXELARRAY", "MASKPIXEL", "MASKRECTANGLE"]);
+    assert_eq!(in_colors[1..], ["[00, 02, 00, 04, 90, 00, 00, 00, 60, 00, 00, 00] MAKEPIXELARRAY", "352 352 141 70 MASKRECTANGLE"]);
+}
+
+#[test]
+fn a_frame_has_its_color_only_on_paper_that_has_colors() {
+    const PINK: u16 = 2;
+    let frame = made::drawing(&[(35, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, 0, 0, 1, PINK, 0x8000, 8, 0, 0])]);
+    let grays = |colors| lines_in(colors, &frame, &["SETGRAY"]).len();
+    assert!(lines(&frame, &["SETGRAY"]).iter().all(|line| ["0 SETGRAY", "1 SETGRAY"].contains(&line.as_str())));
+    assert!(grays(Colors::All) < grays(Colors::Black));
+}
+
+#[test]
+fn text_in_place_of_an_image_is_not_printed() {
+    let printed = |looks| lines(&made::text_frame(looks, "|ab"), &["SHOW"]).len();
+    assert_eq!([0, 0x4000].map(printed), [1, 0]);
+}
+
+#[test]
+fn raised_text_begins_anew_with_every_character_set() {
+    const SUPER: u16 = 4;
+    let printed = |size| lines(&made::styled(&[(2, "|ab\u{3042}c")], made::RIGHT_TAB, [size, 0, 0, 0]), &["SHOW"]).len();
+    assert_eq!([0, SUPER].map(printed), [1, 3]);
+}
+
+#[test]
+fn what_a_revision_took_out_is_struck_through_and_what_it_put_in_has_two_lines_under_it() {
+    const STRUCK: u16 = 8;
+    let printed = |look, marks| lines(&made::styled(&[(2, "|ab")], made::RIGHT_TAB, [look, marks, 0, 0]), &[""]);
+    assert_eq!(printed(0, 0x2000), printed(STRUCK, 0));
+    assert_eq!(printed(0, 0x8000), printed(0, 0x4000));
+    assert_ne!(printed(0, 0x8000), printed(0, 0));
+}
+
+#[test]
+fn a_full_line_of_spaces_keeps_them_unless_it_begins_a_paragraph() {
+    // Two characters of 7 points fit in a line.
+    let printed = |spaces: usize| lines(&made::narrow(&format!("|{}ab", " ".repeat(spaces))), &["SHOW"]);
+    assert_eq!(printed(2), ["\"ab\" SHOW"]);
+    assert_eq!(printed(6), ["\"  \" SHOW", "\"  \" SHOW", "\"ab\" SHOW"]);
+}
+
+#[test]
+fn a_family_has_the_name_printers_know_it_by() {
+    let name = |number: u16| super::typeface::name(Face::read(&[0x0A40, 0x4000 | number << 1, 0x4000, 0]).unwrap()).1;
+    assert_eq!([2, 17, 195, 500].map(name), ["Titan-Printwheel", "Classic-Thin", "ModernMedium", "UnknownFont"]);
+}
+
+#[test]
 fn hebrew_prints_with_each_word_to_the_left_of_the_one_before_it() {
     // A letter without a font is 7 points wide, which are 246 micas.
     let hebrew = "\"\u{FFFD}\u{FFFD}A@\" SHOW";
@@ -394,11 +447,12 @@ fn hebrew_prints_with_each_word_to_the_left_of_the_one_before_it() {
 #[test]
 fn text_that_runs_down_prints_each_character_in_its_own_place() {
     let printed = |content, look| lines(&made::down(content, look), &["SHOW", "SETXY"]);
-    assert_eq!(printed("|ab|c", made::LEFT), ["3511 667 SETXY", "\"a\" SHOW", "3511 1017 SETXY", "\"b\" SHOW", "3088 667 SETXY", "\"c\" SHOW"]);
+    // The boxes for a font that is missing stand a little higher.
+    assert_eq!(printed("|ab|c", made::LEFT), ["3511 632 SETXY", "\"a\" SHOW", "3511 982 SETXY", "\"b\" SHOW", "3088 632 SETXY", "\"c\" SHOW"]);
     // A full line is spread.
-    assert_eq!(printed("|\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}", made::JUSTIFIED).iter().step_by(2).map(String::as_str).collect::<Vec<_>>(), ["3511 667 SETXY", "3511 1020 SETXY", "3511 1373 SETXY", "3511 1726 SETXY", "3511 2079 SETXY", "3511 2432 SETXY", "3088 667 SETXY"]);
+    assert_eq!(printed("|\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}", made::JUSTIFIED).iter().step_by(2).map(String::as_str).collect::<Vec<_>>(), ["3511 632 SETXY", "3511 985 SETXY", "3511 1338 SETXY", "3511 1691 SETXY", "3511 2044 SETXY", "3511 2397 SETXY", "3088 632 SETXY"]);
     // Arabic does not run down.
-    assert_eq!(printed("|\u{628}a", made::LEFT), ["3511 667 SETXY", "\"a\" SHOW"]);
+    assert_eq!(printed("|\u{628}a", made::LEFT), ["3511 632 SETXY", "\"a\" SHOW"]);
 }
 
 #[test]
@@ -676,7 +730,7 @@ fn x_press(fonts: impl Iterator<Item = (u16, u16, u16)>) -> Press {
 #[test]
 fn on_globalview_for_x_a_font_of_classic_is_made_for_each_language() {
     const CLASSIC: u16 = 0x2000;
-    const MODERN: u16 = 0x4000;
+    const MODERN: u16 = 0x4002;
     let made = |family| said(&x_press([0, 10].map(|spoken| (0x0A40, family, spoken)).into_iter()).finish()).iter().filter(|line| line.ends_with(" FSET")).count();
     assert_eq!([CLASSIC, MODERN].map(made), [2, 1]);
 }
@@ -967,7 +1021,7 @@ fn a_books_master_is_that_of_each_document_in_turn_without_what_it_says_of_itsel
 #[test]
 fn each_line_of_a_buttons_double_border_is_as_wide_as_all_of_it() {
     const DOUBLE: u16 = 4 << 12;
-    let button = (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, 3, DOUBLE, 1, 0, 0x8000, 8, 0, 0]);
+    let button = (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, 3, DOUBLE, 1, 0, 0x8000, 8, 0, 0, 0, 0, 0, 1]);
     assert_eq!(lines(&made::drawing(&[button]), &["15 ISET"]), vec!["105 15 ISET"; 8]);
 }
 

@@ -376,7 +376,7 @@ impl Press {
             self.pattern(tile);
         }
         if let Some(ground) = paint.ground {
-            self.paint(ground);
+            self.paint_outline(ground);
         }
     }
 

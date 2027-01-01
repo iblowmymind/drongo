@@ -296,6 +296,11 @@ pub(super) fn missing(style: &Style) -> [i32; 2] {
     [width, 35 * width]
 }
 
+/// How high the black boxes are that stand for a font that is missing.
+pub(super) fn missing_ascent(size: i32) -> i32 {
+    size - size / 4
+}
+
 /// Whether a full line is spread at a character as it is at a
 /// space: one of the sets that Japanese is written in.
 fn spread(code: u16) -> bool {
@@ -451,14 +456,13 @@ impl<'a> Layout<'a> {
             // has the new line's look.
             let leaves = last && next.checked_sub(1).is_some_and(|i| text[i].code == NEW_LINE);
             let shown = if leaves { next - 1 } else { next };
-            // On Star a new line begins the line it makes.
-            let went = if matches!(self.text.form, Form::Star) {
-                let is_new_line = |at: usize| usize::from(text[at].code == NEW_LINE);
-                let from = at - at.checked_sub(1).map_or(0, is_new_line);
-                if lost { from..from } else { from..next - is_new_line(next - 1) }
-            } else {
-                at..shown
-            };
+            // A new line begins the line it makes. Only on Star that is so
+            // at the end of the block, too.
+            let star = matches!(self.text.form, Form::Star);
+            let is_new_line = |at: usize| usize::from(text[at].code == NEW_LINE);
+            let from = at - at.checked_sub(1).map_or(0, is_new_line);
+            let to = if star || leaves || next < text.len() { next - is_new_line(next - 1) } else { next };
+            let went = if lost && star { from..from } else { from..to };
             let mut paper = Paper { looks: self.looks(&line, &text, went), ..self.printed(&line, start, paragraph, limits.right, if open { End::Open } else { end }) };
             // A full line without spaces is as wide as its room, in GlobalView
             // only if it ends inside a word or could have.
@@ -610,7 +614,7 @@ impl<'a> Layout<'a> {
             Alignment::Center => (extra.max(0) / 2 - short).max(0),
             Alignment::Right => (extra - short).max(0),
         };
-        let fitted = if star { paragraph.justified } else { backward && !line.is_empty() || paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right };
+        let fitted = if star { paragraph.justified } else { backward && !line.is_empty() || paragraph.justified && (end != End::Ended || extra < 0 && !self.text.form.is_viewpoint()) || paragraph.alignment == Alignment::Right };
         Paper {
             begin: first,
             shift: shift + if backward { after - first + wide - i32::from(spread) } else { 0 },
@@ -776,7 +780,8 @@ impl<'a> Layout<'a> {
     }
 
     fn ascent(&self, style: &Style) -> i32 {
-        self.glyph(style, SPACE).0.map_or(0, |g| g.ascent)
+        let size = i32::from(style.face.size);
+        self.glyph(style, SPACE).0.map_or_else(|| missing_ascent(size), |g| g.ascent)
     }
 
     /// The faces nothing can be shown of, with characters in the text.
@@ -810,11 +815,11 @@ impl<'a> Layout<'a> {
     }
 
     fn micas(&self, points: i32) -> i32 {
-        self.text.form.micas(points)
+        self.text.scale.micas(points)
     }
 
     fn points(&self, micas: i32) -> i32 {
-        self.text.form.points(micas)
+        self.text.scale.points(micas)
     }
 
     /// If a line may end between two characters, neither of them a space. Star
@@ -848,6 +853,10 @@ impl<'a> Layout<'a> {
         // width on paper up to its end.
         let mut ends: Vec<(usize, i32)> = Vec::new();
         let mut accents = 0;
+        // In GlobalView a full line of nothing but spaces keeps them, unless it
+        // begins a paragraph.
+        let goes_on = matches!(self.text.form, Form::Words | Form::Bytes) && text.get(begin).is_some_and(|c| c.code != NEW_PARAGRAPH);
+        let only_spaces = |line: &[Placed<'a>], most: usize| goes_on && line.len() <= most && line.iter().all(|c| c.role == Role::Pad);
         let mut at = begin;
         while let Some(&Character { code, style, stands, .. }) = text.get(at) {
             let style = *self.text.styles.get(usize::from(style)).ok_or(DocumentError::Damaged("a character style"))?;
@@ -897,7 +906,7 @@ impl<'a> Layout<'a> {
             if code == SOFT_HYPHEN {
                 at += 1;
                 let ends = text.get(at).is_none_or(|next| self.may_end_between(code, next));
-                if ends && now.mica + self.hyphen(&style) <= limit && !line.is_empty() {
+                if ends && now.mica + self.hyphen(&style)[1] <= limit && !line.is_empty() {
                     fold = Some(Fold { count: line.len(), next: at, hyphen: Some(style) });
                 }
                 continue;
@@ -909,9 +918,9 @@ impl<'a> Layout<'a> {
             };
             let (width, mica) = self.widths(&text[at], orientation)?;
             let end = now.mica + mica;
-            // Star shows no character that is wider than the whole line. One
+            // No character is shown that is wider than the whole line, but in ViewPoint. One
             // that begins a paragraph has a line behind the paragraph's first.
-            if matches!(self.text.form, Form::Star) && end > limit && line.is_empty() {
+            if !self.text.form.is_viewpoint() && end > limit && line.is_empty() {
                 return Ok((line, at.max(begin + 1), End::Full));
             }
             if end > limit && !line.is_empty() {
@@ -922,13 +931,20 @@ impl<'a> Layout<'a> {
                 let accented = line.last().is_some_and(|c| matches!(c.mark, Marked::Under { .. }));
                 let ends_text = self.text.form.is_viewpoint() && now.mica == limit && at + 1 == text.len() && text[at - 1].code != SPACE;
                 if code == SPACE && !(fold.is_some() && (accented || ends_text)) {
+                    let passed = self.passed(text, at);
+                    if only_spaces(&line, passed) {
+                        return Ok((line, at, End::Full));
+                    }
                     let fitted = line.len();
-                    let line = Self::trimmed(line, self.passed(text, at));
+                    let line = Self::trimmed(line, passed);
                     let end = at - (fitted - line.len());
                     let spaces = text[end..].iter().take(2).take_while(|c| c.code == SPACE).count();
                     // So is a new line right after them.
                     let new_line = usize::from(text.get(end + spaces).is_some_and(|c| c.code == NEW_LINE));
                     return Ok((line, end + spaces + new_line, End::Full));
+                }
+                if at > begin && !matches!(self.text.form, Form::Star) && breaks::may_end_before(text[at - 1].code, code) {
+                    fold = Some(Fold { count: line.len(), next: at, hyphen: None });
                 }
                 // On Star a line never ends behind the spaces it begins with.
                 let fold = fold.filter(|fold| !matches!(self.text.form, Form::Star) || line[..fold.count].iter().any(|c| c.role != Role::Pad));
@@ -940,12 +956,14 @@ impl<'a> Layout<'a> {
                     line.truncate(count);
                     if let (Some(style), Some(last)) = (hyphen, line.last()) {
                         let (glyph, raised) = self.glyph(&style, HYPHEN);
-                        let width = glyph.map_or(0, |g| g.width);
+                        let [width, mica] = self.hyphen(&style);
                         // Star prints the one that was typed.
                         let typed = matches!(self.text.form, Form::Star) && text[next - 1].code == SOFT_HYPHEN;
-                        line.push(Placed { code: if typed { SOFT_HYPHEN } else { HYPHEN }, at: typed.then(|| next - 1), x: last.x + last.width, width, from: last.paper, paper: last.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(&style), style, raised, role: Role::Text, mark: Marked::None });
+                        line.push(Placed { code: if typed { SOFT_HYPHEN } else { HYPHEN }, at: typed.then(|| next - 1), x: last.x + last.width, width, from: last.paper, paper: last.paper + mica, glyph, ascent: self.ascent(&style), style, raised, role: Role::Text, mark: Marked::None });
                     }
-                    return Ok((Self::trimmed(line, self.passed(text, next)), next, End::Full));
+                    let passed = self.passed(text, next);
+                    let passed = if only_spaces(&line, passed) { 0 } else { passed };
+                    return Ok((Self::trimmed(line, passed), next, End::Full));
                 }
                 let count = Self::cut(text, &ends);
                 line.truncate(count);
@@ -968,7 +986,8 @@ impl<'a> Layout<'a> {
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
             at += 1;
-            if code == SPACE || text.get(at).is_some_and(|next| self.may_end_between(code, next)) {
+            let kept = |next: &Character| self.may_end_between(code, next) && (matches!(self.text.form, Form::Star) || !breaks::may_end_before(code, next.code));
+            if code == SPACE || text.get(at).is_some_and(kept) {
                 fold = Some(Fold { count: line.len(), next: at, hyphen: None });
             }
         }
@@ -992,13 +1011,13 @@ impl<'a> Layout<'a> {
         let (Some(end), Some(last)) = (line.last(), last.filter(|c| letter(c.code) && after.is_some_and(letter))) else { return };
         let Some(style) = self.text.styles.get(usize::from(last.style)) else { return };
         let (glyph, raised) = self.glyph(style, HYPHEN);
-        let width = glyph.map_or(0, |g| g.width);
-        line.push(Placed { code: HYPHEN, at: None, x: end.x + end.width, width, from: end.paper, paper: end.paper + glyph.map_or(0, |g| g.mica), glyph, ascent: self.ascent(style), style: *style, raised, role: Role::Text, mark: Marked::None });
+        let [width, mica] = self.hyphen(style);
+        line.push(Placed { code: HYPHEN, at: None, x: end.x + end.width, width, from: end.paper, paper: end.paper + mica, glyph, ascent: self.ascent(style), style: *style, raised, role: Role::Text, mark: Marked::None });
     }
 
-    /// The width of a hyphen on paper.
-    fn hyphen(&self, style: &Style) -> i32 {
-        self.glyph(style, HYPHEN).0.map_or(0, |g| g.mica)
+    /// How wide a hyphen is on the screen and on paper.
+    fn hyphen(&self, style: &Style) -> [i32; 2] {
+        self.glyph(style, HYPHEN).0.map_or_else(|| missing(style), |g| [g.width, g.mica])
     }
 
     /// Divides the word at the end of a full line, if its language allows
@@ -1021,7 +1040,7 @@ impl<'a> Layout<'a> {
         let typed = |letters: usize| spelled[..letters].iter().map(Vec::len).sum::<usize>();
         let fits = |&&(at, end): &&(usize, i32)| {
             let style = self.text.styles.get(usize::from(text[at].style));
-            style.is_some_and(|s| end + self.hyphen(s) <= limit)
+            style.is_some_and(|s| end + self.hyphen(s)[1] <= limit)
         };
         let most = ends.iter().filter(|e| (first..first + spelled.len()).contains(&e.0)).take_while(fits).count();
         // Alone on its line, a word keeps one letter less.
@@ -1134,7 +1153,7 @@ impl<'a> Layout<'a> {
         let hangs = match last.role {
             Role::Pad => self.text.form == Form::Short && end == End::Full,
             Role::Tab { .. } => false,
-            _ => self.text.form != Form::Star,
+            _ => self.text.form != Form::Star && end != End::Ended,
         };
         let stretched = line.len() - usize::from(hangs);
         let is_pad = |c: &Placed<'_>| c.role == Role::Pad || c.role == Role::Text && spread(c.code);

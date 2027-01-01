@@ -152,7 +152,7 @@ impl Document {
                     }
                 }
                 Item::Equation(number, corner) => self.print_equation(press, layout, number, corner)?,
-                Item::Ground(..) | Item::Corner(..) | Item::Grid(..) => {}
+                Item::Ground(..) | Item::Corner(..) | Item::Grid(..) | Item::OutOfUse(_) => {}
             }
         }
         press.end_page();
@@ -305,8 +305,8 @@ impl Press {
         while next < end {
             self.rise_again();
             let first = &line.characters[next];
-            // On Star raised text also begins anew with every character set.
-            if let Some(last) = raised.filter(|_| self.is_star() && next > part.start && line.characters[next - 1].code >> 8 != first.code >> 8) {
+            // Raised text also begins anew with every character set.
+            if let Some(last) = raised.filter(|_| next > part.start && line.characters[next - 1].code >> 8 != first.code >> 8) {
                 if !looks.clone().take_while(|look| look.before <= next).any(|look| look.fresh || look.raised != last.raised) {
                     self.begin_run(true);
                     self.look_of(last);
@@ -365,7 +365,7 @@ impl Press {
             let marks = |c: &&Placed<'_>| !matches!(c.mark, Marked::None);
             let alone = first.style.ruled() && marks(&first);
             let run = run.take_while(|c| alone || !first.style.ruled() || !marks(c)).take(if alone { 1 } else { usize::MAX });
-            let whole = !star || raised.is_none();
+            let whole = raised.is_none();
             let run = run.take_while(|c| whole || c.code >> 8 == first.code >> 8);
             let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
             let begin = next;

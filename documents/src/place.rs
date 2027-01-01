@@ -119,6 +119,8 @@ pub(super) enum Item {
     Equation(u16, Point),
     /// The grid of a frame with this corner, and the area it is shown in.
     Grid(Point, Area, Grid),
+    /// The dots the screen has all over a button that is out of use.
+    OutOfUse(Area),
 }
 
 /// The same items in the order the screen has them: in every table the lines
@@ -415,7 +417,14 @@ impl<'a> Placing<'a> {
                 const USUAL: i32 = 4;
                 const OWN: u16 = 0x2000;
                 let looks = node.word(15)?;
-                let margin = if looks & OWN == 0 { USUAL } else { i32::from(looks >> 10 & 7) };
+                // A name in place of an image that is elsewhere.
+                const NAMES_IMAGE: u16 = 0x4000;
+                let names_image = looks & NAMES_IMAGE != 0;
+                let margin = match self.layout.text.form {
+                    Form::Words | Form::Bytes if names_image => 0,
+                    _ if looks & OWN != 0 => i32::from(looks >> 10 & 7),
+                    _ => USUAL,
+                };
                 let unfilled = Looks::read(node, 20)?.unfilled;
                 self.within(area, |placing| {
                     let mut y = area.y + margin;
@@ -426,9 +435,8 @@ impl<'a> Placing<'a> {
                         }
                         let from = placing.items.len();
                         placing.text(block, area.x + margin, y)?;
-                        // What names a remote image on Star is not printed.
-                        const NAMES_IMAGE: u16 = 0x4000;
-                        if looks & NAMES_IMAGE != 0 && matches!(placing.layout.text.form, Form::Star) {
+                        // It is not printed.
+                        if names_image {
                             for (item, _) in &mut placing.items[from..] {
                                 if let Item::Text(block) = item {
                                     block.prints = false;
@@ -456,10 +464,15 @@ impl<'a> Placing<'a> {
                     Ok(())
                 })?;
                 self.border(border);
+                if self.is_out_of_use(node)? {
+                    self.add(Item::OutOfUse(area));
+                }
                 // ViewPoint shows none in a button.
                 let is_bare = self.layout.text.form.is_viewpoint() && node.kind == Kind::Button;
                 if let Some(mut grid) = Grid::read(node, self.layout.text.form)?.filter(|_| !is_bare) {
-                    grid.hidden = children.into_iter().filter_map(|child| self.covered(child, x, y).transpose()).collect::<Result<_>>()?;
+                    for child in children {
+                        self.cover(child, x, y, &mut grid.hidden)?;
+                    }
                     self.add(Item::Grid(Point { x, y }, area, grid));
                 }
             }
@@ -511,8 +524,8 @@ impl<'a> Placing<'a> {
                             let width = match border {
                                 _ if look & SIDES == 0 => 1,
                                 Some(_) if aside > 0 => 1,
-                                Some(_) => i32::from(look >> 13) + 1,
-                                None => node.points(20)?,
+                                None if aside > 0 || is_viewpoint => node.points(20)?,
+                                _ => i32::from(look >> 13) + 1,
                             };
                             let stroke = Stroke { width, pattern: Pattern::Solid, color };
                             // Half of the line may leave the frame, of one point
@@ -628,16 +641,30 @@ impl<'a> Placing<'a> {
         Ok(())
     }
 
-    /// The area a frame in another frame hides, unless it is transparent.
-    fn covered(&self, node: Node<'a>, x: i32, y: i32) -> Result<Option<Area>> {
-        let Some((_, looks)) = node.frame() else { return Ok(None) };
+    /// The areas that frames in another frame hide, those in a group too.
+    /// What shows what is below hides nothing.
+    fn cover(&self, node: Node<'a>, x: i32, y: i32, hidden: &mut Vec<Area>) -> Result<()> {
+        if node.kind == Kind::Chart {
+            const HIDES: u16 = 0x4000;
+            if node.word(9)? & HIDES == 0 {
+                return Ok(());
+            }
+            let (x, y) = Self::corner(node, x, y)?;
+            for part in self.beside(node)? {
+                self.cover(part, x, y, hidden)?;
+            }
+            return Ok(());
+        }
+        let Some((captions, looks)) = node.frame() else { return Ok(()) };
         // On Star the grid stays out of one that shows what is below, too.
-        if !matches!(self.layout.text.form, Form::Star) && Looks::is_transparent(node, looks)? {
-            return Ok(None);
+        if !matches!(self.layout.text.form, Form::Star) && Looks::read(node, looks)?.background.is_none() {
+            return Ok(());
         }
         let size = if node.kind == Kind::TextFrame { self.grown_text(node, &self.beside(node)?)? } else { node.size()? };
         let (x, y) = Self::corner(node, x, y)?;
-        Ok(Some(Area { x, y, width: size.width, height: size.height }))
+        let captions = self.captions(node.link(captions)?)?;
+        hidden.push(Area { x: x + captions.left, y: y + captions.top, width: size.width - captions.left - captions.right, height: size.height - captions.top - captions.bottom });
+        Ok(())
     }
 
     /// The size of a text frame whose blocks may be measured again.
@@ -660,6 +687,12 @@ impl<'a> Placing<'a> {
         let above = self.zone.node(above)?;
         let is_centered = above.kind == Kind::Anchored && above.word(6)? & CENTERED != 0;
         Ok(if is_centered { (frame.size()?.width - width) / 2 } else { 0 })
+    }
+
+    /// ViewPoint shows such a button like the others.
+    fn is_out_of_use(&self, node: Node<'_>) -> Result<bool> {
+        const WORKS: u16 = 1;
+        Ok(node.kind == Kind::Button && !self.layout.text.form.is_viewpoint() && node.word(31)? & WORKS == 0)
     }
 
     /// Where something in a frame has its corner; it may lie outside.
@@ -721,11 +754,11 @@ impl<'a> Placing<'a> {
         Ok((area, border))
     }
 
-    fn captions(&mut self, record: Option<Ref>) -> Result<Captions> {
+    fn captions(&self, record: Option<Ref>) -> Result<Captions> {
         let Some(at) = record else {
             return Ok(Captions::default());
         };
-        let record = self.node(at)?;
+        let record = self.zone.node(at)?;
         Ok(Captions {
             left: record.points(0)?,
             right: record.points(1)?,
@@ -896,7 +929,7 @@ impl<'a> Placing<'a> {
                 Kind::Rows => {
                     let column = named(8)?;
                     // Star has them at the top.
-                    let lead = if matches!(self.layout.text.form, Form::Star) { 0 } else { (height - size.height) / 2 };
+                    let lead = if matches!(self.layout.text.form, Form::Star) { 0 } else { lead(size.height)? };
                     self.rows(part, column.x, y + lead, size.width, table, deeper)?;
                 }
                 _ => return Err(damaged()),

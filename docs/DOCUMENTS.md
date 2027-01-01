@@ -24,7 +24,7 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | | Star 5.2 | VP 1.0 | VP 2.0 | XWS 3.2 | GVWin 1.x | GVWin 2.1 | GVWin 2.2 | GVWin 2.3 | GVX 1.0 | GVX 2.x |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Kinds of file** | | | | | | | | | | |
-| Document: text, styles, page layout | S R D P | M | S M R D P | S M R D P | S M | S M | S M R D P | S | S M | S M R D P |
+| Document: text, styles, page layout | S R D P | M | S M R D P | S M R D P | S M | S M | S M R D P | S R D | S M | S M R D P |
 | Record file (Records, List Manager, List) | S | - | S M | S R D | S | S | (S) | - | S | S |
 | Spreadsheet, Calc | S | M | S M | S R D P | S | S | (S) | S | S | S |
 | Canvas (Free-Hand Drawing, Paint, Color Freehand) | - | - | S M | S | S M | S M | (S M) R D P | S | S M | S M |
@@ -43,16 +43,16 @@ S and M come from the product lists and the titles of the manuals below, not fro
 | Pro Illustrator | - | - | S M | S M | S | S | (S) R | S | n | S |
 | Chemical Illustrator | - | - | - | S | S | S | (S) R | - | - | S |
 | Data Capture tables | S | M | S M | S | S | S | (S) | - | S | S |
-| CUSP Buttons | S | - | S M | S | S | S | (S) | S | S | S |
+| CUSP Buttons | S | - | S M | S | S | S | (S) R D P | S | S | S |
 | Footnotes, table of contents, index (Long Document Options) | - | - | S M | S | S | S | (S) R | S | S | S |
 | Integrated Financial Management exhibits | - | - | S M | - | - | - | - | - | - | - |
-| Raster and CGM pictures brought in | - | - | - | S | S | S | (S) | S | S | S |
+| Raster and CGM pictures brought in | - | - | - | S | S | S | (S) R D P | S | S | S |
 | Database Access tables | - | - | - | - | - | S | S | - | - | S |
 | Highlight and full color | - | - | - | S | S | S | S R | S | S | S |
 | **Languages** | | | | | | | | | | |
-| Japanese | n | - | S | - | S | S | (S) R D P | S | - | S |
+| Japanese | n | - | S | - | S | S | (S) R D P | S R D | - | S |
 | Chinese | n | - | S | - | S | S | (S) R D P | - | - | S |
-| Vertical writing | - | - | - | - | S | S | (S) R D P | S | S | S |
+| Vertical writing | - | - | - | - | S | S | (S) R D P | S R | S | S |
 | Gaiji (characters made by the user) | - | - | - | - | - | - | - | S | - | - |
 | Arabic, Hebrew | - | - | S | - | S | S | (S) R D P | - | S | S |
 | European, Extended Latin and Cyrillic text | n | - | S | - | S | S | (S) | - | S | S |
@@ -109,6 +109,10 @@ The pages from Text 1 on are test documents made for this check. `documents/src/
 US English and Finnish words are divided as their lexicons say. Danish, Dutch, French, German, Italian, Norwegian, Portuguese, Spanish, Swedish and UK English have a program each instead, and `documents/src/hyphenation/` runs it as it is on the disc. Canadian English is divided as US English, and Canadian French, Japanese and the others are not divided at all, as in GVWin. Both kinds are found on the discs with the fonts and belong to the owner of the disc: none is part of Drongo. Compared with GVWin 2.2 alone.
 
 Where the lines of a table cross, the one drawn last is on top, and a dotted line of one point clears what is below it, but not in ViewPoint. The pages of borders and of tables' lines were made from Xerox's samples with other numbers for the lines, and were compared with GVWin 2.2 alone, as far as its window shows them.
+
+Documents of GVWin 2.3 cannot be passed on, but 28 of a private disk were opened in GVWin 2.2 and compared with it on the screen and on paper, most of them in Japanese. On the screen 25 are the same in every pixel. In one a font is missing on the workstation we compared with, and the boxes in its place are a few pixels off inside drawings. One differs in 2 pixels. In the third GVWin spoils a color picture that is not shown in its own size: it takes every two neighboring columns in the wrong order, and we show them as they are. On paper the masters of 26 are the same in every operator and number; the other two set the width of a line, which changes nothing that is printed. Seven of them were printed in color too, and all seven masters are the same. Of 2,585 pages photographed in GVWin 2.3 itself 1,143 are the same in every pixel; most of the others show the document's structure or typefaces that only that workstation has, and not every one of them was looked into. There 16 of the display's colors are a little different from those of 2.2; we show those of 2.2.
+
+What came out of it: color pictures in a frame are shown in the colors nearest to theirs, and printed in their own colors, or without colors black where they are less than half as light as white. Frames print white on paper without colors. A button that is out of use has dots all over it. What a revision took out is struck through in red and what it put in has two red lines under it, and both lines are black on paper. The dots of a grid, and of such a button, take the color beside the one they stand on in the display's table, and black where that table lacks it.
 
 ## The sample documents that ship with the software
 

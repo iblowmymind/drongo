@@ -29,6 +29,18 @@ pub(super) struct Grid {
     form: Form,
 }
 
+/// Turns every fourth pixel of every second row around, counted from the
+/// page's corner.
+pub(super) fn dot(area: Area, picture: &mut Picture) {
+    const STEP: i32 = 4;
+    let Area { x, y, width, height } = area.within(picture.shown());
+    for y in (y..y + height).filter(|y| y % 2 == 1) {
+        for x in (x..x + width).filter(|x| (x - y) % STEP == 0) {
+            picture.turn(x, y, Turning::Opposite);
+        }
+    }
+}
+
 impl Grid {
     /// The grid of a frame, if it is shown.
     pub fn read(node: Node<'_>, form: Form) -> Result<Option<Grid>> {
@@ -52,9 +64,10 @@ impl Grid {
     /// captions leave.
     pub fn draw(&self, corner: Point, area: Area, picture: &mut Picture) {
         let shown = area.within(picture.shown());
+        let turning = if self.form == Form::Bytes { Turning::Neighbor } else { Turning::Opposite };
         let mut turn = |x, y| {
             if !self.hidden.iter().any(|h| (h.x..h.x + h.width).contains(&x) && (h.y..h.y + h.height).contains(&y)) {
-                picture.turn(x, y, Turning::Opposite);
+                picture.turn(x, y, turning);
             }
         };
         match self.style {

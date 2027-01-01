@@ -155,6 +155,8 @@ pub(super) struct Style {
     pub placement: Placement,
     pub underline: Underline,
     pub strikeout: bool,
+    /// What both are drawn in on the screen.
+    pub ruling: Color,
     /// Tells fonts apart that GlobalView for X prints, nothing else.
     pub language: u16,
 }
@@ -174,7 +176,8 @@ pub(super) enum Placement {
 impl Style {
     /// Of a document of Star's or an older ViewPoint's, black on white.
     fn older([a, b, c, d]: [u16; 4], colors: &[Color]) -> Result<Style> {
-        Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000, 0, 0, 0, 0, 0], colors)
+        let style = Style::read(&[a, b & 0x7FFE, c & 0x7FFE, d, 1, 0x8000, 0, 0, 0, 0, 0], colors)?;
+        Ok(Style { ruling: style.color, ..style })
     }
 
     fn read(words: &[u16], colors: &[Color]) -> Result<Style> {
@@ -182,6 +185,12 @@ impl Style {
         let color = |at: usize| Ok(colors.get(usize::from(word(words, at)? & 0x7FFF)).copied().unwrap_or(BLACK));
         const TRANSPARENT: u16 = 0x8000;
         let [look, flags] = [word(words, 0)?, word(words, 3)?];
+        // What a revision took out is struck through, what it put in has two
+        // lines under it.
+        const TAKEN_OUT: u16 = 0x2000;
+        const PUT_IN: u16 = 0x8000;
+        const DOUBLE: u16 = 0x4000;
+        const REVISED: Color = [255, 6, 5];
         Ok(Style {
             face: Face::read(words)?,
             color: color(4)?,
@@ -197,12 +206,13 @@ impl Style {
                 6 => Placement::SuperSuper,
                 _ => Placement::OnLine,
             },
-            underline: match (flags & 0x4000 != 0, look & 0x10 != 0) {
+            underline: match (flags & (DOUBLE | PUT_IN) != 0, look & 0x10 != 0) {
                 (true, _) => Underline::Double,
                 (false, true) => Underline::Single,
                 (false, false) => Underline::None,
             },
-            strikeout: look & 8 != 0,
+            strikeout: look & 8 != 0 || flags & TAKEN_OUT != 0,
+            ruling: if flags & (TAKEN_OUT | PUT_IN) != 0 { REVISED } else { color(4)? },
             language: word(words, 10)?,
         })
     }
@@ -246,8 +256,43 @@ pub(super) const TAB: u16 = 0x09;
 pub(super) const PARAGRAPH_TAB: u16 = 0x89;
 pub(super) const PAGE_NUMBER: u16 = 0x87;
 
+/// How long a point is on paper, in lines of text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Scale {
+    /// 35 micas, as on Star and in documents that say so.
+    Whole,
+    /// A 72nd of an inch.
+    Exact,
+}
+
+impl Scale {
+    fn of(form: Form) -> Scale {
+        match form {
+            Form::Star => Scale::Whole,
+            Form::Short | Form::Words | Form::Bytes => Scale::Exact,
+        }
+    }
+
+    /// Micas in a thousand points.
+    fn micas_in_1000(self) -> i64 {
+        match self {
+            Scale::Whole => 35_000,
+            Scale::Exact => 35_277,
+        }
+    }
+
+    pub fn micas(self, points: i32) -> i32 {
+        (i64::from(points) * self.micas_in_1000() / 1000) as i32
+    }
+
+    pub fn points(self, micas: i32) -> i32 {
+        (i64::from(micas) * 1000 / self.micas_in_1000()) as i32
+    }
+}
+
 pub(super) struct Text {
     pub form: Form,
+    pub scale: Scale,
     pub items: Vec<Item>,
     pub styles: Vec<Style>,
     /// How many of them the text's own table has.
@@ -291,23 +336,6 @@ impl Form {
             Form::Star | Form::Short => true,
             Form::Words | Form::Bytes => false,
         }
-    }
-
-    /// Micas in a thousand points, in lines of text. Star has whole ones for
-    /// each point.
-    fn scale(self) -> i64 {
-        match self {
-            Form::Star => 35_000,
-            Form::Short | Form::Words | Form::Bytes => 35_277,
-        }
-    }
-
-    pub fn micas(self, points: i32) -> i32 {
-        (i64::from(points) * self.scale() / 1000) as i32
-    }
-
-    pub fn points(self, micas: i32) -> i32 {
-        (i64::from(micas) * 1000 / self.scale()) as i32
     }
 
     /// The number that begins here.
@@ -499,7 +527,7 @@ impl Text {
             LOOSE_SEAL if zone.is_older() => Tables::loose(&words)?,
             _ => return Err(DocumentError::NotADocument),
         };
-        let mut text = Text { form: tables.form, items: Vec::new(), listed: tables.styles.len(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new(), frames: HashMap::new() };
+        let mut text = Text { form: tables.form, scale: Scale::of(tables.form), items: Vec::new(), listed: tables.styles.len(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new(), frames: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);

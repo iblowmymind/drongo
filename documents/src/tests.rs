@@ -225,6 +225,13 @@ pub(crate) mod made {
         picture_in(tree, [u16::from(on_printer) << 1, name], &[1, 0, 1, 0], [1, 0, 1, 0])
     }
 
+    /// The same whose dots are in four colors, given by their Y, E and S. Those
+    /// above have the numbers 2, 1, 0 and 0, those below 1, 2, 0 and 0.
+    pub fn color_picture(looks: u16, colors: [[u16; 3]; 4]) -> Vec<u8> {
+        let header = [&[2, 4, 1, 0][..], colors.map(|[y, e, s]| [y, e, s, 0]).as_flattened()].concat();
+        picture_with(looks, &header, [1, 0, 1, 0])
+    }
+
     /// The segment of a picture.
     const IMAGE: u16 = 10;
     /// The look of one as large as its place.
@@ -435,7 +442,7 @@ pub(crate) mod made {
         framed(shapes, Some(class), HIDDEN)
     }
 
-    fn framed(shapes: &[(u16, Vec<u16>)], chart: Option<u16>, grid: [u16; 4]) -> Vec<u8> {
+    pub fn framed(shapes: &[(u16, Vec<u16>)], chart: Option<u16>, grid: [u16; 4]) -> Vec<u8> {
         let mut tree = Tree::new();
         let mut next = 0;
         for (class, record) in shapes.iter().rev() {
@@ -449,6 +456,16 @@ pub(crate) mod made {
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0]);
         with_text(tree.page(anchor), block, "", LEFT, 1)
+    }
+
+    /// The same with a text frame, whose text begins at its margins.
+    pub fn text_frame(looks: u16, content: &str) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let holder = tree.node(53, &[0, 0, 0, 0, 1, 0, 0, 0, 0, 50, 12, 0, 0, 0, 0]);
+        let text_frame = tree.node(43, &[0, 0, 0, 0, 10, 10, 60, 30, 0, 0, 0, 0, 0, 0, holder, looks, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]);
+        let frame = tree.node(35, &[&[0, 0, 0, 0, 0, 1, 100, 59, 0, 0, 0, 0, 0, 0, text_frame, 0, 0, 0, 0, 0, 0, 0, 0, 0], &HIDDEN[..]].concat());
+        let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
+        with_text(tree.page(anchor), holder, content, LEFT, 1)
     }
 
     /// Shapes of our own test documents, each with its name, class, record and
@@ -1112,6 +1129,21 @@ pub(crate) mod made {
         let row = !(u32::MAX >> (width - 4));
         set.extend([0, (row >> 16) as u16, row as u16]);
         font(family, sets, &set)
+    }
+
+    /// A font of `pictures` without a picture of this letter.
+    pub fn without(letter: u8, mut font: Vec<u8>) -> Vec<u8> {
+        let space = font.windows(6).position(|w| w == [0, 2, 0, 1, 0, 1]).unwrap();
+        font[space + 2 * usize::from(letter - b' ') + 1] = 0;
+        font
+    }
+
+    /// A font that does not say that it has serifs.
+    pub fn without_serifs(mut font: Vec<u8>) -> Vec<u8> {
+        let stored = face(1).map(u16::to_be_bytes);
+        let at = font.windows(8).position(|w| w == stored.as_flattened()).unwrap();
+        font[at + 2] &= !0x40;
+        font
     }
 
     /// The font the workstation writes names in, `width` pixels a letter.
@@ -2159,14 +2191,118 @@ fn a_grid_shows_in_its_frame_but_not_on_what_hides_it() {
     // On black the grid is white.
     let black = [(40, vec![8, 8, 40, 40, 1, 0, 0x4000, 1, 1, 1, 0, 0])];
     assert_ne!(rows(&black, 0), rows(&black, 0x8000));
-    let frame = |looks| (35, vec![0, 0, 100, 59, 0, 0, 0, 0, 0, 0, 0, looks, 0, 0, 0x8000, 8, 0, 0]);
-    assert!(rows(&[frame(0)], 0).is_empty());
-    assert_eq!(rows(&[frame(0x100)], 0), dots);
+    let frame = |looks, color| (35, vec![0, 0, 100, 59, 0, 0, 0, 0, 0, 0, 0, looks, 0, color, 0x8000, 8, 0, 0]);
+    assert!(rows(&[frame(0, 0)], 0).is_empty());
+    const NO_COLOR: u16 = 0x7FFF;
+    for shows_through in [frame(0x100, 0), frame(0, NO_COLOR)] {
+        assert_eq!(rows(&[shows_through], 0), dots);
+    }
+    // One in a group hides it only if the group says so.
+    assert_eq!(shape(&made::framed(&[frame(0, 0)], Some(30), [0, 8, 0, 0])), dots);
+}
+
+/// The colors of a page's rows, without the white ones.
+fn colored(document: &[u8]) -> Vec<Vec<[u8; 3]>> {
+    let picture = opened(document).draw(0, &Resources::default(), View::Printed).unwrap();
+    let rows = picture.pixels.chunks(picture.size.width as usize);
+    rows.map(|row| row.iter().copied().filter(|&p| p != [255; 3]).collect::<Vec<_>>()).filter(|row| !row.is_empty()).collect()
+}
+
+/// White, black, and two colors GlobalView shows as they are.
+const FOUR: [[u16; 3]; 4] = [[10_000, 0, 0], [0, 0, 0], [5000, 0, 0], [5000, 0, 0]];
+
+#[test]
+fn a_picture_in_colors_shows_each_dot_in_the_one_nearest_to_its_own() {
+    let gray = palette::shown([5000, 0, 0]);
+    assert_eq!(colored(&made::color_picture(0, FOUR)), [[gray, [0; 3]], [[0; 3], gray]]);
+}
+
+#[test]
+fn a_picture_with_damaged_colors_is_left_out() {
+    let whole = made::color_picture(0, FOUR);
+    let header = whole.windows(6).position(|w| w == [0, 2, 0, 4, 0, 1]).unwrap();
+    for (at, to) in [(1, 3), (1, 16), (1, 0), (2, 0xFF), (3, 0)] {
+        let mut damaged = whole.clone();
+        damaged[header + at] = to;
+        assert!(colored(&damaged).is_empty(), "{at} {to}");
+    }
+}
+
+#[test]
+fn a_color_turned_around_twice_is_itself_and_one_the_display_lacks_turns_black() {
+    for color in [[255; 3], [0; 3], [228, 229, 227]] {
+        assert_ne!(palette::turned(color), color);
+        assert_eq!(palette::turned(palette::turned(color)), color);
+    }
+    assert_eq!(palette::turned([1, 2, 3]), [0; 3]);
+}
+
+#[test]
+fn a_page_as_high_as_a_long_table_is_shown() {
+    let page = |height: u16| opened(&changed(document("|ab", LEFT, 1), &[0, 120, 0, 80], 2, height.to_be_bytes()[0])).page_size(0).map(|size| size.height);
+    assert_eq!(page(5000), Ok(5000 / 256 * 256 + 80));
+}
+
+#[test]
+fn a_button_out_of_use_has_dots_all_over_it() {
+    let button = |works| (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, 0, 0x1000, 1, 0, 0x8000, 8, 0, 0, 0, 0, 0, works]);
+    let [works, out_of_use] = [1, 0].map(|works| inked(&made::drawing(&[button(works)])).len());
+    assert_eq!([works, out_of_use], [0, 20]);
+}
+
+#[test]
+fn text_in_place_of_an_image_has_no_margin() {
+    let [plain, image] = [0, 0x4000].map(|looks| inked(&made::text_frame(looks, "|ab"))[0]);
+    assert_eq!((plain.0 - image.0, plain.1 - image.1), (4, 4));
+}
+
+#[test]
+fn the_lines_of_a_revision_are_red() {
+    const RED: [u8; 3] = [255, 6, 5];
+    let red = |mark| colored(&styled(&[(2, "|ab")], RIGHT_TAB, [0, mark, 0, 0])).iter().any(|row| row.contains(&RED));
+    assert_eq!([0, 0x2000, 0x8000, 0x4000].map(red), [false, true, true, false]);
+}
+
+#[test]
+fn a_letter_one_file_lacks_is_taken_from_another_with_the_same_font() {
+    let whole = pictures(1, 10, TEN);
+    let lacking = made::without(b'b', made::twice(&pictures(1, 10, TEN)));
+    let text = document("|ab", LEFT, 1);
+    let fonts = [lacking, whole];
+    assert_ne!(drawn(&text, &fonts[..1]), drawn(&text, &fonts[1..]));
+    assert_eq!(drawn(&text, &fonts), drawn(&text, &fonts[1..]));
+}
+
+#[test]
+fn a_font_is_found_whether_or_not_it_says_that_it_has_serifs() {
+    let text = document("|ab", LEFT, 1);
+    let whole = pictures(1, 10, TEN);
+    assert_eq!(drawn(&text, &[made::without_serifs(whole.clone())]), drawn(&text, &[whole]));
+}
+
+#[test]
+fn a_point_is_35_micas_long_if_the_document_says_so() {
+    let scale = |looks| Beside::read(|number| (number == 4374).then(|| vec![0, 0, 0, 0, 0, 0, looks])).scale();
+    assert_eq!([0, 0x40].map(scale), [Some(text::Scale::Whole), Some(text::Scale::Exact)]);
+    assert_eq!(Beside::default().scale(), None);
+}
+
+#[test]
+fn a_letter_wider_than_its_line_is_not_shown() {
+    assert_eq!(drawn(&made::narrow("|ab"), &[pictures(1, 10, TEN)]).len(), 2);
+    assert!(drawn(&made::narrow("|ab"), &[pictures(1, 10, 2 * TEN)]).is_empty());
+}
+
+#[test]
+fn a_line_ends_between_a_latin_letter_and_a_japanese_one_only_if_that_does_not_fit() {
+    const KANA: u16 = 0x2422;
+    assert!(breaks::may_end_before(u16::from(b'a'), KANA));
+    assert!(!breaks::may_end_before(KANA, KANA) && !breaks::may_end_before(u16::from(b'-'), KANA) && !breaks::may_end_before(KANA, u16::from(b'a')));
 }
 
 #[test]
 fn a_button_of_an_odd_line_has_its_upper_corners_cut_a_row_less() {
-    let button = |thickness| (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, thickness, 0x1000, 1, 0, 0x8000, 8, 0, 0]);
+    let button = |thickness| (29, vec![8, 8, 40, 40, 0, 0, 0, 0, 0, 0, thickness, 0x1000, 1, 0, 0x8000, 8, 0, 0, 0, 0, 0, 1]);
     let rows = |thickness| shape(&made::drawing(&[button(thickness)]));
     let begins = |rows: Vec<(i32, Vec<i32>)>| [rows[0].1[0], rows[rows.len() - 2].1[0]];
     let [top, bottom] = begins(rows(1));
