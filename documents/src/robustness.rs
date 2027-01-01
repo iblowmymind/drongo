@@ -4,7 +4,7 @@ use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, Ink, Shade, Window};
 use super::pen::{Cap, Join, Line, Path, Step};
 use super::stroke::Area;
-use super::{extract::extract, tests::{cards::{outlined, tabled}, made, stack::{self, Content, Frame, Stack}, star}, Beside, Canvas, Cards, Colors, Document, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
+use super::{extract::extract, tests::{cards::{outlined, tabled}, made, stack::{self, Content, Frame, Stack}, star}, Beside, Canvas, Cards, Colors, Document, DocumentError, Lexicon, Picture, Points, Printing, Purpose, Records, Resources, Sheet, Size, View};
 
 /// A fixed sequence of pseudo-random numbers (xorshift).
 struct Random(u64);
@@ -86,6 +86,41 @@ fn a_damaged_stack_of_cards_is_refused_or_drawn_and_printed_never_a_panic() {
         }
         let _ = cards.interpress(&fonts, 0..cards.len());
     }
+}
+
+#[test]
+fn a_small_stack_of_cards_that_says_it_holds_huge_pictures_is_refused_at_once() {
+    let picture = || Frame { area: [10, 20, 60, 40], border: 5, content: Content::Raster { rows: vec!["0000000000000000"; 2], colors: vec![] } };
+    let (height, width, line) = (2_u16, 16_u16, 16_u16);
+    let words = [height, width, line, 1].map(u16::to_be_bytes).concat();
+    let said = |height: u16, width: u16, line: u16, frames: usize| {
+        let mut stack = Stack::new();
+        stack.card(stack::FIRST, stack::SPATIAL, "ab", &std::iter::repeat_with(picture).take(frames).collect::<Vec<_>>());
+        let (kind, mut file) = stack.stored();
+        for at in (0..file.len() - words.len()).filter(|&at| file[at..].starts_with(&words)).collect::<Vec<_>>() {
+            file[at..at + 6].copy_from_slice(&[height, width, line].map(u16::to_be_bytes).concat());
+        }
+        Cards::read(kind, &file).map(|cards| cards.len())
+    };
+    assert_eq!(said(2, 16, 16, 1), Ok(1));
+    assert_eq!(said(u16::MAX, 16, 0, 1), Err(DocumentError::Damaged("a picture on a card")), "every row is the same one");
+    assert_eq!(said(2, u16::MAX, 16, 1), Err(DocumentError::Damaged("a picture on a card")));
+    assert_eq!(said(u16::MAX, u16::MAX, u16::MAX, 1), Err(DocumentError::Damaged("a picture on a card")));
+}
+
+#[test]
+fn a_small_stack_whose_cards_all_name_the_same_long_text_is_refused_at_once() {
+    let stack = |cards: u16| {
+        let mut stack = Stack::new();
+        let name = "a".repeat(20_000);
+        stack.card(stack::FIRST, stack::SPATIAL, &name, &[]);
+        let links = || Frame { area: [10, 20, 60, 40], border: 5, content: Content::Link { to: stack::FIRST, kind: 1 } };
+        stack.card(stack::FIRST + 1, stack::SPATIAL, "b", &(0..cards).map(|_| links()).collect::<Vec<_>>());
+        let (kind, file) = stack.stored();
+        Cards::read(kind, &file).map(|cards| cards.len())
+    };
+    assert_eq!(stack(10), Ok(2));
+    assert_eq!(stack(1000), Err(DocumentError::TooLarge));
 }
 
 #[test]

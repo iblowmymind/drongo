@@ -141,6 +141,8 @@ fn shapes(file: &File, place: Place) -> Result<Vec<Shape>> {
     const ENTRY: usize = 10;
     const NEXT: usize = 9;
     const NONE: u16 = 0xFFFF;
+    /// The most words of a shape.
+    const SHAPE: usize = 40;
     /// The words before the shapes themselves.
     const HEAD: usize = 4;
     let list = file.unit(place)?;
@@ -152,6 +154,7 @@ fn shapes(file: &File, place: Place) -> Result<Vec<Shape>> {
         if shapes.len() > usize::from(u16::MAX) {
             return Err(DocumentError::Damaged("a graphics frame"));
         }
+        file.take(SHAPE)?;
         let entry = list.from(ENTRIES + ENTRY * usize::from(next))?;
         shapes.extend(Shape::read(entry.word(0)?, data.from(HEAD + entry.long(2)?)?)?);
         next = entry.word(NEXT)?;
@@ -316,7 +319,7 @@ impl Card {
             Kind::Document => More::Outline(lists::outline(file, node, names)?),
             Kind::Spatial | Kind::Linear | Kind::Box | Kind::Search => More::None,
         };
-        let name = names.get(&area).cloned().unwrap_or_default();
+        let name = named(file, names, area)?;
         Ok(Card { kind, name, paper: Size { width, height }, margins, bodies, more, color: color(node, NAME_COLOR)? })
     }
 }
@@ -393,7 +396,11 @@ fn raster(unit: Unit) -> Result<Option<Raster>> {
         _ => return Err(DocumentError::Damaged("a picture on a card")),
     };
     let dots = unit.from(REST + colors.as_ref().map_or(0, |_| 3 * COLORS))?;
-    let mut numbers = Vec::new();
+    let needed = height.saturating_sub(1) * line + width;
+    if width > line || needed * bits > dots.words().len() * 16 {
+        return Err(DocumentError::Damaged("a picture on a card"));
+    }
+    let mut numbers = Vec::with_capacity(width * height);
     for y in 0..height {
         for x in 0..width {
             let at = (y * line + x) * bits;
@@ -413,7 +420,7 @@ fn link(file: &File, unit: Unit, target: Option<Place>, names: &HashMap<u16, Vec
     const ICON: u16 = 0x1000;
     let look = unit.word(0)?;
     let to = target.map(|target| file.unit(target)?.place(TARGET)).transpose()?.flatten().map(|(area, _)| area);
-    let name = to.filter(|_| look & NAME != 0).and_then(|to| names.get(&to)).cloned().unwrap_or_default();
+    let name = to.filter(|_| look & NAME != 0).map(|to| named(file, names, to)).transpose()?.unwrap_or_default();
     Ok(Link {
         to,
         is_known: look & KNOWN != 0,
@@ -425,6 +432,13 @@ fn link(file: &File, unit: Unit, target: Option<Place>, names: &HashMap<u16, Vec
             _ => Side::Left,
         },
     })
+}
+
+/// The name of a card, for one that shows it.
+fn named(file: &File, names: &HashMap<u16, Vec<u16>>, card: u16) -> Result<Vec<u16>> {
+    let name = names.get(&card).cloned().unwrap_or_default();
+    file.take(name.len())?;
+    Ok(name)
 }
 
 /// The names of the cards, by their areas: a table of places, each the

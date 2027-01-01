@@ -4,7 +4,7 @@
 use super::super::{DocumentError, Result};
 use super::file::{File, Place, Unit};
 use super::walk::{Spot, Style};
-use super::{color, kind, target, Font, Kind, Pen, Text, Tip, Yes, BODIES, NAME_COLOR, NODE, TARGET};
+use super::{color, kind, named, target, Font, Kind, Pen, Text, Tip, Yes, BODIES, NAME_COLOR, NODE, TARGET};
 use std::collections::HashMap;
 
 /// The names of the cards, by their areas.
@@ -22,7 +22,7 @@ fn part(file: &File, node: Unit, at: usize) -> Result<Option<Place>> {
 
 /// The name of a card and its color.
 fn name(file: &File, card: u16, names: &Names) -> Result<(Vec<u16>, Yes)> {
-    Ok((names.get(&card).cloned().unwrap_or_default(), color(file.unit((card, NODE))?, NAME_COLOR)?))
+    Ok((named(file, names, card)?, color(file.unit((card, NODE))?, NAME_COLOR)?))
 }
 
 /// The type of a link, by its frame, and the card it leads to.
@@ -358,6 +358,7 @@ pub(super) fn outline(file: &File, node: Unit, names: &Names) -> Result<Vec<Entr
         } else {
             Mark::None
         };
+        file.take(between.len() * counted.len() + spaces)?;
         lines.push(Entry {
             depth: i32::from(depth),
             number: counted.join(&between[..]),

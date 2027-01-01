@@ -22,6 +22,7 @@ const EDGE: i32 = 8;
 /// The most pixels of a card.
 const TALLEST: i32 = 60_000;
 const WIDEST: i32 = 20_000;
+const MOST: i32 = 32_000_000;
 /// The rows of a table and of an outline: what is left free beside the
 /// text, and how much higher than its lines they are.
 const GAP: i32 = 5;
@@ -315,7 +316,7 @@ impl Card {
         ends.extend(self.rows(fonts).map(|rows| (rows.width, rows.ends.last().copied().unwrap_or(0))));
         let width = ends.iter().map(|end| end.0).max().unwrap_or(0) + EDGE;
         let height = ends.iter().map(|end| end.1).max().unwrap_or(0) + EDGE + BAR;
-        if width > WIDEST || height > TALLEST {
+        if width > WIDEST || height > TALLEST || width * height > MOST {
             return Err(DocumentError::TooLarge);
         }
         Ok(Size { width, height })

@@ -2,6 +2,7 @@
 //! words that name others by their area and number.
 
 use super::super::xchar;
+use std::cell::Cell;
 use super::super::{long, word, words, DocumentError, Result, PAGE};
 
 /// The words of a page.
@@ -23,6 +24,9 @@ pub(super) struct File {
     items: Option<usize>,
     /// The word each area begins at.
     areas: Vec<Option<usize>>,
+    /// The words that may still be taken from it. Anything can name the same
+    /// unit, so that a small file could hold any amount.
+    left: Cell<usize>,
 }
 
 impl File {
@@ -46,7 +50,17 @@ impl File {
             })
             .collect::<Result<_>>()?;
         let items = begins(ITEMS)?;
-        Ok(File { words, items, areas })
+        // A file's units are read a few times each, a small one's any number.
+        const TIMES: usize = 16;
+        const LEAST: usize = 1 << 20;
+        let left = Cell::new(words.len() * TIMES + LEAST);
+        Ok(File { words, items, areas, left })
+    }
+
+    /// Takes as many words from it as something made of its units has.
+    pub fn take(&self, words: usize) -> Result<()> {
+        self.left.set(self.left.get().checked_sub(words).ok_or(DocumentError::TooLarge)?);
+        Ok(())
     }
 
     /// The areas that have cards in them: those behind the tables.
@@ -66,6 +80,7 @@ impl File {
         let entry = long(area, DIRECTORY)? + ENTRY * usize::from(unit);
         let (at, len) = (long(area, entry)?, long(area, entry + 2)?);
         let unit = area.get(at..).filter(|_| at != 0).and_then(|unit| unit.get(..len)).ok_or(DocumentError::Damaged("a part of a card"))?;
+        self.take(unit.len())?;
         Ok(Unit(unit))
     }
 
