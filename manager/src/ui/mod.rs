@@ -56,6 +56,9 @@ pub struct Launch {
 #[cfg(not(target_family = "wasm"))]
 const APP_ID: &str = "drongo-manager";
 
+/// The manager's logo.
+const ICON: &[u8] = include_bytes!("icon-256.png");
+
 /// The manager's own window.
 #[cfg(not(target_family = "wasm"))]
 fn viewport() -> egui::ViewportBuilder {
@@ -63,7 +66,7 @@ fn viewport() -> egui::ViewportBuilder {
     #[cfg(target_os = "macos")]
     let icon = egui::IconData::default();
     #[cfg(not(target_os = "macos"))]
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!("icon-256.png")).unwrap_or_default();
+    let icon = eframe::icon_data::from_png_bytes(ICON).unwrap_or_default();
     viewport.with_icon(icon)
 }
 
@@ -178,6 +181,8 @@ pub struct App {
     judged: Option<Instant>,
     /// The About window is open.
     about: bool,
+    /// The logo in it, once it was open.
+    logo: Option<egui::TextureHandle>,
     /// The sidebar's filter, and what was opened or closed in it.
     filter: String,
     opened: BTreeMap<String, bool>,
@@ -238,6 +243,7 @@ impl App {
             wake,
             judged: None,
             about: false,
+            logo: None,
             filter: String::new(),
             opened: BTreeMap::new(),
             status: Vec::new(),
@@ -464,9 +470,18 @@ impl App {
         if !self.about {
             return;
         }
+        if self.logo.is_none() {
+            self.logo = picture::pixels(ICON).map(|image| picture::texture(ctx, "logo", image));
+        }
         let mut open = true;
         widgets::dialog(&t!("window-about-title"), &mut open).show(ctx, |ui| {
-            ui.label(widgets::strong(ui, t!("window-about-version", version = env!("DRONGO_VERSION"))));
+            ui.vertical_centered(|ui| {
+                if let Some(logo) = &self.logo {
+                    ui.add(egui::Image::new((logo.id(), egui::Vec2::splat(64.))));
+                    ui.add_space(style::GAP);
+                }
+                ui.label(widgets::strong(ui, t!("window-about-version", version = env!("DRONGO_VERSION"))));
+            });
         });
         self.about = open;
     }
@@ -1067,5 +1082,21 @@ mod tests {
         assert_eq!(st.bar, menu::Bar::Embedded);
         let own = App::new(&egui::Context::default(), Launch::default());
         assert_ne!(own.bar, menu::Bar::Embedded);
+    }
+
+    #[test]
+    fn about_shows_the_logo_centered_above_the_version_inside_another_program_too() {
+        let ctx = egui::Context::default();
+        let mut app = App::embedded(&ctx, Launch { settings: None, ..Launch::default() });
+        (app.add, app.about) = (None, true);
+        (0..3).for_each(|_| frame(&ctx, &mut app));
+        let logo = app.logo.as_ref().unwrap().id();
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| app.show(ui));
+        out.textures_delta.clear();
+        let version = t!("window-about-version", version = env!("DRONGO_VERSION"));
+        let picture = out.shapes.iter().find(|s| s.shape.texture_id() == logo).unwrap().shape.visual_bounding_rect();
+        let words = out.shapes.iter().find_map(|s| if let egui::Shape::Text(t) = &s.shape { (t.galley.text() == version).then(|| s.shape.visual_bounding_rect()) } else { None }).unwrap();
+        assert!(picture.bottom() < words.top() && (picture.center().x - words.center().x).abs() < 2. && (picture.center().x - 640.).abs() < 2., "{picture:?} {words:?}");
     }
 }
