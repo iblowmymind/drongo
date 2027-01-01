@@ -2,6 +2,7 @@
 //! servers down the left, the chosen page in the middle and a status bar
 //! at the foot.  Pages live in `pages`; what they share in `kit`.
 
+pub mod about;
 pub mod adapters;
 pub mod addresses;
 pub mod autoprint;
@@ -180,10 +181,7 @@ pub struct App {
     wake: Waker,
     /// The last time alarms were worked out.
     judged: Option<Instant>,
-    /// The About window is open.
-    about: bool,
-    /// The logo in it, once it was open.
-    logo: Option<egui::TextureHandle>,
+    about: about::About,
     /// The sidebar's filter, and what was opened or closed in it.
     filter: String,
     opened: BTreeMap<String, bool>,
@@ -243,8 +241,7 @@ impl App {
             global: pages::Global::default(),
             wake,
             judged: None,
-            about: false,
-            logo: None,
+            about: about::About::default(),
             filter: String::new(),
             opened: BTreeMap::new(),
             status: Vec::new(),
@@ -444,7 +441,7 @@ impl App {
             M::Search => ctx.memory_mut(|m| m.request_focus(search_id())),
             M::Refresh => self.refresh(),
             M::ApiConsole => self.view = View::Console,
-            M::About => self.about = true,
+            M::About => self.about.open(),
         }
     }
 
@@ -468,23 +465,8 @@ impl App {
     }
 
     fn about_window(&mut self, ctx: &egui::Context) {
-        if !self.about {
-            return;
-        }
-        if self.logo.is_none() {
-            self.logo = picture::pixels(ICON).map(|image| picture::texture(ctx, "logo", image));
-        }
-        let mut open = true;
-        widgets::dialog(&t!("window-about-title"), &mut open).show(ctx, |ui| {
-            ui.vertical_centered(|ui| {
-                if let Some(logo) = &self.logo {
-                    ui.add(egui::Image::new((logo.id(), egui::Vec2::splat(64.))));
-                    ui.add_space(style::GAP);
-                }
-                ui.label(widgets::strong(ui, t!("window-about-version", version = env!("DRONGO_VERSION"))));
-            });
-        });
-        self.about = open;
+        let version = t!("window-about-version", version = env!("DRONGO_VERSION"));
+        self.about.show(ctx, &about::Product { title: &t!("window-about-title"), version: &version, logo: ICON });
     }
 
     fn refresh(&mut self) {
@@ -1089,15 +1071,14 @@ mod tests {
     fn about_shows_the_logo_centered_above_the_version_inside_another_program_too() {
         let ctx = egui::Context::default();
         let mut app = App::embedded(&ctx, Launch { settings: None, ..Launch::default() });
-        (app.add, app.about) = (None, true);
+        app.add = None;
+        app.about.open();
         (0..3).for_each(|_| frame(&ctx, &mut app));
-        let logo = app.logo.as_ref().unwrap().id();
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))), ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| app.show(ui));
         out.textures_delta.clear();
         let version = t!("window-about-version", version = env!("DRONGO_VERSION"));
-        let picture = out.shapes.iter().find(|s| s.shape.texture_id() == logo).unwrap().shape.visual_bounding_rect();
-        let words = out.shapes.iter().find_map(|s| if let egui::Shape::Text(t) = &s.shape { (t.galley.text() == version).then(|| s.shape.visual_bounding_rect()) } else { None }).unwrap();
+        let (picture, words) = app.about.drawn(&out.shapes, &version).unwrap();
         assert!(picture.bottom() < words.top() && (picture.center().x - words.center().x).abs() < 2. && (picture.center().x - 640.).abs() < 2., "{picture:?} {words:?}");
     }
 }

@@ -62,6 +62,8 @@
 //!   sentence stays where someone would do the wrong thing without it:
 //!   before something is lost, and when something failed.  A tooltip only
 //!   names an icon, says why a control is off, or how to write a value.
+//! - About is one window (`ui::about`), Dunnock's too: the logo, small and
+//!   centered, above the name and the version, and nothing else.
 //! - A dialog holds what is behind it until it is answered; Escape
 //!   cancels it (`ui::widgets::dialog_buttons`).
 //! - Times are shown, copied and typed in this computer's time zone,
