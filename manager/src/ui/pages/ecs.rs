@@ -10,9 +10,10 @@ use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
 use super::services::Health;
-use crate::model::{EmulatedHost, HostController, Port, RunState, TcpEntry};
+use crate::model::{EmulatedHost, Flow, HostController, KeyState, Port, RunState, TcpEntry};
 use crate::saved::Tab as EntryTab;
-use drongo::ecs::hosts::LANGUAGES;
+use drongo::ecs::hosts::{BSC_BUFFERS, LANGUAGES, MAX_CONTROLLERS, PORTS, USUAL_BUFFER};
+use drongo::ecs::{DATA_BITS, PARITIES, PROTOCOLS, SPEEDS, STOP_BITS};
 use eframe::egui;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -23,23 +24,20 @@ const ASYNC_BOTH: &str = "Asynchronous Terminal Emulation and Dial-in";
 const IBM_SNA: &str = "IBM 3270 SNA Emulation";
 const IBM_BSC: &str = "IBM 3270 BSC Emulation";
 const IBM_USES: &[&str] = &[IBM_BSC, IBM_SNA];
+// The server takes these, and the other settings of a line, as they are;
+// only their labels (from the functions below) are shown.
 const USES: &[&str] = drongo::ecs::USES;
-const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
-const PARITIES: &[&str] = &["none", "odd", "even"];
-const STOP_BITS: &[&str] = &["one", "two"];
-const PROTOCOLS: &[&str] = &["Automatic", "Raw TCP", "Telnet", "SSH"];
-const BSC_BUFFERS: &[&str] = &["128", "256", "512"];
 /// Preset terminal types offered beside the free-text field: none, those
 /// of ViewPoint 2.0's emulators (Host Interfaces Reference, volume 9:
 /// KSR35, VT100 with its VT52 mode, VT640, Tektronix 4014), VT220, ANSI,
 /// and xterm.
 const TERMINAL_TYPES: &[&str] = &["", "TTY35", "VT52", "VT100", "VT220", "VT640", "TEK4014", "ANSI", "xterm"];
-// The settings above and below are sent to the server as they are; only
-// their labels (from the functions after them) are shown.
-const SPEEDS: &[&str] = &["50 bps", "75 bps", "110 bps", "134.5 bps", "150 bps", "300 bps", "600 bps", "1200 bps", "2400 bps", "3600 bps", "4800 bps", "7200 bps", "9600 bps", "19200 bps", "28800 bps", "38400 bps", "48000 bps", "56000 bps", "57600 bps"];
 const IBM_3270: &str = "IBM 3270";
 const NEW_BSC_PORT: &str = "__new_bsc__";
 const NEW_SNA_PORT: &str = "__new_sna__";
+const ENGLISH_US: &str = "English (US)";
+/// A terminal's own flow control characters, DC1 and DC3.
+const XON_XOFF: Flow = Flow { xon: 17, xoff: 19 };
 
 /// A port use's label.
 fn use_label(usage: &str) -> String {
@@ -165,6 +163,8 @@ struct Edit {
     speed: String,
     full_duplex: bool,
     flow: bool,
+    /// The characters it does that with, a host's own where it has such.
+    flow_keys: Option<Flow>,
     dce: bool,
     autodialer: bool,
     access: String,
@@ -173,9 +173,10 @@ struct Edit {
     protocol: String,
     terminal_type: String,
     ssh_user: String,
-    ssh_has_key: bool,
+    ssh_key_state: KeyState,
     ssh_key_action: KeyAction,
     ssh_key_error: Option<String>,
+    dial_in: String,
     nrzi: bool,
     idle_flags: bool,
     /// When adding a new IBM 3270 port, optionally create the matching
@@ -198,6 +199,8 @@ impl PartialEq for Edit {
             && self.speed == other.speed
             && self.full_duplex == other.full_duplex
             && self.flow == other.flow
+            && self.flow_keys == other.flow_keys
+            && self.dial_in == other.dial_in
             && self.dce == other.dce
             && self.autodialer == other.autodialer
             && self.access == other.access
@@ -206,7 +209,7 @@ impl PartialEq for Edit {
             && self.protocol == other.protocol
             && self.terminal_type == other.terminal_type
             && self.ssh_user == other.ssh_user
-            && self.ssh_has_key == other.ssh_has_key
+            && self.ssh_key_state == other.ssh_key_state
             && self.ssh_key_action == other.ssh_key_action
             && self.nrzi == other.nrzi
             && self.idle_flags == other.idle_flags
@@ -250,6 +253,8 @@ impl Edit {
             speed: p.speed.clone(),
             full_duplex: p.full_duplex,
             flow: p.flow.is_some(),
+            flow_keys: p.flow,
+            dial_in: p.dial_in.clone(),
             dce: p.dce,
             autodialer: p.autodialer,
             access: p.access.clone(),
@@ -258,7 +263,7 @@ impl Edit {
             protocol: p.protocol.clone(),
             terminal_type: p.terminal_type.clone(),
             ssh_user: p.ssh_user.clone(),
-            ssh_has_key: p.ssh_has_key,
+            ssh_key_state: p.ssh_key_state,
             ssh_key_action: KeyAction::Keep,
             ssh_key_error: None,
             nrzi: p.nrzi,
@@ -285,7 +290,7 @@ impl Edit {
         self.usage == IBM_SNA
     }
 
-    fn dial_in(&self) -> bool {
+    fn takes_calls(&self) -> bool {
         matches!(self.usage.as_str(), ASYNC_DIAL | ASYNC_BOTH)
     }
 
@@ -338,11 +343,17 @@ impl Edit {
         obj.insert("stopBits".into(), json!(self.stop_bits));
         obj.insert("speed".into(), json!(self.speed));
         obj.insert("fullDuplex".into(), json!(self.full_duplex));
-        obj.insert("flow".into(), if self.is_async() && self.flow { json!({"xon": 17, "xoff": 19}) } else { Value::Null });
+        obj.insert("flow".into(), if self.is_async() && self.flow {
+            let keys = self.flow_keys.unwrap_or(XON_XOFF);
+            json!({"xon": keys.xon, "xoff": keys.xoff})
+        } else {
+            Value::Null
+        });
         obj.insert("dce".into(), json!(self.is_async() && self.dce));
         obj.insert("autodialer".into(), json!(self.autodialer));
         obj.insert("access".into(), json!(if self.emulation() { self.access.as_str() } else { "" }));
-        obj.insert("autoIts".into(), json!(self.dial_in() && self.auto_its));
+        obj.insert("autoIts".into(), json!(self.takes_calls() && self.auto_its));
+        obj.insert("dialIn".into(), json!(if self.takes_calls() { self.dial_in.trim() } else { "" }));
         obj.insert("host".into(), json!(if self.emulation() { self.host.trim() } else { "" }));
         obj.insert("protocol".into(), json!(if self.emulation() { self.protocol.as_str() } else { "Automatic" }));
         obj.insert("terminalType".into(), json!(if self.may_be_telnet() { self.terminal_type.trim() } else { "" }));
@@ -375,12 +386,7 @@ impl Edit {
             "port": self.name.trim(),
             "address": self.host_address.trim(),
             "default": true,
-            "controllers": [{
-                "address": 1,
-                "buffer": if bsc { 256 } else { 265 },
-                "ports": 8,
-                "language": "English (US)",
-            }],
+            "controllers": [ControllerEdit::new(1, bsc).json(bsc)],
         }))
     }
 }
@@ -410,12 +416,107 @@ struct HostEdit {
     phone: String,
     address: String,
     default: bool,
-    controller_address: String,
+    /// One, or two.
+    controllers: Vec<ControllerEdit>,
+}
+
+/// Who may use a controller's devices, by their groups; everyone where
+/// empty.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum DeviceAccess {
+    All(String),
+    Each(Vec<String>),
+}
+
+impl DeviceAccess {
+    fn of(c: &HostController) -> DeviceAccess {
+        let groups: Vec<String> = (0..usize::from(c.ports)).map(|n| c.access.get(n).cloned().unwrap_or_default()).collect();
+        match groups.first() {
+            Some(first) if groups.iter().all(|g| g == first) => DeviceAccess::All(first.clone()),
+            None => DeviceAccess::All(String::new()),
+            Some(_) => DeviceAccess::Each(groups),
+        }
+    }
+
+    fn of_device(&self, n: usize) -> &str {
+        match self {
+            DeviceAccess::All(g) => g.trim(),
+            DeviceAccess::Each(all) => all.get(n).map_or("", |g| g.trim()),
+        }
+    }
+}
+
+/// A controller's settings as edited.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ControllerEdit {
+    address: String,
     xid: String,
     devices: String,
     buffer: String,
     language: String,
-    access: String,
+    access: DeviceAccess,
+}
+
+/// A buffer's usual size on a line.
+fn usual_buffer(bsc: bool) -> String {
+    if bsc { "256".into() } else { USUAL_BUFFER.to_string() }
+}
+
+impl ControllerEdit {
+    /// A new one, the host's `n`th.
+    fn new(n: usize, bsc: bool) -> ControllerEdit {
+        ControllerEdit {
+            address: n.to_string(),
+            xid: String::new(),
+            devices: PORTS.end().to_string(),
+            buffer: usual_buffer(bsc),
+            language: ENGLISH_US.into(),
+            access: DeviceAccess::All(String::new()),
+        }
+    }
+
+    fn of(c: &HostController) -> ControllerEdit {
+        ControllerEdit {
+            address: c.address.to_string(),
+            xid: c.xid.clone(),
+            devices: c.ports.to_string(),
+            buffer: c.buffer.to_string(),
+            language: if c.language.is_empty() { ENGLISH_US.into() } else { c.language.clone() },
+            access: DeviceAccess::of(c),
+        }
+    }
+
+    fn address(&self, bsc: bool) -> Option<u8> {
+        let n: u8 = self.address.trim().parse().ok()?;
+        let ok = if bsc { n <= 31 } else { n >= 1 };
+        ok.then_some(n)
+    }
+
+    fn devices(&self) -> Option<u8> {
+        self.devices.trim().parse().ok().filter(|n| PORTS.contains(n))
+    }
+
+    fn buffer(&self) -> Option<u16> {
+        self.buffer.trim().parse().ok().filter(|b| drongo::ecs::hosts::BUFFERS.contains(b))
+    }
+
+    fn complete(&self, bsc: bool) -> bool {
+        let x = self.xid.trim();
+        self.address(bsc).is_some() && self.devices().is_some() && self.buffer().is_some() && !self.language.trim().is_empty() && (x.is_empty() || drongo::ecs::hosts::xid_ok(x))
+    }
+
+    fn json(&self, bsc: bool) -> Value {
+        let devices = self.devices().unwrap_or(*PORTS.end());
+        let access: Vec<&str> = (0..usize::from(devices)).map(|n| self.access.of_device(n)).collect();
+        json!({
+            "address": self.address(bsc).unwrap_or(1),
+            "xid": self.xid.trim(),
+            "buffer": self.buffer().unwrap_or(USUAL_BUFFER),
+            "ports": devices,
+            "access": access,
+            "language": self.language,
+        })
+    }
 }
 
 impl HostEdit {
@@ -432,23 +533,12 @@ impl HostEdit {
         HostEdit {
             port,
             default: true,
-            controller_address: "1".into(),
-            devices: "8".into(),
-            buffer: if bsc { "256".into() } else { "265".into() },
-            language: "English (US)".into(),
+            controllers: vec![ControllerEdit::new(1, bsc)],
             ..HostEdit::default()
         }
     }
 
     fn of(h: &EmulatedHost) -> HostEdit {
-        let c = h.controllers.first().cloned().unwrap_or(HostController {
-            address: 1,
-            xid: String::new(),
-            buffer: 256,
-            ports: 8,
-            access: Vec::new(),
-            language: "English (US)".into(),
-        });
         HostEdit {
             was: Some(h.name.clone()),
             name: short(&h.name).to_string(),
@@ -457,12 +547,7 @@ impl HostEdit {
             phone: h.phone.clone(),
             address: h.address.clone(),
             default: h.default,
-            controller_address: c.address.to_string(),
-            xid: c.xid,
-            devices: c.ports.to_string(),
-            buffer: c.buffer.to_string(),
-            language: if c.language.is_empty() { "English (US)".into() } else { c.language },
-            access: c.access.first().cloned().unwrap_or_default(),
+            controllers: h.controllers.iter().map(ControllerEdit::of).collect(),
         }
     }
 
@@ -476,18 +561,15 @@ impl HostEdit {
         }
     }
 
-    fn controller_address(&self, bsc: bool) -> Option<u8> {
-        let n: u8 = self.controller_address.trim().parse().ok()?;
-        let ok = if bsc { n <= 31 } else { n >= 1 };
-        ok.then_some(n)
-    }
-
-    fn devices(&self) -> Option<u8> {
-        self.devices.trim().parse().ok().filter(|n| (1..=8).contains(n))
-    }
-
-    fn buffer(&self) -> Option<u16> {
-        self.buffer.trim().parse().ok().filter(|b| (60..=512).contains(b))
+    /// A new host's port was chosen: buffers of the other kind of line's
+    /// usual size become this one's.  What a host has already stays.
+    fn port_chosen(&mut self, was_bsc: bool, ports: &[Port]) {
+        let bsc = self.is_bsc(ports);
+        for c in &mut self.controllers {
+            if bsc != was_bsc && c.buffer == usual_buffer(was_bsc) {
+                c.buffer = usual_buffer(bsc);
+            }
+        }
     }
 
     fn phone_valid(&self) -> bool {
@@ -495,20 +577,12 @@ impl HostEdit {
         p.is_empty() || drongo::ecs::hosts::phone_ok(p)
     }
 
-    fn xid_valid(&self, bsc: bool) -> bool {
-        let x = self.xid.trim();
-        bsc || x.is_empty() || drongo::ecs::hosts::xid_ok(x)
-    }
-
     fn complete_for(&self, bsc: bool) -> bool {
         !self.name.trim().is_empty()
             && !self.port.trim().is_empty()
-            && self.controller_address(bsc).is_some()
-            && self.devices().is_some()
-            && self.buffer().is_some()
-            && !self.language.trim().is_empty()
+            && !self.controllers.is_empty()
+            && self.controllers.iter().all(|c| c.complete(bsc))
             && self.phone_valid()
-            && self.xid_valid(bsc)
     }
 
     fn complete(&self, ports: &[Port]) -> bool {
@@ -516,23 +590,14 @@ impl HostEdit {
     }
 
     fn json_for(&self, bsc: bool) -> Value {
-        let devs = self.devices().unwrap_or(8);
-        let access = vec![self.access.trim().to_string(); usize::from(devs)];
         let mut host = json!({
             "family": IBM_3270,
             "name": self.name.trim(),
             "description": self.description.trim(),
-            "phone": if bsc { "" } else { self.phone.trim() },
+            "phone": self.phone.trim(),
             "address": self.address.trim(),
             "default": self.default,
-            "controllers": [{
-                "address": self.controller_address(bsc).unwrap_or(1),
-                "xid": if bsc { "" } else { self.xid.trim() },
-                "buffer": self.buffer().unwrap_or(if bsc { 256 } else { 265 }),
-                "ports": devs,
-                "access": access,
-                "language": self.language,
-            }],
+            "controllers": self.controllers.iter().map(|c| c.json(bsc)).collect::<Vec<_>>(),
         });
         if let Some(o) = host.as_object_mut() {
             match self.port.as_str() {
@@ -1126,23 +1191,7 @@ fn ibm_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, h: &EmulatedHost
                                 }
                                 widgets::row(ui, &t!("external-communication-row-tn3270-host"), |ui| ui.add(widgets::text_edit(&mut he.address).hint_text(t!("external-communication-host-hint")).desired_width(WIDE)));
                                 widgets::row(ui, &t!("external-communication-row-default"), |ui| ui.checkbox(&mut he.default, t!("external-communication-default-checkbox")));
-                                widgets::row(ui, &t!("external-communication-row-controller"), |ui| ui.add(widgets::text_edit(&mut he.controller_address).desired_width(WIDE)));
-                                widgets::row(ui, &t!("external-communication-row-devices"), |ui| ui.add(widgets::text_edit(&mut he.devices).desired_width(WIDE)));
-                                widgets::row(ui, &t!("external-communication-row-buffer"), |ui| {
-                                    if bsc {
-                                        if !BSC_BUFFERS.contains(&he.buffer.as_str()) {
-                                            he.buffer = "256".into();
-                                        }
-                                        frame::setting(ui, "ibm-host-buffer", WIDE, &mut he.buffer, BSC_BUFFERS, identity);
-                                    } else {
-                                        ui.add(widgets::text_edit(&mut he.buffer).desired_width(WIDE));
-                                    }
-                                });
-                                widgets::row(ui, &t!("external-communication-row-language"), |ui| frame::setting(ui, "ibm-host-language", WIDE, &mut he.language, &LANGUAGES, identity));
-                                widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut he.access, WIDE - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint")));
-                                if !bsc || !he.xid.is_empty() {
-                                    widgets::row(ui, &t!("external-communication-row-xid"), |ui| ui.add(widgets::text_edit(&mut he.xid).hint_text(t!("external-communication-xid-hint")).desired_width(WIDE)));
-                                }
+                                controller_rows(ui, here, "ibm-host", &mut he.controllers, bsc, WIDE);
                                 if !bsc || !he.phone.is_empty() {
                                     widgets::row(ui, &t!("external-communication-row-phone"), |ui| ui.add(widgets::text_edit(&mut he.phone).desired_width(WIDE)));
                                 }
@@ -1189,6 +1238,8 @@ fn ibm_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, h: &EmulatedHost
 /// chosen port use.
 fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: KeyTarget, picking_key: &mut Option<(KeyTarget, crate::host::Picking)>) {
     const WIDE: f32 = 210.;
+    // What the server tells of the port that nobody edits.
+    let port = e.was.as_ref().and_then(|w| here.snap.ports.as_ref()?.iter().find(|p| p.name == *w)).cloned();
     frame::row_shares(ui, &[1.15, 1.], |ui, n| match n {
         0 => widgets::form(ui, &format!("{id}-0"), |ui| {
             let text = |ui: &mut egui::Ui, label: String, value: &mut String, hint: String| {
@@ -1222,13 +1273,16 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: 
                     text(ui, t!("external-communication-row-ssh-user"), &mut e.ssh_user, t!("external-communication-ssh-user-hint"));
                     widgets::row(ui, &t!("external-communication-row-ssh-key"), |ui| {
                         let status = match &e.ssh_key_action {
-                            KeyAction::Keep if e.ssh_has_key => t!("external-communication-ssh-key-loaded"),
-                            KeyAction::Keep => t!("external-communication-ssh-key-none"),
+                            KeyAction::Keep => match e.ssh_key_state {
+                                KeyState::None => t!("external-communication-ssh-key-none"),
+                                KeyState::Kept => t!("external-communication-ssh-key-loaded"),
+                                KeyState::Unreadable => t!("external-communication-ssh-key-unreadable"),
+                            },
                             KeyAction::Set { file, .. } => t!("external-communication-ssh-key-pending", name = file),
                             KeyAction::Clear => t!("external-communication-ssh-key-clear-pending"),
                         };
                         let has_effective = match e.ssh_key_action {
-                            KeyAction::Keep => e.ssh_has_key,
+                            KeyAction::Keep => e.ssh_key_state != KeyState::None,
                             KeyAction::Set { .. } => true,
                             KeyAction::Clear => false,
                         };
@@ -1240,7 +1294,7 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: 
                                     *picking_key = Some((key_target, crate::host::pick(&t!("external-communication-ssh-key-pick-title"), crate::host::Pick::File)));
                                 }
                                 if has_effective && ui.button(t!("external-communication-ssh-key-clear")).clicked() {
-                                    e.ssh_key_action = if e.ssh_has_key { KeyAction::Clear } else { KeyAction::Keep };
+                                    e.ssh_key_action = if e.ssh_key_state != KeyState::None { KeyAction::Clear } else { KeyAction::Keep };
                                     e.ssh_key_error = None;
                                 }
                             });
@@ -1251,8 +1305,24 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: 
                     } else {
                         widgets::row(ui, "", |ui| widgets::quiet(ui, t!("external-communication-ssh-password-hint")));
                     }
+                    if let Some((p, key)) = port.as_ref().and_then(|p| Some((p, p.ssh_host_key.as_ref()?))) {
+                        widgets::row(ui, &t!("external-communication-row-ssh-host-key"), |ui| {
+                            ui.add(egui::Label::new(key).truncate()).on_hover_text(key);
+                        });
+                        widgets::row(ui, "", |ui| {
+                            if here.button(ui, "ecs.port.hostKey.forget", &t!("external-communication-ssh-host-key-forget")) {
+                                here.change(t!("external-communication-ssh-host-key-forgotten", name = short(&p.name)), "ecs.port.hostKey.forget", json!({"name": p.name}));
+                            }
+                        });
+                    }
                 }
                 widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint")));
+            }
+            if e.takes_calls() {
+                text(ui, t!("external-communication-row-dial-in"), &mut e.dial_in, t!("external-communication-host-hint"));
+                if let Some(why) = port.as_ref().and_then(|p| p.dial_in_error.as_ref()) {
+                    widgets::row(ui, "", |ui| widgets::warning(ui, &t!("external-communication-dial-in-error", why = why)));
+                }
             }
             if e.was.is_none() && e.is_ibm3270() {
                 widgets::row(ui, "", |ui| ui.checkbox(&mut e.create_host, t!("external-communication-add-ibm-host-checkbox")));
@@ -1276,7 +1346,7 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: 
                 widgets::row(ui, "", |ui| {
                     ui.checkbox(&mut e.dce, t!("external-communication-dce"));
                     ui.checkbox(&mut e.autodialer, t!("external-communication-autodialer"));
-                    if e.dial_in() {
+                    if e.takes_calls() {
                         ui.checkbox(&mut e.auto_its, t!("external-communication-auto-its"));
                     }
                 });
@@ -1296,6 +1366,61 @@ fn form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut Edit, key_target: 
     });
 }
 
+/// A host's controllers, one under the other.
+fn controller_rows(ui: &mut egui::Ui, here: &mut Here, id: &str, all: &mut Vec<ControllerEdit>, bsc: bool, wide: f32) {
+    let several = all.len() > 1;
+    let mut removed = None;
+    for (n, c) in all.iter_mut().enumerate() {
+        widgets::row(ui, &t!("external-communication-row-controller"), |ui| {
+            ui.add(widgets::text_edit(&mut c.address).desired_width(if several { wide - 86. } else { wide }));
+            if several && ui.button(t!("external-communication-remove-controller")).clicked() {
+                removed = Some(n);
+            }
+        });
+        widgets::row(ui, &t!("external-communication-row-devices"), |ui| ui.add(widgets::text_edit(&mut c.devices).desired_width(wide)));
+        widgets::row(ui, &t!("external-communication-row-buffer"), |ui| {
+            if bsc {
+                // A size that is no BSC line's usual one is offered too.
+                let sizes = BSC_BUFFERS.map(|b| b.to_string());
+                let own = (!sizes.contains(&c.buffer)).then(|| c.buffer.clone());
+                let sizes: Vec<(String, String)> = own.into_iter().chain(sizes).map(|b| (b.clone(), b)).collect();
+                frame::choice(ui, &format!("{id}-buffer-{n}"), wide, &mut c.buffer, &sizes);
+            } else {
+                ui.add(widgets::text_edit(&mut c.buffer).desired_width(wide));
+            }
+        });
+        widgets::row(ui, &t!("external-communication-row-language"), |ui| frame::setting(ui, &format!("{id}-language-{n}"), wide, &mut c.language, &LANGUAGES, identity));
+        let mut group = |ui: &mut egui::Ui, group: &mut String| entries::field_with(ui, here, group, wide - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint"));
+        if let DeviceAccess::All(g) = &mut c.access {
+            widgets::row(ui, &t!("external-communication-row-access"), |ui| group(ui, g));
+        }
+        let mut each = matches!(c.access, DeviceAccess::Each(_));
+        let label = if each { t!("external-communication-row-access") } else { String::new() };
+        if widgets::row(ui, &label, |ui| ui.checkbox(&mut each, t!("external-communication-access-each")).changed()) {
+            c.access = match &c.access {
+                DeviceAccess::All(g) => DeviceAccess::Each(vec![g.clone(); usize::from(*PORTS.end())]),
+                each @ DeviceAccess::Each(_) => DeviceAccess::All(each.of_device(0).to_string()),
+            };
+        }
+        let devices = c.devices().map_or(0, usize::from);
+        if let DeviceAccess::Each(groups) = &mut c.access {
+            groups.resize(groups.len().max(devices), String::new());
+            for (d, g) in groups.iter_mut().take(devices).enumerate() {
+                widgets::row(ui, &t!("external-communication-row-device", number = d + 1), |ui| group(ui, g));
+            }
+        }
+        if !bsc || !c.xid.is_empty() {
+            widgets::row(ui, &t!("external-communication-row-xid"), |ui| ui.add(widgets::text_edit(&mut c.xid).hint_text(t!("external-communication-xid-hint")).desired_width(wide)));
+        }
+    }
+    if let Some(n) = removed {
+        all.remove(n);
+    }
+    if all.len() < MAX_CONTROLLERS && widgets::row(ui, "", |ui| ui.button(t!("external-communication-add-controller")).clicked()) {
+        all.push(ControllerEdit::new(all.len() + 1, bsc));
+    }
+}
+
 fn host_form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut HostEdit, ports: &[Port], allow_new_port: bool) {
     const WIDE: f32 = 210.;
     let port_choices = port_choices(ports, allow_new_port);
@@ -1304,7 +1429,11 @@ fn host_form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut HostEdit, por
         0 => widgets::form(ui, &format!("{id}-0"), |ui| {
             widgets::row(ui, &t!("external-communication-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(WIDE)));
             widgets::row(ui, &t!("external-communication-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(WIDE)));
-            widgets::row(ui, &t!("external-communication-col-port"), |ui| frame::choice(ui, &format!("{id}-port"), WIDE, &mut e.port, &port_choices));
+            widgets::row(ui, &t!("external-communication-col-port"), |ui| {
+                if frame::choice(ui, &format!("{id}-port"), WIDE, &mut e.port, &port_choices) {
+                    e.port_chosen(bsc, ports);
+                }
+            });
             widgets::row(ui, &t!("external-communication-row-tn3270-host"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("external-communication-host-hint")).desired_width(WIDE)));
             widgets::row(ui, &t!("external-communication-row-default"), |ui| ui.checkbox(&mut e.default, t!("external-communication-default-checkbox")));
             if !bsc {
@@ -1313,23 +1442,7 @@ fn host_form(ui: &mut egui::Ui, here: &mut Here, id: &str, e: &mut HostEdit, por
         }),
         _ => widgets::form(ui, &format!("{id}-1"), |ui| {
             const WIDE: f32 = 200.;
-            widgets::row(ui, &t!("external-communication-row-controller"), |ui| ui.add(widgets::text_edit(&mut e.controller_address).desired_width(WIDE)));
-            widgets::row(ui, &t!("external-communication-row-devices"), |ui| ui.add(widgets::text_edit(&mut e.devices).desired_width(WIDE)));
-            widgets::row(ui, &t!("external-communication-row-buffer"), |ui| {
-                if bsc {
-                    if !BSC_BUFFERS.contains(&e.buffer.as_str()) {
-                        e.buffer = "256".into();
-                    }
-                    frame::setting(ui, &format!("{id}-buffer"), WIDE, &mut e.buffer, BSC_BUFFERS, identity);
-                } else {
-                    ui.add(widgets::text_edit(&mut e.buffer).desired_width(WIDE));
-                }
-            });
-            widgets::row(ui, &t!("external-communication-row-language"), |ui| frame::setting(ui, &format!("{id}-language"), WIDE, &mut e.language, &LANGUAGES, identity));
-            widgets::row(ui, &t!("external-communication-row-access"), |ui| entries::field_with(ui, here, &mut e.access, WIDE - 30., Takes::One(EntryTab::Groups), &t!("external-communication-access-hint")));
-            if !bsc {
-                widgets::row(ui, &t!("external-communication-row-xid"), |ui| ui.add(widgets::text_edit(&mut e.xid).hint_text(t!("external-communication-xid-hint")).desired_width(WIDE)));
-            }
+            controller_rows(ui, here, id, &mut e.controllers, bsc, WIDE);
         }),
     });
 }
@@ -1490,7 +1603,10 @@ mod tests {
             protocol: "Automatic".into(),
             terminal_type: String::new(),
             ssh_user: String::new(),
-            ssh_has_key: false,
+            ssh_key_state: KeyState::None,
+            ssh_host_key: None,
+            dial_in: String::new(),
+            dial_in_error: None,
             nrzi: false,
             idle_flags: true,
             statistics: crate::model::PortStatistics::default(),
@@ -1502,7 +1618,7 @@ mod tests {
         let mut p = sample_port("Bastion:D:O", 3, ASYNC_TERM);
         p.protocol = "SSH".into();
         p.ssh_user = "alice".into();
-        p.ssh_has_key = true;
+        p.ssh_key_state = KeyState::Kept;
         let mut e = Edit::of(&p);
         assert!(e.is_ssh());
         assert!(e.may_be_telnet(), "SSH ports also carry a terminal type");
@@ -1584,9 +1700,9 @@ mod tests {
             pe.usage = IBM_SNA.into();
         }
         assert!(!edit.is_bsc(&ports), "edited port usage drives BSC/SNA mode");
-        edit.host.xid = "bad".into();
+        edit.host.controllers[0].xid = "bad".into();
         assert!(!edit.complete(&ports), "SNA XID must be 5 hex digits");
-        edit.host.xid = "012AB".into();
+        edit.host.controllers[0].xid = "012AB".into();
         edit.host.phone = "555-bad".into();
         assert!(!edit.complete(&ports), "phone accepts only digits and # * = < >");
         edit.host.phone = "5551234".into();
@@ -1594,5 +1710,43 @@ mod tests {
         let payload = edit.host.json_for(edit.is_bsc(&ports));
         assert_eq!(payload["phone"], "5551234");
         assert_eq!(payload["controllers"][0]["xid"], "012AB");
+    }
+
+    #[test]
+    fn saving_a_host_keeps_its_second_controller_and_each_devices_access() {
+        let mut h = sample_host("VM370:D:O", "VmPort:D:O");
+        let access: Vec<String> = ["Ops:D:O", "", "Staff:D:O", "", "", "", "", ""].map(String::from).to_vec();
+        h.controllers[0].access = access.clone();
+        h.controllers[0].buffer = 300;
+        h.controllers.push(HostController { address: 5, xid: "012AB".into(), buffer: 128, ports: 2, access: vec!["Ops:D:O".into(); 2], language: "German".into() });
+        let e = HostEdit::of(&h);
+        assert!(e.complete_for(true));
+        let sent = e.json_for(true)["controllers"].clone();
+        assert_eq!(sent.as_array().map(Vec::len), Some(2));
+        assert_eq!(sent[0]["access"], json!(access));
+        assert_eq!(sent[0]["buffer"], 300, "a size that is not usual stays");
+        assert_eq!(sent[1], json!({"address": 5, "xid": "012AB", "buffer": 128, "ports": 2, "access": ["Ops:D:O", "Ops:D:O"], "language": "German"}));
+    }
+
+    #[test]
+    fn a_new_hosts_buffer_follows_its_line_until_it_is_changed() {
+        let mut e = HostEdit::new(&[], &[], true);
+        e.port = NEW_SNA_PORT.into();
+        e.port_chosen(true, &[]);
+        assert_eq!(e.controllers[0].buffer, "265");
+        e.controllers[0].buffer = "300".into();
+        e.port = NEW_BSC_PORT.into();
+        e.port_chosen(false, &[]);
+        assert_eq!(e.controllers[0].buffer, "300");
+    }
+
+    #[test]
+    fn saving_a_port_keeps_its_flow_control_characters_and_its_dial_in_address() {
+        let mut p = sample_port("Modem:D:O", 2, ASYNC_BOTH);
+        (p.flow, p.dial_in) = (Some(Flow { xon: 1, xoff: 2 }), "0.0.0.0:2300".into());
+        let mut e = Edit::of(&p);
+        assert_eq!((&e.json()["flow"], &e.json()["dialIn"]), (&json!({"xon": 1, "xoff": 2}), &json!("0.0.0.0:2300")));
+        e.usage = ASYNC_TERM.into();
+        assert_eq!(e.json()["dialIn"], "", "a port that takes no calls has no address for them");
     }
 }

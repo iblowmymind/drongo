@@ -363,7 +363,7 @@ pub fn menu_button(ui: &mut egui::Ui, enabled: bool, text: &str) -> egui::Respon
 pub fn choice<T: Clone + PartialEq>(ui: &mut egui::Ui, id: &str, width: f32, current: &mut T, all: &[(T, String)]) -> bool {
     let was = current.clone();
     let shown = all.iter().find(|(t, _)| *t == *current).map(|(_, s)| s.clone()).unwrap_or_default();
-    egui::ComboBox::from_id_salt(id).width(width).selected_text(shown).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(id).width(width).truncate().selected_text(shown).show_ui(ui, |ui| {
         for (t, name) in all {
             ui.selectable_value(current, t.clone(), name);
         }

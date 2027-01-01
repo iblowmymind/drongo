@@ -79,15 +79,22 @@ external-communication-ssh-user-hint = prompt on terminal
 external-communication-row-ssh-key = Private key
 external-communication-ssh-key-loaded = Loaded
 external-communication-ssh-key-none = None
+external-communication-ssh-key-unreadable = Can't be read any more
 external-communication-ssh-key-pending = Selected: { $name }
 external-communication-ssh-key-clear-pending = Will be removed
 external-communication-ssh-key-upload = Upload Key…
 external-communication-ssh-key-clear = Clear
 external-communication-ssh-key-pick-title = Choose SSH Private Key
 external-communication-ssh-key-invalid-utf8 = The selected key file is not valid UTF-8 text.
+# The key an SSH host showed the first time, as "SHA256:...".
+external-communication-row-ssh-host-key = Host key
+external-communication-ssh-host-key-forget = Forget
+external-communication-ssh-host-key-forgotten = Forgot the host key of { $name }
 external-communication-ssh-password-hint = If no key is set (or key auth fails), the terminal prompts for “Password:”.
 external-communication-row-access = Access
 external-communication-access-hint = everyone (or a group)
+external-communication-row-dial-in = Dial-in address
+external-communication-dial-in-error = Not answering: { $why }
 external-communication-row-speed = Speed
 # A line speed; $rate is in bits per second, as "9600" or "134.5".
 external-communication-speed-bps = { $rate } bps
@@ -147,6 +154,11 @@ external-communication-link-sna = SDLC/SNA
 external-communication-row-default = Default host
 external-communication-default-checkbox = Default for this port
 external-communication-row-controller = Controller
+external-communication-add-controller = Add Controller
+external-communication-remove-controller = Remove
+external-communication-access-each = Per device
+# One device's access; $number is 1 to 8.
+external-communication-row-device = Device { $number }
 external-communication-row-devices = Devices
 external-communication-row-buffer = Buffer
 external-communication-row-language = Language

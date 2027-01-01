@@ -635,6 +635,17 @@ pub struct Flow {
     pub xoff: u8,
 }
 
+/// Whether a port has an SSH private key.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum KeyState {
+    #[default]
+    None,
+    Kept,
+    /// There is one, which the server can no longer open.
+    Unreadable,
+}
+
 fn automatic() -> String {
     "Automatic".into()
 }
@@ -671,10 +682,19 @@ pub struct Port {
     /// Optional SSH username; prompted on the terminal when empty.
     #[serde(default)]
     pub ssh_user: String,
-    /// Whether an SSH private key is stored on the server (the key itself is
-    /// never sent back).
+    /// What the server has for an SSH private key (the key itself is never
+    /// sent back).
     #[serde(default)]
-    pub ssh_has_key: bool,
+    pub ssh_key_state: KeyState,
+    /// The fingerprint its SSH host is known by, once reached.
+    #[serde(default)]
+    pub ssh_host_key: Option<String>,
+    /// Where dial-in callers come in, `host:port`; nowhere when empty.
+    #[serde(default)]
+    pub dial_in: String,
+    /// Why they can't, where that address could not be had.
+    #[serde(default)]
+    pub dial_in_error: Option<String>,
     #[serde(default)]
     pub nrzi: bool,
     #[serde(default)]
