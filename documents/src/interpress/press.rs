@@ -1209,6 +1209,30 @@ impl Press {
         (self.set, self.tint, self.raised, self.spaces) = (set, tint, raised, spaces);
     }
 
+    /// Puts a color under one character of a line that runs down, as a line
+    /// this many points wide.
+    pub fn highlight_down(&mut self, number: u16, width: i32, ends: [(i32, i32); 2]) {
+        self.show();
+        let set = self.set;
+        self.out.op(op::MAKESIMPLECO);
+        self.out.op(op::LBRACE);
+        self.set.color = None;
+        self.color(number);
+        self.line_between(ends, self.micas(width));
+        self.out.op(op::RBRACE);
+        self.out.op(op::DOSAVEALL);
+        self.set = set;
+    }
+
+    /// Draws a line this many micas wide.
+    pub fn line_between(&mut self, [from, to]: [(i32, i32); 2], width: i32) {
+        self.width(width);
+        self.ends(Ends::Flat);
+        self.move_to(from);
+        self.line_to(to);
+        self.stroke();
+    }
+
     /// Puts a color under a tab that ends here.
     pub fn highlight_to(&mut self, number: u16, height: i32, (x, y): (i32, i32)) {
         self.show();

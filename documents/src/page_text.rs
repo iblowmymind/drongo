@@ -7,13 +7,14 @@ use super::place::{Block, Item, Placing};
 use super::reading::{Line, MOST};
 use super::shape::Point;
 use super::stroke::Area;
+use super::vertical::{self, Orientation};
 use super::{unicode, Document, Held, Picture, Resources, Result};
 use unicode_normalization::UnicodeNormalization;
 
 /// The Unicode character of one that is no accent. One that Unicode has not
 /// is a replacement character, so that a copy shows something is missing.
 fn spelled(code: u16) -> char {
-    match arabic::letter(shown(code)) {
+    match arabic::letter(shown(vertical::typed(code))) {
         0x213E | 0xEE2D => '-',
         code => unicode::character(code).unwrap_or(char::REPLACEMENT_CHARACTER),
     }
@@ -94,6 +95,16 @@ fn one_way(kept: &[&Placed<'_>], way: Way, baseline: i32) -> Option<Line> {
 fn block(layout: &Layout<'_>, block: &Block, clip: Area, lines: &mut Vec<Line>) -> Result<()> {
     for line in layout.shown(block)? {
         let height = line.characters.iter().map(|c| i32::from(c.style.face.size)).max().unwrap_or(0);
+        if line.orientation == Orientation::Down {
+            let middle = line.rows.end - line.height / 2;
+            if (clip.x..clip.x + clip.width).contains(&middle) && line.rows.contains(&middle) {
+                // To read it the page is turned to the left.
+                let clip = Area { x: clip.y, y: clip.x, width: clip.height, height: clip.width };
+                let parts = line.characters.split(|c| matches!(c.role, Role::Tab { .. })).flat_map(|c| part(c, middle - height / 2, clip));
+                lines.extend(parts.map(|line| Line { at: (line.at.1, line.at.0), toward: (0.0, 1.0), ..line }));
+            }
+            continue;
+        }
         // What shows less than its lower third is taken for hidden.
         let middle = line.baseline - height / 3;
         if (clip.y..clip.y + clip.height).contains(&middle) && line.rows.contains(&middle) {
@@ -229,5 +240,13 @@ mod tests {
     #[test]
     fn the_text_of_a_table_is_told_where_its_cell_is() {
         assert_eq!(said(&made::table("|ab", false, made::NONE)), [(15.0, 49.0, "ab".into())]);
+    }
+
+    #[test]
+    fn text_that_runs_down_is_told_from_the_top_in_lines_from_the_right() {
+        let lines = Document::open(&made::down("|a\u{3041}b/c|d", made::LEFT)).unwrap().text(0, &Resources::default()).unwrap();
+        let told: Vec<_> = lines.iter().map(|line| (line.at, line.toward, line.text.as_str(), line.ends.clone())).collect();
+        let down = (0.0, 1.0);
+        assert_eq!(told, [((99.0, 10.0), down, "a\u{3041}b", vec![10.0, 20.0, 30.0]), ((99.0, 49.0), down, "c", vec![10.0]), ((87.0, 10.0), down, "d", vec![10.0])]);
     }
 }

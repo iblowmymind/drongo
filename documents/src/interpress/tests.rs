@@ -384,6 +384,16 @@ fn hebrew_prints_with_each_word_to_the_left_of_the_one_before_it() {
 }
 
 #[test]
+fn text_that_runs_down_prints_each_character_in_its_own_place() {
+    let printed = |content, look| lines(&made::down(content, look), &["SHOW", "SETXY"]);
+    assert_eq!(printed("|ab|c", made::LEFT), ["3511 667 SETXY", "\"a\" SHOW", "3511 1017 SETXY", "\"b\" SHOW", "3088 667 SETXY", "\"c\" SHOW"]);
+    // A full line is spread.
+    assert_eq!(printed("|\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}\u{3042}", made::JUSTIFIED).iter().step_by(2).map(String::as_str).collect::<Vec<_>>(), ["3511 667 SETXY", "3511 1020 SETXY", "3511 1373 SETXY", "3511 1726 SETXY", "3511 2079 SETXY", "3511 2432 SETXY", "3088 667 SETXY"]);
+    // Arabic does not run down.
+    assert_eq!(printed("|\u{628}a", made::LEFT), ["3511 667 SETXY", "\"a\" SHOW"]);
+}
+
+#[test]
 fn a_full_line_of_japanese_is_printed_as_wide_as_its_column() {
     let printed = fitted(&made::document(&format!("|{}", "\u{3042}".repeat(20)), made::JUSTIFIED, 1));
     // All but the last of 14 characters are spread.

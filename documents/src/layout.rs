@@ -7,6 +7,7 @@ use super::breaks;
 use super::direction::{self, Direction, Order, Piece, State};
 use super::screen_font::Glyph;
 use super::xchar;
+use super::vertical::{self, Orientation};
 use super::text::{Alignment, Form, Item, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
 use super::place::{Block, Break, Holder};
 use super::stroke::Area;
@@ -125,6 +126,9 @@ pub(super) struct Line<'a> {
     pub top: i32,
     pub paper: Paper,
     pub form: Form,
+    /// Of a line that runs down the places of its characters count down the
+    /// page, its rows are columns, and its top is its right edge.
+    pub orientation: Orientation,
 }
 
 /// A line as it is printed.
@@ -136,6 +140,8 @@ pub(super) struct Paper {
     pub shift: i32,
     /// Micas the line is wide, if the printer is to fit it.
     pub width: Option<i32>,
+    /// Micas from the block's left edge to where its lines end.
+    pub limit: i32,
     /// How much wider than usual its spaces are, as a ratio.
     pub spaces: Option<(i32, i32)>,
     /// Whether the last character is a space that keeps its width: the last
@@ -258,6 +264,7 @@ impl Laid<'_> {
 struct Limits {
     column: i32,
     right: i32,
+    orientation: Orientation,
 }
 
 impl Block {
@@ -265,8 +272,13 @@ impl Block {
         Area { x: self.x, y: self.y, width: self.size.width, height: self.size.height }
     }
 
+    /// The block as one that runs across a page turned to the left.
+    fn turned(&self) -> Block {
+        Block { x: self.y, y: -(self.x + self.size.width), size: Size { width: self.size.height, height: self.size.width }, ..*self }
+    }
+
     fn limits(&self, paragraph: &Paragraph) -> Limits {
-        Limits { column: self.left, right: self.size.width - paragraph.right - self.right }
+        Limits { column: self.left, right: self.size.width - paragraph.right - self.right, orientation: self.orientation }
     }
 }
 
@@ -291,7 +303,7 @@ fn spread(code: u16) -> bool {
         (0x21, code) => matches!(code, 33..=60 | 86..=89),
         (0x24 | 0x25 | 0x74 | 0x30..=0xDF, code) => code < 0xFF,
         (0xE3, code) => code == 0xA1,
-        _ => false,
+        _ => vertical::spread(code),
     }
 }
 
@@ -337,7 +349,7 @@ impl<'a> Layout<'a> {
         let marks = lines.is_empty() && matches!(own, [Item::Mark(..), ..]);
         if let Some(Item::Character { paragraph, .. }) = self.text.last_before(block.at).filter(|_| marks) {
             let paragraph = self.text.paragraphs.get(usize::from(*paragraph)).ok_or(DocumentError::Damaged("a paragraph style"))?;
-            let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at), block.holder))? } else { None };
+            let hung = if block.hung { self.hung(block, &self.characters(self.text.last_paragraph(block.at), block.holder, block.orientation))? } else { None };
             let mut line = self.empty(block, paragraph, block.y + block.top, hung, if own.len() == 1 { End::Full } else { End::Ended });
             line.paper.looks = self.marks(own);
             lines.push(line);
@@ -351,9 +363,24 @@ impl<'a> Layout<'a> {
     }
 
     fn lay(&self, block: &Block) -> Result<Laid<'a>> {
-        let text = self.characters(self.text.block(block.at), block.holder);
+        match block.orientation {
+            Orientation::Across => self.laid(block),
+            Orientation::Down => {
+                let mut laid = self.laid(&block.turned())?;
+                for line in &mut laid.lines {
+                    line.rows = -line.rows.end..-line.rows.start;
+                    line.top = -line.top;
+                    line.baseline = -line.baseline;
+                }
+                Ok(laid)
+            }
+        }
+    }
+
+    fn laid(&self, block: &Block) -> Result<Laid<'a>> {
+        let text = self.characters(self.text.block(block.at), block.holder, block.orientation);
         let mut lines = Vec::new();
-        let before = self.characters(self.text.before(block.at), block.holder);
+        let before = self.characters(self.text.before(block.at), block.holder, block.orientation);
         // The new line that ended the last line of the block before.
         let skipped = !before.is_empty() && text.first().is_some_and(|c| c.code == NEW_LINE);
         let mut at = usize::from(skipped);
@@ -448,7 +475,12 @@ impl<'a> Layout<'a> {
             if first {
                 state = State::new(paragraph.direction);
             }
-            if let Some(order) = direction::order(&codes, at..next, line.last().and_then(|c| c.at).map_or(next, |last| last + 1), paragraph.direction, state) {
+            // A line that runs down has its text as it was typed.
+            let order = match block.orientation {
+                Orientation::Across => direction::order(&codes, at..next, line.last().and_then(|c| c.at).map_or(next, |last| last + 1), paragraph.direction, state),
+                Orientation::Down => None,
+            };
+            if let Some(order) = order {
                 Self::arrange(&mut line, &order, paragraph.alignment);
                 state = order.state;
                 // What the line added goes with the character before it.
@@ -462,7 +494,7 @@ impl<'a> Layout<'a> {
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper, form: self.text.form });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper, form: self.text.form, orientation: block.orientation });
             y += height;
             if leaves {
                 let open = block.breaks.is_none() && next == text.len();
@@ -509,7 +541,7 @@ impl<'a> Layout<'a> {
             let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
             match lines.first_mut() {
                 Some(line) => line.paper.looks.splice(0..0, looks).for_each(drop),
-                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() }, form: self.text.form }),
+                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() }, form: self.text.form, orientation: block.orientation }),
             }
         }
         Ok(Laid { lines, height })
@@ -520,7 +552,7 @@ impl<'a> Layout<'a> {
         let limits = block.limits(paragraph);
         let start = self.micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
         let height = paragraph.line_height;
-        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: self.printed(&[], start, paragraph, limits.right, end), form: self.text.form }
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: self.printed(&[], start, paragraph, limits.right, end), form: self.text.form, orientation: block.orientation }
     }
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {
@@ -588,6 +620,7 @@ impl<'a> Layout<'a> {
                 false if backward && !line.is_empty() => 1 - wide,
                 false => wide,
             }),
+            limit: self.micas(right),
             spaces: spread.then_some((spaces + extra, spaces)),
             hangs,
             lost,
@@ -672,7 +705,7 @@ impl<'a> Layout<'a> {
     }
 
     /// The characters of a block that take part in its lines.
-    fn characters(&self, items: &[Item], holder: Holder) -> Vec<Character> {
+    fn characters(&self, items: &[Item], holder: Holder, orientation: Orientation) -> Vec<Character> {
         let mut characters: Vec<Character> = Vec::with_capacity(items.len());
         let mut marked = None;
         let mut add = |code, style, paragraph, fresh, marked| characters.push(Character { code, style, paragraph, fresh, marked, stands: Stands::Alone, typed: [code, 0, 0, 0] });
@@ -684,22 +717,28 @@ impl<'a> Layout<'a> {
             }
             marked = if let Item::Mark(mark, _) = item { Some(mark) } else { None };
         }
-        let codes: Vec<u16> = characters.iter().map(|c| c.code).collect();
-        for (c, code) in characters.iter_mut().zip(arabic::joined(&codes)) {
-            c.code = code;
+        if orientation == Orientation::Across {
+            let codes: Vec<u16> = characters.iter().map(|c| c.code).collect();
+            for (c, code) in characters.iter_mut().zip(arabic::joined(&codes)) {
+                c.code = code;
+            }
         }
-        self.joined(&characters)
+        self.joined(&characters, orientation)
     }
 
     /// Accents come before their letter. Each letter takes its own.
-    fn joined(&self, characters: &[Character]) -> Vec<Character> {
+    fn joined(&self, characters: &[Character], orientation: Orientation) -> Vec<Character> {
         let mut joined = Vec::with_capacity(characters.len());
         let mut rest = characters;
         while let Some(&first) = rest.first() {
             let next: Vec<u16> = rest.iter().take(4).take_while(|c| c.style == first.style).map(|c| c.code).collect();
             let face = self.text.styles.get(usize::from(first.style)).map(|style| self.placed(style).0);
             let both = || accent::double(first.code, *next.get(1)?, face?).filter(|_| xchar::stands_over(first.code));
-            let (code, stands, count) = if let Some((Letter { code, accents }, count)) = face.and_then(|face| accent::letter(&next, face)) {
+            let letter = match orientation {
+                Orientation::Across => face.and_then(|face| accent::letter(&next, face)),
+                Orientation::Down => accent::ready(&next),
+            };
+            let (code, stands, count) = if let Some((Letter { code, accents }, count)) = letter {
                 (code, Stands::Under(accents), count)
             } else if let Some(code) = both() {
                 (code, Stands::Over, 2)
@@ -742,7 +781,7 @@ impl<'a> Layout<'a> {
 
     /// The faces nothing can be shown of, with characters in the text.
     pub fn missing(&self) -> HashSet<Face> {
-        let used: HashSet<(u16, u8)> = self.characters(&self.text.items, Holder::Page).into_iter()
+        let used: HashSet<(u16, u8)> = self.characters(&self.text.items, Holder::Page, Orientation::Across).into_iter()
             .filter(|c| !matches!(c.code, NEW_PARAGRAPH | NEW_LINE | TAB | PARAGRAPH_TAB))
             .map(|c| (c.style, shown(c.code).to_be_bytes()[0]))
             .collect();
@@ -755,16 +794,16 @@ impl<'a> Layout<'a> {
     /// The face of characters above or below the line, and their height.
     fn placed(&self, style: &Style) -> (Face, i32) {
         let s = i32::from(style.face.size);
-        let d = (s + 3) / 10;
-        let (steps, small, large) = match style.placement {
+        let (steps, small) = match style.placement {
             Placement::OnLine => return (style.face, 0),
-            Placement::Sub => (1, -2, d - (3 * s + 5) / 10),
-            Placement::SubSub => (2, -4, 2 * d - (s + 1) / 2),
-            Placement::SubSuper => (2, -1, (s + 5) / 10),
-            Placement::Super => (1, 2, (s + 1) / 2 - d),
-            Placement::SuperSub => (2, 1, (s + 2) / 4),
-            Placement::SuperSuper => (2, 4, (9 * s + 5) / 10 - 2 * d),
+            Placement::Sub => (1, -2),
+            Placement::SubSub => (2, -4),
+            Placement::SubSuper => (2, -1),
+            Placement::Super => (1, 2),
+            Placement::SuperSub => (2, 1),
+            Placement::SuperSuper => (2, 4),
         };
+        let large = vertical::raised(style);
         let face = self.resources.fonts.smaller(style.face, steps);
         // Star raises large letters no more than small ones.
         (face, if s <= 12 || matches!(self.text.form, Form::Star) { small } else { large })
@@ -791,7 +830,7 @@ impl<'a> Layout<'a> {
     /// One line from `begin`: its characters, where the next line begins
     /// and how this one ended. `hung` is where a paragraph tab has the
     /// paragraph's further lines begin.
-    fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, Limits { column, right }: Limits, hung: &mut Option<Along>) -> Result<(Vec<Placed<'a>>, usize, End)> {
+    fn line(&self, text: &[Character], begin: usize, paragraph: &Paragraph, Limits { column, right, orientation }: Limits, hung: &mut Option<Along>) -> Result<(Vec<Placed<'a>>, usize, End)> {
         let limit = self.micas(right);
         let left = column + paragraph.left;
         let mut line: Vec<Placed<'a>> = Vec::new();
@@ -833,7 +872,7 @@ impl<'a> Layout<'a> {
                     // wide as its mark.
                     const SHOWN: i32 = 9;
                     let next = if begins_right || paragraph.direction == Direction::Right && paragraph.alignment == Alignment::Left {
-                        self.led(&text[at + 1..], kind, there, reached)?
+                        self.led(&text[at + 1..], orientation, kind, there, reached)?
                     } else {
                         Along { mica: now.mica + self.micas(SHOWN), pixel: now.pixel + SHOWN }
                     };
@@ -849,6 +888,10 @@ impl<'a> Layout<'a> {
                     at += 1;
                     continue;
                 }
+                _ if orientation.leaves_out(code) => {
+                    at += 1;
+                    continue;
+                }
                 _ => {}
             }
             if code == SOFT_HYPHEN {
@@ -859,8 +902,12 @@ impl<'a> Layout<'a> {
                 }
                 continue;
             }
-            let (glyph, raised) = self.glyph(&style, code);
-            let (width, mica) = self.widths(&text[at])?;
+            let form = orientation.form(code);
+            let (glyph, raised) = match orientation {
+                Orientation::Across => self.glyph(&style, form),
+                Orientation::Down => (self.resources.fonts.glyph(self.placed(&style).0, form), vertical::raised(&style)),
+            };
+            let (width, mica) = self.widths(&text[at], orientation)?;
             let end = now.mica + mica;
             // Star shows no character that is wider than the whole line. One
             // that begins a paragraph has a line behind the paragraph's first.
@@ -885,7 +932,11 @@ impl<'a> Layout<'a> {
                 }
                 // On Star a line never ends behind the spaces it begins with.
                 let fold = fold.filter(|fold| !matches!(self.text.form, Form::Star) || line[..fold.count].iter().any(|c| c.role != Role::Pad));
-                if let Some(Fold { count, next, hyphen }) = self.divide(text, begin, fold, &ends, paragraph, limit).or(fold) {
+                let divided = match orientation {
+                    Orientation::Across => self.divide(text, begin, fold, &ends, paragraph, limit),
+                    Orientation::Down => None,
+                };
+                if let Some(Fold { count, next, hyphen }) = divided.or(fold) {
                     line.truncate(count);
                     if let (Some(style), Some(last)) = (hyphen, line.last()) {
                         let (glyph, raised) = self.glyph(&style, HYPHEN);
@@ -913,7 +964,7 @@ impl<'a> Layout<'a> {
             }
             accents = if stands == Stands::Over { accents + 1 } else { 0 };
             let mark = self.mark(&style, &text[at], glyph.map_or([width, mica], |g| [g.width, g.mica]));
-            line.push(Placed { code, at: Some(at), x: now.pixel, width, from: now.mica, paper: now.mica + mica, glyph, ascent: self.ascent(&style), style, raised, role, mark });
+            line.push(Placed { code: form, at: Some(at), x: now.pixel, width, from: now.mica, paper: now.mica + mica, glyph, ascent: self.ascent(&style), style, raised, role, mark });
             now = Along { mica: now.mica + mica, pixel: now.pixel + width };
             ends.push((at, now.mica));
             at += 1;
@@ -1010,14 +1061,14 @@ impl<'a> Layout<'a> {
     /// its middle there. It is measured up to the next tab or the end of the
     /// paragraph, also where the line ends before. Too wide, it begins where
     /// the tab was `reached`.
-    fn led(&self, text: &[Character], kind: TabKind, stop: Along, reached: Along) -> Result<Along> {
+    fn led(&self, text: &[Character], orientation: Orientation, kind: TabKind, stop: Along, reached: Along) -> Result<Along> {
         let mut wide = Along::default();
         if kind != TabKind::Left {
             for (at, c) in text.iter().enumerate() {
                 if matches!(c.code, TAB | PARAGRAPH_TAB | NEW_LINE | NEW_PARAGRAPH) || kind == TabKind::Decimal && Self::number_ends(text, at) {
                     break;
                 }
-                let (width, mica) = self.widths(c)?;
+                let (width, mica) = self.widths(c, orientation)?;
                 wide = Along { mica: wide.mica + mica, pixel: wide.pixel + width };
             }
         }
@@ -1033,7 +1084,7 @@ impl<'a> Layout<'a> {
     }
 
     /// How wide a character is on the screen and on paper.
-    fn widths(&self, c: &Character) -> Result<(i32, i32)> {
+    fn widths(&self, c: &Character, orientation: Orientation) -> Result<(i32, i32)> {
         if c.stands == Stands::Over || arabic::is_sign(c.code) || matches!(c.code, SOFT_HYPHEN | FIELD_BEGIN | FIELD_END | MARK | FIRST_DIRECTION..=LAST_DIRECTION) {
             return Ok((0, 0));
         }
@@ -1041,6 +1092,17 @@ impl<'a> Layout<'a> {
             return Ok((LINK_WIDTH, self.micas(LINK_WIDTH)));
         }
         let style = self.text.styles.get(usize::from(c.style)).ok_or(DocumentError::Damaged("a character style"))?;
+        if orientation == Orientation::Down {
+            let (face, _) = self.placed(style);
+            if orientation.leaves_out(c.code) {
+                return Ok((0, 0));
+            }
+            let Some(glyph) = self.resources.fonts.glyph(face, orientation.form(c.code)) else {
+                let [height, mica] = vertical::missing(style);
+                return Ok((height, mica));
+            };
+            return Ok((glyph.height, 35 * i32::from(face.size)));
+        }
         let [width, mica] = self.glyph(style, c.code).0.map_or_else(|| missing(style), |g| [g.width, g.mica]);
         let [width, mica] = if let Stands::Under(accents) = c.stands { self.places(style, c.code, accents, [width, mica]).width } else { [width, mica] };
         Ok((width, mica))

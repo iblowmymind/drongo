@@ -156,6 +156,13 @@ pub(crate) mod made {
         with_text(tree.page(block), block, content, look, family)
     }
 
+    /// The same with text that runs from the top down.
+    pub fn down(content: &str, look: u8) -> Vec<u8> {
+        let mut tree = Tree::new();
+        let block = tree.node(53, &[0, 0, 0, 0, 5, 0, 0, 0, 0, 100, 60, 0, 0, 1, 0]);
+        with_text(tree.page(block), block, content, look, 1)
+    }
+
     /// The same with a block 14 points wide.
     pub fn narrow(content: &str) -> Vec<u8> {
         let mut tree = Tree::new();
@@ -1735,6 +1742,11 @@ fn a_character_no_font_has_is_a_black_box() {
     let lines = drawn(&document("|a~", LEFT, 1), &[pictures(1, 10, TEN)]);
     assert!(lines.len() > 1, "{lines:?}");
     assert!(lines.iter().all(|line| line.contains(&21)), "{lines:?}");
+}
+
+#[test]
+fn text_that_runs_down_stands_in_lines_from_the_right() {
+    assert_eq!(inked(&made::down("|ab|c", LEFT)), [(10, 87, 104), (11, 99, 104)]);
 }
 
 #[test]

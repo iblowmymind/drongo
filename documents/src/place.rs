@@ -10,6 +10,7 @@ use super::shape::{Point, Shape};
 use super::sheets::Part;
 use super::stroke::{Area, Direction, Pattern, Stroke, WHITE};
 use super::text::Form;
+use super::vertical::Orientation;
 use super::zone::{Content, Kind, Node, Ref, Zone};
 use super::{DocumentError, Result, Size};
 use std::collections::HashSet;
@@ -43,6 +44,7 @@ pub(super) struct Block {
     pub holder: Holder,
     /// Whether its text prints: some of it is in view.
     pub prints: bool,
+    pub orientation: Orientation,
 }
 
 /// What a text stands in.
@@ -72,8 +74,10 @@ impl Block {
         const STOP: u16 = 0xFF << 5;
         const FITS_HEIGHT: u16 = 0x2000;
         const FITS_WIDTH: u16 = 0x4000;
+        const DOWN: u16 = 1;
         let looks = node.word(13)?;
-        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: None, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), holder: Holder::Other, prints: true })
+        let orientation = if looks & DOWN == 0 { Orientation::Across } else { Orientation::Down };
+        Ok(Block { at: node.at, x, y, size: node.size()?, lines: node.word(4)?.into(), left, right, top, flows: true, breaks: None, hung: looks & STOP != 0, fits_width: looks & FITS_WIDTH != 0, fits_height: looks & FITS_HEIGHT != 0, in_table: matches!(node.kind, Kind::Cell | Kind::Heading), holder: Holder::Other, prints: true, orientation })
     }
 }
 

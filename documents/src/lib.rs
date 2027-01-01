@@ -52,6 +52,7 @@ mod symbols;
 mod text;
 mod trace;
 pub mod unicode;
+mod vertical;
 pub mod x860;
 pub mod xchar;
 mod zone;

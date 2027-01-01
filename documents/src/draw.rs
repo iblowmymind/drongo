@@ -4,6 +4,7 @@ use super::palette;
 use super::screen_font::Glyph;
 use super::stroke::Area;
 use super::text::{Color, Form, Underline, BLACK, LINK};
+use super::vertical::Orientation;
 use super::Size;
 
 /// What besides the printed page is shown.
@@ -126,12 +127,53 @@ impl Picture {
     }
 
     pub(super) fn line(&mut self, line: &Line<'_>, View::Printed: View) {
+        if line.orientation == Orientation::Down {
+            return self.down(line);
+        }
         self.highlight(line);
         for c in &line.characters {
             // The workstation raises letters that took their accents twice.
             let raised = if matches!(c.mark, Marked::Under { .. }) { c.raised + c.raised.max(0) } else { c.raised };
             self.character(c, line.baseline - raised, line);
             self.rules(c, line);
+        }
+    }
+
+    /// A line that runs down: each character stands upright in the middle.
+    fn down(&mut self, line: &Line<'_>) {
+        let (begin, columns) = (line.rows.end - line.height, line.rows.clone());
+        for c in &line.characters {
+            if let Some(color) = c.style.highlight {
+                self.fill(Area { x: columns.start, y: c.x, width: columns.end - columns.start, height: c.width }, color);
+            }
+        }
+        for c in &line.characters {
+            let size = i32::from(c.style.face.size);
+            let middle = |wide: i32| begin + (line.height - wide).div_euclid(2) + c.raised;
+            let mut show = |glyph: &Glyph<'_>, left: i32, top: i32| {
+                for row in 0..glyph.height {
+                    for x in glyph.columns().filter(|&x| columns.contains(&(left + x)) && glyph.black(x, row)) {
+                        self.set(left + x, top + row, c.style.color);
+                    }
+                }
+            };
+            match &c.glyph {
+                _ if matches!(c.role, Role::Tab { .. }) => {}
+                Some(glyph) => show(glyph, middle(glyph.columns().len() as i32) - glyph.columns().start, c.x),
+                None => {
+                    let wide = missing(&c.style)[0] - 2;
+                    self.fill(Area { x: middle(wide), y: c.x, width: wide, height: size - size / 4 + 1 }, c.style.color);
+                }
+            }
+            let under: &[i32] = match c.style.underline {
+                Underline::None => &[],
+                Underline::Single => &[0],
+                Underline::Double => &[0, 2],
+            };
+            // Lines under text are at its right.
+            for across in under.iter().map(|&more| size / 2 - 1 + more).chain(c.style.strikeout.then_some(0)) {
+                self.fill(Area { x: begin + line.height / 2 + across, y: c.x, width: 1, height: c.width }, c.style.color);
+            }
         }
     }
 

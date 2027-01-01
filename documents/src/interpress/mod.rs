@@ -5,6 +5,7 @@ mod book;
 mod canvas;
 mod conic;
 mod dashes;
+mod down;
 mod equation;
 pub(super) mod figure;
 mod flat;
@@ -32,6 +33,7 @@ use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Form, Style, Underline};
 use super::stroke::{Area, BLACK, WHITE};
+use super::vertical::Orientation;
 use super::{Document, Framed, Held, Resources, Result, Size};
 pub(super) use press::Ends;
 use flat::Flat;
@@ -232,14 +234,21 @@ impl Press {
         // ViewPoint lays out a frame's text again, however many lines it had.
         let again = self.is_viewpoint() && !self.is_star() && block.holder == Holder::Frame && !block.fits_width;
         let lines = layout.block(&Block { lines: if again { usize::MAX } else { block.lines }, ..*block })?;
-        for line in lines.iter().take_while(|line| line.top <= bottom) {
+        let fits = |line: &&Line<'_>| match block.orientation {
+            Orientation::Across => line.top <= bottom,
+            Orientation::Down => line.top > block.x,
+        };
+        for line in lines.iter().take_while(fits) {
             if line.paper.lost && !self.is_viewpoint() {
                 if let Some(width) = line.paper.width {
                     self.measure(width);
                 }
                 break;
             }
-            self.line(line, block.x, lines.len() == 1 && block.breaks.is_none());
+            match block.orientation {
+                Orientation::Across => self.line(line, block.x, lines.len() == 1 && block.breaks.is_none()),
+                Orientation::Down => self.down(line, block.y),
+            }
         }
         Ok(())
     }

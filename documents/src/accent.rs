@@ -29,7 +29,7 @@ const ACCENTS: [u16; 40] = [
 ];
 
 /// Whether an accent goes under its letter.
-fn is_below(accent: u16) -> bool {
+pub(super) fn is_below(accent: u16) -> bool {
     matches!(accent, 0xCB | 0xCC | 0xCE | 0x23D1..=0x23D9 | 0x23DB)
 }
 
@@ -71,6 +71,14 @@ pub(super) struct Letter {
     pub code: u16,
     /// Zeros behind the last one.
     pub accents: [u16; MOST],
+}
+
+/// The ready-made letter that a text begins with, as lines that run down have it:
+/// they put no other accents on their letters.
+pub(super) fn ready(text: &[u16]) -> Option<(Letter, usize)> {
+    let &[accent, letter, ..] = text else { return None };
+    let code = if letter == SPACE && accent != LINE_BELOW && stands_over(accent) { accent } else { accented(accent, letter)? };
+    Some((Letter { code, accents: [0; MOST] }, 2))
 }
 
 /// The letter that a text begins with when its accents come first, and how many
