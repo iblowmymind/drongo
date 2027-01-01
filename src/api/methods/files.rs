@@ -4,8 +4,10 @@
 //! floppies come as parts, which are put together here
 //! ([`crate::floppy::incomplete`]).
 //!
-//! A path is the drawer and then folders and file, joined by `/`; a name
-//! may end in `!N` to pick a version, otherwise the highest is meant.
+//! A path is the drawer and then folders and file, joined by `/`: names,
+//! each of which may end in `!N` to pick a version, otherwise the highest
+//! is meant.  As an array it has the keys that fs.browse gives, each of
+//! which is one file, whatever is in its name.
 //! Files are stored through the File Service's own Deserialize, so they
 //! get IDs, versions and positions just as a workstation's would.
 
@@ -33,31 +35,54 @@ struct Drawer {
     drawer: String,
 }
 
-/// Path segments from parameter `key`: accepts either a JSON array of
-/// segment strings (preserving `/` inside names) or a slash-separated string.
-pub(super) fn path_parts(c: &Call, key: &str, required: bool) -> Result<Vec<String>, Fault> {
+/// One step of a path, from a folder to what is in it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Step {
+    /// By its name, and maybe its version.
+    Name(String),
+    /// By its key from fs.browse, or its name where nothing has that key.
+    Key(String),
+}
+
+impl Step {
+    pub(super) fn text(&self) -> &str {
+        match self {
+            Step::Name(s) | Step::Key(s) => s,
+        }
+    }
+}
+
+impl std::fmt::Display for Step {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.text())
+    }
+}
+
+/// The steps of the path in parameter `key`: an array of keys (which may
+/// have `/` in them) or names joined by `/`.
+pub(super) fn path_parts(c: &Call, key: &str, required: bool) -> Result<Vec<Step>, Fault> {
     match c.params.get(key) {
         None | Some(Value::Null) if !required => Ok(Vec::new()),
         None | Some(Value::Null) => Err(bad(format!("\"{key}\" is required"))),
-        Some(Value::String(s)) => Ok(s.split('/').filter(|p| !p.is_empty()).map(str::to_string).collect()),
+        Some(Value::String(s)) => Ok(s.split('/').filter(|p| !p.is_empty()).map(|p| Step::Name(p.to_string())).collect()),
         Some(Value::Array(items)) => items
             .iter()
-            .map(|v| v.as_str().filter(|s| !s.is_empty()).map(str::to_string).ok_or_else(|| bad(format!("\"{key}\" must be an array of non-empty strings"))))
+            .map(|v| v.as_str().filter(|s| !s.is_empty()).map(|s| Step::Key(s.to_string())).ok_or_else(|| bad(format!("\"{key}\" must be an array of non-empty strings"))))
             .collect(),
         Some(_) => Err(bad(format!("\"{key}\" must be a string or an array of strings"))),
     }
 }
 
-fn open(c: &Call) -> Result<(Drawer, Vec<String>), Fault> {
+fn open(c: &Call) -> Result<(Drawer, Vec<Step>), Fault> {
     open_at(c, &c.name("volume")?.to_string(), path_parts(c, "path", true)?, "path")
 }
 
 /// The drawer `parts` (from parameter `key`) starts with, and the rest of it.
-fn open_at(c: &Call, volume: &str, parts: Vec<String>, key: &str) -> Result<(Drawer, Vec<String>), Fault> {
+fn open_at(c: &Call, volume: &str, parts: Vec<Step>, key: &str) -> Result<(Drawer, Vec<Step>), Fault> {
     let volume = volume.to_string();
     let mut parts = parts.into_iter();
     let drawer = parts.next().ok_or_else(|| bad(format!("\"{key}\" must start with a file drawer")))?;
-    let d = c.server.fs.drawer(&volume, &drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("There is no file drawer {drawer}.")))?;
+    let d = c.server.fs.drawer(&volume, drawer.text()).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("There is no file drawer {drawer}.")))?;
     let tree = Tree::new(vec![Share { server: volume.clone(), volume: d.name.clone(), dir: c.server.fs.drawer_dir(&volume, &d.name) }]);
     Ok((Drawer { tree, volume, drawer: d.name }, parts.collect()))
 }
@@ -71,30 +96,39 @@ fn display_name(bytes: &[u8]) -> String {
     crate::client::letters::file_name(bytes)
 }
 
-pub(super) fn find(t: &Tree, dir: &Node, part: &str) -> Option<Child> {
+/// What `step` leads to in a folder.
+pub(super) fn find(t: &Tree, dir: &Node, step: &Step) -> Option<Child> {
     let children = t.children(dir);
-    if let Some(exact) = children.iter().find(|c| c.host == part) {
-        return Some(exact.clone());
+    let keyed = |key: &str| children.iter().find(|c| c.host == key).cloned();
+    match step {
+        // The key of an old version can be just its name.
+        Step::Name(name) => named(&children, name).or_else(|| keyed(name)),
+        Step::Key(key) => keyed(key).or_else(|| named(&children, key)),
     }
+}
+
+/// The version asked for of the file with a name, or its highest.
+fn named(children: &[Child], part: &str) -> Option<Child> {
     let (name, version) = versioned(part);
-    let same = children.into_iter().filter(|c| {
+    let mut same = children.iter().filter(|c| {
         let raw = c.name();
         raw.eq_ignore_ascii_case(name.as_bytes()) || display_name(&raw).eq_ignore_ascii_case(name)
     });
     match version {
-        Some(v) => same.into_iter().find(|c| c.version() == v),
-        None => same.max_by_key(Child::version),
+        Some(v) => same.find(|c| c.version() == v),
+        None => same.max_by_key(|c| c.version()),
     }
+    .cloned()
 }
 
 /// The node at `parts` below the drawer, and its entry in its folder
 /// (None for the drawer itself).
-fn walk(d: &Drawer, parts: &[String]) -> Result<(Node, Option<Child>), Fault> {
+fn walk(d: &Drawer, parts: &[Step]) -> Result<(Node, Option<Child>), Fault> {
     walk_from(&d.tree, 0, parts)
 }
 
 /// `walk` below the drawer `share` of a tree.
-fn walk_from(tree: &Tree, share: usize, parts: &[String]) -> Result<(Node, Option<Child>), Fault> {
+fn walk_from(tree: &Tree, share: usize, parts: &[Step]) -> Result<(Node, Option<Child>), Fault> {
     let mut node = Node::In { share, rel: PathBuf::new() };
     let mut last = None;
     for p in parts {
@@ -164,7 +198,7 @@ fn format(c: &Call) -> Result<Format, Fault> {
 
 /// The incomplete file a call is for ("incomplete", its number as
 /// fs.browse gives it, in the folder at "path"): the folder and the number.
-fn incomplete_file(c: &Call, d: &Drawer, parts: &[String]) -> Result<Option<(Node, PathBuf, u32)>, Fault> {
+fn incomplete_file(c: &Call, d: &Drawer, parts: &[Step]) -> Result<Option<(Node, PathBuf, u32)>, Fault> {
     let Some(n) = c.number("incomplete")? else { return Ok(None) };
     let gone = || refused("That incomplete file is no longer there.");
     let (node, _) = walk(d, parts)?;
@@ -315,14 +349,14 @@ fn count(it: &Item) -> usize {
 }
 
 /// The folder at `parts`, to put a file in.
-fn folder(d: &Drawer, parts: &[String]) -> Result<Node, Fault> {
+fn folder(d: &Drawer, parts: &[Step]) -> Result<Node, Fault> {
     let (dir, _) = walk(d, parts)?;
     if d.tree.is_dir(&dir) { Ok(dir) } else { Err(refused("Files can only be put in a drawer or a folder.")) }
 }
 
 /// Store `it` in the folder at `parts`; the stored file's display name,
 /// host key, version and size, read back from the volume.
-fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, String, u16, u64), Fault> {
+fn store(c: &Call, d: &Drawer, parts: &[Step], it: &Item, version: Option<u16>) -> Result<(String, String, u16, u64), Fault> {
     if it.name.is_empty() || it.name.len() > pcfa::MAX_NAME {
         return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
     }
@@ -346,7 +380,7 @@ fn store_serialized(c: &Call, d: &Drawer, dir: &Node, over: &[Attribute], data: 
 /// Store the parts of a file that a floppy holds.  They join those the
 /// folder has already; once all are there the file is made, with the
 /// attributes the floppies kept, and until then only the manager sees it.
-fn store_parts(c: &Call, d: &Drawer, parts: &[String], data: &[u8]) -> Result<Value, Fault> {
+fn store_parts(c: &Call, d: &Drawer, parts: &[Step], data: &[u8]) -> Result<Value, Fault> {
     let sent = Parts::decode(data).ok_or_else(|| refused("That is no part of a file from a floppy, or it is damaged."))?;
     let name = display_name(&sent.file.name);
     let version = version(c)?;

@@ -213,7 +213,7 @@ pub static METHODS: &[Method] = &[
     did("fs.volume.delete", Scope::Admin, told::DELETE, "volume {name}", "Delete a volume that is not online {name, force?}.", more::fs_volume_delete),
     did("fs.drawer.set", Scope::Admin, told::CHANGE, "drawer {drawer} on {volume}", "Change a file drawer {volume, drawer, name?, owner?, pageLimit?}.", more::fs_drawer_set),
     did("fs.drawer.access.set", Scope::Admin, told::CHANGE, "the access of {member} to {drawer} on {volume}[ to {rights}]", "Set a member's rights on a drawer {volume, drawer, member, rights: [read, write, add, remove, owner]}.", more::fs_drawer_access_set),
-    m("fs.browse", Scope::Read, "Files in a volume's drawer {volume, path?, incomplete?}, with their attributes; with incomplete, also those only partly copied from floppies, as {incomplete: {number, runs, pages, lastPart}}.", more::fs_browse),
+    m("fs.browse", Scope::Read, "Files in a volume's drawer {volume, path?, incomplete?}, with their attributes; a path is names joined by /, the newest version of each unless it ends in !N, or an array of the keys given here; with incomplete, also those only partly copied from floppies, as {incomplete: {number, runs, pages, lastPart}}.", more::fs_browse),
     m("fs.file.get", Scope::Read, "A file's content, or a file or folder as a PC File Access file {volume, path, format?: raw|pcfa, incomplete? (its number)} → {name, version, format, createdOn?, modifiedOn?, data (base64)}.", files::fs_file_get),
     m("fs.file.preview", Scope::Read, "Open a file to look at: one of a volume {volume, path}, a book or a stack of cards as all it holds, or one that is sent {data (base64)} → {id, and pages: [[width, height]] in points and prints, picture: [width, height] in pixels, or text}.", files::fs_file_preview),
     m("fs.preview.page", Scope::Read, "A page of a file open to look at {id, page (from 1), small?} → {page, pages, png (base64; a picture that is a JPEG as it is)}.", files::fs_preview_page),
@@ -1515,7 +1515,8 @@ fn boot_place(c: &Call) -> Result<Option<crate::boot_service::Place>, Fault> {
     let short = |v: &crate::volumes::Volume| v.name.split(':').next().is_some_and(|n| n.eq_ignore_ascii_case(&place.volume));
     let volume = volumes.into_iter().find(short).ok_or_else(|| refused(format!("No volume {}.", place.volume)))?;
     if let Some((drawer, folders)) = place.folders.split_first() {
-        more::fs_folder(c, &volume.name, drawer, folders.iter().map(String::as_str))?;
+        let folders: Vec<_> = folders.iter().cloned().map(files::Step::Name).collect();
+        more::fs_folder(c, &volume.name, drawer, folders.iter())?;
     }
     Ok(Some(place))
 }

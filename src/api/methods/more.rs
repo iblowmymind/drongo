@@ -292,7 +292,7 @@ pub fn fs_volume_delete(c: &Call) -> Result<Value, Fault> {
 }
 
 /// A folder of a drawer, and the drawer it is in.
-pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterator<Item = &'a str>) -> Result<(Tree, Node), Fault> {
+pub(super) fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterator<Item = &'a super::files::Step>) -> Result<(Tree, Node), Fault> {
     let d = c.server.fs.drawer(volume, drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No file drawer {drawer}.")))?;
     let t = Tree::new(vec![crate::store::Share { server: String::new(), volume: String::new(), dir: c.server.fs.drawer_dir(volume, &d.name) }]);
     let mut node = Node::In { share: 0, rel: std::path::PathBuf::new() };
@@ -304,11 +304,9 @@ pub fn fs_folder<'a>(c: &Call, volume: &str, drawer: &str, folders: impl Iterato
 }
 
 /// fs.browse {volume, path?, incomplete?}: the files of a drawer's
-/// directory, with their attributes; no path lists the drawers.  `path` may
-/// be an array of segment keys (preserving `/` inside names) or a
-/// slash-separated string.  With incomplete: true also those of which only
-/// parts have come from floppies, which nothing but the manager's file
-/// browser may show.
+/// directory, with their attributes; no path lists the drawers.  With
+/// incomplete: true also those of which only parts have come from
+/// floppies, which nothing but the manager's file browser may show.
 pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
     let volume = c.name("volume")?.to_string();
     let parts = super::files::path_parts(c, "path", false)?;
@@ -316,7 +314,7 @@ pub fn fs_browse(c: &Call) -> Result<Value, Fault> {
         let drawers = c.server.fs.drawers(&volume).map_err(|e| refused(e.to_string()))?;
         return Ok(Value::Array(drawers.iter().map(|d| json!({"key": d.name, "name": d.name, "isDirectory": true, "pages": c.server.fs.pages(&volume, &d.name)})).collect()));
     };
-    let (t, node) = fs_folder(c, &volume, drawer, rest.iter().map(String::as_str))?;
+    let (t, node) = fs_folder(c, &volume, drawer.text(), rest.iter())?;
     // A file may come with an empty name (from a floppy): nobody.
     let user = |u: &Option<crate::xns::filing::tree::User>| u.as_ref().filter(|u| u.iter().any(|p| !p.is_empty())).map(|[o, d, n]| format!("{n}:{d}:{o}"));
     let incomplete = if c.flag("incomplete")?.unwrap_or(false) { t.path(&node) } else { None };

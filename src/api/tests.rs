@@ -2153,6 +2153,27 @@ fn a_files_version_is_changed_through_the_api_but_never_to_one_that_is_taken() {
 }
 
 #[test]
+fn a_plain_path_is_the_newest_version_and_a_key_the_very_file_it_is_of() {
+    use crate::api::methods::more::base64;
+    let s = server("newest-version");
+    let admin = caller("Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Vol"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"}));
+    for text in ["one", "two"] {
+        call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Memo", "data": base64(text.as_bytes())}));
+    }
+    // As a file of the host's own is: the first version has the plain name.
+    let dir = s.fs.drawer_dir("Vol:Drongo:Xerox", "Ada");
+    std::fs::rename(dir.join("Memo!1"), dir.join("Memo")).unwrap();
+    let list = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Ada"}))["result"].clone();
+    let key = |version: u64| list.as_array().unwrap().iter().find(|f| f["version"] == version).unwrap()["key"].clone();
+    assert_eq!(key(1), "Memo");
+    let version = |path: Value| call(&s, &admin, "fs.file.get", json!({"volume": "Vol", "path": path}))["result"]["version"].clone();
+    assert_eq!([version(json!("Ada/Memo")), version(json!("Ada/Memo!1")), version(json!("Ada/Memo!2"))], [json!(2), json!(1), json!(2)]);
+    assert_eq!([version(json!(["Ada", key(1)])), version(json!(["Ada", key(2)]))], [json!(1), json!(2)]);
+}
+
+#[test]
 fn a_file_or_folder_copied_on_the_server_keeps_every_attribute_and_the_original() {
     use crate::api::methods::more::base64;
     use crate::xns::filing::tree::parse_sidecar;
