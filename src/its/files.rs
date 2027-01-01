@@ -288,6 +288,12 @@ fn pick(place: &mut Place, p: &Path, any: Version) -> Got<Entry> {
     .ok_or(NOT_THERE)
 }
 
+/// The lowest version of a file, and not of a directory of its name.
+fn lowest_file(place: &mut Place, name: &str) -> Got<Entry> {
+    let all = place.entries().map_err(|w| why(&w))?.into_iter();
+    all.filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(name)).min_by_key(|e| e.version).ok_or(NOT_THERE)
+}
+
 /// Open the directory a file is in and find it there; None, and it is
 /// said, where the name is a directory's.
 fn open(its: &mut Its, p: &Path) -> Result<Option<(Place, Entry)>, Stop> {
@@ -313,7 +319,11 @@ fn open(its: &mut Its, p: &Path) -> Result<Option<(Place, Entry)>, Stop> {
 /// A file to print: its content, type and name.
 pub fn fetch(its: &Its, p: &Path) -> Got<Option<(Vec<u8>, u32, String)>> {
     let mut place = reach(its, &p.dir())?;
-    let got = pick(&mut place, p, Version::Highest).and_then(|e| if e.is_dir { Ok(None) } else { place.read(&e).map(|d| Some((d, e.file_type, e.name))).map_err(|w| why(&w)) });
+    let got = pick(&mut place, p, Version::Highest).and_then(|e| match e.size {
+        _ if e.is_dir => Ok(None),
+        n if n > MAX_FILE as u64 => Err(TOO_LARGE),
+        _ => place.read(&e).map(|d| Some((d, e.file_type, e.name))).map_err(|w| why(&w)),
+    });
     place.finish();
     got
 }
@@ -502,11 +512,15 @@ fn delete_dir(its: &mut Its) -> Outcome {
 /// the current one, None where it stays.
 fn delete_opened(its: &mut Its, p: &Path, place: &mut Place, e: &Entry) -> Result<Option<bool>, Stop> {
     let Some(current) = leave_current(its, p)? else { return Ok(None) };
-    let empty = reach(its, &p.whole()).is_ok_and(|mut d| {
-        let empty = d.entries().is_ok_and(|v| v.is_empty());
-        d.finish();
-        empty
-    });
+    // Only the highest version can be looked into; another may hold files.
+    let highest = Path { version: Version::Highest, ..p.clone() };
+    let is_highest = pick(place, &highest, Version::Highest).is_ok_and(|h| h.version == e.version);
+    let empty = is_highest
+        && reach(its, &p.whole()).is_ok_and(|mut d| {
+            let empty = d.entries().is_ok_and(|v| v.is_empty());
+            d.finish();
+            empty
+        });
     if !empty && !answered(its, "Directory is not empty.  Proceed anyway? (Y/N): ", "All directories and all files in the directory will be deleted")? {
         return Ok(None);
     }
@@ -691,8 +705,9 @@ fn edit_file(its: &mut Its) -> Outcome {
     let (name, p) = ask_path(its, "File Name: ", "")?;
     let Some((mut place, e)) = open(its, &p)? else { return Ok(()) };
     let note = note_of(&mut place, &e);
-    let data = if matches!(e.file_type, T_860 | T_TEXT) { place.read(&e) } else { Ok(Vec::new()) };
+    let data = if matches!(e.file_type, T_860 | T_TEXT) { read_whole(its, &mut place, &e) } else { Ok(Vec::new()) };
     place.finish();
+    let data = data.map_err(failed);
     let content = match e.file_type {
         T_NOTE => None,
         T_TEXT => Some(text(&data?)),
@@ -713,8 +728,9 @@ fn edit_file(its: &mut Its) -> Outcome {
 
 fn delete_file(its: &mut Its) -> Outcome {
     let (typed, p) = ask_path(its, "File Name: ", "")?;
-    let Some((mut place, _)) = open(its, &p)? else { return Ok(()) };
-    let r = pick(&mut place, &p, Version::Lowest).map_err(failed).and_then(|e| place.delete(&e).map_err(Stop::from));
+    let Some((mut place, named)) = open(its, &p)? else { return Ok(()) };
+    let lowest = if p.version == Version::Any { lowest_file(&mut place, &p.name) } else { Ok(named) };
+    let r = lowest.map_err(failed).and_then(|e| place.delete(&e).map_err(Stop::from));
     place.finish();
     r?;
     its.say(&format!("{typed} has been deleted."))

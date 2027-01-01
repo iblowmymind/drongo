@@ -589,12 +589,13 @@ fn compose(its: &mut Its, mut d: Draft, make: Make) -> Outcome {
     if make == Make::New {
         d.subject = its.ask("Subject: ", "", MAX_SUBJECT)?;
     }
-    if d.text.len() >= MAX_TEXT {
+    let length = d.text.chars().count();
+    if length >= MAX_TEXT {
         its.newline()?;
         its.say("You may not enter commentary text.  The amount of text being forwarded already meets the maximum length for a document in ITS.")?;
     } else {
         let mut typed = String::new();
-        its.text(ESC_TEXT, &mut typed, MAX_TEXT - d.text.len())?;
+        its.text(ESC_TEXT, &mut typed, MAX_TEXT - length)?;
         its.fresh()?;
         d.text.insert_str(0, &typed);
     }
@@ -651,11 +652,11 @@ fn forward(its: &mut Its) -> Outcome {
         if let Some(c) = m.content.as_ref().filter(|_| m.has_body()) {
             d.text.push_str(&format!("\nContent:\n\n\n{c}"));
         }
+        if let Some((end, _)) = d.text.char_indices().nth(MAX_TEXT) {
+            d.text.truncate(end);
+        }
         Ok(())
     })?;
-    if d.text.chars().count() > MAX_TEXT {
-        d.text = d.text.chars().take(MAX_TEXT).collect();
-    }
     if !any {
         return its.say("No messages to be forwarded.");
     }
@@ -822,6 +823,8 @@ fn send(its: &mut Its, d: &Draft) -> Result<bool, Stop> {
     }
 }
 
+const NOBODY: &str = "There are no recipients of this message. Not sent.";
+
 fn post(its: &mut Its, d: &Draft, how: &str) -> Result<bool, Stop> {
     its.put("Parsing...")?;
     let mut lists = Vec::new();
@@ -831,7 +834,7 @@ fn post(its: &mut Its, d: &Draft, how: &str) -> Result<bool, Stop> {
     let [to, cc, from, reply_to] = <[Vec<String>; 4]>::try_from(lists).unwrap_or_default();
     if to.is_empty() && cc.is_empty() {
         its.fresh()?;
-        its.say("There are no recipients of this message. Not sent.")?;
+        its.say(NOBODY)?;
         return Ok(false);
     }
     its.put("sending...")?;
@@ -870,6 +873,10 @@ fn post(its: &mut Its, d: &Draft, how: &str) -> Result<bool, Stop> {
         }
         if !its.yes("Deliver anyway? (Y/N): ")? {
             return Err(Stop::Cancel);
+        }
+        if refused.len() == all.len() {
+            its.say(NOBODY)?;
+            return Ok(false);
         }
         its.put("...retrying...sending...")?;
     }

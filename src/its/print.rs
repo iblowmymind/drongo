@@ -162,7 +162,7 @@ fn ask_options(its: &mut Its) -> Outcome {
     its.profile.banner = its.ask("Message: ", &banner, 500)?;
     let offered = if its.profile.pages.is_some() { "Specified" } else { "All" };
     its.profile.pages = if its.option("Pages to be printed: (All, Specified): ", &["All", "Specified"], offered)? == "Specified" {
-        let (first, last) = its.profile.pages.unwrap_or((1, 32767));
+        let (first, last) = its.profile.pages.unwrap_or((1, LAST_PAGE as u16));
         let first = its.number("Starting at: ", Some(usize::from(first)), 1, 32767)?;
         let last = its.number(" Ending at: ", Some(usize::from(last)), 1, 32767)?;
         Some((first.max(1) as u16, last.max(first).max(1) as u16))
@@ -243,6 +243,9 @@ pub fn typing(p: &Profile) -> Typing {
     Typing { family: name.rsplit(' ').next().unwrap_or(name), points: points as i32, leading: pitch(p.font).1, width, height, landscape: !p.vertical }
 }
 
+/// The last page that can be asked for.
+const LAST_PAGE: usize = 32767;
+
 /// Lay text out: lines broken between words at the page's width where the
 /// options have it so (and then spread to it, to justify), else as they
 /// come; a form feed begins a page.
@@ -254,6 +257,9 @@ pub fn lay_out(text: &str, p: &Profile) -> Vec<Vec<Line>> {
     let breaks = p.justify || p.auto_return;
     let mut pages: Vec<Vec<Line>> = vec![Vec::new()];
     let mut put = |line: Line, new_page: bool| {
+        if pages.len() > LAST_PAGE {
+            return;
+        }
         if pages.last().is_some_and(|l| l.len() >= t.lines()) {
             pages.push(Vec::new());
         }
@@ -300,6 +306,7 @@ pub fn lay_out(text: &str, p: &Profile) -> Vec<Vec<Line>> {
     if pages.len() > 1 && pages.last().is_some_and(Vec::is_empty) {
         pages.pop();
     }
+    pages.truncate(LAST_PAGE);
     pages
 }
 

@@ -133,6 +133,60 @@ fn a_directory_made_again_is_another_version() {
 }
 
 #[test]
+fn a_file_is_deleted_and_never_a_directory_of_its_name() {
+    let srv = server("same-name");
+    let at = drawer(&srv);
+    let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset cu\r{at}\rcreate d\rPlan\rcreate f\rPlan\r\x1bText\x1b\r\rdelete f\rPlan\rlist d\r\rquit\r"));
+    assert!(out.contains("Plan has been deleted.\n"), "{out}");
+    assert!(out.contains("Directories:\n      Plan!1\n"), "{out}");
+    assert!(!out.contains("      Plan!2\n"), "{out}");
+}
+
+#[test]
+fn an_older_version_of_a_directory_is_not_taken_for_empty_because_the_newest_is() {
+    let srv = server("older-directory");
+    let at = drawer(&srv);
+    let out = run(&srv, &format!("logon\rJohn Smith\rsecret\rset cu\r{at}\rcreate d\rNotes\rcreate f\rNotes/Plan\r\x1bText\x1b\r\rcreate d\rNotes\rdelete d\rNotes!1\rn\rdelete d\rNotes\rlist d\r\rquit\r"));
+    assert_eq!(out.matches("Directory is not empty.  Proceed anyway? (Y/N): ").count(), 1, "{out}");
+    assert!(out.contains("Directories:\n      Notes!1\n      \n"), "{out}");
+}
+
+#[test]
+fn a_message_to_nobody_who_can_get_it_is_not_said_to_be_sent() {
+    let srv = server("nobody");
+    let out = run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rNo One\r\rLunch\rAt noon?\x1b\r\ry\r\x03y\rquit\r");
+    assert!(out.contains("Deliver anyway? (Y/N): "), "{out}");
+    assert!(out.contains("There are no recipients of this message. Not sent.\n"), "{out}");
+    assert!(!out.contains("message sent."), "{out}");
+}
+
+/// A terminal whose keys never stop.
+struct Flood(usize);
+
+impl Term for Flood {
+    fn put(&mut self, _: &str) -> io::Result<()> {
+        Ok(())
+    }
+    fn key(&mut self) -> io::Result<u8> {
+        Ok(b'x')
+    }
+    fn key_within(&mut self, _: Duration) -> io::Result<Option<u8>> {
+        self.0 = self.0.checked_sub(1).ok_or(io::ErrorKind::TimedOut)?;
+        Ok(Some(b'x'))
+    }
+}
+
+#[test]
+fn keys_that_never_stop_do_not_hold_up_what_is_written() {
+    let srv = server("flood");
+    let mut t = Flood(100_000);
+    let mut its = Its::new(srv, &mut t);
+    for _ in 0..10 {
+        assert!(its.say("a line").is_ok());
+    }
+}
+
+#[test]
 fn deletions_are_forgotten_where_the_session_is_cut_off() {
     let srv = server("cut");
     run(&srv, "logon\rJohn Smith\rsecret\rcreate m\rAnn Admin\r\rLunch\rAt noon?\x1b\r\rquit\r");
@@ -245,6 +299,7 @@ fn text_is_laid_out_as_the_formatting_options_say() {
     let (x, last) = spread[0][0].last().unwrap();
     assert_eq!(x + 60 * last.len() as i32, typing(&p).line_width(), "the last word ends at the margin");
     assert_eq!(lay_out(&"x\n".repeat(55), &p).len(), 2, "54 lines to a page");
+    assert_eq!(lay_out(&"\u{c}".repeat(100_000), &p).len(), 32767, "no more pages than can be asked for");
 }
 
 #[test]

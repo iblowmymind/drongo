@@ -24,6 +24,9 @@ pub const DEL: u8 = 127;
 /// The unit of Set Flow Control's pauses.
 const PAUSE: Duration = Duration::from_millis(50);
 
+/// The most keys kept for when they are asked for.
+const MOST_AHEAD: usize = 1000;
+
 /// How often a wait for a key looks whether the service is stopping.
 const SLICE: Duration = Duration::from_secs(1);
 
@@ -279,6 +282,7 @@ impl Its<'_> {
     /// CTRL-Q (Set Flow Control), and other keys wait their turn.
     fn poll(&mut self) -> Result<(), Stop> {
         let mut held: Option<Instant> = None;
+        let mut read = 0;
         loop {
             let wait = if held.is_some() { SLICE } else { Duration::ZERO };
             let k = self.term.key_within(wait)?.map(|b| b & 0x7f);
@@ -291,11 +295,16 @@ impl Its<'_> {
                 }
                 Some(CTRL_S) if self.profile.flow => held = Some(Instant::now()),
                 Some(CTRL_Q) if self.profile.flow => held = None,
-                Some(b) => self.ahead.push_back(b),
+                // More than a person types ahead is dropped.
+                Some(b) if self.ahead.len() < MOST_AHEAD => self.ahead.push_back(b),
+                Some(_) => {}
                 None if held.is_none_or(|t| t.elapsed() >= self.patience()) => return Ok(()),
                 None => {}
             }
-            if self.slot.is_some_and(|n| self.server.its.ending(n)) {
+            read += 1;
+            // Keys that never stop coming don't hold up what is written.
+            let is_flood = held.is_none() && read > MOST_AHEAD;
+            if is_flood || self.slot.is_some_and(|n| self.server.its.ending(n)) {
                 return Ok(());
             }
         }
