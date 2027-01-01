@@ -355,6 +355,23 @@ fn a_space_before_an_anchor_whose_frame_is_on_the_next_page_leaves_its_paragraph
 }
 
 #[test]
+fn hebrew_prints_with_each_word_to_the_left_of_the_one_before_it() {
+    // A letter without a font is 7 points wide, which are 246 micas.
+    let hebrew = "\"\u{FFFD}\u{FFFD}A@\" SHOW";
+    // From left to right the place goes to its right end and comes back there.
+    let strings = |content, look| lines(&made::document(content, look, 1), &["SHOW", "SETXREL"]);
+    assert_eq!(strings("|a \u{5D0}\u{5D1}", made::LEFT), ["\"a \" SHOW", "492 SETXREL", "-492 SETXREL", hebrew, "-492 SETXREL", "492 SETXREL"]);
+    assert_eq!(strings("|\u{5D0}\u{5D1}12", made::FROM_THE_RIGHT), ["-492 SETXREL", hebrew, "-492 SETXREL", "-492 SETXREL", "\"12\" SHOW", "-492 SETXREL"]);
+}
+
+#[test]
+fn a_full_line_of_japanese_is_printed_as_wide_as_its_column() {
+    let printed = fitted(&made::document(&format!("|{}", "\u{3042}".repeat(20)), made::JUSTIFIED, 1));
+    // All but the last of 14 characters are spread.
+    assert_eq!([&printed[0], &printed[1], &printed[3]], ["3527 0 SETCORRECTMEASURE", "3281/3198 18 ISET", "1 18 ISET"]);
+}
+
+#[test]
 fn a_line_that_ends_with_a_tab_before_an_anchor_is_not_stretched() {
     assert_eq!(fitted(&made::flowing_with_an_anchor("|ab cd/", 1, "ef"))[0], "\"ab cd\" SHOW");
 }

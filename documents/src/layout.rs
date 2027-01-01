@@ -4,7 +4,7 @@
 use super::accent::{self, Both, Letter, Places};
 use super::arabic;
 use super::breaks;
-use super::direction::{self, Direction, Order, State};
+use super::direction::{self, Direction, Order, Piece, State};
 use super::screen_font::Glyph;
 use super::xchar;
 use super::text::{Alignment, Form, Item, Language, Mark, Paragraph, Placement, Style, TabKind, Text, Underline, NEW_LINE, NEW_PARAGRAPH, DEAD_LINK, LINK, PAGE_NUMBER, PARAGRAPH_TAB, TAB};
@@ -142,9 +142,44 @@ pub(super) struct Paper {
     /// Whether it would begin behind the right margin. GVWin then prints
     /// nothing more of the block.
     pub lost: bool,
+    /// The direction of its paragraph. From right to left the line begins at
+    /// its right end.
+    pub direction: Direction,
+    /// The pieces of a line with text from right to left, by their places among
+    /// its characters.
+    pub pieces: Vec<Piece>,
     /// The looks of the characters the line went over, also of those that do
     /// not show.
     pub looks: Vec<Look>,
+}
+
+impl Paper {
+    /// Micas from the block's left edge to a place on the line before the
+    /// paragraph moved it.
+    pub fn place(&self, mica: i32) -> i32 {
+        self.shift + match self.direction {
+            Direction::Right => mica,
+            Direction::Left => 2 * self.begin - mica,
+        }
+    }
+
+    /// How wide some of the line's characters are.
+    pub fn wide(&self, characters: &[Placed<'_>], some: std::ops::Range<usize>) -> i32 {
+        // Only what is behind the last tab is spread.
+        let spread = self.spaces.filter(|_| !characters[some.start..].iter().any(|c| matches!(c.role, Role::Tab { .. })));
+        let wide = |c: &Placed<'_>| match spread {
+            Some((above, below)) if c.stretches() && below > 0 => (i64::from(c.paper - c.from) * i64::from(above) / i64::from(below)) as i32,
+            _ => c.paper - c.from,
+        };
+        characters[some].iter().map(wide).sum()
+    }
+}
+
+impl Placed<'_> {
+    /// Whether a full line is spread at it, but on Star's paper.
+    fn stretches(&self) -> bool {
+        self.role == Role::Pad || self.role == Role::Text && spread(self.code)
+    }
 }
 
 /// The look of a character that a line went over.
@@ -411,6 +446,9 @@ impl<'a> Layout<'a> {
             if let Some(order) = direction::order(&codes, at..next, line.last().and_then(|c| c.at).map_or(next, |last| last + 1), paragraph.direction, state) {
                 Self::arrange(&mut line, &order, paragraph.alignment);
                 state = order.state;
+                // What the line added goes with the character before it.
+                let begin = |at: usize| line.iter().position(|c| c.at.is_some_and(|c| c >= at)).unwrap_or(line.len());
+                paper.pieces = order.pieces.into_iter().map(|piece| Piece { places: begin(piece.places.start)..begin(piece.places.end), ..piece }).collect();
             }
             line.extend(dots);
             let top = y;
@@ -517,29 +555,39 @@ impl<'a> Layout<'a> {
         let begin = line.iter().rposition(|c| matches!(c.role, Role::Tab { .. })).map_or(0, |i| i + 1);
         let extra = self.micas(right) - last;
         let after = line.get(begin).map_or(last, |c| c.from);
-        let hangs = end == End::Full && line.len() > begin && line.last().is_some_and(|c| c.role == Role::Pad);
-        let stretched = line.len() - usize::from(hangs);
-        let spaces: i32 = line[begin..stretched].iter().filter(|c| c.role == Role::Pad).map(|c| c.paper - c.from).sum();
-        let spread = paragraph.justified && end == End::Full && spaces > 0;
-        let wide = last - after + if spread { extra } else { extra.min(0) };
-        let lost = first > self.micas(right);
         // Star puts a line to its right or middle whole, and corrects every
         // line of a justified paragraph, its last too.
         let star = matches!(self.text.form, Form::Star);
-        let short = i32::from(!star);
+        let stretches = |c: &Placed<'_>| c.role == Role::Pad || !star && c.stretches();
+        let hangs = end == End::Full && line.len() > begin && line.last().is_some_and(stretches);
+        let stretched = line.len() - usize::from(hangs);
+        let spaces: i32 = line[begin..stretched].iter().filter(|c| stretches(c)).map(|c| c.paper - c.from).sum();
+        let spread = paragraph.justified && end == End::Full && spaces > 0;
+        let wide = last - after + if spread { extra } else { extra.min(0) };
+        let lost = first > self.micas(right);
+        let backward = paragraph.direction == Direction::Left;
+        let short = i32::from(!star && !backward);
+        let shift = match paragraph.alignment {
+            _ if spread || star && paragraph.justified && end == End::Full => 0,
+            Alignment::Left => 0,
+            Alignment::Center => (extra.max(0) / 2 - short).max(0),
+            Alignment::Right => (extra - short).max(0),
+        };
+        let fitted = if star { paragraph.justified } else { backward && !line.is_empty() || paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right };
         Paper {
             begin: first,
-            shift: match paragraph.alignment {
-                _ if spread || star && paragraph.justified && end == End::Full => 0,
-                Alignment::Left => 0,
-                Alignment::Center => (extra.max(0) / 2 - short).max(0),
-                Alignment::Right => (extra - short).max(0),
-            },
+            shift: shift + if backward { after - first + wide - i32::from(spread) } else { 0 },
             // The width of a lost one is counted in 16 bits.
-            width: (if star { paragraph.justified } else { paragraph.justified && end != End::Ended || paragraph.alignment == Alignment::Right }).then_some(if lost { wide & 0xFFFF } else { wide }),
+            width: fitted.then_some(match lost {
+                true => wide & 0xFFFF,
+                false if backward && !line.is_empty() => 1 - wide,
+                false => wide,
+            }),
             spaces: spread.then_some((spaces + extra, spaces)),
             hangs,
             lost,
+            direction: paragraph.direction,
+            pieces: Vec::new(),
             looks: Vec::new(),
         }
     }
@@ -556,15 +604,6 @@ impl<'a> Layout<'a> {
         for &i in &places {
             line[i].x = x + i32::from(line[i].at.is_some_and(|at| turned.contains(&at)));
             x += line[i].width;
-        }
-        // Vowel signs stand in the middle of their letter, which is to their right.
-        let mut letter = 0;
-        for i in places.into_iter().rev() {
-            if arabic::is_sign(line[i].code) {
-                line[i].x += (letter - line[i].glyph.map_or(0, |g| g.width)) / 2;
-            } else {
-                letter = line[i].width;
-            }
         }
     }
 

@@ -1,8 +1,9 @@
 //! The order of Arabic and Hebrew, which are written from right to left, and
 //! of the numbers and the other languages among them.
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(super) enum Direction {
+    #[default]
     Right,
     Left,
 }
@@ -232,6 +233,15 @@ fn resolve(kind: Kind, before: Kind, following: &Following<'_>, state: State, pa
     }
 }
 
+/// Characters of a line that are written at once.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub(super) struct Piece {
+    pub places: std::ops::Range<usize>,
+    /// The direction of the text it belongs to, and its own.
+    pub with: Direction,
+    pub own: Direction,
+}
+
 /// The order of a line's characters, and what the next line takes over.
 pub(super) struct Order {
     /// The characters' places in the text from left to right.
@@ -239,6 +249,8 @@ pub(super) struct Order {
     /// How many of them, at the left end of a line that goes from right to
     /// left, go from left to right.
     pub turned: usize,
+    /// Its pieces in the order they are read.
+    pub pieces: Vec<Piece>,
     pub state: State,
 }
 
@@ -290,7 +302,12 @@ pub(super) fn order(codes: &[u16], line: std::ops::Range<usize>, end: usize, par
             runs.iter().rev().take_while(|(_, run)| run.own == Direction::Right && Some(run.with) == last).map(|(places, _)| places.len()).sum()
         }
     };
-    Some(Order { shown, turned, state })
+    let is_tab = |places: &std::ops::Range<usize>| codes.get(places.start).is_some_and(|&code| Kind::of(code) == Kind::Paragraph);
+    let pieces = runs.chunk_by(|a, b| a.1.with == b.1.with && a.1.own == b.1.own && !is_tab(&a.0) && !is_tab(&b.0)).filter_map(|parts| {
+        let (first, last) = (parts.first()?, parts.last()?);
+        Some(Piece { places: first.0.start..last.0.end, with: first.1.with, own: first.1.own })
+    }).collect();
+    Some(Order { shown, turned, pieces, state })
 }
 
 /// Runs that go with text from right to left. Numbers right after one another

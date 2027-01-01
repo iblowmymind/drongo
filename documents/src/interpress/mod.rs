@@ -23,9 +23,11 @@ mod x_imager;
 pub use book::bound;
 pub(super) use master::op;
 
+use super::arabic;
+use super::direction::{Direction, Piece};
 use super::frame::{Edge, Inside};
 use super::image::IMAGE_COLOR;
-use super::layout::{shown, Layout, Line, Look, Marked, Placed, Role};
+use super::layout::{shown, Layout, Line, Look, Marked, Paper, Placed, Role};
 use super::place::{Block, Holder, Item};
 use super::sheets::{sheets, Sheet};
 use super::text::{Form, Style, Underline};
@@ -205,6 +207,23 @@ impl Style {
     }
 }
 
+/// A piece of a line that is not written on from the one before it.
+struct Turn<'a> {
+    piece: &'a Piece,
+    /// The characters of the pieces around it that go in the same direction.
+    group: std::ops::Range<usize>,
+}
+
+impl Turn<'_> {
+    fn at(paper: &Paper, at: usize) -> Option<Turn<'_>> {
+        let goes_back = |piece: &Piece| piece.with == Direction::Left || paper.direction == Direction::Left;
+        let pieces = paper.pieces.chunk_by(|a, b| a.with == b.with).find(|pieces| pieces.iter().any(|piece| piece.places.contains(&at)))?;
+        let group = pieces.first()?.places.start..pieces.last()?.places.end;
+        let piece = pieces.iter().find(|piece| piece.places.contains(&at))?;
+        goes_back(piece).then_some(Turn { piece, group })
+    }
+}
+
 impl Press {
     /// A frame's text prints lines until one ends below its block, in ViewPoint
     /// all but the headings of pages. Star prints all.
@@ -298,7 +317,7 @@ impl Press {
             }
             if let Role::Tab { dots } = first.role {
                 self.tint(first.style.ink);
-                let end = (x + line.paper.shift + first.paper, self.micas(line.baseline));
+                let end = (x + line.paper.place(first.paper), self.micas(line.baseline));
                 if self.has_colors() && first.style.highlight.is_some() {
                     self.highlight_to(first.style.ground, line.height, end);
                 }
@@ -322,8 +341,14 @@ impl Press {
             // another character set.
             let changes = |at: usize| at > next && line.characters.get(at).is_some_and(|c| shown(c.code) >> 8 != shown(line.characters[at - 1].code) >> 8);
             let end = looks.clone().find(|look| look.fresh && (look.raised != 0 || !star || look.ruled && changes(look.before))).map_or(end, |look| end.min(look.before));
-            let hanging = if line.paper.hangs && !self.is_viewpoint() { line.characters.iter().rposition(|c| c.role == Role::Pad) } else { None };
+            let hanging = if line.paper.hangs && !self.is_viewpoint() { line.characters.iter().rposition(|c| c.role != Role::Dot) } else { None };
             let end = hanging.filter(|&at| at > next).map_or(end, |at| end.min(at));
+            let turn = Turn::at(&line.paper, next);
+            let end = match (&turn, line.paper.pieces.iter().find(|piece| piece.places.end > next)) {
+                (Some(turn), _) => turn.piece.places.end,
+                (None, Some(piece)) => end.min(piece.places.end),
+                (None, None) => end,
+            };
             let run = line.characters[next..end].iter().take_while(|c| matches!(c.role, Role::Text | Role::Pad) && c.style == first.style && (star || !first.style.ruled() || shown(c.code) >> 8 == shown(first.code) >> 8));
             // So have a letter with its accents, by itself.
             let marks = |c: &&Placed<'_>| !matches!(c.mark, Marked::None);
@@ -332,6 +357,7 @@ impl Press {
             let whole = !star || raised.is_none();
             let run = run.take_while(|c| whole || c.code >> 8 == first.code >> 8);
             let unstretched = hanging == Some(next) && line.paper.spaces.is_some();
+            let begin = next;
             next += run.clone().count();
             self.tint(first.style.ink);
             if self.has_colors() && first.style.highlight.is_some() {
@@ -342,11 +368,45 @@ impl Press {
                 if unstretched {
                     press.unstretched();
                 }
-                run.for_each(|c| press.placed(c));
+                match turn {
+                    None => run.for_each(|c| press.placed(c)),
+                    Some(turn) => press.turned(line, begin..next, &turn),
+                }
             });
         }
         for look in looks {
             self.look_of(look);
+        }
+    }
+
+    /// Characters that the next go to the left of. The place is where they end
+    /// before and after.
+    fn turned(&mut self, line: &Line<'_>, part: std::ops::Range<usize>, turn: &Turn<'_>) {
+        let (characters, paper) = (&line.characters, &line.paper);
+        // Among text from left to right the place goes to their right end first.
+        let whole = || paper.wide(characters, turn.group.clone());
+        if paper.direction == Direction::Right && part.start == turn.group.start {
+            self.along(whole(), false);
+        }
+        // An Arabic vowel sign begins where its letter does.
+        let sign = |c: &Placed<'_>| if arabic::is_sign(c.code) { c.glyph.map_or(0, |g| g.mica) } else { 0 };
+        let mut begin = part.start;
+        for these in characters[part.clone()].chunk_by(|_, next| !arabic::is_sign(next.code)) {
+            let back = these.first().map_or(0, sign);
+            let wide = paper.wide(characters, begin..begin + these.len()) + back;
+            begin += these.len();
+            if back != 0 {
+                self.along(back, true);
+            }
+            self.along(-wide, turn.piece.own == Direction::Left);
+            match turn.piece.own {
+                Direction::Right => these.iter().for_each(|c| self.placed(c)),
+                Direction::Left => these.iter().rev().for_each(|c| self.placed(c)),
+            }
+            self.along(-wide, true);
+        }
+        if paper.direction == Direction::Right && part.end == turn.group.end {
+            self.along(whole(), true);
         }
     }
 

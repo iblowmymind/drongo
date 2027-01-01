@@ -1308,6 +1308,17 @@ impl Press {
         }
     }
 
+    /// Goes along the line, before or after what it says there is begun.
+    pub fn along(&mut self, x: i32, begun: bool) {
+        self.show();
+        if begun {
+            self.begin();
+        } else {
+            self.open();
+        }
+        self.go_on(x, 0);
+    }
+
     /// Gives the spaces that follow their own width again.
     pub fn unstretched(&mut self) {
         if self.is_x() {

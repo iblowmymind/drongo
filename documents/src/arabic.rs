@@ -92,9 +92,10 @@ pub(super) fn letter(shape: u16) -> u16 {
     (0xE042..=0xE0BA).find(shows).unwrap_or(shape)
 }
 
-/// Whether the character is a sign above or below the letter before it.
+/// Whether the character is a sign above or below the letter before it, and
+/// takes no room.
 pub(super) fn is_sign(code: u16) -> bool {
-    joins(code) == Joins::Through
+    matches!(code, 0xE06B..=0xE073)
 }
 
 /// If the letter at a place joins the next one, signs between them aside.
