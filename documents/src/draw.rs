@@ -274,7 +274,7 @@ impl Picture {
         };
         let below = match form {
             Form::Star | Form::Short => 0,
-            _ if edition == Edition::X1 => 0,
+            _ if matches!(edition, Edition::Xws | Edition::X1) => 0,
             Form::Words | Form::Bytes if c.style.face.size == 18 => 3,
             Form::Words | Form::Bytes => ascent / 3 - 1,
         };

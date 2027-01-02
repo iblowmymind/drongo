@@ -75,7 +75,8 @@ pub use screen_font::{Face, ScreenFonts};
 pub use accent::Accents;
 pub use symbols::Points;
 
-use equation::{Equations, Piece, Unit};
+use beside::Edition;
+use equation::{Equations, Piece, Slope, Unit};
 use frame::Edge;
 use illustration::{Held, Illustrations};
 use image::{Framed, Images};
@@ -83,7 +84,7 @@ use layout::{Layout, Sizes};
 use place::{Block, Item, Placing};
 use shape::{End, Point, Shape};
 use stroke::{Area, Stroke};
-use text::Text;
+use text::{Form, Text, WHITE};
 use trace::Tracer;
 use zone::{Node, Page, Zone};
 
@@ -177,8 +178,6 @@ pub struct Resources {
     pub icons: icon::Icons,
     /// The small points of illustrations.
     pub points: Points,
-    /// Where accents go on letters.
-    pub accents: Accents,
 }
 
 impl Resources {
@@ -189,7 +188,7 @@ impl Resources {
             extract::Kind::Dictionary => self.dictionaries.extend(Dictionary::open(file)),
             extract::Kind::Icons => drop(self.icons.add(file)),
             extract::Kind::Points => self.points.add(file),
-            extract::Kind::Accents => self.accents.add(file),
+            extract::Kind::Accents => self.fonts.accents.add(file),
         }
     }
 
@@ -201,7 +200,7 @@ impl Resources {
                 fonts.add(file).is_ok() && self.fonts.cover(&fonts)
             }
             extract::Kind::Points => !self.points.is_empty(),
-            extract::Kind::Accents => self.accents.has(file),
+            extract::Kind::Accents => self.fonts.accents.has(file),
             extract::Kind::Dictionary => Dictionary::open(file).is_some_and(|new| self.dictionaries.iter().any(|d| d.language() == new.language())),
             extract::Kind::Icons => {
                 let mut icons = icon::Icons::default();
@@ -348,18 +347,22 @@ impl Document {
                     let _ = self.held(picture, &layout, held, view);
                 }),
                 Item::Equation(number, corner) => {
+                    // Not looked at in GlobalView for X.
+                    let slope = if self.text.form == Form::Words && self.text.edition != Edition::Xws { Slope::Behind } else { Slope::Even };
                     for piece in self.equations.pieces(number, corner, Unit::Pixels, &resources.fonts) {
                         match piece {
                             Piece::Text(node, at) => {
                                 // What is not there leaves its place empty.
                                 let Ok(block) = self.equation_text(&layout, node, at) else { continue };
                                 picture.cut(block.area().within(clip));
+                                // It lies on top of what its equation has shown before.
+                                picture.fill(block.area(), WHITE);
                                 for line in layout.shown(&block)? {
                                     picture.line(&line, view);
                                 }
                                 picture.cut(clip);
                             }
-                            other => other.draw(&mut picture, &resources.fonts),
+                            other => other.draw(&mut picture, &resources.fonts, slope),
                         }
                     }
                 }

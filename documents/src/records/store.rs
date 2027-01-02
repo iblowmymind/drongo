@@ -99,6 +99,10 @@ impl Store {
         Err(DocumentError::NotADocument)
     }
 
+    pub fn at(&self, place: Place) -> Option<Item<'_>> {
+        self.item(&self.block(place.block)?, place.block, place.item)
+    }
+
     fn block(&self, number: u16) -> Option<Block<'_>> {
         let words = self.words.get(usize::from(number) * WORDS..)?;
         let head = |at: usize| words.get(at + match self.form { Form::Words => 0, Form::Pairs => 1 }).copied();
@@ -179,8 +183,8 @@ impl Store {
 pub enum Order {
     /// Those that pass the view's filter, sorted.
     Sorted(Vec<Place>),
-    /// As they are stored, and how many pass the filter.
-    Stored { count: usize },
+    /// As they are stored, how many pass the view's filter, and where it is.
+    Stored { count: usize, filter: Option<Place> },
 }
 
 /// The orders of all views, the Base View's first. The table that says
@@ -201,13 +205,14 @@ pub fn orders(store: &Store) -> Vec<Order> {
         let own = words.get(at..)?;
         at += form.number(own, 0).ok().filter(|&len| len > 0)?;
         // Behind the length: the view's number, its filter's place, and so on.
-        let (count, first) = match form {
-            Form::Words => (8, 17),
-            Form::Pairs => (10, 20),
+        let (filter, count, first) = match form {
+            Form::Words => (4, 8, 17),
+            Form::Pairs => (6, 10, 20),
         };
+        let filter = own.get(filter..filter + 2).filter(|place| place[0] != NONE).map(|place| Place { block: place[0], item: place[1] });
         let first = word(own, first).ok().filter(|&first| first != NONE);
         let sorted = first.and_then(|first| sorted(store, first));
-        Some(sorted.map_or(Order::Stored { count: own.get(count).copied().unwrap_or(0).into() }, Order::Sorted))
+        Some(sorted.map_or(Order::Stored { count: own.get(count).copied().unwrap_or(0).into(), filter }, Order::Sorted))
     }).collect()
 }
 

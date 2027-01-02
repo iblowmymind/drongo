@@ -54,7 +54,7 @@ impl Records {
             picture.fill(Area { x: 0, y, width: size.width, height }, BLACK);
         }
         for (text, place) in cells.iter().flat_map(|cell| &cell.lines) {
-            for (x, baseline, _, glyph) in letters.place(text, *place, Side::Left).0 {
+            for (x, baseline, _, glyph) in letters.place(text, *place, Side::Left).glyphs {
                 for row in 0..glyph.height {
                     for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
                         picture.set(x + column, baseline - glyph.ascent + row, BLACK);
@@ -85,7 +85,7 @@ impl Records {
         }));
         let names = view.columns.iter().map(|column| self.fields[column.field].name.clone()).collect::<Vec<_>>();
         let records = view.rows.iter().zip(1..).map(|(&record, number)| {
-            view.columns.iter().map(|column| self.records[record][column.field].shown(number)).collect()
+            view.columns.iter().map(|column| self.shown(record, column.field, number)).collect()
         });
         let mut down = vec![0];
         let mut cells = Vec::new();

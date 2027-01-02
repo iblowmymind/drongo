@@ -95,10 +95,15 @@ fn file(blocks: &[Vec<u16>]) -> Vec<u8> {
 /// second one is sorted by name and has only the number, the name and the
 /// date, and nothing passes the third one's filter.
 pub fn payments(form: Form) -> Vec<u8> {
-    sorted_payments(form, true)
+    made_payments(form, true, None)
 }
 
-fn sorted_payments(form: Form, up: bool) -> Vec<u8> {
+/// The third view has never been sorted and has this filter.
+pub fn filtered_payments(filter: &[u16]) -> Vec<u8> {
+    made_payments(Form::Pairs, true, Some(filter))
+}
+
+fn made_payments(form: Form, up: bool, filter: Option<&[u16]>) -> Vec<u8> {
     let records = [
         record(form, "Smith", [0x2011, 0x2500, 0, 0], [0x050F, 1990], "two\x1Dlines"),
         record(form, "Jones", [0x6002, 0, 0, 0], [0, 0], ""),
@@ -118,13 +123,14 @@ fn sorted_payments(form: Form, up: bool) -> Vec<u8> {
         });
         [numbers(form, &[0, 0, list, list + form.at(1) + 10 * form.at(1)]), numbers(form, &[10]), columns.collect(), numbers(form, &[1, form.at(2)]), key].concat()
     };
-    let order = |count: u16, first: u16| {
+    let order = |count: u16, first: u16, place: [u16; 2]| {
         let mut words = numbers(form, &[22]);
         words.resize(22, 0);
-        let (at, block) = match form {
-            Form::Words => (8, 17),
-            Form::Pairs => (10, 20),
+        let (filter, at, block) = match form {
+            Form::Words => (4, 8, 17),
+            Form::Pairs => (6, 10, 20),
         };
+        words[filter..filter + 2].copy_from_slice(&place);
         words[at] = count;
         words[block] = first;
         words
@@ -132,7 +138,7 @@ fn sorted_payments(form: Form, up: bool) -> Vec<u8> {
     let orders = {
         let mut words = vec![0; form.at(match form { Form::Words => 29, Form::Pairs => 27 })];
         words[0] = 0x2200;
-        [words, numbers(form, &[3]), order(3, NONE), order(3, 3), order(0, NONE)].concat()
+        [words, numbers(form, &[3]), order(3, NONE, [NONE; 2]), order(3, 3, [NONE; 2]), order(filter.is_some().into(), NONE, [2, 4])].concat()
     };
     // Baker, Jones, Smith: items 3, 2 and 1 of the records' block.
     let sorted = {
@@ -155,7 +161,7 @@ fn sorted_payments(form: Form, up: bool) -> Vec<u8> {
     let blocks = [
         block(form, TABLES, &[(OTHER, orders)]),
         block(form, VIEWS, &[(OTHER, view([true; 5], true)), (OTHER, view([true, true, false, true, false], up)), (OTHER, view([true; 5], true))]),
-        block(form, RECORDS, &[(FIELDS, fields(form)), (0, records[0].clone()), (0, records[1].clone()), (0, records[2].clone())]),
+        block(form, RECORDS, &[(FIELDS, fields(form)), (0, records[0].clone()), (0, records[1].clone()), (0, records[2].clone()), (0x2000, filter.unwrap_or_default().to_vec())]),
         block(form, RECORDS, &[(OTHER, sorted)]),
     ];
     file(&blocks)
@@ -166,7 +172,7 @@ fn shown(records: &Records, view: usize) -> Vec<Vec<String>> {
     let string = |codes: &[u16]| codes.iter().map(|&code| char::from(code as u8)).collect::<String>();
     let view = &records.views[view];
     let names = view.columns.iter().map(|column| string(&records.fields[column.field].name)).collect();
-    let rows = view.rows.iter().zip(1..).map(|(&record, number)| view.columns.iter().map(|column| string(&records.records[record][column.field].shown(number))).collect());
+    let rows = view.rows.iter().zip(1..).map(|(&record, number)| view.columns.iter().map(|column| string(&records.shown(record, column.field, number))).collect());
     std::iter::once(names).chain(rows).collect()
 }
 
@@ -196,10 +202,91 @@ fn a_sorted_view_has_its_own_order_and_numbers_and_a_filter_may_leave_nothing() 
 #[test]
 fn a_view_whose_first_key_goes_down_is_the_stored_order_backwards() {
     for form in [Form::Words, Form::Pairs] {
-        let records = Records::read(&sorted_payments(form, false)).unwrap();
+        let records = Records::read(&made_payments(form, false, None)).unwrap();
         let names: Vec<_> = shown(&records, 1).into_iter().map(|row| row[1].clone()).collect();
         assert_eq!(names, ["Name", "Smith", "Jones", "Baker"], "{form:?}");
     }
+}
+
+/// The parts of a filter as List Manager numbers them.
+const BOTH: usize = 0;
+const EITHER: usize = 1;
+const NOT: usize = 2;
+const ASKS: usize = 4;
+/// The fields of the payments.
+const NAME: u16 = 6;
+const PAID: u16 = 7;
+const ON: u16 = 8;
+const NOTE: u16 = 9;
+/// "Anything" within a text.
+const ANY: &[u8] = b"\xFF\xF0\xE3\xFF\x00";
+
+/// A filter that asks something of a field; `kind` is 2 for a text, 3 for an
+/// amount and 4 for a date.
+fn asks(field: u16, kind: usize, value: &[u16]) -> Vec<u16> {
+    let form = Form::Pairs;
+    [numbers(form, &[ASKS, 8, kind, 9]), vec![field], numbers(form, &[2 * value.len()]), value.to_vec()].concat()
+}
+
+fn asks_text(field: u16, flags: u16, low: &[u8], high: &[u8]) -> Vec<u16> {
+    let mut bytes = [low, high].concat();
+    bytes.resize(bytes.len().next_multiple_of(2), 0);
+    let text = bytes.chunks(2).map(|pair| u16::from_be_bytes([pair[0], pair[1]])).collect();
+    asks(field, 2, &[vec![flags, low.len() as u16, high.len() as u16], text].concat())
+}
+
+/// A filter made of others. Their places count from its own beginning.
+fn joined(part: usize, filters: &[Vec<u16>]) -> Vec<u16> {
+    let form = Form::Pairs;
+    let mut at = form.at(1 + filters.len());
+    let mut all = numbers(form, &[part]);
+    let mut behind = Vec::new();
+    for filter in filters {
+        all.extend(numbers(form, &[at]));
+        let mut filter = filter.clone();
+        let places: &[usize] = if usize::from(filter[0]) == ASKS { &[1, 3] } else { &[1, 2] };
+        places.iter().for_each(|&place| filter[2 * place] += at as u16);
+        at += filter.len();
+        behind.extend(filter);
+    }
+    [all, behind].concat()
+}
+
+/// The name begins with "b", or it was not paid in May 1990 between 1 and
+/// 12.5.
+pub fn some_filter() -> Vec<u16> {
+    let paid = joined(BOTH, &[asks(PAID, 3, &[0, 0x2001, 0, 0, 0, 0x2011, 0x2500, 0, 0]), asks(ON, 4, &[0, 0x0501, 1990, 0x051F, 1990])]);
+    joined(EITHER, &[asks_text(NAME, 0, &[b"b", ANY].concat(), b""), joined(NOT, &[paid])])
+}
+
+#[test]
+fn a_view_that_was_never_sorted_leaves_out_what_its_filter_does() {
+    const OUTSIDE: u16 = 0x8000;
+    let names = |filter: &[u16]| {
+        let records = Records::read(&filtered_payments(filter)).unwrap();
+        shown(&records, 2)[1..].iter().map(|row| row[1].clone()).collect::<Vec<_>>()
+    };
+    let paid = |outside: u16| asks(PAID, 3, &[outside, 0x2001, 0, 0, 0, 0x2011, 0x2500, 0, 0]);
+    let on = asks(ON, 4, &[0, 0x0501, 1990, 0x051E, 1990]);
+    let like_b = asks_text(NAME, 0, &[b"b", ANY].concat(), b"");
+    // Small and capital letters are the same, and both ends belong to it.
+    assert_eq!(names(&asks_text(NAME, 0, b"jONES", b"")), ["Jones"]);
+    assert_eq!(names(&asks_text(NAME, 1, b"baker", b"jones")), ["Jones", "Baker"]);
+    assert_eq!(names(&asks_text(NAME, 1, b"k", b"")), ["Smith"]);
+    assert_eq!(names(&like_b), ["Baker"]);
+    assert_eq!(names(&asks_text(NAME, 0, &[ANY, b"e", ANY].concat(), b"")), ["Jones", "Baker"]);
+    assert_eq!(names(&paid(0)), ["Smith"]);
+    assert_eq!(names(&on), ["Smith"]);
+    // What has nothing is outside of everything.
+    assert_eq!(names(&paid(1)), ["Jones", "Baker"]);
+    assert_eq!(names(&asks_text(NOTE, 0, b"", b"")), ["Smith", "Baker"]);
+    assert_eq!(names(&asks_text(NOTE, OUTSIDE, b"", b"")), ["Jones"]);
+    assert_eq!(names(&joined(EITHER, &[like_b.clone(), on.clone()])), ["Smith", "Baker"]);
+    assert_eq!(names(&joined(BOTH, &[like_b.clone(), on])), [""; 0]);
+    assert_eq!(names(&joined(NOT, &[like_b])), ["Smith", "Jones"]);
+    // One that is not understood leaves nothing out.
+    assert_eq!(names(&[9, 0]).len(), 3);
+    assert_eq!(names(&[NOT as u16, 0, 0, 0]).len(), 3);
 }
 
 #[test]

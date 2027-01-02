@@ -6,8 +6,7 @@ use super::super::screen_font::ScreenFonts;
 use super::super::reading;
 use super::super::stroke::Area;
 use super::super::text::BLACK;
-use super::super::letters::{micas, pixels, Letters, Side};
-use super::super::xchar::accented;
+use super::super::letters::{micas, pixels, Letters, Placed, Side};
 use super::super::{DocumentError, Result, Size, LARGEST};
 use super::decimal::{Decimal, DIGITS};
 use super::formula::Expression;
@@ -19,6 +18,8 @@ const ROW: i32 = 18;
 const NUMBERS: i32 = 30;
 /// The pixels above the letters of a line.
 const LEAD: i32 = 3;
+/// How far down from its edge a row shows its text.
+const LINE: i32 = 16;
 /// The pixels left free at each side of a cell.
 const MARGIN: i32 = 2;
 /// What a deleted character left behind on paper tape: it shows nothing.
@@ -141,13 +142,13 @@ struct Page<'a> {
 
 impl Page<'_> {
     fn text(&mut self, text: &[u16], place: Area, side: Side) {
-        let (placed, shown) = self.letters.place(text, lowered(place), side);
-        // Nothing goes on behind the last character shown.
-        let end = shown.checked_sub(1).map_or(place.x, |last| placed[last].0 + placed[last].3.width);
-        for (x, baseline, _, glyph) in placed {
-            for row in 0..glyph.height {
-                for column in glyph.columns().filter(|&column| x + column < end && glyph.black(column, row)) {
-                    self.picture.set(x + column, baseline - glyph.ascent + row, BLACK);
+        let Placed { glyphs, end, .. } = self.letters.place(text, lowered(place), side);
+        // Nothing goes on behind the last character shown, and accents end at
+        // the edges of the line.
+        for (x, baseline, _, glyph) in glyphs {
+            for (y, row) in (baseline - glyph.ascent..).zip(0..glyph.height).filter(|(y, _)| (place.y..place.y + LINE).contains(y)) {
+                for column in glyph.columns().filter(|&column| (place.x..end).contains(&(x + column)) && glyph.black(column, row)) {
+                    self.picture.set(x + column, y, BLACK);
                 }
             }
         }
@@ -216,14 +217,7 @@ impl Cell {
                 if self.commas { with_commas(text) } else { text }
             }
         };
-        let mut shown: Vec<u16> = Vec::new();
-        for &code in [&self.before, &text, &self.after].into_iter().flatten().filter(|&&code| code != DELETED) {
-            match shown.last_mut().and_then(|last| Some((accented(*last, code)?, last))) {
-                Some((one, last)) => *last = one,
-                None => shown.push(code),
-            }
-        }
-        shown
+        [&self.before, &text, &self.after].into_iter().flatten().copied().filter(|&code| code != DELETED).collect()
     }
 
     fn stars(&self) -> Vec<u16> {
@@ -297,7 +291,7 @@ impl Decimal {
         }
     }
 
-    fn with_decimals(self, decimals: u8, rounding: Rounding) -> String {
+    pub fn with_decimals(self, decimals: u8, rounding: Rounding) -> String {
         if self.is_zero() {
             return "0".into();
         }

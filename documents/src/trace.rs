@@ -7,8 +7,9 @@ use super::shape::{End, Fill, Head, Line, Mark, Point, Shape};
 use super::stroke::{Area, Pattern};
 use super::text::Form;
 
-/// The number of the color white in every document.
+/// The numbers of two colors in every document.
 const WHITE: u16 = 0;
+const BLACK: u16 = 1;
 
 /// More steps than a curve takes across the largest page.
 const STEPS: usize = 20_000;
@@ -631,7 +632,6 @@ impl Tracer<'_> {
     /// How an area is filled. The workstation draws grays, and textures on
     /// them, in black whatever their color.
     fn paint(&self, fill: Fill) -> Paint {
-        const BLACK: u16 = 1;
         self.pattern(Fill { color: if fill.gray { BLACK } else { fill.color }, ..fill })
     }
 
@@ -640,14 +640,15 @@ impl Tracer<'_> {
     /// its screen.
     fn pattern(&self, fill: Fill) -> Paint {
         // The white between the dots of a gray lets what is below it through in
-        // GVWin 1.
-        let covers = self.edition != Edition::Windows1 || fill.pattern == [0; 4];
+        // the first GlobalViews.
+        let covers = !matches!(self.edition, Edition::Windows1 | Edition::X1) || fill.pattern == [0; 4];
         let ground = fill.ground.filter(|&ground| covers || ground != WHITE).map(self.color);
         Paint::Pattern { bits: fill.pattern, color: (self.color)(fill.color), ground, origin: if self.form == Form::Star { (1, 0) } else { (3, 3) } }
     }
 
     fn solid(&self, color: u16) -> Paint {
-        Paint::Solid((self.color)(color))
+        // XWS has a screen without colors, and every line on it is black.
+        Paint::Solid((self.color)(if self.edition == Edition::Xws && color == WHITE { BLACK } else { color }))
     }
 
     fn stamp(&mut self, at: Point, rows: &[u8], paint: Paint) {
@@ -857,9 +858,9 @@ impl Tracer<'_> {
         let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed, area, 0);
         let top = point(x + width / 2, y);
         if let Some(fill) = fill {
-            // Its gray covers what is below it, but not in ViewPoint. Other
-            // shapes' grays, and all textures, let it show through.
-            let covers = fill.gray && !self.form.is_viewpoint();
+            // Its gray covers what is below it, but not on a Xerox workstation.
+            // Other shapes' grays, and all textures, let it show through.
+            let covers = fill.gray && !self.form.is_viewpoint() && self.edition != Edition::Xws;
             let ground = fill.ground.or(covers.then_some(WHITE));
             self.inside(top, height, &steps, self.paint(Fill { ground, ..fill }));
         }
@@ -980,6 +981,8 @@ impl Tracer<'_> {
 
     /// The area between two places a line is as wide as `a` and `b` at.
     fn quad(&mut self, from: Point, a: Point, to: Point, b: Point, paint: Paint) {
+        // XWS has it in white on its screen.
+        let paint = if self.edition == Edition::Xws { Paint::Solid((self.color)(WHITE)) } else { paint };
         let [near, far] = [plus(from, half(a)), plus(to, half(b))];
         self.polygon(&[far, near, minus(near, a), minus(far, b)], paint);
     }

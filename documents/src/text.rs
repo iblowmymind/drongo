@@ -127,6 +127,7 @@ pub(super) enum Underline {
 pub(super) type Color = [u8; 3];
 
 pub(super) const BLACK: Color = [0; 3];
+pub(super) const WHITE: Color = [255; 3];
 
 /// The Y, E and S of a color: how light it is, and two differences.
 pub(super) type Tone = [i32; 3];

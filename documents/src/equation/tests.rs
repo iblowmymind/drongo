@@ -109,6 +109,16 @@ fn places_are_rounded_to_pixels_on_the_screen_and_kept_in_micas_on_paper() {
 }
 
 #[test]
+fn both_scripts_at_the_left_begin_together_on_the_screen_and_end_together_on_paper() {
+    let mut zone = Zone::new();
+    let [base, upper, lower] = [(350, 1), (353, 2), (106, 3)].map(|(width, name)| zone.text((width, 353), name));
+    let script = zone.part(30, (900, 1500), &[upper, 0, lower, 0, 0, 0, 0, 0, base, 0, 0, 0, 0]);
+    let across = |unit| texts(&zone.pieces(script, unit)).into_iter().map(|(name, x, _)| (name, x)).collect::<Vec<_>>();
+    assert_eq!(across(Unit::Pixels), [(2, 0), (1, 11), (3, 0)]);
+    assert_eq!(across(Unit::Micas), [(2, 0), (1, 353), (3, 247)]);
+}
+
+#[test]
 fn parts_in_a_row_have_their_axes_in_one_line() {
     let mut zone = Zone::new();
     let (low, high) = (zone.text((350, 350), 1), zone.text((350, 1400), 2));
@@ -172,7 +182,18 @@ fn a_field_with_nothing_in_it_is_gray_on_the_screen_only() {
 #[test]
 fn a_line_of_even_slope_stays_a_step_before_it_rises() {
     let mut picture = Picture::new(Size { width: 10, height: 6 });
-    thin(&mut picture, Point { x: 1, y: 5 }, Point { x: 9, y: 1 });
+    thin(&mut picture, Point { x: 1, y: 5 }, Point { x: 9, y: 1 }, Slope::Even);
     let rows: Vec<usize> = (1..=9).map(|x| (0..6).find(|&y| picture.pixels[y * 10 + x] == BLACK).unwrap()).collect();
     assert_eq!(rows, [5, 5, 4, 4, 3, 3, 2, 2, 1]);
+}
+
+#[test]
+fn a_flat_line_lies_a_pixel_back_from_its_first_step_up_in_gvwin() {
+    let drawn = |slope| {
+        let mut picture = Picture::new(Size { width: 9, height: 5 });
+        thin(&mut picture, Point { x: 0, y: 4 }, Point { x: 8, y: 0 }, slope);
+        picture.pixels.chunks(9).map(|row| row.iter().map(|&pixel| if pixel == BLACK { '#' } else { '.' }).collect::<String>()).collect::<Vec<_>>()
+    };
+    assert_eq!(drawn(Slope::Even), ["........#", "......##.", "....##...", "..##.....", "##......."]);
+    assert_eq!(drawn(Slope::Behind), [".......#.", ".....##..", "...##....", ".##......", "##......."]);
 }

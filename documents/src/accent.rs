@@ -266,7 +266,7 @@ impl Accents {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     const TIMES: [u16; 4] = [0x0C40, 0x61A0, 0x4000, 0];
@@ -306,10 +306,12 @@ mod tests {
         assert_eq!(read(&[0xC5, 0x41], Face::classic(24, 0x40)), Some((0xF125, vec![], 2)));
     }
 
-    /// Classic of 12 points with a file each for two accents and two letters.
-    fn tables(accents: &[i16], letters: &[u16]) -> Accents {
+    /// Classic and Modern of 12 points with these files for both.
+    pub fn tables(accents: &[i16], letters: &[u16]) -> Accents {
         let mut all = Accents::default();
-        all.0[0] = Points { accents: accents.to_vec(), letters: letters.to_vec() };
+        for font in [0, 4] {
+            all.0[font] = Points { accents: accents.to_vec(), letters: letters.to_vec() };
+        }
         all
     }
 

@@ -267,7 +267,17 @@ pub(crate) mod made {
         equation_at([5, 2])
     }
 
-    pub fn equation_at([right, down]: [u16; 2]) -> Vec<u8> {
+    pub fn equation_at(place: [u16; 2]) -> Vec<u8> {
+        equation_of(place, None)
+    }
+
+    /// The fraction with its upper part below its line too, and that much
+    /// lower.
+    pub fn equation_over_itself(lower: u16) -> Vec<u8> {
+        equation_of([5, 2], Some(lower))
+    }
+
+    fn equation_of([right, down]: [u16; 2], again: Option<u16>) -> Vec<u8> {
         const EQUATIONS: u16 = 3;
         let mut tree = Tree::new();
         let over = tree.node(60, &[0, 0, 0, 0, 1, 0, 0, 20, 10, 20, 10, 0, 0, 0x6000, 0]);
@@ -280,8 +290,9 @@ pub(crate) mod made {
             at << 3
         };
         let above = part(25, [350, 353], &[over, 0, 0, 0]);
-        let below = part(19, [1000, 353], &[0]);
-        frame[18] = part(23, [1000, 800], &[above, below, 0, 0, 0, 0]);
+        let below = if again.is_some() { part(25, [350, 353], &[over, 0, 0, 0]) } else { part(19, [1000, 353], &[0]) };
+        let gap = again.map_or(0, |lower| lower.wrapping_sub(353));
+        frame[18] = part(23, [1000, 800], &[above, below, 0, 0, gap, 0]);
         let frame = tree.node(61, &frame);
         let anchor = tree.node(54, &[0, 0, 0, 0, 0, 0, 0, 100, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, frame]);
         let page = tree.page(anchor);
@@ -1081,7 +1092,7 @@ pub(crate) mod made {
         words[3] = 1;
         words[12] = 14;
         // The font: its character sets, then its description.
-        const SETS: usize = 0xF1;
+        const SETS: usize = 0xF2;
         let font = words.len();
         words.resize(font + 12 + 2 * SETS, 0);
         words[font + 3] = SETS as u16;
@@ -1149,7 +1160,11 @@ pub(crate) mod made {
 
     /// The font the workstation writes names in, `width` pixels a letter.
     pub fn system(width: u8) -> Vec<u8> {
-        let mut font = pictures(1, width, 300);
+        of_the_workstation(pictures(1, width, 300))
+    }
+
+    /// The font, of family 1, as the one of the workstation's own words.
+    pub fn of_the_workstation(mut font: Vec<u8>) -> Vec<u8> {
         let face = face(1).map(u16::to_be_bytes);
         let at = font.windows(8).position(|w| w == face.as_flattened()).unwrap();
         font[at..at + 4].copy_from_slice(&[12, 0x40, 0x40, 0x02]);
@@ -2792,7 +2807,7 @@ fn a_square_root_of_globalview_for_x_ends_after_it_was_near_enough() {
 }
 
 /// A document with another byte in the first place that has these.
-fn changed(mut document: Vec<u8>, place: &[u8], byte: usize, to: u8) -> Vec<u8> {
+pub fn changed(mut document: Vec<u8>, place: &[u8], byte: usize, to: u8) -> Vec<u8> {
     let at = document.windows(place.len()).position(|bytes| bytes == place).unwrap();
     document[at + byte] = to;
     document
@@ -2809,16 +2824,16 @@ fn viewpoint_underlines_right_below_the_letters() {
 }
 
 #[test]
-fn gvx_1_underlines_right_below_the_letters() {
-    let lowest = |style| {
+fn gvx_1_and_xws_underline_right_below_the_letters() {
+    let lowest = |software, style| {
         let mut resources = Resources::default();
         resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
         let document = made::styled(&[(style, "|ab")], 0, [0, 1 << 14, 0, 0]);
-        let picture = opened(&document).with(&stored_by(7, Some(0x40))).draw(0, &resources, View::Printed).unwrap();
+        let picture = opened(&document).with(&stored_by(software, Some(0x40))).draw(0, &resources, View::Printed).unwrap();
         picture.pixels.iter().rposition(|p| *p == [0; 3]).unwrap() / picture.size.width as usize
     };
     // Style 2 has two lines, with a row between them.
-    assert_eq!(lowest(2) - lowest(1), 3);
+    assert_eq!([7, 4].map(|software| lowest(software, 2) - lowest(software, 1)), [3; 2]);
 }
 
 #[test]
@@ -2854,23 +2869,40 @@ fn sketched_with(form: text::Form, edition: Edition, shape: shape::Shape) -> Vec
 const THIN: shape::Line = shape::Line { width: 1, pattern: stroke::Pattern::Solid, color: 1 };
 
 #[test]
-fn a_gray_ellipse_covers_what_is_below_it_but_not_in_viewpoint() {
+fn a_gray_ellipse_covers_what_is_below_it_but_not_on_xerox_workstations() {
     let fill = shape::Fill { pattern: [0xAAAA, 0x5555, 0xAAAA, 0x5555], color: 1, gray: true, ground: None, shade: 2, textures: [false; 5] };
     let ellipse = shape::Shape::Ellipse { area: stroke::Area { x: 0, y: 0, width: 8, height: 6 }, width: 1, line: None, fill: Some(fill) };
     let covers = |form| sketched(form, ellipse).concat().contains('_');
     assert_eq!([text::Form::Words, text::Form::Bytes, text::Form::Short].map(covers), [true, true, false]);
+    assert!(!sketched_with(text::Form::Words, Edition::Xws, ellipse).concat().contains('_'));
 }
 
 #[test]
-fn the_white_of_a_gray_lets_what_is_below_it_through_in_gvwin_1_but_no_other_ground_does() {
+fn xws_draws_the_square_ends_of_curves_in_white_and_white_lines_in_black() {
+    let [near, corner, far] = [[10, 0], [0, 0], [0, 3]].map(|[x, y]| shape::Point { x, y });
+    let drawn = |edition, color, ends| {
+        let line = shape::Line { color, ..THIN };
+        sketched_with(text::Form::Words, edition, shape::Shape::Curve { from: near, control: corner, to: far, sharpness: 27146, line, ends })
+    };
+    let [square, flush] = [[shape::End::Square; 2], [shape::End::Flush; 2]];
+    assert_ne!(drawn(Edition::Later, 1, square), drawn(Edition::Later, 1, flush));
+    let white = drawn(Edition::Xws, 1, square);
+    assert!(white.concat().contains('_'));
+    assert_eq!(white.concat().replace('_', "."), drawn(Edition::Later, 1, flush).concat());
+    assert_eq!(drawn(Edition::Xws, 0, flush), drawn(Edition::Xws, 1, flush));
+    assert!(!drawn(Edition::Later, 0, flush).concat().contains('#'));
+}
+
+#[test]
+fn the_white_of_a_gray_lets_what_is_below_it_through_in_the_first_globalviews_but_no_other_ground_does() {
     let inside = |edition, pattern, ground| {
         let fill = shape::Fill { pattern: [pattern; 4], color: 1, gray: false, ground: Some(ground), shade: 2, textures: [false; 5] };
         let area = stroke::Area { x: 0, y: 0, width: 4, height: 2 };
         sketched_with(text::Form::Words, edition, shape::Shape::Rectangle { area, width: 1, line: None, fill: Some(fill) })[1][1..5].to_owned()
     };
-    assert_eq!([Edition::Later, Edition::Windows1].map(|edition| inside(edition, 0xAAAA, 0)), ["#_#_", "#.#."]);
-    assert_eq!([Edition::Later, Edition::Windows1].map(|edition| inside(edition, 0xAAAA, 1)), ["####"; 2]);
-    assert_eq!([Edition::Later, Edition::Windows1].map(|edition| inside(edition, 0, 0)), ["____"; 2]);
+    assert_eq!([Edition::Later, Edition::Windows1, Edition::X1].map(|edition| inside(edition, 0xAAAA, 0)), ["#_#_", "#.#.", "#.#."]);
+    assert_eq!([Edition::Later, Edition::Windows1, Edition::X1].map(|edition| inside(edition, 0xAAAA, 1)), ["####"; 3]);
+    assert_eq!([Edition::Later, Edition::Windows1, Edition::X1].map(|edition| inside(edition, 0, 0)), ["____"; 3]);
 }
 
 #[test]
@@ -2953,4 +2985,16 @@ fn the_screen_has_the_lines_below_rows_over_those_between_columns_and_paper_the_
     let edge = (place::Item::White(area), area);
     let shown = place::as_shown(vec![row.clone(), column.clone(), edge, row, column]);
     assert_eq!(directions(shown), [Some(stroke::Direction::Down), Some(stroke::Direction::Across), None, Some(stroke::Direction::Down), Some(stroke::Direction::Across)]);
+}
+
+#[test]
+fn a_text_of_an_equation_hides_what_the_equation_has_shown_below_it() {
+    let rows = |lower| {
+        let mut resources = Resources::default();
+        resources.fonts.add(&made::pictures(1, 10, 352)).unwrap();
+        let picture = opened(&made::equation_over_itself(lower)).draw(0, &resources, View::Printed).unwrap();
+        picture.pixels.chunks(picture.size.width as usize).filter(|row| row.contains(&text::BLACK)).count()
+    };
+    // The line between them is hidden too.
+    assert_eq!([105, 353].map(rows), [1, 3]);
 }

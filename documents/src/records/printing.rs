@@ -84,7 +84,7 @@ impl Records {
         pages.begin();
         let first = pages.y;
         for (&record, number) in rows.iter().zip(1..) {
-            let row = split(&mut columns.iter().map(|column| self.records[record][column.field].shown(number)));
+            let row = split(&mut columns.iter().map(|column| self.shown(record, column.field, number)));
             if pages.y + height(&row) > paper.height - EDGE - THIN {
                 pages.end();
                 pages.begin();

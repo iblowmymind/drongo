@@ -761,7 +761,7 @@ impl<'a> Layout<'a> {
     /// Where a letter and its accents go.
     fn places(&self, style: &Style, code: u16, accents: [u16; 3], width: Both) -> Places {
         let accent = |code| self.glyph(style, code).0.map_or([0; 2], |g| [g.width, g.mica]);
-        self.resources.accents.place(self.placed(style).0, Letter { code, accents }, width, accent)
+        self.resources.fonts.accents.place(self.placed(style).0, Letter { code, accents }, width, accent)
     }
 
     fn mark(&self, style: &Style, c: &Character, width: Both) -> Marked<'a> {

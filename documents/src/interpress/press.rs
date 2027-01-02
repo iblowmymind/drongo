@@ -313,7 +313,7 @@ impl Press {
         self.out.ratio(1, 100_000);
         self.out.op(op::SCALE);
         self.out.op(op::CONCATT);
-        if width > height || self.is_star() && width == height {
+        if width >= height {
             self.out.put(&[90], op::ROTATE);
         } else {
             self.out.put(&[0, height * 35 + height * 278 / 1000], op::TRANSLATE);

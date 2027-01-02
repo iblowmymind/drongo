@@ -83,6 +83,14 @@ impl Unit {
     }
 }
 
+/// How a screen draws a line one pixel wide that is wider than it is high.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Slope {
+    Even,
+    /// From its first step up on it is a pixel to the left: GVWin's.
+    Behind,
+}
+
 /// Something an equation is drawn with, by its corner.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Piece {
@@ -105,7 +113,7 @@ pub(super) enum Piece {
 
 impl Piece {
     /// Shows all but a text.
-    pub fn draw(&self, picture: &mut Picture, fonts: &ScreenFonts) {
+    pub fn draw(&self, picture: &mut Picture, fonts: &ScreenFonts, slope: Slope) {
         match *self {
             Piece::Text(..) => {}
             Piece::Over(area) | Piece::Bar(area) => picture.fill(area, BLACK),
@@ -121,7 +129,7 @@ impl Piece {
                     }
                 }
             }
-            Piece::Slash { area, .. } => thin(picture, Point { x: area.x, y: area.y + area.height - 1 }, Point { x: area.x + area.width - 1, y: area.y }),
+            Piece::Slash { area, .. } => thin(picture, Point { x: area.x, y: area.y + area.height - 1 }, Point { x: area.x + area.width - 1, y: area.y }, slope),
             Piece::Symbol(symbol, at) => {
                 if let Symbol::Across | Symbol::Down = symbol.symbol {
                     return picture.fill(Area { x: at.x, y: at.y, width: symbol.width, height: symbol.height }, BLACK);
@@ -136,7 +144,7 @@ impl Piece {
                     Some((Mark::Ring, across)) => ring(picture, middle, across / 2),
                     Some((Mark::Slash, across)) => {
                         let [right, up] = [0.866, 0.5].map(|way: f32| ((way * across as f32).round() as i32 + 1) / 2);
-                        thin(picture, Point { x: middle.x - right, y: middle.y + up }, Point { x: middle.x + right, y: middle.y - up });
+                        thin(picture, Point { x: middle.x - right, y: middle.y + up }, Point { x: middle.x + right, y: middle.y - up }, slope);
                     }
                 }
             }
@@ -145,13 +153,15 @@ impl Piece {
 }
 
 /// A line one pixel wide.
-fn thin(picture: &mut Picture, from: Point, to: Point) {
+fn thin(picture: &mut Picture, from: Point, to: Point, slope: Slope) {
     let (across, up) = (to.x - from.x, from.y - to.y);
     let long = across.max(up).max(1);
     // What is halfway between two stays with the one it comes from.
     let part = |n: i32, of: i32| ((2 * i64::from(n) * i64::from(of) + i64::from(long) - 1) / (2 * i64::from(long))) as i32;
     for n in 0..=long {
-        picture.set(from.x + part(n, across), from.y - part(n, up), BLACK);
+        let risen = part(n, up);
+        let back = i32::from(slope == Slope::Behind && across > up && risen > 0);
+        picture.set(from.x + part(n, across) - back, from.y - risen, BLACK);
     }
 }
 
@@ -380,8 +390,10 @@ impl<'a> Walk<'a> {
                 for (n, at, slot) in [(0, 10, 0), (1, 12, 3), (2, 14, 1), (3, 16, 4)] {
                     let Some((name, script)) = self.named(&part, at)? else { continue };
                     let gap = part.gap(at + 1)?;
-                    // Both at the left stand as far out as the upper one is wide.
-                    let x = if n < 2 { -first - part.gap(19)? } else { part.gap(20)? + of.width };
+                    // On the screen both at the left begin where the upper one does, on paper both
+                    // end at what they stand at.
+                    let out = if unit == Unit::Pixels { first } else { script.width };
+                    let x = if n < 2 { -out - part.gap(19)? } else { part.gap(20)? + of.width };
                     let y = if n % 2 == 0 { middle - gap - script.height } else { middle + gap };
                     names[slot] = name;
                     places[slot] = (x, y);

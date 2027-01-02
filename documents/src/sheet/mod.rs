@@ -107,7 +107,7 @@ enum Digits {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Rounding {
+pub enum Rounding {
     Nearest,
     Down,
     Up,

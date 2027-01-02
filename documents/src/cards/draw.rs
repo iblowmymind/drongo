@@ -405,7 +405,7 @@ impl Screen<'_> {
 
     fn write(&mut self, line: &Written) {
         let color = shown(line.color);
-        for (x, baseline, _, glyph) in line.letters.place(&line.text, line.place(), At::Left).0 {
+        for (x, baseline, _, glyph) in line.letters.place(&line.text, line.place(), At::Left).glyphs {
             for row in 0..glyph.height {
                 for column in glyph.columns().filter(|&column| glyph.black(column, row)) {
                     self.set((x + column, baseline - glyph.ascent + row), color);

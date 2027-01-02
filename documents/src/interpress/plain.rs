@@ -2,6 +2,7 @@
 //! Manager and VP Spreadsheet print. Places are in micas from the upper left
 //! corner.
 
+use super::super::accent::{self, Letter, Places};
 use super::super::letters::{Letters, DOLLAR};
 use super::super::screen_font::Face;
 use super::super::xchar::stands_over;
@@ -78,43 +79,91 @@ impl<'a> Plain<'a> {
     }
 
     /// Characters printed as others, and those of another set, are strings of
-    /// their own, with what is between them even when that is nothing. The
-    /// letter behind an accent goes over it.
+    /// their own, with what is between them even when that is nothing. A letter
+    /// with accents begins a string too, and an accent without a letter has
+    /// the next one over it.
     pub fn show(&mut self, text: &[u16]) {
-        /// The set of the letters that have their accent in them. Each has an
-        /// empty string of that set behind it.
-        const ACCENTED: u8 = 0xF1;
+        /// The set of the letters that have their accent in them, and how a
+        /// string changes to it and back. What is behind each of them begins
+        /// in it.
+        const ACCENTED: [u8; 2] = [0xFF, 0xF1];
+        const PLAIN: [u8; 2] = [0xFF, 0];
         /// The one code among the accents that has none.
         const NO_ACCENT: u16 = 0xC9;
-        let mut part = Some(Vec::new());
-        for &code in text {
-            let own = match (printed(code), printed(code).to_be_bytes()) {
-                (same, [0, low]) if same == code && code != NO_ACCENT && !stands_over(code) => {
-                    part.get_or_insert_default().push(low);
+        // Nothing at first, and behind a letter with accents.
+        let mut part: Option<Vec<u8>> = None;
+        let mut rest = text;
+        while let Some(&first) = rest.first() {
+            let (code, count) = match self.letters.first(rest) {
+                Some((letter, places, count)) if !places.accents.is_empty() => {
+                    if let Some(part) = part.take() {
+                        self.string(&part);
+                    }
+                    self.accented(letter, &places);
+                    rest = &rest[count..];
                     continue;
                 }
-                (_, [0, low]) => vec![low],
-                (_, [set, low]) => vec![0xFF, set, low],
+                Some((Letter { code, .. }, _, count)) => (code, count),
+                None => (first, 1),
             };
-            if let Some(part) = part.replace(Vec::new()) {
-                self.string(&part);
-            }
+            // Two accents with no letter behind them are one character too.
+            let double = self.letters.face.zip(rest.get(1)).and_then(|(face, &next)| accent::double(code, next, face));
+            let (code, count) = double.map_or((code, count), |double| (double, 2));
+            rest = &rest[count..];
+            let own = match (printed(code), code.to_be_bytes()) {
+                (same, [0, low]) if same == code && code != NO_ACCENT && !stands_over(code) => {
+                    let part = part.get_or_insert_default();
+                    if part[..] == ACCENTED {
+                        part.extend(PLAIN);
+                    }
+                    part.push(low);
+                    continue;
+                }
+                (printed, _) => coded(printed),
+            };
+            self.string(&part.take().unwrap_or_default());
             self.string(&own);
-            if own.starts_with(&[0xFF, ACCENTED]) {
-                self.string(&[0xFF, ACCENTED]);
-                part = None;
-            } else if stands_over(code) {
-                self.out.put(&[-self.letters.measure(&[code]).1], op::SETXREL);
+            part = Some(if own.starts_with(&ACCENTED) { ACCENTED.to_vec() } else { Vec::new() });
+            if stands_over(code) && count == 1 || double.is_some() {
+                self.go_on(-self.letters.measure(&[code]).1, 0);
             }
         }
-        if let Some(part) = part {
-            self.string(&part);
+        self.string(&part.unwrap_or_default());
+    }
+
+    /// A letter and then its accents.
+    fn accented(&mut self, letter: Letter, places: &Places) {
+        let letters = self.letters;
+        let (mut x, mut y) = (0, 0);
+        let accents = letter.accents.into_iter().zip(places.accents.iter().map(|[across, down]| [across[1], down[1]]));
+        for (code, [across, down]) in std::iter::once((letter.code, [places.letter[1], 0])).chain(accents) {
+            self.go_on(across - x, down - y);
+            self.string(&coded(code));
+            (x, y) = (across + letters.measure(&[code]).1, down);
+        }
+        self.go_on(places.width[1] - x, -y);
+    }
+
+    fn go_on(&mut self, x: i32, y: i32) {
+        match (x, y) {
+            (0, 0) => {}
+            (x, 0) => self.out.put(&[x], op::SETXREL),
+            (0, y) => self.out.put(&[y], op::SETYREL),
+            (x, y) => self.out.put(&[x, y], op::SETXYREL),
         }
     }
 
     fn string(&mut self, bytes: &[u8]) {
         self.out.string(bytes);
         self.out.op(op::SHOW);
+    }
+}
+
+/// A character in a string, with its set unless that is the first.
+fn coded(code: u16) -> Vec<u8> {
+    match code.to_be_bytes() {
+        [0, low] => vec![low],
+        [set, low] => vec![0xFF, set, low],
     }
 }
 

@@ -1,6 +1,7 @@
 //! The workstation's screen fonts (.NovaFont files, and Star's .StarFont): faces of one size
 //! each, with a picture for every character. Drongo has none of its own;
 //! they come from the software they shipped in.
+use super::accent::Accents;
 use super::store::{FontStyle, Fonts, Pictures, Script};
 use super::{family, long, word, words, DocumentError, Missing, Result};
 use std::collections::hash_map::Entry;
@@ -202,6 +203,8 @@ pub struct ScreenFonts {
     samples: Vec<Sample>,
     /// The font shown in the place of one with widths only.
     stand_ins: HashMap<Face, Sample>,
+    /// Where accents go on letters.
+    pub accents: Accents,
 }
 
 /// A character set: its version, ascent and height, then its tables.

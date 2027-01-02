@@ -7,6 +7,7 @@
 //! 2.0 count in words, later software in pairs of words.
 
 mod drawing;
+mod filter;
 mod printing;
 mod store;
 #[cfg(test)]
@@ -14,8 +15,9 @@ pub(super) mod tests;
 mod value;
 
 pub(super) use self::store::Form;
+use self::filter::Filter;
 use self::store::{orders, Order, Part, Sort, Store};
-use self::value::{DateFormat, Value};
+use self::value::{decimal, DateFormat, Picture, Stored};
 use super::{word, xchar, DocumentError, Result};
 use std::collections::HashMap;
 
@@ -38,12 +40,12 @@ const MOST_VIEWS: usize = 250;
 const WIDEST: u16 = 1000;
 
 /// What a field holds, and where a record has it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 enum Kind {
     /// The number of a text among the record's texts, from 1, and whether
     /// it is the last one of them.
     Text { number: usize, last: bool },
-    Amount { at: usize },
+    Amount { at: usize, picture: Option<Picture> },
     Date { at: usize, format: DateFormat },
     /// The number of the row in the view, whatever the record has.
     Row,
@@ -74,7 +76,7 @@ struct View {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Records {
     fields: Vec<Field>,
-    records: Vec<Vec<Value>>,
+    records: Vec<Vec<Stored>>,
     views: Vec<View>,
 }
 
@@ -90,8 +92,8 @@ impl Records {
         let mut left = bytes.len();
         for item in store.items(Part::Records).filter(|item| item.sort == Sort::Record).take(MOST_RECORDS) {
             places.insert(item.place, records.len());
-            let values = fields.iter().map(|field| value(store.form, item.words, field.kind)).collect::<Result<Vec<_>>>()?;
-            let length: usize = values.iter().map(|value| if let Value::Text(text) = value { text.len() } else { 0 }).sum();
+            let values = fields.iter().map(|field| stored(store.form, item.words, &field.kind)).collect::<Result<Vec<_>>>()?;
+            let length: usize = values.iter().map(|value| if let Stored::Text(text) = value { text.len() } else { 0 }).sum();
             left = left.checked_sub(length).ok_or(DocumentError::TooLarge)?;
             records.push(values);
             if records.len() * fields.len() > MOST_VALUES {
@@ -109,7 +111,12 @@ impl Records {
                     }
                     rows
                 }
-                Some(Order::Stored { count: 0 }) => Vec::new(),
+                Some(Order::Stored { count: 0, .. }) => Vec::new(),
+                Some(Order::Stored { filter: Some(place), .. }) => {
+                    // A filter of a kind that is not known leaves nothing out.
+                    let filter = store.at(*place).and_then(|item| Filter::read(store.form, item.words).ok()).unwrap_or(Filter::Always(true));
+                    (0..records.len()).filter(|&row| filter.passes(&records[row])).collect()
+                }
                 Some(Order::Stored { .. }) | None => (0..records.len()).collect(),
             };
             Ok(View { columns: columns(store.form, item.words, fields.len())?, rows })
@@ -121,6 +128,18 @@ impl Records {
     /// Manager.
     pub fn prints(&self, view: usize) -> bool {
         self.view(view).is_ok_and(|view| !view.rows.is_empty())
+    }
+
+    /// What a view shows of a record in a field. `row` is where the record
+    /// is in the view, from 1.
+    fn shown(&self, record: usize, field: usize, row: usize) -> Vec<u16> {
+        let stored = &self.records[record][field];
+        match &self.fields[field].kind {
+            Kind::Row => row.to_string().bytes().map(u16::from).collect(),
+            Kind::Date { format, .. } => stored.written(*format, None),
+            Kind::Amount { picture, .. } => stored.written(DateFormat::Other, picture.as_ref()),
+            Kind::Text { .. } | Kind::Other => stored.written(DateFormat::Other, None),
+        }
     }
 
     /// A view is opened once there are fields.
@@ -140,7 +159,10 @@ fn part(words: &[u16], from: usize, to: usize) -> Result<&[u16]> {
 /// A text's characters. Behind the last one there may be bytes without
 /// meaning, up to the end of a word or two.
 fn codes(words: &[u16]) -> Vec<u16> {
-    let bytes: Vec<u8> = words.iter().flat_map(|word| word.to_be_bytes()).collect();
+    text_codes(&words.iter().flat_map(|word| word.to_be_bytes()).collect::<Vec<u8>>())
+}
+
+fn text_codes(bytes: &[u8]) -> Vec<u16> {
     let end = bytes.iter().rposition(|&byte| byte != 0xFF).map_or(0, |last| last + 1);
     let text: String = bytes[..end].iter().map(|&byte| char::from(byte)).collect();
     xchar::codes(&text).collect()
@@ -181,7 +203,7 @@ fn fields(store: &Store) -> Result<Vec<Field>> {
                 Kind::Other
             }
             kind::TEXT if (1..=texts).contains(&number(5)?) => Kind::Text { number: number(5)?, last: number(5)? == texts },
-            kind::AMOUNT => Kind::Amount { at: number(4)? },
+            kind::AMOUNT => Kind::Amount { at: number(4)?, picture: picture(part(own, form.number(own, 2)?, form.number(own, 3)?)?) },
             kind::DATE => {
                 let format = part(own, form.number(own, 2)?, form.number(own, 3)?)?;
                 Kind::Date { at: number(4)?, format: DateFormat::from(format.first().copied().unwrap_or(0)) }
@@ -195,17 +217,25 @@ fn fields(store: &Store) -> Result<Vec<Field>> {
     }).collect()
 }
 
-fn value(form: Form, words: &[u16], kind: Kind) -> Result<Value> {
-    Ok(match kind {
+/// How amounts are written: the places before and behind the point, a bit for
+/// zeros that are left out, then the letters.
+fn picture(words: &[u16]) -> Option<Picture> {
+    const TRIMS: u16 = 0x8000;
+    let &[places, flags, ref letters @ ..] = words else { return None };
+    let [whole, decimals] = places.to_be_bytes().map(usize::from);
+    Some(Picture { whole, decimals, trims: flags & TRIMS != 0, letters: codes(letters) })
+}
+
+fn stored(form: Form, words: &[u16], kind: &Kind) -> Result<Stored> {
+    Ok(match *kind {
         // A record begins with where its texts begin.
         Kind::Text { number, last } => {
             let end = if last { words.len() } else { form.number(words, number)? };
-            Value::Text(codes(part(words, form.number(words, number - 1)?, end)?))
+            Stored::Text(codes(part(words, form.number(words, number - 1)?, end)?))
         }
-        Kind::Amount { at } => Value::amount(part(words, at, at + 4)?),
-        Kind::Date { at, format } => Value::date(part(words, at, at + 2)?, format),
-        Kind::Row => Value::Row,
-        Kind::Other => Value::Nothing,
+        Kind::Amount { at, .. } => decimal(part(words, at, at + 4)?).map_or(Stored::Nothing, Stored::Amount),
+        Kind::Date { at, .. } => Stored::date(part(words, at, at + 2)?),
+        Kind::Row | Kind::Other => Stored::Nothing,
     })
 }
 

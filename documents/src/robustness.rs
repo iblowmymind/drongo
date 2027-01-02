@@ -202,10 +202,27 @@ fn a_damaged_record_file_is_refused_or_drawn_and_never_a_panic() {
     }
 }
 
+/// A filter's parts may name themselves, each other or nothing.
+#[test]
+fn a_damaged_filter_leaves_out_something_or_nothing_and_never_panics() {
+    use super::records::tests::{filtered_payments, some_filter};
+    let mut random = Random(0x1f83_d9ab_fb41_bd6b);
+    let filter = some_filter();
+    for _ in 0..20_000 {
+        let mut words = filter.clone();
+        for _ in 0..1 + random.next() % 4 {
+            let at = random.next() as usize % words.len();
+            words[at] = random.next() as u16 >> (random.next() % 16);
+        }
+        let records = Records::read(&filtered_payments(&words)).unwrap();
+        assert!(records.prints(1));
+    }
+}
+
 /// Its parts name one another by the words they begin at.
 #[test]
 fn a_damaged_older_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
-    use super::equation::{older_tests::every_part, Equations, Unit};
+    use super::equation::{older_tests::every_part, Equations, Slope, Unit};
     use super::older::Maker;
     use super::{shape::Point, Picture, Size};
     let mut random = Random(0xbb67_ae85_84ca_a73b);
@@ -220,7 +237,7 @@ fn a_damaged_older_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
         }
         let mut picture = Picture::new(Size { width: 612, height: 792 });
         for piece in Equations::Older(words, Maker::Star).pieces(at, Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
-            piece.draw(&mut picture, &fonts);
+            piece.draw(&mut picture, &fonts, Slope::Behind);
         }
     }
 }
@@ -228,7 +245,7 @@ fn a_damaged_older_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
 /// Its parts name one another by numbers, and each says how large it is.
 #[test]
 fn a_damaged_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
-    use super::equation::{tests::every_part, Equations, Piece, Unit};
+    use super::equation::{tests::every_part, Equations, Piece, Slope, Unit};
     use super::{shape::Point, Picture, Size};
     let mut random = Random(0x6a09_e667_f3bc_c908);
     let whole = every_part();
@@ -244,7 +261,7 @@ fn a_damaged_equation_is_drawn_as_far_as_it_is_whole_and_never_a_panic() {
         let equations = Equations::later(&[(1, &bytes)]);
         let mut picture = Picture::new(Size { width: 612, height: 792 });
         for piece in equations.pieces(whole[8], Point { x: 100, y: 100 }, Unit::Pixels, &fonts) {
-            piece.draw(&mut picture, &fonts);
+            piece.draw(&mut picture, &fonts, Slope::Behind);
         }
         for piece in equations.pieces(whole[8], Point { x: 100, y: 100 }, Unit::Micas, &fonts) {
             if let Piece::Symbol(symbol, _) = piece {

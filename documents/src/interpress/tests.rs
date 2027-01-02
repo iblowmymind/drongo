@@ -1,7 +1,7 @@
 use super::super::Canvas;
 use super::super::tests::stack::{self, Content, Frame, Stack};
 use super::super::beside::Edition;
-use super::super::tests::{made, opened, star, stored_by};
+use super::super::tests::{changed, made, opened, star, stored_by};
 use super::super::imager::{Imager, Shade};
 use super::super::screen_font::Face;
 use super::super::nib;
@@ -9,6 +9,9 @@ use super::super::stroke::Area;
 use super::super::{Cards, Document, Resources, ScreenFonts};
 use super::flat::{self, Flat};
 use super::master::op;
+use super::super::accent::tests::tables;
+use super::super::letters::Letters;
+use super::plain::Plain;
 use super::press::{Press, Writer};
 use super::{bound, typeface, Colors, Printing};
 
@@ -676,6 +679,17 @@ fn a_canvas_prints_the_colors_it_shows_numbered_as_they_come() {
 }
 
 #[test]
+fn a_page_as_wide_as_it_is_high_lies_on_its_side_too() {
+    // One of 120 points by 80.
+    let on_its_side = |height| {
+        let document = opened(&changed(made::document("a", 1, 1), &[0, 0, 0, 120, 0, 80], 5, height));
+        let master = document.interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+        master.windows(2).any(|bytes| bytes == [0xA0, op::ROTATE as u8])
+    };
+    assert_eq!([80, 120, 121].map(on_its_side), [true, true, false]);
+}
+
+#[test]
 fn a_wide_canvas_in_color_lies_on_its_side() {
     let printed = printed_canvas(3, 2, Colors::All, |_, _| 0);
     assert!(printed.contains(&"2 3 1 0 0 1 ".to_string()) && printed.contains(&"0 0 2 3 MASKRECTANGLE".to_string()), "{printed:?}");
@@ -1084,4 +1098,24 @@ fn a_tables_own_border_has_more_room_in_a_frame_with_a_wider_one() {
     const TWO_POINTS: u16 = 1 << 13;
     let above = |thickness| lines(&made::bordered_within_a_line(TWO_POINTS, thickness), &["MOVETO", "LINETO"])[2..4].to_vec();
     assert_eq!([1, 3, 4].map(above), [["529 352 MOVETO", "3351 352 LINETO"], ["529 352 MOVETO", "3386 352 LINETO"], ["494 352 MOVETO", "3386 352 LINETO"]]);
+}
+
+#[test]
+fn in_plain_text_a_letter_with_accents_is_a_string_and_goes_back_for_each() {
+    let mut fonts = crate::ScreenFonts::default();
+    fonts.add(&made::system(10)).unwrap();
+    // The middle of an acute goes over a quarter of the letter's width.
+    fonts.accents = tables(&[0xC1, 0, 0, 0, 0, 0xC2, 512, 0, 0, 0], &[0x77, 0x0101, 256, 102]);
+    let shown = |text: &[u16]| {
+        let mut plain = Plain::new(Letters::new(&fonts), (100, 1));
+        plain.show(text);
+        let lines = said(&plain.finish()).join(" ").replace('"', "'").replace('\u{FFFD}', "_");
+        lines.split_once("FSET  ").unwrap().1.replace("SETXYREL", "GO").replace(" SHOW", "").trim_end().to_string()
+    };
+    assert_eq!(shown(&[0x78, 0xC2, 0x77, 0x78]), "'x' 'w' -375 30 GO '_' 75 -30 GO 'x'");
+    // An accent before a space stands alone, and what is between two is said
+    // even if it is nothing.
+    assert_eq!(shown(&[0xC2, 0x20, 0xC2, 0x77]), "'' '_' '' 'w' -375 30 GO '_' 75 -30 GO ''");
+    // What follows a letter that has its accent in it begins in its set.
+    assert_eq!(shown(&[0xC2, 0x65, 0x78]), "'' '__' '___\\0x'");
 }
