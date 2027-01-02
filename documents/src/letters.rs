@@ -189,10 +189,12 @@ impl<'a> Letters<'a> {
         text.iter().map(|&code| if code == u16::from(b'-') || stands_over(code) { 0 } else { self.measure(&[code]).1 }).collect()
     }
 
-    /// How many characters of a text go on one line of this many micas. The
-    /// space behind a word has to fit too, unlike on the screen.
-    pub fn dividing(self, text: &[u16], room: i32) -> usize {
-        match over(self.counts(text).into_iter(), room) {
+    /// How many characters of a text go on one printed line of a record file:
+    /// of those that fit on the screen, those that also fit with their widths
+    /// on paper, where the space behind a word has to fit too.
+    pub fn dividing(self, text: &[u16], pixels: i32, micas: i32) -> usize {
+        let text = &text[..self.fitting(text, pixels).shown];
+        match over(self.counts(text).into_iter(), micas) {
             None => text.len(),
             Some(over) => over.checked_sub(1).and_then(|last| word(text, last)).unwrap_or(over),
         }

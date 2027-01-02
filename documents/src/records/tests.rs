@@ -1,3 +1,4 @@
+use super::super::letters::Letters;
 use super::super::tests::made;
 use super::super::{ScreenFonts, PAGE};
 use super::*;
@@ -316,6 +317,23 @@ fn printed(records: &Records, view: usize) -> Vec<u8> {
     let mut fonts = ScreenFonts::default();
     fonts.add(&made::system(10)).unwrap();
     records.interpress(&fonts, view).unwrap()
+}
+
+#[test]
+fn a_printed_line_ends_where_it_does_on_the_screen_or_earlier_where_it_is_wider_on_paper() {
+    let lines = |paper: u16, text: &str| {
+        let mut fonts = ScreenFonts::default();
+        fonts.add(&made::of_the_workstation(made::pictures(1, 10, paper))).unwrap();
+        let text: Vec<u16> = text.encode_utf16().collect();
+        printing::printed(Letters::new(&fonts), &text, 50).iter().map(|line| String::from_utf16_lossy(line)).collect::<Vec<_>>()
+    };
+    let narrow = 200;
+    assert_eq!(lines(narrow, "1234567"), ["12345", "67"]);
+    assert_eq!(lines(narrow, "12345,67"), ["1234", "5,67"]);
+    assert_eq!(lines(narrow, "ab cd efg"), ["ab cd ", "efg"]);
+    // The space behind a word has to fit on paper.
+    let wide = 340;
+    assert_eq!(lines(wide, "ab cd efg"), ["ab ", "cd ", "efg"]);
 }
 
 /// How often bytes are in others.

@@ -100,8 +100,8 @@ impl Records {
 
 /// A text in lines. One that ends by beginning a new line has nothing more
 /// here, though the screen shows an empty one.
-fn printed(letters: Letters, text: &[u16], width: i32) -> Vec<Vec<u16>> {
-    let mut lines = lines(text, |text| letters.dividing(text, micas(width)));
+pub(super) fn printed(letters: Letters, text: &[u16], width: i32) -> Vec<Vec<u16>> {
+    let mut lines = lines(text, |text| letters.dividing(text, width, micas(width)));
     if lines.len() > 1 {
         lines.pop_if(|last| last.is_empty());
     }
