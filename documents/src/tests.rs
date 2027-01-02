@@ -2837,6 +2837,19 @@ fn gvx_1_and_xws_underline_right_below_the_letters() {
 }
 
 #[test]
+fn a_line_under_text_goes_on_in_the_row_below_on_xerox_workstations() {
+    let black = |software, width| {
+        let mut resources = Resources::default();
+        resources.fonts.add(&pictures(1, width, TEN)).unwrap();
+        let document = made::styled_in(14, &[(2, "|a")], 0, [0, 1 << 14, 0, 0]);
+        let picture = opened(&document).with(&stored_by(software, Some(0x40))).draw(0, &resources, View::Printed).unwrap();
+        picture.pixels.iter().filter(|p| **p == [0; 3]).count()
+    };
+    // The block's strip has 16 pixels.
+    assert_eq!([10, 20].map(|width| black(4, width) - black(7, width)), [0, 4]);
+}
+
+#[test]
 fn a_xerox_workstation_shows_a_small_point_in_its_own_color() {
     let (mut picture, points) = (Picture::new(Size { width: 24, height: 12 }), Points::default());
     let area = stroke::Area { x: 0, y: 0, width: 24, height: 12 };

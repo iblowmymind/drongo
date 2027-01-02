@@ -121,6 +121,10 @@ The documents of GVWin 1 were compared in GVWin 1.1 itself as well: all 510 page
 
 The documents of GVX 1 were compared in GVX 1.0.5 too, on SunOS 4.1.4 in QEMU. Of its 398 pages all but three are the same in every pixel. Two hold a typeface that GVX 1 lacks and shows as boxes, and on the third one line of a paragraph stands 9 pixels further left than the same line elsewhere, which is not followed. GVX 1 draws the white of a gray as GVWin 1 does.
 
+The documents of XWS 3 were compared in XWS 3.2 on a 6085 too, all 865 pages of them, and 817 are the same in every pixel. Forty-five of the others need a typeface, US hyphenation, DocuTeam or equations, which that 6085 lacked; the diagrams of DocuTeam were compared on a second one that had it, as told below. On two pages a few slanted lines are bent where the window was painted in two parts after it was scrolled; other pages with the same bends lost them when they were painted at once. The last one was stored by GlobalView for X and is drawn its way: it differs in 25 pixels, in GVWin too, and is the one page of XWS in the table below that is not identical.
+
+A document of XWS is shown its way. The line under text is right below the letters, and where it is longer than its block it goes on in the row below. The gray of an ellipse lets what is below it through, a square end of a curve is white, and a white line is black. In drawings of Pro Illustrator a small point keeps its color. The outline of an ellipse one pixel wide or high is shown.
+
 What is kept beside a document has a number for the software that stored it: 1 for ViewPoint 1, 2 for ViewPoint 2, 4 and 5 for XWS 3, 6 for GVWin 1, 7 for GVX 1, 8 for GVWin 2.1 and 2.2, 9 for GVX 2. The Japanese GVWin 2.3 writes 6 and 7 again, but counts a point as 35 micas, as Star did.
 
 ## The sample documents that ship with the software

@@ -287,8 +287,8 @@ impl Picture {
             for x in across {
                 self.set(x, baseline + row, c.style.ruling);
             }
-            // ViewPoint goes on in the row below here, too.
-            if form.is_viewpoint() && rows.contains(&(baseline + row + 1)) {
+            // ViewPoint and XWS go on in the row below here, too.
+            if (form.is_viewpoint() || edition == Edition::Xws) && rows.contains(&(baseline + row + 1)) {
                 for x in strip.end..c.x + c.width {
                     self.set(x - strip.end + strip.start, baseline + row + 1, c.style.ruling);
                 }
