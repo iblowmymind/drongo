@@ -5,6 +5,7 @@
 //! only those of its looks that differ from those of the shape before it in
 //! the same group.
 use super::arc::{root, Way, QUARTER};
+use super::beside::Edition;
 use super::draw::Picture;
 use super::gvx_screen::GvxScreen;
 use super::imager::{Imager, INCH, Ink, Inside, Screen, Shade, Window, PLAIN};
@@ -113,6 +114,7 @@ pub(super) enum Detail {
 /// The drawings of a document, by their numbers.
 pub(super) struct Illustrations {
     pub detail: Detail,
+    pub edition: Edition,
     /// How the document's text is stored, which tells the software.
     form: Form,
     /// The segment that holds them all.
@@ -281,7 +283,7 @@ impl Illustrations {
             let words = words(bytes);
             Some((older_illustration::number(id, &words)?, older_illustration::later(&words).ok()?))
         });
-        Illustrations { detail: Detail::default(), form, words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
+        Illustrations { detail: Detail::default(), edition: Edition::Later, form, words: sealed.map_or(Vec::new(), |s| words(s.1)), older: older.collect() }
     }
 
     fn record(&self, number: u16) -> Result<Record<'_>> {
@@ -306,6 +308,7 @@ impl Illustrations {
     pub fn draw(&self, picture: &mut Picture, points: &Points, area: Area, drawn: (Artist, u16), show: &mut dyn FnMut(&mut Picture, Held)) {
         match self.form {
             Form::Star | Form::Short => self.draw_in(Screen::viewpoint(picture, area, points), area, drawn, show),
+            Form::Words if self.edition == Edition::Xws => self.draw_in(Screen::xws(picture, area, points), area, drawn, show),
             Form::Words => self.draw_in(Screen::new(picture, area, points), area, drawn, show),
             Form::Bytes => self.draw_in(GvxScreen::new(picture, area, points), area, drawn, show),
         }

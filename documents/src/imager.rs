@@ -254,23 +254,37 @@ impl Ink {
     }
 }
 
+/// What small points are shown in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum SmallPoints {
+    /// Their own color, as on a Xerox workstation.
+    Shaded,
+    Black,
+}
+
 /// The screen of a workstation and of GlobalView for Windows.
 pub(super) struct Screen<'a> {
     pen: Pen<'a>,
     points: &'a Points,
+    small: SmallPoints,
 }
 
 impl<'a> Screen<'a> {
     pub fn viewpoint(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
-        let mut screen = Screen::new(picture, frame, points);
+        let mut screen = Screen::xws(picture, frame, points);
         screen.pen.form = Form::Short;
         screen
+    }
+
+    /// XWS's.
+    pub fn xws(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
+        Screen { small: SmallPoints::Shaded, ..Screen::new(picture, frame, points) }
     }
 }
 
 impl<'a> Window<'a> for Screen<'a> {
     fn new(picture: &'a mut Picture, frame: Area, points: &'a Points) -> Screen<'a> {
-        Screen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Opposite, form: Form::Words }, points }
+        Screen { pen: Pen { picture, origin: (frame.x, frame.y), turning: Turning::Opposite, form: Form::Words }, points, small: SmallPoints::Black }
     }
 
     fn corner(frame: Area) -> [f32; 2] {
@@ -305,7 +319,10 @@ impl Imager for Screen<'_> {
     }
 
     fn small(&self, shade: Shade) -> Shade {
-        if self.pen.form.is_viewpoint() { shade } else { Shade::BLACK }
+        match self.small {
+            SmallPoints::Shaded => shade,
+            SmallPoints::Black => Shade::BLACK,
+        }
     }
 
     fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {

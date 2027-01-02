@@ -851,9 +851,9 @@ impl Tracer<'_> {
     fn ellipse(&mut self, area: Area, line: Option<Line>, fill: Option<Fill>) {
         let Area { x, y, width, height } = area;
         if width <= 1 || height <= 1 {
-            // One a pixel wide or high is only seen if it has no outline. In
-            // ViewPoint it is a rectangle.
-            return if self.form.is_viewpoint() { self.rectangle(area, line, fill) } else { self.rectangle(area, None, fill.filter(|_| line.is_none())) };
+            // One a pixel wide or high is only seen if it has no outline. On a
+            // Xerox workstation it is a rectangle.
+            return if self.form.is_viewpoint() || self.edition == Edition::Xws { self.rectangle(area, line, fill) } else { self.rectangle(area, None, fill.filter(|_| line.is_none())) };
         }
         let steps = Conic::steps(Equation::ellipse(width, height), Finish::Closed, area, 0);
         let top = point(x + width / 2, y);

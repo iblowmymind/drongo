@@ -2837,10 +2837,12 @@ fn gvx_1_and_xws_underline_right_below_the_letters() {
 }
 
 #[test]
-fn viewpoint_shows_a_small_point_in_its_own_color() {
+fn a_xerox_workstation_shows_a_small_point_in_its_own_color() {
     let (mut picture, points) = (Picture::new(Size { width: 24, height: 12 }), Points::default());
-    let screen = imager::Screen::viewpoint(&mut picture, stroke::Area { x: 0, y: 0, width: 24, height: 12 }, &points);
-    assert_eq!(imager::Imager::small(&screen, imager::Shade::WHITE).dark, 0.0);
+    let area = stroke::Area { x: 0, y: 0, width: 24, height: 12 };
+    let white = |screen: &imager::Screen| imager::Imager::small(screen, imager::Shade::WHITE).dark;
+    assert_eq!(white(&imager::Screen::viewpoint(&mut picture, area, &points)), 0.0);
+    assert_eq!(white(&imager::Screen::xws(&mut picture, area, &points)), 0.0);
 }
 
 #[test]
@@ -2875,6 +2877,14 @@ fn a_gray_ellipse_covers_what_is_below_it_but_not_on_xerox_workstations() {
     let covers = |form| sketched(form, ellipse).concat().contains('_');
     assert_eq!([text::Form::Words, text::Form::Bytes, text::Form::Short].map(covers), [true, true, false]);
     assert!(!sketched_with(text::Form::Words, Edition::Xws, ellipse).concat().contains('_'));
+}
+
+#[test]
+fn the_outline_of_a_flat_ellipse_shows_only_on_xerox_workstations() {
+    let flat = shape::Shape::Ellipse { area: stroke::Area { x: 0, y: 0, width: 1, height: 2 }, width: 1, line: Some(THIN), fill: None };
+    let shows = |form, edition| sketched_with(form, edition, flat).concat().contains('#');
+    assert!(shows(text::Form::Short, Edition::Later) && shows(text::Form::Words, Edition::Xws));
+    assert!(!shows(text::Form::Words, Edition::Later));
 }
 
 #[test]

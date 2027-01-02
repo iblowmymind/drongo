@@ -246,6 +246,7 @@ impl Document {
         self.illustrations.detail = beside.detail();
         self.sizes = beside.sizes();
         self.text.edition = beside.edition();
+        self.illustrations.edition = self.text.edition;
         self.text.scale = beside.scale().unwrap_or(self.text.scale);
         self
     }
