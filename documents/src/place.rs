@@ -1,6 +1,7 @@
 //! Where everything on a page goes: the tree of its columns, blocks,
 //! frames and tables turned into blocks of text and filled areas.
 
+use super::beside::Edition;
 use super::frame::{Border, Edge, Inside, Looks, Rule, NO_COLOR};
 use super::layout::Layout;
 use super::grid::Grid;
@@ -734,12 +735,13 @@ impl<'a> Placing<'a> {
         ] {
             if let Some(text) = text {
                 let block = self.node(text)?;
-                // On ViewPoint those have it that say so.
+                // Before GlobalView those have it that say so.
                 const EMPTY: u16 = 2;
-                let left_out = match self.layout.text.form {
+                let text = self.layout.text;
+                let left_out = match text.form {
                     Form::Star => false,
-                    Form::Short => block.word(13)? & EMPTY != 0,
-                    Form::Words | Form::Bytes => inside == Inside::Frame,
+                    _ if text.form == Form::Short || text.edition == Edition::Xws => block.word(13)? & EMPTY != 0,
+                    Form::Short | Form::Words | Form::Bytes => inside == Inside::Frame,
                 };
                 if left_out {
                     let Size { width, height } = block.size()?;

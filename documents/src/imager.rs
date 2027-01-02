@@ -93,6 +93,11 @@ pub(super) trait Imager {
         false
     }
 
+    /// Whether DocuTeam's white points are drawn. Only XWS prints them.
+    fn draws_white_points(&self) -> bool {
+        false
+    }
+
     /// Whether the square end of an arc goes on aslant, not around.
     fn aslant(&self) -> bool {
         true

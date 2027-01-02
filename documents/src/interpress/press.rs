@@ -219,10 +219,10 @@ impl Press {
     pub fn new(writer: Writer, printing: Printing<'_>, tones: Vec<Tone>, fonts: impl Iterator<Item = Lettering>) -> Press {
         let colors = printing.colors;
         let out = match writer {
+            Writer::Windows(Edition::Xws) | Writer::X(_) => bare(NEWEST),
             Writer::Windows(_) => begun(printing),
             Writer::ViewPoint => bare("2.2"),
             Writer::Star => bare("1.0"),
-            Writer::X(_) => bare(NEWEST),
         };
         let mut press = Press { out, writer, fonts: Vec::new(), shared: Vec::new(), used: Vec::new(), set: Set::NONE, outer: Set::NONE, at: None, correct: None, width: None, face: None, ruling: None, raised: 0, lifted: 0, run: false, again: 0, text: Vec::new(), tint: BLACK, under: None, spaces: None, character_set: 0, tones, colors, from: (0, 0) };
         let mut styles = 0;
@@ -363,6 +363,15 @@ impl Press {
     pub fn above(&mut self, above: bool) {
         self.show();
         self.out.put(&[above.into(), variable::PRIORITY], op::ISET);
+    }
+
+    /// Whether every dash and every part of a curve is a line of its own.
+    pub fn draws_apart(&self) -> bool {
+        matches!(self.writer, Writer::Windows(Edition::Xws) | Writer::ViewPoint | Writer::Star)
+    }
+
+    pub fn is_xws(&self) -> bool {
+        matches!(self.writer, Writer::Windows(Edition::Xws))
     }
 
     pub fn is_viewpoint(&self) -> bool {

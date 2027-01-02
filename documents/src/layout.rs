@@ -3,6 +3,7 @@
 //! its width on paper, where it stands by its width on the screen.
 use super::accent::{self, Both, Letter, Places};
 use super::arabic;
+use super::beside::Edition;
 use super::breaks;
 use super::direction::{self, Direction, Order, Piece, State};
 use super::screen_font::Glyph;
@@ -126,6 +127,7 @@ pub(super) struct Line<'a> {
     pub top: i32,
     pub paper: Paper,
     pub form: Form,
+    pub edition: Edition,
     /// Of a line that runs down the places of its characters count down the
     /// page, its rows are columns, and its top is its right edge.
     pub orientation: Orientation,
@@ -498,7 +500,7 @@ impl<'a> Layout<'a> {
             }
             let height = paragraph.line_height;
             let characters = line.into_iter().map(|c| Placed { x: c.x + block.x, ..c }).collect();
-            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper, form: self.text.form, orientation: block.orientation });
+            lines.push(Line { characters, baseline: y + height - height / 4, rows: y..(y + height).min(block.y + block.size.height), strip: Self::strip(block), height, top, paper, form: self.text.form, edition: self.text.edition, orientation: block.orientation });
             y += height;
             if leaves {
                 let open = block.breaks.is_none() && next == text.len();
@@ -545,7 +547,7 @@ impl<'a> Layout<'a> {
             let looks = self.looks(&[], std::slice::from_ref(passed), 0..1);
             match lines.first_mut() {
                 Some(line) => line.paper.looks.splice(0..0, looks).for_each(drop),
-                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() }, form: self.text.form, orientation: block.orientation }),
+                None => lines.push(Line { characters: Vec::new(), baseline: y, rows: y..y, strip: 0..0, height: 0, top: y, paper: Paper { looks, ..Paper::default() }, form: self.text.form, edition: self.text.edition, orientation: block.orientation }),
             }
         }
         Ok(Laid { lines, height })
@@ -556,7 +558,7 @@ impl<'a> Layout<'a> {
         let limits = block.limits(paragraph);
         let start = self.micas(limits.column + paragraph.left).max(hung.map_or(0, |h| h.mica));
         let height = paragraph.line_height;
-        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: self.printed(&[], start, paragraph, limits.right, end), form: self.text.form, orientation: block.orientation }
+        Line { characters: Vec::new(), baseline: y + height - height / 4, rows: y..y, strip: 0..0, height, top: y, paper: self.printed(&[], start, paragraph, limits.right, end), form: self.text.form, edition: self.text.edition, orientation: block.orientation }
     }
 
     fn look(&self, style: &Style, before: usize, fresh: bool) -> Look {

@@ -1,5 +1,6 @@
 //! A document's text: one stream of characters and marks in which every
 //! block has its beginning, with the styles the characters refer to.
+use super::beside::Edition;
 use super::dictionary::Language;
 use super::direction::Direction;
 use super::layout::SPACE;
@@ -293,6 +294,7 @@ impl Scale {
 pub(super) struct Text {
     pub form: Form,
     pub scale: Scale,
+    pub edition: Edition,
     pub items: Vec<Item>,
     pub styles: Vec<Style>,
     /// How many of them the text's own table has.
@@ -527,7 +529,7 @@ impl Text {
             LOOSE_SEAL if zone.is_older() => Tables::loose(&words)?,
             _ => return Err(DocumentError::NotADocument),
         };
-        let mut text = Text { form: tables.form, scale: Scale::of(tables.form), items: Vec::new(), listed: tables.styles.len(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new(), frames: HashMap::new() };
+        let mut text = Text { form: tables.form, scale: Scale::of(tables.form), edition: Edition::Later, items: Vec::new(), listed: tables.styles.len(), styles: tables.styles, paragraphs: tables.paragraphs, colors: tables.colors, tones: tables.tones, blocks: HashMap::new(), frames: HashMap::new() };
         // The pages of text in their order; there are no more than fit.
         let last = (usize::from(word(&words, 2)?) + usize::from(word(&words, 3)?)).min(words.len() / PAGE);
         let mut run = Run::OneSet(0);

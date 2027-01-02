@@ -176,6 +176,40 @@ fn a_line_that_its_frame_cuts_is_printed_as_a_shape() {
     assert_eq!((strokes(cut.clone()), cut.iter().filter(|line| line.ends_with("MASKFILL")).count()), (0, 2));
 }
 
+/// Like `lines`, of a document that XWS stored.
+fn lines_of_xws(document: &[u8], ends: &[&str]) -> Vec<String> {
+    let document = opened(document).with(&stored_by(5, Some(0x40)));
+    let master = document.interpress(&Resources::default(), Printing { name: b"a", sender: b"b", colors: Colors::Black }).unwrap();
+    said(&master).into_iter().filter(|line| ends.iter().any(|end| line.ends_with(end))).collect()
+}
+
+#[test]
+fn xws_prints_each_dash_as_a_line_of_its_own() {
+    let form = made::Form::Line { ends: [10.0, 30.0, 60.0, 30.0], width: 2.0, tip: 0, dash: 5.0 };
+    let document = made::illustration(4, &[form], made::Grid::None);
+    let strokes = [lines(&document, &["MASKSTROKE"]), lines_of_xws(&document, &["MASKSTROKE"])];
+    assert_eq!(strokes.map(|lines| lines.len()), [0, 6]);
+}
+
+#[test]
+fn xws_leaves_out_a_line_that_leads_too_far() {
+    let lines = |to: f32| lines_of_xws(&made::illustration(4, &[made::Form::Line { ends: [10.0, 30.0, 10.0, to], width: 2.0, tip: 0, dash: 0.0 }], made::Grid::None), &["MASKFILL", "MASKSTROKE"]).len();
+    assert_eq!([500.0, 500_000.0].map(lines), [1, 0]);
+}
+
+#[test]
+fn xws_leaves_out_an_area_that_only_touches_its_drawings_frame() {
+    let document = |x: f32| made::illustration(4, &[made::Form::Area { dark: made::BLACK, corners: [x, 40.0, x + 20.0, 40.0, x + 20.0, 20.0] }], made::Grid::None);
+    let areas = |document: &[u8]| lines_of_xws(document, &["MASKRECTANGLE", "MASKFILL"]).len();
+    assert_eq!([90.0, 120.0].map(|x| areas(&document(x))), [2, 1]);
+}
+
+#[test]
+fn xws_leaves_out_a_text_higher_than_its_drawings_frame_without_a_warning() {
+    let printed = |corners| lines_of_xws(&made::illustration(4, &[made::Form::Text(corners)], made::Grid::None), &["ERROR", "SHOW"]).len();
+    assert_eq!([[30.0, 40.0, 70.0, 20.0], [80.0, 40.0, 130.0, 20.0], [30.0, 120.0, 70.0, 20.0]].map(printed), [1, 1, 0]);
+}
+
 #[test]
 fn text_outside_of_its_drawings_frame_leaves_a_warning() {
     let warnings = |corners| lines(&made::illustration(4, &[made::Form::Text(corners)], made::Grid::None), &["ERROR"]).len();

@@ -641,7 +641,7 @@ impl Tracer<'_> {
     fn pattern(&self, fill: Fill) -> Paint {
         // The white between the dots of a gray lets what is below it through in
         // GVWin 1.
-        let covers = self.edition == Edition::Later || fill.pattern == [0; 4];
+        let covers = self.edition != Edition::Windows1 || fill.pattern == [0; 4];
         let ground = fill.ground.filter(|&ground| covers || ground != WHITE).map(self.color);
         Paint::Pattern { bits: fill.pattern, color: (self.color)(fill.color), ground, origin: if self.form == Form::Star { (1, 0) } else { (3, 3) } }
     }

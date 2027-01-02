@@ -125,7 +125,7 @@ impl Press {
 
     /// The text that a drawing holds is black. ViewPoint has a pattern for it.
     pub fn held_text(&mut self) {
-        if self.is_viewpoint() {
+        if self.draws_apart() && !self.is_xws() {
             self.pattern(([0xFFFF; 16], Between::White));
         } else {
             self.shaded(Shade::BLACK);
@@ -137,7 +137,7 @@ impl Press {
         let near = |points: i32| (points as f32 * POINT).round_ties_even();
         let [x, y, width, height] = [area.x, area.y, area.width, area.height].map(near);
         let frame = [x, y, x + width, y + height].map(|v| fixed(v / UNIT));
-        if self.is_viewpoint() {
+        if self.draws_apart() {
             // It has cut everything itself.
             self.above(true);
             draw(&mut Printer { press: self, frame, area });
@@ -174,7 +174,7 @@ impl Printer<'_> {
         match ink {
             Ink::Line(shade) => self.press.shaded(shade),
             Ink::White => self.press.white(),
-            Ink::Inside(inside) if self.press.is_viewpoint() && (inside.texture != PLAIN || !inside.opaque) => {
+            Ink::Inside(inside) if self.press.draws_apart() && !self.press.is_xws() && (inside.texture != PLAIN || !inside.opaque) => {
                 let mut dots = halftone((inside.shade.dark * LEVELS).round_ties_even() as u8);
                 dots.iter_mut().zip(inside.texture().unwrap_or_default()).for_each(|(row, more)| *row |= more);
                 self.press.pattern((dots, if inside.opaque { Between::White } else { Between::Clear }));
@@ -202,10 +202,19 @@ impl Printer<'_> {
 }
 
 impl Printer<'_> {
+    /// Whether all of an area was outside one side of the frame, so that
+    /// nothing but a part of that side is left of it. ViewPoint prints that.
+    fn left_out(&self, outline: &Path) -> bool {
+        let on = |axis: usize, side: i64| outline.steps.iter().all(|step| step.end().parts()[axis] == side);
+        let [left, top, right, bottom] = self.frame;
+        self.press.is_xws() && (on(0, left) || on(0, right) || on(1, top) || on(1, bottom))
+    }
+
     /// Prints what ViewPoint makes of a line.
     fn pieces(&mut self, pieces: &[Piece]) {
         for piece in pieces {
             match piece {
+                Piece::Area(outline) if self.left_out(outline) => {}
                 Piece::Area(outline) => self.press.area_in(outline),
                 Piece::Line(ends) => {
                     self.press.path(&Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false });
@@ -223,7 +232,9 @@ impl Press {
         let mut corners: Vec<_> = outline.steps.iter().map(|step| step.end().parts().map(micas)).collect();
         let highest = (0..corners.len()).min_by_key(|&n| corners[n][1]).unwrap_or(0);
         corners.rotate_left(highest);
-        corners.dedup();
+        if !self.is_xws() {
+            corners.dedup();
+        }
         let Some((&first, rest @ [_, ..])) = corners.split_first() else { return };
         self.move_to(first.into());
         rest.iter().for_each(|&corner| self.line_to(corner.into()));
@@ -277,24 +288,28 @@ impl Imager for Printer<'_> {
     }
 
     fn apart(&self) -> bool {
-        self.press.is_viewpoint()
+        self.press.draws_apart() && !self.press.is_xws()
     }
 
     fn covers(&self) -> bool {
-        self.press.is_viewpoint()
+        self.press.draws_apart() && !self.press.is_xws()
+    }
+
+    fn draws_white_points(&self) -> bool {
+        self.press.is_xws()
     }
 
     fn aslant(&self) -> bool {
-        !self.press.is_viewpoint()
+        !self.press.draws_apart()
     }
 
     fn arc(&self, corners: [[f32; 2]; 3], way: Way) -> Arc {
-        if self.press.is_viewpoint() { Arc::by_middles(corners, way) } else { Arc::new(corners, way, root) }
+        if self.press.draws_apart() { Arc::by_middles(corners, way) } else { Arc::new(corners, way, root) }
     }
 
     fn touches(&self, area: [f32; 4]) -> bool {
         let [left, top, right, bottom] = self.frame.map(|side| side as f32 / WHOLE as f32);
-        self.press.is_viewpoint() || area[0] <= right && area[2] >= left && area[1] <= bottom && area[3] >= top
+        self.press.draws_apart() && !self.press.is_xws() || area[0] <= right && area[2] >= left && area[1] <= bottom && area[3] >= top
     }
 
     fn page(&mut self) -> &mut Press {
@@ -321,9 +336,11 @@ impl Imager for Printer<'_> {
         if path.too_far() {
             return;
         }
-        if self.press.is_viewpoint() {
+        if self.press.draws_apart() {
             let outline = path.cut(self.frame);
-            self.inks(ink, |press| press.area_in(&outline));
+            if !self.left_out(&outline) {
+                self.inks(ink, |press| press.area_in(&outline));
+            }
         } else {
             self.inks(ink, |press| {
                 press.path(path);
@@ -337,7 +354,7 @@ impl Imager for Printer<'_> {
         if path.too_far() {
             return;
         }
-        if self.press.is_viewpoint() {
+        if self.press.draws_apart() {
             // Its ends are areas or longer lines.
             self.line(line.width, Ends::from(line.cap), ink);
             let ends = Ends::from(line.cap);
@@ -374,8 +391,8 @@ impl Imager for Printer<'_> {
             (left + half..right - half).contains(&x) && (top + half..bottom - half).contains(&y)
         });
         let path = Path { start: ends[0], steps: vec![Step::Line(ends[1])], closed: false };
-        if self.press.is_viewpoint() {
-            if !line.dashes.is_empty() {
+        if self.press.draws_apart() {
+            if !line.dashes.is_empty() || path.too_far() {
                 return self.stroke(&path, line, ink);
             }
             self.line(line.width, Ends::from(line.cap), ink);

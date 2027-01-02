@@ -1,4 +1,5 @@
 //! Pictures of pages.
+use super::beside::Edition;
 use super::layout::{missing, Line, LINK_WIDTH, Marked, Placed, Role, SOFT_HYPHEN};
 use super::palette;
 use super::screen_font::Glyph;
@@ -259,7 +260,7 @@ impl Picture {
         }
     }
 
-    fn rules(&mut self, c: &Placed<'_>, &Line { baseline, ref rows, ref strip, form, .. }: &Line<'_>) {
+    fn rules(&mut self, c: &Placed<'_>, &Line { baseline, ref rows, ref strip, form, edition, .. }: &Line<'_>) {
         // Star's fonts for text with a line have it in their characters, and
         // a tab is none.
         if form == Form::Star && matches!(c.role, Role::Tab { .. }) {
@@ -273,6 +274,7 @@ impl Picture {
         };
         let below = match form {
             Form::Star | Form::Short => 0,
+            _ if edition == Edition::X1 => 0,
             Form::Words | Form::Bytes if c.style.face.size == 18 => 3,
             Form::Words | Form::Bytes => ascent / 3 - 1,
         };

@@ -60,7 +60,7 @@ impl Document {
     /// The whole document as an Interpress master.
     pub fn interpress(&self, resources: &Resources, printing: Printing<'_>) -> Result<Vec<u8>> {
         let writer = match self.text.form {
-            Form::Words => Writer::Windows(self.edition),
+            Form::Words => Writer::Windows(self.text.edition),
             Form::Star => Writer::Star,
             Form::Short => Writer::ViewPoint,
             Form::Bytes => Writer::X(Flat::default()),
@@ -165,6 +165,10 @@ impl Document {
             Held::Text { node, x, y, around } => {
                 press.held_text();
                 let Some((block, _)) = self.held_text(layout, node, (x, y), clip)? else { return Ok(()) };
+                let Area { y, height, .. } = block.area();
+                if press.is_xws() && (y < clip.y || y + height > clip.y + clip.height) {
+                    return Ok(());
+                }
                 // Its label tells whether what is under it shows through.
                 if self.zone.node(node)?.word(5)? != 0 {
                     press.caption(block.area());
@@ -175,7 +179,7 @@ impl Document {
                     for line in layout.block(&block)?.iter().filter(|line| block.x >= clip.x && line.top >= clip.y && line.top <= clip.y + clip.height) {
                         press.line(line, block.x, false);
                     }
-                    if !press.is_x() && !press.is_viewpoint() {
+                    if !press.draws_apart() && !press.is_x() {
                         press.warn("Text frame extends outside an Illustrator frame and will not print ");
                     }
                 }

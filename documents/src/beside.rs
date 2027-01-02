@@ -15,11 +15,16 @@ const FIRST: usize = 18;
 /// The number of the record that Pro Illustrator keeps.
 const ILLUSTRATIONS: u16 = 13;
 
-/// Which GlobalView for Windows a document is shown and printed as. What holds
-/// for the later ones holds for all other software too.
+/// Which GlobalView a document is shown and printed as. What holds for the later
+/// ones holds for all other software too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Edition {
-    First,
+    /// The Xerox workstations' own, XWS 3.
+    Xws,
+    /// GlobalView for Windows 1.
+    Windows1,
+    /// GlobalView for X Windows 1.
+    X1,
     Later,
 }
 
@@ -68,7 +73,7 @@ impl Beside {
         Some(if looks & EXACT != 0 { Scale::Exact } else { Scale::Whole })
     }
 
-    /// The number of the software that stored it: 1 is ViewPoint 1, 4 and 5
+    /// The number of the software that stored it: 1 is ViewPoint 1, 2 is ViewPoint 2, 4 and 5
     /// are XWS 3, 6 is GVWin 1, 7 is GVX 1, 8 is GVWin 2 and 9 is GVX 2.
     fn software(&self) -> Option<u16> {
         self.version.get(2).copied()
@@ -83,10 +88,11 @@ impl Beside {
     }
 
     pub(super) fn edition(&self) -> Edition {
-        const GVWIN_1: u16 = 6;
-        // The Japanese GVWin 2.3 writes that number too, but has the old points.
+        // The Japanese GVWin 2.3 writes 6 and 7 too, but has the old points.
         match (self.software(), self.scale()) {
-            (Some(GVWIN_1), Some(Scale::Exact)) => Edition::First,
+            (Some(4 | 5), _) => Edition::Xws,
+            (Some(6), Some(Scale::Exact)) => Edition::Windows1,
+            (Some(7), Some(Scale::Exact)) => Edition::X1,
             _ => Edition::Later,
         }
     }

@@ -63,7 +63,6 @@ mod robustness;
 mod tests;
 
 pub use beside::Beside;
-use beside::Edition;
 pub use cards::{Cards, STACK};
 pub use canvas::{Canvas, CANVAS, COLOR_CANVAS};
 pub use draw::{Picture, View};
@@ -229,7 +228,6 @@ pub struct Document {
     equations: Equations,
     pages: Vec<Page>,
     sizes: Sizes,
-    edition: Edition,
 }
 
 
@@ -241,14 +239,14 @@ impl Document {
         let text = Text::open(segment(1)?, &zone)?;
         let illustrations = Illustrations::new(&segments, text.form);
         let equations = zone.equations(&segments);
-        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations, pages, sizes: Sizes::AsStored, edition: Edition::Later })
+        Ok(Document { zone, text, images: Images::new(&segments), illustrations, equations, pages, sizes: Sizes::AsStored })
     }
 
     /// How it is shown, by what the software keeps beside it.
     pub fn with(mut self, beside: &Beside) -> Document {
         self.illustrations.detail = beside.detail();
         self.sizes = beside.sizes();
-        self.edition = beside.edition();
+        self.text.edition = beside.edition();
         self.text.scale = beside.scale().unwrap_or(self.text.scale);
         self
     }
@@ -332,7 +330,7 @@ impl Document {
                     let width = stroke.thickness();
                     for [from, to] in lines {
                         let side = Shape::Line { from, to, line: shape::Line { width, pattern, color }, ends: [End::Round; 2] };
-                        Tracer { picture: &mut picture, origin: Point { x: 0, y: 0 }, color: &|n| self.text.color(n), form: self.text.form, edition: self.edition }.draw(&side);
+                        Tracer { picture: &mut picture, origin: Point { x: 0, y: 0 }, color: &|n| self.text.color(n), form: self.text.form, edition: self.text.edition }.draw(&side);
                     }
                 }
                 Item::Border(border) => picture.areas(border.areas(self.text.form), self.text.color(border.stroke.color)),
@@ -369,7 +367,7 @@ impl Document {
                 Item::OutOfUse(area) => grid::dot(area, &mut picture),
                 Item::Shape { shape, x, y, shown } => {
                     picture.cut(shown);
-                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), form: self.text.form, edition: self.edition }.draw(&shape);
+                    Tracer { picture: &mut picture, origin: Point { x, y }, color: &|n| self.text.color(n), form: self.text.form, edition: self.text.edition }.draw(&shape);
                 }
             }
         }

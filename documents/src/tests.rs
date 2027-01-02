@@ -1,3 +1,4 @@
+use super::beside::Edition;
 use super::gvx_screen::GvxScreen;
 use super::icon::Dot;
 use super::imager::{Imager, Window};
@@ -2808,6 +2809,19 @@ fn viewpoint_underlines_right_below_the_letters() {
 }
 
 #[test]
+fn gvx_1_underlines_right_below_the_letters() {
+    let lowest = |style| {
+        let mut resources = Resources::default();
+        resources.fonts.add(&pictures(1, 10, TEN)).unwrap();
+        let document = made::styled(&[(style, "|ab")], 0, [0, 1 << 14, 0, 0]);
+        let picture = opened(&document).with(&stored_by(7, Some(0x40))).draw(0, &resources, View::Printed).unwrap();
+        picture.pixels.iter().rposition(|p| *p == [0; 3]).unwrap() / picture.size.width as usize
+    };
+    // Style 2 has two lines, with a row between them.
+    assert_eq!(lowest(2) - lowest(1), 3);
+}
+
+#[test]
 fn viewpoint_shows_a_small_point_in_its_own_color() {
     let (mut picture, points) = (Picture::new(Size { width: 24, height: 12 }), Points::default());
     let screen = imager::Screen::viewpoint(&mut picture, stroke::Area { x: 0, y: 0, width: 24, height: 12 }, &points);
@@ -2854,15 +2868,15 @@ fn the_white_of_a_gray_lets_what_is_below_it_through_in_gvwin_1_but_no_other_gro
         let area = stroke::Area { x: 0, y: 0, width: 4, height: 2 };
         sketched_with(text::Form::Words, edition, shape::Shape::Rectangle { area, width: 1, line: None, fill: Some(fill) })[1][1..5].to_owned()
     };
-    assert_eq!([Edition::Later, Edition::First].map(|edition| inside(edition, 0xAAAA, 0)), ["#_#_", "#.#."]);
-    assert_eq!([Edition::Later, Edition::First].map(|edition| inside(edition, 0xAAAA, 1)), ["####"; 2]);
-    assert_eq!([Edition::Later, Edition::First].map(|edition| inside(edition, 0, 0)), ["____"; 2]);
+    assert_eq!([Edition::Later, Edition::Windows1].map(|edition| inside(edition, 0xAAAA, 0)), ["#_#_", "#.#."]);
+    assert_eq!([Edition::Later, Edition::Windows1].map(|edition| inside(edition, 0xAAAA, 1)), ["####"; 2]);
+    assert_eq!([Edition::Later, Edition::Windows1].map(|edition| inside(edition, 0, 0)), ["____"; 2]);
 }
 
 #[test]
-fn a_document_tells_whether_gvwin_1_stored_it() {
+fn a_document_tells_which_globalview_stored_it() {
     let edition = |software, looks| stored_by(software, Some(looks)).edition();
-    assert_eq!([5, 6, 8].map(|software| edition(software, 0x40)), [Edition::Later, Edition::First, Edition::Later]);
+    assert_eq!([4, 5, 6, 7, 8, 9].map(|software| edition(software, 0x40)), [Edition::Xws, Edition::Xws, Edition::Windows1, Edition::X1, Edition::Later, Edition::Later]);
     // The Japanese GVWin 2.3 has the same number.
     assert_eq!(edition(6, 0), Edition::Later);
     assert_eq!(Beside::default().edition(), Edition::Later);

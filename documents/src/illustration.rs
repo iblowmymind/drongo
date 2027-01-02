@@ -830,7 +830,7 @@ impl<I: Imager> Drawing<'_, '_, I> {
 
     fn marker(&mut self, at: Place) {
         let Marker { look, width, shade } = self.looks.marker;
-        if self.artist == Artist::DocuTeam && shade.dark == 0.0 {
+        if self.artist == Artist::DocuTeam && shade.dark == 0.0 && !self.imager.draws_white_points() {
             return;
         }
         let [x, y] = self.view.at(at);
